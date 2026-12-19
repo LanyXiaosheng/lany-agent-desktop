@@ -3,10 +3,8 @@ import { Check } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { Switch } from '@/components/ui/switch'
-import { LanyBrandMark } from './LanyBrandMark'
 import {
   setLanyBotDensity,
-  setLanyCleanMode,
   setLanyThemePreset,
   useLanyPreferences,
   type LanyThemePreset
@@ -27,29 +25,12 @@ const PRESETS: readonly {
  * Visual Lany Appearance & Workspace Style controls embedded at the top of Settings -> Appearance.
  */
 export function LanyAppearanceStudioSection(): React.JSX.Element {
-  const { themePreset, cleanMode, botDensity } = useLanyPreferences()
+  const { themePreset, botDensity } = useLanyPreferences()
 
   return (
     <SettingsGroup title="Lany 工作台风格">
       <div className="space-y-4 px-5 py-4">
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <LanyBrandMark className="size-3.5" />
-              <span>极简 Agent 模式（Codex / Antigravity 风格）</span>
-            </div>
-            <p className="text-settings-detail text-muted-foreground">
-              收起左侧双栏图标轨、底部状态栏与侧栏搜索框，以对话和居中 ⌘K 检索为核心。
-            </p>
-          </div>
-          <Switch
-            checked={cleanMode}
-            onCheckedChange={setLanyCleanMode}
-            aria-label="极简 Agent 模式"
-          />
-        </div>
-
-        <div className="border-t border-border/70 pt-3.5">
+        <div>
           <div className="mb-2.5 flex items-center justify-between">
             <span className="text-sm font-medium text-foreground">星芒与焦点点缀色</span>
             <span className="text-xs text-muted-foreground">深浅主题自动适配</span>

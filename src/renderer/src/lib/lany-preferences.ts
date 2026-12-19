@@ -15,14 +15,9 @@ export type LanyPreferencesSnapshot = {
 const THEME_PRESET_KEY = 'lany.ui.themePreset'
 const SIDEBAR_SEGMENT_KEY = 'lany.ui.sidebarSegment'
 const BOT_DENSITY_KEY = 'lany.ui.botDensity'
-const CLEAN_MODE_KEY = 'lany.ui.cleanMode'
 const CLEAN_MODE_MIGRATED_KEY = 'lany.ui.cleanModeMigrated.v1'
 
 const listeners = new Set<() => void>()
-
-function isTestEnvironment(): boolean {
-  return typeof process !== 'undefined' && process.env !== undefined && Boolean(process.env.VITEST)
-}
 
 function readStorage(key: string): string | null {
   try {
@@ -60,21 +55,11 @@ function parseBotDensity(value: string | null): LanyBotDensity {
   return value === 'compact' ? 'compact' : 'standard'
 }
 
-function parseCleanMode(value: string | null): boolean {
-  if (value === 'false') {
-    return false
-  }
-  if (value === 'true') {
-    return true
-  }
-  return !isTestEnvironment()
-}
-
 let cachedSnapshot: LanyPreferencesSnapshot = {
   themePreset: parseThemePreset(readStorage(THEME_PRESET_KEY)),
   sidebarSegment: parseSidebarSegment(readStorage(SIDEBAR_SEGMENT_KEY)),
   botDensity: parseBotDensity(readStorage(BOT_DENSITY_KEY)),
-  cleanMode: parseCleanMode(readStorage(CLEAN_MODE_KEY))
+  cleanMode: true
 }
 
 function emitChange(): void {
@@ -124,16 +109,6 @@ export function setLanyBotDensity(botDensity: LanyBotDensity): void {
   }
   cachedSnapshot = { ...cachedSnapshot, botDensity }
   writeStorage(BOT_DENSITY_KEY, botDensity)
-  applyLanyPreferencesToDocument(cachedSnapshot)
-  emitChange()
-}
-
-export function setLanyCleanMode(cleanMode: boolean): void {
-  if (cachedSnapshot.cleanMode === cleanMode) {
-    return
-  }
-  cachedSnapshot = { ...cachedSnapshot, cleanMode }
-  writeStorage(CLEAN_MODE_KEY, cleanMode ? 'true' : 'false')
   applyLanyPreferencesToDocument(cachedSnapshot)
   emitChange()
 }

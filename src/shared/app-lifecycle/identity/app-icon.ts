@@ -11,7 +11,10 @@ export const CUSTOM_APP_ICON_ID = 'custom'
 
 export type AppIconId = BuiltInAppIconId | typeof CUSTOM_APP_ICON_ID
 
-export const DEFAULT_APP_ICON_ID: BuiltInAppIconId = 'classic'
+/** One-shot guard: absent means the saved id still carries the pre-watercolor default. */
+export type AppIconSettings = { appIcon: AppIconId; appIconDefaultMigrated?: boolean }
+
+export const DEFAULT_APP_ICON_ID: BuiltInAppIconId = 'watercolor'
 
 function isAppIconId(value: unknown): value is AppIconId {
   return value === CUSTOM_APP_ICON_ID || APP_ICON_OPTIONS.some((option) => option.id === value)
@@ -19,6 +22,20 @@ function isAppIconId(value: unknown): value is AppIconId {
 
 export function normalizeAppIconId(value: unknown): AppIconId {
   return isAppIconId(value) ? value : DEFAULT_APP_ICON_ID
+}
+
+/** One-shot: 'classic' saved before this marker was the old default, not a user choice. */
+export function migrateAppIconDefaultOnLoad(
+  settings: { appIcon?: unknown; appIconDefaultMigrated?: boolean } | undefined
+): { appIcon: AppIconId; appIconDefaultMigrated: true } {
+  const saved = normalizeAppIconId(settings?.appIcon)
+  const appIcon =
+    settings?.appIconDefaultMigrated === true
+      ? saved
+      : saved === 'classic'
+        ? DEFAULT_APP_ICON_ID
+        : saved
+  return { appIcon, appIconDefaultMigrated: true }
 }
 
 export const CUSTOM_APP_ICON_MAX_BYTES = 10 * 1024 * 1024

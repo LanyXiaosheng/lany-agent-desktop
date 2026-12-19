@@ -13,7 +13,7 @@ import {
 import { normalizeOpenInApplications } from '../../../../shared/editor/launch/open-in-applications'
 
 import { normalizeTerminalShortcutPolicy } from '../../../../shared/keybindings/effective'
-import { normalizeAppIconId } from '../../../../shared/app-lifecycle/identity/app-icon'
+import { migrateAppIconDefaultOnLoad } from '../../../../shared/app-lifecycle/identity/app-icon'
 import { normalizeTerminalCustomThemes } from '../../../../shared/terminal-themes/terminal-custom-themes'
 import { normalizePluginOwnedSettings } from '../../../../shared/plugins/capabilities/plugin-owned-settings'
 import {
@@ -197,7 +197,7 @@ export function normalizeLoadedGlobalSettings(
       matchTerminalSidebarInputs,
       hasLegacyMatchTerminalSidebar(matchTerminalSidebarInputs)
     ),
-    appIcon: normalizeAppIconId(parsed.settings?.appIcon),
+    ...migrateAppIconDefaultOnLoad(parsed.settings),
     mobilePairingCustomAddress,
     mobilePairingCustomAddresses,
     machineName: normalizeMachineName(parsed.settings?.machineName),
