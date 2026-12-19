@@ -30,7 +30,7 @@ export function reenterPackagedElectron(): void {
   if (!execve) {
     throw new RuntimeClientError(
       'unsupported_runtime',
-      'The installed Orca runtime is unavailable. Reinstall Orca and try again.'
+      'The installed Lany Agent runtime is unavailable. Reinstall Lany Agent and try again.'
     )
   }
   const entryScript =
@@ -43,7 +43,7 @@ export function reenterPackagedElectron(): void {
   } catch {
     throw new RuntimeClientError(
       'app_not_found',
-      'The installed Orca app is unavailable. Reinstall Orca and try again.'
+      'The installed Lany Agent app is unavailable. Reinstall Lany Agent and try again.'
     )
   }
   execve.call(

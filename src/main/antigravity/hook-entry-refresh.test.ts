@@ -68,7 +68,7 @@ afterEach(() => {
 })
 
 describe('Antigravity startup hook refresh', () => {
-  it('refreshes an existing script without writing config that has no Orca commands', async () => {
+  it('refreshes an existing script without writing config that has no Lany Agent commands', async () => {
     seed('{ "orca-status": { "Stop": [{"command":"echo user"}] }, "other": 1 }\n')
     const scriptPath = join(
       home.dir,
@@ -146,7 +146,7 @@ describe('Antigravity startup hook refresh', () => {
     })
 
     await expect(new AntigravityHookService().refreshManagedScripts()).rejects.toThrow(
-      'changed while Orca was updating it'
+      'changed while Lany Agent was updating it'
     )
 
     expect(readFileSync(configPath(), 'utf8')).toBe('{ "user saved": "newer configuration" }\n')
@@ -544,7 +544,7 @@ describe('Antigravity startup hook refresh', () => {
 
   it('ignores user hooks with custom args, skips null array entries on refresh, and follows raw key order for repeated mixed-case Command/Timeout', async () => {
     const service = new AntigravityHookService()
-    // 1. Nested user hook with stale Orca launcher path + custom args must NOT be treated as managed.
+    // 1. Nested user hook with stale Lany Agent launcher path + custom args must NOT be treated as managed.
     seed(
       `{"orca-status":{"PreToolUse":[{"matcher":"*","hooks":[{"type":"command","command":${JSON.stringify(oldCommand)},"args":["--custom"]}]}]}}\n`
     )
@@ -761,7 +761,7 @@ describe('Antigravity startup hook refresh', () => {
         })}\n`
       )
 
-      // Startup refresh repairs orphaned bare and ReadToEnd PowerShell Orca entries even when
+      // Startup refresh repairs orphaned bare and ReadToEnd PowerShell Lany Agent entries even when
       // ~/.orca/agent-hooks is absent, without resolving the runtime path or touching non-.orca paths.
       await service.refreshManagedScripts()
       expect(runtimeProvider).not.toHaveBeenCalled()

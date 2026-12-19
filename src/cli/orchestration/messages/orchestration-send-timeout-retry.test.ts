@@ -100,21 +100,27 @@ function keyed(error: RuntimeClientError, requestId: string, unsent = false): ne
 
 function sentTimeout({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the Orca runtime to respond.'),
+    new RuntimeClientError(
+      'runtime_timeout',
+      'Timed out waiting for the Lany Agent runtime to respond.'
+    ),
     requestId
   )
 }
 
 function sentUnavailable({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_unavailable', 'Orca closed the connection before responding.'),
+    new RuntimeClientError(
+      'runtime_unavailable',
+      'Lany Agent closed the connection before responding.'
+    ),
     requestId
   )
 }
 
 function unsentUnavailable({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_unavailable', 'This terminal could not connect to Orca.'),
+    new RuntimeClientError('runtime_unavailable', 'This terminal could not connect to Lany Agent.'),
     requestId,
     true
   )
@@ -122,7 +128,10 @@ function unsentUnavailable({ requestId }: SentAttempt): never {
 
 function unsentPreflightTimeout({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the Orca runtime to respond.'),
+    new RuntimeClientError(
+      'runtime_timeout',
+      'Timed out waiting for the Lany Agent runtime to respond.'
+    ),
     requestId,
     true
   )
@@ -156,7 +165,7 @@ function accessDenied({ requestId }: SentAttempt): never {
   keyed(
     new RuntimeClientError(
       'runtime_access_denied',
-      'This command is not allowed to reach the Orca runtime (EACCES).',
+      'This command is not allowed to reach the Lany Agent runtime (EACCES).',
       { systemCode: 'EACCES' }
     ),
     requestId

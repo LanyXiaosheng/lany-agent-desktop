@@ -6,7 +6,7 @@ it('drops the whole address of a link whose address contains parentheses', () =>
     subagentMessageText(
       'Updated [page.tsx](app/(marketing)/page.tsx), see [Orca](https://en.wikipedia.org/wiki/Orca_(disambiguation)).'
     )
-  ).toBe('Updated page.tsx, see Orca.')
+  ).toBe('Updated page.tsx, see Lany Agent.')
 })
 
 it('drops a ~~~ fence line with its info string, like a ``` one', () => {

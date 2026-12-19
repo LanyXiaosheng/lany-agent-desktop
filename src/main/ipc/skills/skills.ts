@@ -76,7 +76,7 @@ export function registerSkillsHandlers(store: Store, runtime?: OrcaRuntimeServic
     return
   }
 
-  // Local host only; paired hosts plan Orca's skills over RPC.
+  // Local host only; paired hosts plan Lany Agent's skills over RPC.
   handleMainWindowSkillIpc(
     'skills:bundledPlan',
     async (_event, value: unknown): Promise<BundledSkillPlan> =>

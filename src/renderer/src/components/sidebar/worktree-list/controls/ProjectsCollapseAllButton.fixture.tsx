@@ -34,7 +34,7 @@ function AnnouncedProjects() {
           announceProjectCollapse('repo:orca')
         }}
       >
-        Orca
+        Lany Agent
       </Button>
       <ContextualTourOverlay />
     </div>

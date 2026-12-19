@@ -25,7 +25,7 @@ export function printableAgentLabel(label: string): string {
 }
 
 // Every printed reference carries this; a draft without it holds no agent reference.
-const AGENT_REFERENCE_MARK = ' (Orca agent '
+const AGENT_REFERENCE_MARK = ' (Lany Agent agent '
 
 export function mayHoldAgentReferences(text: string): boolean {
   return text.includes(AGENT_REFERENCE_MARK)

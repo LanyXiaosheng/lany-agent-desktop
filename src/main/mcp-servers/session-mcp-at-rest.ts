@@ -1,5 +1,5 @@
 // The `/mcp` tray's rows for a chat whose agent can't list its servers: before its first message,
-// or an agent with no `/mcp` of its own. Orca knows what its next launch gets from the host list,
+// or an agent with no `/mcp` of its own. Lany Agent knows what its next launch gets from the host list,
 // and the agent's own servers from its config files.
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -45,8 +45,8 @@ export type KnownMcpLaunch = {
 type RowStatus = 'not-started' | 'unreported'
 
 /**
- * The agent's answer with the rows Orca knows. An agent at rest answers `not-running` (Claude) or
- * lists only its own (Codex); one with no `/mcp` of its own lists nothing, so Orca lists what it
+ * The agent's answer with the rows Lany Agent knows. An agent at rest answers `not-running` (Claude) or
+ * lists only its own (Codex); one with no `/mcp` of its own lists nothing, so Lany Agent lists what it
  * launched with, none reported.
  */
 export async function withKnownSessionMcpServers(
@@ -55,7 +55,7 @@ export async function withKnownSessionMcpServers(
 ): Promise<AgentSessionMcpResult> {
   try {
     if (answer.status === 'ok') {
-      // An agent at rest lists its own config, never Orca's servers its launch would add.
+      // An agent at rest lists its own config, never Lany Agent's servers its launch would add.
       if (launch.running) {
         return answer
       }
@@ -146,7 +146,7 @@ async function knownRows(
     status,
     suppressed
   )
-  // One row per file entry, Orca's own bridges left out (they show under Orca).
+  // One row per file entry, Lany Agent's own bridges left out (they show under Lany Agent).
   const own = new Map<string, AgentSessionMcpServer>()
   for (const entry of config.entries) {
     if (!config.orcaOwned.has(entry.name)) {
@@ -165,7 +165,7 @@ async function knownRows(
 
 /**
  * The host list's servers the chat gets: those `taken` by the agent's own names are skipped, as
- * delivery skips them, and those `bridged` reach it through Orca's entries in its own files. A
+ * delivery skips them, and those `bridged` reach it through Lany Agent's entries in its own files. A
  * running agent has what its launch delivered.
  */
 async function orcaRows(
@@ -204,7 +204,7 @@ async function orcaRows(
     servers.filter(({ name }) => shown.has(name) && !heldStatus(name)),
     folder
   )
-  // The client checks at-rest rows and signs in to Orca-OAuth rows (at rest or running), by id.
+  // The client checks at-rest rows and signs in to Lany Agent-OAuth rows (at rest or running), by id.
   const orcaMeta = orcaMetaByName(entries, signIns)
   return names.map((name) => {
     const held = heldStatus(name)
@@ -275,8 +275,8 @@ function orcaMetaByName(
 }
 
 /**
- * Orca metadata (id, url, signsIn) for each host server `sessionId` got in `result`, so a running
- * chat's `/mcp` tray can offer Orca's Sign in flow directly on Orca-OAuth rows.
+ * Lany Agent metadata (id, url, signsIn) for each host server `sessionId` got in `result`, so a running
+ * chat's `/mcp` tray can offer Lany Agent's Sign in flow directly on Lany Agent-OAuth rows.
  */
 export async function readRunningOrcaMcpMeta(
   sessionId: string,

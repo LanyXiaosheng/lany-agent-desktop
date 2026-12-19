@@ -629,7 +629,7 @@
                   }
                 },
                 "unsupported": {
-                  "body": "This repository provider does not support creating a {{reviewLabel}} from Orca.",
+                  "body": "This repository provider does not support creating a {{reviewLabel}} from Lany Agent.",
                   "title": "{{reviewLabelCap}} not supported here"
                 }
               }
@@ -917,27 +917,27 @@
       },
       "sidebar": {
         "AddRemoteHostDialog": {
-          "sshImportSynced": "Added {{value0}} host{{value1}} to Orca.",
-          "sshImportSynced_one": "Added {{count}} host to Orca.",
-          "sshImportSynced_other": "Added {{count}} hosts to Orca."
+          "sshImportSynced": "Added {{value0}} host{{value1}} to Lany Agent.",
+          "sshImportSynced_one": "Added {{count}} host to Lany Agent.",
+          "sshImportSynced_other": "Added {{count}} hosts to Lany Agent."
         },
         "AddRepoNestedImportStep": {
           "foundRepositories_one": "Found {{count}} repository in {{path}}.",
           "foundRepositories_other": "Found {{count}} repositories in {{path}}."
         },
         "DeleteWorktreeDialog": {
-          "removeBatchFolder_one": "Remove <target>{{count}} workspace</target> from Orca. Project folders on disk will not be deleted.",
-          "removeBatchFolder_other": "Remove <target>{{count}} workspaces</target> from Orca. Project folders on disk will not be deleted.",
+          "removeBatchFolder_one": "Remove <target>{{count}} workspace</target> from Lany Agent. Project folders on disk will not be deleted.",
+          "removeBatchFolder_other": "Remove <target>{{count}} workspaces</target> from Lany Agent. Project folders on disk will not be deleted.",
           "removeBatchGit_one": "Deletes {{count}} worktree and its branch (kept if unmerged).",
           "removeBatchGit_other": "Deletes {{count}} worktrees and their branches (kept if unmerged).",
-          "removeBatchMixed_one": "Remove <target>{{count}} workspace</target> from Orca. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Lany Agent workspace entry.",
-          "removeBatchMixed_other": "Remove <target>{{count}} workspaces</target> from Orca. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Lany Agent workspace entry.",
-          "removeWithChildrenFolder_one": "Removes this workspace and {{count}} child from Orca. Folders on disk are kept.",
-          "removeWithChildrenFolder_other": "Removes this workspace and {{count}} children from Orca. Folders on disk are kept.",
+          "removeBatchMixed_one": "Remove <target>{{count}} workspace</target> from Lany Agent. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Lany Agent workspace entry.",
+          "removeBatchMixed_other": "Remove <target>{{count}} workspaces</target> from Lany Agent. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Lany Agent workspace entry.",
+          "removeWithChildrenFolder_one": "Removes this workspace and {{count}} child from Lany Agent. Folders on disk are kept.",
+          "removeWithChildrenFolder_other": "Removes this workspace and {{count}} children from Lany Agent. Folders on disk are kept.",
           "removeWithChildrenGit_one": "Deletes this workspace and {{count}} child from disk. Merged branches are deleted too.",
           "removeWithChildrenGit_other": "Deletes this workspace and {{count}} children from disk. Merged branches are deleted too.",
-          "removeWithChildrenMixed_one": "Removes this workspace and {{count}} child from Orca. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.",
-          "removeWithChildrenMixed_other": "Removes this workspace and {{count}} children from Orca. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk."
+          "removeWithChildrenMixed_one": "Removes this workspace and {{count}} child from Lany Agent. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.",
+          "removeWithChildrenMixed_other": "Removes this workspace and {{count}} children from Lany Agent. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk."
         },
         "DeleteWorktreeDirtyChangeHint": {
           "changesLost_one": "{{count}} uncommitted change will be lost",
@@ -981,8 +981,8 @@
           "removeContainedProjects_other": "Remove {{count}} contained projects"
         },
         "RemoveFolderDialog": {
-          "linkedWorkspaceWarning_one": "{{count}} workspace in this project will also be removed from Orca.",
-          "linkedWorkspaceWarning_other": "{{count}} workspaces in this project will also be removed from Orca.",
+          "linkedWorkspaceWarning_one": "{{count}} workspace in this project will also be removed from Lany Agent.",
+          "linkedWorkspaceWarning_other": "{{count}} workspaces in this project will also be removed from Lany Agent.",
           "openTerminalWarning_one": "{{count}} open terminal in this project will be closed.",
           "openTerminalWarning_other": "{{count}} open terminals in this project will be closed."
         },
@@ -1337,8 +1337,8 @@
           "differentLauncher": "{{path}} points to a different launcher.",
           "launcherMissing": "The bundled CLI launcher is missing from this Lany Agent build.",
           "noWslDistro": "No WSL distribution is available.",
-          "notOrcaLauncherScript": "{{path}} exists but is not an Lany Agent launcher script.",
-          "notOrcaSymlink": "{{path}} exists but is not an Lany Agent symlink.",
+          "notOrcaLauncherScript": "{{path}} exists but is not a Lany Agent launcher script.",
+          "notOrcaSymlink": "{{path}} exists but is not a Lany Agent symlink.",
           "olderLauncher": "{{path}} contains an older Lany Agent launcher.",
           "platformUnsupported": "CLI registration is not implemented on this platform.",
           "readlinkPermissionDenied": "Lany Agent does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.",
@@ -1397,7 +1397,7 @@
           "antigravityServerError": "Antigravity usage is not available right now. The Antigravity API returned a server error.",
           "antigravitySignedOut": "Antigravity usage is not available. Sign in with `agy` to report this account’s quota.",
           "antigravityUnsupportedSystemProxy": "Antigravity usage is not available. The OS system proxy uses a protocol (SOCKS4/QUIC) that `agy` does not support. Configure an HTTP, HTTPS, or SOCKS5 proxy under Settings → Advanced → Network.",
-          "antigravityUsageCommandUnsupported": "Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Lany Agent stopped asking rather than spend quota on it. Update `agy` and restart Orca.",
+          "antigravityUsageCommandUnsupported": "Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Lany Agent stopped asking rather than spend quota on it. Update `agy` and restart Lany Agent.",
           "chatgptAuthRequired": "ChatGPT authentication required to read rate limits",
           "claudeKeychainUnavailable": "Claude Keychain credentials unavailable",
           "claudeOauthTokenUnavailable": "Claude OAuth access token unavailable",
@@ -1617,7 +1617,7 @@
       "unevaluableSchedule": "Lany Agent could not evaluate this automation and skipped the occurrence.",
       "watchTimedOut": "Lany Agent stopped watching this run after 6h without a completion signal.",
       "workspaceHostAmbiguous": "The automation workspace spans more than one host, so Lany Agent cannot tell which one to run it on.",
-      "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca.",
+      "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Lany Agent.",
       "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
       "wslMoveInProgress": "This automation's project is moving to its WSL host, so Lany Agent skipped this run. Runs resume when the move finishes.",
       "wslMoveOwnedByHost": "This automation's project now runs on its WSL host, which runs this automation there. Lany Agent no longer runs this local copy."
@@ -1870,7 +1870,7 @@
       "toolCodexCheckFailed": "Codex could not check or connect the tools. Check its setup and try again.",
       "toolCodexNoSignInPage": "Codex gave no sign-in page for {{name}}.",
       "toolCodexNoThread": "Codex started no thread to check the tools in.",
-      "toolCredentialsRaced": "The bot’s tool credentials changed in another Orca. Try again.",
+      "toolCredentialsRaced": "The bot’s tool credentials changed in another Lany Agent. Try again.",
       "toolCredentialsUnreadable": "The bot’s saved tool credentials are unreadable. Re-enter the tool’s values.",
       "toolDestinationChanged": "The credential destination changed. Re-enter saved values or remove their rows.",
       "toolDetailsInvalid": "Tool details are invalid. Check the name, URL or executable and values.",
@@ -2103,7 +2103,7 @@
         "importFailedTryClosing": "Could not import cookies from {{browser}}. Try closing {{browser}} first.",
         "importFailedWithLog": "Could not import cookies from {{browser}}: {{detail}}. Details were written to {{logPath}}.",
         "invalidBrowserProfile": "Invalid browser profile name.",
-        "macFullDiskAccess": "macOS denied access to {{browser}} cookies. Grant Full Disk Access to Lany Agent in System Settings → Privacy & Security → Full Disk Access, then restart Orca.",
+        "macFullDiskAccess": "macOS denied access to {{browser}} cookies. Grant Full Disk Access to Lany Agent in System Settings → Privacy & Security → Full Disk Access, then restart Lany Agent.",
         "noCookies": "No cookies found in {{browser}}.",
         "noCookiesForSites": "No cookies found for {{sites}}.",
         "noRefreshSource": "There is no browser import to refresh for this profile.",
@@ -2687,7 +2687,7 @@
         "queueFull": "Too many messages were waiting for the agent, so this one was not sent.",
         "runCommandAgain": "Run /{{command}} again.",
         "runCommandWhenDone": "Run /{{command}} when it's done.",
-        "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
+        "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Lany Agent.",
         "savedConversationMissing": "{{agent}} couldn't find this chat's saved conversation.",
         "selectedModel": "the selected model",
         "sendAgainToTryOnceMore": "Send your message again to try once more.",
@@ -2838,15 +2838,15 @@
       },
       "slackMirror": {
         "channel": "Also posts to {{channel}} thread",
-        "detailChannel": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them. Tool calls and workers stay in Orca.",
-        "detailExternal": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them, including people outside your workspace. Tool calls and workers stay in Orca.",
+        "detailChannel": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them. Tool calls and workers stay in Lany Agent.",
+        "detailExternal": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them, including people outside your workspace. Tool calls and workers stay in Lany Agent.",
         "detailFallback": "Posts as {{bot}} with your name. Update in Slack to post under your name.",
-        "detailOwnDm": "Your messages and {{bot}}'s replies. Only you see this DM. Tool calls and workers stay in Orca.",
+        "detailOwnDm": "Your messages and {{bot}}'s replies. Only you see this DM. Tool calls and workers stay in Lany Agent.",
         "detailRemoved": "{{bot}} was removed from the channel.",
         "detailRemovedFrom": "{{bot}} was removed from {{channel}}.",
-        "detailSomeonesDm": "Your messages and {{bot}}'s replies. The person in this DM sees them. Tool calls and workers stay in Orca.",
-        "detailTheirDm": "Your messages and {{bot}}'s replies. {{name}} sees them in their DM. Tool calls and workers stay in Orca.",
-        "detailThread": "Your messages and {{bot}}'s replies. Everyone in the channel can see them. Tool calls and workers stay in Orca.",
+        "detailSomeonesDm": "Your messages and {{bot}}'s replies. The person in this DM sees them. Tool calls and workers stay in Lany Agent.",
+        "detailTheirDm": "Your messages and {{bot}}'s replies. {{name}} sees them in their DM. Tool calls and workers stay in Lany Agent.",
+        "detailThread": "Your messages and {{bot}}'s replies. Everyone in the channel can see them. Tool calls and workers stay in Lany Agent.",
         "detailUnavailable": "This Slack thread was deleted or its channel archived.",
         "failed": "Not posted to Slack",
         "failedEmpty": "Not posted to Slack · nothing to post",
@@ -3036,7 +3036,7 @@
         "cannotRunHere": "Lany Agent can't run this agent in a chat here.",
         "capacity": "Lany Agent on the computer running this chat has hit a request limit. Update Lany Agent there, then try again.",
         "chatNotFound": "Lany Agent can't find this chat.",
-        "chatSavedByNewerOrca": "This chat was saved by a newer Orca.",
+        "chatSavedByNewerOrca": "This chat was saved by a newer Lany Agent.",
         "clearAfterAnswer": "Answer the agent's question or approval, then run /clear.",
         "clearAfterRetry": "Retry your earlier message, then run /clear.",
         "clearAfterSending": "Your earlier message is still being sent. Run /clear once it has gone.",
@@ -3089,7 +3089,7 @@
         "restartFailed": "The agent couldn't restart.",
         "runClearWhenDone": "Run /clear when it's done.",
         "runCompactWhenDone": "Run /compact when it's done.",
-        "savedByNewerOrca": "Chats were saved by a newer Orca.",
+        "savedByNewerOrca": "Chats were saved by a newer Lany Agent.",
         "savedInOtherFolder": "This conversation was saved in another folder.",
         "sendOutcomeLost": "Lany Agent couldn't confirm your message reached the agent. Check the chat, then send it again if needed.",
         "settleEarlierMessage": "Wait for your earlier message to go through, or retry it.",
@@ -3377,16 +3377,16 @@
     "googleClientFileWebClient": "This is a Web app client. Choose a Desktop app client. {{steps}}",
     "googleReadinessUnreachable": "Couldn't reach Google.",
     "googleSignInCancelled": "The Google sign-in was cancelled.",
-    "googleSignInExpired": "The Google sign-in expired. Start again in Orca.",
-    "googleSignInFailed": "The Google sign-in failed. Start again in Orca.",
-    "googleSignInInvalidClient": "Google rejected this app’s client secret. Download the client file again and import it in Orca.",
-    "googleSignInInvalidGrant": "Google says this sign-in was already used or has expired. Start again in Orca.",
+    "googleSignInExpired": "The Google sign-in expired. Start again in Lany Agent.",
+    "googleSignInFailed": "The Google sign-in failed. Start again in Lany Agent.",
+    "googleSignInInvalidClient": "Google rejected this app’s client secret. Download the client file again and import it in Lany Agent.",
+    "googleSignInInvalidGrant": "Google says this sign-in was already used or has expired. Start again in Lany Agent.",
     "googleSignInNetwork": "Lany Agent couldn’t reach Google from this computer. Check your VPN, proxy or HTTPS inspection, then try again.",
     "googleSignInNoAccount": "Google didn’t say which account signed in. Try again.",
     "googleSignInNoRefreshToken": "Google didn’t return a lasting sign-in. Try again.",
     "googleSignInNotStarted": "The Google sign-in did not start.",
     "googleSignInPortUnavailable": "Lany Agent couldn't open a local port for Google to return to.",
-    "googleSignInRefused": "Google didn’t finish the sign-in. Start again in Orca.",
+    "googleSignInRefused": "Google didn’t finish the sign-in. Start again in Lany Agent.",
     "googleSignInSaveFailed": "Lany Agent couldn’t save the Google account on this computer. Try again.",
     "mcpServerRemoved": "Lany Agent removed this server. Your next message restarts the chat without it.",
     "noMergeInProgress": "There is no merge in progress.",
@@ -3495,8 +3495,8 @@
   },
   "projectViews": {
     "error": {
-      "tooLargeCount_one": "This view has {{count}} item — too large to render in Orca. Narrow the view's filter on GitHub.",
-      "tooLargeCount_other": "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub."
+      "tooLargeCount_one": "This view has {{count}} item — too large to render in Lany Agent. Narrow the view's filter on GitHub.",
+      "tooLargeCount_other": "This view has {{count}} items — too large to render in Lany Agent. Narrow the view's filter on GitHub."
     }
   },
   "resourceManager": {
@@ -3530,7 +3530,7 @@
       "alreadyPairedUnreadable": "This server is already paired as \"{{name}}\", whose saved settings this version of Lany Agent cannot read.",
       "alreadyPairedWslHost": "This server is already paired as \"{{name}}\". Lany Agent manages it as a WSL host, so its pairing cannot be replaced here.",
       "hostSaveFailed": "Lany Agent verified the host but could not save it. Check local settings storage and try again.",
-      "idNeedsNewerOrca": "A server with this id already exists in a format that needs a newer version of Orca.",
+      "idNeedsNewerOrca": "A server with this id already exists in a format that needs a newer version of Lany Agent.",
       "invalidPairingCode": "Invalid pairing code. Expected an orca://pair?... URL or bare pairing payload.",
       "managedDeployment": "Lany Agent runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `orca environment stop --environment <name> --yes` or use Settings > Lany Agent on your SSH hosts; for a host that is gone, run `orca environment forget --environment <name> --yes`.",
       "nameTaken": "A server named \"{{name}}\" already exists.",
@@ -3546,9 +3546,9 @@
     "startupFailure": {
       "guidance": {
         "addressInUse": "Another process may be holding the port. Restart Lany Agent to try again.",
-        "invalidPath": "Lany Agent's data folder may be missing, moved, or at a path that is too long. Restore it or use a shorter path, then restart Orca.",
+        "invalidPath": "Lany Agent's data folder may be missing, moved, or at a path that is too long. Restore it or use a shorter path, then restart Lany Agent.",
         "permissionDenied": "Lany Agent couldn't write its runtime file. Check permissions on Lany Agent's data folder, then restart.",
-        "storageUnavailable": "Your disk may be full or read-only. Free up space, then restart Orca.",
+        "storageUnavailable": "Your disk may be full or read-only. Free up space, then restart Lany Agent.",
         "unknown": "Restart Lany Agent to try again."
       }
     }
@@ -4212,7 +4212,7 @@
       "linuxPackageNoSudo": "No sudo command was found in the system directories, so Lany Agent cannot build a safe install command. Show the package and install it with your package manager.",
       "linuxPackageNotRegular": "The downloaded package is no longer a valid file in the update cache. Download the update again, or get it from the official release page.",
       "linuxPackageReadFailed": "Lany Agent could not read the downloaded package. Download the update again, or get it from the official release page.",
-      "macStagingTimeout": "macOS is still preparing the update. If this persists, quit and reopen Orca.",
+      "macStagingTimeout": "macOS is still preparing the update. If this persists, quit and reopen Lany Agent.",
       "profileStateRollbackRequired": "This build predates SQLite profile storage. Quit Lany Agent and run the current CLI’s “{{command}}” for each profile before installing it manually.",
       "rateLimitedInMinute": "GitHub rate limit reached. Try again in about a minute.",
       "rateLimitedInMinuteSignedOut": "GitHub rate limit reached. Try again in about a minute, or run `gh auth login` so Lany Agent can use your account's higher limit.",

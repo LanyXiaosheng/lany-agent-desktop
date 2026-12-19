@@ -1,4 +1,4 @@
-// The user's own agent CLI on this host, as a new chat finds it; never Orca's copy.
+// The user's own agent CLI on this host, as a new chat finds it; never Lany Agent's copy.
 
 import { access, readFile, realpath } from 'node:fs/promises'
 import { constants } from 'node:fs'
@@ -143,7 +143,7 @@ export async function findOwnAgentCli(
   const realPath =
     (volta && (await packagedFile(volta.target))) ??
     (await installedFile(program, programRealPath, findMise, env))
-  // Orca's own copies live in its data folder and update without asking.
+  // Lany Agent's own copies live in its data folder and update without asking.
   if (
     !realPath ||
     isPathInsideOrEqual(join(getProfileUserDataPath(), 'agent-runtimes'), realPath)

@@ -15,20 +15,20 @@ export const oauthLoopbackOutcomeHtml = ({ ok, heading, line }: OauthLoopbackOut
       (ok
         ? translateMain(
             'auth.callback.closeTabReturnOrca',
-            'You can close this tab and return to Orca.'
+            'You can close this tab and return to Lany Agent.'
           )
-        : translateMain('auth.callback.returnAndTryAgain', 'Return to Orca and try again.'))
+        : translateMain('auth.callback.returnAndTryAgain', 'Return to Lany Agent and try again.'))
   })
 
 export const oauthLoopbackHoldPendingHtml = (): string =>
   orcaCallbackOutcome({
     ok: null,
-    heading: translateMain('auth.callback.finishingInOrca', 'Finishing in Orca'),
+    heading: translateMain('auth.callback.finishingInOrca', 'Finishing in Lany Agent'),
     line: translateMain(
       'auth.callback.checkInOrca',
-      'Return to Orca to check whether sign-in completed.'
+      'Return to Lany Agent to check whether sign-in completed.'
     )
   })
 
 export const oauthLoopbackStrayMessage = (): string =>
-  translateMain('auth.callback.nothingToFinish', 'Nothing to finish here. Return to Orca.')
+  translateMain('auth.callback.nothingToFinish', 'Nothing to finish here. Return to Lany Agent.')

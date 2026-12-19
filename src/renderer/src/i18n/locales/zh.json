@@ -10467,7 +10467,7 @@
           "0e8b2a520d": "忽略 orca.yaml，仅运行本地命令",
           "83dc78202a": "仅限本地",
           "29397e8bbc": "仅运行已提交的仓库命令，忽略本地命令",
-          "d88b6ff88f": "仅 Orca.yaml",
+          "d88b6ff88f": "仅 orca.yaml",
           "99e3264a49": "仅在选择时运行安装程序",
           "15debc1fd9": "默认跳过",
           "022ba10cf2": "自动运行安装程序",
@@ -12690,7 +12690,7 @@
             "d141897c90": "命令源和 orca.yaml 详细信息",
             "cc11699c3d": "高级",
             "bf460fded8": "yaml",
-            "9cad92fe77": "Orca.yaml 挂钩",
+            "9cad92fe77": "orca.yaml 挂钩",
             "6b80f7d3c8": "本地设置脚本",
             "a1a4c51d58": "归档命令",
             "fbfd2386e8": "归档脚本",
@@ -13785,7 +13785,7 @@
                 "tickets": "工单",
                 "issues": "议题",
                 "skill": "技能",
-                "orcaLinear": "Orca-线性"
+                "orcaLinear": "orca-linear"
               }
             }
           }

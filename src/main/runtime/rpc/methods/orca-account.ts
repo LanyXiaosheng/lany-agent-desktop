@@ -17,7 +17,9 @@ let subscriptionSeq = 0
 async function server(): Promise<OrcaServerSignIn> {
   const installed = await resolveOrcaServerSignIn()
   if (!installed) {
-    throw new Error('Signing in to Orca is not available on this host. Update Orca on it.')
+    throw new Error(
+      'Signing in to Lany Agent is not available on this host. Update Lany Agent on it.'
+    )
   }
   return installed
 }

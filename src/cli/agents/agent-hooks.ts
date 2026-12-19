@@ -114,7 +114,7 @@ async function updateRunningRuntime(client: RuntimeClient, enabled: boolean): Pr
     if (status.legacyPidRunning) {
       throw new RuntimeClientError(
         'runtime_error',
-        'Orca is running but unavailable. Retry when it responds, or stop Orca before changing agent hooks offline.'
+        'Lany Agent is running but unavailable. Retry when it responds, or stop Lany Agent before changing agent hooks offline.'
       )
     }
     return false
@@ -195,7 +195,7 @@ export const AGENT_HOOK_HANDLERS: Record<string, CommandHandler> = {
         if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
           throw new RuntimeClientError(
             'incompatible_runtime',
-            'This Orca server does not report agent hook status yet. Update the server and try again.'
+            'This Lany Agent server does not report agent hook status yet. Update the server and try again.'
           )
         }
         throw error

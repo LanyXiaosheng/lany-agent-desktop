@@ -39,11 +39,11 @@ export type BotHostNoticeState =
   | { kind: 'update-needed' }
   /** Its link waits on its sign-in, but its account couldn't be read: Try again reads it. */
   | { kind: 'unread' }
-  /** A build without Orca Cloud sign-in, for links that need one. */
+  /** A build without Lany Agent Cloud sign-in, for links that need one. */
   | { kind: 'unconfigured' }
   | null
 
-/** The notice for a server bot, from its host's own account, its connector and its Orca's version. */
+/** The notice for a server bot, from its host's own account, its connector and its Lany Agent's version. */
 export function botHostNoticeState(input: {
   account: OrcaAccountServerStatus | null
   connector: BotHostConnectorStatus | undefined
@@ -141,7 +141,7 @@ function SignInWaiting({
           {firstSignIn
             ? t(
                 'bots.host.signIn.waitingFirstSystemBrowser',
-                'Log in with the Orca account {{host}} should use in your browser. Check the page shows {{code}}.',
+                'Log in with the Lany Agent account {{host}} should use in your browser. Check the page shows {{code}}.',
                 { host, code }
               )
             : t(
@@ -293,7 +293,7 @@ function ServerNotice({
           <p>
             {t(
               'bots.host.notice.updateNeeded',
-              'Update Orca on {{host}} to set up {{name}}’s connectors from here.',
+              'Update Lany Agent on {{host}} to set up {{name}}’s connectors from here.',
               { host, name }
             )}
           </p>
@@ -308,20 +308,26 @@ function ServerNotice({
           </>
         )
       case 'unreachable':
-        return line(t('bots.host.notice.unreachable', '{{host}} can’t reach Orca Cloud.', { host }))
+        return line(
+          t('bots.host.notice.unreachable', '{{host}} can’t reach Lany Agent Cloud.', { host })
+        )
       case 'cant-save':
         return (
           <>
             {line(
-              t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
-                host,
-                reason: state.reason
-              })
+              t(
+                'bots.host.notice.cantSave',
+                '{{host}} can’t save a Lany Agent sign-in: {{reason}}',
+                {
+                  host,
+                  reason: state.reason
+                }
+              )
             )}
             <p>
               {t(
                 'bots.host.notice.cantSaveNext',
-                'Unlock or set up a keychain on {{host}} and restart Orca there, then sign it in here.',
+                'Unlock or set up a keychain on {{host}} and restart Lany Agent there, then sign it in here.',
                 { host }
               )}
             </p>
@@ -332,11 +338,15 @@ function ServerNotice({
           <>
             {line(
               state.email
-                ? t('bots.host.notice.lapsed', '{{host}}’s Orca sign-in for {{email}} changed.', {
-                    host,
-                    email: state.email
-                  })
-                : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Orca sign-in changed.', {
+                ? t(
+                    'bots.host.notice.lapsed',
+                    '{{host}}’s Lany Agent sign-in for {{email}} changed.',
+                    {
+                      host,
+                      email: state.email
+                    }
+                  )
+                : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Lany Agent sign-in changed.', {
                     host
                   })
             )}
@@ -350,11 +360,13 @@ function ServerNotice({
               ? line(
                   joinSentences(
                     [
-                      t('bots.host.notice.signedOut', '{{host}} is signed out of Orca.', { host }),
+                      t('bots.host.notice.signedOut', '{{host}} is signed out of Lany Agent.', {
+                        host
+                      }),
                       state.linkedTo?.email === null
                         ? t(
                             'bots.host.notice.linksBelongElsewhere',
-                            '{{name}}’s connectors belong to another Orca account.',
+                            '{{name}}’s connectors belong to another Lany Agent account.',
                             { name }
                           )
                         : state.linkedTo?.email
@@ -370,7 +382,7 @@ function ServerNotice({
               : line(
                   t(
                     'bots.host.notice.signedOutFirst',
-                    '{{host}} is signed out of Orca, so {{name}} can’t use Slack, Linear or GitHub yet.',
+                    '{{host}} is signed out of Lany Agent, so {{name}} can’t use Slack, Linear or GitHub yet.',
                     { host, name }
                   )
                 )}

@@ -81,8 +81,8 @@ export class RuntimeEnvironmentSidecarInvalidError extends Error {
   constructor(path: string, environmentId?: string) {
     super(
       environmentId === undefined
-        ? `Could not read Orca environment links at ${path}; the file is invalid.`
-        : `Could not read the Orca environment link for ${environmentId} at ${path}; it may need a newer version of Orca.`
+        ? `Could not read Lany Agent environment links at ${path}; the file is invalid.`
+        : `Could not read the Lany Agent environment link for ${environmentId} at ${path}; it may need a newer version of Lany Agent.`
     )
     this.name = 'RuntimeEnvironmentSidecarInvalidError'
   }

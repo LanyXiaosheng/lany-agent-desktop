@@ -83,7 +83,7 @@ export function statusFromState(
         state: 'partial',
         configPath: pluginPath,
         managedHooksPresent: false,
-        detail: 'Amp Orca status plugin exists but is not Orca-managed'
+        detail: 'Amp Lany Agent status plugin exists but is not Lany Agent-managed'
       }
     case 'error':
       return {

@@ -33,7 +33,7 @@ describe('WindowsUserPathRegistryReader localization', () => {
     })
     expect(await missingKey.read()).toEqual({
       state: 'unknown',
-      detail: 'Orca could not read the Windows user PATH registry key.'
+      detail: 'Lany Agent could not read the Windows user PATH registry key.'
     })
 
     const unsupportedFormat = new WindowsUserPathRegistryReader({
@@ -55,7 +55,7 @@ describe('WindowsUserPathRegistryReader localization', () => {
     })
     expect(await thrownRead.read()).toEqual({
       state: 'unknown',
-      detail: 'Orca could not read the Windows user PATH registry value.'
+      detail: 'Lany Agent could not read the Windows user PATH registry value.'
     })
   })
 
@@ -105,7 +105,7 @@ describe('WindowsUserPathRegistryReader localization', () => {
     })
     expect(await missingKey.read()).toEqual({
       state: 'unknown',
-      detail: 'Orca could not read the Windows user PATH registry key.'
+      detail: 'Lany Agent could not read the Windows user PATH registry key.'
     })
   })
 })

@@ -79,7 +79,7 @@ afterEach(() => {
 })
 
 describe('reconcileCodexHookEntriesInHome', () => {
-  it('reinstalls approvals when the user edits config.toml outside Orca', async () => {
+  it('reinstalls approvals when the user edits config.toml outside Lany Agent', async () => {
     const home = createHome()
     writeFileSync(
       home.tomlPath,
@@ -122,7 +122,7 @@ describe('reconcileCodexHookEntriesInHome', () => {
     expect(repairedToml).toContain('trust_level = "trusted"')
   })
 
-  it('reinstalls a modified same-length hash edited in place outside Orca', async () => {
+  it('reinstalls a modified same-length hash edited in place outside Lany Agent', async () => {
     const home = createHome('same-length-edit')
     await reconcileCodexHookEntriesInHome(home, {
       hashes: HASHES,
@@ -150,7 +150,7 @@ describe('reconcileCodexHookEntriesInHome', () => {
     })
   })
 
-  it('reinstalls Orca hooks and approvals when the user edits hooks.json outside Orca', async () => {
+  it('reinstalls Lany Agent hooks and approvals when the user edits hooks.json outside Lany Agent', async () => {
     const home = createHome('hooks-edit')
     await reconcileCodexHookEntriesInHome(home, {
       hashes: HASHES,
@@ -180,7 +180,7 @@ describe('reconcileCodexHookEntriesInHome', () => {
     })
   })
 
-  it('rebuilds a NUL-filled hooks.json from its .bak even when Orca hooks are already there', async () => {
+  it('rebuilds a NUL-filled hooks.json from its .bak even when Lany Agent hooks are already there', async () => {
     const home = createHome('nul-filled')
     const args = { hashes: HASHES, isEnabled: () => true, convertOlderForms: false }
     writeFileSync(

@@ -1,5 +1,5 @@
-// What item mail tells the bot (Orca's voice, workflow only). The owner's and other chats' words are
-// fenced, so a comment can't pose as Orca's instructions; each mail names its event for `show --after`.
+// What item mail tells the bot (Lany Agent's voice, workflow only). The owner's and other chats' words are
+// fenced, so a comment can't pose as Lany Agent's instructions; each mail names its event for `show --after`.
 import { fenceQuotedText, inlineUntrusted } from '../../shared/quoted-text-fence'
 import { agentSessionAttachmentUploadIdOfPath } from '../../shared/agent-session/agent-session-attachments'
 import { BOT_QUIET_MARKER } from '../../shared/bot-quiet-result'
@@ -72,7 +72,7 @@ export function botItemChangeMail(
           ? 'Your other chat'
           : (reassignedFromName(lead?.event, actor.botId) ?? 'Another agent')
         : actor?.kind === 'orca'
-          ? 'Orca'
+          ? 'Lany Agent'
           : null
   const lines = changes.flatMap((change) => {
     const what = changeWords(change.event)
@@ -298,7 +298,7 @@ function isAnswer(event: BotItemEventRecord): boolean {
   return event.kind === 'commented' && typeof event.data.answers === 'string'
 }
 
-/** Orca's 3-day check-back on a note-only Waiting item. */
+/** Lany Agent's 3-day check-back on a note-only Waiting item. */
 function isWaitingCheckBack(event: BotItemEventRecord): boolean {
   return (
     event.kind === 'commented' &&

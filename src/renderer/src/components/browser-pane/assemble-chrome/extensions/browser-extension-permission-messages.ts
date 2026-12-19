@@ -120,7 +120,7 @@ function hostMessage(hostPermissions: string[], t: Translate = translate): strin
   )
 }
 
-/** Riskiest first. Why skip unsupported ones: the list must not promise what Orca does not do. */
+/** Riskiest first. Why skip unsupported ones: the list must not promise what Lany Agent does not do. */
 export function describeBrowserExtensionAccess(
   permissions: string[],
   hostPermissions: string[],
@@ -148,12 +148,12 @@ function featureLabel(feature: UnsupportedBrowserExtensionFeature): string {
   }
 }
 
-/** What the extension asks for that Orca cannot do yet. */
+/** What the extension asks for that Lany Agent cannot do yet. */
 export function browserExtensionUnsupportedFeatureLabels(permissions: string[]): string[] {
   return unsupportedBrowserExtensionFeatures(permissions).map(featureLabel)
 }
 
-/** One calm line naming what the extension asks for that Orca cannot do yet, or null. */
+/** One calm line naming what the extension asks for that Lany Agent cannot do yet, or null. */
 export function describeUnsupportedBrowserExtensionFeatures(
   permissions: string[],
   t: Translate = translate
@@ -162,7 +162,7 @@ export function describeUnsupportedBrowserExtensionFeatures(
   if (features.length === 0) {
     return null
   }
-  return t('browserExtensions.unsupported.line', 'Not available in Orca yet: {{features}}.', {
+  return t('browserExtensions.unsupported.line', 'Not available in Lany Agent yet: {{features}}.', {
     features: features.join(', ')
   })
 }

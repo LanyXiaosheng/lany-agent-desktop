@@ -23,7 +23,7 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       const resources = join(app, mac ? 'Resources' : 'resources')
       const name = mac ? 'orca' : 'orca-ide'
       const launcher = join(resources, 'bin', name)
-      const electron = join(app, mac ? 'MacOS/Orca' : 'orca-ide')
+      const electron = join(app, mac ? 'MacOS/Lany Agent' : 'orca-ide')
       const metadata = join(resources, 'app.asar.unpacked/out/package.json')
       for (const file of [launcher, electron, metadata]) {
         mkdirSync(dirname(file), { recursive: true })
@@ -63,7 +63,7 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       writeFileSync(join(runtime, 'orca-runtime'), `#!/bin/sh\necho "${output}"\n`, { mode: 0o755 })
     }
 
-    it('reads the version once and falls back to the capital-Orca runtime', () => {
+    it('reads the version once and falls back to the capital-Lany Agent runtime', () => {
       const { custom, config, run } = fixture()
       mkdirSync(join(custom, 'runtime/bun-aot'), { recursive: true })
       install(join(config, 'Orca'), '$@')

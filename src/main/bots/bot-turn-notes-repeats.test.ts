@@ -1,6 +1,6 @@
 // End-to-end checks for the two turn-note repeat fixes:
 // 1. Worker-report turns do not advance the unanswered-question 5-turn counter (person turns do).
-// 2. Idle-item notes persist across a simulated Orca restart in botContextKeys.
+// 2. Idle-item notes persist across a simulated Lany Agent restart in botContextKeys.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
@@ -319,7 +319,7 @@ it('does not advance the unanswered-question counter on worker-report turns, and
   )
 })
 
-it('persists the idle-item note across a simulated Orca restart without repeating', async () => {
+it('persists the idle-item note across a simulated Lany Agent restart without repeating', async () => {
   const chat = await setupWiredChat()
   items!.add(
     {

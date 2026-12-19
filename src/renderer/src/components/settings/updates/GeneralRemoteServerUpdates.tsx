@@ -354,11 +354,11 @@ export function GeneralRemoteServerUpdates({
     <SearchableSetting
       title={t(
         'auto.components.settings.GeneralRemoteServerUpdates.fdd271abf0',
-        'Remote Orca servers'
+        'Remote Lany Agent servers'
       )}
       description={t(
         'auto.components.settings.GeneralRemoteServerUpdates.description',
-        'Check and update paired Orca servers from this client.'
+        'Check and update paired Lany Agent servers from this client.'
       )}
       keywords={getRemoteServerUpdatesSearchEntry().keywords}
       forceVisible={forceVisible}

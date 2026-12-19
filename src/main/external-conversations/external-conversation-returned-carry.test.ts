@@ -321,7 +321,7 @@ function insertOldCard(): void {
   )
 }
 
-it('reads a returned card an earlier Orca saved', () => {
+it('reads a returned card an earlier Lany Agent saved', () => {
   insertOldCard()
   const next = sendNext('next', 'ping')
   expect(next.body.blocks).toEqual([
@@ -333,7 +333,7 @@ it('reads a returned card an earlier Orca saved', () => {
   expect(returnedIds()).toEqual([])
 })
 
-it('carries an earlier Orca’s card ahead of a newer one', () => {
+it('carries an earlier Lany Agent’s card ahead of a newer one', () => {
   insertOldCard()
   failedStart('new', asked('d-new', 'newer'), 'notSignedIn', NOW + 60_000)
   // The newer failure sits ahead of it in the queue.
@@ -401,7 +401,7 @@ it('a member’s request the owner’s message carries never acts for the owner,
   expect(turnActsForOwner(again.body)).toBe(false)
 })
 
-it('a carrying message an earlier Orca saved, with no carried askers, reads as before', () => {
+it('a carrying message an earlier Lany Agent saved, with no carried askers, reads as before', () => {
   const owners = asked('d-o', 'me too', THREAD, [], OWNER)
   expect(
     turnActsForOwner({ ...owners, carriedCards: [{ messageId: 'm', fingerprint: 'f' }] })
@@ -447,7 +447,7 @@ it('a chain of failed starts from two senders keeps one stamp each, newest first
   expect(stamps.every((each) => each.length <= 2)).toBe(true)
 })
 
-it('a card an earlier Orca saved with repeated stamps carries each sender once', () => {
+it('a card an earlier Lany Agent saved with repeated stamps carries each sender once', () => {
   const dana = person('U_DANA', 'member')
   failedStart('old', {
     ...asked('d-old', 'old', THREAD, [], OWNER),

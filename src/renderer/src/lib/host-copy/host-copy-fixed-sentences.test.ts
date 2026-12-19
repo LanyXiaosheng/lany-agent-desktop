@@ -11,10 +11,12 @@ describe('fixed journal and command sentences', () => {
   })
 
   it('keeps the English hosts stored and sent before', () => {
-    expect(HOST_COPY.claudeUnrenderableContent).toBe('Claude sent content Orca cannot display yet')
+    expect(HOST_COPY.claudeUnrenderableContent).toBe(
+      'Claude sent content Lany Agent cannot display yet'
+    )
     expect(HOST_COPY.commandNotStarted).toBe('The command has not started yet.')
     expect(HOST_COPY.piDialogTooLarge).toBe(
-      'Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it.'
+      'Pi requested a dialog that was too large or exceeded the open dialog limit, so Lany Agent cancelled it.'
     )
   })
 

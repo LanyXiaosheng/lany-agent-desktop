@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Capture one-shot macOS launch diagnostics for a published Orca release.
+# Capture one-shot macOS launch diagnostics for a published Lany Agent release.
 #
 # Usage:
 #   ORCA_DIAGNOSTIC_TAG=v1.4.42-rc.1 bash config/scripts/diagnostics/macos-launch/macos-launch-diagnostics.sh
@@ -26,7 +26,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       cat <<'EOF'
-Capture one-shot macOS launch diagnostics for a published Orca release.
+Capture one-shot macOS launch diagnostics for a published Lany Agent release.
 
 Usage:
   ORCA_DIAGNOSTIC_TAG=v1.4.42-rc.1 bash config/scripts/diagnostics/macos-launch/macos-launch-diagnostics.sh
@@ -121,7 +121,7 @@ write_environment_report() {
     echo "## shell"
     echo "$SHELL"
     echo
-    echo "## current Orca processes before diagnostics"
+    echo "## current Lany Agent processes before diagnostics"
     pgrep -fl 'Orca|orca' || true
   } >"$OUT_DIR/environment.txt"
 }
@@ -134,7 +134,7 @@ ensure_no_existing_orca() {
   fi
 
   {
-    echo "An Orca process is already running. Close Orca and run this script again."
+    echo "A Lany Agent process is already running. Close Lany Agent and run this script again."
     echo
     ps -p "$(printf '%s' "$existing" | paste -sd, -)" -o pid=,ppid=,command= || true
   } | tee "$OUT_DIR/existing-orca-process.txt" >&2

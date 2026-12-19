@@ -34,7 +34,7 @@ export const getCheckForUpdatesSearchEntry = createLocalizedCatalog((): Settings
   ),
   description: translate(
     'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
-    'Check for app updates and install a newer Orca version.'
+    'Check for app updates and install a newer Lany Agent version.'
   ),
   keywords: [
     ...translateSearchKeyword('settings.general.search.keywords.about', 'about'),
@@ -84,11 +84,11 @@ export const getRemoteServerUpdatesSearchEntry = createLocalizedCatalog(
   (): SettingsSearchEntry => ({
     title: translate(
       'auto.components.settings.GeneralRemoteServerUpdates.fdd271abf0',
-      'Remote Orca servers'
+      'Remote Lany Agent servers'
     ),
     description: translate(
       'auto.components.settings.GeneralRemoteServerUpdates.description',
-      'Check and update paired Orca servers from this client.'
+      'Check and update paired Lany Agent servers from this client.'
     ),
     keywords: [
       ...translateSearchKeyword(

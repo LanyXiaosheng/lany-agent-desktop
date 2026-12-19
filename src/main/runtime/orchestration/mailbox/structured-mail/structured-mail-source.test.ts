@@ -76,12 +76,12 @@ describe('structured mail conversation routing', () => {
     }
   )
 
-  it('keeps mail from an Orca-started Dispatch in Orca', () => {
+  it('keeps mail from a Lany Agent-started Dispatch in Lany Agent', () => {
     expect(deliveredAfter('failed')).toBe(false)
   })
 })
 
-it("sends the owner's answer to an item question a thread asked back to that thread, and only Orca's item mail", () => {
+it("sends the owner's answer to an item question a thread asked back to that thread, and only Lany Agent's item mail", () => {
   const db = new OrchestrationDb(':memory:')
   const asker = 'orca_session_id:11111111-1111-4111-8111-111111111111'
   const other = 'orca_session_id:22222222-2222-4222-8222-222222222222'
@@ -114,7 +114,7 @@ it("sends the owner's answer to an item question a thread asked back to that thr
     }
 
     expect(answersThere('orca:items', asker)).toBe(true)
-    // Another chat reading it, item mail no thread asked, and anyone else's payload stay in Orca.
+    // Another chat reading it, item mail no thread asked, and anyone else's payload stay in Lany Agent.
     expect(answersThere('orca:items', asker, other)).toBe(false)
     expect(answersThere('orca:items', undefined)).toBe(false)
     expect(answersThere(other, asker)).toBe(false)
@@ -210,7 +210,7 @@ describe('structured mail wake notes', () => {
   const threadPlace = 'Slack #release-check'
   const itemAnswer =
     "if this needs an answer, give it on the item with `orca bot item comment <n> --text '...'`, attaching any files with `--file <path>` on that comment."
-  const staysInOrca = `this mail did not come from ${threadPlace}, so your final message stays in Orca.`
+  const staysInOrca = `this mail did not come from ${threadPlace}, so your final message stays in Lany Agent.`
   const threadReply = `[Orca: your final message and \`orca bot reply\` (with any files) go to ${threadPlace}.]`
 
   afterEach(() => db?.close())
@@ -321,7 +321,7 @@ describe('structured mail wake notes', () => {
       () => itemMail('commented'),
       true,
       false,
-      `[Orca: ${itemAnswer} This mail did not come from ${threadPlace}, so your final message stays in Orca.]`
+      `[Orca: ${itemAnswer} This mail did not come from ${threadPlace}, so your final message stays in Lany Agent.]`
     ],
     [
       'non-comment item mail (owner close) on an unbound chat',
@@ -333,7 +333,7 @@ describe('structured mail wake notes', () => {
     ['thread-routed peer answer mail', peerAnswer, true, true, threadReply],
     ['connector-started worker report', () => workerReport('connector'), true, true, threadReply],
     [
-      'Orca-started worker report on a bound chat',
+      'Lany Agent-started worker report on a bound chat',
       () => workerReport(),
       true,
       false,

@@ -48,7 +48,7 @@ const SENT_ENGLISH: [AutomationAgentNamedFailureCode, string, string][] = [
   ],
   [
     'agentResultNotRecorded',
-    `Orca restarted before this run's result was recorded. Open ${agent}'s chat to see how it ended.`,
+    `Lany Agent restarted before this run's result was recorded. Open ${agent}'s chat to see how it ended.`,
     `Orca 在記錄此次執行的結果前已重新啟動。請開啟 ${agent} 的聊天，查看執行結果。`
   ],
   [
@@ -58,7 +58,7 @@ const SENT_ENGLISH: [AutomationAgentNamedFailureCode, string, string][] = [
   ],
   [
     'agentUnconfirmedAfterRestart',
-    `${agent} could not confirm this run after Orca restarted. Open its workspace before running again.`,
+    `${agent} could not confirm this run after Lany Agent restarted. Open its workspace before running again.`,
     `Orca 重新啟動後，${agent} 無法確認此次執行。請先開啟其工作區，再重新執行。`
   ],
   [

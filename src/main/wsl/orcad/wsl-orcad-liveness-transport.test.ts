@@ -43,7 +43,7 @@ import { openWslOrcadWatch, unverifiableWslOrcadWatch } from './wsl-orcad-watch'
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 
 /**
- * How the stop reaches Orca when `wsl --terminate` lands during a loop self-test: its note (holder
+ * How the stop reaches Lany Agent when `wsl --terminate` lands during a loop self-test: its note (holder
  * exit, bridge) one turn after the loop's wsl.exe ends, or never (an adopted holder, no bridges).
  */
 type StopOrder = 'note-after-exit' | 'no-note'

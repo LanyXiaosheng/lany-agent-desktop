@@ -136,7 +136,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       ) {
         return refuse('busy')
       }
-      // A conversation started outside Orca holds no claim; it may have appeared during that await.
+      // A conversation started outside Lany Agent holds no claim; it may have appeared during that await.
       if (await liveElsewhere()) {
         return refuse('busy')
       }

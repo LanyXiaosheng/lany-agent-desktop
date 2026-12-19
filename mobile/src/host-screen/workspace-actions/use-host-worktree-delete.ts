@@ -7,7 +7,7 @@ export function removeHostErrorMessage(unavailable: boolean): string {
   return unavailable
     ? translate(
         'host.removalRefusal.useAppHostList',
-        'Remove this host from the host list in the Orca app.'
+        'Remove this host from the host list in the Lany Agent app.'
       )
     : translate(
         'hostScreen.worktreeActions.removeHostFailed',

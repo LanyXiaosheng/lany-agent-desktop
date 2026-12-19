@@ -24,7 +24,7 @@ export function buildPosixHookMetadataCacheLines(): string[] {
   return [
     'orca_hook_cache_file() {',
     '  orca_hook_cache_path=',
-    // A stale variable must not create state for an absent Orca installation.
+    // A stale variable must not create state for an absent Lany Agent installation.
     '  [ -r "${ORCA_AGENT_HOOK_ENDPOINT:-}" ] || return 1',
     '  orca_hook_cache_id=$ORCA_PANE_KEY',
     // Name it like the spool file, which may sit on a Windows drive under WSL.
@@ -99,7 +99,7 @@ export function buildPosixAgentHookPostCommand(
   const indent = options.indent ?? '  '
   // Only Claude's and Codex's scripts capture this; the host checks the attachment before trusting it.
   const tmux = source === 'claude' || source === 'codex'
-  // Names the decision format the script prints; absent, Orca never waits on plugins.
+  // Names the decision format the script prints; absent, Lany Agent never waits on plugins.
   const decisionLine = options.decisionHeaderVar
     ? `-H "X-Orca-Hook-Decision: \${${options.decisionHeaderVar}:-}" \\`
     : null

@@ -64,7 +64,7 @@ const replyLine = (stepIndex: number, text: string) =>
     content: text
   })
 
-/** The `<USER_REQUEST>` agy 1.5.25 writes for Orca's prompt: its text blocks joined with nothing
+/** The `<USER_REQUEST>` agy 1.5.25 writes for Lany Agent's prompt: its text blocks joined with nothing
  *  between them, images and U+200B dropped (observed over `agy acp`). */
 async function agyRecordedRequest(
   journal: Journal,
@@ -151,7 +151,7 @@ async function seedRoomTurns(harness: Harness, sessionId: string) {
     source?: { kind: string }
     context: string
   }[] = [
-    // Agent mail gets Orca's context as its own leading block.
+    // Agent mail gets Lany Agent's context as its own leading block.
     {
       own: {
         kind: 'message',
@@ -204,7 +204,7 @@ const userItemIds = (items: Awaited<ReturnType<Harness['readItems']>>) =>
     item.body.kind === 'message' && item.body.role === 'user' ? [item.itemId] : []
   )
 
-it('keeps native turns whose Orca context went to agy as separate blocks', async () => {
+it('keeps native turns whose Lany Agent context went to agy as separate blocks', async () => {
   const sessionId = 'session-59497-context-blocks'
   const harness = await setupAntigravityReconcileHarness(sessionId)
   const { requests, transcript, cursor } = await seedRoomTurns(harness, sessionId)
@@ -234,7 +234,7 @@ const seedTurn = (
     turnIndex
   })
 
-it('preserves pre-#60026 glued Orca context turns, strips prefixes on import, and stays aligned with raw native prompts', async () => {
+it('preserves pre-#60026 glued Lany Agent context turns, strips prefixes on import, and stays aligned with raw native prompts', async () => {
   const sessionId = 'session-60491-glued-and-import-cleanup'
   const harness = await setupAntigravityReconcileHarness(sessionId)
   const idle =
@@ -259,7 +259,7 @@ it('preserves pre-#60026 glued Orca context turns, strips prefixes on import, an
   expect(opened.journal.cursor()).toEqual(cursorBefore)
   expect(userItemIds(await harness.readItems(opened.journal))).toEqual(['orca:op-1', 'orca:op-2'])
 
-  // An actual edit after an Orca block rewinds only that turn and strips the prefix on import.
+  // An actual edit after a Lany Agent block rewinds only that turn and strips the prefix on import.
   const edited = [
     userLine(0, `${idle}${batched}`),
     replyLine(1, 'Reviewed.'),

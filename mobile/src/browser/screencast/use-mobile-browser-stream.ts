@@ -31,6 +31,8 @@ import { createBrowserFramePacer } from './browser-frame-pacer'
 import { createBrowserScreencastAckScheduler } from './browser-screencast-ack-scheduler'
 import { useMobileBrowserRequest } from '../page-interaction/use-mobile-browser-request'
 
+const UPDATE_APP_FALLBACK = 'Update the Lany Agent app to stream browser tabs here.'
+
 type MobileBrowserStreamArgs = {
   addressFocusedRef: { current: boolean }
   binaryScreencastGranted: boolean
@@ -187,9 +189,7 @@ export function useMobileBrowserStream(args: MobileBrowserStreamArgs) {
       setBusy(false)
       if (!binaryScreencastGranted) {
         // Check app-local limitation before desktop reply; desktop updates cannot change phone build.
-        setError(
-          translate('browser.stream.updateApp', 'Update the Orca app to stream browser tabs here.')
-        )
+        setError(translate('browser.stream.updateApp', UPDATE_APP_FALLBACK))
       } else if (screencastSupported === false) {
         // Every host new enough to pair streams when it has a browser window, so a refusal means it has none.
         setError(

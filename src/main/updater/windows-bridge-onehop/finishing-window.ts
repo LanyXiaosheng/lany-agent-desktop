@@ -5,7 +5,7 @@ import classicIcon from '../../../../resources/icon.png?asset'
 import { showWindowWithoutStealingFocus } from '../../window/activation/foreground-activation-policy'
 import { isQuittingForUpdate } from '../updater-service-slot'
 
-export const FINISHING_UPDATE_WINDOW_TITLE = 'Orca Setup'
+export const FINISHING_UPDATE_WINDOW_TITLE = 'Lany Agent Setup'
 
 const WINDOW_WIDTH = 383
 const WINDOW_HEIGHT = 154
@@ -126,7 +126,7 @@ function getCenteredNsisBounds(): { x?: number; y?: number } {
 
 export function createFinishingUpdateWindow(): FinishingUpdateWindowHandle {
   const position = getCenteredNsisBounds()
-  // Match NSIS "Orca Setup" dialog: 383x154 light frame, minimize enabled, maximize/close disabled,
+  // Match NSIS "Lany Agent Setup" dialog: 383x154 light frame, minimize enabled, maximize/close disabled,
   // and omit `icon` so Windows uses Orca.exe's native multi-res resources/build/icon.ico resource.
   const win = new BrowserWindow({
     width: WINDOW_WIDTH,

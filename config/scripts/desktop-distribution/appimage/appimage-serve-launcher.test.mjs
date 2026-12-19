@@ -56,7 +56,7 @@ process.exit(17);
           executableName: 'orca-ide',
           productName: 'Orca',
           productFilename: 'Orca',
-          desktopEntry: '[Desktop Entry]\nType=Application\nName=Orca\nExec=AppRun\n',
+          desktopEntry: '[Desktop Entry]\nType=Application\nName=Lany Agent\nExec=AppRun\n',
           icons: [{ file: icon, size: 128 }]
         }
       })

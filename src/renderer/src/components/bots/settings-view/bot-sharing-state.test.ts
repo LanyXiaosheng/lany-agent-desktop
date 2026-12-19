@@ -3,8 +3,8 @@ import { BotSharesSchema } from '../../../../../shared/bots/bot-team-shares'
 import type { BotShareLink } from '../sharing/use-bot-share-link'
 import { botSharingState, botSharingValue } from './bot-sharing-state'
 
-// Stored as older Orca wrote them: no acceptedAt, emailedAt or homeSessionId, plus an entry a newer
-// Orca wrote, which is dropped on its own.
+// Stored as older Lany Agent wrote them: no acceptedAt, emailedAt or homeSessionId, plus an entry a newer
+// Lany Agent wrote, which is dropped on its own.
 const STORED = BotSharesSchema.parse([
   {
     kind: 'account',
