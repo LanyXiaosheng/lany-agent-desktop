@@ -1,5 +1,15 @@
 import React from 'react'
-import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
+import {
+  BookOpen,
+  CalendarClock,
+  EyeOff,
+  Files,
+  LayoutGrid,
+  Search,
+  Smartphone,
+  SquarePen,
+  Zap
+} from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
@@ -20,6 +30,7 @@ import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
 import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-ownership-client'
 import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-create-target'
 import { appStoreActions } from '@/store/actions'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -101,9 +112,12 @@ const SidebarNav = React.memo(function SidebarNav({
   const showSkillsButton = useAppStoreKey('settings', (settings) =>
     shouldShowSkillsButton(settings)
   )
+  const { cleanMode } = useLanyPreferences()
   const automationsActive = activeView === 'automations'
   // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Lany Agent Mobile live on the rail instead.
-  const appRailVisible = useAppStore(selectAppRailVisible)
+  // In Lany Clean Agent-First mode, the rail is hidden and flat navigation lives in the single sidebar.
+  const appRailVisible = useAppStore(selectAppRailVisible) && !cleanMode
+  const effectiveShowSkillsButton = showSkillsButton || cleanMode
   const mobileActive = activeView === 'mobile'
   const artifactsActive = activeView === 'artifacts'
   const skillsActive = activeView === 'skills'
@@ -124,54 +138,80 @@ const SidebarNav = React.memo(function SidebarNav({
     void updateSettings({ showSkillsButton: false })
   }, [updateSettings])
 
+  const handleNewTask = React.useCallback(() => {
+    if (repos.length === 0) {
+      openModal('add-repo')
+      return
+    }
+    openModal('new-workspace-composer', {
+      ...(projectScoped && projectClaim?.repoId ? { initialRepoId: projectClaim.repoId } : {}),
+      telemetrySource: 'sidebar'
+    })
+  }, [openModal, projectClaim?.repoId, projectScoped, repos.length])
+
+  const searchAriaLabel = projectName
+    ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
+        project: projectName
+      })
+    : botsEnabled
+      ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
+      : t('auto.components.sidebar.SidebarNav.0c3395fd32', 'Search worktrees and browser tabs')
+
   return (
     <div
-      className="flex flex-col gap-0.5 px-2 pt-2 pb-1"
+      className="flex flex-col gap-0.5 px-2 pt-1.5 pb-1.5"
       data-contextual-tour-target="sidebar-navigation"
     >
-      <button
-        type="button"
-        onClick={() => openModal('worktree-palette')}
-        onPointerEnter={WorktreeJumpPalette.preload}
-        onFocus={WorktreeJumpPalette.preload}
-        aria-label={
-          projectName
-            ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
-                project: projectName
-              })
-            : botsEnabled
-              ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
-              : t(
-                  'auto.components.sidebar.SidebarNav.0c3395fd32',
-                  'Search worktrees and browser tabs'
-                )
-        }
-        className="group flex w-full items-center gap-2 rounded-md bg-worktree-sidebar-foreground/5 px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/60 transition-colors hover:bg-worktree-sidebar-foreground/8"
-      >
-        <Search
-          className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-          strokeWidth={1.75}
-        />
-        <span className="min-w-0 flex-1 truncate">
-          {projectName
-            ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
-                project: projectName
-              })
-            : t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
-        </span>
-        <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
-          {worktreePaletteShortcutCombos.map((combo) => (
-            <ShortcutKeyCombo
-              key={combo.keys.join('-')}
-              keys={combo.keys}
-              doubleTap={combo.doubleTap}
-              className="inline-flex gap-0.5"
-              keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
-              separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
-            />
-          ))}
-        </span>
-      </button>
+      {cleanMode ? (
+        /* Antigravity / Codex aligned borderless primary action — zero search input box in sidebar */
+        <button
+          type="button"
+          onClick={handleNewTask}
+          data-lany-new-task-button=""
+          className="group flex h-[32px] w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground transition-colors hover:bg-worktree-sidebar-foreground/[0.05] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring"
+        >
+          <SquarePen className="size-[15px] shrink-0 opacity-80" strokeWidth={1.7} />
+          <span className="min-w-0 flex-1 truncate">
+            {repos.length === 0 ? '添加项目' : '新建会话'}
+          </span>
+          <span className="shrink-0 rounded bg-worktree-sidebar-foreground/[0.055] px-1.5 py-0.5 font-mono text-[10px] leading-none text-worktree-sidebar-foreground/50">
+            ⌘N
+          </span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => openModal('worktree-palette')}
+          onPointerEnter={WorktreeJumpPalette.preload}
+          onFocus={WorktreeJumpPalette.preload}
+          aria-label={searchAriaLabel}
+          className="group flex w-full items-center gap-2 rounded-md bg-worktree-sidebar-foreground/5 px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/60 transition-colors hover:bg-worktree-sidebar-foreground/8"
+        >
+          <Search
+            className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+            strokeWidth={1.75}
+          />
+          <span className="min-w-0 flex-1 truncate">
+            {projectName
+              ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
+                  project: projectName
+                })
+              : t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
+          </span>
+          <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
+            {worktreePaletteShortcutCombos.map((combo) => (
+              <ShortcutKeyCombo
+                key={combo.keys.join('-')}
+                keys={combo.keys}
+                doubleTap={combo.doubleTap}
+                className="inline-flex gap-0.5"
+                keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
+                separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
+              />
+            ))}
+          </span>
+        </button>
+      )}
       {projectScoped ? null : (
         <>
           <SetupGuideSidebarEntry />
@@ -209,7 +249,7 @@ const SidebarNav = React.memo(function SidebarNav({
               <HideSidebarMenu onHide={hideArtifactsButton} />
             </ContextMenu>
           ) : null}
-          {showSkillsButton && !appRailVisible ? (
+          {effectiveShowSkillsButton && !appRailVisible ? (
             <ContextMenu>
               <ContextMenuTrigger asChild>
                 <button
@@ -217,19 +257,29 @@ const SidebarNav = React.memo(function SidebarNav({
                   onClick={openSkillsPage}
                   aria-current={skillsActive ? 'page' : undefined}
                   className={cn(
-                    'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+                    'flex h-[32px] w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] font-medium tracking-tight transition-colors',
                     skillsActive
                       ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                      : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
+                      : 'text-worktree-sidebar-foreground/65 hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground'
                   )}
                 >
-                  <BookOpen
-                    className={cn(
-                      'size-4 shrink-0',
-                      !skillsActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
-                    )}
-                    strokeWidth={skillsActive ? 2.25 : 1.75}
-                  />
+                  {cleanMode ? (
+                    <LayoutGrid
+                      className={cn(
+                        'size-[15px] shrink-0',
+                        !skillsActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+                      )}
+                      strokeWidth={skillsActive ? 2 : 1.7}
+                    />
+                  ) : (
+                    <BookOpen
+                      className={cn(
+                        'size-4 shrink-0',
+                        !skillsActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+                      )}
+                      strokeWidth={skillsActive ? 2.25 : 1.75}
+                    />
+                  )}
                   <span className="flex-1">
                     {t('auto.components.sidebar.SidebarNav.skills', 'Skills')}
                   </span>
@@ -246,19 +296,29 @@ const SidebarNav = React.memo(function SidebarNav({
                   onClick={openAutomationsPage}
                   aria-current={automationsActive ? 'page' : undefined}
                   className={cn(
-                    'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+                    'flex h-[32px] w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] font-medium tracking-tight transition-colors',
                     automationsActive
                       ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                      : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
+                      : 'text-worktree-sidebar-foreground/65 hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground'
                   )}
                 >
-                  <CalendarClock
-                    className={cn(
-                      'size-4 shrink-0',
-                      !automationsActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
-                    )}
-                    strokeWidth={automationsActive ? 2.25 : 1.75}
-                  />
+                  {cleanMode ? (
+                    <Zap
+                      className={cn(
+                        'size-[15px] shrink-0',
+                        !automationsActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+                      )}
+                      strokeWidth={automationsActive ? 2 : 1.7}
+                    />
+                  ) : (
+                    <CalendarClock
+                      className={cn(
+                        'size-4 shrink-0',
+                        !automationsActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+                      )}
+                      strokeWidth={automationsActive ? 2.25 : 1.75}
+                    />
+                  )}
                   <span className="flex-1">
                     {t('auto.components.sidebar.SidebarNav.f323383e9a', 'Automations')}
                   </span>

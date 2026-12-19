@@ -4,38 +4,42 @@ import type { Bot } from '../../../../shared/bot-types'
 import { useBotAvatarLook } from './bot-avatar-image'
 import type { BotOnHost } from '@/lib/bot-hosts'
 import { botFallback } from '../../../../shared/bots/bot-avatar-fallback'
-import { parseBotAvatar, type BotMascotId } from '../../../../shared/bot-avatar'
-import { wornBotOutfit } from '../../../../shared/bots/bot-avatar-outfit'
+import type { BotMascotId } from '../../../../shared/bot-avatar'
+import { parseBotAvatar } from '../../../../shared/bot-avatar'
+import type { WorktreeStatus } from '../../../../shared/worktree/row-display/worktree-status-rollup'
 import type { BotOutfitArt, BotPictureSize } from './bot-mascot-look'
-import {
-  BotMascotBitmapTile,
-  BotPictureGeneratingVeil,
-  DressedBotMascotTile,
-  OutfitArt
-} from './BotMascotBitmapTile'
+import { BotPictureGeneratingVeil, OutfitArt } from './BotMascotBitmapTile'
 import { useBotPictureGenerating } from './avatar-generation-requests'
+import { LanySigilAvatar } from './LanySigilAvatar'
 
-type BotAvatarBot = Pick<Bot, 'id' | 'name' | 'avatar' | 'avatarColor' | 'avatarOutfit'> & BotOnHost
+type BotAvatarBot = Pick<Bot, 'id' | 'name' | 'avatar' | 'avatarColor' | 'avatarOutfit'> &
+  Partial<Pick<Bot, 'agent'>> &
+  BotOnHost
 
 function BotMascotAvatar({
   bot,
   id,
-  size,
+  status,
+  showEngineBadge,
   className,
   style
 }: {
   bot: BotAvatarBot
   id: BotMascotId
   size?: BotPictureSize
+  status?: WorktreeStatus | null
+  showEngineBadge?: boolean
   className?: string
   style?: React.CSSProperties
 }): React.JSX.Element {
   return (
-    <DressedBotMascotTile
-      id={id}
+    <LanySigilAvatar
+      mascotId={id}
+      seed={bot.id || bot.name}
       color={bot.avatarColor}
-      outfit={wornBotOutfit(bot.avatarOutfit)}
-      size={size}
+      agent={bot.agent}
+      status={status}
+      showEngineBadge={showEngineBadge}
       generating={useBotPictureGenerating(bot)}
       className={cn('size-6 rounded-md', className)}
       style={style}
@@ -72,25 +76,37 @@ function BotCustomAvatar({
 export function BotAvatar({
   bot,
   size,
+  status,
+  showEngineBadge = false,
   className,
   style
 }: {
   bot: BotAvatarBot
   /** 'large' for a picture over about 48 px, so an outfit draws its large art. */
   size?: BotPictureSize
+  status?: WorktreeStatus | null
+  showEngineBadge?: boolean
   className?: string
   style?: React.CSSProperties
 }): React.JSX.Element {
   const parsed = parseBotAvatar(bot.avatar)
   if (parsed?.kind === 'mascot') {
     return (
-      <BotMascotAvatar bot={bot} id={parsed.id} size={size} className={className} style={style} />
+      <BotMascotAvatar
+        bot={bot}
+        id={parsed.id}
+        size={size}
+        status={status}
+        showEngineBadge={showEngineBadge}
+        className={className}
+        style={style}
+      />
     )
   }
   return <BotCustomAvatar bot={bot} size={size} className={className} style={style} />
 }
 
-/** A bot on another computer, by the avatar its mail carried: its mascot or emoji, else its initial
+/** A bot on another computer, by the avatar its mail carried: its sigil or emoji, else its initial
  *  (an upload stays on that computer). */
 export function CarriedBotAvatar({
   name,
@@ -104,9 +120,9 @@ export function CarriedBotAvatar({
   const parsed = parseBotAvatar(avatar)
   if (parsed?.kind === 'mascot') {
     return (
-      <BotMascotBitmapTile
-        id={parsed.id}
-        color={null}
+      <LanySigilAvatar
+        mascotId={parsed.id}
+        seed={name}
         className={cn('size-6 rounded-md', className)}
       />
     )

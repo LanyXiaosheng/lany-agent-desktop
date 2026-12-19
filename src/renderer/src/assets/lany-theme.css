@@ -1,0 +1,220 @@
+/* ============================================================================
+ * Lany Agent v2 — Agent-First Minimal Design Layer (Codex / Antigravity Calm)
+ * - 95% neutral graphite/alabaster chrome, zero IDE border clutter or loud badges
+ * - Personal signature lives in the Lany 4-point star & whisper-quiet accents
+ * ============================================================================ */
+
+:root {
+  --lany-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shell-card-radius: 10px;
+  --chat-content-max-width: 44rem;
+  --tab-contrast-mix: 8%;
+  --pill-hover-mix: 4%;
+  --lany-rail: #f7f7f8;
+  --lany-surface: #ffffff;
+  --lany-surface-subtle: rgb(0 0 0 / 0.038);
+  --lany-accent: #141413;
+  --lany-accent-soft: rgb(0 0 0 / 0.06);
+  --lany-accent-fg: #141413;
+  --lany-running: #10b981;
+  --lany-warn: #d97706;
+  --lany-warn-soft: rgb(217 119 6 / 0.11);
+}
+
+/* Light Mode — Pure Alabaster Paper (Zero blue IDE cast) */
+.light[data-lany-preset]:not([data-app-theme]) {
+  --background: #ffffff;
+  --editor-surface: #ffffff;
+  --foreground: #141413;
+  --card: #fafafa;
+  --card-foreground: #141413;
+  --muted: #f4f4f5;
+  --muted-foreground: #666870;
+  --accent: rgb(0 0 0 / 0.048);
+  --accent-foreground: #141413;
+  --border: rgb(0 0 0 / 0.07);
+  --input: rgb(0 0 0 / 0.11);
+  --worktree-sidebar: #f7f7f8;
+  --worktree-sidebar-foreground: #141413;
+  --worktree-sidebar-accent: rgb(0 0 0 / 0.055);
+  --worktree-sidebar-accent-foreground: #141413;
+  --worktree-sidebar-border: rgb(0 0 0 / 0.065);
+  --worktree-sidebar-section-divider: rgb(0 0 0 / 0.065);
+  --sidebar: #f7f7f8;
+  --sidebar-border: rgb(0 0 0 / 0.07);
+  --lany-rail: #f7f7f8;
+  --lany-surface: #ffffff;
+  --lany-surface-subtle: rgb(0 0 0 / 0.04);
+}
+
+/* Dark Mode — Warm-Neutral Deep Graphite (Codex / Antigravity Calm) */
+.dark[data-lany-preset]:not([data-app-theme]),
+.dark:not([data-lany-preset]):not([data-app-theme]) {
+  --background: #0e0f12;
+  --editor-surface: #111216;
+  --foreground: #ededec;
+  --card: #15161b;
+  --card-foreground: #ededec;
+  --popover: #18191f;
+  --popover-foreground: #ededec;
+  --secondary: #1b1c22;
+  --secondary-foreground: #ededec;
+  --muted: #191a20;
+  --muted-foreground: #8e9099;
+  --accent: rgb(255 255 255 / 0.065);
+  --accent-foreground: #ededec;
+  --border: rgb(255 255 255 / 0.065);
+  --input: rgb(255 255 255 / 0.12);
+  --worktree-sidebar: #131418;
+  --worktree-sidebar-foreground: #ededec;
+  --worktree-sidebar-accent: rgb(255 255 255 / 0.075);
+  --worktree-sidebar-accent-foreground: #ffffff;
+  --worktree-sidebar-border: rgb(255 255 255 / 0.06);
+  --worktree-sidebar-section-divider: rgb(255 255 255 / 0.06);
+  --sidebar: #131418;
+  --sidebar-foreground: #ededec;
+  --sidebar-accent: rgb(255 255 255 / 0.07);
+  --sidebar-border: rgb(255 255 255 / 0.065);
+  --lany-rail: #131418;
+  --lany-surface: #17181d;
+  --lany-surface-subtle: rgb(255 255 255 / 0.05);
+  --lany-accent: #ededec;
+  --lany-accent-soft: rgb(255 255 255 / 0.08);
+  --lany-accent-fg: #ededec;
+  --lany-running: #34d399;
+  --lany-warn: #f59e0b;
+  --lany-warn-soft: rgb(245 158 11 / 0.13);
+  --ring: rgb(255 255 255 / 0.28);
+  --worktree-sidebar-ring: rgb(255 255 255 / 0.28);
+  --ai-action-accent: #ededec;
+}
+
+/* Accent Preset: Subtle Indigo Star (Only star + focus ring) */
+.dark[data-lany-preset='indigo'] {
+  --lany-accent: #818cf8;
+  --lany-accent-soft: rgb(129 140 248 / 0.12);
+  --lany-accent-fg: #a5b4fc;
+  --ring: #818cf8;
+  --worktree-sidebar-ring: #818cf8;
+  --ai-action-accent: #818cf8;
+}
+
+.light[data-lany-preset='indigo'] {
+  --lany-accent: #4f46e5;
+  --lany-accent-soft: rgb(79 70 229 / 0.09);
+  --lany-accent-fg: #4338ca;
+  --ring: #6366f1;
+  --worktree-sidebar-ring: #6366f1;
+  --ai-action-accent: #4f46e5;
+}
+
+/* Accent Preset: Subtle Lany Lab Acid Star (Whisper-quiet signature) */
+.dark[data-lany-preset='acid'] {
+  --lany-accent: #cfff00;
+  --lany-accent-soft: rgb(207 255 0 / 0.11);
+  --lany-accent-fg: #cfff00;
+  --ring: rgb(207 255 0 / 0.55);
+  --worktree-sidebar-ring: rgb(207 255 0 / 0.55);
+  --ai-action-accent: #cfff00;
+}
+
+.light[data-lany-preset='acid'] {
+  --lany-accent: #141413;
+  --lany-accent-soft: rgb(207 255 0 / 0.35);
+  --lany-accent-fg: #141413;
+}
+
+/* Quiet living star pulse */
+@keyframes lany-star-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.lany-star-pulse {
+  animation: lany-star-pulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lany-star-pulse {
+    animation: none !important;
+  }
+}
+
+/* Unified seamless rail (no harsh IDE separation or neon stripes) */
+[data-lany-rail='true'] {
+  background-color: var(--lany-rail);
+}
+
+/* Quieter, softer workspace card & tab strip (Agent-First calm) */
+[data-shell-card] [data-workspace-shell-content] {
+  border-color: var(--worktree-sidebar-border);
+}
+
+/* In Agent-First Clean Mode, remove hard horizontal split border between Bots and Projects
+   so the sidebar reads as one continuous, breathable Codex / Antigravity list. */
+:root[data-lany-clean-mode='true'] [data-sidebar-bots-split] {
+  border-color: transparent;
+  padding-bottom: 12px;
+}
+
+/* Soft rounded worktree & bot rows in sidebar + Antigravity short active accent bar */
+[data-sidebar-content-shell] [data-worktree-card-surface='true'] {
+  border-radius: 8px;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true'][data-worktree-card-active='primary'] {
+  position: relative;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true'][data-worktree-card-active='primary']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 2.5px;
+  border-radius: 999px;
+  background-color: var(--lany-accent);
+  pointer-events: none;
+}
+
+/* Hide inline bots search input in Clean Mode (unified centered search lives in top-left magnifying glass) */
+:root[data-lany-clean-mode='true'] [data-bot-sidebar-search] {
+  display: none;
+}
+
+/* Soften Native Chat composer & quiet secondary floating controls in Clean Mode */
+:root[data-lany-clean-mode='true'] [data-native-chat-composer-shell],
+:root[data-lany-clean-mode='true'] [data-composer-card] {
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.04);
+}
+
+.dark[data-lany-clean-mode='true'] [data-native-chat-composer-shell],
+.dark[data-lany-clean-mode='true'] [data-composer-card] {
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
+}
+
+/* Compact Bot Density Support */
+:root[data-lany-bot-density='compact'] [data-lany-bot-row='true'] {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+:root[data-lany-bot-density='compact'] [data-lany-bot-row='true'] [data-lany-bot-secondary='true'] {
+  display: none;
+}
+
+:root[data-lany-bot-density='compact'] [data-lany-bot-row='true'] [data-lany-bot-avatar='true'] {
+  width: 20px;
+  height: 20px;
+}

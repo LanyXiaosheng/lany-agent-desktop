@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, ExternalLink, FolderPlus, GitBranchPlus, Star, X } from 'lucide-react'
+import { LanyLanding } from '@/components/lany/LanyLanding'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 import { cn } from '../../../lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
@@ -219,8 +221,12 @@ function PreflightBanner({
 
 export default function Landing(): React.JSX.Element {
   const t = useTranslate()
+  const { cleanMode } = useLanyPreferences()
   const repos = useAppStoreKey('repos')
   const openModal = appStoreActions.openModal
+  const openAutomationsPage = appStoreActions.openAutomationsPage
+  const openSkillsPage = appStoreActions.openSkillsPage
+  const [quickPrompt, setQuickPrompt] = useState('')
 
   const createActionLabel =
     repos.length > 0 && repos.every((repo) => isGitRepoKind(repo))
@@ -260,6 +266,40 @@ export default function Landing(): React.JSX.Element {
       return
     }
     openModal('new-workspace-composer', { telemetrySource: 'unknown' })
+  }
+
+  const handleQuickSubmit = (event: React.FormEvent): void => {
+    event.preventDefault()
+    if (!hasProjects) {
+      openModal('add-repo')
+      return
+    }
+    const trimmed = quickPrompt.trim()
+    openModal('new-workspace-composer', {
+      telemetrySource: 'unknown',
+      ...(trimmed ? { initialPrompt: trimmed } : {})
+    })
+  }
+
+  if (cleanMode) {
+    return (
+      <LanyLanding
+        hasProjects={hasProjects}
+        primaryRepoName={repos[0]?.displayName ?? null}
+        projectScoped={projectScoped}
+        quickPrompt={quickPrompt}
+        onQuickPromptChange={setQuickPrompt}
+        onSubmit={handleQuickSubmit}
+        preflightBanner={
+          preflightIssues.length > 0 ? (
+            <PreflightBanner issues={preflightIssues} repos={repos} />
+          ) : null
+        }
+        onAddRepo={() => openModal('add-repo')}
+        onOpenAutomations={openAutomationsPage}
+        onOpenSkills={openSkillsPage}
+      />
+    )
   }
 
   return (

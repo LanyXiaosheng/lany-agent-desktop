@@ -179,15 +179,18 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
             aria-current={tasksActive ? 'page' : undefined}
             data-contextual-tour-target="sidebar-tasks"
             className={cn(
-              'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+              'flex h-[32px] w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] font-medium tracking-tight transition-colors',
               tasksActive
                 ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                : 'text-worktree-sidebar-foreground/60 group-hover:bg-worktree-sidebar-foreground/8'
+                : 'text-worktree-sidebar-foreground/65 group-hover:bg-worktree-sidebar-foreground/[0.05] group-hover:text-worktree-sidebar-foreground'
             )}
           >
             <List
-              className={cn('size-4 shrink-0', !tasksActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME)}
-              strokeWidth={tasksActive ? 2.25 : 1.75}
+              className={cn(
+                'size-[15px] shrink-0',
+                !tasksActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+              )}
+              strokeWidth={tasksActive ? 2 : 1.7}
             />
             <span className="flex-1">
               {t('auto.components.sidebar.SidebarNav.fee535205b', 'Tasks')}

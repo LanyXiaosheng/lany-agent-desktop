@@ -47,6 +47,13 @@ import { useOnboardingAndFeatureTips } from './app-shell/startup/use-onboarding-
 import { usePersistedUIWriter } from './app-shell/storage/use-persisted-ui-writer'
 import { useRuntimeGraphSync } from './runtime/sync-runtime-graph/use-runtime-graph-sync'
 import { useWindowVisibilityEffects } from './app-shell/chrome/use-window-visibility-effects'
+import {
+  hasAppliedLanyCleanModeMigration,
+  markLanyCleanModeMigrationApplied,
+  useLanyPreferences
+} from './lib/lany-preferences'
+import { useLanyDefaultEntry } from './lib/lany-default-entry'
+import { appStoreActions } from './store/actions'
 import { SpaceWindowStatePublisher } from './components/workspace-space/SpaceWindowStatePublisher'
 import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSshTerminalPanels'
 import { PluginShotReplayMount } from './components/plugins/view/PluginShotReplayMount'
@@ -128,7 +135,28 @@ function App(): React.JSX.Element {
   useAppSessionPersistence()
   useRuntimeGraphSync()
   useDocumentAppearance()
+  const { cleanMode } = useLanyPreferences()
+  useLanyDefaultEntry()
   useWindowVisibilityEffects()
+  // One-time Agent-First clean mode defaults: collapse right file-explorer drawer on boot and default to chat.
+  useEffect(() => {
+    if (!cleanMode || hasAppliedLanyCleanModeMigration()) {
+      return
+    }
+    const timer = window.setTimeout(() => {
+      if (hasAppliedLanyCleanModeMigration()) {
+        return
+      }
+      markLanyCleanModeMigrationApplied()
+      appStoreActions.setRightSidebarOpen(false)
+      appStoreActions.setRightSidebarTab('source-control')
+      void appStoreActions.updateSettings({
+        agentDefaultSurface: 'chat',
+        rightSidebarOpenByDefault: false
+      })
+    }, 800)
+    return () => window.clearTimeout(timer)
+  }, [cleanMode])
   // App owns active-selection removal; the Space window only mirrors selection.
   useEffect(() => installActiveWorktreeRemovalSuccessor(), [])
 
@@ -156,9 +184,22 @@ function App(): React.JSX.Element {
     <div
       ref={setAppRootNode}
       className="app-layout"
+      data-landing={layout.showLanding || undefined}
       data-linux-tiling-window-mode={tilingWindowMode || undefined}
       style={layoutStyle}
     >
+      {/* Inheriting every native button width change from the root restyles the entire workspace. */}
+      {createPortal(
+        <style>{`
+          [data-window-controls-inset],
+          .window-controls-titlebar-spacer,
+          .right-sidebar-header-inset,
+          .right-sidebar-header-side-inset {
+            --window-controls-width: ${windowControlsWidth};
+          }
+        `}</style>,
+        document.head
+      )}
       <PersistedUIWriter />
       <LazyBackgroundService boundaryId="app.background.shell-deferred-services">
         <AppShellDeferredServices />

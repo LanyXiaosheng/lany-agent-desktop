@@ -152,6 +152,7 @@ function BotActivityTab({
   const items = useBotItems(bot)
   const read = items.read
   const [filter, setFilterState] = useState<BotItemFilter>(BOT_ITEM_NO_FILTER)
+  const [inspectorSection, setInspectorSection] = useState<'all' | 'work' | 'automations'>('all')
   // The row Back returns focus to; another filter shows other rows.
   const [returnTo, setReturnTo] = useState<string | null>(null)
   const setFilter = (next: BotItemFilter): void => {
@@ -296,48 +297,105 @@ function BotActivityTab({
       </BotPanelStickyHeader>
       {/* Items act for a teammate as for the owner; only the agent's settings stay the owner's. */}
       <fieldset disabled={offline} className={`contents ${BOT_PANEL_STICKY_HEADER_CLEARANCE}`}>
-        {list.read ? (
-          <BotItemsFilterChips filter={filter} onFilter={setFilter} people={personPick} />
+        <div
+          role="tablist"
+          aria-label="智能体面板视图"
+          data-lany-bot-inspector-tabs=""
+          className="flex items-center gap-3 border-b border-border/60 px-1 text-[12px]"
+        >
+          {(
+            [
+              { id: 'all', label: '总览' },
+              { id: 'work', label: '待处理', badge: needsYou > 0 ? needsYou : null },
+              {
+                id: 'automations',
+                label: '自动化',
+                badge: automationRows.length > 0 ? automationRows.length : null
+              }
+            ] as const
+          ).map((tab) => {
+            const active = inspectorSection === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setInspectorSection(tab.id)}
+                className={`relative flex items-center gap-1.5 pb-2 pt-0.5 font-medium transition-colors ${
+                  active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground/85'
+                }`}
+              >
+                <span>{tab.label}</span>
+                {'badge' in tab && tab.badge ? (
+                  <span
+                    className="font-mono text-[10.5px] tabular-nums"
+                    style={
+                      tab.id === 'work'
+                        ? { color: 'var(--lany-warn)' }
+                        : { color: 'var(--muted-foreground)' }
+                    }
+                  >
+                    {tab.badge}
+                  </span>
+                ) : null}
+                {active ? (
+                  <span className="absolute inset-x-0 -bottom-px h-[1.5px] rounded-full bg-foreground" />
+                ) : null}
+              </button>
+            )
+          })}
+        </div>
+        {inspectorSection !== 'automations' ? (
+          <>
+            {list.read ? (
+              <BotItemsFilterChips filter={filter} onFilter={setFilter} people={personPick} />
+            ) : null}
+            {list.read && shownRead.refreshFailed ? (
+              <BotItemsReadFailed stale onRetry={shownRead.retry} />
+            ) : null}
+            {/* Asks lead Needs you in every item-read state: loading, failed or empty. */}
+            <BotItemsSection
+              bot={bot}
+              list={list}
+              seenEventId={seenAtOpen}
+              filter={filter}
+              onFilter={setFilter}
+              now={clock}
+              focusUid={returnTo}
+              onOpen={(item) => openItem(item.uid)}
+              botRead={shownRead}
+              asks={asks}
+              offline={offline}
+              focusFallback={scroll}
+              scroller={scroll}
+              personMark={personMark}
+              teammate={botPickedOther(pick, entries)?.label ?? null}
+            />
+          </>
         ) : null}
-        {list.read && shownRead.refreshFailed ? (
-          <BotItemsReadFailed stale onRetry={shownRead.retry} />
-        ) : null}
-        {/* Asks lead Needs you in every item-read state: loading, failed or empty. */}
-        <BotItemsSection
-          bot={bot}
-          list={list}
-          seenEventId={seenAtOpen}
-          filter={filter}
-          onFilter={setFilter}
-          now={clock}
-          focusUid={returnTo}
-          onOpen={(item) => openItem(item.uid)}
-          botRead={shownRead}
-          asks={asks}
-          offline={offline}
-          focusFallback={scroll}
-          scroller={scroll}
-          personMark={personMark}
-          teammate={botPickedOther(pick, entries)?.label ?? null}
-        />
         <BotProjectContextChip
           bot={bot}
           readOnly={readOnly || offline}
           onOpenBotSettings={() => setBotSettingsPlace('panel', { botId: bot.id, page: null })}
         />
-        <BotUpcomingSection
-          bot={bot}
-          rows={automationRows}
-          hiddenKeys={hiddenCardKeys}
-          deletion={deletion}
-          panelFallback={scroll}
-          upNext={activity.upNext?.state}
-          hasAutomations={activity.automations.length + activity.waits.length > 0}
-          hasConnectorNeed={hasConnectorNeed}
-          now={clock}
-        />
-        {activity.upNext ? (
-          <BotUpNextSection key={bot.id} bot={bot} upNext={activity.upNext} />
+        {inspectorSection !== 'work' ? (
+          <>
+            <BotUpcomingSection
+              bot={bot}
+              rows={automationRows}
+              hiddenKeys={hiddenCardKeys}
+              deletion={deletion}
+              panelFallback={scroll}
+              upNext={activity.upNext?.state}
+              hasAutomations={activity.automations.length + activity.waits.length > 0}
+              hasConnectorNeed={hasConnectorNeed}
+              now={clock}
+            />
+            {activity.upNext ? (
+              <BotUpNextSection key={bot.id} bot={bot} upNext={activity.upNext} />
+            ) : null}
+          </>
         ) : null}
       </fieldset>
     </div>

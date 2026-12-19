@@ -24,23 +24,35 @@ import { createNonSecureContextUuid } from '../../../../../../shared/identifiers
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import { readAgentLaunchPreferencesForWorktree } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import type { AgentLaunchPreferences } from '@/runtime/agent-launch-settings/host-agent-launch-preferences-resource'
+import { getLanyPreferencesSnapshot } from '@/lib/lany-preferences'
+import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 
-type DefaultChatHost = { target: AgentDetectionTarget; preferences: AgentLaunchPreferences }
+type DefaultChatHost = {
+  target: AgentDetectionTarget
+  preferences: AgentLaunchPreferences
+  chosen: TuiAgent
+}
 
 /** Share the host between wait/open; undefined means the workspace opens a shell regardless of agent inventory. */
 function defaultChatHost(state: AppState, worktreeId: string): DefaultChatHost | undefined {
   // Why the owner's copy: a paired host keeps its own default agent.
   const preferences = readAgentLaunchPreferencesForWorktree(state, worktreeId)
-  const chosen = preferences.defaultTuiAgent
+  // Lany clean mode: an empty workspace opens a Claude chat even while the agent picker stays on Auto.
+  const cleanModeChat = getLanyPreferencesSnapshot().cleanMode
+  const chosen = preferences.defaultTuiAgent ?? (cleanModeChat ? 'claude' : null)
   // Why: only a saved agent asks for a chat here; Auto must not turn catalog order into a launch (#36594).
-  if (!chosen || chosen === 'blank' || !newAgentLaunchesMayOpenChats(state.settings)) {
+  if (
+    !chosen ||
+    chosen === 'blank' ||
+    (!cleanModeChat && !newAgentLaunchesMayOpenChats(state.settings))
+  ) {
     return undefined
   }
   // Why: an unresolved owner is an unknown host, not the local machine.
   const target = parseAgentDetectionTargetKey(
     getContextualAgentDetectionTargetKeyForWorktree(state, worktreeId)
   )
-  return target && { target, preferences }
+  return target && { target, preferences, chosen }
 }
 
 export function emptyWorkspaceDefaultChatAwaitsDetection(worktreeId: string): boolean {
@@ -50,8 +62,7 @@ export function emptyWorkspaceDefaultChatAwaitsDetection(worktreeId: string): bo
   const workspace = worktreeLaunchWorkspace(worktreeId)
   return (
     detected === null ||
-    (!!detected &&
-      chosenAgentChatUnlearned(state, host?.preferences.defaultTuiAgent, detected, workspace))
+    (!!detected && chosenAgentChatUnlearned(state, host?.chosen, detected, workspace))
   )
 }
 
@@ -82,7 +93,7 @@ export function openDefaultAgentChatInEmptyWorkspace(
   }
   const detected = readDetectedAgentsForTarget(state, host.target)
   const agent = pickTuiAgent(
-    host.preferences.defaultTuiAgent,
+    host.chosen,
     detected ?? [],
     host.preferences.disabledTuiAgents,
     (chosen) => agentChoiceOpensAsChat(state, chosen, worktreeLaunchWorkspace(worktreeId), detected)

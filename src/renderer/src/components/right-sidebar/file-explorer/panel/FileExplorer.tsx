@@ -46,6 +46,7 @@ import { useWslHostReadOutage } from '../../../wsl-host-stopped/use-stopped-wsl-
 import { EmptyFileExplorer } from './EmptyFileExplorer'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { appStoreActions } from '@/store/actions'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 
 /** Coordinates scoped navigation while retaining the actual worktree root for file operations and runtime routing. */
 function useExpandedDirectories(expanded: Set<string>, root: string | null): Set<string> {
@@ -78,9 +79,13 @@ function FileExplorerFiles(): React.JSX.Element {
   )
   const collapseAllDirs = appStoreActions.collapseAllDirs
   const activeFileId = useAppStoreKey('activeFileId')
+  const { cleanMode } = useLanyPreferences()
   const rightSidebarOpen = useAppStoreKey('rightSidebarOpen')
+  const defaultShowDotfiles = !cleanMode
   const showDotfiles = useAppStoreKey('showDotfilesByWorktree', (showDotfilesByWorktree) =>
-    activeWorktreeId ? (showDotfilesByWorktree[activeWorktreeId] ?? true) : true
+    activeWorktreeId
+      ? (showDotfilesByWorktree[activeWorktreeId] ?? defaultShowDotfiles)
+      : defaultShowDotfiles
   )
   const toggleShowDotfilesForWorktree = appStoreActions.toggleShowDotfilesForWorktree
 

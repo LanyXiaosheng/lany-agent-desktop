@@ -25,7 +25,8 @@ import { lookedDay } from '../../../../shared/bots/bot-look-around'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import type { useBotPictureSetting } from '../settings/bots/use-bot-picture-setting'
 import { copyPathText } from '@/lib/clipboard/copy-path-text'
-import { botErrorMessage } from './bot-presentation'
+import { botAgentLabel, botErrorMessage } from './bot-presentation'
+import { botConnectorTags } from './LanySigilAvatar'
 import { setBotSettingsPlace } from './settings-view/bot-settings-place'
 import { BotPictureButton } from './BotPictureButton'
 import { BotPanelHostLine } from './BotPanelHostLine'
@@ -185,14 +186,20 @@ export function BotPanelHeader({
   }
   // Running work is already said on the line under the name, so the picture's corner stays empty.
   const working = now.needsYou === 0 && (now.working > 0 || quiet.running !== null)
+  const engineLabel = botAgentLabel(bot.agent)
+  const connectors = botConnectorTags(bot)
+  const metaLine = [engineLabel, ...connectors].join(' · ')
   return (
-    <div className="flex items-center gap-2.5 px-2 pb-1 pt-1 @max-[284px]:gap-1.5">
+    <div
+      data-lany-bot-hero=""
+      className="flex items-center gap-2.5 px-1.5 py-1.5 @max-[284px]:gap-1.5"
+    >
       <fieldset disabled={offline || readOnly} className="contents">
         <BotPictureButton
           bot={bot}
           picture={picture}
-          avatarClassName="size-9 rounded-[9px] text-base"
-          className="rounded-[9px]"
+          avatarClassName="size-9 rounded-lg text-base"
+          className="rounded-lg"
         >
           {/* A down server's bot shows no live state, as its sidebar row doesn't. */}
           {bot.paused || offline || working ? null : (
@@ -207,7 +214,10 @@ export function BotPanelHeader({
         </BotPictureButton>
       </fieldset>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold leading-5">{bot.name}</div>
+        <div className="flex min-w-0 items-baseline gap-1.5">
+          <div className="truncate text-sm font-semibold leading-5">{bot.name}</div>
+          <span className="truncate text-[11px] text-muted-foreground">{metaLine}</span>
+        </div>
         {home ? (
           <BotNowLine
             bot={bot}
