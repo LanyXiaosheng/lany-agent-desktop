@@ -3,6 +3,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { TOGGLE_TERMINAL_PANE_EXPAND_EVENT } from '@/constants/terminal'
 import { ActivityTitlebarControls } from '../../components/activity/ActivityTitlebarControls'
+import { LanyHeaderBreadcrumb } from '../../components/lany/LanyHeaderBreadcrumb'
+import { useLanyPreferences } from '../../lib/lany-preferences'
 import { useAppStore } from '../../store/index'
 import { RightSidebarToggle } from './RightSidebarToggle'
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
@@ -11,6 +13,8 @@ import type { AppChromeLayout } from './use-app-chrome-layout'
 
 export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
   const t = useTranslate()
+  const { cleanMode } = useLanyPreferences()
+  const cleanLanding = cleanMode && layout.showLanding
   const handleToggleExpand = (): void => {
     const { effectiveActiveTabId } = selectActiveTerminalChromeState(useAppStore.getState())
     if (!effectiveActiveTabId) {
@@ -27,7 +31,11 @@ export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): Reac
     <>
       {layout.activeView === 'activity' ? (
         <ActivityTitlebarControls />
-      ) : layout.creationLayoutActive ? null : (
+      ) : layout.creationLayoutActive ? null : cleanLanding ? (
+        <div className="flex min-w-0 flex-1 items-center pl-3">
+          <LanyHeaderBreadcrumb parent="Lany Agent" child="新建会话" />
+        </div>
+      ) : (
         <div
           id="titlebar-tabs"
           className={`flex flex-1 min-w-0 self-stretch${!layout.workspaceChromeActive ? ' invisible pointer-events-none' : ''}`}
@@ -50,8 +58,10 @@ export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): Reac
           </TooltipContent>
         </Tooltip>
       )}
-      {/* The open sidebar already renders its close button. */}
-      {layout.showRightSidebarControls && !layout.rightSidebarOpen ? <RightSidebarToggle /> : null}
+      {/* The open sidebar already renders its close button; the landing scene has no right-side surfaces. */}
+      {layout.showRightSidebarControls && !layout.rightSidebarOpen && !cleanLanding ? (
+        <RightSidebarToggle />
+      ) : null}
       {/* Reserve the custom window-controls overlay’s width. */}
       {hasCustomTitleBar && <div className="window-controls-titlebar-spacer" />}
     </>

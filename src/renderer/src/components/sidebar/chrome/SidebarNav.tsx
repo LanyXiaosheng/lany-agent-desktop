@@ -7,7 +7,6 @@ import {
   LayoutGrid,
   Search,
   Smartphone,
-  SquarePen,
   Zap
 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -31,6 +30,7 @@ import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-o
 import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-create-target'
 import { appStoreActions } from '@/store/actions'
 import { useLanyPreferences } from '@/lib/lany-preferences'
+import { LanySidebarNewTaskButton } from '@/components/lany/LanySidebarNewTaskButton'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -138,17 +138,6 @@ const SidebarNav = React.memo(function SidebarNav({
     void updateSettings({ showSkillsButton: false })
   }, [updateSettings])
 
-  const handleNewTask = React.useCallback(() => {
-    if (repos.length === 0) {
-      openModal('add-repo')
-      return
-    }
-    openModal('new-workspace-composer', {
-      ...(projectScoped && projectClaim?.repoId ? { initialRepoId: projectClaim.repoId } : {}),
-      telemetrySource: 'sidebar'
-    })
-  }, [openModal, projectClaim?.repoId, projectScoped, repos.length])
-
   const searchAriaLabel = projectName
     ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
         project: projectName
@@ -164,20 +153,7 @@ const SidebarNav = React.memo(function SidebarNav({
     >
       {cleanMode ? (
         /* Antigravity / Codex aligned borderless primary action — zero search input box in sidebar */
-        <button
-          type="button"
-          onClick={handleNewTask}
-          data-lany-new-task-button=""
-          className="group flex h-[32px] w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground transition-colors hover:bg-worktree-sidebar-foreground/[0.05] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring"
-        >
-          <SquarePen className="size-[15px] shrink-0 opacity-80" strokeWidth={1.7} />
-          <span className="min-w-0 flex-1 truncate">
-            {repos.length === 0 ? '添加项目' : '新建会话'}
-          </span>
-          <span className="shrink-0 rounded bg-worktree-sidebar-foreground/[0.055] px-1.5 py-0.5 font-mono text-[10px] leading-none text-worktree-sidebar-foreground/50">
-            ⌘N
-          </span>
-        </button>
+        <LanySidebarNewTaskButton hasProjects={repos.length > 0} />
       ) : (
         <button
           type="button"

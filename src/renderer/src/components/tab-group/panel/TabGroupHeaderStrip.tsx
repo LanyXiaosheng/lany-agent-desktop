@@ -16,6 +16,10 @@ import type { ClientHostedBrowserRow } from '../../../../../shared/browser/clien
 import { useClientHostedBrowserRows } from '@/runtime/browser/client-hosting/client-hosted-browser-row-state'
 import { resolveClientHostedBrowserRowStripGroupId } from '../../tab-bar/browser-tabs/client-hosted-browser-row-strip-placement'
 import { holdTabStripPointerGestureUntilRelease } from '../../tab-bar/strip/tab-strip-pointer-gesture'
+import { LanyHeaderBreadcrumb } from '@/components/lany/LanyHeaderBreadcrumb'
+import { LanyHeaderActionsSlot } from '@/components/lany/LanyHeaderActionsSlot'
+import { useLanyHeaderBreadcrumb } from '@/components/lany/use-lany-header-breadcrumb'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_CLIENT_HOSTED_ROWS: readonly ClientHostedBrowserRow[] = []
@@ -58,6 +62,7 @@ export function TabGroupHeaderStrip({
 }: TabGroupHeaderStripProps): React.JSX.Element {
   const rightSidebarOpen = useAppStoreKey('rightSidebarOpen')
   const sidebarOpen = useAppStoreKey('sidebarOpen')
+  const { cleanMode } = useLanyPreferences()
   const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   const {
@@ -66,9 +71,18 @@ export function TabGroupHeaderStrip({
     browserItems,
     commands,
     editorItems,
+    groupTabs,
     tabBarOrder,
     terminalTabs
   } = model
+  const breadcrumb = useLanyHeaderBreadcrumb(worktreeId, activeTab, groupTabs)
+  const homeTabId =
+    breadcrumb.homeTabId && breadcrumb.homeTabId !== activeTab?.id ? breadcrumb.homeTabId : null
+  const activateHomeTab = useCallback(() => {
+    if (homeTabId) {
+      commands.activateAgentSession(homeTabId)
+    }
+  }, [commands, homeTabId])
   // Why: one strip owns the worktree's client-hosted rows, or every split repeats them.
   const ownsClientHostedRows = useAppStoreKey(
     'groupsByWorktree',
@@ -108,6 +122,18 @@ export function TabGroupHeaderStrip({
         className="flex min-w-0 flex-1 items-stretch overflow-hidden pr-1"
         data-terminal-focus-release-surface="true"
       >
+        {cleanMode ? (
+          <div
+            className="flex min-w-0 max-w-[50%] shrink items-center pl-3 pr-2"
+            data-lany-strip-breadcrumb=""
+          >
+            <LanyHeaderBreadcrumb
+              parent={breadcrumb.parent}
+              child={breadcrumb.child}
+              onActivate={homeTabId ? activateHomeTab : undefined}
+            />
+          </div>
+        ) : null}
         {/* Why: the tab-strip container excludes reserved spacers, so width rules see only shared room. */}
         <div className="@container/tab-strip group/tab-strip-row flex h-pill min-w-0 flex-1 items-stretch self-center overflow-hidden">
           <div className="min-w-0 flex-1 h-full overflow-hidden">
@@ -230,6 +256,7 @@ export function TabGroupHeaderStrip({
             onCloseGroup={commands.closeGroup}
           />
         </div>
+        {cleanMode ? <LanyHeaderActionsSlot groupId={groupId} /> : null}
         {/* Why: this no-drag spacer keeps right-sidebar or host window controls clickable. */}
         {reservedRightWidth !== undefined ? (
           <div
