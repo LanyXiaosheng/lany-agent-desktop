@@ -28,6 +28,7 @@ import {
   withoutMarkdownReviewNotes
 } from '@/lib/editor/markdown/review-notes/markdown-review-notes-setting'
 import { isTabWindow } from '@/lib/workspace/ownership/window-ownership-identity'
+import { DEFAULT_LEFT_SIDEBAR_WIDTH } from '../../../../../shared/ui-chrome/window-chrome-ui-state-parse'
 
 let agentSendTargetModeInstanceCounter = 0
 
@@ -64,7 +65,7 @@ export function createUiAgentActions(
   return {
     ...createUiActivityActions(set, get),
     sidebarOpen: !isTabWindow(),
-    sidebarWidth: 280,
+    sidebarWidth: DEFAULT_LEFT_SIDEBAR_WIDTH,
     toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
     setSidebarOpen: (open) => set({ sidebarOpen: open }),
     setSidebarWidth: (width) => set({ sidebarWidth: width }),

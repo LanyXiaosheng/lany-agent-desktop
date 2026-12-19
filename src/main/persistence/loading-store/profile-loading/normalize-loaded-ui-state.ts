@@ -1,4 +1,5 @@
 import { applyDefaultOnStatusBarItems } from '../../../../shared/status-bar/status-bar-defaults'
+import { DEFAULT_LEFT_SIDEBAR_WIDTH } from '../../../../shared/ui-chrome/window-chrome-ui-state-parse'
 import { withoutTeammateViewActivityMarkSeeds } from '../../../../shared/agent-status/activity-marks/activity-mark-seeds'
 import { normalizeGitGraphFilters } from '../../../../shared/git/history/git-graph-filters'
 import { resolveStatusBarCompactChangeNoticeDismissed } from '../../../../shared/status-bar/status-bar-compact-change-notice'
@@ -48,6 +49,11 @@ export function normalizeLoadedUiState(
   const rawSort = parsed.ui?.sortBy
   const sort = normalizeSortBy(rawSort)
   const migrate = !parsed.ui?._sortBySmartMigrated && rawSort === 'recent'
+  const legacyDefaultSidebarWidth =
+    parsed.ui?._sidebarWidthV4Migrated !== true && parsed.ui?.sidebarWidth === 280
+  if (parsed.ui?._sidebarWidthV4Migrated !== true) {
+    markNeedsSave()
+  }
   const rightSidebarOpen =
     typeof parsed.ui?.rightSidebarOpen === 'boolean'
       ? parsed.ui.rightSidebarOpen
@@ -221,6 +227,7 @@ export function normalizeLoadedUiState(
       loadedCompactWorktreeCards ? 'Compact' : 'Default'
     ),
     ...stripMainOwnedTelemetryMarkerFromUI(parsed.ui),
+    ...(legacyDefaultSidebarWidth ? { sidebarWidth: DEFAULT_LEFT_SIDEBAR_WIDTH } : {}),
     ...(cleanedActivityMarkSeeds !== parsed.ui?.activityMarkSeeds && cleanedActivityMarkSeeds
       ? { activityMarkSeeds: [...cleanedActivityMarkSeeds] }
       : {}),

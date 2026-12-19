@@ -19,6 +19,7 @@ import { DEFAULT_UNLOAD_MODEL_AFTER_MINUTES } from '../speech/models/voice-model
 import { cloneDefaultWorkspaceStatuses } from '../workspace/status/workspace-statuses'
 import { DEFAULT_WORKTREE_CARD_PROPERTIES } from '../worktree/row-display/card-properties'
 import { DEFAULT_BOT_SIDEBAR_VIEW } from '../bots/bot-sidebar-view'
+import { DEFAULT_LEFT_SIDEBAR_WIDTH } from '../ui-chrome/window-chrome-ui-state-parse'
 import {
   DEFAULT_ACTIVITY_INBOX_STATUS_FILTER,
   DEFAULT_AGENTS_GROUP_BY,
@@ -125,7 +126,7 @@ export function getDefaultUIState(): PersistedUIState {
     lastActiveRepoId: null,
     lastActiveWorktreeId: null,
     activeView: 'terminal',
-    sidebarWidth: 280,
+    sidebarWidth: DEFAULT_LEFT_SIDEBAR_WIDTH,
     rightSidebarOpen: true,
     rightSidebarTab: 'explorer',
     rightSidebarExplorerView: 'files',
@@ -152,6 +153,7 @@ export function getDefaultUIState(): PersistedUIState {
     hidePoppedOutWorkspaces: false,
     alwaysShowDefaultBranchWorkspace: true,
     _explorerDisplayRootMigrated: true,
+    _sidebarWidthV4Migrated: true,
     explorerDisplayRootByWorktree: {},
     showDotfilesByWorktree: {},
     notificationsMutedByWorktree: {},
