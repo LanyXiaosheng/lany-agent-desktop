@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Why: clean-mode search suppression lives inside the existing bots section header composition; extracting it would split one props chain. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { WorktreeSidebarDropIndicator } from '@/components/sidebar/worktree-list/drag/WorktreeSidebarDropIndicator'
 import { selectActiveBotGroupRoomId } from '@/lib/bot-group-catalog'
@@ -57,6 +58,7 @@ import {
   useBotWindowShortcutTargetsSync
 } from './bot-window-scope'
 import { appStoreActions } from '@/store/actions'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 import * as cycle from './bots-keyboard-cycle-publication'
 
 const BotEntry = lazyWithPreload(
@@ -87,6 +89,7 @@ export function SidebarBotsSectionContent({
   Entry?: React.ComponentType<React.ComponentProps<typeof BotEntry>>
 }): React.JSX.Element {
   const t = useTranslate()
+  const { cleanMode } = useLanyPreferences()
   const hasRequests = useSharedBotRequests(!windowScoped).length > 0 && !windowScoped
   const savedCollapsed = useAppStoreKey('collapsedGroups', (s) => s.has(group.BOTS_GROUP_KEY))
   const activeRoomId = useAppStore(selectActiveBotGroupRoomId)
@@ -280,7 +283,7 @@ export function SidebarBotsSectionContent({
           savedEntries={savedEntries}
           searchButtonRef={search.buttonRef}
           onToggleSearch={search.toggleOpen}
-          showSearch={showSearch}
+          showSearch={cleanMode ? false : showSearch}
           newMenuOpen={newMenuOpen}
           onNewMenuOpenChange={setNewMenuOpen}
           canCreateGroup={bots.length >= 2}

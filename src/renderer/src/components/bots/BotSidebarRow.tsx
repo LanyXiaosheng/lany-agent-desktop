@@ -98,6 +98,7 @@ export function BotSidebarRowPicture({
   return (
     <span
       data-window-marker-avatar={windowMarker ? '' : undefined}
+      data-lany-bot-avatar="true"
       className="relative mr-2 shrink-0"
     >
       <span className={cn('flex', pictureClassName)} style={pictureStyle}>
@@ -167,6 +168,7 @@ export function BotSidebarRow({
     >
       <ContextMenuTrigger asChild>
         <div
+          data-lany-bot-row="true"
           data-worktree-card-surface="true"
           data-worktree-card-active={isActive ? 'primary' : undefined}
           data-worktree-card-v2-active-paint={v2ActivePaint ? '' : undefined}
@@ -275,7 +277,7 @@ export function BotSidebarRow({
                       </span>
                     ) : null}
                   </div>
-                  {line}
+                  {line ? <div data-lany-bot-secondary="true">{line}</div> : null}
                 </div>
                 {trailing ??
                   (!isWindowMarker && status === 'working' ? <BotRowWorkingMark /> : null)}

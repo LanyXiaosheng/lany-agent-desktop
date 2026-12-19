@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, LogIn, MoreHorizontal } from 'lucide-react'
+import { ArrowLeft, ArrowRight, LogIn, MoreHorizontal, Search } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
+import { WorktreeJumpPalette } from '@/components/worktree-jump/worktree-jump-palette-preload'
 import logo from '../../../../../resources/logo.svg'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -9,8 +10,11 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuSeparator,
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
+import { LanyBrandMark } from '@/components/lany/LanyBrandMark'
+import { setLanyCleanMode, setLanyThemePreset, useLanyPreferences } from '@/lib/lany-preferences'
 import { shouldShowWorktreeHistoryControls } from './titlebar-worktree-history-controls'
 import {
   canGoBackWorktreeHistory,
@@ -107,8 +111,11 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
   const leftSidebarShortcutLabel = useShortcutLabel('sidebar.left.toggle')
   const historyBackShortcutLabel = useShortcutLabel('worktree.history.back')
   const historyForwardShortcutLabel = useShortcutLabel('worktree.history.forward')
+  const searchPaletteShortcutLabel = useShortcutLabel('worktree.palette')
+  const openModal = appStoreActions.openModal
   const [appNameMenuOpen, setAppNameMenuOpen] = useState(false)
   const hasOpenedAppNameMenu = useLatchedOpen(appNameMenuOpen)
+  const { themePreset, cleanMode } = useLanyPreferences()
   // Owned reference for focus fallbacks (the app rail), instead of a shared CSS-class query.
   const registeredToggleRef = useRef<HTMLButtonElement | null>(null)
   const controlsRef = useRef<TitlebarControls>({
@@ -185,28 +192,67 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
           // controls stay aligned with rail pages and the open sidebar.
           <div className="pl-2" />
         )}
-        {showSidebar && !hasCustomTitleBar && showTitlebarAppName && !isSecondaryWindow && (
-          <ContextMenu onOpenChange={setAppNameMenuOpen}>
-            <ContextMenuTrigger asChild>
-              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Lany Agent')}>
-                <span className="titlebar-app-name-main">
-                  {t('auto.App.5096cbbc86', 'Lany Agent')}
-                </span>
-              </div>
-            </ContextMenuTrigger>
-            {hasOpenedAppNameMenu ? (
-              <ContextMenuContent>
-                <ContextMenuItem
-                  onSelect={() => {
-                    void updateSettings({ showTitlebarAppName: false })
-                  }}
+        {showSidebar &&
+          !hasCustomTitleBar &&
+          showTitlebarAppName &&
+          !isSecondaryWindow &&
+          !cleanMode && (
+            <ContextMenu onOpenChange={setAppNameMenuOpen}>
+              <ContextMenuTrigger asChild>
+                <div
+                  className="titlebar-app-name inline-flex items-center gap-1.5"
+                  aria-label={t('auto.App.5096cbbc86', 'Lany Agent')}
+                  title="右键切换 Lany 星芒点缀"
                 >
-                  {t('auto.App.e81217c1b7', 'Hide App Name')}
-                </ContextMenuItem>
-              </ContextMenuContent>
-            ) : null}
-          </ContextMenu>
-        )}
+                  <LanyBrandMark className="size-3.5" />
+                  <span className="titlebar-app-name-main">
+                    {t('auto.App.5096cbbc86', 'Lany Agent')}
+                  </span>
+                </div>
+              </ContextMenuTrigger>
+              {hasOpenedAppNameMenu ? (
+                <ContextMenuContent>
+                  <ContextMenuItem
+                    onSelect={() => {
+                      setLanyCleanMode(!cleanMode)
+                    }}
+                  >
+                    {cleanMode ? '✓ ' : ''}极简 Agent 模式（Codex 风格）
+                  </ContextMenuItem>
+                  <ContextMenuSeparator />
+                  <ContextMenuItem
+                    onSelect={() => {
+                      setLanyThemePreset('mono')
+                    }}
+                  >
+                    {themePreset === 'mono' ? '✓ ' : ''}纯粹单色（极简默认）
+                  </ContextMenuItem>
+                  <ContextMenuItem
+                    onSelect={() => {
+                      setLanyThemePreset('indigo')
+                    }}
+                  >
+                    {themePreset === 'indigo' ? '✓ ' : ''}靛蓝星芒（Indigo）
+                  </ContextMenuItem>
+                  <ContextMenuItem
+                    onSelect={() => {
+                      setLanyThemePreset('acid')
+                    }}
+                  >
+                    {themePreset === 'acid' ? '✓ ' : ''}酸绿星芒（Lany Acid）
+                  </ContextMenuItem>
+                  <ContextMenuSeparator />
+                  <ContextMenuItem
+                    onSelect={() => {
+                      void updateSettings({ showTitlebarAppName: false })
+                    }}
+                  >
+                    {t('auto.App.e81217c1b7', 'Hide App Name')}
+                  </ContextMenuItem>
+                </ContextMenuContent>
+              ) : null}
+            </ContextMenu>
+          )}
         {showSidebar && (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -231,6 +277,74 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
             </TooltipContent>
           </Tooltip>
         )}
+        {/* In Clean Agent-First mode, group [Sidebar] [Back] [Forward] [Search] uniformly like Antigravity */}
+        {cleanMode && showSidebar && !isSecondaryWindow && !isTabWindow() && (
+          <div className="flex items-center gap-0.5 pl-0.5">
+            {shouldShowWorktreeHistoryControls(activeView) && (
+              <>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      className="sidebar-toggle sidebar-toggle-compact"
+                      onClick={() => useAppStore.getState().goBackWorktree()}
+                      disabled={!canGoBackWorktree}
+                      ref={backButtonRef}
+                      aria-label={t('auto.App.064bd07810', 'Go back')}
+                    >
+                      <ArrowLeft size={14} />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" sideOffset={6}>
+                    {t('auto.App.fe21e8f6f5', 'Go back ({{value0}})', {
+                      value0: historyBackShortcutLabel
+                    })}
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      className="sidebar-toggle sidebar-toggle-compact"
+                      onClick={() => useAppStore.getState().goForwardWorktree()}
+                      disabled={!canGoForwardWorktree}
+                      ref={forwardButtonRef}
+                      aria-label={t('auto.App.cf9099fe98', 'Go forward')}
+                    >
+                      <ArrowRight size={14} />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" sideOffset={6}>
+                    {t('auto.App.f7aa73e785', 'Go forward ({{value0}})', {
+                      value0: historyForwardShortcutLabel
+                    })}
+                  </TooltipContent>
+                </Tooltip>
+              </>
+            )}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  className="sidebar-toggle"
+                  data-lany-titlebar-search=""
+                  onClick={() => openModal('worktree-palette')}
+                  onPointerEnter={WorktreeJumpPalette.preload}
+                  onFocus={WorktreeJumpPalette.preload}
+                  {...keepPaneFocusPressProps}
+                  aria-label={t(
+                    'bots.palette.sidebarSearchLabel',
+                    'Search bots, workspaces, and browser tabs'
+                  )}
+                >
+                  <Search size={14} strokeWidth={1.75} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6}>
+                {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
+                {searchPaletteShortcutLabel ? ` (${searchPaletteShortcutLabel})` : ''}
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        )}
         {isSecondaryWindow && (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -251,8 +365,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
           </Tooltip>
         )}
       </div>
-      {/* Show shared workspace/page history wherever its shortcut is available. */}
-      {shouldShowWorktreeHistoryControls(activeView) && !isTabWindow() && (
+      {/* Show shared workspace/page history wherever its shortcut is available (classic layout). */}
+      {!cleanMode && shouldShowWorktreeHistoryControls(activeView) && !isTabWindow() && (
         // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
         <div className="ml-auto mr-3 flex items-center pl-2">
           <Tooltip>

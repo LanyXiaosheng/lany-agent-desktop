@@ -57,6 +57,7 @@ export function AppRailButton({
       type="button"
       {...props}
       {...{ [APP_RAIL_ITEM_ATTRIBUTE]: itemId }}
+      data-lany-rail-active={tile && active ? 'true' : undefined}
       tabIndex={tabStop ? 0 : -1}
       aria-label={label}
       aria-current={activePage ? 'page' : undefined}

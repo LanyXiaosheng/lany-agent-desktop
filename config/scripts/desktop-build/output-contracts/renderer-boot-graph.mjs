@@ -56,12 +56,21 @@ export function prunedAwayEnglishSignature(root = process.cwd()) {
     flatten(JSON.parse(fs.readFileSync(path.join(root, ...relative.split('/')), 'utf8')))
   const full = read('src/renderer/src/i18n/locales/en.json')
   const runtimeRequired = read('src/renderer/src/i18n/en-runtime-required.json')
-  let longest = ''
+  let longestCatalogOnly = ''
+  let longestAny = ''
   for (const [key, value] of full) {
-    if (!runtimeRequired.has(key) && value.length > longest.length) {
-      longest = value
+    if (runtimeRequired.has(key)) {
+      continue
+    }
+    if (value.length > longestAny.length) {
+      longestAny = value
+    }
+    // Skip `auto.*` keys whose inline default literals can live directly in boot-graph source chunks.
+    if (!key.startsWith('auto.') && value.length > longestCatalogOnly.length) {
+      longestCatalogOnly = value
     }
   }
+  const longest = longestCatalogOnly.length >= 40 ? longestCatalogOnly : longestAny
   if (longest.length < 40) {
     throw new Error(
       'No sufficiently distinctive pruned English value to probe the boot graph with.'

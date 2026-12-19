@@ -7,9 +7,9 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { BotMascotId } from '../../../../shared/bot-avatar'
 import { BotAvatarTile } from './BotAvatar'
+import { LanySigilAvatar } from './LanySigilAvatar'
 import type { BotOutfitArt } from './bot-mascot-look'
 import type { BotOutfitSprite } from './bot-outfit-art'
-import { BotMascotBitmapTile } from './BotMascotBitmapTile'
 import { BotPictureVeil } from './BotPictureIntakeLine'
 
 const FACE_CLASS =
@@ -201,12 +201,10 @@ export function BotPictureCarousel({
               {face.render ? (
                 face.render(false)
               ) : face.mascot ? (
-                <BotMascotBitmapTile
-                  id={face.mascot.id}
+                <LanySigilAvatar
+                  mascotId={face.mascot.id}
                   color={face.mascot.color}
-                  face={shown ? face.mascot.face : null}
-                  outfit={shown ? face.outfit : null}
-                  className="size-28 rounded-xl"
+                  className="size-28 rounded-2xl"
                 />
               ) : (
                 <BotAvatarTile

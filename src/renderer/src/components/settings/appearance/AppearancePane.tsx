@@ -5,6 +5,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 
 import { AppearanceInterfaceSection } from './AppearanceInterfaceSection'
 import { AppearanceWindowSidebarSection } from './AppearanceWindowSidebarSection'
+import { LanyAppearanceStudioSection } from '@/components/lany/LanyAppearanceStudioSection'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../search/settings-search'
@@ -168,9 +169,15 @@ export function AppearancePane({
     description: windowSidebarSummary
   })
   const appIconMatches = matchesSettingsSearch(searchQuery, getAppIconEntries())
+  const lanyStudioMatches = matchesSettingsSearch(searchQuery, {
+    title: 'Lany 工作台风格',
+    description: '极简 Agent 模式、星芒点缀色、纯粹单色、靛蓝星芒、Lany 酸绿、紧凑智能体列表',
+    keywords: ['lany', 'clean', 'acid', 'indigo', 'mono', 'codex', '极简']
+  })
 
   return (
     <>
+      {lanyStudioMatches ? <LanyAppearanceStudioSection /> : null}
       {interfaceMatches ? (
         <SettingsGroup title={interfaceTitle}>
           <AppearanceInterfaceSection

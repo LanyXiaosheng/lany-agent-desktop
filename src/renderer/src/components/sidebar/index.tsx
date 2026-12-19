@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Why: Lany clean-mode segment wiring threads through sidebar open state, activity inbox, and section gating; splitting it would duplicate store reads. */
 import React, { useEffect, useMemo } from 'react'
 import { DndContext, pointerWithin } from '@dnd-kit/core'
 import { useAppStore } from '@/store/index'
@@ -60,6 +61,8 @@ import { setWorkspaceListRegionPresent } from '@/components/app-rail/workspace-l
 import { SidebarModalHost } from './SidebarModalHost'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { appStoreActions } from '@/store/actions'
+import { useLanyPreferences } from '@/lib/lany-preferences'
+import { LanySidebarModeSwitch } from '@/components/lany/LanySidebarModeSwitch'
 
 const MainSidebarBotsSection = lazyWithPreload(() =>
   import('@/components/bots/SidebarBotsSectionGate').then((module) => ({
@@ -89,12 +92,14 @@ function Sidebar({
   worktreeScrollOffsetRef,
   worktreeScrollAnchorRef
 }: SidebarProps): React.JSX.Element {
+  const { sidebarSegment, cleanMode } = useLanyPreferences()
   // Whether the list shows: collapsed on a rail page (rail on) while the saved choice stays.
-  const sidebarOpen = useAppStore(selectWorkspaceListOpen)
+  const rawSidebarOpen = useAppStore(selectWorkspaceListOpen)
   // Why the saved choice: a rail page only hides the rows (zero width, inert), so their drafts, open dialogs, sort
   // session and smart-sort latch survive the visit; only the user's own collapse unmounts them.
   const rowsMounted = useAppStoreKey('sidebarOpen')
-  const hiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
+  const sidebarOpen = cleanMode ? rowsMounted : rawSidebarOpen
+  const hiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList) && !cleanMode
   useRailPageListFocusRelease(hiddenByRailPage)
   const sidebarWidth = useAppStoreKey('sidebarWidth')
   const { setSidebarWidth, setAgentDashboardDrawerOpen, fetchAllWorktrees } = appStoreActions
@@ -114,7 +119,8 @@ function Sidebar({
   // Frozen per profile at first load: new profiles get no Workspace board entry point at all.
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)
   // With the experimental Activity Center and app rail on, Activity is an inbox opened from the rail; it mounts only while open.
-  const activityInbox = useAppStore((s) => !setScoped && selectActivityInboxEnabled(s))
+  const activityInbox =
+    useAppStore((s) => !setScoped && selectActivityInboxEnabled(s)) && !cleanMode
   const agentDashboardDrawerOpen = useAppStoreKey('agentDashboardDrawerOpen')
   const agentReadFilter = useAppStoreKey('agentsReadFilter')
   const agentGroupBy = useAppStoreKey('agentsGroupBy')
@@ -203,6 +209,10 @@ function Sidebar({
   const sidebarSectionDragSensors = useSidebarSectionDragSensors()
   // One reading with the workspace shortcut, which must know a Projects fold applies before Bots mounts.
   const botsShown = useAppStore((s) => !setScoped && selectSidebarBotsShown(s))
+  const segmentSwitchActive = !cleanMode && botsShown && !setScoped && sidebarBody !== 'agents'
+  const showBotsBySegment = !segmentSwitchActive || sidebarSegment !== 'projects'
+  const showProjectsBySegment = !segmentSwitchActive || sidebarSegment !== 'bots'
+  const botsFullHeight = segmentSwitchActive && sidebarSegment === 'bots'
   // Projects folds only when Bots is shown, so turning bots off always brings the list back.
   const projectsCollapsed = useAppStoreKey(
     'collapsedGroups',
@@ -218,11 +228,12 @@ function Sidebar({
   )
 
   const botsSection =
-    botsShown && (sidebarOpen || MainSidebarBotsSection.isLoaded()) ? (
+    botsShown && showBotsBySegment && (sidebarOpen || MainSidebarBotsSection.isLoaded()) ? (
       <SidebarBotsSplit
         key="bots"
         projectsCollapsed={projectsCollapsed}
         projectsFirst={projectsFirst}
+        fullHeight={botsFullHeight}
       >
         <SidebarLoadingBoundary section="bots">
           <MainSidebarBotsSection.WithFallback
@@ -235,7 +246,7 @@ function Sidebar({
         </SidebarLoadingBoundary>
       </SidebarBotsSplit>
     ) : null
-  const projectsSection = (
+  const projectsSection = showProjectsBySegment ? (
     <React.Fragment key="projects">
       <SidebarHeader
         activityInbox={activityInbox}
@@ -305,7 +316,7 @@ function Sidebar({
         </>
       )}
     </React.Fragment>
-  )
+  ) : null
   const sections = projectsFirst ? [projectsSection, botsSection] : [botsSection, projectsSection]
 
   return (
@@ -365,7 +376,10 @@ function Sidebar({
                     <>
                       {/* The inbox lists only what needs you; workspace search stays with Workspaces. */}
                       {activityInbox && sidebarBody === 'agents' ? null : (
-                        <SidebarNav projectScoped={false} />
+                        <>
+                          <SidebarNav projectScoped={false} />
+                          {segmentSwitchActive ? <LanySidebarModeSwitch /> : null}
+                        </>
                       )}
                       {sections}
                     </>

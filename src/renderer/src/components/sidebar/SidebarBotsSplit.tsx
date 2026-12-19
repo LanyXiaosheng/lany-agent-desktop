@@ -10,6 +10,7 @@ import {
   computeSidebarBotsMaxHeight
 } from '../../../../shared/sidebar-bots-height'
 import { appStoreActions } from '@/store/actions'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 
 // The hook's numeric size; 0 renders the class's default 40% cap.
 const DEFAULT_CAP = 0
@@ -82,20 +83,24 @@ export function SidebarProjectsListSlot({
 export function SidebarBotsSplit({
   projectsCollapsed = false,
   projectsFirst = false,
+  fullHeight = false,
   children
 }: {
   /** Folded Projects leaves Bots the whole height, with no seam to drag. */
   projectsCollapsed?: boolean
   projectsFirst?: boolean
+  /** Dedicated Bots view removes the 40% height cap and split seam. */
+  fullHeight?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
+  const { cleanMode } = useLanyPreferences()
   const savedHeight = useAppStoreKey('sidebarBotsHeight')
   const setSidebarBotsHeight = appStoreActions.setSidebarBotsHeight
   const collapsed = useAppStoreKey('collapsedGroups', (collapsedGroups) =>
     collapsedGroups.has(BOTS_GROUP_KEY)
   )
-  const fillsSidebar = projectsCollapsed && !collapsed
+  const fillsSidebar = fullHeight || (projectsCollapsed && !collapsed)
   const resizeDirection = projectsFirst ? -1 : 1
   // Set from drag start until the drag ends: only then do applied sizes move the search hold.
   const dragRef = useRef<ResizeStart | null>(null)
@@ -177,14 +182,14 @@ export function SidebarBotsSplit({
       data-sidebar-bots-split=""
       className={cn(
         'relative flex min-h-12 flex-col border-worktree-sidebar-section-divider pb-2',
-        projectsFirst ? 'scroll-mt-1 border-t' : 'scroll-mb-1 border-b',
+        !fullHeight && (projectsFirst ? 'scroll-mt-1 border-t' : 'scroll-mb-1 border-b'),
         'has-[>:where([role=status]:not(:empty))]:min-h-22',
         'has-[[data-bot-sidebar-search=single-row]]:min-h-34 has-[[data-bot-sidebar-search=multiple-rows]]:min-h-47',
-        fillsSidebar ? 'flex-1' : 'max-h-[40%]'
+        fillsSidebar ? 'flex-1' : cleanMode ? 'max-h-[58%]' : 'max-h-[40%]'
       )}
     >
       {children}
-      {collapsed || projectsCollapsed ? null : (
+      {fullHeight || collapsed || projectsCollapsed ? null : (
         <div
           role="separator"
           tabIndex={0}

@@ -32,6 +32,7 @@ import {
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { useAppStore } from '../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 import { shouldMountUpdateCardForStatus } from './root-surfaces/update-notification-visibility'
 import { useLazyModalMounts } from './root-surfaces/use-lazy-modal-mounts'
 import { AppNotificationCards } from './root-surfaces/AppNotificationCards'
@@ -105,6 +106,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
   )
   const petEnabled = useAppStore(surfaceSettings.selectAppRootSurfacePetEnabled)
   const telemetryOptedIn = useAppStore(surfaceSettings.selectAppRootSurfaceTelemetryOptedIn)
+  const { cleanMode } = useLanyPreferences()
   const statusBarVisible = useAppStoreKey('statusBarVisible')
   const persistedUIReady = useAppStoreKey('persistedUIReady')
   useWorkspaceDialogPreloads(persistedUIReady)
@@ -140,7 +142,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
           </OverlayBoundary>
         </Suspense>
       ) : null}
-      {statusBarVisible && !isSingleWorkspaceWindow() ? (
+      {!cleanMode && statusBarVisible && !isSingleWorkspaceWindow() ? (
         <Suspense fallback={<div className="h-6 min-h-[24px] shrink-0 bg-shell-frame" />}>
           <OverlayBoundary
             boundaryId="overlay.status-bar"

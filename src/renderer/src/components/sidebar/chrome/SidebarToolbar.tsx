@@ -1,13 +1,23 @@
 import React from 'react'
-import { Kanban } from 'lucide-react'
+import { Kanban, Settings } from 'lucide-react'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { ScrollToCurrentWorkspaceToolbarButton } from '../worktree-list/navigation/ScrollToCurrentWorkspaceToolbarButton'
 import { SidebarSettingsHelpMenu } from './SidebarSettingsHelpMenu'
 import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
+import { LanyBrandMark } from '@/components/lany/LanyBrandMark'
+import { setLanyCleanMode, setLanyThemePreset, useLanyPreferences } from '@/lib/lany-preferences'
 import { WorkspaceBoardMovedHint } from './WorkspaceBoardMovedHint'
 import { useWorkspaceBoardMovedHint } from './use-workspace-board-moved-hint'
 
@@ -30,11 +40,59 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
 }: SidebarToolbarProps) {
   // Subscribe across this memo boundary so asynchronously applied locale changes relabel the toolbar and its children.
   useUiLanguageRevision()
+  const t = useTranslate()
   // The rail owns Settings, Help, Reveal current and the Workspace board toggle when it is on,
   // so the footer row has nothing left (and no empty bordered strip).
-  const appRailVisible = useAppStore(selectAppRailVisible)
+  const { cleanMode, themePreset } = useLanyPreferences()
+  const appRailVisible = useAppStore(selectAppRailVisible) && !cleanMode
   if (appRailVisible) {
     return null
+  }
+  if (cleanMode) {
+    return (
+      <div className="mt-auto shrink-0 px-2 pb-2 pt-1">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={appStoreActions.openSettingsPage}
+            aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
+            className="flex h-[32px] items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring"
+          >
+            <Settings className="size-[15px] shrink-0 opacity-75" strokeWidth={1.7} />
+            <span>
+              {t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
+            </span>
+          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Lany 风格与模式"
+                title="Lany 风格与模式"
+                className="flex size-7 items-center justify-center rounded-lg text-worktree-sidebar-foreground/55 transition-colors hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground"
+              >
+                <LanyBrandMark className="size-3.5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end" className="w-48">
+              <DropdownMenuItem onSelect={() => setLanyThemePreset('mono')}>
+                {themePreset === 'mono' ? '✓ ' : ''}纯粹单色
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setLanyThemePreset('indigo')}>
+                {themePreset === 'indigo' ? '✓ ' : ''}靛蓝星芒
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setLanyThemePreset('acid')}>
+                {themePreset === 'acid' ? '✓ ' : ''}Lany 酸绿星芒
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setLanyCleanMode(false)}>
+                切换为经典多栏布局
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+    )
   }
   return (
     <div className="mt-auto shrink-0">

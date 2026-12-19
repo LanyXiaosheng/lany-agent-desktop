@@ -4,6 +4,7 @@
 @import 'tw-animate-css';
 @import './terminal.css';
 @import './text-shimmer.css';
+@import './lany-theme.css';
 @import '../../../shared/styles/scrollbar-sleek.css';
 
 @font-face {
@@ -588,7 +589,7 @@
   --quiet-banner-surface: color-mix(in srgb, var(--muted) 42%, var(--background));
   --accent: #273044;
   --accent-foreground: #eef2f8;
-  --border: rgb(148 163 184 / 0.10);
+  --border: rgb(148 163 184 / 0.1);
   --input: rgb(148 163 184 / 0.18);
   --ring: #818cf8;
   --terminal-pane-locate: #60a5fa;
@@ -613,7 +614,7 @@
   --worktree-sidebar-foreground: #eef2f8;
   --worktree-sidebar-accent: #232b3b;
   --worktree-sidebar-accent-foreground: #f8fafc;
-  --worktree-sidebar-border: rgb(148 163 184 / 0.10);
+  --worktree-sidebar-border: rgb(148 163 184 / 0.1);
   --worktree-sidebar-section-divider: rgb(148 163 184 / 0.16);
   --worktree-sidebar-ring: #818cf8;
   --window-marker-name-mix: 53.5%;
@@ -628,7 +629,7 @@
   --sidebar-primary-foreground: #f8fafc;
   --sidebar-accent: #1e2535;
   --sidebar-accent-foreground: #eef2f8;
-  --sidebar-border: rgb(148 163 184 / 0.10);
+  --sidebar-border: rgb(148 163 184 / 0.1);
   --sidebar-ring: #818cf8;
   --terminal-pane-title-on-dark-fg: rgb(255 255 255 / 0.49);
   --terminal-pane-title-on-dark-active-fg: rgb(255 255 255 / 0.58);
@@ -2107,8 +2108,8 @@ body[data-modal-overlay-open]
 }
 
 /* Window material and theme backgrounds show through the seams and translucent bodies, so the frame and the
-   canvas panel paint nothing there. The chrome that otherwise borrows the frame's fill paints it itself, and the
-   inset shadow fills the frame's right padding. */
+   terminal workbench card paint nothing there; opaque pages keep their card fill. The chrome that otherwise
+   borrows the frame's fill paints it itself, and the inset shadow fills the frame's right padding. */
 :root:is([data-window-material], [data-theme-background]) .app-shell-frame[data-shell-card] {
   background-color: transparent;
   box-shadow: inset calc(-1 * var(--shell-card-inset)) 0 0 var(--shell-frame);
@@ -2116,11 +2117,17 @@ body[data-modal-overlay-open]
 
 :root:is([data-window-material], [data-theme-background])
   [data-shell-card]
-  [data-workspace-shell-content],
+  [data-workspace-shell-content]:not([data-shell-card-page]),
 :root:is([data-window-material], [data-theme-background])
   [data-shell-card]
-  [data-workspace-shell-content][data-shell-card-below-header]::before {
+  [data-workspace-shell-content][data-shell-card-below-header]:not([data-shell-card-page])::before {
   background-color: transparent;
+}
+
+:root:is([data-window-material], [data-theme-background])
+  [data-shell-card]
+  [data-workspace-shell-content][data-shell-card-settings] {
+  background-color: var(--shell-frame);
 }
 
 :root:is([data-window-material], [data-theme-background])
@@ -2256,6 +2263,18 @@ html.native-shell body,
 html.native-shell #root,
 html.native-shell .app-layout {
   height: 100%;
+}
+
+/* On Landing, keep the status bar's stacking order without allocating a separate layer. */
+html.native-shell .app-layout[data-landing] > [data-orca-status-bar] {
+  will-change: auto;
+  isolation: isolate;
+}
+
+/* Sharing the page's tiles relies on a non-scrolling native shell with no positioned ancestors. */
+html.native-shell .app-layout[data-landing] > .app-shell-frame > [data-floating-terminal-toggle],
+html.native-shell body > .status-bar-change-notice-card {
+  position: absolute;
 }
 
 /* Tab-group split resize handle — wide hit area, visible center line. */
@@ -3089,10 +3108,14 @@ html.native-shell .app-layout {
   }
 }
 
+.palette-skeleton-bar,
+.palette-skeleton-static {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
 .palette-skeleton-bar {
   position: relative;
   overflow: hidden;
-  background: color-mix(in srgb, var(--foreground) 7%, transparent);
 }
 
 .palette-skeleton-bar::after {
@@ -4359,6 +4382,11 @@ html.native-shell .app-layout {
 .settings-view-shell > :not(aside) button[role='combobox'] {
   min-height: 28px;
   height: 28px;
+}
+
+/* Small segmented controls match the 28px selects and buttons beside them (2px inset + 1px border). */
+.settings-view-shell > :not(aside) [data-slot='segmented-control'][data-size='sm'] > button {
+  min-height: 22px;
 }
 
 .settings-view-shell > :not(aside) [data-settings-row]:not(:has([data-settings-row])) {
@@ -6012,6 +6040,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 .orca-diff-comment-popover-footer {
   display: flex;
+  /* Why: longer translations don't fit narrow cards; wrap instead of spilling past the left edge. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;

@@ -4,7 +4,7 @@ import { connectorOfferOpenLine, connectorOfferThreadNote } from './bot-connecto
 
 // Lany Agent Cloud's test for a Slack answer that gets the thread's "Open this thread in Lany Agent" link under
 // it (orca-cloud connector thread-posts.ts, linkedInstruction). Kept in step by hand.
-const CLOUD_LINKED_INSTRUCTION = /\b(?:open|answer|check)[^\n]{0,80}\bOrca\b/i
+const CLOUD_LINKED_INSTRUCTION = /\b(?:open|answer|check)[^\n]{0,80}\bLany Agent\b/i
 
 const SLACK = {
   source: 'slack' as const,
