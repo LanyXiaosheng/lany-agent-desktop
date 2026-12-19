@@ -171,7 +171,7 @@ export function AppearancePane({
   const appIconMatches = matchesSettingsSearch(searchQuery, getAppIconEntries())
   const lanyStudioMatches = matchesSettingsSearch(searchQuery, {
     title: 'Lany 工作台风格',
-    description: '极简 Agent 模式、星芒点缀色、纯粹单色、靛蓝星芒、Lany 酸绿、紧凑智能体列表',
+    description: '星芒点缀色、纯粹单色、靛蓝星芒、Lany 酸绿、紧凑智能体列表',
     keywords: ['lany', 'clean', 'acid', 'indigo', 'mono', 'codex', '极简']
   })
 

@@ -6,7 +6,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
@@ -17,7 +16,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { LanyBrandMark } from '@/components/lany/LanyBrandMark'
-import { setLanyCleanMode, setLanyThemePreset, useLanyPreferences } from '@/lib/lany-preferences'
+import { setLanyThemePreset, useLanyPreferences } from '@/lib/lany-preferences'
 import { WorkspaceBoardMovedHint } from './WorkspaceBoardMovedHint'
 import { useWorkspaceBoardMovedHint } from './use-workspace-board-moved-hint'
 
@@ -67,8 +66,8 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                aria-label="Lany 风格与模式"
-                title="Lany 风格与模式"
+                aria-label="Lany 星芒点缀色"
+                title="Lany 星芒点缀色"
                 className="flex size-7 items-center justify-center rounded-lg text-worktree-sidebar-foreground/55 transition-colors hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground"
               >
                 <LanyBrandMark className="size-3.5" />
@@ -83,10 +82,6 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setLanyThemePreset('acid')}>
                 {themePreset === 'acid' ? '✓ ' : ''}Lany 酸绿星芒
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => setLanyCleanMode(false)}>
-                切换为经典多栏布局
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

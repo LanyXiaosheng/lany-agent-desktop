@@ -62,6 +62,7 @@ export function buildDefaultSettings(args: {
     uiLanguage: UI_LANGUAGE_CHINESE,
     uiLanguagePortugueseMigrationApplied: true,
     appIcon: DEFAULT_APP_ICON_ID,
+    appIconDefaultMigrated: true,
     appFontFamily: args.appFontFamily,
     editorAutoSave: false,
     editorFormatOnSave: false,

@@ -32,6 +32,10 @@ export class LoadedCohortMigrationOperations {
   /** Freezes each rollout's new-or-existing cohort on first load, before a save makes a fresh install look existing. */
   migrateCohortSeeds(state: PersistedState, fileExistedOnLoad: boolean): PersistedState {
     const existingProfile = fileExistedOnLoad && !isTelemetryOnlyProfile(state)
+    // normalizeLoadedGlobalSettings flips the icon default; save so the guard lands with the flip.
+    if (state.settings?.appIconDefaultMigrated !== true) {
+      this.runtime.loadNeedsSave = true
+    }
     for (const key of [
       'tabSwitchKeybindingSeed',
       'searchKeybindingSeed',

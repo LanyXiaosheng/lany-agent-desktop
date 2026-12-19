@@ -14,7 +14,7 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { LanyBrandMark } from '@/components/lany/LanyBrandMark'
-import { setLanyCleanMode, setLanyThemePreset, useLanyPreferences } from '@/lib/lany-preferences'
+import { setLanyThemePreset, useLanyPreferences } from '@/lib/lany-preferences'
 import { shouldShowWorktreeHistoryControls } from './titlebar-worktree-history-controls'
 import {
   canGoBackWorktreeHistory,
@@ -212,14 +212,6 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
               </ContextMenuTrigger>
               {hasOpenedAppNameMenu ? (
                 <ContextMenuContent>
-                  <ContextMenuItem
-                    onSelect={() => {
-                      setLanyCleanMode(!cleanMode)
-                    }}
-                  >
-                    {cleanMode ? '✓ ' : ''}极简 Agent 模式（Codex 风格）
-                  </ContextMenuItem>
-                  <ContextMenuSeparator />
                   <ContextMenuItem
                     onSelect={() => {
                       setLanyThemePreset('mono')
