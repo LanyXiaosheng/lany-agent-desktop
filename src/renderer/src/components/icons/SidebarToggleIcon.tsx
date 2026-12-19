@@ -13,31 +13,15 @@ export function SidebarToggleIcon({
     <svg
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox="0 0 24 24"
       fill="none"
+      stroke="currentColor"
+      strokeWidth={1.65}
       aria-hidden
       className={className}
     >
-      <rect
-        x="1.5"
-        y="3.5"
-        width="13"
-        height="9"
-        rx="2.2"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      {side === 'left' ? (
-        <path
-          d="M3.7 3.5H6V12.5H3.7A2.2 2.2 0 0 1 1.5 10.3V5.7A2.2 2.2 0 0 1 3.7 3.5Z"
-          fill="currentColor"
-        />
-      ) : (
-        <path
-          d="M12.3 3.5H10V12.5H12.3A2.2 2.2 0 0 0 14.5 10.3V5.7A2.2 2.2 0 0 0 12.3 3.5Z"
-          fill="currentColor"
-        />
-      )}
+      <rect width="18" height="18" x="3" y="3" rx="2.5" />
+      <path d={side === 'left' ? 'M9 3v18' : 'M15 3v18'} />
     </svg>
   )
 }
