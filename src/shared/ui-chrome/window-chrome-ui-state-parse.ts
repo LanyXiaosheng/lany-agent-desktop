@@ -16,6 +16,7 @@ import {
 import type { WindowChromeUIState } from './window-chrome-ui-state'
 
 export const MIN_SIDEBAR_WIDTH = 220
+export const DEFAULT_LEFT_SIDEBAR_WIDTH = 244
 export const MAX_LEFT_SIDEBAR_WIDTH = 500
 export const MAX_RIGHT_SIDEBAR_WIDTH = 4000
 
