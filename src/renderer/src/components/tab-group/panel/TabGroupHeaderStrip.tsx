@@ -124,7 +124,7 @@ export function TabGroupHeaderStrip({
       >
         {cleanMode ? (
           <div
-            className="flex min-w-0 max-w-[50%] shrink items-center pl-3 pr-2"
+            className="flex min-w-0 max-w-[50%] shrink items-center pl-4 pr-2"
             data-lany-strip-breadcrumb=""
           >
             <LanyHeaderBreadcrumb

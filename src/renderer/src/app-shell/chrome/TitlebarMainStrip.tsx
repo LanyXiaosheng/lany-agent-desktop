@@ -32,7 +32,7 @@ export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): Reac
       {layout.activeView === 'activity' ? (
         <ActivityTitlebarControls />
       ) : layout.creationLayoutActive ? null : cleanLanding ? (
-        <div className="flex min-w-0 flex-1 items-center pl-3">
+        <div className="flex min-w-0 flex-1 items-center pl-4">
           <LanyHeaderBreadcrumb parent="Lany Agent" child="新建会话" />
         </div>
       ) : (

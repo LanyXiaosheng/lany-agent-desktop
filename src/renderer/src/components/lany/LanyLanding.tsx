@@ -78,9 +78,9 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
     skills !== null && skills > 0 ? `已挂载 ${skills} 个个人 Skills` : '装配自定义 Skills 与 MCP'
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-background">
-      <div className="w-full max-w-[640px] px-6">
-        <div className="flex flex-col items-center gap-6 py-8">
+    <div className="absolute inset-0 flex items-center justify-center bg-background px-6 pb-8">
+      <div className="w-full max-w-[640px]">
+        <div className="flex flex-col items-center gap-6">
           <div className="flex size-12 items-center justify-center rounded-2xl border border-border bg-card shadow-2xs">
             <LanyBrandMark active className="size-6" />
           </div>
@@ -110,7 +110,7 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
 
           <form
             onSubmit={onSubmit}
-            className="w-full rounded-2xl border border-border/90 bg-card p-3.5 shadow-xs transition-colors focus-within:border-ring/60"
+            className="w-full rounded-2xl border border-input bg-card p-3.5 shadow-xs transition-colors focus-within:border-ring/60"
           >
             <input
               type="text"
