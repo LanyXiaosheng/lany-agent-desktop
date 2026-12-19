@@ -192,6 +192,20 @@
   display: none;
 }
 
+/* Design v4 single-row header: breadcrumb replaces the pinned Home tab pill,
+   and the pane actions (handoff / split / settings) move into the header row. */
+:root[data-lany-clean-mode='true'] [data-pinned-home-slot] {
+  display: none;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-header-actions-slot] .pane-title-split-trigger {
+  opacity: 1;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-header-actions-slot] .pane-title-split-trigger:hover {
+  background-color: var(--accent);
+}
+
 /* Soften Native Chat composer & quiet secondary floating controls in Clean Mode */
 :root[data-lany-clean-mode='true'] [data-native-chat-composer-shell],
 :root[data-lany-clean-mode='true'] [data-composer-card] {

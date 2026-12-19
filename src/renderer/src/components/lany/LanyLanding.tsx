@@ -1,7 +1,14 @@
-import React from 'react'
-import { ArrowUp, FolderPlus, LayoutGrid, Zap } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { ArrowUp } from 'lucide-react'
 import { LanyBrandMark } from './LanyBrandMark'
 import { NewWorkspaceComposerModal } from '@/components/new-workspace/composer/new-workspace-composer-modal-preload'
+import { LazyBotCreationDialog } from '@/components/bots/lazy-bot-dialogs'
+import { useBotsEnabled } from '@/lib/bot-catalog'
+import { listAutomationsForTarget } from '@/components/automations/hosts/automation-host-client'
+import {
+  GLOBAL_AGENT_SKILL_SOURCE_KINDS,
+  useInstalledAgentSkillNames
+} from '@/hooks/skills/discovery/useInstalledAgentSkills'
 
 export type LanyLandingProps = {
   hasProjects: boolean
@@ -14,6 +21,33 @@ export type LanyLandingProps = {
   onAddRepo: () => void
   onOpenAutomations: () => void
   onOpenSkills: () => void
+}
+
+const CARD_CLASS =
+  'flex flex-col items-start gap-1 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:bg-accent cursor-pointer'
+
+function useLanyLandingCounts(): { automations: number | null; skills: number | null } {
+  const { skills: discoveredSkills, settled } = useInstalledAgentSkillNames([], {
+    sourceKinds: GLOBAL_AGENT_SKILL_SOURCE_KINDS
+  })
+  const [automations, setAutomations] = useState<number | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    listAutomationsForTarget({ kind: 'local' })
+      .then((list) => {
+        if (!cancelled) {
+          setAutomations(list.filter((automation) => automation.enabled).length)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  const skills = settled
+    ? discoveredSkills.filter((skill) => skill.installed && skill.sourceKind === 'home').length
+    : null
+  return { automations, skills }
 }
 
 /** Agent-First clean-mode landing: quick-prompt stage instead of the classic Orca landing. */
@@ -30,6 +64,18 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
     onOpenAutomations,
     onOpenSkills
   } = props
+  const botsEnabled = useBotsEnabled()
+  const [botDialog, setBotDialog] = useState<'new' | 'import' | null>(null)
+  const { automations, skills } = useLanyLandingCounts()
+
+  const automationsSubtitle =
+    automations === null
+      ? '后台静默巡检与同步任务'
+      : automations > 0
+        ? `${automations} 条后台巡检运行中`
+        : '暂无后台巡检运行中'
+  const skillsSubtitle =
+    skills !== null && skills > 0 ? `已挂载 ${skills} 个个人 Skills` : '装配自定义 Skills 与 MCP'
 
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-background">
@@ -40,7 +86,7 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
           </div>
 
           <div className="space-y-1.5 text-center">
-            <h1 className="text-[22px] font-semibold tracking-tight text-foreground">
+            <h1 className="text-[24px] font-semibold tracking-tight text-foreground">
               {primaryRepoName ? (
                 <>
                   你想在{' '}
@@ -85,7 +131,7 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
                     {primaryRepoName}
                   </span>
                 ) : null}
-                <span className="rounded-lg bg-muted/50 px-2 py-1">隔离工作区</span>
+                <span className="rounded-lg bg-muted/50 px-2 py-1">新建隔离分支</span>
               </div>
               <button
                 type="submit"
@@ -97,47 +143,41 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
             </div>
           </form>
 
-          <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3">
-            {!projectScoped && (
-              <button
-                type="button"
-                onClick={onAddRepo}
-                className="flex flex-col items-start gap-1 rounded-xl border border-border/80 bg-card/60 p-3 text-left transition-colors hover:bg-accent cursor-pointer"
-              >
-                <span className="flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-                  <FolderPlus className="size-3.5 text-muted-foreground" />
-                  添加项目
+          <div className="grid w-full grid-cols-1 gap-2.5 pt-1 text-left sm:grid-cols-3">
+            {botsEnabled ? (
+              <button type="button" onClick={() => setBotDialog('new')} className={CARD_CLASS}>
+                <span className="text-[13px] font-medium text-foreground">新建专属智能体</span>
+                <span className="text-[11.5px] text-muted-foreground">
+                  定制角色、图标与飞书渠道
                 </span>
+              </button>
+            ) : !projectScoped ? (
+              <button type="button" onClick={onAddRepo} className={CARD_CLASS}>
+                <span className="text-[13px] font-medium text-foreground">添加项目</span>
                 <span className="text-[11.5px] text-muted-foreground">
                   接入本地 Git 仓库或文件夹
                 </span>
               </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenAutomations}
-              className="flex flex-col items-start gap-1 rounded-xl border border-border/80 bg-card/60 p-3 text-left transition-colors hover:bg-accent cursor-pointer"
-            >
-              <span className="flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-                <Zap className="size-3.5 text-muted-foreground" />
-                定时自动化
-              </span>
-              <span className="text-[11.5px] text-muted-foreground">后台静默巡检与同步任务</span>
+            ) : null}
+            <button type="button" onClick={onOpenAutomations} className={CARD_CLASS}>
+              <span className="text-[13px] font-medium text-foreground">定时自动化</span>
+              <span className="text-[11.5px] text-muted-foreground">{automationsSubtitle}</span>
             </button>
-            <button
-              type="button"
-              onClick={onOpenSkills}
-              className="flex flex-col items-start gap-1 rounded-xl border border-border/80 bg-card/60 p-3 text-left transition-colors hover:bg-accent cursor-pointer"
-            >
-              <span className="flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-                <LayoutGrid className="size-3.5 text-muted-foreground" />
-                技能与插件
-              </span>
-              <span className="text-[11.5px] text-muted-foreground">装配自定义 Skills 与 MCP</span>
+            <button type="button" onClick={onOpenSkills} className={CARD_CLASS}>
+              <span className="text-[13px] font-medium text-foreground">管理技能库</span>
+              <span className="text-[11.5px] text-muted-foreground">{skillsSubtitle}</span>
             </button>
           </div>
         </div>
       </div>
+      {botDialog ? (
+        <LazyBotCreationDialog
+          mode={botDialog}
+          onClose={() => setBotDialog(null)}
+          onCreated={() => setBotDialog(null)}
+          onImport={() => setBotDialog('import')}
+        />
+      ) : null}
     </div>
   )
 }
