@@ -250,9 +250,9 @@ const OVERLAY_DISMISS_LABELS = [
 ]
 const FEATURE_TIP_DIALOG_TITLES = [
   'Chat UI is here',
-  'Let agents drive Orca with the Orca CLI',
+  'Let agents drive Lany Agent with the Lany Agent CLI',
   'Search every agent session',
-  // The Orca Bots tip auto-advances, and its shown page's title names the dialog.
+  // The Lany Agent Bots tip auto-advances, and its shown page's title names the dialog.
   'Your AI teammate',
   'Its work, in one list',
   'Bots work together'

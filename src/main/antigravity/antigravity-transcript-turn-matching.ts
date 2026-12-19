@@ -24,7 +24,7 @@ export type DecodedAntigravityStep = {
   boundedText: string
   /** Bounded unstripped raw text when stripping shrunk a >16 KiB user prompt, preserving pre-fix imported rows. */
   rawBoundedText?: string
-  /** True when leading Orca context blocks were stripped from this user step. */
+  /** True when leading Lany Agent context blocks were stripped from this user step. */
   contextStripped?: true
   altFullText?: string
   observedAt?: number
@@ -64,7 +64,7 @@ export type AntigravityJournalTurn = {
   userItemId: string | null
   userTextDigest: string | null
   userTextLength: number
-  /** The prompt as agy records its leading slash commands, when that differs from what Orca sent. */
+  /** The prompt as agy records its leading slash commands, when that differs from what Lany Agent sent. */
   agyRecordedPrompt: { digest: string; length: number } | null
   userTextEmpty: boolean
   hasNonText: boolean
@@ -89,7 +89,7 @@ function antigravityUserPromptsMatch(
     return false
   }
   if (journalTurn.hasNonText && journalTurn.userTextEmpty) {
-    // Attachment-only prompt in Orca; avoid false-positive rewind.
+    // Attachment-only prompt in Lany Agent; avoid false-positive rewind.
     return true
   }
   if (journalTurn.userTextDigest === null) {

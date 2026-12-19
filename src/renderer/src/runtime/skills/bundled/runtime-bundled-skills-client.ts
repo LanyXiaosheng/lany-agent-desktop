@@ -30,11 +30,11 @@ async function supportsSelectedNames(
   )
 }
 
-/** `unsupported`: the host answered its status and predates the capability ("Update Orca on
+/** `unsupported`: the host answered its status and predates the capability ("Update Lany Agent on
  *  the server"). A failed probe is not this; it rejects like any other error. */
 export type BundledSkillPlanResult =
   | { kind: 'plan'; plan: BundledSkillPlan }
-  /** `connect-host`: an SSH host no Orca server serves yet; never planned on this machine. */
+  /** `connect-host`: an SSH host no Lany Agent server serves yet; never planned on this machine. */
   | { kind: 'unsupported'; reason: BundledSkillUnsupportedReason }
 
 export type BundledSkillUnsupportedReason = 'update-server' | 'connect-host'
@@ -96,7 +96,7 @@ export async function executeBundledSkillsOnTarget(
     })
   }
   if (!(await supportsSelectedNames(target.environmentId, request.names))) {
-    throw new Error('Update Orca on the server to install renamed Orca skills.')
+    throw new Error('Update Lany Agent on the server to install renamed Lany Agent skills.')
   }
   return callRuntimeRpc<BundledSkillInstallResult>(
     { kind: 'environment', environmentId: target.environmentId },

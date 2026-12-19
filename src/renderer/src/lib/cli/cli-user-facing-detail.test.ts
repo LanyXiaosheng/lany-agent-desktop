@@ -12,12 +12,12 @@ describe('formatCliUserFacingDetail', () => {
 
     expect(
       formatCliUserFacingDetail(
-        'CLI registration is managed on the Orca server, not in the web browser.'
+        'CLI registration is managed on the Lany Agent server, not in the web browser.'
       )
     ).toBe('CLI 註冊由 Orca 伺服器管理，而非在網頁瀏覽器中進行。')
     expect(
       formatCliUserFacingDetail(
-        '/usr/local/bin/orca does not point to the current Orca AppImage payload.'
+        '/usr/local/bin/orca does not point to the current Lany Agent AppImage payload.'
       )
     ).toBe('/usr/local/bin/orca 未指向目前的 Orca AppImage 內容。')
     expect(

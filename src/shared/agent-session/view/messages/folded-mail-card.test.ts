@@ -230,7 +230,7 @@ describe('foldedMailCard', () => {
     expect(model.items[2]!.typeLabel).toBe('done')
   })
 
-  it('identifies self-named script senders and excludes Orca-minted or bot/agent addresses', () => {
+  it('identifies self-named script senders and excludes Lany Agent-minted or bot/agent addresses', () => {
     const script = makeSender('qa-gate', null)
     expect(isSelfNamedScriptSender(script)).toBe(true)
     expect(foldedMailSenderLabel(script, null, 'an agent')).toBe('qa-gate')

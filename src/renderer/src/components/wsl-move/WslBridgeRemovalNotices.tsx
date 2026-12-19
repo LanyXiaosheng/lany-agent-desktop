@@ -43,7 +43,7 @@ export function WslBridgeRemovalNoticeCard({
     cohort === 'wsl1'
       ? t(
           'wslMove.removalNotice.wsl1',
-          '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then move the projects to its host, or remove them from Orca.',
+          '{{distro}} uses WSL 1, which can’t run a Lany Agent host. Convert it with {{command}}, then move the projects to its host, or remove them from Lany Agent.',
           { distro, command: wslSetVersion2Command(distro) }
         )
       : cohort === 'switch-off'
@@ -54,7 +54,7 @@ export function WslBridgeRemovalNoticeCard({
           )
         : t(
             'wslMove.removalNotice.declined',
-            'Move them to the {{distro}} host to keep using them in Orca.',
+            'Move them to the {{distro}} host to keep using them in Lany Agent.',
             { distro }
           )
   const act = (): void => {

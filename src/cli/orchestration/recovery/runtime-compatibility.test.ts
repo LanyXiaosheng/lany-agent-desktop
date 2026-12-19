@@ -31,7 +31,7 @@ describe('resolvePackagedWindowsCompatibilityCommand', () => {
     expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca')
   })
 
-  it('still refuses anything that is not the Orca launcher', () => {
+  it('still refuses anything that is not the Lany Agent launcher', () => {
     vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
     vi.stubEnv('ORCA_CLI_COMMAND', 'C:\\Tools\\orca-dev.exe')
     expect(() => resolvePackagedWindowsCompatibilityCommand()).toThrow(

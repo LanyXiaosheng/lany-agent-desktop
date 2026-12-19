@@ -6,14 +6,14 @@ export type OrcaInstallIdentity = {
   installKind: OrcaUninstallInstallKind
   appPath: string | null
   removeAppCommand: string | null
-  /** Another Orca build that runs the same ~/.orca hook scripts. */
+  /** Another Lany Agent build that runs the same ~/.orca hook scripts. */
   otherOrcaBuildName: string | null
 }
 
 export type OrcaInstallIdentityInput = {
   platform: NodeJS.Platform
   isPackaged: boolean
-  /** The running Orca executable (Electron's `exe` path). */
+  /** The running Lany Agent executable (Electron's `exe` path). */
   exePath: string
   homeDir: string
   env: NodeJS.ProcessEnv
@@ -87,7 +87,7 @@ async function otherWindowsBuild(
       dir.toLowerCase() !== own?.toLowerCase() &&
       (await input.exists(win32.join(dir, 'Orca.exe')))
     ) {
-      return `Orca in ${dir}`
+      return `Lany Agent in ${dir}`
     }
   }
   return null
@@ -105,7 +105,7 @@ async function homebrewCask(input: Required<OrcaInstallIdentityInput>): Promise<
 }
 
 async function hasLinuxPackage(input: Required<OrcaInstallIdentityInput>): Promise<string | null> {
-  return (await input.exists(LINUX_PACKAGE_EXECUTABLE)) ? 'Orca (system package)' : null
+  return (await input.exists(LINUX_PACKAGE_EXECUTABLE)) ? 'Lany Agent (system package)' : null
 }
 
 export async function resolveOrcaInstallIdentity(

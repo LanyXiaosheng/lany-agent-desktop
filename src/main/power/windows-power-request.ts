@@ -46,7 +46,7 @@ export function holdWindowsAwake(
     return null
   }
   try {
-    // System survives a dark, locked or disconnected screen; execution keeps Orca running in standby.
+    // System survives a dark, locked or disconnected screen; execution keeps Lany Agent running in standby.
     let types = native.POWER_REQUEST_SYSTEM | native.POWER_REQUEST_EXECUTION
     // Modern Standby starts at display-off and on battery ends the other requests 5 min past the sleep timeout; unknown hardware counts as Modern Standby.
     if (modernStandby !== false) {
@@ -156,7 +156,7 @@ function onAcPower(listener: () => void): () => void {
   }
 }
 
-const KEEP_AWAKE_REASON = 'Orca is keeping this computer awake'
+const KEEP_AWAKE_REASON = 'Lany Agent is keeping this computer awake'
 const RETRY_MS = 30_000
 // Consecutive refusals double the retry delay up to this many base delays.
 const MAX_RETRY_BACKOFF_FACTOR = 16

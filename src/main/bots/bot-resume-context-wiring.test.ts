@@ -1,4 +1,4 @@
-// End-to-end bot turn context persistence across idle eviction, compaction, Orca restart, and firstRun.
+// End-to-end bot turn context persistence across idle eviction, compaction, Lany Agent restart, and firstRun.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -333,7 +333,7 @@ const textMsg = (
   ...extra
 })
 
-it('skips unchanged SOUL.md/MEMORY.md/digest across idle eviction and Orca restart, sends edits once, and re-sends after compaction', async () => {
+it('skips unchanged SOUL.md/MEMORY.md/digest across idle eviction and Lany Agent restart, sends edits once, and re-sends after compaction', async () => {
   const chat = await setupWiredBotChat()
 
   // Turn 1 (fresh start): launch preamble carried SOUL.md and MEMORY.md; turn carries digest once.
@@ -370,7 +370,7 @@ it('skips unchanged SOUL.md/MEMORY.md/digest across idle eviction and Orca resta
   expect(afterCompact).toContain(RECENT_DIGEST.text)
   expect(await chat.sendAndComplete(textMsg('Steady state'))).toBe('Steady state')
 
-  // Orca restart from disk + resume with unchanged files: sends nothing extra.
+  // Lany Agent restart from disk + resume with unchanged files: sends nothing extra.
   await chat.restartOrca()
   expect(await chat.sendAndComplete(textMsg('After restart'))).toBe('After restart')
 })
@@ -412,10 +412,13 @@ it('delivers first-run rules via launchUpdate for kickoff, takeover, card-answer
   await rig!.dispose()
   rig = undefined
   const takeover = await setupWiredBotChat({ soul: starterSoul('Pip'), firstRun: true })
-  const tookOverTurn = await takeover.deliverAndComplete('Orca handed you workspace ws-alpha.', {
-    kind: 'took-over',
-    tookOver: { workspace: 'ws-alpha', goal: 'Check CI', home: true }
-  })
+  const tookOverTurn = await takeover.deliverAndComplete(
+    'Lany Agent handed you workspace ws-alpha.',
+    {
+      kind: 'took-over',
+      tookOver: { workspace: 'ws-alpha', goal: 'Check CI', home: true }
+    }
+  )
   expect(takeover.launchUpdateOrigins).toEqual(['took-over'])
   expect(takeover.planOrigins).toEqual([])
   expect(tookOverTurn).toContain('## First run')
@@ -524,7 +527,7 @@ it('persists agent-authored SOUL.md and MEMORY.md edits so an external revert be
   )
   await chat.settleTurnEnd(3)
 
-  // Externally revert both files to v1 while Orca is stopped/restarting: resume sees persisted v2 !== disk v1 and resends v1.
+  // Externally revert both files to v1 while Lany Agent is stopped/restarting: resume sees persisted v2 !== disk v1 and resends v1.
   await chat.writeSoul(SOUL_V1)
   await chat.writeMemory(MEMORY_V1)
   await chat.restartOrca()

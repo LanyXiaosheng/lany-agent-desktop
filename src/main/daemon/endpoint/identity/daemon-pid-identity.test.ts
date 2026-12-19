@@ -4,7 +4,8 @@ import { commandLineMatchesDaemon } from './daemon-pid-identity'
 
 describe('commandLineMatchesDaemon', () => {
   const winPipe = '\\\\?\\pipe\\orca-terminal-host-v72-0123456789ab'
-  const winToken = 'C:\\Users\\alice\\AppData\\Roaming\\Orca\\daemon-runtime\\daemon-v72.token'
+  const winToken =
+    'C:\\Users\\alice\\AppData\\Roaming\\Lany Agent\\daemon-runtime\\daemon-v72.token'
 
   it('rejects unrelated Windows processes even when command line contains the named pipe path', () => {
     expect(
@@ -23,14 +24,14 @@ describe('commandLineMatchesDaemon', () => {
     ).toBe(false)
     expect(
       commandLineMatchesDaemon(
-        `cmd /c C:\\Program Files\\Orca\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
+        `cmd /c C:\\Program Files\\Lany Agent\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
         winPipe,
         winToken
       )
     ).toBe(false)
     expect(
       commandLineMatchesDaemon(
-        `cmd.exe /c C:\\Program Files\\Orca\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
+        `cmd.exe /c C:\\Program Files\\Lany Agent\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
         winPipe,
         winToken
       )
@@ -57,7 +58,7 @@ describe('commandLineMatchesDaemon', () => {
   it('accepts legacy orca-terminal-host executables only when matched as argv[0]', () => {
     expect(
       commandLineMatchesDaemon(
-        `"C:\\Program Files\\Orca\\resources\\bin\\orca-terminal-host.exe" --socket ${winPipe} --token ${winToken}`,
+        `"C:\\Program Files\\Lany Agent\\resources\\bin\\orca-terminal-host.exe" --socket ${winPipe} --token ${winToken}`,
         winPipe,
         winToken
       )
@@ -70,7 +71,7 @@ describe('commandLineMatchesDaemon', () => {
       )
     ).toBe(true)
     // Packaged macOS staged the binary under userData, whose path has a space and no `.app/`.
-    const macUserData = '/Users/alice/Library/Application Support/Orca'
+    const macUserData = '/Users/alice/Library/Application Support/Lany Agent'
     const macStagedBin = `${macUserData}/rust-daemon-host/0123456789abcdef/orca-terminal-host`
     const macSocket = `${macUserData}/daemon/daemon-v65.sock`
     const macToken = `${macUserData}/daemon/daemon-v65.token`

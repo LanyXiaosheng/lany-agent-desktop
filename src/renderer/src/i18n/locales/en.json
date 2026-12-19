@@ -312,7 +312,7 @@
       "hidden": "{{name}} hidden",
       "hiddenDescription": "Its terminals and agents keep running. Show it again from Hidden projects below the list.",
       "undo": "Undo",
-      "hideFailed": "Couldn't hide {{name}}. Its host may need an Lany Agent update.",
+      "hideFailed": "Couldn't hide {{name}}. Its host may need a Lany Agent update.",
       "showFailed": "Couldn't show {{name}} again.",
       "listLabel": "Hidden projects",
       "show": "Show",
@@ -326,7 +326,7 @@
       "hideFromSidebar": "Hide from Sidebar",
       "sectionTitle": "Hidden projects ({{count}})",
       "allHidden": "Every project is hidden. Show one from Hidden projects below.",
-      "undoGone": "{{name}} was removed from Orca.",
+      "undoGone": "{{name}} was removed from Lany Agent.",
       "settingsGroup": "Sidebar",
       "showOnHostAriaLabel": "Show {{name}} on {{host}} in the sidebar",
       "keywordShow": "show",
@@ -666,7 +666,7 @@
         "importFailedTryClosing": "Could not import cookies from {{browser}}. Try closing {{browser}} first.",
         "importFailedWithLog": "Could not import cookies from {{browser}}: {{detail}}. Details were written to {{logPath}}.",
         "safariFullDiskAccess": "macOS denied access to Safari cookies. Grant Full Disk Access to Lany Agent in System Settings → Privacy & Security → Full Disk Access.",
-        "macFullDiskAccess": "macOS denied access to {{browser}} cookies. Grant Full Disk Access to Lany Agent in System Settings → Privacy & Security → Full Disk Access, then restart Orca.",
+        "macFullDiskAccess": "macOS denied access to {{browser}} cookies. Grant Full Disk Access to Lany Agent in System Settings → Privacy & Security → Full Disk Access, then restart Lany Agent.",
         "connectionEnded": "The connection to this server ended during the import. Reconnect and try again.",
         "serverRepaired": "This server was re-paired during the import. Try again.",
         "sshHostDisconnected": "This page is no longer connected through its SSH host. Reconnect and try again.",
@@ -1181,7 +1181,7 @@
         "administratorLabel": "Administrator mode",
         "administratorScope": "Permissions for the Lany Agent app. Existing terminals may differ.",
         "administratorDialogScope": "This changes permissions for the whole app. SSH and WSL keep their own permissions.",
-        "closeLocalSessions": "Save your work, close all local terminal sessions, then exit Orca.",
+        "closeLocalSessions": "Save your work, close all local terminal sessions, then exit Lany Agent.",
         "launchStandard": "Open Lany Agent normally from the Windows Start menu.",
         "launchAdministrator": "In the Windows Start menu, right-click Lany Agent and choose Run as administrator. Approve the Windows prompt using your usual account.",
         "retainedTerminalPermissions": "If new terminals still use the previous permissions, open Manage Sessions and choose Restart daemon. This closes local terminals and their running commands.",
@@ -1227,7 +1227,7 @@
         "increase": "Increase font size"
       },
       "manageSessions": {
-        "degraded": "New local shells will end when you quit Orca. Restart the daemon to restore persistent terminals."
+        "degraded": "New local shells will end when you quit Lany Agent. Restart the daemon to restore persistent terminals."
       }
     },
     "appearance": {
@@ -1336,7 +1336,7 @@
       },
       "tilingWindowMode": {
         "title": "Tiling window manager mode",
-        "description": "Hide minimize and maximize controls and move tabs to the top. Use your window manager to move or resize Orca.",
+        "description": "Hide minimize and maximize controls and move tabs to the top. Use your window manager to move or resize Lany Agent.",
         "restartDescription": "Restart Lany Agent to apply the window frame change."
       },
       "reduceVisualEffects": {
@@ -1950,7 +1950,7 @@
           "about": "about",
           "aboutTitle": "About",
           "nest": "nest",
-          "nonOrca": "non-Orca",
+          "nonOrca": "non-Lany Agent",
           "force_push": "force push"
         }
       },
@@ -2299,7 +2299,7 @@
         "remove": "Remove",
         "reading": "Reading its skills…",
         "remote": "On another host. {{bot}} runs on this computer, so it can’t load these yet.",
-        "missing": "This project is no longer in Orca.",
+        "missing": "This project is no longer in Lany Agent.",
         "notYet": "Not available yet",
         "none": "No skills in this project yet. Run your project’s setup to add its skills; they load in {{bot}}’s next chat.",
         "openFolder": "Open folder",
@@ -2576,7 +2576,7 @@
         "sshHosts_other": "{{count}} SSH hosts"
       },
       "path": {
-        "codexAccount": "Orca-managed Codex account",
+        "codexAccount": "Lany Agent-managed Codex account",
         "appData": "Lany Agent app data"
       },
       "host": {
@@ -3145,7 +3145,7 @@
         "opAccountPlaceholder": "my.1password.com",
         "opVerifyHelp": "Run this in a terminal to confirm the 1Password CLI is signed in:",
         "providersTitle": "Secret providers",
-        "providersDesc": "Fetch secrets from a manager instead of saving values in Orca.",
+        "providersDesc": "Fetch secrets from a manager instead of saving values in Lany Agent.",
         "cloudSandboxesRole": "Cloud sandboxes: role",
         "notSetUp": "Not set up",
         "manage": "Manage",
@@ -3597,7 +3597,7 @@
         "27393856e4": "orca://pair?code=...",
         "7a566540de": "Pairing URL or code",
         "cb4d287238": "Server name",
-        "3affe7de3a": "Paste a pairing URL from an Lany Agent server that this browser can reach.",
+        "3affe7de3a": "Paste a pairing URL from a Lany Agent server that this browser can reach.",
         "e3bcd082ac": "Connect to Lany Agent",
         "mobileScopeRejected": "This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Lany Agent server → New Link.",
         "replaceSavedServer": "This link connects to a different server than \"{{name}}\" ({{endpoint}}). Connect only if you trust the endpoint below.",
@@ -3961,13 +3961,13 @@
         }
       },
       "remotePairingCopy": {
-        "invalidInput": "Enter an Lany Agent access link or bare pairing code.",
+        "invalidInput": "Enter a Lany Agent access link or bare pairing code.",
         "extraTextOrQuotes": "Remove surrounding quotes or extra text around the orca://pair?... link.",
         "whitespaceInCode": "This pairing code contains spaces or line breaks. Copy it as a single unbroken line.",
         "incompleteCode": "This pairing code looks incomplete or cut off. Copy the full link and try again.",
         "expiredLink": "This access link has expired. Generate a new link on the other host.",
         "unsupportedVersion": "This access link uses an unsupported version. Update Lany Agent on both devices and generate a new link.",
-        "incompatiblePayload": "This access link is invalid or incompatible with this version of Orca. Generate a new link on the other host.",
+        "incompatiblePayload": "This access link is invalid or incompatible with this version of Lany Agent. Generate a new link on the other host.",
         "mobileOnly": "This link grants mobile-only access. Generate a link for another Lany Agent client.",
         "invalidDestination": "This access link contains an invalid destination.",
         "unsupportedDestination": "This access link contains an unsupported destination.",
@@ -4304,14 +4304,14 @@
               "undecryptableKeyringMixed": "{{value0}} cookies could not be decrypted because the system keyring was unavailable; {{value1}} more could not be decrypted for another reason. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "secretToolMissing": "Lany Agent couldn't read {{count}} of {{browser}}'s encrypted cookies because secret-tool isn't installed. Install libsecret-tools (or your distribution's equivalent) and import again.",
               "cookieKeyLocked": "Lany Agent couldn't read {{count}} of {{browser}}'s encrypted cookies because access to the system keyring was locked or denied. Unlock your login keyring, allow access if prompted, and import again.",
-              "cookieKeyUnavailable": "Lany Agent couldn't read {{count}} of {{browser}}'s encrypted cookies because the cookie encryption key couldn't be read. Try importing again, import cookies using “From File…”, or sign in directly in Orca.",
+              "cookieKeyUnavailable": "Lany Agent couldn't read {{count}} of {{browser}}'s encrypted cookies because the cookie encryption key couldn't be read. Try importing again, import cookies using “From File…”, or sign in directly in Lany Agent.",
               "otherUndecryptableCookies": "{{count}} more cookies could not be decrypted for another reason.",
               "undecryptableUnknown": "{{value0}} cookies could not be decrypted and were skipped. Close the source browser completely and try the import again.",
               "unrecognizedWarning": "The cookie import finished with a warning this version of Lany Agent does not recognize. Update Lany Agent to see the details, then check this profile before relying on its cookies.",
               "undecryptableUnrecognizedReason": "{{value0}} cookies could not be decrypted and were skipped for a reason this version of Lany Agent does not recognize. Update Lany Agent to see the details, then try the import again.",
               "cookiesSkipped": "{{value0}} cookies skipped.",
               "partitionSkippedCounts": "Cookies with unreadable site partitions: {{value0}}. Related cookies also skipped: {{value1}}. Check these sites in this profile before signing in again.",
-              "partitionSkipped": "{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Orca.",
+              "partitionSkipped": "{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Lany Agent.",
               "locationClientHosted": "Saved on this device for {{value0}}.",
               "locationRemoteHost": "Read and saved on {{value0}}.",
               "googleCookiesSkippedLocal": "Google cookies were not imported. Open a browser in Lany Agent with this profile, then sign into Google.",
@@ -4353,7 +4353,7 @@
         "thisAgent": "This agent",
         "theAgent": "the agent",
         "worktreeDeleted": "The worktree was deleted.",
-        "projectRemoved": "The project was removed from Orca.",
+        "projectRemoved": "The project was removed from Lany Agent.",
         "folderWorkspaceRemoved": "The folder workspace was removed.",
         "chatStillStarting": "This chat is still starting. Try again in a moment.",
         "chatOpenFailed": "Couldn't open chat",
@@ -4459,7 +4459,7 @@
         "childViewFailed": "Claude could not open this agent. Try again in the Claude pane.",
         "parentNavigationSetup": "Claude could not open the parent conversation. Enable subagent navigation in Settings → Agents, then restart Claude in this pane.",
         "subagentNavigationPolicyBlocked": "Your organization’s Claude policy blocks plugins, so Lany Agent can’t open subagents from the sidebar.",
-        "subagentNavigationSetup": "Enable Claude CLI subagent shortcuts in Settings → Agents, then launch Claude 2.1.300+ in Orca. Check that keybindings.json still binds Ctrl+Alt+G, H, or V to command:orca-agent-view.",
+        "subagentNavigationSetup": "Enable Claude CLI subagent shortcuts in Settings → Agents, then launch Claude 2.1.300+ in Lany Agent. Check that keybindings.json still binds Ctrl+Alt+G, H, or V to command:orca-agent-view.",
         "permissionPrompt": "Answer Claude’s permission prompt before switching agents."
       },
       "wslHostWindowsDriveRefusal": {
@@ -4486,8 +4486,8 @@
           "differentLauncher": "{{path}} points to a different launcher.",
           "launcherMissing": "The bundled CLI launcher is missing from this Lany Agent build.",
           "noWslDistro": "No WSL distribution is available.",
-          "notOrcaLauncherScript": "{{path}} exists but is not an Lany Agent launcher script.",
-          "notOrcaSymlink": "{{path}} exists but is not an Lany Agent symlink.",
+          "notOrcaLauncherScript": "{{path}} exists but is not a Lany Agent launcher script.",
+          "notOrcaSymlink": "{{path}} exists but is not a Lany Agent symlink.",
           "olderLauncher": "{{path}} contains an older Lany Agent launcher.",
           "platformUnsupported": "CLI registration is not implemented on this platform.",
           "readlinkPermissionDenied": "Lany Agent does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.",
@@ -4658,7 +4658,7 @@
           "antigravityRateLimited": "Antigravity usage is not available right now. The Antigravity API is rate-limiting this account.",
           "antigravityNotEntitled": "Antigravity usage is not available. This account is signed in but not entitled to Antigravity quota.",
           "antigravityServerError": "Antigravity usage is not available right now. The Antigravity API returned a server error.",
-          "antigravityUsageCommandUnsupported": "Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Lany Agent stopped asking rather than spend quota on it. Update `agy` and restart Orca.",
+          "antigravityUsageCommandUnsupported": "Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Lany Agent stopped asking rather than spend quota on it. Update `agy` and restart Lany Agent.",
           "antigravityCliStartFailed": "Antigravity usage is not available. The Antigravity CLI could not be started: {{error}}.",
           "antigravityUnsupportedSystemProxy": "Antigravity usage is not available. The OS system proxy uses a protocol (SOCKS4/QUIC) that `agy` does not support. Configure an HTTP, HTTPS, or SOCKS5 proxy under Settings → Advanced → Network.",
           "antigravityConflictingSystemProxy": "Antigravity usage is not available. The OS PAC proxy routes Antigravity’s quota and OAuth endpoints through different proxies, which `agy` cannot represent at once. Configure a single proxy under Settings → Advanced → Network.",
@@ -4831,7 +4831,7 @@
         "6a50cdcd7c": "Voice",
         "0059bd17f3": "Enable agents to control any app on your computer.",
         "b35e92364b": "Computer Use",
-        "cd50cec5d7": "Coordinate multiple coding agents through Orca.",
+        "cd50cec5d7": "Coordinate multiple coding agents through Lany Agent.",
         "58a868e8e4": "Orchestration",
         "f70ac54d38": "AI Provider Accounts",
         "4121f7a0a2": "Manage AI agents, set a default, and customize commands.",
@@ -5930,12 +5930,12 @@
         "loadPageUnreachable": "Page {{value0}} is beyond what GitHub search can return.",
         "loadPageFailed": "Page {{value0}} could not be loaded from GitHub.",
         "loadPageNoMoreResults": "No more results on page {{value0}}.",
-        "linearHasWorktreeLoadFailed": "Unable to load Linear issues linked to an Lany Agent workspace.",
-        "linearHasWorktreePartialLoadFailed": "Some Linear issues linked to an Lany Agent workspace could not be loaded. Refresh to try again.",
-        "linearHasWorktreeSearchPlaceholder": "Filter issues linked to an Lany Agent workspace...",
+        "linearHasWorktreeLoadFailed": "Unable to load Linear issues linked to a Lany Agent workspace.",
+        "linearHasWorktreePartialLoadFailed": "Some Linear issues linked to a Lany Agent workspace could not be loaded. Refresh to try again.",
+        "linearHasWorktreeSearchPlaceholder": "Filter issues linked to a Lany Agent workspace...",
         "linearModeHasWorktree": "Has Workspace",
-        "linearModeHasWorktreeTooltip": "Linear tickets linked to an Lany Agent workspace",
-        "linearEmptyHasWorktree": "No Linear tickets are linked to an Lany Agent workspace yet. Start work from a Linear issue to see it here.",
+        "linearModeHasWorktreeTooltip": "Linear tickets linked to a Lany Agent workspace",
+        "linearEmptyHasWorktree": "No Linear tickets are linked to a Lany Agent workspace yet. Start work from a Linear issue to see it here.",
         "linearDueDate": "Due {{date}}",
         "linearOverdue": "Overdue · {{date}}",
         "linearOpenAttachedWorkspace": "Open workspace attached to {{value0}}",
@@ -6252,7 +6252,7 @@
             "fd15491034": "Open view in GitHub",
             "22df63c393": "Sub-issue data is unavailable for your token.",
             "067119985c": "GitHub search, e.g. assignee:@me is:open",
-            "1850fceac8": "{{value0}}/{{value1}} isn't added to Orca. Add it to start work, or open in GitHub.",
+            "1850fceac8": "{{value0}}/{{value1}} isn't added to Lany Agent. Add it to start work, or open in GitHub.",
             "1aa7c952b9": "Project view",
             "f352abf7c3": "Repository list is updating.",
             "1ce21b8cff": "This item is outside the selected repositories.",
@@ -6781,9 +6781,9 @@
             "title": "Terminal issue",
             "errorTitle": "Terminal error",
             "copyErrorDetails": "Copy error details",
-            "wslBridgeDistroMissing": "This project's files are in that distro. If you removed it, reinstall or import it, or remove the project from Orca.",
+            "wslBridgeDistroMissing": "This project's files are in that distro. If you removed it, reinstall or import it, or remove the project from Lany Agent.",
             "ownerUnaskedDaemon": "An older terminal service may still be running this terminal, so Lany Agent didn't start a second copy. Quit and reopen Lany Agent to try reconnecting it.",
-            "retryStillHeld": "Still held. Quit and reopen Orca.",
+            "retryStillHeld": "Still held. Quit and reopen Lany Agent.",
             "retryRunningElsewhere": "This agent session is already running in another tab."
           },
           "TerminalProcessExitOverlay": {
@@ -7031,7 +7031,7 @@
             "fitHere": "Fit here"
           },
           "legacyRelayBridge": {
-            "unreachable": "This terminal is still running on the host under an older version of Orca. Reconnecting to it…"
+            "unreachable": "This terminal is still running on the host under an older version of Lany Agent. Reconnecting to it…"
           },
           "linkOpenHints": {
             "fileMac": "⌘+click to open, or ⇧⌘+click for default app",
@@ -8313,7 +8313,7 @@
         "StatsHostScope": {
           "remoteCaption": "Stats and usage recorded on {{value0}}. Enable and Refresh act on {{value0}}.",
           "tooOldTitle": "{{value0}} can't report usage yet",
-          "tooOldBody": "It runs an older version of Orca. Update Lany Agent on {{value0}} to see its token usage here."
+          "tooOldBody": "It runs an older version of Lany Agent. Update Lany Agent on {{value0}} to see its token usage here."
         }
       },
       "sparse": {
@@ -8365,7 +8365,7 @@
         },
         "SkillFreshnessNudge": {
           "titleOne": "An installed Lany Agent skill is out of date",
-          "description": "Update {{value0}} so agents follow the current instructions for this version of Orca.",
+          "description": "Update {{value0}} so agents follow the current instructions for this version of Lany Agent.",
           "updateOne": "Update skill",
           "updateMany": "Update skills",
           "title_other": "{{count}} installed Lany Agent skills are out of date",
@@ -8418,7 +8418,7 @@
         },
         "SkillShareDialog": {
           "reconnect": "Reconnect your Lany Agent account before sharing.",
-          "unconfigured": "Connect an Lany Agent Cloud account before sharing.",
+          "unconfigured": "Connect a Lany Agent Cloud account before sharing.",
           "prepareFailed": "Could not prepare this skill for sharing.",
           "publishCancelled": "Upload cancelled. The prepared copy is still available to retry.",
           "publishFailed": "Could not publish this skill. The prepared copy is still available to retry.",
@@ -8629,7 +8629,7 @@
           "reconnectBeforeInstalling": "Reconnect your Lany Agent account before installing.",
           "bundleVerificationFailed": "Installation failed before Lany Agent could verify the requested bundle.",
           "destinationAlreadyFinished": "The destination had already finished this installation.",
-          "enterShareLink": "Enter an Lany Agent skill share link.",
+          "enterShareLink": "Enter a Lany Agent skill share link.",
           "shareUnavailable": "This share is unavailable. The link may be invalid, expired, or revoked.",
           "requestedVersionVerificationFailed": "Installation failed before Lany Agent could verify the requested version.",
           "versionVerificationFailed": "Lany Agent could not verify the requested version.",
@@ -8891,7 +8891,7 @@
           "addWslHost": "Add WSL distro",
           "addRemoteHostDetailWithWsl": "SSH host, Lany Agent server, or WSL distro",
           "turnOnWslHosts": "Turn on",
-          "addWslHostDetailNative": "Run an Lany Agent server inside a WSL 2 distro."
+          "addWslHostDetailNative": "Run a Lany Agent server inside a WSL 2 distro."
         },
         "AddRepoNestedImportStep": {
           "496f68cf8c": "Scanning repositories. Click to stop.",
@@ -8945,7 +8945,7 @@
         },
         "AddRepoStartSteps": {
           "87596c1446": "Other ways to add",
-          "acf895cb42": "Add a project to get started with Orca.",
+          "acf895cb42": "Add a project to get started with Lany Agent.",
           "d13757911c": "Add a project"
         },
         "AddRepoStepIndicator": {
@@ -9009,19 +9009,19 @@
           "dd3a45bbbd": "We'll skip this confirmation next time.",
           "removeFolderProjectInstead": "Remove the folder project instead of deleting this workspace.",
           "gitBlocksMainWorktree": "Git does not allow removing the main worktree.",
-          "removeBatchFolder_one": "Remove <target>{{count}} workspace</target> from Orca. Project folders on disk will not be deleted.",
-          "removeBatchFolder_other": "Remove <target>{{count}} workspaces</target> from Orca. Project folders on disk will not be deleted.",
-          "removeBatchMixed_one": "Remove <target>{{count}} workspace</target> from Orca. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Lany Agent workspace entry.",
-          "removeBatchMixed_other": "Remove <target>{{count}} workspaces</target> from Orca. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Lany Agent workspace entry.",
+          "removeBatchFolder_one": "Remove <target>{{count}} workspace</target> from Lany Agent. Project folders on disk will not be deleted.",
+          "removeBatchFolder_other": "Remove <target>{{count}} workspaces</target> from Lany Agent. Project folders on disk will not be deleted.",
+          "removeBatchMixed_one": "Remove <target>{{count}} workspace</target> from Lany Agent. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Lany Agent workspace entry.",
+          "removeBatchMixed_other": "Remove <target>{{count}} workspaces</target> from Lany Agent. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Lany Agent workspace entry.",
           "removeBatchGit_one": "Deletes {{count}} worktree and its branch (kept if unmerged).",
           "removeBatchGit_other": "Deletes {{count}} worktrees and their branches (kept if unmerged).",
-          "removeWithChildrenFolder_one": "Removes this workspace and {{count}} child from Orca. Folders on disk are kept.",
-          "removeWithChildrenFolder_other": "Removes this workspace and {{count}} children from Orca. Folders on disk are kept.",
-          "removeWithChildrenMixed_one": "Removes this workspace and {{count}} child from Orca. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.",
-          "removeWithChildrenMixed_other": "Removes this workspace and {{count}} children from Orca. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.",
+          "removeWithChildrenFolder_one": "Removes this workspace and {{count}} child from Lany Agent. Folders on disk are kept.",
+          "removeWithChildrenFolder_other": "Removes this workspace and {{count}} children from Lany Agent. Folders on disk are kept.",
+          "removeWithChildrenMixed_one": "Removes this workspace and {{count}} child from Lany Agent. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.",
+          "removeWithChildrenMixed_other": "Removes this workspace and {{count}} children from Lany Agent. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.",
           "removeWithChildrenGit_one": "Deletes this workspace and {{count}} child from disk. Merged branches are deleted too.",
           "removeWithChildrenGit_other": "Deletes this workspace and {{count}} children from disk. Merged branches are deleted too.",
-          "removeSingleFolderFromOrca": "Removes it from Orca. The folder on disk is kept.",
+          "removeSingleFolderFromOrca": "Removes it from Lany Agent. The folder on disk is kept.",
           "deleteSingleWorktreeAndBranch": "Deletes this workspace from disk. Merged branches are deleted too."
         },
         "DeleteWorktreeDirtyChangeHint": {
@@ -9168,11 +9168,11 @@
           "4dc5b5065b": "Remove",
           "d36883e046": "Cancel",
           "b79b39d865": "Remove Project",
-          "removeDescriptionSsh": "This only removes {{name}} from Orca. Its files stay on {{host}} — re-add that SSH host to recover it.",
-          "removeDescriptionLocal": "This only removes {{name}} from Orca. It is still on your disk.",
-          "removeDescriptionVmRecipe": "This removes {{name}} from Orca. Its VM recipe determines whether the environment and its files are permanently deleted.",
-          "linkedWorkspaceWarning_one": "{{count}} workspace in this project will also be removed from Orca.",
-          "linkedWorkspaceWarning_other": "{{count}} workspaces in this project will also be removed from Orca.",
+          "removeDescriptionSsh": "This only removes {{name}} from Lany Agent. Its files stay on {{host}} — re-add that SSH host to recover it.",
+          "removeDescriptionLocal": "This only removes {{name}} from Lany Agent. It is still on your disk.",
+          "removeDescriptionVmRecipe": "This removes {{name}} from Lany Agent. Its VM recipe determines whether the environment and its files are permanently deleted.",
+          "linkedWorkspaceWarning_one": "{{count}} workspace in this project will also be removed from Lany Agent.",
+          "linkedWorkspaceWarning_other": "{{count}} workspaces in this project will also be removed from Lany Agent.",
           "openTerminalWarning_one": "{{count}} open terminal in this project will be closed.",
           "openTerminalWarning_other": "{{count}} open terminals in this project will be closed."
         },
@@ -9316,7 +9316,7 @@
           "4cf5b868d7": "Send Feedback",
           "a428c25998": "Settings",
           "2991a0106c": "Help",
-          "4e8f5710d3": "Couldn't restart Orca.",
+          "4e8f5710d3": "Couldn't restart Lany Agent.",
           "5161eef55d": "Restarting Lany Agent…",
           "f8a2c91d4e": "Milestones",
           "b7e4d2a19c": "Onboarding",
@@ -9658,7 +9658,7 @@
           "8009ab69a6": "Open in",
           "bd0e8159f8": "Check the editor command or file manager configuration on this machine.",
           "9a5381eb09": "Could not open workspace folder.",
-          "0bed8727db": "It may have been moved or deleted. Refresh workspaces or remove it from Orca.",
+          "0bed8727db": "It may have been moved or deleted. Refresh workspaces or remove it from Lany Agent.",
           "3921d3d9a5": "Workspace folder was not found.",
           "pathNotFound": "File or folder not found. It may have been moved or deleted.",
           "f387af445b": "Workspace path is not a valid local path.",
@@ -9674,7 +9674,7 @@
           "showWorktree": "Show {{value0}} at {{value1}}"
         },
         "WorktreeVisibilityDialog": {
-          "83a5ba8dd1": "Non-Orca worktrees",
+          "83a5ba8dd1": "Non-Lany Agent worktrees",
           "a3f19c07d2": "Checking…",
           "b8d24e61f5": "Could not list this repo's worktrees.",
           "c5e70a93b1": "Try again",
@@ -9684,7 +9684,7 @@
           "unsupportedHost": "This host doesn't support source-specific worktree visibility. Update Lany Agent on the host to change this setting.",
           "search": "Search hidden worktrees",
           "noMatches": "No matching worktrees",
-          "noneFound": "No non-Orca worktrees found",
+          "noneFound": "No non-Lany Agent worktrees found",
           "openGlobalSettings": "Global settings",
           "searchHiddenPlaceholder_one": "Search {{count}} worktree…",
           "searchHiddenPlaceholder_other": "Search {{count}} worktrees…",
@@ -9725,7 +9725,7 @@
             "toast": {
               "1d0fa5c0a5": "Failed to delete workspace {{value0}}",
               "ead7b8ee15": "It has changed files. Use Force Delete to delete it anyway.",
-              "905fc8efac": "Git already removed this workspace. Use Force Delete to clear it from Orca.",
+              "905fc8efac": "Git already removed this workspace. Use Force Delete to clear it from Lany Agent.",
               "0899ebdb28": "Git already forgot this workspace, but its directory is still on disk. Use Force Delete to remove the orphaned directory.",
               "locked": "This workspace is locked by Git. Run git worktree unlock <worktree-path> from its repository, then retry deletion.",
               "lockedReason": "This workspace is locked by Git. Git reported: {{value0}}. Run git worktree unlock <worktree-path> from its repository, then retry deletion.",
@@ -9895,7 +9895,7 @@
           "workspacesFailed": "Could not remove {{count}} of this host’s workspaces. The host was kept so you can retry.",
           "advanced": "Advanced",
           "alsoForgetLocalHint": "Clears them from Lany Agent only. Remote files, worktrees, and branches are left untouched.",
-          "wslHostEndsTerminalsUnlessShared": "Removes {{value0}} from Orca. Unless another Lany Agent that’s open on this computer is using it, this also ends its open terminals and stops Lany Agent’s server in that distro. Files in the distro are untouched.",
+          "wslHostEndsTerminalsUnlessShared": "Removes {{value0}} from Lany Agent. Unless another Lany Agent that’s open on this computer is using it, this also ends its open terminals and stops Lany Agent’s server in that distro. Files in the distro are untouched.",
           "hostKeepsWorkspaces_one": "Removes {{host}} and its credentials from this computer. Its {{count}} workspace stays in Lany Agent — remote files are not touched.",
           "hostKeepsWorkspaces_other": "Removes {{host}} and its credentials from this computer. Its {{count}} workspaces stay in Lany Agent — remote files are not touched.",
           "alsoRemoveWorkspaces_one": "Also remove this workspace from Lany Agent",
@@ -10045,7 +10045,7 @@
           "pairingCodePlaceholder": "orca://pair?code=...",
           "sshImportAlreadySynced": "~/.ssh/config already in sync.",
           "sshImportFailed": "Failed to import SSH config.",
-          "sshAlreadyExists": "That SSH host is already in Orca.",
+          "sshAlreadyExists": "That SSH host is already in Lany Agent.",
           "advanced": "Advanced",
           "linkDestination": "Link destination",
           "sshTunnel": "I am using an SSH tunnel",
@@ -10077,10 +10077,10 @@
           "sshConfigPickerRetry": "Try again",
           "sshConfigPickerResolving": "Reading…",
           "pairingHelpShareComputer": "Create this under Settings → Remote Lany Agent Servers → Share this computer on the other computer.",
-          "sshImportSynced_one": "Added {{count}} host to Orca.",
-          "sshImportSynced_other": "Added {{count}} hosts to Orca.",
+          "sshImportSynced_one": "Added {{count}} host to Lany Agent.",
+          "sshImportSynced_other": "Added {{count}} hosts to Lany Agent.",
           "sshConfigPickerInvalidResponse": "Invalid SSH config host response",
-          "sshImportSynced": "Added {{value0}} host{{value1}} to Orca."
+          "sshImportSynced": "Added {{value0}} host{{value1}} to Lany Agent."
         },
         "ForgetSshWorkspaceDialog": {
           "cancel": "Cancel",
@@ -10201,9 +10201,9 @@
         },
         "LocalGitToolchainScanBanner": {
           "xcodeLicenseTitle": "Accept the Xcode license to use Git",
-          "xcodeLicenseBody": "macOS blocks Git until you accept it. Run this in Terminal, then switch back to Orca. It will check again automatically.",
+          "xcodeLicenseBody": "macOS blocks Git until you accept it. Run this in Terminal, then switch back to Lany Agent. It will check again automatically.",
           "developerToolsTitle": "Install Apple's command line tools",
-          "developerToolsBody": "Git needs Apple's developer tools. Run this in Terminal, then switch back to Orca. It will check again automatically.",
+          "developerToolsBody": "Git needs Apple's developer tools. Run this in Terminal, then switch back to Lany Agent. It will check again automatically.",
           "affectedOne": "Worktree scan paused for {{value0}}",
           "copyCommand": "Copy command",
           "copied": "Command copied",
@@ -10238,7 +10238,7 @@
           "startAndAdd": "Start and add",
           "add": "Add host",
           "refresh": "Refresh",
-          "wsl1Reason": "WSL 1 can’t run an Lany Agent host; convert with {{command}}",
+          "wsl1Reason": "WSL 1 can’t run a Lany Agent host; convert with {{command}}",
           "noWsl2Title": "No WSL 2 distros found",
           "noWsl2Install": "Install one from a Windows terminal with {{command}}, then choose Refresh.",
           "unverifiable": "Unknown",
@@ -10262,7 +10262,7 @@
           "turnedOffShortInServers": "Turned off in Settings → Remote Lany Agent servers"
         },
         "wslHostRemoval": {
-          "keptForOthers": "Removed from this Orca. The host keeps running for {{value0}}.",
+          "keptForOthers": "Removed from this Lany Agent. The host keeps running for {{value0}}.",
           "forgotten": "Removed the host from Lany Agent without stopping its server, which may still be running in the distro: {{value0}}",
           "partial": "The host was removed, but something in the distro is still running: {{value0}}",
           "pending": "Lany Agent didn’t remove the host yet: {{value0}} Remove it again to retry; if Lany Agent still can’t stop its server, it removes the host anyway. Or connect it to keep it.",
@@ -10281,7 +10281,7 @@
           "showError": "Could not show discovered worktrees. Try again."
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "Hide non-Orca worktrees",
+          "hideNonOrcaWorktrees": "Hide non-Lany Agent worktrees",
           "showHiddenWorktrees": "Show hidden worktrees"
         },
         "useWorktreeCardLinkedDetails": {
@@ -10929,7 +10929,7 @@
           "f903bf20b5": "Let terminals and tools connect to services on your local network. macOS doesn’t report this permission’s status.",
           "4a73f5217a": "Apple Events for scripts that control other local apps.",
           "e119f0d66b": "Automation",
-          "7ca17b62c8": "macOS attributes agent and terminal access to Orca. Grant access and restart Lany Agent to reduce prompts when reading other apps’ data.",
+          "7ca17b62c8": "macOS attributes agent and terminal access to Lany Agent. Grant access and restart Lany Agent to reduce prompts when reading other apps’ data.",
           "c566bca278": "Full Disk Access",
           "9f35980756": "Keystroke injection, window control, and UI automation tools.",
           "5b2f22ca2d": "Accessibility",
@@ -11278,7 +11278,7 @@
           "400397a10d": "Open keybindings file menu",
           "c5886a31cc": "Failed to open external editor.",
           "cdf794f46d": "Keybindings file is not available.",
-          "dd532a01ce": "Failed to open keybindings in Orca.",
+          "dd532a01ce": "Failed to open keybindings in Lany Agent.",
           "ad58206841": "Edit file in Lany Agent",
           "c322555264": "Reveal in file manager",
           "5b639aea5c": "Reload from disk",
@@ -11418,11 +11418,11 @@
           "0fadad17ce": "Notification sound could not be played",
           "406feb0aa6": "Test notification was not delivered",
           "6fc3781729": "Notifications are disabled",
-          "4676a95bc3": "Check your desktop notification settings for Orca.",
+          "4676a95bc3": "Check your desktop notification settings for Lany Agent.",
           "0cb93240b8": "System did not show the notification",
           "145227ca2b": "Open Settings",
           "d3d54e0915": "Test notification sent",
-          "115437bc35": "If no macOS banner appeared, enable Allow notifications for Orca.",
+          "115437bc35": "If no macOS banner appeared, enable Allow notifications for Lany Agent.",
           "7f45542625": "Test notification requested",
           "98d70fb261": "Custom notification sound could not be played",
           "c83b05a055": "Notifications are not supported on this system",
@@ -11477,7 +11477,7 @@
         "OrchestrationPane": {
           "52e0634e2c": "Ask a coordinator to hand off worktrees or assign agents in sequence or in parallel.",
           "ae79504732": "How to use it",
-          "9bedd2a6e5": "Enables agents to hand off context and coordinate work through Orca.",
+          "9bedd2a6e5": "Enables agents to hand off context and coordinate work through Lany Agent.",
           "07641b9768": "Orchestration skill",
           "2aacdb0517": "Coordinate coding agents across handoffs, worktree handovers, and child-agent work.",
           "nestedWorkerDepthTitle": "Worker nesting limit",
@@ -11495,7 +11495,7 @@
           "8a94078d05": "Agent orchestration"
         },
         "OrchestrationSetupCard": {
-          "e7d2a5146c": "Enables agents to hand off context and coordinate work through Orca.",
+          "e7d2a5146c": "Enables agents to hand off context and coordinate work through Lany Agent.",
           "2777ff0fdc": "Orchestration skill"
         },
         "OrchestrationSkillAgentCoverage": {
@@ -11539,7 +11539,7 @@
           "e3970bbbf5": "Telemetry is disabled because a CI environment variable is set. Unset it and restart.",
           "fe904ac984": "Share anonymous usage data",
           "77410e0566": "Privacy policy",
-          "8bfdd23a88": "Send anonymous feature usage and error counts to help improve Orca."
+          "8bfdd23a88": "Send anonymous feature usage and error counts to help improve Lany Agent."
         },
         "QuickCommandsList": {
           "noSearchMatches": "No commands match this search."
@@ -11703,7 +11703,7 @@
           "e641c359de": "Project icon and color used in the sidebar and tabs.",
           "b0a0c14a1c": "Project-specific display details for the sidebar and tabs.",
           "removeProjectAllHosts": "Remove this project from Lany Agent on all configured hosts.",
-          "removeProjectCheckout": "Remove this checkout from Orca. Other checkouts of this project stay.",
+          "removeProjectCheckout": "Remove this checkout from Lany Agent. Other checkouts of this project stay.",
           "ee5a290616": "Opened as folder. Git features are unavailable for this workspace.",
           "323debba71": "Type:",
           "hostSetupBlockedVersion": "Lany Agent server version is incompatible",
@@ -11812,7 +11812,7 @@
           "0c55a47480": "Name and pairing code are required.",
           "e6410d72c3": "Failed to load runtime environments.",
           "6ef71985da": "No endpoint",
-          "ed3e3f069d": "This removes the saved server from Orca. It does not change the default host for new projects.",
+          "ed3e3f069d": "This removes the saved server from Lany Agent. It does not change the default host for new projects.",
           "d25f0688b1": "Remove",
           "4b5c6d7e8f": "No capabilities reported",
           "hostModelCapabilityUnknown": "Host model support: checking server capabilities",
@@ -11902,7 +11902,7 @@
           "createLink": "Create link",
           "browserLinkLabel": "Browser link",
           "accessLinkLabel": "Access link",
-          "accessLinkHelp": "Paste this into Add server on the other Orca.",
+          "accessLinkHelp": "Paste this into Add server on the other Lany Agent.",
           "staleAddressCreate": "The connection address changed. Create a new link for {{address}}.",
           "linkExpired": "Link expired",
           "unusedLinkExpires": "Unused link expires at {{time}}"
@@ -11942,7 +11942,7 @@
           "6d119427ef": "Onboarding checklist",
           "5063bb47a5": "Voice",
           "7118953f14": "Enable agents to control any app on your computer.",
-          "475980f53d": "Coordinate multiple coding agents through Orca.",
+          "475980f53d": "Coordinate multiple coding agents through Lany Agent.",
           "00c3a7950d": "Orchestration",
           "21f09426ea": "Lany Agent uses your existing logins. Add accounts here to switch between them.",
           "ec1ba547f7": "Manage AI agents, set a default, and customize commands.",
@@ -12146,7 +12146,7 @@
           "3bb0cf0ee4": "This will remove the target and end any active remote terminals.",
           "bulkTitleSingular": "Remove {{count}} SSH host?",
           "bulkTitlePlural": "Remove {{count}} SSH hosts?",
-          "bulkDescription": "Hide these hosts from pickers across Orca. Sync won’t restore them. Your ~/.ssh/config stays unchanged.",
+          "bulkDescription": "Hide these hosts from pickers across Lany Agent. Sync won’t restore them. Your ~/.ssh/config stays unchanged.",
           "bulkAction": "Remove {{count}}",
           "bulkProgress": "Removing {{done}} of {{count}}…",
           "bulkConnectedSingular": "{{count}} host is connected. Its remote terminals will be closed.",
@@ -13892,7 +13892,7 @@
             "cc876ca5f2": "repository",
             "6469de5368": "project",
             "3067595d82": "delete",
-            "c86478c3d8": "Remove this project from Orca.",
+            "c86478c3d8": "Remove this project from Lany Agent.",
             "4b9a18a56d": "monorepo",
             "4e2529722c": "directories",
             "1ff4f12c0c": "directory",
@@ -14420,7 +14420,7 @@
                 "options": {
                   "commitMessage": "Generate the commit message from staged changes.",
                   "pullRequest": "Generate the hosted review title and description.",
-                  "branchName": "Rename Orca-created branches from the initial agent task.",
+                  "branchName": "Rename Lany Agent-created branches from the initial agent task.",
                   "fixCommitFailure": "Start an agent when a commit hook or git commit fails.",
                   "fixChecks": "Start an agent from failed hosted-review checks.",
                   "resolveConflicts": "Start an agent for local or hosted-review merge conflicts.",
@@ -14812,7 +14812,7 @@
           "copyError": "Could not copy the prompt.",
           "skillDescription": "Sets up, builds, authenticates, and validates repo-owned environment recipes.",
           "whatTitle": "What the skill does, with you",
-          "whatScaffold": "Writes the recipe & scripts for your provider — connected over an Lany Agent server or SSH.",
+          "whatScaffold": "Writes the recipe & scripts for your provider — connected over a Lany Agent server or SSH.",
           "whatBuild": "Builds a reusable base image and signs your agent in.",
           "whatValidate": "Validates it so you can create a workspace on it.",
           "promptHint": "In any workspace, ask your agent:",
@@ -15017,8 +15017,8 @@
           "olderThanClient": "Older than this app"
         },
         "BrowserLinkRoutingSetting": {
-          "description": "Open web links in Orca. Sign-in pages and {{shortcut}} use your system browser.",
-          "descriptionBase": "Open web links in Orca. Sign-in pages still use your system browser.",
+          "description": "Open web links in Lany Agent. Sign-in pages and {{shortcut}} use your system browser.",
+          "descriptionBase": "Open web links in Lany Agent. Sign-in pages still use your system browser.",
           "shortcutMac": "⇧⌘-click",
           "shortcutOther": "Shift+Ctrl+click"
         },
@@ -15241,7 +15241,7 @@
           "installGit": "Couldn't fetch this Git revision. Check the URL, #ref, and access.",
           "invalidManifestMissing": "The plugin root is missing orca-plugin.json. Add it, then refresh plugins.",
           "invalidManifest": "orca-plugin.json is invalid. Fix it, then refresh plugins.",
-          "installedManifestUnloadable": "This version can't load in this Orca. Update or reinstall it.",
+          "installedManifestUnloadable": "This version can't load in this Lany Agent. Update or reinstall it.",
           "invalidArtifact": "A worker or panel file is missing or unsafe. Fix it, then refresh.",
           "consentChanged": "This plugin changed while you were reviewing it. Review it again.",
           "installGitMoved": "The repository changed after Lany Agent checked it. Try again.",
@@ -15391,7 +15391,7 @@
           "permissionDenied": "Microphone access is blocked. Grant it in your system settings, then try again."
         },
         "TerminalTccAttributionNotice": {
-          "body": "The terminal daemon was started by an Lany Agent install that no longer exists, so macOS can’t attribute its commands to Lany Agent — Accessibility and Automation grants are silently ignored (osascript fails with error -25211). Restarting the daemon fixes this; running terminal sessions will close.",
+          "body": "The terminal daemon was started by a Lany Agent install that no longer exists, so macOS can’t attribute its commands to Lany Agent — Accessibility and Automation grants are silently ignored (osascript fails with error -25211). Restarting the daemon fixes this; running terminal sessions will close.",
           "title": "macOS permission grants aren’t reaching terminals",
           "63b8513f1e": "Open manage sessions"
         },
@@ -15451,7 +15451,7 @@
           "reportingDisclosure": "The Devices view shows your Lany Agent version, release channel, device name, platform, update status, required plugins Lany Agent couldn’t install, and when the device last reported.",
           "benefitsTitle": "Included with your account",
           "artifactsTitle": "Artifact sharing",
-          "artifactsDescription": "Publish HTML and Markdown files, then manage every shared link from Orca.",
+          "artifactsDescription": "Publish HTML and Markdown files, then manage every shared link from Lany Agent.",
           "relayTitle": "Lany Agent Relay",
           "relayDescription": "Connect Lany Agent Mobile to this desktop across cellular or any Wi-Fi.",
           "skillsTitle": "Skill sharing",
@@ -15780,7 +15780,7 @@
           "reassurance": "Connect over SSH. Only Lany Agent’s list of projects, tabs and terminals moves to the host. Code and files stay in place."
         },
         "sshHostServer": {
-          "sourceChanged": "This computer has projects or folders for this host that its Lany Agent server doesn’t have yet, often added by an older version of Orca. Move them to this host’s Lany Agent server, or keep the server’s version, to connect again.",
+          "sourceChanged": "This computer has projects or folders for this host that its Lany Agent server doesn’t have yet, often added by an older version of Lany Agent. Move them to this host’s Lany Agent server, or keep the server’s version, to connect again.",
           "deploying": "Setting up Lany Agent on {{host}}…",
           "converting": "Moving to Lany Agent on {{host}}…",
           "connecting": "Connecting to Lany Agent on {{host}}…",
@@ -15800,12 +15800,12 @@
           "updateDeferredLater": "Runs Lany Agent’s server; it updates on a later connect.",
           "updateFailedPrevious": "Runs Lany Agent’s server on its previous version; updating it failed.",
           "refusedBlocked": "Lany Agent isn’t set up on this host yet: something on the host stops the move.",
-          "unsupported": "This host isn’t supported by this version of Lany Agent ({{reason}}). To keep using it, install an older version of Orca.",
-          "unsupportedUnknown": "This host isn’t supported by this version of Orca. To keep using it, install an older version of Orca.",
-          "tunnelUnsupported": "This host isn’t supported by this version of Lany Agent: its SSH server doesn’t allow port forwarding, and Lany Agent couldn’t reach its server through the SSH session either. To keep using it, install an older version of Orca.",
+          "unsupported": "This host isn’t supported by this version of Lany Agent ({{reason}}). To keep using it, install an older version of Lany Agent.",
+          "unsupportedUnknown": "This host isn’t supported by this version of Lany Agent. To keep using it, install an older version of Lany Agent.",
+          "tunnelUnsupported": "This host isn’t supported by this version of Lany Agent: its SSH server doesn’t allow port forwarding, and Lany Agent couldn’t reach its server through the SSH session either. To keep using it, install an older version of Lany Agent.",
           "setupRetry": "Lany Agent couldn’t start its server on this host. Try connecting again.",
           "setupFreeHostSpace": "This host doesn’t have enough free disk space for Lany Agent to keep a backup of its server data while starting it. Free up space on the host, then connect again.",
-          "setupStopUnmanagedRuntime": "An Lany Agent server this app didn’t start still appears to be using this host’s Lany Agent data. Stop it on the host, then connect again. This host’s Details, in Settings > SSH Hosts, names its process.",
+          "setupStopUnmanagedRuntime": "A Lany Agent server this app didn’t start still appears to be using this host’s Lany Agent data. Stop it on the host, then connect again. This host’s Details, in Settings > SSH Hosts, names its process.",
           "setupSeeDetails": "Lany Agent couldn’t start its server on this host. The cause is in this host’s Details, in Settings > SSH Hosts.",
           "moveHeld": "Lany Agent paused moving this host’s projects to its Lany Agent server because it couldn’t confirm the server’s copy. Nothing is lost: the host keeps its projects and stays locked until the move finishes. Connect again to resume. If the server can’t come back, stop or forget it in Settings > Lany Agent on your SSH hosts.",
           "olderTerminalsBridged": "Lany Agent isn’t set up on this host yet: terminals started by an older version of Lany Agent are still running in this host’s projects. They keep working here. Close them or end them on the host, then reconnect.",
@@ -15888,8 +15888,8 @@
           "usageTitle": "Plan usage",
           "usageDescription": "Live quota windows for the linked Coding Plan, refreshed with the status bar usage cycle.",
           "planLevel": "Plan: {{value0}}",
-          "hostOnly": "Change the plan site and API key in the desktop app on the computer running Orca.",
-          "detailsUnavailable": "Plan credential details are only readable on the computer running Orca.",
+          "hostOnly": "Change the plan site and API key in the desktop app on the computer running Lany Agent.",
+          "detailsUnavailable": "Plan credential details are only readable on the computer running Lany Agent.",
           "siteUnavailable": "Host plan site unavailable",
           "keyStoredOnHostHelp": "Stored on {{host}} and sent from there only to the selected site for usage refreshes. It takes priority over the ZCode CLI sign-in.",
           "usingCliOnHostHelp": "Lany Agent reads the selected Coding Plan from the ZCode CLI credential store on {{host}}. Save an API key below to link the plan there instead.",
@@ -16070,8 +16070,8 @@
         },
         "serverList": {
           "addTitle": "Add server",
-          "installNoHosts": "No SSH hosts without an Lany Agent server.",
-          "installHostHelp": "Only hosts without an Lany Agent server.",
+          "installNoHosts": "No SSH hosts without a Lany Agent server.",
+          "installHostHelp": "Only hosts without a Lany Agent server.",
           "addSshHost": "Add an SSH host",
           "cancel": "Cancel",
           "moreActions": "More actions for {{name}}",
@@ -16157,7 +16157,7 @@
           "removedCount": "{{count}} removed",
           "skippedCount": "{{count}} skipped",
           "failedCount": "{{count}} failed",
-          "skippedManaged": "{{label}} has an Lany Agent server.",
+          "skippedManaged": "{{label}} has a Lany Agent server.",
           "skippedWorkspaces": "{{label}} has workspaces.",
           "skippedHint": "Remove skipped hosts one at a time to choose what happens to them."
         },
@@ -16479,7 +16479,7 @@
           "keepOff": "Keep off",
           "replacesShortcut": "{{value0}} ({{value1}}) replaces your shortcut for {{value2}}.",
           "updatesKeepApproval": "Updates ask again only for new access",
-          "editsFileTypes": "Opens and edits {{value0}} files in Orca. It can read the files it opens.",
+          "editsFileTypes": "Opens and edits {{value0}} files in Lany Agent. It can read the files it opens.",
           "replacesAction": "{{value0}} runs instead of Lany Agent’s {{value1}}. You can switch it back in its plugin page.",
           "area": {
             "workspaces": "Workspaces",
@@ -16627,11 +16627,11 @@
         },
         "PluginNotOfficialWarning": {
           "unknownPublisher": "its publisher",
-          "install": "Make sure you trust {{value0}} before installing. This plugin runs the publisher’s code inside Orca.",
-          "update": "Make sure you trust {{value0}} before updating. This plugin runs the publisher’s code inside Orca.",
-          "installed": "Make sure you trust {{value0}}. This plugin runs the publisher’s code inside Orca.",
+          "install": "Make sure you trust {{value0}} before installing. This plugin runs the publisher’s code inside Lany Agent.",
+          "update": "Make sure you trust {{value0}} before updating. This plugin runs the publisher’s code inside Lany Agent.",
+          "installed": "Make sure you trust {{value0}}. This plugin runs the publisher’s code inside Lany Agent.",
           "label": "Not an official plugin:",
-          "translations": "Translations can change any text in Orca. Make sure you trust {{value0}}.",
+          "translations": "Translations can change any text in Lany Agent. Make sure you trust {{value0}}.",
           "community": "Community plugin"
         },
         "PluginUpdateReviewToast": {
@@ -16651,10 +16651,10 @@
         "PluginInstallTrustDialog": {
           "titleFolder": "Make sure you trust this folder",
           "title": "Make sure you trust {{value0}}",
-          "theme": "This theme is from {{value0}}, not Orca. Only install plugins from authors you trust.",
-          "content": "This plugin is from {{value0}}, not Orca. Only install plugins from authors you trust.",
-          "translations": "This translation is from {{value0}}, not Orca. Translations can change any text in Lany Agent, so only install them from authors you trust.",
-          "code": "This plugin is from {{value0}}, not Orca. It runs the publisher’s code inside Lany Agent, so only install it if you trust {{value0}}.",
+          "theme": "This theme is from {{value0}}, not Lany Agent. Only install plugins from authors you trust.",
+          "content": "This plugin is from {{value0}}, not Lany Agent. Only install plugins from authors you trust.",
+          "translations": "This translation is from {{value0}}, not Lany Agent. Translations can change any text in Lany Agent, so only install them from authors you trust.",
+          "code": "This plugin is from {{value0}}, not Lany Agent. It runs the publisher’s code inside Lany Agent, so only install it if you trust {{value0}}.",
           "git": "Lany Agent hasn’t checked this repository. A plugin from it can run its publisher’s code inside Lany Agent, so only install it if you trust {{value0}}.",
           "localFolder": "This is an unverified local folder. A plugin from it can run code inside Lany Agent, so only install it if you trust where it came from.",
           "devFolder": "This is an unverified local folder. Lany Agent loads its plugin as it is, and later code edits run without asking, so only add folders you trust.",
@@ -16756,7 +16756,7 @@
           "title": "DeepSeek API",
           "subtitle": "Track your DeepSeek API prepaid balance in the status bar and on mobile.",
           "consoleLink": "Get API key",
-          "detailsUnavailable": "DeepSeek API key details are only readable on the computer running Orca.",
+          "detailsUnavailable": "DeepSeek API key details are only readable on the computer running Lany Agent.",
           "keyStored": "API key saved",
           "keyStoredHelp": "Stored locally and sent only to api.deepseek.com for balance checks. Takes priority over DEEPSEEK_API_KEY.",
           "keyStoredOnHostHelp": "Stored on {{host}} and sent from there only to api.deepseek.com for balance checks. Takes priority over DEEPSEEK_API_KEY.",
@@ -16770,7 +16770,7 @@
           "notConfiguredOnHostHelp": "Save a DeepSeek API key below, or set DEEPSEEK_API_KEY on {{host}}.",
           "notConfiguredOnHostHelpNoName": "Save a DeepSeek API key below, or set DEEPSEEK_API_KEY on the remote server.",
           "refreshBalance": "Refresh balance",
-          "hostOnly": "Change the DeepSeek API key in the desktop app on the computer running Orca.",
+          "hostOnly": "Change the DeepSeek API key in the desktop app on the computer running Lany Agent.",
           "keyTitle": "API key",
           "saved": "Saved",
           "notSaved": "Not saved",
@@ -17710,7 +17710,7 @@
                 },
                 "unsupported": {
                   "title": "{{reviewLabelCap}} not supported here",
-                  "body": "This repository provider does not support creating a {{reviewLabel}} from Orca."
+                  "body": "This repository provider does not support creating a {{reviewLabel}} from Lany Agent."
                 }
               },
               "runTime": {
@@ -18259,8 +18259,8 @@
             "delete": "Delete",
             "deleteReasonNonLocalHost": "Only sessions on this device can be deleted.",
             "deleteReasonHostUpdateRequired": "Update {{value0}} to delete its sessions from here.",
-            "deleteReasonSyntheticPath": "This session can't be deleted from Orca.",
-            "deleteReasonUnsupportedAgent": "{{value0}} sessions can't be deleted from Orca.",
+            "deleteReasonSyntheticPath": "This session can't be deleted from Lany Agent.",
+            "deleteReasonUnsupportedAgent": "{{value0}} sessions can't be deleted from Lany Agent.",
             "resumeInNewNativeChat": "Resume in New Chat",
             "resumeInNewCli": "Resume in New Terminal",
             "resumeInNewCliTooltipFork": "Start a new terminal agent session with a copy of this conversation.",
@@ -19002,7 +19002,7 @@
           "reconnectTitle": "Your Lany Agent account session expired.",
           "reconnectBody": "Sign in again to use Lany Agent Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.",
           "notEntitledTitle": "Lany Agent Relay isn’t included with this Lany Agent account.",
-          "signInTitle": "Lany Agent Relay needs an Lany Agent account.",
+          "signInTitle": "Lany Agent Relay needs a Lany Agent account.",
           "signInBody": "Sign in under Settings > Lany Agent Account to use Lany Agent Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.",
           "certificateBody": "Lany Agent couldn’t verify the server’s certificate. Try another network or use LAN to pair over Tailscale or the same Wi‑Fi.",
           "rateLimitedBody": "Lany Agent Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi."
@@ -19070,9 +19070,9 @@
             "a2fbd81c1b": "Reset position/size"
           },
           "FloatingTerminalOrchestrationDialog": {
-            "f726054620": "Enables agents to hand off context and coordinate work through Orca.",
+            "f726054620": "Enables agents to hand off context and coordinate work through Lany Agent.",
             "1cd3f8af64": "Orchestration skill",
-            "6f0aed26b8": "Install the Lany Agent CLI and orchestration skill so agents can coordinate through Orca.",
+            "6f0aed26b8": "Install the Lany Agent CLI and orchestration skill so agents can coordinate through Lany Agent.",
             "05d7aabc20": "Not installed",
             "630c0ac8c8": "Installed",
             "dfd021ce46": "Checking...",
@@ -19086,7 +19086,7 @@
             "3215fc73e9": "New Terminal",
             "bbc177f98f": "Enable",
             "adc281394d": "Dismiss",
-            "8cf80db43b": "Set up the Lany Agent CLI and agent skill so agents can coordinate through Orca.",
+            "8cf80db43b": "Set up the Lany Agent CLI and agent skill so agents can coordinate through Lany Agent.",
             "2a3c5ddf5e": "Enable orchestration"
           },
           "FloatingTerminalToggleButton": {
@@ -19186,7 +19186,7 @@
             "25ec5356d6": "Setup"
           },
           "FeatureWallModal": {
-            "33dca8bbbe": "A short, workflow-by-workflow tour of Orca.",
+            "33dca8bbbe": "A short, workflow-by-workflow tour of Lany Agent.",
             "3567e147c8": "Get to know Lany Agent"
           },
           "FeatureWallPreview": {
@@ -19329,7 +19329,7 @@
                       "workOnTwoTasks": "Work on two tasks at once",
                       "62bac8f43c": "Work in 2 different worktrees at once. Each one is isolated (even in the same project). Perfect for working on 2 features at once.",
                       "908898c3ee": "Use Lany Agent's browser",
-                      "43781563c3": "Browse your web app without leaving Orca. Grab any element and send its exact source and styles to an agent with one click.",
+                      "43781563c3": "Browse your web app without leaving Lany Agent. Grab any element and send its exact source and styles to an agent with one click.",
                       "29aa2c2077": "Turn on notifications",
                       "71bd9a8c95": "Know the moment an agent finishes, needs attention, or gets blocked.",
                       "46db810da8": "Choose your default agent",
@@ -19474,7 +19474,7 @@
             "6e3d62b816": "Open Full Disk Access"
           },
           "FeatureWallTourSurface": {
-            "reopenHint": "Reopen any time from Help > Explore Orca.",
+            "reopenHint": "Reopen any time from Help > Explore Lany Agent.",
             "done": "Done",
             "continue": "Continue"
           },
@@ -19890,7 +19890,7 @@
           "outputTruncated": "Output truncated: Lany Agent kept the start of this cell's output and discarded the rest. To keep all of it, write it to a file instead.",
           "outputNotDrawn": "Output not shown: this notebook has too much output to draw. It's kept in the file.",
           "localOnly": "Notebook cells can only run for files on this computer.",
-          "pythonOnly": "Only Python notebooks can run in Orca.",
+          "pythonOnly": "Only Python notebooks can run in Lany Agent.",
           "ownerUnresolved": "Lany Agent can't tell which computer this notebook is on yet, so its cells can't run.",
           "invalidNotebook": "Invalid notebook",
           "cellCount_one": "{{count}} cell",
@@ -20579,7 +20579,7 @@
           "de136f1199": "Speech error: {{value0}}",
           "55127a3706": "Dictation failed: {{value0}}",
           "bb7f599ee7": "Open Settings",
-          "2d5b9fabf9": "Microphone access denied. Grant access in system settings, then restart Orca.",
+          "2d5b9fabf9": "Microphone access denied. Grant access in system settings, then restart Lany Agent.",
           "noModel": "No speech model selected. Download one in Settings > Voice.",
           "disabled": "Voice dictation is disabled. Enable it in Settings > Voice.",
           "notReady": "Speech model not ready. Download it in Settings > Voice.",
@@ -22201,7 +22201,7 @@
         "downloadManually": "Download manually",
         "checking": "Checking...",
         "53c4b8e148": "No usable authentication agent answered the privileged install request.",
-        "aa57fa4f80": "Command copied. Quit Lany Agent, run it in a system terminal to install {{value0}}, then reopen Orca.",
+        "aa57fa4f80": "Command copied. Quit Lany Agent, run it in a system terminal to install {{value0}}, then reopen Lany Agent.",
         "b7e7c5bc95": "Lany Agent checks the downloaded file against the release metadata at the moment it builds this command. The system package itself is not signature-checked, and Lany Agent cannot vouch for the file after that point."
       },
       "pr-check-counts": {
@@ -22455,7 +22455,7 @@
         "5a1c8d3e6f": "Sign in again to restore Artifact sharing, Lany Agent Relay, and skill sharing.",
         "1f6b2c9d4e": "What you get back",
         "8d2e4f7a1b": "Artifact sharing",
-        "2c9a5b6e8d": "Publish HTML and Markdown files and manage every shared link from Orca.",
+        "2c9a5b6e8d": "Publish HTML and Markdown files and manage every shared link from Lany Agent.",
         "6e3f1a9c5b": "Lany Agent Relay",
         "4b7d2e8f1a": "Connect Lany Agent Mobile to this desktop across cellular or any Wi-Fi.",
         "9a4c6b2d7e": "Skill sharing",
@@ -22483,14 +22483,14 @@
       "web": {
         "preloadApi": {
           "cursorAccounts": {
-            "hostOnly": "Cursor sign-in details are only readable on the computer running Orca."
+            "hostOnly": "Cursor sign-in details are only readable on the computer running Lany Agent."
           },
           "accounts": {
-            "signInHostOnly": "Adding or re-signing an account is only available in the desktop app on the computer running Orca.",
+            "signInHostOnly": "Adding or re-signing an account is only available in the desktop app on the computer running Lany Agent.",
             "claudeWslDefaultUnavailable": "Switching a WSL lane back to the system default is only available in the desktop app."
           },
           "copilotAccounts": {
-            "hostOnly": "Copilot CLI sign-in details are only readable on the computer running Orca."
+            "hostOnly": "Copilot CLI sign-in details are only readable on the computer running Lany Agent."
           }
         }
       },
@@ -22521,12 +22521,12 @@
       },
       "plainSshTerminal": {
         "open": "Plain SSH terminal",
-        "unmanaged": "Plain SSH — unmanaged. Not an Lany Agent workspace: agents and tabs here aren’t tracked, and this terminal isn’t restored. Closing it ends the SSH session.",
+        "unmanaged": "Plain SSH — unmanaged. Not a Lany Agent workspace: agents and tabs here aren’t tracked, and this terminal isn’t restored. Closing it ends the SSH session.",
         "ended": "ssh exited with code {{code}}. Close this window when you’re done reading.",
         "title": "Plain SSH · {{host}}",
         "minimize": "Minimize",
         "close": "Close and end session",
-        "unknownTarget": "This SSH host is no longer saved in Orca.",
+        "unknownTarget": "This SSH host is no longer saved in Lany Agent.",
         "notBlocked": "Lany Agent can reach this host again, so use its terminals instead. Plain SSH is only for while Lany Agent can’t set up on the host.",
         "alreadyOpen": "Another Lany Agent window already has a plain SSH terminal open to this host.",
         "endedBySignal": "ssh was stopped (signal {{signal}}). Close this window when you’re done reading.",
@@ -22621,7 +22621,7 @@
         },
         "list": {
           "PluginsSectionDescription": {
-            "openWith": "Open with (except while typing in an Lany Agent text field)"
+            "openWith": "Open with (except while typing in a Lany Agent text field)"
           }
         },
         "pluginInstallCount": {
@@ -22910,7 +22910,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Lany Agent Agent Dashboard"
+              "title": "Lany Agent Dashboard"
             }
           }
         }
@@ -23127,7 +23127,7 @@
         "codexSystemHomeMissing": "Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.",
         "agentCommandNotRunnable": "{{agent}}'s Command in Settings → Agents must start with a program Lany Agent can find. Variables, pipes and other shell syntax aren't supported; use the Environment setting for variables. Change it or reset it.",
         "agentCommandFailed": "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
-        "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
+        "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Lany Agent.",
         "autoPermissionUnavailable": "{{agent}} doesn't offer Approve for me on this computer or account. Choose another permission, then retry your message.",
         "fullAccessAsRoot": "{{agent}} won't use Full access while it runs as root. Choose another permission for {{agent}} in Settings → Agents for the computer running this chat, then start a new chat.",
         "botToolsNeedStatusHooks": "{{agent}} bots need Agent status hooks: they are how a bot's tools act as the bot. Turn them on for {{agent}} in Settings → Agents, then start a new chat.",
@@ -23255,9 +23255,9 @@
         "diskFull": "The disk on the computer running this chat is full.",
         "freeDiskSpace": "Free up space on that disk, then try again.",
         "savedInOtherFolder": "This conversation was saved in another folder.",
-        "savedByNewerOrca": "Chats were saved by a newer Orca.",
+        "savedByNewerOrca": "Chats were saved by a newer Lany Agent.",
         "updateOrcaToKeepUsing": "Update Lany Agent to keep using them.",
-        "chatSavedByNewerOrca": "This chat was saved by a newer Orca.",
+        "chatSavedByNewerOrca": "This chat was saved by a newer Lany Agent.",
         "updateOrcaToOpenChat": "Update Lany Agent to open it.",
         "unsupported": "This needs a newer Lany Agent on the computer running this chat. Update Lany Agent there, then try again.",
         "notAvailable": "This isn't available in this chat.",
@@ -23899,7 +23899,7 @@
         "reason": "Reason",
         "reasonSentAsMessage": "Reason, sent as a message",
         "needsAccess": "Needs access to",
-        "needsNewerOrca": "This request needs a newer version of Orca.",
+        "needsNewerOrca": "This request needs a newer version of Lany Agent.",
         "denyAndSend": "Deny and send",
         "sendAndKeepPlanning": "Send and keep planning",
         "declineWords": "Or tell {{agent}} what to do instead…",
@@ -24162,7 +24162,7 @@
         "copyOrcaSessionId": "Copy Lany Agent Session ID",
         "orcaSessionIdCopied": "Lany Agent session ID copied",
         "orcaSessionIdCopyFailed": "Unable to copy Lany Agent session ID",
-        "orcaSessionIdTooltip": "Lany Agent's ID for this chat, separate from the agent CLI's own session ID. Agents use it to refer to each other through Orca.",
+        "orcaSessionIdTooltip": "Lany Agent's ID for this chat, separate from the agent CLI's own session ID. Agents use it to refer to each other through Lany Agent.",
         "noSessionContext": "No chat context is available."
       },
       "dismissDeliveryNotice": "Dismiss",
@@ -24522,7 +24522,7 @@
         "addOrg": "Add org",
         "addWorkspace": "Add workspace",
         "githubAsYou": "It can also work in GitHub as you, through your gh login.",
-        "linearAsYou": "It can also work in Linear as you, through your own Linear sign-in in Orca."
+        "linearAsYou": "It can also work in Linear as you, through your own Linear sign-in in Lany Agent."
       },
       "toolAdded": {
         "removed": "Removed",
@@ -24633,7 +24633,7 @@
         "unconfirmed": "{{agent}} couldn't confirm the fork",
         "unconfirmedDetail": "It may have opened anyway. Check Session History before forking again.",
         "failed": "{{agent}} couldn't fork this chat",
-        "hostUnsupported": "This host runs an older Orca. Update Lany Agent on the host, then try again.",
+        "hostUnsupported": "This host runs an older Lany Agent. Update Lany Agent on the host, then try again.",
         "failedDetail": "Your chat is unchanged. Try again.",
         "commandDescription": "Fork this chat from its latest response",
         "commandWorking": "Can’t fork while {{agent}} is replying. Run /fork again when it finishes.",
@@ -25023,12 +25023,12 @@
         "detailRemovedFrom": "{{bot}} was removed from {{channel}}.",
         "detailRemoved": "{{bot}} was removed from the channel.",
         "detailFallback": "Posts as {{bot}} with your name. Update in Slack to post under your name.",
-        "detailOwnDm": "Your messages and {{bot}}'s replies. Only you see this DM. Tool calls and workers stay in Orca.",
-        "detailTheirDm": "Your messages and {{bot}}'s replies. {{name}} sees them in their DM. Tool calls and workers stay in Orca.",
-        "detailSomeonesDm": "Your messages and {{bot}}'s replies. The person in this DM sees them. Tool calls and workers stay in Orca.",
-        "detailThread": "Your messages and {{bot}}'s replies. Everyone in the channel can see them. Tool calls and workers stay in Orca.",
-        "detailExternal": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them, including people outside your workspace. Tool calls and workers stay in Orca.",
-        "detailChannel": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them. Tool calls and workers stay in Orca.",
+        "detailOwnDm": "Your messages and {{bot}}'s replies. Only you see this DM. Tool calls and workers stay in Lany Agent.",
+        "detailTheirDm": "Your messages and {{bot}}'s replies. {{name}} sees them in their DM. Tool calls and workers stay in Lany Agent.",
+        "detailSomeonesDm": "Your messages and {{bot}}'s replies. The person in this DM sees them. Tool calls and workers stay in Lany Agent.",
+        "detailThread": "Your messages and {{bot}}'s replies. Everyone in the channel can see them. Tool calls and workers stay in Lany Agent.",
+        "detailExternal": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them, including people outside your workspace. Tool calls and workers stay in Lany Agent.",
+        "detailChannel": "Your messages and {{bot}}'s replies. Everyone in {{channel}} can see them. Tool calls and workers stay in Lany Agent.",
         "posting": "Posting to Slack…",
         "failedFile": "Not posted to Slack · file too large",
         "failedEmpty": "Not posted to Slack · nothing to post",
@@ -25523,7 +25523,7 @@
           "noChanges": "No changes",
           "projectOnHost": "{{project}} · {{host}}",
           "notGit": "Not a git workspace. Remove the project from Lany Agent instead.",
-          "unreachable": "Can't reach {{host}}. Reconnect to delete, or remove it from Orca.",
+          "unreachable": "Can't reach {{host}}. Reconnect to delete, or remove it from Lany Agent.",
           "unreachableReconnectOnly": "Can't reach {{host}}. Reconnect to delete.",
           "mainCheckout": "Can't delete the project's main checkout.",
           "uncommittedFiles_one": "{{count}} uncommitted file",
@@ -25677,7 +25677,7 @@
         "copySessionIdError": "Unable to copy session ID",
         "copySessionIdUnavailable": "No session ID to copy",
         "copyOrcaSessionId": "Copy Lany Agent Session ID",
-        "orcaSessionIdTooltip": "Lany Agent's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Orca.",
+        "orcaSessionIdTooltip": "Lany Agent's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Lany Agent.",
         "orcaSessionIdCopied": "Lany Agent session ID copied",
         "orcaSessionIdCopyFailed": "Unable to copy Lany Agent session ID"
       },
@@ -25745,7 +25745,7 @@
           "fastScroll": "fast scroll"
         },
         "claudeCodeThemeSync": {
-          "description": "Sync Claude Code colors across this computer, even outside Orca. Turn off to restore the previous theme. Choosing a theme in Claude Code stops syncing.",
+          "description": "Sync Claude Code colors across this computer, even outside Lany Agent. Turn off to restore the previous theme. Choosing a theme in Claude Code stops syncing.",
           "claude": "claude",
           "9353305ea6": "Match Claude Code to terminal theme"
         }
@@ -25942,7 +25942,7 @@
           "add": "Add",
           "repoNameHint": "Use the repo name as a hint",
           "repoNameHintDescription": "Helps recognize the repo's name.",
-          "repoSaveFailed": "Couldn't save the repo's terms. The host running this repo may need an Lany Agent update."
+          "repoSaveFailed": "Couldn't save the repo's terms. The host running this repo may need a Lany Agent update."
         },
         "micTest": {
           "test": "Test",
@@ -26087,7 +26087,7 @@
       "workspaceCleanup": {
         "title": "Workspace Cleanup",
         "description": "Lany Agent rechecks for unsaved work before removing workspaces.",
-        "unsupportedHost": "This host runs an Lany Agent version without automatic cleanup. Update Lany Agent on it to use these settings.",
+        "unsupportedHost": "This host runs a Lany Agent version without automatic cleanup. Update Lany Agent on it to use these settings.",
         "previewFailed": "Couldn't check which workspaces this change matches.",
         "pinFailed": "Couldn't keep {{name}}.",
         "rules": {
@@ -26438,7 +26438,7 @@
           "mobileUpdateFirstShort": "Update Lany Agent first",
           "mobileSingleSignedOut": "isn’t signed in — needed for direct phone access.",
           "mobileSingleExpired": "sign-in expired — needed for direct phone access.",
-          "mobileSingleUpdateFirst": "needs an Lany Agent update for direct phone access.",
+          "mobileSingleUpdateFirst": "needs a Lany Agent update for direct phone access.",
           "mobileSingleCantSave": "can’t save sign-in: {{reason}}"
         }
       },
@@ -26991,8 +26991,8 @@
       "detail": "Lany Agent will continue to work, but commands such as orca status, orca terminal, and orchestration are unavailable for this session.\n\n{{guidance}}\n\nCause: {{cause}}",
       "guidance": {
         "permissionDenied": "Lany Agent couldn't write its runtime file. Check permissions on Lany Agent's data folder, then restart.",
-        "storageUnavailable": "Your disk may be full or read-only. Free up space, then restart Orca.",
-        "invalidPath": "Lany Agent's data folder may be missing, moved, or at a path that is too long. Restore it or use a shorter path, then restart Orca.",
+        "storageUnavailable": "Your disk may be full or read-only. Free up space, then restart Lany Agent.",
+        "invalidPath": "Lany Agent's data folder may be missing, moved, or at a path that is too long. Restore it or use a shorter path, then restart Lany Agent.",
         "addressInUse": "Another process may be holding the port. Restart Lany Agent to try again.",
         "unknown": "Restart Lany Agent to try again."
       }
@@ -27076,7 +27076,7 @@
       "title": "Chat UI is here",
       "offIntro": "Agents can now open as a chat, with rich messages, visuals and images.",
       "offTerminal": "Prefer the terminal? It stays fully supported. Your agents keep opening there until you choose Chat.",
-      "onIntro": "Chat UI is out of Experimental and now part of Orca. Your agents keep opening as chats, with rich messages, visuals and images.",
+      "onIntro": "Chat UI is out of Experimental and now part of Lany Agent. Your agents keep opening as chats, with rich messages, visuals and images.",
       "onTerminal": "The terminal stays fully supported too. Switch any agent back anytime.",
       "changeInSettings": "Change anytime in <link>Settings → Chat UI</link>.",
       "stayInTerminal": "Stay in terminal",
@@ -27615,7 +27615,7 @@
     "stalledDetail": "Lany Agent reloaded the window after a crash, but it never finished loading.",
     "crashLoopDetail": "Lany Agent tried to recover {{recoveryCount}} times in a row without success.",
     "driverFallback": "If that does not help, the cause is usually a graphics driver.",
-    "genericDetail": "This is often a graphics-driver or installation problem. Reload to try again, or quit and relaunch Orca.",
+    "genericDetail": "This is often a graphics-driver or installation problem. Reload to try again, or quit and relaunch Lany Agent.",
     "title": "Lany Agent keeps failing to load",
     "stalledMessage": "The app window stopped responding while reloading after a crash.",
     "crashLoopMessage": "The app window crashed repeatedly and stopped reloading automatically.",
@@ -27626,7 +27626,7 @@
     "launchFailedMessage": "Lany Agent couldn't start the process that draws its window.",
     "launchFailedDetail": "Lany Agent retried {{recoveryCount}} times without success.",
     "processLimitDetail": "The system refused to create a new process because your user account reached its process limit. This is often caused by runaway terminals, dev servers, or agents. Close some of them, then click Try Again.",
-    "launchFailedGenericDetail": "The system refused to start it. Free up memory or close other apps, then click Try Again. If this keeps happening, reinstall Orca."
+    "launchFailedGenericDetail": "The system refused to start it. Free up memory or close other apps, then click Try Again. If this keeps happening, reinstall Lany Agent."
   },
   "notifications": {
     "agentStatus": {
@@ -27642,7 +27642,7 @@
     },
     "test": {
       "title": "Lany Agent notifications are on",
-      "body": "This is a test notification from Orca."
+      "body": "This is a test notification from Lany Agent."
     },
     "workspaceFallback": "workspace",
     "agentTool": {
@@ -27677,7 +27677,7 @@
       "remoteDisabled": "Search is disabled on this computer. Enable transcript indexing on that computer to search its sessions.",
       "titleOnly": "Full-text search is off on this computer, so only session titles are matched.",
       "notReady": "The search index is not ready yet. Try again shortly.",
-      "noService": "Search is unavailable on this computer. It may need an Lany Agent update or a runtime with search support.",
+      "noService": "Search is unavailable on this computer. It may need a Lany Agent update or a runtime with search support.",
       "unsupportedAgent": "This computer does not support history search for the selected agent. Update Lany Agent on that computer or select another agent.",
       "failed": "Could not search this computer. Check its connection and try again.",
       "changed": "The index changed while searching. Search again for current results.",
@@ -27742,7 +27742,7 @@
       "serverVersion": "Lany Agent v{{version}}",
       "rowSwitchLabel": "Search sessions on {{host}}",
       "serverOffline": "Offline",
-      "serverTooOld": "Needs a newer version of Orca.",
+      "serverTooOld": "Needs a newer version of Lany Agent.",
       "updateServer": "Update server",
       "serverToggleError": "Could not change session search on {{host}}. Try again.",
       "clearedAndTurnedOff": "Search turned off and search data cleared.",
@@ -27868,7 +27868,7 @@
     },
     "codexSharedSettingsNotice": {
       "title": "Codex in Lany Agent now uses ~/.codex",
-      "description": "Codex may ask again to trust folders or approve commands. Re-add any MCP servers you added only in Orca.",
+      "description": "Codex may ask again to trust folders or approve commands. Re-add any MCP servers you added only in Lany Agent.",
       "dismiss": "Dismiss"
     },
     "codexSharedServerBanner": {
@@ -27890,7 +27890,7 @@
       "turnOffSharing": "Turn off sharing",
       "dialogQuestion": "Give each Codex tab its own server?",
       "stopSummary": "Stops the running server and closes all Codex sessions using it.",
-      "dialogSummary": "Turns off Codex server sharing, also outside Orca.",
+      "dialogSummary": "Turns off Codex server sharing, also outside Lany Agent.",
       "alsoStop": "Also stop the running server (closes all Codex sessions using it, including outside Lany Agent)",
       "couldNotTurnOff": "Couldn’t turn off sharing.",
       "stopFailedAfterOff": "Sharing is off, but the server didn’t stop.",
@@ -27976,7 +27976,7 @@
     },
     "claudeThemeSyncOffer": {
       "title": "Match Claude Code to your Lany Agent theme?",
-      "description": "Claude Code on this computer would use your terminal colors and follow theme changes, including outside Orca. You can change this in Settings.",
+      "description": "Claude Code on this computer would use your terminal colors and follow theme changes, including outside Lany Agent. You can change this in Settings.",
       "accept": "Match theme",
       "accepted": "Claude Code theme sync is on",
       "acceptedDescription": "New Claude Code sessions on this computer use your Lany Agent theme.",
@@ -28626,7 +28626,7 @@
   },
   "projectViews": {
     "empty": {
-      "repoSelection": "GitHub returned items, but none match the repositories selected in Orca."
+      "repoSelection": "GitHub returned items, but none match the repositories selected in Lany Agent."
     },
     "layout": {
       "board": "Board",
@@ -28634,7 +28634,7 @@
       "table": "Table"
     },
     "unsupported": {
-      "switchLayout": "Switch to a Table, Board, or Roadmap view to work with this project in Orca.",
+      "switchLayout": "Switch to a Table, Board, or Roadmap view to work with this project in Lany Agent.",
       "description": "Lany Agent renders table, board, and roadmap project views. This view uses a layout it cannot render yet.",
       "layoutNotSupported": "Lany Agent doesn't support {{layout}} project views yet."
     },
@@ -28649,8 +28649,8 @@
       "envTokenRemovePosix": "Find where `{{varName}}` is exported (commonly `~/.zshrc`, `~/.zshenv`, `~/.bashrc`, `~/.profile`, or your shell's secrets manager), remove it, then restart Lany Agent so the new environment is picked up.",
       "envTokenActive": "`{{varName}}` is set in your environment, so `gh` is using that token instead of your keyring login. `gh auth refresh` cannot modify env-supplied tokens — that's why running it didn't help.",
       "envTokenInherited": "Lany Agent inherited `{{varName}}` from your shell, and `gh` is using that token. `gh auth refresh` doesn't apply to env-supplied tokens.",
-      "envTokenInheritedDetailWindows": "Unset `{{varName}}` in the shell that launches Lany Agent (or in your user environment variables), then restart Orca.",
-      "envTokenInheritedDetailPosix": "Unset `{{varName}}` in the shell that launches Lany Agent (or in your shell rc file), then restart Orca.",
+      "envTokenInheritedDetailWindows": "Unset `{{varName}}` in the shell that launches Lany Agent (or in your user environment variables), then restart Lany Agent.",
+      "envTokenInheritedDetailPosix": "Unset `{{varName}}` in the shell that launches Lany Agent (or in your shell rc file), then restart Lany Agent.",
       "signedOut": "You’re not signed in to GitHub via `gh`.",
       "missingScopes": "Your `gh` token is missing scopes needed for GitHub Projects: {{scopes}}.",
       "missingScopesDetail": "Run the refresh command in a terminal. It will open a browser to authorize the new scopes, then come back here and reload.",
@@ -28696,10 +28696,10 @@
       "rateLimitNearlyExhausted": "GitHub rate limit nearly exhausted ({{remaining}}/{{limit}} left). Resets in ~{{minutes}}m.",
       "rateLimited": "GitHub rate limit hit. Try again in a few minutes.",
       "network": "Network error — check your connection.",
-      "tooLargeUnknownCount": "This view has too many items to render in Orca. Narrow the view's filter on GitHub.",
+      "tooLargeUnknownCount": "This view has too many items to render in Lany Agent. Narrow the view's filter on GitHub.",
       "schemaDriftDetail": "Could not read this project view: {{detail}}.",
-      "tooLargeCount_one": "This view has {{count}} item — too large to render in Orca. Narrow the view's filter on GitHub.",
-      "tooLargeCount_other": "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub."
+      "tooLargeCount_one": "This view has {{count}} item — too large to render in Lany Agent. Narrow the view's filter on GitHub.",
+      "tooLargeCount_other": "This view has {{count}} items — too large to render in Lany Agent. Narrow the view's filter on GitHub."
     },
     "columns": {
       "type": "Type"
@@ -28874,7 +28874,7 @@
     },
     "installOnQuit": {
       "title": "Update ready to install",
-      "summary": "Quit Orca. Reopen after installation.",
+      "summary": "Quit Lany Agent. Reopen after installation.",
       "quit": "Quit Lany Agent",
       "later": "Later"
     },
@@ -28911,7 +28911,7 @@
     "wslMoveUndoInstallHeld": "A project is coming back from its WSL host. Install the update once that finishes.",
     "failure": {
       "automaticInstallTerminalBusy": "Some terminals would end on restart. Lany Agent will try again on a later update check.",
-      "macStagingTimeout": "macOS is still preparing the update. If this persists, quit and reopen Orca.",
+      "macStagingTimeout": "macOS is still preparing the update. If this persists, quit and reopen Lany Agent.",
       "automaticInstallCheckpointFailed": "Lany Agent could not save the current window before restarting. Try installing the update again.",
       "releaseNotReady": "A newer release isn't available for this device yet. Check again later.",
       "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes.",
@@ -29119,7 +29119,7 @@
     },
     "changes": {
       "count": "Changed files ({{count}})",
-      "description": "Uncommitted files · Click a file to view its changes in Orca.",
+      "description": "Uncommitted files · Click a file to view its changes in Lany Agent.",
       "search": "Filter changed files",
       "conflict": "Conflict",
       "staged": "Staged",
@@ -29133,7 +29133,7 @@
     "delete": {
       "pending": "Deletion is in progress.",
       "main": "The main worktree is protected.",
-      "unmanaged": "This workspace is no longer managed by Orca.",
+      "unmanaged": "This workspace is no longer managed by Lany Agent.",
       "unavailable": "This workspace is protected or unavailable."
     },
     "rowActions": "Actions for {{name}}"
@@ -29185,7 +29185,7 @@
       "moveOne": "Move 1 project",
       "moveMany": "Move {{n}} projects",
       "heldByHost": "Already on the {{distro}} host.",
-      "changed": "Moved earlier, then changed here by an older version of Orca. It is not moved again.",
+      "changed": "Moved earlier, then changed here by an older version of Lany Agent. It is not moved again.",
       "chatsStay": "Existing chats stay on this computer. New chats in this project start on the WSL host.",
       "browserLoginsConflict": "Browser sign-ins won’t carry over, because the host’s browser profile is already in use. Sign in again in the host’s browser tabs after the move.",
       "browserLoginsNotCarried": "Browser sign-ins won’t carry over to this host. Sign in again in its browser tabs after the move."
@@ -29245,7 +29245,7 @@
       "nothingNew": "These projects are already on the {{distro}} host.",
       "destinationChanged": "Earlier projects from {{distro}} moved to a different WSL host. Connect that host to move more.",
       "hostUnavailable": "The {{distro}} host is not connected. Connect it in Settings, then try again.",
-      "hostUpdateRequired": "The {{distro}} host runs an older version of Orca. Update it in Settings, then try again.",
+      "hostUpdateRequired": "The {{distro}} host runs an older version of Lany Agent. Update it in Settings, then try again.",
       "hostLaunchUnproven": "The Lany Agent server in {{distro}} runs this version of Lany Agent but can't take these projects, so updating won't help. It may have been started outside WSL hosts, such as by an SSH host. Remove the {{distro}} host in Settings, then add it again.",
       "hostNotWslLaunched": "The Lany Agent server in {{distro}} was not started as a WSL host (an SSH host for this distro usually started it), so it can't take these projects. Updating won't help. Choose Restart as WSL host on the {{distro}} host in Settings, then try again.",
       "terminalsBlocked": "Some terminals, agents or automations in these projects are busy. Nothing was moved.",
@@ -29314,7 +29314,7 @@
       "moveToHost": "Move to host",
       "removeHost": "Remove host…",
       "distroGone": "{{distro}} isn't installed any more, so projects moved to its host can't open. Remove the host to remove them from Lany Agent, or install {{distro}} again to move to its new host.",
-      "distroReplaced": "{{distro}} was replaced or restored since your projects moved to it. Move them to its host, or remove the host from Orca. Nothing in the distro is deleted.",
+      "distroReplaced": "{{distro}} was replaced or restored since your projects moved to it. Move them to its host, or remove the host from Lany Agent. Nothing in the distro is deleted.",
       "distroReplacedConnectFailed": "Couldn't connect to the {{distro}} host: {{error}}",
       "distroReplacedUnreachable": "Couldn't reach {{distro}}. Start it, then choose Move to host again.",
       "notFoundOne": "1 project wasn't found in the new {{distro}}: {{names}}",
@@ -29377,28 +29377,28 @@
       "titleMany": "{{n}} projects in {{distro}} are opened from Windows",
       "why": "A future update stops opening WSL projects from Windows. Your files stay where they are.",
       "switchOff": "Turn on WSL hosts, then move them to the {{distro}} host.",
-      "declined": "Move them to the {{distro}} host to keep using them in Orca.",
+      "declined": "Move them to the {{distro}} host to keep using them in Lany Agent.",
       "copyCommand": "Copy command",
       "copied": "Command copied",
       "turnOn": "Turn on WSL hosts",
       "dismiss": "Dismiss",
-      "wsl1": "{{distro}} uses WSL 1, which can’t run an Lany Agent host. Convert it with {{command}}, then move the projects to its host, or remove them from Orca.",
+      "wsl1": "{{distro}} uses WSL 1, which can’t run a Lany Agent host. Convert it with {{command}}, then move the projects to its host, or remove them from Lany Agent.",
       "checkAgain": "Check again"
     },
     "offline": {
       "title": "Offline: opened from Windows in {{distro}}",
-      "why": "Lany Agent no longer opens WSL projects from Windows. Move this project to the {{distro}} host to keep using it, or remove it from Orca. Your files stay where they are.",
-      "folderWhy": "Lany Agent no longer opens WSL folders from Windows. Move these folder workspaces to the {{distro}} host to keep using them, or remove them from Orca. Your files stay where they are.",
-      "wsl1": "{{distro}} uses WSL 1, which can’t run an Lany Agent host. Convert it with {{command}}, then move this project to its host, or remove it from Orca.",
+      "why": "Lany Agent no longer opens WSL projects from Windows. Move this project to the {{distro}} host to keep using it, or remove it from Lany Agent. Your files stay where they are.",
+      "folderWhy": "Lany Agent no longer opens WSL folders from Windows. Move these folder workspaces to the {{distro}} host to keep using them, or remove them from Lany Agent. Your files stay where they are.",
+      "wsl1": "{{distro}} uses WSL 1, which can’t run a Lany Agent host. Convert it with {{command}}, then move this project to its host, or remove it from Lany Agent.",
       "copyCommand": "Copy {{command}}",
       "move": "Move to {{distro}} host…",
       "remove": "Remove from Lany Agent…",
-      "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca.",
-      "folderTurnOnWhy": "Lany Agent no longer opens WSL folders from Windows. Turn on WSL hosts, then move these folder workspaces to the {{distro}} host to keep using them, or remove them from Orca. Your files stay where they are.",
-      "turnOnWhy": "Lany Agent no longer opens WSL projects from Windows. Turn on WSL hosts, then move this project to the {{distro}} host to keep using it, or remove it from Orca. Your files stay where they are.",
-      "folderWsl1": "{{distro}} uses WSL 1, which can’t run an Lany Agent host. Convert it with {{command}}, then move these folder workspaces to its host, or remove them from Orca.",
-      "folderPausedWhy": "Lany Agent no longer opens WSL folders from Windows, and moves to WSL hosts are paused for now. You can remove these folder workspaces from Orca. Your files stay where they are.",
-      "pausedWhy": "Lany Agent no longer opens WSL projects from Windows, and moves to WSL hosts are paused for now. You can remove this project from Orca. Your files stay where they are."
+      "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Lany Agent.",
+      "folderTurnOnWhy": "Lany Agent no longer opens WSL folders from Windows. Turn on WSL hosts, then move these folder workspaces to the {{distro}} host to keep using them, or remove them from Lany Agent. Your files stay where they are.",
+      "turnOnWhy": "Lany Agent no longer opens WSL projects from Windows. Turn on WSL hosts, then move this project to the {{distro}} host to keep using it, or remove it from Lany Agent. Your files stay where they are.",
+      "folderWsl1": "{{distro}} uses WSL 1, which can’t run a Lany Agent host. Convert it with {{command}}, then move these folder workspaces to its host, or remove them from Lany Agent.",
+      "folderPausedWhy": "Lany Agent no longer opens WSL folders from Windows, and moves to WSL hosts are paused for now. You can remove these folder workspaces from Lany Agent. Your files stay where they are.",
+      "pausedWhy": "Lany Agent no longer opens WSL projects from Windows, and moves to WSL hosts are paused for now. You can remove this project from Lany Agent. Your files stay where they are."
     },
     "undo": {
       "spawnFenced": "This project is moving back to this computer; its terminals start here."
@@ -29815,7 +29815,7 @@
       "quitButton": "Quit",
       "title": "Choose profile state",
       "message": "This profile has two saved copies that don’t match.",
-      "cause": "This usually happens after opening the profile in an older version of Orca.",
+      "cause": "This usually happens after opening the profile in an older version of Lany Agent.",
       "sqliteOption": "SQLite: what this version of Lany Agent saved. Changes made in the older version are discarded.",
       "jsonOption": "JSON: includes changes made in the older version. Changes this version saved since then are discarded.",
       "archiveNote": "Lany Agent archives both copies before switching, then restarts."
@@ -29842,8 +29842,8 @@
     "writeFailure": {
       "title": "Saving stopped",
       "message": "Lany Agent has stopped saving this profile.",
-      "indeterminateDetail": "Lany Agent could not confirm whether your most recent change was saved. New changes will not be saved until you restart Orca.",
-      "safeDetail": "Changes saved before this point are safe. New changes will not be saved until you restart Orca.",
+      "indeterminateDetail": "Lany Agent could not confirm whether your most recent change was saved. New changes will not be saved until you restart Lany Agent.",
+      "safeDetail": "Changes saved before this point are safe. New changes will not be saved until you restart Lany Agent.",
       "okButton": "OK"
     },
     "section": {
@@ -29879,8 +29879,8 @@
       "authorityKeepJson": "To keep the current JSON, including edits from an older build, run `{{command}}`. This archives both copies and does not merge their contents.",
       "authorityInspect": "Run `{{command}}` to inspect retained recovery points.",
       "authorityRestore": "Use `{{backupCommand}}` or `{{revisionCommand}}` only after selecting the state you want to restore.",
-      "newerSchema": "This profile was saved by a newer version of Orca. Open it with that version or a newer release. Your profile has not been changed.",
-      "revisionConflict": "The active profile changed while Lany Agent was starting. Close other Lany Agent processes using this profile, then restart Orca.",
+      "newerSchema": "This profile was saved by a newer version of Lany Agent. Open it with that version or a newer release. Your profile has not been changed.",
+      "revisionConflict": "The active profile changed while Lany Agent was starting. Close other Lany Agent processes using this profile, then restart Lany Agent.",
       "writerUnavailable": "Lany Agent could not start profile persistence. Restart Lany Agent; if the problem continues, repair or reinstall this build.",
       "walDirectorySettings": "Set {{cliSetting}} for the Lany Agent CLI or {{serverSetting}} when starting orcad directly.",
       "walLocalDirectory": "Use a private, writable directory on a persistent local disk. An empty directory starts a new profile.",
@@ -29972,7 +29972,7 @@
     "blocker": {
       "pending": "Lany Agent is already converting a project. It finishes when Lany Agent restarts.",
       "state": "Lany Agent found saved state for this project it can’t convert safely, so nothing changed.",
-      "duplicate": "{{drivePath}} is already a project in Orca.",
+      "duplicate": "{{drivePath}} is already a project in Lany Agent.",
       "mixed": "Some of this project’s folders are inside WSL, not on a Windows drive.",
       "overlap": "This project shares folders with a project Lany Agent can’t convert, so they would split.",
       "notDriveMount": "In this distro, that folder isn’t {{drivePath}}: it isn’t mounted from that Windows drive.",
@@ -30021,7 +30021,7 @@
       "alreadyPairedAddAgain": "This server is already paired as \"{{name}}\". To update its connection, add it again under Settings > Remote Lany Agent Servers.",
       "alreadyPairedUnreadable": "This server is already paired as \"{{name}}\", whose saved settings this version of Lany Agent cannot read.",
       "nameTaken": "A server named \"{{name}}\" already exists.",
-      "idNeedsNewerOrca": "A server with this id already exists in a format that needs a newer version of Orca.",
+      "idNeedsNewerOrca": "A server with this id already exists in a format that needs a newer version of Lany Agent.",
       "hostSaveFailed": "Lany Agent verified the host but could not save it. Check local settings storage and try again.",
       "repairSaveFailed": "Lany Agent verified the server but could not save the new pairing. Check local settings storage and try again.",
       "repairCloudWorkspace": "This server belongs to a cloud workspace, which pairs it again when it resumes."
@@ -30042,7 +30042,7 @@
     },
     "dialog": {
       "spaceTitle": "Lany Agent Space Beta",
-      "dashboardTitle": "Lany Agent Agent Dashboard",
+      "dashboardTitle": "Lany Agent Dashboard",
       "importCookies": "Import Cookies",
       "cookieFiles": "Cookie Files",
       "allFiles": "All Files",
@@ -30273,7 +30273,7 @@
       "agentInterrupted": "The agent was interrupted before it finished this run.",
       "watchTimedOut": "Lany Agent stopped watching this run after 6h without a completion signal.",
       "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
-      "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca.",
+      "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Lany Agent.",
       "projectSetupState": {
         "notSetUp": "The project is not set up on the selected automation host.",
         "settingUp": "The project is still being set up on the selected automation host.",
@@ -30556,7 +30556,7 @@
       },
       "editor": {
         "name": "Editor",
-        "description": "Use our Notion-style markdown editor to write notes without leaving Orca."
+        "description": "Use our Notion-style markdown editor to write notes without leaving Lany Agent."
       },
       "browser": {
         "name": "Browser",
@@ -30788,7 +30788,7 @@
   "relayedWsl": {
     "errors": {
       "computerDisconnected": "The computer this WSL host runs on is disconnected.",
-      "computerNeedsUpdate": "The computer this WSL host runs on needs an Lany Agent update to open it from here.",
+      "computerNeedsUpdate": "The computer this WSL host runs on needs a Lany Agent update to open it from here.",
       "computerNotConnected": "The computer this WSL host runs on isn’t connected. Reconnect to it, then try again.",
       "updateFromHostComputer": "Update this WSL host from Lany Agent on the computer it runs on.",
       "machineCantReach": "{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in Lany Agent on {{machine}}, then try again.",
@@ -30847,7 +30847,7 @@
       "defaultHostNoBots": "Lany Agent on your default host {{host}} can’t run bots yet.",
       "defaultHostNotConnected": "Your default host {{host}} isn’t connected. Connect it to make the bot there.",
       "hostNeedsServer": "Needs Lany Agent server",
-      "hostNeedsServerHint": "Set up an Lany Agent server on {{host}} in Settings → Remote Lany Agent Servers to run bots.",
+      "hostNeedsServerHint": "Set up a Lany Agent server on {{host}} in Settings → Remote Lany Agent Servers to run bots.",
       "hostAs": "as {{account}}",
       "hostReconnect": "Reconnect",
       "hostReconnecting": "Reconnecting…",
@@ -30924,7 +30924,7 @@
         "updateOrca": "Update Lany Agent"
       },
       "parts": {
-        "olderHost": "{{host}} needs an Lany Agent update to add skills and schedules",
+        "olderHost": "{{host}} needs a Lany Agent update to add skills and schedules",
         "skillsKept_one": "{{kept}}/{{count}} skill",
         "skillsKept_other": "{{kept}}/{{count}} skills",
         "skills_one": "{{count}} skill",
@@ -31221,7 +31221,7 @@
       "pick": "More than one computer has a bot for this link: {{hosts}}. Open it from the sidebar.",
       "updateNeeded": "Update Lany Agent on {{hosts}} to open this bot here.",
       "itemMissing": "That item isn't on this computer.",
-      "itemNotOwner": "This work is tracked in its owner's Orca. Only the agent's owner can open it."
+      "itemNotOwner": "This work is tracked in its owner's Lany Agent. Only the agent's owner can open it."
     },
     "chatOpen": {
       "homeDidNotLoad": "Bot's Home didn't load."
@@ -31542,7 +31542,7 @@
         "connected": "GitHub connected.",
         "pickRepositories": "Sign in and choose which repositories {{name}} can work in.",
         "readsOnly": "Lany Agent only reads your GitHub username and id.",
-        "ipAllowList": "Your organization's IP allow list blocks Orca. In your GitHub organization settings, under IP allow list, turn on \"Enable IP allow list configuration for installed GitHub Apps\"."
+        "ipAllowList": "Your organization's IP allow list blocks Lany Agent. In your GitHub organization settings, under IP allow list, turn on \"Enable IP allow list configuration for installed GitHub Apps\"."
       },
       "allRepositoriesShort": "all repositories",
       "signOut": {
@@ -31869,7 +31869,7 @@
       "errors": {
         "notFound": "This webhook was deleted.",
         "unavailable": "Webhooks aren’t available right now.",
-        "signedOut": "Paused while signed out of Orca."
+        "signedOut": "Paused while signed out of Lany Agent."
       },
       "calls": {
         "refused": "Refused ×{{count}}",
@@ -32234,7 +32234,7 @@
         "privacyPolicy": "Application privacy policy link",
         "authorizedDomain": "Authorized domain",
         "copy": "Copy {{label}}",
-        "owner": "You’re the owner of this Google app; these links just point to Orca."
+        "owner": "You’re the owner of this Google app; these links just point to Lany Agent."
       },
       "setUp": "Set up Google",
       "setUpOpens": "Opens {{bot}}’s chat",
@@ -32317,13 +32317,13 @@
         "failed": "Couldn’t sign in to Google",
         "cancelled": "Google sign-in was cancelled",
         "returnToFinish": "Return to Lany Agent to finish.",
-        "notThisSignIn": "That address isn't from the Google sign-in Lany Agent just started on this computer. Start again in Orca.",
+        "notThisSignIn": "That address isn't from the Google sign-in Lany Agent just started on this computer. Start again in Lany Agent.",
         "refusedAccessDenied": "Google sign-in was cancelled, or access was not allowed.",
         "refusedAdminPolicy": "Your company's Google admin blocked this app. Ask them to allow it.",
         "refusedOrgInternal": "This Google app is limited to its own company. Sign in with an account from that company.",
-        "pasteWholeAddress": "That address isn't from the Google sign-in Lany Agent just started on this computer. Start again in Orca. Paste the whole address from the browser.",
+        "pasteWholeAddress": "That address isn't from the Google sign-in Lany Agent just started on this computer. Start again in Lany Agent. Paste the whole address from the browser.",
         "refusedOther": "Google refused the sign-in ({{reason}}).",
-        "notForThisOrca": "This sign-in isn’t for this Orca. Return to Lany Agent and try again."
+        "notForThisOrca": "This sign-in isn’t for this Lany Agent. Return to Lany Agent and try again."
       }
     },
     "googleSetup": {
@@ -32499,14 +32499,14 @@
         "keyAdded": "✓ Key added",
         "declined": "Dismissed",
         "connectTitle": "Connect {{app}}",
-        "connectNote": "Opens {{app}}’s sign-in from Composio in your browser. Composio keeps this sign-in, not Orca.",
+        "connectNote": "Opens {{app}}’s sign-in from Composio in your browser. Composio keeps this sign-in, not Lany Agent.",
         "keyFirst": "Add your Composio key first.",
         "connect": "Connect {{app}}",
         "ready": "Ready",
         "readyTitle": "{{bot}} can now use {{app}}",
         "readyAs": "As {{label}}. Your app sign-ins are held by Composio.",
         "browse": "Browse more apps",
-        "connectKeyNote": "Opens Composio to enter your {{app}} API key. Composio keeps it, not Orca.",
+        "connectKeyNote": "Opens Composio to enter your {{app}} API key. Composio keeps it, not Lany Agent.",
         "goneHeading": "Needs setup",
         "goneTitle": "{{bot}} can’t use {{app}} now",
         "goneDetail": "Set it up again from the bot’s Tools."
@@ -33590,11 +33590,11 @@
         "notReaching": "Slack, Linear and GitHub aren’t reaching {{name}}.",
         "updateNeeded": "Update Lany Agent on {{host}} to set up {{name}}’s connectors from here.",
         "unreachable": "{{host}} can’t reach Lany Agent Cloud.",
-        "cantSave": "{{host}} can’t save an Lany Agent sign-in: {{reason}}",
+        "cantSave": "{{host}} can’t save a Lany Agent sign-in: {{reason}}",
         "cantSaveNext": "Unlock or set up a keychain on {{host}} and restart Lany Agent there, then sign it in here.",
         "lapsed": "{{host}}’s Lany Agent sign-in for {{email}} changed.",
         "lapsedNoEmail": "{{host}}’s Lany Agent sign-in changed.",
-        "signedOut": "{{host}} is signed out of Orca.",
+        "signedOut": "{{host}} is signed out of Lany Agent.",
         "linksBelong": "{{name}}’s connectors belong to {{email}}.",
         "signedOutFirst": "{{host}} is signed out of Lany Agent, so {{name}} can’t use Slack, Linear or GitHub yet.",
         "linksBelongElsewhere": "{{name}}’s connectors belong to another Lany Agent account."
@@ -34118,7 +34118,7 @@
       "toolValueMissing": "Enter a value for each row, or remove the row.",
       "toolCredentialsUnreadable": "The bot’s saved tool credentials are unreadable. Re-enter the tool’s values.",
       "toolSignInManaged": "Lany Agent signs in to this tool. Sign it in or out instead.",
-      "toolCredentialsRaced": "The bot’s tool credentials changed in another Orca. Try again.",
+      "toolCredentialsRaced": "The bot’s tool credentials changed in another Lany Agent. Try again.",
       "toolSourceManaged": "Lany Agent manages this tool. Change it where you set it up.",
       "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them.",
       "googleAccountsChanged": "Its Google accounts changed since you opened them. Check them and save again.",
@@ -34541,8 +34541,8 @@
         "waitingForPairCode": "Waiting for the pair code",
         "diagnosticsCopyFailed": "Could not copy diagnostics to clipboard",
         "setUpAgain": "Set up again",
-        "credentialsUnreadableDetail": "Couldn’t read the saved Telegram credentials on {{host}}. They may have been saved by another copy of Orca. Setting it up again replaces saved Telegram bots for all agents here.",
-        "hostStartFailedDetail": "Couldn’t start Telegram on {{host}}. Check file permissions or restart Orca."
+        "credentialsUnreadableDetail": "Couldn’t read the saved Telegram credentials on {{host}}. They may have been saved by another copy of Lany Agent. Setting it up again replaces saved Telegram bots for all agents here.",
+        "hostStartFailedDetail": "Couldn’t start Telegram on {{host}}. Check file permissions or restart Lany Agent."
       },
       "whoCanAsk": {
         "loadFailed": "Could not load people from Telegram. Try again.",
@@ -34689,8 +34689,8 @@
         "updateCredentials": "Update credentials",
         "failedDetail": "{{service}} rejected the saved credentials. The app may have been deleted or its App Secret changed.",
         "disconnectedRetrying": "Disconnected, retrying",
-        "credentialsUnreadableDetail": "Couldn’t read the saved {{service}} credentials on {{host}}. They may have been saved by another copy of Orca. Setting it up again replaces saved {{service}} apps for all agents here.",
-        "hostStartFailedDetail": "Couldn’t start {{service}} on {{host}}. Check file permissions or restart Orca.",
+        "credentialsUnreadableDetail": "Couldn’t read the saved {{service}} credentials on {{host}}. They may have been saved by another copy of Lany Agent. Setting it up again replaces saved {{service}} apps for all agents here.",
+        "hostStartFailedDetail": "Couldn’t start {{service}} on {{host}}. Check file permissions or restart Lany Agent.",
         "appNotEnabled": "App not enabled",
         "appNotEnabledDetail": "An org admin in {{org}} must enable {{name}} before direct messages or <code>@{{name}}</code> mentions work.",
         "cantSendReplies": "Can’t send replies",
@@ -34701,7 +34701,7 @@
     "toolOauth": {
       "callback": {
         "denied": "Access wasn’t allowed. You can close this tab.",
-        "expired": "This sign-in expired. Start again in Orca."
+        "expired": "This sign-in expired. Start again in Lany Agent."
       }
     },
     "sideChats": "Side chats",
@@ -34731,7 +34731,7 @@
       "separateHint": "{{name}} replies from its own address. Needs another Mac user or Mac.",
       "host": "for {{name}} on {{host}}",
       "mac": "this Mac",
-      "closed": "Open Messages on this Mac, then return to Orca.",
+      "closed": "Open Messages on this Mac, then return to Lany Agent.",
       "signIn": "Sign in to Messages as {{name}} on {{host}}.",
       "local": "Finish on {{host}}.",
       "inUse": "Already connected on this Mac.",
@@ -34931,7 +34931,7 @@
     "title": "Lany Agent updates now need macOS {{macos}}",
     "description": "Lany Agent {{version}} requires macOS {{macos}} or later. This version keeps working, but it won’t get new updates on this Mac.",
     "checking": "Checking whether this Mac can upgrade…",
-    "upgradeDescription": "Your Mac can upgrade. Update macOS to get the latest Orca.",
+    "upgradeDescription": "Your Mac can upgrade. Update macOS to get the latest Lany Agent.",
     "unsupportedDescription": "Apple doesn’t support macOS {{macos}} on this Mac.",
     "unknownDescription": "We couldn’t confirm an upgrade for this Mac. Apple’s compatibility guide can help.",
     "whyTitle": "Why is this changing?",
@@ -35636,11 +35636,11 @@
     "callback": {
       "couldNotSignIn": "Couldn’t sign in",
       "returnAndTryAgain": "Return to Lany Agent and try again.",
-      "closeTabReturnOrca": "You can close this tab and return to Orca.",
-      "nothingToFinish": "Nothing to finish here. Return to Orca.",
-      "notForThisOrca": "This sign-in is not for this Orca. Return to Lany Agent and try again.",
+      "closeTabReturnOrca": "You can close this tab and return to Lany Agent.",
+      "nothingToFinish": "Nothing to finish here. Return to Lany Agent.",
+      "notForThisOrca": "This sign-in is not for this Lany Agent. Return to Lany Agent and try again.",
       "stoppedWaiting": "Lany Agent stopped waiting for this sign-in. Return to Lany Agent to sign in again.",
-      "alreadyReturned": "This sign-in already came back. Return to Orca.",
+      "alreadyReturned": "This sign-in already came back. Return to Lany Agent.",
       "htmlLang": "en",
       "closeTabReturnApp": "You can close this tab and return to the app.",
       "orcaCancelled": "Lany Agent sign-in was cancelled",
@@ -35666,7 +35666,7 @@
   },
   "web": {
     "runtime": {
-      "pairServerFirst": "Pair this web client with an Lany Agent server first."
+      "pairServerFirst": "Pair this web client with a Lany Agent server first."
     }
   },
   "pullRequestTab": {
@@ -35718,16 +35718,16 @@
     "noMergeInProgress": "There is no merge in progress.",
     "rebaseStateChanged": "Rebase state changed while checking.",
     "googleSignInNetwork": "Lany Agent couldn’t reach Google from this computer. Check your VPN, proxy or HTTPS inspection, then try again.",
-    "googleSignInInvalidClient": "Google rejected this app’s client secret. Download the client file again and import it in Orca.",
-    "googleSignInInvalidGrant": "Google says this sign-in was already used or has expired. Start again in Orca.",
-    "googleSignInRefused": "Google didn’t finish the sign-in. Start again in Orca.",
+    "googleSignInInvalidClient": "Google rejected this app’s client secret. Download the client file again and import it in Lany Agent.",
+    "googleSignInInvalidGrant": "Google says this sign-in was already used or has expired. Start again in Lany Agent.",
+    "googleSignInRefused": "Google didn’t finish the sign-in. Start again in Lany Agent.",
     "googleSignInNoAccount": "Google didn’t say which account signed in. Try again.",
     "googleSignInNoRefreshToken": "Google didn’t return a lasting sign-in. Try again.",
     "googleSignInSaveFailed": "Lany Agent couldn’t save the Google account on this computer. Try again.",
-    "googleSignInExpired": "The Google sign-in expired. Start again in Orca.",
+    "googleSignInExpired": "The Google sign-in expired. Start again in Lany Agent.",
     "googleSignInCancelled": "The Google sign-in was cancelled.",
     "googleSignInPortUnavailable": "Lany Agent couldn't open a local port for Google to return to.",
-    "googleSignInFailed": "The Google sign-in failed. Start again in Orca.",
+    "googleSignInFailed": "The Google sign-in failed. Start again in Lany Agent.",
     "googleSignInNotStarted": "The Google sign-in did not start.",
     "desktopClientSteps": "In Google Cloud Console, open Credentials ({{page}}), choose Create credentials › OAuth client ID › Desktop app, then click Download JSON in the \"OAuth client created\" dialog.",
     "googleClientFileTooLarge": "This file is too large to be a Google client file. {{steps}}",

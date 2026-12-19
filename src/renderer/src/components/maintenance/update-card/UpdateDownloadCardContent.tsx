@@ -82,7 +82,7 @@ export function UpdateDownloadingContent({
       <p className="text-sm text-muted-foreground">
         {release
           ? release.description
-          : t('auto.components.UpdateCard.93794ea932', 'Orca v{{value0}} is downloading.', {
+          : t('auto.components.UpdateCard.93794ea932', 'Lany Agent v{{value0}} is downloading.', {
               value0: version
             })}
       </p>
@@ -147,18 +147,18 @@ export function UpdateReadyToInstallContent({
         {requiredByOrca
           ? t(
               'updates.emergencyRequired.summary',
-              'Orca {{version}} is required. Restart to update.',
+              'Lany Agent {{version}} is required. Restart to update.',
               { version }
             )
           : requiredByTeam
             ? t(
                 'updates.teamRequired.summary',
-                'Your team requires Orca {{version}}. Restart to update.',
+                'Your team requires Lany Agent {{version}}. Restart to update.',
                 { version }
               )
             : t(
                 'auto.components.UpdateCard.6714206e5a',
-                "Orca v{{value0}} is downloaded. Restart when you're ready.",
+                "Lany Agent v{{value0}} is downloaded. Restart when you're ready.",
                 { value0: version }
               )}
       </p>

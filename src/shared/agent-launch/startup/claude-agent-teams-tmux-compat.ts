@@ -4,7 +4,7 @@ import { quoteStartupArg } from './tui-agent-startup-shell'
 
 export type ClaudeAgentTeamsMode = 'off' | 'in-process' | 'native-panes-shim'
 
-/** Where Orca's agent-teams launch points its synthetic TMUX; no tmux server listens there. */
+/** Where Lany Agent's agent-teams launch points its synthetic TMUX; no tmux server listens there. */
 export const CLAUDE_AGENT_TEAMS_TMUX_DIR = '/tmp/orca-claude-agent-teams/'
 
 export type ParsedTmuxCommand = {

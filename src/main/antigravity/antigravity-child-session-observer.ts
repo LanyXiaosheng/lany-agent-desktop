@@ -1,5 +1,5 @@
 // Observe Antigravity's local Swarm metadata and subagent transcripts and emit child-session
-// updates into Orca's shared ACP child-session pipeline.
+// updates into Lany Agent's shared ACP child-session pipeline.
 
 import type {
   AcpChildSessionObserver,

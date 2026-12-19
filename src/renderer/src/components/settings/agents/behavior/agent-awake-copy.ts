@@ -67,7 +67,7 @@ export function getAgentAwakeLidNote(
   }
   return t(
     'auto.components.settings.agent-awake-copy.lidNoteDefault',
-    'Orca requests that this device stay awake with the lid closed if power settings allow.'
+    'Lany Agent requests that this device stay awake with the lid closed if power settings allow.'
   )
 }
 

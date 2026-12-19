@@ -22,7 +22,7 @@ export function ignoresRemoteSelection(
         commandPath[2] === 'status' &&
         (flags?.has('environment') === true || flags?.has('pairing-code') === true)
       )) ||
-    // The bridge reaches the Orca its entry pins; an agent's inherited selection must not reroute it.
+    // The bridge reaches the Lany Agent its entry pins; an agent's inherited selection must not reroute it.
     (commandPath[0] === 'mcp' && commandPath[1] !== 'list') ||
     commandPath[0] === 'vm' ||
     commandPath[0] === 'window' ||

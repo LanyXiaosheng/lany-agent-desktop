@@ -1,4 +1,4 @@
-// Linked accounts for a host's Orca account: this computer's, or a paired server's (`hostName`).
+// Linked accounts for a host's Lany Agent account: this computer's, or a paired server's (`hostName`).
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { SettingsSubsectionHeader } from '@/components/settings/form-controls/SettingsFormControls'
@@ -35,14 +35,18 @@ function linksErrorMessage(code: string, hostName: string | null): string {
   switch (code) {
     case 'signed_out':
       return hostName
-        ? translate('settings.linkedAccounts.signedOutOnHost', 'Sign {{host}} in to Orca again.', {
-            host: hostName
-          })
-        : translate('settings.linkedAccounts.signedOut', 'Sign in to Orca again.')
+        ? translate(
+            'settings.linkedAccounts.signedOutOnHost',
+            'Sign {{host}} in to Lany Agent again.',
+            {
+              host: hostName
+            }
+          )
+        : translate('settings.linkedAccounts.signedOut', 'Sign in to Lany Agent again.')
     case 'cloud_unreachable':
       return translate(
         'settings.linkedAccounts.unreachable',
-        'Orca Cloud could not be reached. Check your connection and try again.'
+        'Lany Agent Cloud could not be reached. Check your connection and try again.'
       )
     default:
       return translate('bots.errors.generic', 'Something went wrong. Try again.')
@@ -86,7 +90,7 @@ function useTrip(
 
 type LinkedAccountsProps = { hostId: ExecutionHostId; hostName: string | null }
 
-/** Hidden, and never asks the host, until this account's Orca Cloud takes shares. */
+/** Hidden, and never asks the host, until this account's Lany Agent Cloud takes shares. */
 export function LinkedAccountsSettings(props: LinkedAccountsProps): React.JSX.Element | null {
   return useTeamSharingOffered() ? <LinkedAccountsSection {...props} /> : null
 }

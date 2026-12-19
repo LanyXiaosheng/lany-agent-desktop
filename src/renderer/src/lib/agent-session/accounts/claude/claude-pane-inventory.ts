@@ -75,7 +75,7 @@ export type LocalClaudePane = ClaudeSessionMoveCandidate & {
   sessionId: string | undefined
   /** False when neither a live row nor a saved record names the session, so no restart can resume it. */
   resumable: boolean
-  /** A live process read, since any Orca command shares Agent Teams' executable name. */
+  /** A live process read, since any Lany Agent command shares Agent Teams' executable name. */
   agentTeams: boolean
 }
 

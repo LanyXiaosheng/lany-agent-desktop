@@ -1,4 +1,4 @@
-// How `orca drive|docs|sheets` print their answers: Orca's own lines plain, every file name and
+// How `orca drive|docs|sheets` print their answers: Lany Agent's own lines plain, every file name and
 // every text someone else wrote fenced as content, and the whole answer capped.
 import type {
   DocsComment,
@@ -41,7 +41,7 @@ function fileLine(file: DriveFileSummary): string {
   ].join(' · ')
 }
 
-/** Orca's line for a file: only what Orca made (its id, kind, link), never its name. */
+/** Lany Agent's line for a file: only what Lany Agent made (its id, kind, link), never its name. */
 const orcaFileLine = (file: DriveFileSummary) =>
   [file.id, kind(file.mimeType), ...(file.link ? [file.link] : [])].join(' · ')
 

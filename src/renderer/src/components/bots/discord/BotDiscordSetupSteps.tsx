@@ -67,7 +67,7 @@ function InviteUrlRow({
       <p className="text-xs text-muted-foreground">
         {t(
           'bots.discord.setup.inviteNoteUntil',
-          'Works once, until {{time}}. Orca leaves any unrecognized server automatically.',
+          'Works once, until {{time}}. Lany Agent leaves any unrecognized server automatically.',
           { time }
         )}
       </p>
@@ -109,7 +109,10 @@ export function DiscordTwoStepView({
     const label =
       discordAwait === 'unchanged'
         ? t('bots.discord.setup.stillWaiting', 'Still waiting for Discord install…')
-        : t('bots.discord.setup.waitingInstall', 'Finish adding Orca to your server in Discord…')
+        : t(
+            'bots.discord.setup.waitingInstall',
+            'Finish adding Lany Agent to your server in Discord…'
+          )
     return (
       <div className="space-y-4">
         <ConnectWaiting
@@ -143,7 +146,7 @@ export function DiscordTwoStepView({
             <p className="pl-7 text-xs leading-relaxed text-muted-foreground">
               {t(
                 'bots.discord.setup.step1Desc',
-                'Sign in with Discord in your own browser so Orca knows which Discord account owns {{name}}. This step is personal and cannot be shared.',
+                'Sign in with Discord in your own browser so Lany Agent knows which Discord account owns {{name}}. This step is personal and cannot be shared.',
                 { name: bot.name }
               )}
             </p>
@@ -158,7 +161,7 @@ export function DiscordTwoStepView({
             <p className="pl-7 text-xs leading-relaxed text-muted-foreground">
               {t(
                 'bots.discord.setup.step2Desc',
-                'Install the Orca app into a server, or share a one-time invite with a server admin.'
+                'Install the Lany Agent app into a server, or share a one-time invite with a server admin.'
               )}
             </p>
           ) : (
@@ -195,7 +198,7 @@ export function DiscordTwoStepView({
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     {t(
                       'bots.discord.setup.step2InviteHint',
-                      'Installs the Orca app only — never links anyone’s Discord account. Approve it yourself or send this one-time invite to a server admin.'
+                      'Installs the Lany Agent app only — never links anyone’s Discord account. Approve it yourself or send this one-time invite to a server admin.'
                     )}
                   </p>
                   {ui.minting ? (

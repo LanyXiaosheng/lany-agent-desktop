@@ -74,7 +74,7 @@ export function historyRowOwnershipLookup():
     if (matched || row.filePath) {
       return matched
     }
-    // Redacted search rows without a filePath may carry an Orca sessionId when no provider handle exists yet.
+    // Redacted search rows without a filePath may carry a Lany Agent sessionId when no provider handle exists yet.
     const direct = store.getConversation(row.sessionId)
     return direct &&
       direct.location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
@@ -150,7 +150,7 @@ function journalConversationOwnership(
   }
 }
 
-/** Whether a deleted chat held the row's conversation: Orca never lists or resumes it again. */
+/** Whether a deleted chat held the row's conversation: Lany Agent never lists or resumes it again. */
 export function historyRowOfDeletedChat():
   | ((row: { agent: string; sessionId: string }) => boolean)
   | null {

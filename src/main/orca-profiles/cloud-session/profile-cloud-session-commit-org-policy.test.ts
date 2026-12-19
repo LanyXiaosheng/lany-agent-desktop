@@ -36,7 +36,7 @@ function commitUnder(state: OrcaManagedPolicyLoadState) {
     false
   )
   if (!configState.configured) {
-    throw new Error('expected a configured Orca Cloud')
+    throw new Error('expected a configured Lany Agent Cloud')
   }
   return commitExchangedCloudSession({
     config: configState.config,

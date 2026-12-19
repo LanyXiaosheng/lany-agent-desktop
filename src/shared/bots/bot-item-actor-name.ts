@@ -1,11 +1,11 @@
-// Who made an item event, as Activity names them: You, the owner or a teammate by name, Orca, the bot,
+// Who made an item event, as Activity names them: You, the owner or a teammate by name, Lany Agent, the bot,
 // the maker, or another agent.
 import type { Bot } from '../bot-types'
 import type { BotItem, BotItemActor, BotItemEvent } from './bot-items'
 
 type Translate = (key: string, fallback: string, values?: Record<string, unknown>) => string
 
-/** Orca's own system entries never show an avatar or "Orca" sender header. */
+/** Lany Agent's own system entries never show an avatar or "Lany Agent" sender header. */
 export function showsBotItemSenderHeader(actor: Pick<BotItemActor, 'kind'>): boolean {
   return actor.kind !== 'orca'
 }
@@ -31,7 +31,7 @@ export function botItemActorName(
       return looking ? (looking.ownerName ?? t('bots.items.filter.owner', 'Owner')) : you
     }
     case 'orca':
-      return 'Orca'
+      return 'Lany Agent'
     case 'bot':
       if (event.actor.botId === item.owner.botId) {
         return item.owner.name ?? ''

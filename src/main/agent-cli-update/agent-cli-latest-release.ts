@@ -61,7 +61,7 @@ const formulaSchema = lazyZodSchema(() =>
   z.object({ versions: z.object({ stable: z.string().regex(VERSION) }) })
 )
 const githubReleaseSchema = lazyZodSchema(() => z.object({ tag_name: z.string() }))
-// Other entries may change shape; only the agents Orca reads must parse.
+// Other entries may change shape; only the agents Lany Agent reads must parse.
 const acpRegistrySchema = lazyZodSchema(() =>
   z.object({
     agents: z.array(z.object({ id: z.string(), version: z.unknown() }))
@@ -221,7 +221,7 @@ export async function latestAgentCliReleaseWithFreshness(
     case 'claude':
       return refreshClaudeLatest()
     case 'claude-npm':
-      // Reads the channel with the release, hourly, as Orca's own Claude lookup does.
+      // Reads the channel with the release, hourly, as Lany Agent's own Claude lookup does.
       return lookUpVersion('npm @anthropic-ai/claude-code channel', async () =>
         npmDistTagVersion('@anthropic-ai/claude-code', await claudeUpdateChannel())
       )

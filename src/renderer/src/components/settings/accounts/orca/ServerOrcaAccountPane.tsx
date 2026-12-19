@@ -1,4 +1,4 @@
-// Settings › Orca Account with a server picked: the account that server runs as, and its sign-in.
+// Settings › Lany Agent Account with a server picked: the account that server runs as, and its sign-in.
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-orca-account'
 import { useHostBots } from '@/lib/bot-catalog'
@@ -51,19 +51,19 @@ export function ServerOrcaAccountPane({
         })
       : t(
           'components.settings.orcaAccount.server.wslNotConnected',
-          'Connect {{host}} in Settings → Remote Orca servers to view or sign in its Orca account.',
+          'Connect {{host}} in Settings → Remote Lany Agent servers to view or sign in its Lany Agent account.',
           { host }
         )
     : !account
       ? settled
         ? t(
             'components.settings.orcaAccount.server.unread',
-            'Can’t read {{host}}’s Orca account. Update or reconnect {{host}}.',
+            'Can’t read {{host}}’s Lany Agent account. Update or reconnect {{host}}.',
             { host }
           )
         : accountStatusCopy(undefined, undefined, t)
       : cantSave !== null
-        ? t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
+        ? t('bots.host.notice.cantSave', '{{host}} can’t save a Lany Agent sign-in: {{reason}}', {
             host,
             reason: cantSave
           })

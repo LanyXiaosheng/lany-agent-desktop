@@ -69,6 +69,7 @@ function MacHistorySwipeIndicator(): React.JSX.Element | null {
   const [shown, setShown] = useState<Shown | null>(null)
   const reducedMotion = usePrefersReducedMotion()
 
+  // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- clearHideTimer in the cleanup clears this handle.
   useEffect(() => {
     let hideTimer: number | null = null
     let isTracking = false
@@ -112,7 +113,7 @@ function MacHistorySwipeIndicator(): React.JSX.Element | null {
       }
     })
     const unsubscribe = window.api.ui.onHistorySwipe((indicator) => {
-      // Why: main checks page history; Orca's own history lives here, so an arrow never promises a no-op.
+      // Why: main checks page history; Lany Agent's own history lives here, so an arrow never promises a no-op.
       if (
         !indicator ||
         (indicator.browserPageId === null && !getAppHistoryAvailability()[indicator.direction])

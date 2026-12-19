@@ -1,4 +1,4 @@
-// Linear-time recognizer and stripper for well-delimited Orca context blocks prepended to
+// Linear-time recognizer and stripper for well-delimited Lany Agent context blocks prepended to
 // Antigravity prompts. Unbounded multi-line updates (SOUL.md, rules update, first-run rules,
 // non-empty linked skills, took-over notices) stay fail-closed.
 
@@ -151,20 +151,20 @@ function matchesOrcaContextPrefix(text: string, end: number, allowOpenNoteTail: 
   return blocks > 0
 }
 
-/** True when `text.slice(0, end)` consists solely of recognized closed Orca context blocks. */
+/** True when `text.slice(0, end)` consists solely of recognized closed Lany Agent context blocks. */
 export function isAntigravityOrcaContextPrefix(text: string, end = text.length): boolean {
   return matchesOrcaContextPrefix(text, end, false)
 }
 
 /**
- * True when `text.slice(0, end)` consists of recognized Orca context blocks, allowing an unbounded
- * Orca-only opener note (first-run rules or took-over notice) at the tail for reconcile matching.
+ * True when `text.slice(0, end)` consists of recognized Lany Agent context blocks, allowing an unbounded
+ * Lany Agent-only opener note (first-run rules or took-over notice) at the tail for reconcile matching.
  */
 export function isAntigravityReconcileContextPrefix(text: string, end = text.length): boolean {
   return matchesOrcaContextPrefix(text, end, true)
 }
 
-/** Strips well-delimited leading Orca context blocks from an Antigravity user prompt. */
+/** Strips well-delimited leading Lany Agent context blocks from an Antigravity user prompt. */
 export function stripAntigravityOrcaContextPrefix(text: string): string {
   const end = text.length
   let pos = 0

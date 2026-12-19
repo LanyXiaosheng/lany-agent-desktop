@@ -100,7 +100,7 @@ export function claudeQuerySessionRenamer(
 
 export type ClaudeControlOptions = { timeoutMs?: number }
 
-// Orca owns the deadline; null disables it. Query closure remains a transport failure.
+// Lany Agent owns the deadline; null disables it. Query closure remains a transport failure.
 export function runClaudeControl<T>(
   subtype: string,
   run: () => Promise<T>,

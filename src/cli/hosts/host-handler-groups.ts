@@ -1,6 +1,6 @@
 import type { HandlerGroup } from '../dispatch/handler-group-manifest'
 
-// The machines Orca reaches: saved hosts and paired environments, the Orca servers it manages on
+// The machines Lany Agent reaches: saved hosts and paired environments, the Lany Agent servers it manages on
 // them, and recipe VMs.
 export const HOST_HANDLER_GROUPS: readonly HandlerGroup[] = [
   {
