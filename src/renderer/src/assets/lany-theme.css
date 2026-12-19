@@ -192,6 +192,104 @@
   display: none;
 }
 
+/* Design v4 shell: 42px single-row header, flush square main pane (no rounded card or insets). */
+:root[data-lany-clean-mode='true'] {
+  --app-header-height: 42px;
+  --shell-card-radius: 0px;
+  --shell-card-inset: 0px;
+}
+
+:root[data-lany-clean-mode='true'] .app-shell-frame[data-shell-card] {
+  padding-right: 0;
+  box-shadow: none;
+}
+
+:root[data-lany-clean-mode='true'] [data-shell-card] [data-workspace-shell-content] {
+  border: none;
+  border-radius: 0;
+  margin-left: 0;
+  margin-bottom: 0;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-shell-card]
+  .titlebar
+  + *
+  > [data-workspace-shell-content] {
+  border-top: 1px solid var(--sidebar-border);
+  border-radius: 0;
+}
+
+:root[data-lany-clean-mode='true'] [data-app-left-column] {
+  border-right: 1px solid var(--sidebar-border);
+}
+
+:root[data-lany-clean-mode='true'] [data-shell-card] .titlebar {
+  height: var(--app-header-height);
+  min-height: var(--app-header-height);
+  border-bottom: 1px solid var(--sidebar-border);
+}
+
+/* Titlebar-left cluster: 28px rounded-7px buttons right-aligned against the seam, like the v4 prototype. */
+:root[data-lany-clean-mode='true'] .titlebar-left:not(.titlebar-left-floating) > div {
+  width: 100%;
+  padding-right: 12px;
+}
+
+:root[data-lany-clean-mode='true'] .titlebar-left:not(.titlebar-left-floating) > div > div {
+  width: 100%;
+}
+
+:root[data-lany-clean-mode='true']
+  .titlebar-left:not(.titlebar-left-floating)
+  .titlebar-traffic-light-pad {
+  margin-right: auto;
+}
+
+:root[data-lany-clean-mode='true'] .titlebar-left .sidebar-toggle {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+}
+
+:root[data-lany-clean-mode='true'] .titlebar-left .sidebar-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+:root[data-lany-clean-mode='true'] .sidebar-toggle.mr-2 {
+  width: 28px;
+  height: 28px;
+  margin-right: 16px;
+  padding: 0;
+  border-radius: 7px;
+}
+
+:root[data-lany-clean-mode='true'] .sidebar-toggle.mr-2 svg {
+  width: 15px;
+  height: 15px;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-header-actions-slot] {
+  padding-right: 4px;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-header-actions-slot] .pane-title-actions {
+  gap: 4px;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-header-actions-slot] .pane-title-actions button {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-header-actions-slot] .pane-title-actions button svg {
+  width: 15px;
+  height: 15px;
+}
+
 /* Design v4 single-row header: breadcrumb replaces the pinned Home tab pill,
    and the pane actions (handoff / split / settings) move into the header row. */
 :root[data-lany-clean-mode='true'] [data-pinned-home-slot] {
