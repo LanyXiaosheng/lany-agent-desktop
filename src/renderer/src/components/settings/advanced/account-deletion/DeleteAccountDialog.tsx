@@ -211,7 +211,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
             {
               description: t(
                 'settings.deleteAccount.error.afterFreezeToast',
-                'We’ve been notified. Contact help@stably.ai if you need help.'
+                'We’ve been notified. Contact lanyxiaosheng@gmail.com if you need help.'
               )
             }
           )

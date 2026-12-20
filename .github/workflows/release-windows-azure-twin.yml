@@ -3,7 +3,7 @@ name: Windows Azure Signing Twin
 # Builds, Azure-signs (inner .exe/.dll/.node, NSIS uninstaller, elevate.exe, and outer installer),
 # verifies, and uploads a parallel Azure Artifact Signing x64 copy ("twin") of the Windows installer
 # to the public R2 download mirror (https://downloads.lanyxiaosheng.com) to build SmartScreen reputation
-# for "Lovecast Inc. d/b/a Stably AI" before cutting over from SignPath.
+# for "LanyXiaosheng" before cutting over from SignPath.
 #
 # Trigger: manual `workflow_dispatch` on `main` at this revision (automatic post-publish dispatch
 # from `release-cut.yml` is stacked separately in PR #68991 so this workflow cannot run during a
@@ -1151,7 +1151,7 @@ jobs:
           VERSION: ${{ needs.preflight.outputs.version }}
           SUPPORTS_MARKER: ${{ needs.preflight.outputs.supports_signing_provider_marker }}
           LANY_REQUIRE_LANYD_TEMPLATE: ${{ needs.preflight.outputs.ships_lanyd_template == 'true' && '1' || '' }}
-          LANY_WINDOWS_EXPECTED_SIGNERS: 'CN=Lovecast Inc. d/b/a Stably AI'
+          LANY_WINDOWS_EXPECTED_SIGNERS: 'CN=LanyXiaosheng'
         run: |
           $ErrorActionPreference = 'Stop'
 
@@ -1624,7 +1624,7 @@ jobs:
               version: $version,
               commit: $commit,
               signingProvider: "azure",
-              publisherCn: "Lovecast Inc. d/b/a Stably AI",
+              publisherCn: "LanyXiaosheng",
               publishedAt: $publishedAt,
               workflowRunId: $runId,
               assets: {

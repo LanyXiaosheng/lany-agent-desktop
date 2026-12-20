@@ -149,7 +149,7 @@ const {
 const { generateNodeCompileCache } = require('./scripts/generate-node-compile-cache.cjs')
 
 // Accept both the current SignPath certificate and Azure Artifact Signing so every release is a valid bridge.
-const WINDOWS_RELEASE_PUBLISHER_NAMES = ['SignPath Foundation', 'Lovecast Inc. d/b/a Stably AI']
+const WINDOWS_RELEASE_PUBLISHER_NAMES = ['SignPath Foundation', 'LanyXiaosheng']
 
 // Dev channels need release bundle ID/signature/notarization so Squirrel.Mac accepts updates and macOS retains app identity.
 const isMacHourly = process.env.LANY_MAC_HOURLY === '1'

@@ -511,7 +511,7 @@ jobs:
           const appUpdate = parseYaml(fs.readFileSync(path.join(winUnpacked, 'resources', 'app-update.yml'), 'utf8'));
           const requireBridgeContract = policy === 'release-signing' || (policy === 'dry-run-standin' && versionOverride === '1.4.902+e2etest');
           if (requireBridgeContract) {
-            const expectedPublishers = ['SignPath Foundation', 'Lovecast Inc. d/b/a Stably AI'];
+            const expectedPublishers = ['SignPath Foundation', 'LanyXiaosheng'];
             if (JSON.stringify(appUpdate?.publisherName) !== JSON.stringify(expectedPublishers)) {
               throw new Error(`bridge rehearsal requires resolved_sha to include bridge dual publisherName, got ${JSON.stringify(appUpdate?.publisherName)}`);
             }
@@ -933,7 +933,7 @@ jobs:
           const appUpdate = parseYaml(fs.readFileSync(path.join(winUnpacked, 'resources', 'app-update.yml'), 'utf8'));
           const requireBridgeContract = policy === 'release-signing' || (policy === 'dry-run-standin' && versionOverride === '1.4.902+e2etest');
           if (requireBridgeContract) {
-            const expectedPublishers = ['SignPath Foundation', 'Lovecast Inc. d/b/a Stably AI'];
+            const expectedPublishers = ['SignPath Foundation', 'LanyXiaosheng'];
             if (JSON.stringify(appUpdate?.publisherName) !== JSON.stringify(expectedPublishers)) {
               throw new Error(`Trusted re-check failed: app-update.yml publisherName=${JSON.stringify(appUpdate?.publisherName)} !== ${JSON.stringify(expectedPublishers)}`);
             }
@@ -1549,7 +1549,7 @@ jobs:
             const appUpdate = parseYaml(fs.readFileSync(path.join(extractDir, "resources", "app-update.yml"), "utf8"));
             const requireBridgePub = policy === "release-signing" || (policy === "dry-run-standin" && versionOverride === "1.4.902+e2etest");
             if (requireBridgePub) {
-              const expectedPub = ["SignPath Foundation", "Lovecast Inc. d/b/a Stably AI"];
+              const expectedPub = ["SignPath Foundation", "LanyXiaosheng"];
               if (JSON.stringify(appUpdate?.publisherName) !== JSON.stringify(expectedPub)) {
                 throw new Error(`Pre-submit extracted app-update.yml lost bridge publisherName: ${JSON.stringify(appUpdate?.publisherName)}`);
               }
@@ -1914,7 +1914,7 @@ jobs:
               const fs = require("node:fs");
               const { parse: parseYaml } = require("yaml");
               const appUpdate = parseYaml(fs.readFileSync("extracted-app/resources/app-update.yml", "utf8"));
-              const expected = ["SignPath Foundation", "Lovecast Inc. d/b/a Stably AI"];
+              const expected = ["SignPath Foundation", "LanyXiaosheng"];
               if (JSON.stringify(appUpdate?.publisherName) !== JSON.stringify(expected)) {
                 throw new Error(`Signed installer app-update.yml lost bridge publisherName: ${JSON.stringify(appUpdate?.publisherName)}`);
               }

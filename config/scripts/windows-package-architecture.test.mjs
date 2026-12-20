@@ -73,7 +73,7 @@ describe('Windows package architecture', () => {
     const releaseConfig = loadBuilderConfigWithEnv({})
     expect(releaseConfig.win.signtoolOptions.publisherName).toEqual([
       'SignPath Foundation',
-      'Lovecast Inc. d/b/a Stably AI'
+      'LanyXiaosheng'
     ])
     expect(releaseConfig.win.verifyUpdateCodeSignature).toBeUndefined()
 
@@ -82,7 +82,7 @@ describe('Windows package architecture', () => {
       'CN=SignPath Foundation, O=SignPath Foundation, L=Lewes, S=Delaware, C=US'
     )
     const azureSubject = parseDn(
-      'CN=Lovecast Inc. d/b/a Stably AI, O=Lovecast Inc. d/b/a Stably AI, L=San Francisco, S=California, C=US'
+      'CN=LanyXiaosheng, O=LanyXiaosheng, L=San Francisco, S=California, C=US'
     )
     const publishers = releaseConfig.win.signtoolOptions.publisherName
     expect(publishers.every((name) => parseDn(name).size === 0)).toBe(true)

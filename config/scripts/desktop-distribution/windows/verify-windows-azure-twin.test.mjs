@@ -33,11 +33,11 @@ describe('verify-windows-azure-twin', () => {
       'releaseType: draft',
       'publisherName:',
       '  - SignPath Foundation',
-      '  - Lovecast Inc. d/b/a Stably AI'
+      '  - LanyXiaosheng'
     ].join('\n')
     expect(verifyAppUpdateYmlContent(dualYaml).publisherName).toEqual([
       'SignPath Foundation',
-      'Lovecast Inc. d/b/a Stably AI'
+      'LanyXiaosheng'
     ])
 
     const azureOnlyYaml = dualYaml.replace('  - SignPath Foundation\n', '')
