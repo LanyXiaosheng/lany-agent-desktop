@@ -163,7 +163,7 @@ jobs:
           apk="dist/app-release.apk"
           sha="dist/app-release.apk.sha256"
           notes="$RUNNER_TEMP/android-sideload-notes.md"
-          printf 'Lany Mobile Android %s (personal sideload build)\n\n- Signing: `%s`\n- Size: `%s` bytes\n- SHA-256: `%s`\n\nDownload `app-release.apk` on the phone and allow installs from this source, or run `adb install -r app-release.apk`.\n' \
+          printf 'Lany Mobile Android %s (personal sideload build)\n\n- Signing: %s\n- Size: %s bytes\n- SHA-256: %s\n\nDownload app-release.apk on the phone and allow installs from this source, or run: adb install -r app-release.apk\n' \
             "$tag" "${{ needs.android-sideload-apk.outputs.signing }}" "${{ needs.android-sideload-apk.outputs.bytes }}" "${{ needs.android-sideload-apk.outputs.sha256 }}" > "$notes"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "$apk" "$sha"
