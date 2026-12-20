@@ -8,6 +8,7 @@ import { PageActions, TableOfContents, type TocHeading } from '@/components/docs
 import { getMDXComponents } from '@/mdx-components'
 import { source } from '@/lib/source'
 import {
+  encodeDocSlug,
   extractFaqItems,
   getDocGithubEditUrl,
   getDocLastModified,
@@ -35,7 +36,7 @@ export async function generateMetadata({
   }
   const { title, description, keywords } = page.data
   const resolvedDescription = description ?? `${title} — Lany documentation.`
-  const ogImagePath = slug && slug.length > 0 ? `/docs/og/${slug.join('/')}` : '/docs/og'
+  const ogImagePath = `/docs/og/${encodeDocSlug(slug)}`
   const lastModified = getDocLastModified(page.path).toISOString()
 
   return {
@@ -137,7 +138,7 @@ export default async function DocsPage({ params }: { params: Promise<{ slug?: st
   const githubEditUrl = getDocGithubEditUrl(page.path)
   const rawMarkdownPath = getDocRawMarkdownPath(slug)
   const lastModified = getDocLastModified(page.path)
-  const ogImagePath = slug && slug.length > 0 ? `/docs/og/${slug.join('/')}` : '/docs/og'
+  const ogImagePath = `/docs/og/${encodeDocSlug(slug)}`
   const isIndexPage = page.url === '/docs'
 
   // Only include folder crumbs that have a real URL so every non-final BreadcrumbList item has `item`.

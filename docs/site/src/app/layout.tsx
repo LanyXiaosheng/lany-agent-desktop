@@ -29,7 +29,7 @@ export const metadata: Metadata = {
       'Product documentation for Lany — the open-source Agent Development Environment (ADE) for AI coding agents.',
     images: [
       {
-        url: '/docs/og',
+        url: '/docs/og/_root',
         width: 1200,
         height: 630,
         alt: 'Lany Docs'
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     title: 'Lany Docs',
     description:
       'Product documentation for Lany — the open-source Agent Development Environment (ADE) for AI coding agents.',
-    images: ['/docs/og']
+    images: ['/docs/og/_root']
   },
   robots: {
     index: true,

@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 import { source } from '@/lib/source'
 import { getDocLastModified } from '@/lib/docs-metadata'
 
+export const dynamic = 'force-static'
+
 const siteUrl = 'https://agent.lanyxiaosheng.com'
 
 const HIGH_PRIORITY_URLS = new Set([
