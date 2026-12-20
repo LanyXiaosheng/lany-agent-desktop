@@ -4,7 +4,7 @@ import {
   testConnectionProbes
 } from './ssh-connect-attempt-registry'
 import { connectionManager, portForwardManager } from './ssh-ipc-context'
-import { loadedManagedOrcadTunnels } from '../../managed-server/lifecycle/lanyd-managed-loaded-state'
+import { loadedManagedLanydTunnels } from '../../managed-server/lifecycle/lanyd-managed-loaded-state'
 import { closeAllPlainSshTerminals } from '../../ssh/plain-ssh-terminal/plain-ssh-terminal-sessions'
 
 // One absolute deadline bounds all phases, including connects stuck before their next cancellation checkpoint.
@@ -68,7 +68,7 @@ function sshShutdownTasks(): SshShutdownTask[] {
       targetId: '*forwards',
       promise: Promise.all([
         portForwardManager?.closeAll(),
-        loadedManagedOrcadTunnels()?.shutdown()
+        loadedManagedLanydTunnels()?.shutdown()
       ])
     },
     {

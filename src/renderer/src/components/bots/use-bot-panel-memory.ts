@@ -11,7 +11,7 @@ import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome/ui-chro
 
 import { useResetOtherBotConnectorPage } from './bot-connector-page'
 
-const CLOSED_KEY = 'orca.bots.panelClosed'
+const CLOSED_KEY = 'lany.bots.panelClosed'
 
 function readClosed(): Set<string> {
   try {

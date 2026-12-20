@@ -15,7 +15,7 @@ import {
   type HeldLoopbackReturn,
   type LoopbackBindHost
 } from '../lany-profiles/cloud-auth/loopback-callback'
-import { orcaCallbackReceivedPage } from '../lany-profiles/cloud-auth/profile-cloud-callback-page'
+import { lanyCallbackReceivedPage } from '../lany-profiles/cloud-auth/profile-cloud-callback-page'
 import {
   oauthLoopbackHoldPendingHtml,
   oauthLoopbackOutcomeHtml,
@@ -176,7 +176,7 @@ export function createOauthLoopbackRelay(holdMs = HOLD_MS) {
       signal: controller.signal,
       errors: RELAY_ERRORS,
       hold: {
-        received: orcaCallbackReceivedPage(),
+        received: lanyCallbackReceivedPage(),
         pending: oauthLoopbackHoldPendingHtml(),
         ms: holdMs
       },

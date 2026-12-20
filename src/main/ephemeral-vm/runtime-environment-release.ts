@@ -1,10 +1,10 @@
 import type { EphemeralVmRuntimeRecord } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
-import { removeManagedOrcadEnvironment } from '../../shared/remote-runtime/host-store/runtime-environment-managed-lanyd-store'
+import { removeManagedLanydEnvironment } from '../../shared/remote-runtime/host-store/runtime-environment-managed-lanyd-store'
 import {
   listEnvironments,
   removeEnvironment
 } from '../../shared/remote-runtime/host-store/runtime-environment-store'
-import { getOrcadSshDeployment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
+import { getLanydSshDeployment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
 
 /** Remove destroyed VM servers so managed tunnels stop reconnecting. */
 export async function releaseEphemeralVmRuntimeEnvironments(
@@ -18,18 +18,18 @@ export async function releaseEphemeralVmRuntimeEnvironments(
     (entry) =>
       entry.id === runtime.runtimeEnvironmentId ||
       (runtime.sshTargetId !== undefined &&
-        getOrcadSshDeployment(entry)?.sshTargetId === runtime.sshTargetId)
+        getLanydSshDeployment(entry)?.sshTargetId === runtime.sshTargetId)
   )
   for (const environment of environments) {
-    if (!environment.orcadDeployment) {
+    if (!environment.lanydDeployment) {
       await removeEnvironment(userDataPath, environment.id)
       retireRemovedEnvironment(environment.id)
       continue
     }
-    const { closeOrcadManagedTunnel } =
+    const { closeLanydManagedTunnel } =
       await import('../managed-server/lifecycle/lanyd-managed-tunnel')
-    await closeOrcadManagedTunnel(environment.id).catch(() => undefined)
-    await removeManagedOrcadEnvironment(userDataPath, environment.id)
+    await closeLanydManagedTunnel(environment.id).catch(() => undefined)
+    await removeManagedLanydEnvironment(userDataPath, environment.id)
     retireRemovedEnvironment(environment.id)
   }
 }

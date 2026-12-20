@@ -179,11 +179,11 @@ it("opens the page in this phone's browser and redeems its own Open Lany Agent l
   expect(trips!.current?.trip).toMatchObject({ status: 'waiting', page: null, here: AUTHORIZE })
 
   // Another source's link finds no trip waiting here and is dropped.
-  expect(takeConnectorReturn(`orca://github/link?t=${RESULT}`)).toBe(true)
+  expect(takeConnectorReturn(`lany://github/link?t=${RESULT}`)).toBe(true)
   expect(client.requests).toHaveLength(answered)
 
   await act(async () => {
-    takeConnectorReturn(`orca://linear/link?t=${RESULT}`)
+    takeConnectorReturn(`lany://linear/link?t=${RESULT}`)
   })
   expect(await answer(client, 'bots.connect.redeem', { ok: true, value: LINKED })).toEqual({
     source: 'linear',
@@ -191,7 +191,7 @@ it("opens the page in this phone's browser and redeems its own Open Lany Agent l
   })
   expect(trips!.current?.trip).toEqual({ status: 'linked', link: LINKED })
   // Spent: a second link reaches no host.
-  expect(takeConnectorReturn(`orca://linear/link?t=${RESULT}`)).toBe(true)
+  expect(takeConnectorReturn(`lany://linear/link?t=${RESULT}`)).toBe(true)
   expect(client.requests).toHaveLength(answered)
 })
 
@@ -285,7 +285,7 @@ it('releases a phone-browser return listener and host fallback on unmount', asyn
   expect(client.requests.slice(answered).map((request) => request.method)).toEqual([
     'bots.connect.cancel'
   ])
-  expect(takeConnectorReturn(`orca://linear/link?t=${RESULT}`)).toBe(true)
+  expect(takeConnectorReturn(`lany://linear/link?t=${RESULT}`)).toBe(true)
   expect(client.requests.slice(answered).map((request) => request.method)).toEqual([
     'bots.connect.cancel'
   ])
@@ -316,7 +316,7 @@ it('drops a replaced fallback start that finishes in flight without opening or c
   })
   expect(opened).toEqual([])
   expect(client.requests.slice(answered)).toEqual([])
-  expect(takeConnectorReturn(`orca://linear/link?t=${RESULT}`)).toBe(true)
+  expect(takeConnectorReturn(`lany://linear/link?t=${RESULT}`)).toBe(true)
   expect(client.requests.slice(answered)).toEqual([])
 })
 
@@ -372,7 +372,7 @@ it('routes GitHub Open Lany Agent links strictly to the claiming document, resis
     })
 
     // Unclaimed return links are dropped instead of reaching any WebView.
-    const validLink = parseConnectorLinkUrl(`orca://github/link?t=${RESULT}`)!
+    const validLink = parseConnectorLinkUrl(`lany://github/link?t=${RESULT}`)!
     expect(forwardConnectorReturnToShell(validLink)).toBe(false)
     expect(hostB.host.sendConnectorReturn(validLink)).toBe(false)
 
@@ -422,7 +422,7 @@ it('routes GitHub Open Lany Agent links strictly to the claiming document, resis
     })
 
     // A malformed code is ignored without hitting the server or ending the trip.
-    const garbageLink = parseConnectorLinkUrl('orca://github/link?t=garbage')!
+    const garbageLink = parseConnectorLinkUrl('lany://github/link?t=garbage')!
     await act(async () => {
       expect(forwardConnectorReturnToShell(garbageLink)).toBe(true)
       await hostA.flush()
@@ -430,7 +430,7 @@ it('routes GitHub Open Lany Agent links strictly to the claiming document, resis
     expect(hostA.rpc.requests).toHaveLength(answered)
 
     // A stranger's wrong_account result leaves the trip waiting for the real link.
-    const foreignLink = parseConnectorLinkUrl(`orca://github/link?t=${'x'.repeat(43)}`)!
+    const foreignLink = parseConnectorLinkUrl(`lany://github/link?t=${'x'.repeat(43)}`)!
     await act(async () => {
       expect(forwardConnectorReturnToShell(foreignLink)).toBe(true)
       await hostA.flush()
@@ -508,7 +508,7 @@ it('routes GitHub Open Lany Agent links strictly to the claiming document, resis
 })
 
 it('refuses connectorReturn on legacy pages and preserves claims across host rebuilds', () => {
-  const link = parseConnectorLinkUrl(`orca://github/link?t=${RESULT}`)!
+  const link = parseConnectorLinkUrl(`lany://github/link?t=${RESULT}`)!
   const legacyPosts: string[] = []
   const legacyHost = createBridgeHost({
     client: createFakeRpcClient(),
@@ -621,7 +621,7 @@ it('does not let a keyboard-inset reassert from an earlier claimant steal same-p
     hostA.client.claimConnectorReturns(['github', 'slack'])
     await hostA.flush()
 
-    const link = parseConnectorLinkUrl(`orca://github/link?t=${RESULT}`)!
+    const link = parseConnectorLinkUrl(`lany://github/link?t=${RESULT}`)!
     expect(forwardConnectorReturnToShell(link)).toBe(true)
     await hostA.flush()
     await hostB.flush()
@@ -638,7 +638,7 @@ it('does not let a keyboard-inset reassert from an earlier claimant steal same-p
     hostA.host.receive(JSON.stringify({ v: 1, type: 'ready', connectorReturnFrames: true }))
     await hostA.flush()
     await hostB.flush()
-    const link2 = parseConnectorLinkUrl(`orca://github/link?t=${'z'.repeat(43)}`)!
+    const link2 = parseConnectorLinkUrl(`lany://github/link?t=${'z'.repeat(43)}`)!
     expect(forwardConnectorReturnToShell(link2)).toBe(true)
     await hostA.flush()
     await hostB.flush()
@@ -652,7 +652,7 @@ it('does not let a keyboard-inset reassert from an earlier claimant steal same-p
     // Once B finishes and releases GitHub, A's remaining GitHub claim takes over automatically.
     hostB.client.claimConnectorReturns([])
     await hostB.flush()
-    const link3 = parseConnectorLinkUrl(`orca://github/link?t=${'y'.repeat(43)}`)!
+    const link3 = parseConnectorLinkUrl(`lany://github/link?t=${'y'.repeat(43)}`)!
     expect(forwardConnectorReturnToShell(link3)).toBe(true)
     await hostA.flush()
     expect(hostA.readToPage()).toContainEqual({
@@ -766,7 +766,7 @@ it('keeps resume swap protection active if the return-link timeout fires while r
     pair.host.sendAppFrame({ type: 'appInactive' })
     await pair.flush()
     await act(async () => {
-      expect(takeConnectorReturn(`orca://github/link?t=${RESULT}`)).toBe(true)
+      expect(takeConnectorReturn(`lany://github/link?t=${RESULT}`)).toBe(true)
       await pair.flush()
     })
     expect(pair.rpc.requests[answered]?.method).toBe('bots.connect.redeem')

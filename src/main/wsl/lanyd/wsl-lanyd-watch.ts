@@ -1,16 +1,16 @@
 /** Hold an unwritten bridge as liveness watch/port probe: lanyd closes it on socket loss or distro stop. Measured exits arrive ~69ms/~40ms respectively; exit codes still require independent liveness evidence. */
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import {
-  openOrcadStdioBridgeChannel,
-  resolveOrcadStdioBridge
+  openLanydStdioBridgeChannel,
+  resolveLanydStdioBridge
 } from '../../managed-server/lifecycle/lanyd-stdio-bridge'
 import {
-  OrcadStdioBridgeDecoder,
-  type OrcadStdioBridgeSignal
+  LanydStdioBridgeDecoder,
+  type LanydStdioBridgeSignal
 } from '../../managed-server/lifecycle/lanyd-stdio-bridge-stream'
 import type { RemoteCommandChannel } from '../../managed-server/install/remote-install-transport'
 
-export type WslOrcadWatch = {
+export type WslLanydWatch = {
   /** `ready` holds a live channel; anything else holds nothing. */
   signal: 'ready' | 'refused' | 'unverifiable'
   /** Called once, with the bridge's exit code, when a `ready` watch ends on its own. */
@@ -24,25 +24,25 @@ export type WslOrcadWatch = {
 
 const WATCH_OPEN_TIMEOUT_MS = 10_000
 
-function inertWatch(signal: 'refused' | 'unverifiable'): WslOrcadWatch {
+function inertWatch(signal: 'refused' | 'unverifiable'): WslLanydWatch {
   return { signal, onExit: () => {}, close: () => {}, proving: () => false }
 }
 
 /** No watch, and no verdict: what a liveness probe answers when it may not touch the distro. */
-export function unverifiableWslOrcadWatch(): WslOrcadWatch {
+export function unverifiableWslLanydWatch(): WslLanydWatch {
   return inertWatch('unverifiable')
 }
 
-export async function openWslOrcadWatch(
-  transport: OrcadHostTransport,
+export async function openWslLanydWatch(
+  transport: LanydHostTransport,
   port: number,
   timeoutMs = WATCH_OPEN_TIMEOUT_MS
-): Promise<WslOrcadWatch> {
+): Promise<WslLanydWatch> {
   let channel: RemoteCommandChannel
   try {
-    channel = await openOrcadStdioBridgeChannel(
+    channel = await openLanydStdioBridgeChannel(
       transport,
-      await resolveOrcadStdioBridge(transport, port)
+      await resolveLanydStdioBridge(transport, port)
     )
   } catch {
     return inertWatch('unverifiable')
@@ -54,8 +54,8 @@ export async function openWslOrcadWatch(
 export function watchChannel(
   channel: RemoteCommandChannel,
   timeoutMs: number
-): Promise<WslOrcadWatch> {
-  const decoder = new OrcadStdioBridgeDecoder('raw')
+): Promise<WslLanydWatch> {
+  const decoder = new LanydStdioBridgeDecoder('raw')
   let exitCode: number | null = null
   let ended = false
   let closedByUs = false
@@ -79,7 +79,7 @@ export function watchChannel(
   return new Promise((resolve) => {
     let settled = false
     const timer = setTimeout(() => settle('unverifiable'), timeoutMs)
-    function settle(signal: OrcadStdioBridgeSignal | 'unverifiable'): void {
+    function settle(signal: LanydStdioBridgeSignal | 'unverifiable'): void {
       if (settled) {
         return
       }
@@ -102,7 +102,7 @@ export function watchChannel(
         proving: () => !ended && !closedByUs
       })
     }
-    decoder.on('signal', (signal: OrcadStdioBridgeSignal) => settle(signal))
+    decoder.on('signal', (signal: LanydStdioBridgeSignal) => settle(signal))
     channel.on('close', (code: unknown) => {
       ended = true
       exitCode ??= typeof code === 'number' ? code : null

@@ -1,10 +1,10 @@
 import React from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import type { OrcaProfileAuthStatus } from '../../../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileAuthStatus } from '../../../../shared/lany-profiles/lany-profiles'
 import { ManagedSignInGate } from './ManagedSignInGate'
 import { ManagedSignInGateStatusError } from './ManagedSignInGateStatusError'
 
-const BASE_MANAGED: OrcaProfileAuthStatus = {
+const BASE_MANAGED: LanyProfileAuthStatus = {
   activeProfileId: 'local-default',
   configured: true,
   state: 'local',
@@ -30,14 +30,14 @@ function GateFrame({ children }: { children?: React.ReactNode }): React.JSX.Elem
 
 export const signInRequired = defineFixture({
   width: 720,
-  store: { orcaProfileAuthStatus: BASE_MANAGED, orcaProfileSignInProgress: null },
+  store: { lanyProfileAuthStatus: BASE_MANAGED, lanyProfileSignInProgress: null },
   render: () => <GateFrame />
 })
 
 export const orgMismatch = defineFixture({
   width: 720,
   store: {
-    orcaProfileAuthStatus: {
+    lanyProfileAuthStatus: {
       ...BASE_MANAGED,
       state: 'connected',
       persistence: 'encrypted',
@@ -52,7 +52,7 @@ export const orgMismatch = defineFixture({
         reason: 'org-mismatch'
       }
     },
-    orcaProfileSignInProgress: null
+    lanyProfileSignInProgress: null
   },
   render: () => <GateFrame />
 })
@@ -60,7 +60,7 @@ export const orgMismatch = defineFixture({
 export const offlineGraceExpired = defineFixture({
   width: 720,
   store: {
-    orcaProfileAuthStatus: {
+    lanyProfileAuthStatus: {
       ...BASE_MANAGED,
       state: 'connected',
       persistence: 'encrypted',
@@ -76,7 +76,7 @@ export const offlineGraceExpired = defineFixture({
         reason: 'offline-grace-expired'
       }
     },
-    orcaProfileSignInProgress: null
+    lanyProfileSignInProgress: null
   },
   render: () => <GateFrame />
 })
@@ -84,17 +84,17 @@ export const offlineGraceExpired = defineFixture({
 export const policyInvalid = defineFixture({
   width: 720,
   store: {
-    orcaProfileAuthStatus: {
+    lanyProfileAuthStatus: {
       ...BASE_MANAGED,
       managedGate: {
         ...BASE_MANAGED.managedGate!,
         reason: 'policy-invalid',
         source: 'dev-override',
         error:
-          "Could not read ORCA_MANAGED_POLICY_FILE: ENOENT: no such file or directory, open 'C:\\ProgramData\\AcmeCorporation\\DeviceManagement\\Lany Agent\\ManagedPolicy.json'"
+          "Could not read LANY_MANAGED_POLICY_FILE: ENOENT: no such file or directory, open 'C:\\ProgramData\\AcmeCorporation\\DeviceManagement\\Lany Agent\\ManagedPolicy.json'"
       }
     },
-    orcaProfileSignInProgress: null
+    lanyProfileSignInProgress: null
   },
   render: () => <GateFrame />
 })

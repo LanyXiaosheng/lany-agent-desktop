@@ -68,7 +68,7 @@ export const getAdvancedSearchEntry = createLocalizedCatalog(
         title: translate('settings.uninstall.title', 'Uninstall Lany Agent'),
         description: translate(
           'settings.uninstall.searchDescription',
-          'Remove agent hooks, the orca command, the lany serve server and hooks on SSH hosts.'
+          'Remove agent hooks, the lany command, the lany serve server and hooks on SSH hosts.'
         ),
         keywords: [
           ...translateSearchKeyword('settings.uninstall.keywords.uninstall', 'uninstall'),

@@ -18,7 +18,7 @@ import type { NativeChatFileLinkContext } from './native-chat-file-link-context'
 import { nativeChatPlainLinkClickBehavior } from './native-chat-link-click-behavior'
 import {
   showFileLinkUnresolvedToast,
-  showFileOrcaBrowserOpenFailureToast
+  showFileLanyBrowserOpenFailureToast
 } from './native-chat-file-link-toasts'
 import {
   nativeChatFileLinkActions,
@@ -54,7 +54,7 @@ export function nativeChatExplicitFileDestination(
     isHtmlFilePath(absolutePath) &&
     canShowWorkspaceFileBrowserAction(state, worktreeId, absolutePath)
   ) {
-    return 'orca-browser'
+    return 'lany-browser'
   }
   // Markdown opens in the user's own editor view, where review notes can quote a selection.
   return 'editor'
@@ -111,7 +111,7 @@ function openNativeChatFileHref(
     ...(options.explicitDestination
       ? {
           explicitDestination: options.explicitDestination,
-          onBrowserOpenFailure: () => showFileOrcaBrowserOpenFailureToast(target.absolutePath)
+          onBrowserOpenFailure: () => showFileLanyBrowserOpenFailureToast(target.absolutePath)
         }
       : {})
   })

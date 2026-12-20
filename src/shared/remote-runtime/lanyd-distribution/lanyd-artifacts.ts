@@ -1,27 +1,27 @@
 /** Build, hash and install probe share this manifest; order determines the hash. Keep erasable-only TypeScript:
  * Node build scripts import via type stripping, which rejects enums, namespaces and parameter properties. */
 // Bun-era slots only: kept so a client can still launch one for rollback (design D7.1 R5).
-export const ORCAD_BUN_RUNTIME_FILENAME = 'bun-runtime'
-export const ORCAD_WINDOWS_BUN_RUNTIME_FILENAME = 'bun-runtime.exe'
-export const ORCAD_BUILD_TARGET_FILENAME = '.build-target'
-export const ORCAD_WINDOWS_PROCESS_TREE_FILENAME = 'windows-process-tree.node'
+export const LANYD_BUN_RUNTIME_FILENAME = 'bun-runtime'
+export const LANYD_WINDOWS_BUN_RUNTIME_FILENAME = 'bun-runtime.exe'
+export const LANYD_BUILD_TARGET_FILENAME = '.build-target'
+export const LANYD_WINDOWS_PROCESS_TREE_FILENAME = 'windows-process-tree.node'
 /** native/windows-security: secure-file ACLs without spawning icacls. */
-export const ORCAD_WINDOWS_SECURITY_FILENAME = 'windows-security.node'
-/** native/windows-registry: the raw binding, since a slot ships no node_modules/@orca package. */
-export const ORCAD_WINDOWS_REGISTRY_FILENAME = 'windows-registry.node'
+export const LANYD_WINDOWS_SECURITY_FILENAME = 'windows-security.node'
+/** native/windows-registry: the raw binding, since a slot ships no node_modules/@lany package. */
+export const LANYD_WINDOWS_REGISTRY_FILENAME = 'windows-registry.node'
 /** native/windows-cli-launcher: cmd.exe and .ps1 shims cannot carry every argv intact. */
-export const ORCAD_WINDOWS_CLI_LAUNCHER_FILENAME = 'bin/lany.exe'
+export const LANYD_WINDOWS_CLI_LAUNCHER_FILENAME = 'bin/lany.exe'
 /** native/provider-exec: POSIX provider CLIs launch through it; there is no fallback launcher. */
-export const ORCAD_PROVIDER_EXEC_FILENAME = 'bin/lany-provider-exec'
+export const LANYD_PROVIDER_EXEC_FILENAME = 'bin/lany-provider-exec'
 /** Its path in a POSIX prebuild slot, compiled by the slot's own toolchain at its libc floor. */
-export const ORCAD_PROVIDER_EXEC_SLOT_FILE = 'provider-exec/lany-provider-exec'
-export const ORCAD_TERMINAL_HOST_FILENAME = 'bin/lany-terminal-host'
-export const ORCAD_TERMINAL_HOST_SLOT_FILE = 'terminal-host/lany-terminal-host'
-export const orcadTargetShipsTerminalHost = (target: string): boolean =>
+export const LANYD_PROVIDER_EXEC_SLOT_FILE = 'provider-exec/lany-provider-exec'
+export const LANYD_TERMINAL_HOST_FILENAME = 'bin/lany-terminal-host'
+export const LANYD_TERMINAL_HOST_SLOT_FILE = 'terminal-host/lany-terminal-host'
+export const lanydTargetShipsTerminalHost = (target: string): boolean =>
   target.startsWith('linux-') && target.endsWith('-glibc')
 
 /** Files every install path must mark executable; SFTP and plain copies drop the mode. */
-export const isOrcadExecutableArtifact = (filename: string): boolean =>
+export const isLanydExecutableArtifact = (filename: string): boolean =>
   /(?:^|\/)(?:lanyd|rg|spawn-helper|lany-provider-exec|journal-file-lock|lany-terminal-host|lany-sidecar)$/.test(
     filename
   )
@@ -29,46 +29,46 @@ export const isOrcadExecutableArtifact = (filename: string): boolean =>
 const isWindowsTarget = (target: string): boolean =>
   target === 'win32' || target.startsWith('win32-')
 
-export const orcadBunRuntimeFilename = (target: string): string =>
-  isWindowsTarget(target) ? ORCAD_WINDOWS_BUN_RUNTIME_FILENAME : ORCAD_BUN_RUNTIME_FILENAME
+export const lanydBunRuntimeFilename = (target: string): string =>
+  isWindowsTarget(target) ? LANYD_WINDOWS_BUN_RUNTIME_FILENAME : LANYD_BUN_RUNTIME_FILENAME
 
 /** A Node slot's server target (e.g. linux-x64-musl); `.build-target` would mark it as Bun. */
-export const ORCAD_SERVER_TARGET_FILENAME = '.server-target'
+export const LANYD_SERVER_TARGET_FILENAME = '.server-target'
 
 /** The pinned Node executableSha256 enters the version hash here. Never ship .build-target in Node slots:
  * Bun-era selectors exit 78 without bun-runtime (design D7.1 R5). */
-export const ORCAD_NODE_RUNTIME_MARKER_FILENAME = '.runtime-node'
+export const LANYD_NODE_RUNTIME_MARKER_FILENAME = '.runtime-node'
 /** Beside the slot dirs and shared across Lany Agent versions (design D2): `runtimes/node-<sha256>/bin/node`. */
-export const ORCAD_RUNTIMES_DIRNAME = 'runtimes'
-export const ORCAD_NODE_RUNTIME_DIR_PREFIX = 'node-'
-export const ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE = 'bin/node'
+export const LANYD_RUNTIMES_DIRNAME = 'runtimes'
+export const LANYD_NODE_RUNTIME_DIR_PREFIX = 'node-'
+export const LANYD_NODE_RUNTIME_POSIX_EXECUTABLE = 'bin/node'
 // Upstream's own name and layout: renaming node.exe is the masquerading pattern EDR scores.
-export const ORCAD_NODE_RUNTIME_WINDOWS_EXECUTABLE = 'node.exe'
+export const LANYD_NODE_RUNTIME_WINDOWS_EXECUTABLE = 'node.exe'
 
-export const orcadNodeRuntimeExecutable = (target: string): string =>
+export const lanydNodeRuntimeExecutable = (target: string): string =>
   isWindowsTarget(target)
-    ? ORCAD_NODE_RUNTIME_WINDOWS_EXECUTABLE
-    : ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE
+    ? LANYD_NODE_RUNTIME_WINDOWS_EXECUTABLE
+    : LANYD_NODE_RUNTIME_POSIX_EXECUTABLE
 
 /** Slot-relative path segments of the runtime a slot's marker names. */
-export const orcadNodeRuntimeRelativePath = (
+export const lanydNodeRuntimeRelativePath = (
   target: string,
   executableSha256: string
 ): string[] => [
   '..',
-  ORCAD_RUNTIMES_DIRNAME,
-  `${ORCAD_NODE_RUNTIME_DIR_PREFIX}${executableSha256}`,
-  ...orcadNodeRuntimeExecutable(target).split('/')
+  LANYD_RUNTIMES_DIRNAME,
+  `${LANYD_NODE_RUNTIME_DIR_PREFIX}${executableSha256}`,
+  ...lanydNodeRuntimeExecutable(target).split('/')
 ]
 
 /** N-API level the slot addons are built for; equals SLOT_NAPI_VERSION in the prebuild script. */
-export const ORCAD_ADDON_NAPI_VERSION = 8
+export const LANYD_ADDON_NAPI_VERSION = 8
 
-export const ORCAD_NODE_PTY_DIR = 'node_modules/node-pty'
-export const ORCAD_CLI_ENTRY_FILENAME = 'out/cli/index.js'
-export const ORCAD_CLI_PACKAGE_FILENAME = 'out/package.json'
+export const LANYD_NODE_PTY_DIR = 'node_modules/node-pty'
+export const LANYD_CLI_ENTRY_FILENAME = 'out/cli/index.js'
+export const LANYD_CLI_PACKAGE_FILENAME = 'out/package.json'
 // Test files and sources stay out; these are every module the runtime path requires.
-export const ORCAD_NODE_PTY_JS_ARTIFACTS = [
+export const LANYD_NODE_PTY_JS_ARTIFACTS = [
   'package.json',
   'lib/conpty_console_list_agent.js',
   'lib/eventEmitter2.js',
@@ -83,10 +83,10 @@ export const ORCAD_NODE_PTY_JS_ARTIFACTS = [
   'lib/windowsPtyAgent.js',
   'lib/windowsTerminal.js',
   'lib/worker/conoutSocketWorker.js'
-].map((file) => `${ORCAD_NODE_PTY_DIR}/${file}`)
+].map((file) => `${LANYD_NODE_PTY_DIR}/${file}`)
 
 /** The prebuild slot's files (config/scripts/lanyd-prebuild-slot-contents.mjs), relative to build/Release. */
-export function orcadNodePtySlotFiles(target: string): string[] {
+export function lanydNodePtySlotFiles(target: string): string[] {
   if (isWindowsTarget(target)) {
     return [
       'journal-file-lock.exe',
@@ -105,36 +105,36 @@ export function orcadNodePtySlotFiles(target: string): string[] {
     : ['journal-file-lock', 'pty.node']
 }
 
-export const orcadNodePtyNativeArtifacts = (target: string): string[] =>
-  orcadNodePtySlotFiles(target).map((file) => `${ORCAD_NODE_PTY_DIR}/build/Release/${file}`)
+export const lanydNodePtyNativeArtifacts = (target: string): string[] =>
+  lanydNodePtySlotFiles(target).map((file) => `${LANYD_NODE_PTY_DIR}/build/Release/${file}`)
 
-export const ORCAD_PARCEL_WATCHER_ENTRY = 'node_modules/@parcel/watcher/index.js'
-export const ORCAD_PARCEL_WATCHER_NATIVE = 'node_modules/@parcel/watcher/watcher.node'
-export const ORCAD_EMOJI_SHORTCODE_DATASET =
+export const LANYD_PARCEL_WATCHER_ENTRY = 'node_modules/@parcel/watcher/index.js'
+export const LANYD_PARCEL_WATCHER_NATIVE = 'node_modules/@parcel/watcher/watcher.node'
+export const LANYD_EMOJI_SHORTCODE_DATASET =
   'node_modules/emojibase-data/en/shortcodes/emojibase.json'
 
-export const ORCAD_VERSION = '0.1.0'
-export const ORCAD_LAUNCHER_FILENAME = 'lanyd.js'
-export const ORCAD_SERVER_ENTRY_FILENAME = 'lanyd-server.js'
+export const LANYD_VERSION = '0.1.0'
+export const LANYD_LAUNCHER_FILENAME = 'lanyd.js'
+export const LANYD_SERVER_ENTRY_FILENAME = 'lanyd-server.js'
 
 // Equals FOREIGN_SQLITE_READER_ENTRY_FILENAME; that module is not loadable under type stripping.
-export const ORCAD_FOREIGN_SQLITE_READER_ENTRY = 'foreign-sqlite-reader-entry.js'
+export const LANYD_FOREIGN_SQLITE_READER_ENTRY = 'foreign-sqlite-reader-entry.js'
 /** Worker thread that runs workspace port detection's probe commands off the event loop. */
-export const ORCAD_PORT_SCAN_COMMAND_WORKER_ENTRY = 'port-scan-command-worker-entry.js'
+export const LANYD_PORT_SCAN_COMMAND_WORKER_ENTRY = 'port-scan-command-worker-entry.js'
 // Equals AI_VAULT_SERVICE_ENTRY_FILENAME: the forked child that lists agent sessions.
-export const ORCAD_SESSION_SCANNER_SERVICE_ENTRY = 'session-scanner-service-entry.js'
+export const LANYD_SESSION_SCANNER_SERVICE_ENTRY = 'session-scanner-service-entry.js'
 /** Worker thread SessionSearchWorkerClient loads; without it remote session search is unavailable. */
-export const ORCAD_SESSION_SEARCH_WORKER_ENTRY = 'session-search-worker-entry.js'
+export const LANYD_SESSION_SEARCH_WORKER_ENTRY = 'session-search-worker-entry.js'
 // Equals COMPUTER_SIDECAR_ENTRY_FILENAME, and the desktop's out/main entry name.
-export const ORCAD_COMPUTER_SIDECAR_ENTRY = 'computer-sidecar.js'
+export const LANYD_COMPUTER_SIDECAR_ENTRY = 'computer-sidecar.js'
 /** Plain scripts, one copy for every target: each platform's sidecar runs only its own. */
-export const ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS = [
+export const LANYD_COMPUTER_USE_RUNTIME_ARTIFACTS = [
   'computer-use-linux/runtime.py',
   'computer-use-windows/runtime.ps1'
 ] as const
 
 // Kept here because build-lanyd.mjs imports this manifest directly under Node type stripping.
-export const ORCAD_RIPGREP_ARTIFACTS = [
+export const LANYD_RIPGREP_ARTIFACTS = [
   'ripgrep/linux-x64/rg',
   'ripgrep/linux-arm64/rg',
   'ripgrep/darwin-x64/rg',
@@ -144,9 +144,9 @@ export const ORCAD_RIPGREP_ARTIFACTS = [
 ] as const
 
 /** Only the target's own ripgrep ships (design D2); both libcs share one static build. */
-export function orcadRipgrepArtifact(target: string): string {
+export function lanydRipgrepArtifact(target: string): string {
   const [platform, arch] = target.split('-')
-  const artifact = ORCAD_RIPGREP_ARTIFACTS.find((candidate) =>
+  const artifact = LANYD_RIPGREP_ARTIFACTS.find((candidate) =>
     candidate.startsWith(`ripgrep/${platform}-${arch}/`)
   )
   if (!artifact) {
@@ -156,7 +156,7 @@ export function orcadRipgrepArtifact(target: string): string {
 }
 
 /** Packaging-only references; deployed slots still contain their own verified binary. */
-export function orcadTemplatePackagedRipgrep(
+export function lanydTemplatePackagedRipgrep(
   schemaVersion: number,
   target: string,
   reference: unknown
@@ -171,10 +171,10 @@ export function orcadTemplatePackagedRipgrep(
   ) {
     throw new Error(`Invalid packaged ripgrep reference for ${target}`)
   }
-  return orcadRipgrepArtifact(target)
+  return lanydRipgrepArtifact(target)
 }
 
-export const ORCAD_RIPGREP_LICENSE_ARTIFACTS = [
+export const LANYD_RIPGREP_LICENSE_ARTIFACTS = [
   'ripgrep/licenses/JEMALLOC-COPYING',
   'ripgrep/licenses/LICENSE-MIT',
   'ripgrep/licenses/LLVM-LIBUNWIND-LICENSE.TXT',
@@ -187,20 +187,20 @@ export const ORCAD_RIPGREP_LICENSE_ARTIFACTS = [
 ] as const
 
 /** The skill plugin native-chat agents load by path; mirrors resources/native-chat-visuals. */
-export const ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS = [
+export const LANYD_NATIVE_CHAT_VISUALS_ARTIFACTS = [
   'native-chat-visuals/.claude-plugin/plugin.json',
   'native-chat-visuals/skills/lany-chat-visuals/SKILL.md'
 ] as const
 
 /** Phones load this page via mobileWeb.bundle.*; its content-addressed assets are listed only in the manifest. */
-export const ORCAD_MOBILE_WEB_DIR = 'out/mobile-web'
-export const ORCAD_MOBILE_WEB_MANIFEST = `${ORCAD_MOBILE_WEB_DIR}/manifest.json`
+export const LANYD_MOBILE_WEB_DIR = 'out/mobile-web'
+export const LANYD_MOBILE_WEB_MANIFEST = `${LANYD_MOBILE_WEB_DIR}/manifest.json`
 
 // Mirrors manifest-contract ASSET_PATH_PATTERN; cannot import under type stripping.
 const MOBILE_WEB_ASSET_PATH = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/
 
 /** A bundle-relative asset path that stays inside the page directory. */
-export function isOrcadMobileWebAssetPath(path: string): boolean {
+export function isLanydMobileWebAssetPath(path: string): boolean {
   return (
     MOBILE_WEB_ASSET_PATH.test(path) &&
     !path.split('/').some((segment) => segment === '.' || segment === '..')
@@ -208,25 +208,25 @@ export function isOrcadMobileWebAssetPath(path: string): boolean {
 }
 
 /** Slot paths of every asset `manifestText` lists, their brotli copies and the host-only catalogs, sorted; throws rather than ship a partial page. */
-export function orcadMobileWebAssetFilenames(manifestText: string): string[] {
+export function lanydMobileWebAssetFilenames(manifestText: string): string[] {
   const manifest: unknown = JSON.parse(manifestText)
   const assets =
     manifest && typeof manifest === 'object' && 'assets' in manifest ? manifest.assets : undefined
   if (!Array.isArray(assets) || assets.length === 0) {
-    throw new Error(`${ORCAD_MOBILE_WEB_MANIFEST} lists no assets`)
+    throw new Error(`${LANYD_MOBILE_WEB_MANIFEST} lists no assets`)
   }
   const catalogs =
     manifest && typeof manifest === 'object' && 'catalogs' in manifest ? manifest.catalogs : []
   if (!Array.isArray(catalogs)) {
-    throw new Error(`${ORCAD_MOBILE_WEB_MANIFEST} catalogs is not a list`)
+    throw new Error(`${LANYD_MOBILE_WEB_MANIFEST} catalogs is not a list`)
   }
   const filenames = [...assets, ...catalogs].flatMap((asset: unknown) => {
     const entry = asset && typeof asset === 'object' ? asset : {}
     const path = 'path' in entry ? entry.path : undefined
-    if (typeof path !== 'string' || !isOrcadMobileWebAssetPath(path)) {
-      throw new Error(`${ORCAD_MOBILE_WEB_MANIFEST} names an unsafe asset path: ${String(path)}`)
+    if (typeof path !== 'string' || !isLanydMobileWebAssetPath(path)) {
+      throw new Error(`${LANYD_MOBILE_WEB_MANIFEST} names an unsafe asset path: ${String(path)}`)
     }
-    const slotPath = `${ORCAD_MOBILE_WEB_DIR}/${path}`
+    const slotPath = `${LANYD_MOBILE_WEB_DIR}/${path}`
     // Compressed non-entrypoint assets ship only as .br; entrypoint stays raw for direct HTML checks.
     if ('brotliByteLength' in entry) {
       return path === 'index.html' ? [slotPath, `${slotPath}.br`] : [`${slotPath}.br`]
@@ -240,17 +240,17 @@ export function orcadMobileWebAssetFilenames(manifestText: string): string[] {
 export const compareCodeUnits = (left: string, right: string): number =>
   left < right ? -1 : left > right ? 1 : 0
 
-export type OrcadArtifact = {
+export type LanydArtifact = {
   filename: string
   /** Missing optional agent-browser means no headless browser, not a torn install; the remote probe must allow it. */
   optional?: boolean
 }
 
-export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
-  { filename: ORCAD_CLI_ENTRY_FILENAME },
-  { filename: ORCAD_CLI_PACKAGE_FILENAME },
-  { filename: ORCAD_LAUNCHER_FILENAME },
-  { filename: ORCAD_SERVER_ENTRY_FILENAME },
+export const LANYD_ARTIFACTS: readonly LanydArtifact[] = [
+  { filename: LANYD_CLI_ENTRY_FILENAME },
+  { filename: LANYD_CLI_PACKAGE_FILENAME },
+  { filename: LANYD_LAUNCHER_FILENAME },
+  { filename: LANYD_SERVER_ENTRY_FILENAME },
   // Forked so a native @parcel/watcher fault kills the child, not the server.
   { filename: 'parcel-watcher-process-entry.js' },
   // Forked so PTYs outlive the runtime process; its absence makes every restart destructive.
@@ -260,7 +260,7 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   { filename: 'profile-state-backup-worker-entry.js' },
   { filename: 'command-path-directory-worker-entry.js' },
   // Worker thread that reads other apps' SQLite (the OpenCode binder and history) off the event loop.
-  { filename: ORCAD_FOREIGN_SQLITE_READER_ENTRY },
+  { filename: LANYD_FOREIGN_SQLITE_READER_ENTRY },
   { filename: 'journal-sql-worker-entry.js' },
   { filename: 'journal-sql-reader-entry.js' },
   // Terminal agent identity SQL runs in this worker thread, off the hook server's loop.
@@ -276,11 +276,11 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   { filename: 'codex-rollout-history-references-worker-entry.js' },
   // Orchestration read queries (connector worker activity) run in this worker thread, off the event loop.
   { filename: 'orchestration-reader-entry.js' },
-  { filename: ORCAD_PORT_SCAN_COMMAND_WORKER_ENTRY },
+  { filename: LANYD_PORT_SCAN_COMMAND_WORKER_ENTRY },
   // Forked so transcript parsing stays off the server's event loop.
-  { filename: ORCAD_SESSION_SCANNER_SERVICE_ENTRY },
+  { filename: LANYD_SESSION_SCANNER_SERVICE_ENTRY },
   // Session search queries run in a worker thread, also off the event loop.
-  { filename: ORCAD_SESSION_SEARCH_WORKER_ENTRY },
+  { filename: LANYD_SESSION_SEARCH_WORKER_ENTRY },
   // Account worker threads keep CLI probes and Claude setup off the event loop.
   { filename: 'worker-thread-child-process-entry.js' },
   { filename: 'claude-profile-setup-worker-entry.js' },
@@ -296,26 +296,26 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   // Lists sites with cookies in a source browser profile off the event loop.
   { filename: 'browser-cookie-source-sites-worker-entry.js' },
   // The forked computer sidecar finds platform runtimes beside itself (#31777).
-  { filename: ORCAD_COMPUTER_SIDECAR_ENTRY },
-  ...ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS.map((filename) => ({ filename })),
+  { filename: LANYD_COMPUTER_SIDECAR_ENTRY },
+  ...LANYD_COMPUTER_USE_RUNTIME_ARTIFACTS.map((filename) => ({ filename })),
   // Target-specific even when the JavaScript bundle is shared across packaged slots.
-  { filename: ORCAD_SERVER_TARGET_FILENAME },
+  { filename: LANYD_SERVER_TARGET_FILENAME },
   // lanyd never depends on a host runtime or host-installed native module.
-  { filename: ORCAD_NODE_RUNTIME_MARKER_FILENAME },
-  { filename: ORCAD_PARCEL_WATCHER_ENTRY },
-  { filename: ORCAD_PARCEL_WATCHER_NATIVE },
-  { filename: ORCAD_EMOJI_SHORTCODE_DATASET },
-  ...ORCAD_NODE_PTY_JS_ARTIFACTS.map((filename) => ({ filename })),
-  ...ORCAD_RIPGREP_LICENSE_ARTIFACTS.map((filename) => ({ filename })),
-  ...ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS.map((filename) => ({ filename })),
+  { filename: LANYD_NODE_RUNTIME_MARKER_FILENAME },
+  { filename: LANYD_PARCEL_WATCHER_ENTRY },
+  { filename: LANYD_PARCEL_WATCHER_NATIVE },
+  { filename: LANYD_EMOJI_SHORTCODE_DATASET },
+  ...LANYD_NODE_PTY_JS_ARTIFACTS.map((filename) => ({ filename })),
+  ...LANYD_RIPGREP_LICENSE_ARTIFACTS.map((filename) => ({ filename })),
+  ...LANYD_NATIVE_CHAT_VISUALS_ARTIFACTS.map((filename) => ({ filename })),
   // Missing page suppresses mobileWeb.bundle.v1, leaving paired phones without a page.
-  { filename: ORCAD_MOBILE_WEB_MANIFEST }
+  { filename: LANYD_MOBILE_WEB_MANIFEST }
 ]
 
 /** Written after the artifacts, so it is never an input to its own hash. */
-export const ORCAD_VERSION_FILENAME = '.version'
-export const ORCAD_TEMPLATE_MANIFEST_FILENAME = 'lanyd-template.json'
-export const ORCAD_TEMPLATE_TARGETS_DIR = 'targets'
+export const LANYD_VERSION_FILENAME = '.version'
+export const LANYD_TEMPLATE_MANIFEST_FILENAME = 'lanyd-template.json'
+export const LANYD_TEMPLATE_TARGETS_DIR = 'targets'
 
 const PACKAGED_COMMON_ALLOWED_PREFIXES = [
   'app.asar.unpacked/out/mobile-web/',
@@ -324,7 +324,7 @@ const PACKAGED_COMMON_ALLOWED_PREFIXES = [
 ] as const
 
 /** Validates a Resources/-relative path used by schemaVersion 5 `packagedCommonPaths`. */
-export function isSafeOrcadPackagedCommonPath(value: unknown): value is string {
+export function isSafeLanydPackagedCommonPath(value: unknown): value is string {
   if (typeof value !== 'string' || !value || /[\\\0:]/.test(value)) {
     return false
   }
@@ -335,49 +335,49 @@ export function isSafeOrcadPackagedCommonPath(value: unknown): value is string {
 }
 
 /** Written last by the installer; its absence means a torn install. */
-export const ORCAD_INSTALL_COMPLETE_FILENAME = '.install-complete'
+export const LANYD_INSTALL_COMPLETE_FILENAME = '.install-complete'
 
 /** Slot files in hash order for <os>-<arch>[-<libc>]; mobileWebAssets comes from the slot’s own page manifest. */
-export function orcadArtifactFilenames(
+export function lanydArtifactFilenames(
   target: string,
   mobileWebAssets: readonly string[]
 ): string[] {
   const platformFiles = isWindowsTarget(target)
     ? [
-        ORCAD_WINDOWS_PROCESS_TREE_FILENAME,
-        ORCAD_WINDOWS_SECURITY_FILENAME,
-        ORCAD_WINDOWS_REGISTRY_FILENAME,
-        ORCAD_WINDOWS_CLI_LAUNCHER_FILENAME
+        LANYD_WINDOWS_PROCESS_TREE_FILENAME,
+        LANYD_WINDOWS_SECURITY_FILENAME,
+        LANYD_WINDOWS_REGISTRY_FILENAME,
+        LANYD_WINDOWS_CLI_LAUNCHER_FILENAME
       ]
     : [
-        ORCAD_PROVIDER_EXEC_FILENAME,
-        ...(orcadTargetShipsTerminalHost(target) ? [ORCAD_TERMINAL_HOST_FILENAME] : [])
+        LANYD_PROVIDER_EXEC_FILENAME,
+        ...(lanydTargetShipsTerminalHost(target) ? [LANYD_TERMINAL_HOST_FILENAME] : [])
       ]
   return [
-    ...ORCAD_ARTIFACTS.filter((artifact) => !artifact.optional).map((a) => a.filename),
-    ...orcadNodePtyNativeArtifacts(target),
-    orcadRipgrepArtifact(target),
+    ...LANYD_ARTIFACTS.filter((artifact) => !artifact.optional).map((a) => a.filename),
+    ...lanydNodePtyNativeArtifacts(target),
+    lanydRipgrepArtifact(target),
     ...platformFiles,
     ...mobileWebAssets
   ]
 }
 
 const TARGET_ONLY_ARTIFACTS = new Set([
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_PARCEL_WATCHER_NATIVE
+  LANYD_SERVER_TARGET_FILENAME,
+  LANYD_NODE_RUNTIME_MARKER_FILENAME,
+  LANYD_PARCEL_WATCHER_NATIVE
 ])
 
 /** Files shared by every template target; the rest live under `targets/<target>/`. */
-export const orcadTemplateCommonFilenames = (mobileWebAssets: readonly string[]): string[] => [
-  ...ORCAD_ARTIFACTS.filter((a) => !a.optional && !TARGET_ONLY_ARTIFACTS.has(a.filename)).map(
+export const lanydTemplateCommonFilenames = (mobileWebAssets: readonly string[]): string[] => [
+  ...LANYD_ARTIFACTS.filter((a) => !a.optional && !TARGET_ONLY_ARTIFACTS.has(a.filename)).map(
     (a) => a.filename
   ),
   ...mobileWebAssets
 ]
 
 /** Files stored under the template's `targets/<target>/`, at their slot-relative paths. */
-export const orcadTemplateTargetFilenames = (target: string): string[] => {
-  const common = new Set(orcadTemplateCommonFilenames([]))
-  return orcadArtifactFilenames(target, []).filter((filename) => !common.has(filename))
+export const lanydTemplateTargetFilenames = (target: string): string[] => {
+  const common = new Set(lanydTemplateCommonFilenames([]))
+  return lanydArtifactFilenames(target, []).filter((filename) => !common.has(filename))
 }

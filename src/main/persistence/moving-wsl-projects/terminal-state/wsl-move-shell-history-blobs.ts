@@ -4,19 +4,19 @@ import { createReadStream } from 'node:fs'
 import { open, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
-  assertOrcadMigrationBlobSet,
-  orcadMigrationBlobIdentity,
-  sameOrcadMigrationBlob,
-  type OrcadMigrationBlobDescriptor
+  assertLanydMigrationBlobSet,
+  lanydMigrationBlobIdentity,
+  sameLanydMigrationBlob,
+  type LanydMigrationBlobDescriptor
 } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
-import type { OrcadMigrationBlobSource } from '../../../managed-server/migration/transfers/lanyd-migration-blob-coordinator'
+import type { LanydMigrationBlobSource } from '../../../managed-server/migration/transfers/lanyd-migration-blob-coordinator'
 import { getHistoryRootWsl } from '../../../pty/history/terminal-history-paths'
 import { hashWorktreeId } from '../../../pty/history/terminal-history-id'
 import {
-  MAX_ORCAD_MIGRATION_SHELL_HISTORY_BYTES,
-  ORCAD_MIGRATION_SHELL_HISTORY_SHELLS,
-  encodeOrcadMigrationShellHistoryHeader,
-  orcadMigrationShellHistoryKey,
+  MAX_LANYD_MIGRATION_SHELL_HISTORY_BYTES,
+  LANYD_MIGRATION_SHELL_HISTORY_SHELLS,
+  encodeLanydMigrationShellHistoryHeader,
+  lanydMigrationShellHistoryKey,
   shellHistoryFileName
 } from '../../migrating-lanyd-catalog/terminal-history/lanyd-migration-shell-history-format'
 
@@ -35,8 +35,8 @@ export type WslMoveShellHistoryRequest = {
 }
 
 export type WslMoveShellHistoryBlobs = {
-  descriptors: OrcadMigrationBlobDescriptor[]
-  source: OrcadMigrationBlobSource
+  descriptors: LanydMigrationBlobDescriptor[]
+  source: LanydMigrationBlobSource
 }
 
 type DesktopHistoryFile = { path: string; fileBytes: number }
@@ -44,7 +44,7 @@ type DesktopHistoryFile = { path: string; fileBytes: number }
 type ShellHistorySegment = { bytes: Buffer } | DesktopHistoryFile
 
 type ShellHistoryBlob = {
-  descriptor: OrcadMigrationBlobDescriptor
+  descriptor: LanydMigrationBlobDescriptor
   segments: ShellHistorySegment[]
 }
 
@@ -58,23 +58,23 @@ export async function buildWslMoveShellHistoryBlobs(
   const blobs: ShellHistoryBlob[] = []
   for (const [destinationWorktreeId, sourceWorktreeIds] of groupByDestination(request.worktrees)) {
     let zshSent = false
-    for (const shell of ORCAD_MIGRATION_SHELL_HISTORY_SHELLS) {
+    for (const shell of LANYD_MIGRATION_SHELL_HISTORY_SHELLS) {
       const files = await desktopHistoryFiles(root, sourceWorktreeIds, shellHistoryFileName(shell))
       if (files.length === 0) {
         continue
       }
-      const key = orcadMigrationShellHistoryKey(destinationWorktreeId, shell)
+      const key = lanydMigrationShellHistoryKey(destinationWorktreeId, shell)
       // zsh-first ordering proves whether a bash file has a zsh sibling.
-      const header = encodeOrcadMigrationShellHistoryHeader(destinationWorktreeId, {
+      const header = encodeLanydMigrationShellHistoryHeader(destinationWorktreeId, {
         loginShell: shell === 'bash' && !zshSent
       })
       zshSent ||= shell === 'zsh'
       const segments = await joinHistories(header, files)
       const byteLength = segments.reduce((total, segment) => total + segmentBytes(segment), 0)
       // Refuse rather than silently dropping old commands.
-      if (byteLength > MAX_ORCAD_MIGRATION_SHELL_HISTORY_BYTES) {
+      if (byteLength > MAX_LANYD_MIGRATION_SHELL_HISTORY_BYTES) {
         throw new Error(
-          `orcad_migration_shell_history_too_large:${key}: the ${shell} history of ${destinationWorktreeId} is ${byteLength} bytes, over the ${MAX_ORCAD_MIGRATION_SHELL_HISTORY_BYTES}-byte limit`
+          `lanyd_migration_shell_history_too_large:${key}: the ${shell} history of ${destinationWorktreeId} is ${byteLength} bytes, over the ${MAX_LANYD_MIGRATION_SHELL_HISTORY_BYTES}-byte limit`
         )
       }
       blobs.push({
@@ -89,17 +89,17 @@ export async function buildWslMoveShellHistoryBlobs(
     }
   }
   const descriptors = blobs.map((blob) => blob.descriptor)
-  assertOrcadMigrationBlobSet(descriptors)
+  assertLanydMigrationBlobSet(descriptors)
   const byIdentity = new Map(
-    blobs.map((blob) => [orcadMigrationBlobIdentity(blob.descriptor), blob])
+    blobs.map((blob) => [lanydMigrationBlobIdentity(blob.descriptor), blob])
   )
   return {
     descriptors,
     source: {
       readChunk: async (requested, offset, maxBytes) => {
-        const blob = byIdentity.get(orcadMigrationBlobIdentity(requested))
-        if (!blob || !sameOrcadMigrationBlob(requested, blob.descriptor)) {
-          throw new Error(`orcad_migration_source_blob_changed:${requested.blobKind}`)
+        const blob = byIdentity.get(lanydMigrationBlobIdentity(requested))
+        if (!blob || !sameLanydMigrationBlob(requested, blob.descriptor)) {
+          throw new Error(`lanyd_migration_source_blob_changed:${requested.blobKind}`)
         }
         return readSegments(blob, offset, maxBytes)
       }
@@ -188,13 +188,13 @@ async function digestSegments(segments: readonly ShellHistorySegment[]): Promise
       end: segment.fileBytes - 1
     })) {
       if (!Buffer.isBuffer(chunk)) {
-        throw new Error('orcad_migration_shell_history_read_failed')
+        throw new Error('lanyd_migration_shell_history_read_failed')
       }
       hash.update(chunk)
       read += chunk.length
     }
     if (read !== segment.fileBytes) {
-      throw new Error('orcad_migration_source_blob_changed:shell-history')
+      throw new Error('lanyd_migration_source_blob_changed:shell-history')
     }
   }
   return hash.digest('hex')
@@ -228,12 +228,12 @@ async function readFileRange(file: DesktopHistoryFile, from: number, to: number)
   const handle = await open(file.path, 'r')
   try {
     if ((await handle.stat()).size !== file.fileBytes) {
-      throw new Error('orcad_migration_source_blob_changed:shell-history')
+      throw new Error('lanyd_migration_source_blob_changed:shell-history')
     }
     const buffer = Buffer.alloc(to - from)
     const { bytesRead } = await handle.read(buffer, 0, buffer.length, from)
     if (bytesRead !== buffer.length) {
-      throw new Error('orcad_migration_source_blob_changed:shell-history')
+      throw new Error('lanyd_migration_source_blob_changed:shell-history')
     }
     return buffer
   } finally {

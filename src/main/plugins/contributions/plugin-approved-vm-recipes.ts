@@ -1,9 +1,9 @@
-import type { OrcaVmRecipe } from '../../../shared/workspace-setup/lany-yaml-hook-types'
+import type { LanyVmRecipe } from '../../../shared/workspace-setup/lany-yaml-hook-types'
 import type { PluginService } from '../plugin-service'
 
 export async function getApprovedPluginVmRecipes(
   pluginService?: PluginService
-): Promise<OrcaVmRecipe[]> {
+): Promise<LanyVmRecipe[]> {
   if (!pluginService) {
     return []
   }

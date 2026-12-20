@@ -6,7 +6,7 @@ import {
   isBunVirtualPath
 } from '../../shared/runtime/bun-compiled-executable'
 
-declare const __ORCA_BUNDLED_AOT_WORKERS__: boolean | undefined
+declare const __LANY_BUNDLED_AOT_WORKERS__: boolean | undefined
 
 /** Repo-relative `.js` paths bundled into desktop `lany-runtime` beside `Bun.main`. */
 export const BUNDLED_BUN_AOT_WORKER_ENTRIES: Readonly<Record<string, string>> = {
@@ -40,8 +40,8 @@ export function resolveBundledBunAotWorkerPath(
   const hasBundledWorkers =
     options.hasBundledWorkers ??
     (isBunAotExecutable() &&
-      typeof __ORCA_BUNDLED_AOT_WORKERS__ === 'boolean' &&
-      __ORCA_BUNDLED_AOT_WORKERS__)
+      typeof __LANY_BUNDLED_AOT_WORKERS__ === 'boolean' &&
+      __LANY_BUNDLED_AOT_WORKERS__)
   if (!hasBundledWorkers) {
     return null
   }

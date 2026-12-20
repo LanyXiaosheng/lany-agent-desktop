@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/lany-catalog.v2.schema.json",
+  "$id": "https://raw.githubusercontent.com/LanyXiaosheng/lany-multi-agent-desktop/main/docs/schemas/plugins/lany-catalog.v2.schema.json",
   "title": "Lany Agent plugin catalog",
   "description": "The lany-catalog.json file that lists installable plugins and their releases.",
   "type": "object",
@@ -35,7 +35,7 @@
       "description": "Account that publishes the catalog.",
       "x-lany-since": "1.4.245",
       "examples": [
-        "stablyai"
+        "LanyXiaosheng"
       ]
     },
     "plugins": {
@@ -101,7 +101,7 @@
           }
         },
         "releases": {
-          "description": "Installable releases, newest first. Lany Agent installs the first one whose `minimumOrca` it meets, so keep older releases listed when you raise `engines.lany`. At most 32.",
+          "description": "Installable releases, newest first. Lany Agent installs the first one whose `minimumLany` it meets, so keep older releases listed when you raise `engines.lany`. At most 32.",
           "x-lany-since": "1.4.245",
           "minItems": 1,
           "maxItems": 32,
@@ -204,7 +204,7 @@
             "data"
           ]
         },
-        "minimumOrca": {
+        "minimumLany": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "description": "The manifest's `engines.lany` without `>=`. Older Lany Agent lists the plugin but will not install it.",
@@ -396,7 +396,7 @@
         "commit",
         "contentHash",
         "execution",
-        "minimumOrca"
+        "minimumLany"
       ],
       "description": "The exact release the catalog vouches for. Lany Agent refuses bytes that differ."
     },

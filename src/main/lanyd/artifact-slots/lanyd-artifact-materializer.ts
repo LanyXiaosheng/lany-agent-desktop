@@ -5,27 +5,27 @@ import { dirname, join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import {
-  ORCAD_MOBILE_WEB_DIR,
-  ORCAD_MOBILE_WEB_MANIFEST,
-  ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_TEMPLATE_MANIFEST_FILENAME,
-  ORCAD_TEMPLATE_TARGETS_DIR,
-  ORCAD_VERSION_FILENAME,
+  LANYD_MOBILE_WEB_DIR,
+  LANYD_MOBILE_WEB_MANIFEST,
+  LANYD_NODE_RUNTIME_MARKER_FILENAME,
+  LANYD_SERVER_TARGET_FILENAME,
+  LANYD_TEMPLATE_MANIFEST_FILENAME,
+  LANYD_TEMPLATE_TARGETS_DIR,
+  LANYD_VERSION_FILENAME,
   compareCodeUnits,
-  isOrcadMobileWebAssetPath
+  isLanydMobileWebAssetPath
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import {
   pinnedNodeRuntimeAsset,
   type NodeRuntimeTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
-import { findOrcadCachePath } from '../../node-runtime/lanyd-cache-path'
+import { findLanydCachePath } from '../../node-runtime/lanyd-cache-path'
 import type { PinnedRuntimeMaterializeOptions } from '../../node-runtime/pinned-runtime-materializer'
 import {
-  readOrcadArtifactVerificationRecord,
-  type OrcadArtifactVerificationRecord
+  readLanydArtifactVerificationRecord,
+  type LanydArtifactVerificationRecord
 } from './lanyd-artifact-verification-record'
-import { orcadArtifactSlotName } from './lanyd-artifact-slot-name'
+import { lanydArtifactSlotName } from './lanyd-artifact-slot-name'
 import {
   recordedSlotFromSignatures,
   rememberVerification,
@@ -40,11 +40,11 @@ import {
 } from './lanyd-template-sources'
 import {
   isStandaloneBunTemplateManifest,
-  OrcadTemplateManifestSchema,
+  LanydTemplateManifestSchema,
   resolveManifestTarget,
-  type OrcadTemplateManifest
+  type LanydTemplateManifest
 } from './lanyd-template-manifest'
-import { OrcadArtifactsUnavailableError } from '../diagnostics/lanyd-host-unavailable'
+import { LanydArtifactsUnavailableError } from '../diagnostics/lanyd-host-unavailable'
 
 type MaterializeOptions = PinnedRuntimeMaterializeOptions & {
   templateDir?: string
@@ -57,19 +57,19 @@ const materializations = new Map<string, Promise<string>>()
 // Retain handed-out slots: concurrent deployments may still be reading them.
 const materializedVersions = new Set<string>()
 // Callers that trust no record on disk (SSH, local serve) remember what this process hashed.
-const processVerificationRecords = new Map<string, OrcadArtifactVerificationRecord>()
+const processVerificationRecords = new Map<string, LanydArtifactVerificationRecord>()
 
-export function materializedOrcadArtifactVersions(): ReadonlySet<string> {
+export function materializedLanydArtifactVersions(): ReadonlySet<string> {
   return materializedVersions
 }
 
 /** Reference the runtime separately from the verified slot. */
-export async function materializeOrcadArtifact(
+export async function materializeLanydArtifact(
   target: NodeRuntimeTarget,
   options: MaterializeOptions = {}
 ): Promise<string> {
   options.signal?.throwIfAborted()
-  const templateDir = options.templateDir ?? resolveOrcadTemplateDir()
+  const templateDir = options.templateDir ?? resolveLanydTemplateDir()
   const cacheRoot =
     options.cacheRoot ?? join(getAppEnvironment().getPath('userData'), 'lanyd-artifacts')
   const trustVerificationRecord = options.trustVerificationRecord === true
@@ -80,7 +80,7 @@ export async function materializeOrcadArtifact(
     return waitForPromiseWithSignal(existing, options.signal)
   }
   // Cancellation detaches one caller; the bounded cache fill still serves other deployments.
-  const pending = assembleOrcadArtifact({
+  const pending = assembleLanydArtifact({
     templateDir,
     cacheRoot,
     target,
@@ -90,11 +90,11 @@ export async function materializeOrcadArtifact(
   return waitForPromiseWithSignal(pending, options.signal)
 }
 
-export async function assembleOrcadArtifact(args: {
+export async function assembleLanydArtifact(args: {
   templateDir: string
   cacheRoot: string
   target: NodeRuntimeTarget
-  manifest?: OrcadTemplateManifest
+  manifest?: LanydTemplateManifest
   now?: () => number
   /** Disabled for SSH/local serve: no record on disk, only what this process already hashed. */
   trustVerificationRecord?: boolean
@@ -112,7 +112,7 @@ export async function assembleOrcadArtifact(args: {
   const targetRoot = join(args.cacheRoot, args.target)
   const nowMs = (args.now ?? Date.now)()
   const record = trust
-    ? await readOrcadArtifactVerificationRecord(targetRoot)
+    ? await readLanydArtifactVerificationRecord(targetRoot)
     : (processVerificationRecords.get(targetRoot) ?? null)
   const identity = await verifiedArtifactIdentity(sources, expected, record, nowMs)
   const remember = (slot: Parameters<typeof rememberVerification>[3]): Promise<void> =>
@@ -127,9 +127,9 @@ export async function assembleOrcadArtifact(args: {
     record && record.contentDigest === identity.contentDigest && sameHashes(record, sourceHashes)
       ? record.slot
       : null
-  let verifiedSlot: OrcadArtifactVerificationRecord['slot'] = null
-  const cached = await findOrcadCachePath(
-    (attempt) => join(targetRoot, orcadArtifactSlotName(fullVersion, attempt)),
+  let verifiedSlot: LanydArtifactVerificationRecord['slot'] = null
+  const cached = await findLanydCachePath(
+    (attempt) => join(targetRoot, lanydArtifactSlotName(fullVersion, attempt)),
     async (path) => {
       if (await slotMatchesRecord(path, fullVersion, sources, recordedSlot, nowMs)) {
         verifiedSlot = recordedSlot
@@ -168,15 +168,15 @@ export async function assembleOrcadArtifact(args: {
         await chmod(destination, 0o755)
       }
     }
-    await writeFile(join(stagingDir, ORCAD_VERSION_FILENAME), `${fullVersion}\n`, { mode: 0o600 })
+    await writeFile(join(stagingDir, LANYD_VERSION_FILENAME), `${fullVersion}\n`, { mode: 0o600 })
     if (!(await verifyCompleteArtifact(stagingDir, fullVersion, sources, sourceHashes, nowMs))) {
-      throw new Error('Orcad artifact sources changed while copying')
+      throw new Error('Lanyd artifact sources changed while copying')
     }
     try {
       await rename(stagingDir, targetDir)
     } catch (error) {
       if (!(await verifyCompleteArtifact(targetDir, fullVersion, sources, sourceHashes, nowMs))) {
-        throw new Error(`Orcad artifact cache entry is unavailable or corrupted: ${targetDir}`, {
+        throw new Error(`Lanyd artifact cache entry is unavailable or corrupted: ${targetDir}`, {
           cause: error
         })
       }
@@ -190,14 +190,14 @@ export async function assembleOrcadArtifact(args: {
 }
 
 /** Read asset names from the verified template manifest without extra WSL-wake file reads. */
-function templateMobileWebAssets(manifest: OrcadTemplateManifest): string[] {
-  const prefix = `${ORCAD_MOBILE_WEB_DIR}/`
+function templateMobileWebAssets(manifest: LanydTemplateManifest): string[] {
+  const prefix = `${LANYD_MOBILE_WEB_DIR}/`
   const assets = Object.keys(manifest.commonSha256).filter(
-    (filename) => filename.startsWith(prefix) && filename !== ORCAD_MOBILE_WEB_MANIFEST
+    (filename) => filename.startsWith(prefix) && filename !== LANYD_MOBILE_WEB_MANIFEST
   )
   // Asset names become slot copy destinations; reject paths that escape.
   const unsafe = assets.find(
-    (filename) => !isOrcadMobileWebAssetPath(filename.slice(prefix.length))
+    (filename) => !isLanydMobileWebAssetPath(filename.slice(prefix.length))
   )
   if (unsafe) {
     throw new Error(`Packaged lanyd template names an unsafe page asset: ${unsafe}`)
@@ -205,21 +205,21 @@ function templateMobileWebAssets(manifest: OrcadTemplateManifest): string[] {
   return assets.sort(compareCodeUnits)
 }
 
-async function readTemplateManifest(templateDir: string): Promise<OrcadTemplateManifest> {
-  return OrcadTemplateManifestSchema.parse(
-    JSON.parse(await readFile(join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME), 'utf8'))
+async function readTemplateManifest(templateDir: string): Promise<LanydTemplateManifest> {
+  return LanydTemplateManifestSchema.parse(
+    JSON.parse(await readFile(join(templateDir, LANYD_TEMPLATE_MANIFEST_FILENAME), 'utf8'))
   )
 }
 
 async function verifyTemplateMarkers(
   templateDir: string,
   target: NodeRuntimeTarget,
-  manifest: OrcadTemplateManifest
+  manifest: LanydTemplateManifest
 ): Promise<void> {
   const resolvedTarget = resolveManifestTarget(manifest, target)
-  const targetDir = join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR, resolvedTarget)
+  const targetDir = join(templateDir, LANYD_TEMPLATE_TARGETS_DIR, resolvedTarget)
   if (
-    (await readFile(join(targetDir, ORCAD_SERVER_TARGET_FILENAME), 'utf8')).trim() !==
+    (await readFile(join(targetDir, LANYD_SERVER_TARGET_FILENAME), 'utf8')).trim() !==
     resolvedTarget
   ) {
     throw new Error(`Packaged lanyd template target identity does not match ${resolvedTarget}`)
@@ -229,7 +229,7 @@ async function verifyTemplateMarkers(
   }
   // Match this client’s runtime pin: it is the runtime the client will upload.
   const runtimeReference = await readFile(
-    join(targetDir, ORCAD_NODE_RUNTIME_MARKER_FILENAME),
+    join(targetDir, LANYD_NODE_RUNTIME_MARKER_FILENAME),
     'utf8'
   )
   if (runtimeReference.trim() !== pinnedNodeRuntimeAsset(target).executableSha256) {
@@ -237,10 +237,10 @@ async function verifyTemplateMarkers(
   }
 }
 
-export function getOrcadTemplateCandidates(): string[] {
+export function getLanydTemplateCandidates(): string[] {
   const candidates: string[] = []
-  if (process.env.ORCA_ORCAD_TEMPLATE_PATH) {
-    candidates.push(process.env.ORCA_ORCAD_TEMPLATE_PATH)
+  if (process.env.LANY_LANYD_TEMPLATE_PATH) {
+    candidates.push(process.env.LANY_LANYD_TEMPLATE_PATH)
   }
   if (process.resourcesPath) {
     candidates.push(join(process.resourcesPath, 'lanyd-template'))
@@ -253,19 +253,19 @@ export function getOrcadTemplateCandidates(): string[] {
   return [...new Set(candidates)]
 }
 
-export function hasOrcadTemplate(): boolean {
-  return getOrcadTemplateCandidates().some((candidate) => existsSync(candidate))
+export function hasLanydTemplate(): boolean {
+  return getLanydTemplateCandidates().some((candidate) => existsSync(candidate))
 }
 
-function resolveOrcadTemplateDir(): string {
-  const found = getOrcadTemplateCandidates().find((candidate) => existsSync(candidate))
+function resolveLanydTemplateDir(): string {
+  const found = getLanydTemplateCandidates().find((candidate) => existsSync(candidate))
   if (!found) {
-    throw new OrcadArtifactsUnavailableError('The packaged lanyd deployment template is missing')
+    throw new LanydArtifactsUnavailableError('The packaged lanyd deployment template is missing')
   }
   return found
 }
 
-export function resetOrcadArtifactMaterializationsForTests(): void {
+export function resetLanydArtifactMaterializationsForTests(): void {
   materializations.clear()
   processVerificationRecords.clear()
 }

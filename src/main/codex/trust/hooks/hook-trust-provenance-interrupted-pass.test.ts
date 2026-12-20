@@ -109,7 +109,7 @@ function setSystemHookEnabled(enabled: boolean): void {
   ])
 }
 
-function runtimeConfigWithInOrcaApproval(): string {
+function runtimeConfigWithInLanyApproval(): string {
   const scratchPath = join(rootDir, 'approved-config.toml')
   copyFileSync(join(runtimeHome(), 'config.toml'), scratchPath)
   const runtimeEntry = { ...systemHookEntry(), sourcePath: join(runtimeHome(), 'hooks.json') }
@@ -127,7 +127,7 @@ function systemHookEnabled(): boolean | undefined {
 
 beforeEach(() => {
   // Codex keys trust by the resolved home, so fixtures must too (macOS tmpdir is a symlink).
-  rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-hook-provenance-')))
+  rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'lany-hook-provenance-')))
   homedirMock.mockReturnValue(join(rootDir, 'home'))
   mkdirSync(systemHome(), { recursive: true })
   mkdirSync(runtimeHome(), { recursive: true })
@@ -174,7 +174,7 @@ describe.each([
     interruption.beforeSnapshot = false
     runPass(runtimeHome())
 
-    writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInOrcaApproval())
+    writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInLanyApproval())
     runPass(runtimeHome())
 
     expect(systemHookEnabled()).toBe(true)
@@ -195,7 +195,7 @@ describe.each(['refresh', 'install'] as const)('guarded %s pass', (mode) => {
     setSystemHookEnabled(false)
     await runPass()
 
-    const approved = runtimeConfigWithInOrcaApproval()
+    const approved = runtimeConfigWithInLanyApproval()
     race.afterPromotion = () => writeFileSync(join(runtimeHome(), 'config.toml'), approved)
     await runPass()
 
@@ -209,7 +209,7 @@ describe.each(['refresh', 'install'] as const)('guarded %s pass', (mode) => {
     const provenancePath = getProvenancePath(runtimeHome())
     // Were it readable, this empty provenance would make the in-Lany Agent approval below promotable.
     writeFileSync(provenancePath, JSON.stringify({ version: 2, entries: {} }))
-    writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInOrcaApproval())
+    writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInLanyApproval())
     unreadable.path = provenancePath
     const result = await runPass()
 

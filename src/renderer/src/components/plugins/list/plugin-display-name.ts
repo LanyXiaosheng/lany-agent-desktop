@@ -5,7 +5,7 @@ export function pluginDisplayNameFromKey(pluginKey: string): string {
     .at(-1)!
     .split(/[-_]+/)
     .map((word) =>
-      word.toLowerCase() === 'orca'
+      word.toLowerCase() === 'lany'
         ? 'Lany Agent'
         : `${word[0]?.toUpperCase() ?? ''}${word.slice(1)}`
     )

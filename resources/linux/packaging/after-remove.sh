@@ -13,7 +13,7 @@ link="/usr/bin/lany-ide"
 if [ -L "$link" ]; then
   target="$(readlink "$link" || true)"
   case "$target" in
-    /opt/Orca/*|/opt/lany-ide/*|/opt/orca/*)
+    /opt/Lany/*|/opt/lany-ide/*|/opt/lany/*)
       rm -f "$link"
       ;;
   esac

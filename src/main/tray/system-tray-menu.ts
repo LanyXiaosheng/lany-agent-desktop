@@ -26,7 +26,7 @@ export function buildTrayMenu(opts: SystemTrayOptions, devLabel: string | null):
       : []),
     {
       id: 'open',
-      label: translateMain('tray.openOrca', 'Open Lany Agent'),
+      label: translateMain('tray.openLany', 'Open Lany Agent'),
       click: safeMenuAction(() => opts.onOpen())
     },
     { type: 'separator' },

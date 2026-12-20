@@ -173,7 +173,7 @@ describe('a relayed WSL host’s port forwards', () => {
     state.saved.clear()
     state.gate.held = null
     registerRuntimeEnvironmentPortForwardHandlers({
-      getUserDataPath: () => '/tmp/orca-test',
+      getUserDataPath: () => '/tmp/lany-test',
       store: {
         getPairedPortForwards: () => Object.fromEntries(state.saved),
         setPairedPortForwards: (id, record) =>

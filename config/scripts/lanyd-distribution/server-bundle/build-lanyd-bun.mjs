@@ -19,35 +19,35 @@ import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import { build } from 'esbuild'
 import {
-  buildOrcadCli,
-  ORCAD_BUNDLE_PLUGINS,
-  ORCAD_CHILD_ENTRY_POINTS,
-  ORCAD_COMMONJS_MODULE_OPTIONS,
-  ORCAD_EXTERNAL_MODULES,
-  ORCAD_SERVER_BUILD_TARGET,
-  orcadChildOutputFilename
+  buildLanydCli,
+  LANYD_BUNDLE_PLUGINS,
+  LANYD_CHILD_ENTRY_POINTS,
+  LANYD_COMMONJS_MODULE_OPTIONS,
+  LANYD_EXTERNAL_MODULES,
+  LANYD_SERVER_BUILD_TARGET,
+  lanydChildOutputFilename
 } from './lanyd-entry-build.mjs'
 import {
-  ORCAD_CLI_ENTRY_FILENAME,
-  ORCAD_CLI_PACKAGE_FILENAME,
-  ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS,
-  ORCAD_EMOJI_SHORTCODE_DATASET,
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_VERSION_FILENAME,
-  ORCAD_WINDOWS_CLI_LAUNCHER_FILENAME,
-  orcadRipgrepArtifact
+  LANYD_CLI_ENTRY_FILENAME,
+  LANYD_CLI_PACKAGE_FILENAME,
+  LANYD_COMPUTER_USE_RUNTIME_ARTIFACTS,
+  LANYD_EMOJI_SHORTCODE_DATASET,
+  LANYD_SERVER_TARGET_FILENAME,
+  LANYD_VERSION_FILENAME,
+  LANYD_WINDOWS_CLI_LAUNCHER_FILENAME,
+  lanydRipgrepArtifact
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
 import {
   agentBrowserDependencyBinaryPath,
-  orcadAgentBrowserNativeName
+  lanydAgentBrowserNativeName
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-agent-browser-name.ts'
-import { computeOrcadFullVersion } from './lanyd-artifact-version.mjs'
-import { assertSafeOrcadBunOutDir } from './lanyd-bun-out-dir-guard.mjs'
-import { stageOrcadMobileWebBundle } from './lanyd-mobile-web-bundle.mjs'
-import { stageOrcadWindowsCliLauncher } from './lanyd-windows-cli-launcher.mjs'
-import { stageOrcadWindowsProcessTree } from './lanyd-windows-process-tree.mjs'
-import { stageOrcadWindowsSecurity } from './lanyd-windows-security.mjs'
-import { stageOrcadWindowsRegistry } from './lanyd-windows-registry.mjs'
+import { computeLanydFullVersion } from './lanyd-artifact-version.mjs'
+import { assertSafeLanydBunOutDir } from './lanyd-bun-out-dir-guard.mjs'
+import { stageLanydMobileWebBundle } from './lanyd-mobile-web-bundle.mjs'
+import { stageLanydWindowsCliLauncher } from './lanyd-windows-cli-launcher.mjs'
+import { stageLanydWindowsProcessTree } from './lanyd-windows-process-tree.mjs'
+import { stageLanydWindowsSecurity } from './lanyd-windows-security.mjs'
+import { stageLanydWindowsRegistry } from './lanyd-windows-registry.mjs'
 import { resolveBuildSourceCommit } from '../../build-identity/build-source-commit.mjs'
 import { verifyNativeBinaryFormat } from '../../native-build/native-binary-format.mjs'
 import { windowsConptyRuntimeDir } from '../prebuilds/lanyd-prebuild-slot-contents.mjs'
@@ -71,18 +71,18 @@ const SERVER_TARGET_TO_BUN_TARGET = {
   'win32-x64': 'bun-windows-x64-baseline'
 }
 
-const rawTarget = argValue('--target') ?? process.env.ORCAD_BUN_TARGET ?? null
+const rawTarget = argValue('--target') ?? process.env.LANYD_BUN_TARGET ?? null
 const bunTarget = rawTarget ? (SERVER_TARGET_TO_BUN_TARGET[rawTarget] ?? rawTarget) : null
-const bunExecutable = process.env.ORCAD_BUN_EXECUTABLE || 'bun'
-const explicitDisableAot = argv.includes('--no-aot') || process.env.ORCAD_BUN_AOT === '0'
+const bunExecutable = process.env.LANYD_BUN_EXECUTABLE || 'bun'
+const explicitDisableAot = argv.includes('--no-aot') || process.env.LANYD_BUN_AOT === '0'
 const explicitEnableAot =
-  !explicitDisableAot && (argv.includes('--aot') || process.env.ORCAD_BUN_AOT === '1')
-const enableTrim = argv.includes('--trim') || process.env.ORCAD_BUN_TRIM === '1'
+  !explicitDisableAot && (argv.includes('--aot') || process.env.LANYD_BUN_AOT === '1')
+const enableTrim = argv.includes('--trim') || process.env.LANYD_BUN_TRIM === '1'
 const keepFunctionSource = argv.includes('--keep-function-source')
 const outDir = resolve(
   argValue('--out-dir') ??
     argValue('--out') ??
-    process.env.ORCAD_BUN_OUT_DIR ??
+    process.env.LANYD_BUN_OUT_DIR ??
     join(ROOT, 'out', 'lanyd-bun')
 )
 const shouldSmoke = argv.includes('--smoke')
@@ -145,14 +145,14 @@ const allowAotCodeFromDisk =
   !argv.includes('--no-aot-allow-code-from-disk') &&
   (enableAot ||
     argv.includes('--aot-allow-code-from-disk') ||
-    process.env.ORCAD_BUN_AOT_ALLOW_CODE_FROM_DISK === '1')
+    process.env.LANYD_BUN_AOT_ALLOW_CODE_FROM_DISK === '1')
 const formatOptions = targetLibc ? { libc: targetLibc } : {}
 const exeSuffix = isWindowsTarget ? '.exe' : ''
-const orcadBinPath = join(outDir, `lanyd${exeSuffix}`)
+const lanydBinPath = join(outDir, `lanyd${exeSuffix}`)
 
 function resolveRustBinary(crateName, binName) {
   const filename = `${binName}${exeSuffix}`
-  const explicitDir = process.env.ORCAD_RUST_BIN_DIR
+  const explicitDir = process.env.LANYD_RUST_BIN_DIR
   const targetQualified = [
     ...(explicitDir
       ? [join(explicitDir, serverTarget, filename), join(explicitDir, buildTargetKey, filename)]
@@ -198,11 +198,11 @@ function resolveRustBinary(crateName, binName) {
 }
 
 const allowUnsafeOutDir =
-  argv.includes('--allow-unsafe-out-dir') || process.env.ORCAD_BUN_ALLOW_UNSAFE_OUT_DIR === '1'
+  argv.includes('--allow-unsafe-out-dir') || process.env.LANYD_BUN_ALLOW_UNSAFE_OUT_DIR === '1'
 // Generous: a first run of a fresh ~100MB binary can sit behind an AV/Gatekeeper scan on CI.
 const SMOKE_PROBE_TIMEOUT_MS = 60_000
 const SMOKE_SHUTDOWN_TIMEOUT_MS = 15_000
-assertSafeOrcadBunOutDir(outDir, {
+assertSafeLanydBunOutDir(outDir, {
   root: ROOT,
   tmpDir: tmpdir(),
   runnerTemp: process.env.RUNNER_TEMP ?? '',
@@ -213,20 +213,20 @@ mkdirSync(join(outDir, 'bin'), { recursive: true })
 
 // 1. Compile the main `lanyd` executable via `bun build --compile`.
 // Disable CWD `.env` and `bunfig.toml` autoloading so an untrusted working directory cannot inject preload scripts or env vars.
-const ORCAD_BUN_ENTRY_POINT = 'config/scripts/lanyd-distribution/server-bundle/lanyd-bun-entry.ts'
-const bunExternalModules = [...ORCAD_EXTERNAL_MODULES, 'cpu-features']
+const LANYD_BUN_ENTRY_POINT = 'config/scripts/lanyd-distribution/server-bundle/lanyd-bun-entry.ts'
+const bunExternalModules = [...LANYD_EXTERNAL_MODULES, 'cpu-features']
 const rootPackageVersion = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version
 const bunArgs = [
   'build',
-  join(ROOT, ORCAD_BUN_ENTRY_POINT),
+  join(ROOT, LANYD_BUN_ENTRY_POINT),
   '--compile',
   '--minify',
   '--no-compile-autoload-dotenv',
   '--no-compile-autoload-bunfig',
   '--define',
-  `__ORCA_CLI_VERSION__=${JSON.stringify(rootPackageVersion)}`,
+  `__LANY_CLI_VERSION__=${JSON.stringify(rootPackageVersion)}`,
   '--define',
-  `__ORCA_BUN_AOT__=${enableAot ? 'true' : 'false'}`,
+  `__LANY_BUN_AOT__=${enableAot ? 'true' : 'false'}`,
   ...(enableAot
     ? [
         '--aot',
@@ -236,7 +236,7 @@ const bunArgs = [
       ]
     : []),
   '--outfile',
-  orcadBinPath,
+  lanydBinPath,
   // Native --aot compiles directly for the host without fetching remote cross-compile targets.
   ...(!enableAot && effectiveBunTarget ? [`--target=${effectiveBunTarget}`] : []),
   ...bunExternalModules.flatMap((mod) => ['--external', mod])
@@ -246,10 +246,10 @@ if (compileResult.status !== 0) {
   throw new Error(`bun build --compile failed with exit code ${compileResult.status ?? 'unknown'}`)
 }
 if (!isWindowsTarget) {
-  chmodSync(orcadBinPath, 0o755)
+  chmodSync(lanydBinPath, 0o755)
 }
-verifyNativeBinaryFormat(orcadBinPath, targetPlatform, targetArch, formatOptions)
-const buildHash = createHash('sha256').update(readFileSync(orcadBinPath)).digest('hex').slice(0, 16)
+verifyNativeBinaryFormat(lanydBinPath, targetPlatform, targetArch, formatOptions)
+const buildHash = createHash('sha256').update(readFileSync(lanydBinPath)).digest('hex').slice(0, 16)
 writeFileSync(join(outDir, '.build-hash'), `${buildHash}\n`)
 writeFileSync(join(outDir, '.aot'), enableAot ? '1\n' : '0\n')
 
@@ -274,7 +274,7 @@ for (const [crateName, binName, required] of [
   if (!source) {
     if (required) {
       throw new Error(
-        `[build-lanyd-bun] Required native binary ${binName}${exeSuffix} not found for ${serverTarget}; build native/${crateName} or set ORCAD_RUST_BIN_DIR.`
+        `[build-lanyd-bun] Required native binary ${binName}${exeSuffix} not found for ${serverTarget}; build native/${crateName} or set LANYD_RUST_BIN_DIR.`
       )
     }
     continue
@@ -287,47 +287,47 @@ for (const [crateName, binName, required] of [
   verifyNativeBinaryFormat(dest, targetPlatform, targetArch, formatOptions)
 }
 
-// 3. Build child worker scripts flat beside `lanyd` and the bundled `orca` CLI entry.
+// 3. Build child worker scripts flat beside `lanyd` and the bundled `lany` CLI entry.
 await Promise.all([
-  ...Object.values(ORCAD_CHILD_ENTRY_POINTS).map((entry) =>
+  ...Object.values(LANYD_CHILD_ENTRY_POINTS).map((entry) =>
     build({
-      ...ORCAD_COMMONJS_MODULE_OPTIONS,
+      ...LANYD_COMMONJS_MODULE_OPTIONS,
       entryPoints: [join(ROOT, entry)],
       bundle: true,
       platform: 'node',
-      target: ORCAD_SERVER_BUILD_TARGET,
+      target: LANYD_SERVER_BUILD_TARGET,
       format: 'cjs',
-      outfile: join(outDir, orcadChildOutputFilename(entry)),
-      external: ORCAD_EXTERNAL_MODULES,
-      plugins: ORCAD_BUNDLE_PLUGINS,
+      outfile: join(outDir, lanydChildOutputFilename(entry)),
+      external: LANYD_EXTERNAL_MODULES,
+      plugins: LANYD_BUNDLE_PLUGINS,
       minify: true,
       sourcemap: false,
       define: {
-        ...ORCAD_COMMONJS_MODULE_OPTIONS.define,
+        ...LANYD_COMMONJS_MODULE_OPTIONS.define,
         'process.env.NODE_ENV': '"production"'
       },
       logLevel: 'error'
     })
   ),
-  buildOrcadCli(join(outDir, ORCAD_CLI_ENTRY_FILENAME))
+  buildLanydCli(join(outDir, LANYD_CLI_ENTRY_FILENAME))
 ])
 const { version: cliVersion } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
-const cliPackagePath = join(outDir, ORCAD_CLI_PACKAGE_FILENAME)
+const cliPackagePath = join(outDir, LANYD_CLI_PACKAGE_FILENAME)
 mkdirSync(dirname(cliPackagePath), { recursive: true })
 writeFileSync(
   cliPackagePath,
   `${JSON.stringify({ type: 'commonjs', private: true, version: cliVersion, commit: resolveBuildSourceCommit() })}\n`
 )
-writeFileSync(join(outDir, ORCAD_SERVER_TARGET_FILENAME), `${serverTarget}\n`)
+writeFileSync(join(outDir, LANYD_SERVER_TARGET_FILENAME), `${serverTarget}\n`)
 
 // 3b. On Windows targets, stage N-API addons, `bin/lany.exe`, and bundled ConPTY (`bin/conpty/{conpty.dll,OpenConsole.exe}`).
 if (isWindowsTarget) {
-  stageOrcadWindowsProcessTree(ROOT, outDir, buildTargetKey)
-  stageOrcadWindowsSecurity(ROOT, outDir, buildTargetKey)
-  stageOrcadWindowsRegistry(ROOT, outDir, buildTargetKey)
-  stageOrcadWindowsCliLauncher(ROOT, outDir, buildTargetKey)
+  stageLanydWindowsProcessTree(ROOT, outDir, buildTargetKey)
+  stageLanydWindowsSecurity(ROOT, outDir, buildTargetKey)
+  stageLanydWindowsRegistry(ROOT, outDir, buildTargetKey)
+  stageLanydWindowsCliLauncher(ROOT, outDir, buildTargetKey)
   verifyNativeBinaryFormat(
-    join(outDir, ...ORCAD_WINDOWS_CLI_LAUNCHER_FILENAME.split('/')),
+    join(outDir, ...LANYD_WINDOWS_CLI_LAUNCHER_FILENAME.split('/')),
     'win32',
     targetArch
   )
@@ -350,10 +350,10 @@ if (isWindowsTarget) {
 }
 
 // 4. Stage static runtime assets (emoji shortcodes, ripgrep + licenses, computer-use runtimes, mobile-web, native-chat visuals).
-const emojiDest = join(outDir, ORCAD_EMOJI_SHORTCODE_DATASET)
+const emojiDest = join(outDir, LANYD_EMOJI_SHORTCODE_DATASET)
 mkdirSync(dirname(emojiDest), { recursive: true })
 copyFileSync(join(ROOT, 'src/shared/text/emojibase-en-shortcodes.json'), emojiDest)
-const [, ripgrepPlatform, ripgrepName] = orcadRipgrepArtifact(buildTargetKey).split('/')
+const [, ripgrepPlatform, ripgrepName] = lanydRipgrepArtifact(buildTargetKey).split('/')
 const ripgrepSrc = join(
   ROOT,
   'node_modules',
@@ -382,14 +382,14 @@ cpSync(join(ROOT, 'resources', 'licenses', 'ripgrep'), join(outDir, 'ripgrep', '
 cpSync(join(ROOT, 'resources', 'native-chat-visuals'), join(outDir, 'native-chat-visuals'), {
   recursive: true
 })
-for (const artifact of ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
+for (const artifact of LANYD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
   mkdirSync(dirname(join(outDir, artifact)), { recursive: true })
   copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(outDir, ...artifact.split('/')))
 }
 let stagedAgentBrowserFilename = null
-if (process.env.ORCAD_OMIT_AGENT_BROWSER === '0') {
+if (process.env.LANYD_OMIT_AGENT_BROWSER === '0') {
   const browserLibc = targetLibc ?? 'glibc'
-  const browserName = orcadAgentBrowserNativeName(targetPlatform, targetArch, browserLibc)
+  const browserName = lanydAgentBrowserNativeName(targetPlatform, targetArch, browserLibc)
   const browserSrc = join(
     ROOT,
     'node_modules',
@@ -406,17 +406,17 @@ if (process.env.ORCAD_OMIT_AGENT_BROWSER === '0') {
   }
 }
 if (existsSync(join(ROOT, 'out', 'mobile-web', 'manifest.json'))) {
-  stageOrcadMobileWebBundle(outDir)
+  stageLanydMobileWebBundle(outDir)
 }
 
 // Compute `.version` after all staged assets are in place (covers CLI, workers, addons, and assets
 // even when `out/mobile-web/manifest.json` is absent).
-const fullVersion = computeOrcadFullVersion(outDir, {
+const fullVersion = computeLanydFullVersion(outDir, {
   target: serverTarget,
   agentBrowserFilename: stagedAgentBrowserFilename,
   standalone: true
 })
-writeFileSync(join(outDir, ORCAD_VERSION_FILENAME), `${fullVersion}\n`)
+writeFileSync(join(outDir, LANYD_VERSION_FILENAME), `${fullVersion}\n`)
 
 console.log(
   `[build-lanyd-bun] Built Bun standalone lanyd in ${outDir} (target=${effectiveBunTarget ?? buildTargetKey}, aot=${enableAot ? 'on' : 'off'}, trim=${enableTrim ? 'on' : 'off'}, buildHash=${buildHash})`
@@ -435,7 +435,7 @@ if (shouldSmoke) {
     if (hashFile !== expectedBuildHash) {
       throw new Error(`.build-hash mismatch: got ${hashFile}, expected ${expectedBuildHash}`)
     }
-    const versionCheck = spawnSync(orcadBinPath, ['--version'], {
+    const versionCheck = spawnSync(lanydBinPath, ['--version'], {
       cwd: isolatedCwd,
       encoding: 'utf8',
       timeout: SMOKE_PROBE_TIMEOUT_MS
@@ -449,7 +449,7 @@ if (shouldSmoke) {
         `Version check failed (expected ${fullVersion}): status=${versionCheck.status} signal=${versionCheck.signal} error=${versionCheck.error?.message ?? 'none'} stdout=${versionCheck.stdout} stderr=${versionCheck.stderr}`
       )
     }
-    const cliVersionCheck = spawnSync(orcadBinPath, ['--orca-internal-child', 'cli', '--version'], {
+    const cliVersionCheck = spawnSync(lanydBinPath, ['--lany-internal-child', 'cli', '--version'], {
       cwd: isolatedCwd,
       encoding: 'utf8',
       timeout: SMOKE_PROBE_TIMEOUT_MS
@@ -464,8 +464,8 @@ if (shouldSmoke) {
       )
     }
     const ownerAdmissionCheck = spawnSync(
-      orcadBinPath,
-      ['--orca-internal-child', 'owner-admission', '[]'],
+      lanydBinPath,
+      ['--lany-internal-child', 'owner-admission', '[]'],
       {
         cwd: isolatedCwd,
         encoding: 'utf8',
@@ -481,7 +481,7 @@ if (shouldSmoke) {
         `Internal owner-admission check failed: status=${ownerAdmissionCheck.status} stdout=${ownerAdmissionCheck.stdout} stderr=${ownerAdmissionCheck.stderr}`
       )
     }
-    const preflight = spawnSync(orcadBinPath, ['--lanyd-native-preflight'], {
+    const preflight = spawnSync(lanydBinPath, ['--lanyd-native-preflight'], {
       cwd: isolatedCwd,
       encoding: 'utf8',
       timeout: SMOKE_PROBE_TIMEOUT_MS
@@ -491,7 +491,7 @@ if (shouldSmoke) {
         `Native preflight failed (status=${preflight.status} signal=${preflight.signal} error=${preflight.error?.message ?? 'none'}): ${preflight.stdout} ${preflight.stderr}`
       )
     }
-    const loadCheck = spawnSync(orcadBinPath, ['--lanyd-smoke-load-check'], {
+    const loadCheck = spawnSync(lanydBinPath, ['--lanyd-smoke-load-check'], {
       cwd: isolatedCwd,
       encoding: 'utf8',
       timeout: SMOKE_PROBE_TIMEOUT_MS
@@ -504,9 +504,9 @@ if (shouldSmoke) {
     const userDataDir = join(isolatedCwd, 'user-data')
     mkdirSync(userDataDir, { recursive: true })
     await new Promise((resolveSmoke, rejectSmoke) => {
-      const child = spawn(orcadBinPath, ['--port', '0', '--json', '--no-pairing'], {
+      const child = spawn(lanydBinPath, ['--port', '0', '--json', '--no-pairing'], {
         cwd: isolatedCwd,
-        env: { ...process.env, ORCA_USER_DATA: userDataDir },
+        env: { ...process.env, LANY_USER_DATA: userDataDir },
         stdio: ['ignore', 'pipe', 'pipe']
       })
       let stdout = ''
@@ -523,10 +523,10 @@ if (shouldSmoke) {
       }, 15_000)
       child.stdout.on('data', (chunk) => {
         stdout += chunk.toString('utf8')
-        if (!settled && stdout.includes('"orca_server_ready"')) {
+        if (!settled && stdout.includes('"lany_server_ready"')) {
           settled = true
           clearTimeout(timer)
-          const readyLine = stdout.split('\n').find((line) => line.includes('"orca_server_ready"'))
+          const readyLine = stdout.split('\n').find((line) => line.includes('"lany_server_ready"'))
           const ready = readyLine ? JSON.parse(readyLine) : null
           if (ready?.health?.terminalDaemon?.state !== 'live') {
             child.kill('SIGKILL')

@@ -124,7 +124,7 @@ export function MobileBotWebhookDetail(props: DetailProps) {
         <ListGroup>
           <HostUpdateNotice
             variant="row"
-            feature={t('bots.webhooks.needsNewerOrca', 'Webhooks need a newer version.')}
+            feature={t('bots.webhooks.needsNewerLany', 'Webhooks need a newer version.')}
           />
         </ListGroup>
       ) : props.hostLine ? (

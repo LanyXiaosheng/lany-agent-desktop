@@ -81,7 +81,7 @@ export function defaultPluginShotPath(dir: string, pluginKey: string, panelId: s
 
 /** The PNG lands on the machine that runs the CLI, also with --environment. */
 export function resolveLocalShotPath(ctx: HandlerContext, value: string): string {
-  if (process.env.ORCA_CLI_CWD) {
+  if (process.env.LANY_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
       'lany plugin shot writes the PNG on the machine that runs it, but this shell forwards lany to the Lany Agent host. Run it on the machine that should keep the image.'

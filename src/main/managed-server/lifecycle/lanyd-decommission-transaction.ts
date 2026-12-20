@@ -1,52 +1,52 @@
 // Only process-exited may commit; dispatched phases nest under prepared for released readers.
 import {
-  serializeOrcadActivationRecord,
+  serializeLanydActivationRecord,
   withDeactivatedVersion,
   withDeactivatedVersionCommitted,
-  type OrcadActivationRecord
+  type LanydActivationRecord
 } from '../activation/lanyd-activation-record'
-import { ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from '../activation/lanyd-activation-transaction-schema'
-import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import { LANYD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from '../activation/lanyd-activation-transaction-schema'
+import type { LanydManagedStopRequest } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 
-export type OrcadDecommissionTransaction = {
-  schemaVersion: typeof ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
+export type LanydDecommissionTransaction = {
+  schemaVersion: typeof LANYD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
   transactionId: string
   operation: 'decommission'
   phase: 'prepared' | 'stop-dispatched' | 'process-exited'
   startedAt: string
   updatedAt: string
   activeVersion: string
-  recordBefore: OrcadActivationRecord
-  recordAfter: OrcadActivationRecord
-  request: OrcadManagedStopRequest | null
+  recordBefore: LanydActivationRecord
+  recordAfter: LanydActivationRecord
+  request: LanydManagedStopRequest | null
 }
 
 /** Released desktops drop this field. */
-type OrcadDecommissionDispatch = {
+type LanydDecommissionDispatch = {
   phase: 'stop-dispatched' | 'process-exited'
-  request: OrcadManagedStopRequest
+  request: LanydManagedStopRequest
 }
 
-type OrcadDecommissionJournal = Omit<OrcadDecommissionTransaction, 'phase' | 'request'> & {
+type LanydDecommissionJournal = Omit<LanydDecommissionTransaction, 'phase' | 'request'> & {
   phase: 'prepared'
   request: null
-  dispatched?: OrcadDecommissionDispatch
+  dispatched?: LanydDecommissionDispatch
 }
 
-export type OrcadDecommissionRecoveryPlan =
-  | { action: 'confirm-decommissioned'; version: string; record: OrcadActivationRecord | null }
+export type LanydDecommissionRecoveryPlan =
+  | { action: 'confirm-decommissioned'; version: string; record: LanydActivationRecord | null }
   /** Completion or cancellation must settle a possibly delivered request. */
-  | { action: 'resume-stop'; request: OrcadManagedStopRequest; record: OrcadActivationRecord }
+  | { action: 'resume-stop'; request: LanydManagedStopRequest; record: LanydActivationRecord }
   | { action: 'keep-serving'; version: string }
 
-export function createOrcadDecommissionTransaction(options: {
+export function createLanydDecommissionTransaction(options: {
   transactionId: string
-  recordBefore: OrcadActivationRecord & { active: string }
+  recordBefore: LanydActivationRecord & { active: string }
   now: Date
-}): OrcadDecommissionTransaction {
+}): LanydDecommissionTransaction {
   const timestamp = options.now.toISOString()
   return {
-    schemaVersion: ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
+    schemaVersion: LANYD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
     transactionId: options.transactionId,
     operation: 'decommission',
     phase: 'prepared',
@@ -59,41 +59,41 @@ export function createOrcadDecommissionTransaction(options: {
   }
 }
 
-export function withOrcadDecommissionStopDispatched(
-  transaction: OrcadDecommissionTransaction,
-  request: OrcadManagedStopRequest,
+export function withLanydDecommissionStopDispatched(
+  transaction: LanydDecommissionTransaction,
+  request: LanydManagedStopRequest,
   now: Date
-): OrcadDecommissionTransaction {
+): LanydDecommissionTransaction {
   return { ...transaction, phase: 'stop-dispatched', updatedAt: now.toISOString(), request }
 }
 
-export function withOrcadDecommissionProcessExited(
-  transaction: OrcadDecommissionTransaction,
+export function withLanydDecommissionProcessExited(
+  transaction: LanydDecommissionTransaction,
   now: Date
-): OrcadDecommissionTransaction {
+): LanydDecommissionTransaction {
   return { ...transaction, phase: 'process-exited', updatedAt: now.toISOString() }
 }
 
 /** Keep top-level prepared so released readers relaunch the recorded build instead of downgrading.
  * Their parser drops dispatched; their completed-stop path loses activeAppVersion protection. */
-export function orcadDecommissionJournal(
-  transaction: OrcadDecommissionTransaction
-): OrcadDecommissionJournal {
+export function lanydDecommissionJournal(
+  transaction: LanydDecommissionTransaction
+): LanydDecommissionJournal {
   const { phase, request, ...rest } = transaction
   return phase === 'prepared' || !request
     ? { ...rest, phase: 'prepared', request: null }
     : { ...rest, phase: 'prepared', request: null, dispatched: { phase, request } }
 }
 
-export function orcadDecommissionTransactionDefect(
-  transaction: OrcadDecommissionTransaction
+export function lanydDecommissionTransactionDefect(
+  transaction: LanydDecommissionTransaction
 ): string | null {
   if (transaction.recordBefore.active !== transaction.activeVersion) {
     return 'decommission version does not match recordBefore'
   }
   if (
-    serializeOrcadActivationRecord(transaction.recordAfter) !==
-    serializeOrcadActivationRecord(withDeactivatedVersion(transaction.recordBefore))
+    serializeLanydActivationRecord(transaction.recordAfter) !==
+    serializeLanydActivationRecord(withDeactivatedVersion(transaction.recordBefore))
   ) {
     return 'recordAfter is not the deactivated recordBefore'
   }
@@ -103,10 +103,10 @@ export function orcadDecommissionTransactionDefect(
   return null
 }
 
-export function planOrcadDecommissionRecovery(
-  transaction: OrcadDecommissionTransaction,
+export function planLanydDecommissionRecovery(
+  transaction: LanydDecommissionTransaction,
   committed: boolean
-): OrcadDecommissionRecoveryPlan {
+): LanydDecommissionRecoveryPlan {
   if (committed) {
     return { action: 'confirm-decommissioned', version: transaction.activeVersion, record: null }
   }
@@ -114,22 +114,22 @@ export function planOrcadDecommissionRecovery(
     return {
       action: 'confirm-decommissioned',
       version: transaction.activeVersion,
-      record: committedOrcadDecommissionRecord(transaction)
+      record: committedLanydDecommissionRecord(transaction)
     }
   }
   if (transaction.phase === 'stop-dispatched' && transaction.request) {
     return {
       action: 'resume-stop',
       request: transaction.request,
-      record: committedOrcadDecommissionRecord(transaction)
+      record: committedLanydDecommissionRecord(transaction)
     }
   }
   return { action: 'keep-serving', version: transaction.activeVersion }
 }
 
 /** Preserve advisory fields alongside the journaled recordAfter. */
-export function committedOrcadDecommissionRecord(
-  transaction: OrcadDecommissionTransaction
-): OrcadActivationRecord {
+export function committedLanydDecommissionRecord(
+  transaction: LanydDecommissionTransaction
+): LanydActivationRecord {
   return withDeactivatedVersionCommitted(transaction.recordBefore)
 }

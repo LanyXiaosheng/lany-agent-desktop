@@ -5,10 +5,10 @@ import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
 import {
   machineKeyOf,
   namedMachineHome,
-  ORCAD_MACHINE_NAME_PROBE,
-  parseOrcadMachineNameProbe
+  LANYD_MACHINE_NAME_PROBE,
+  parseLanydMachineNameProbe
 } from './lanyd-machine-name-home'
-import { ORCAD_ACTIVATION_FILENAME } from '../activation/lanyd-activation-record'
+import { LANYD_ACTIVATION_FILENAME } from '../activation/lanyd-activation-record'
 import { parseDarwinPlatformUuid } from '../../persistence/profile-state/access/profile-state-access-identity'
 import {
   joinRemotePath,
@@ -17,11 +17,11 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 
-export const ORCAD_MACHINE_CLAIM_FILENAME = 'lanyd-machine.json'
-export const ORCAD_MACHINE_HOMES_DIRNAME = 'hosts'
-export const ORCAD_MACHINE_CLAIM_SCHEMA_VERSION = 1
+export const LANYD_MACHINE_CLAIM_FILENAME = 'lanyd-machine.json'
+export const LANYD_MACHINE_HOMES_DIRNAME = 'hosts'
+export const LANYD_MACHINE_CLAIM_SCHEMA_VERSION = 1
 
-const SECTION = '__ORCA_MACHINE_HOME_SECTION__'
+const SECTION = '__LANY_MACHINE_HOME_SECTION__'
 const CLAIM_ABSENT = 'ABSENT'
 const CLAIM_PRESENT = 'PRESENT'
 const RECORD_MAX_BYTES = 4096
@@ -49,7 +49,7 @@ const LOCAL_FILESYSTEM_TYPES = new Set([
   'hfsplus'
 ])
 
-type OrcadMachineIdentity = {
+type LanydMachineIdentity = {
   /** Path-safe hash; raw machine identity is not persisted in the claim. */
   key: string
   /** Match the identity recorded by profile-state owners. */
@@ -57,15 +57,15 @@ type OrcadMachineIdentity = {
   hostname: string | null
 }
 
-type OrcadMachineClaimRead =
+type LanydMachineClaimRead =
   | { state: 'absent' }
   | { state: 'present'; machineKey: string }
   | { state: 'unreadable'; reason: string }
 
-export type OrcadMachineHomeProbe = {
+export type LanydMachineHomeProbe = {
   loginHome: string
-  identity: OrcadMachineIdentity | null
-  claim: OrcadMachineClaimRead
+  identity: LanydMachineIdentity | null
+  claim: LanydMachineClaimRead
   /** Include live and crashed owners when attributing shared-home state. */
   dataRootOwners: readonly {
     host: string | null
@@ -75,25 +75,25 @@ export type OrcadMachineHomeProbe = {
   loginHomeInstalled: boolean
   /** Local disks cannot belong to another machine's live server. */
   homeOnLocalDisk: boolean
-  /** Raw ORCA_MACHINE_NAME; invalid names refuse rather than fall back silently. */
+  /** Raw LANY_MACHINE_NAME; invalid names refuse rather than fall back silently. */
   machineName: string | null
 }
 
-export type OrcadMachineHomeDecision =
+export type LanydMachineHomeDecision =
   | { kind: 'login-home' }
   | { kind: 'claim'; machineKey: string }
   | { kind: 'machine-home'; machineKey: string }
   /** Shared pre-claim installs require attribution before takeover. */
-  | { kind: 'unresolved'; machineKey: string; cause: OrcadMachineOwnershipUnresolvedCause }
+  | { kind: 'unresolved'; machineKey: string; cause: LanydMachineOwnershipUnresolvedCause }
 
-type OrcadMachineOwnershipUnresolvedCause = 'stopped-install' | 'unattributed-owner'
+type LanydMachineOwnershipUnresolvedCause = 'stopped-install' | 'unattributed-owner'
 
 /** Probe home ownership once, using the same machine identity sources as profile-state access. */
-export function orcadMachineHomeProbeCommand(host: RemoteHostPlatform): string {
-  const claim = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}`)}`
+export function lanydMachineHomeProbeCommand(host: RemoteHostPlatform): string {
+  const claim = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${LANYD_MACHINE_CLAIM_FILENAME}`)}`
   const access = `"$HOME"/${quotePosixShell(ACCESS_ROOT)}`
-  const homes = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}`)}`
-  const activation = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_ACTIVATION_FILENAME}`)}`
+  const homes = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${LANYD_MACHINE_HOMES_DIRNAME}`)}`
+  const activation = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${LANYD_ACTIVATION_FILENAME}`)}`
   return [
     `printf '%s\\n' "$HOME"; echo ${SECTION};`,
     host.os === 'darwin'
@@ -102,7 +102,7 @@ export function orcadMachineHomeProbeCommand(host: RemoteHostPlatform): string {
         ' /usr/sbin/ioreg -rd1 -c IOPlatformExpertDevice 2>/dev/null; } | grep IOPlatformUUID;'
       : 'cat /etc/machine-id 2>/dev/null;',
     `echo; echo ${SECTION}; uname -n 2>/dev/null; echo;`,
-    `${ORCAD_MACHINE_NAME_PROBE} echo ${SECTION};`,
+    `${LANYD_MACHINE_NAME_PROBE} echo ${SECTION};`,
     // Full disks can leave an empty claim; publication can replace it.
     `if { [ ! -e ${claim} ] && [ ! -L ${claim} ]; } || { [ -f ${claim} ] && [ ! -s ${claim} ]; };`,
     `then echo ${CLAIM_ABSENT};`,
@@ -118,10 +118,10 @@ export function orcadMachineHomeProbeCommand(host: RemoteHostPlatform): string {
   ].join(' ')
 }
 
-export function parseOrcadMachineHomeProbe(
+export function parseLanydMachineHomeProbe(
   output: string,
   host: RemoteHostPlatform
-): OrcadMachineHomeProbe {
+): LanydMachineHomeProbe {
   const sections = output.split(new RegExp(`^${SECTION}$`, 'mu'))
   if (sections.length !== (host.os === 'darwin' ? 8 : 9)) {
     throw new Error('lanyd machine-home probe returned no verifiable answer')
@@ -136,10 +136,10 @@ export function parseOrcadMachineHomeProbe(
   }
   return {
     loginHome,
-    identity: orcadMachineIdentity(
+    identity: lanydMachineIdentity(
       host,
       machineRaw.trim(),
-      hostnameLines.find((line) => line && !line.startsWith('ORCA_')) ?? ''
+      hostnameLines.find((line) => line && !line.startsWith('LANY_')) ?? ''
     ),
     claim: parseClaimSection(claimRaw.trim()),
     dataRootOwners: ownersRaw
@@ -155,16 +155,16 @@ export function parseOrcadMachineHomeProbe(
     homeOnLocalDisk: filesystemType
       ? LOCAL_FILESYSTEM_TYPES.has(filesystemType)
       : dfSource.startsWith('/dev/'),
-    ...parseOrcadMachineNameProbe(hostnameLines)
+    ...parseLanydMachineNameProbe(hostnameLines)
   }
 }
 
 /** Prefer stable Linux machine-id or macOS hardware UUID over hostnames; missing identity retains login-home fallback. */
-export function orcadMachineIdentity(
+export function lanydMachineIdentity(
   host: RemoteHostPlatform,
   machineRaw: string,
   hostnameRaw: string
-): OrcadMachineIdentity | null {
+): LanydMachineIdentity | null {
   const machineIdentity =
     host.os === 'darwin'
       ? parseDarwinPlatformUuid(machineRaw)
@@ -179,17 +179,17 @@ export function orcadMachineIdentity(
   return { key, machineIdentity, hostname }
 }
 
-function parseClaimSection(raw: string): OrcadMachineClaimRead {
+function parseClaimSection(raw: string): LanydMachineClaimRead {
   if (raw === CLAIM_ABSENT) {
     return { state: 'absent' }
   }
   if (!raw.startsWith(CLAIM_PRESENT)) {
     return { state: 'unreadable', reason: 'the claim is not a regular file' }
   }
-  return parseOrcadMachineClaim(raw.slice(CLAIM_PRESENT.length).trim())
+  return parseLanydMachineClaim(raw.slice(CLAIM_PRESENT.length).trim())
 }
 
-export function parseOrcadMachineClaim(raw: string): OrcadMachineClaimRead {
+export function parseLanydMachineClaim(raw: string): LanydMachineClaimRead {
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
@@ -200,7 +200,7 @@ export function parseOrcadMachineClaim(raw: string): OrcadMachineClaimRead {
     typeof parsed === 'object' &&
     parsed !== null &&
     'schemaVersion' in parsed &&
-    parsed.schemaVersion === ORCAD_MACHINE_CLAIM_SCHEMA_VERSION &&
+    parsed.schemaVersion === LANYD_MACHINE_CLAIM_SCHEMA_VERSION &&
     'machineKey' in parsed &&
     typeof parsed.machineKey === 'string' &&
     /^[a-f0-9]{16}$/u.test(parsed.machineKey)
@@ -210,7 +210,7 @@ export function parseOrcadMachineClaim(raw: string): OrcadMachineClaimRead {
   return { state: 'unreadable', reason: 'the claim has an unknown shape' }
 }
 
-function parseOwnerLine(line: string): OrcadMachineHomeProbe['dataRootOwners'][number] | null {
+function parseOwnerLine(line: string): LanydMachineHomeProbe['dataRootOwners'][number] | null {
   if (!line.startsWith('{')) {
     return null
   }
@@ -233,8 +233,8 @@ function parseOwnerLine(line: string): OrcadMachineHomeProbe['dataRootOwners'][n
 }
 
 function ownerMachine(
-  owner: OrcadMachineHomeProbe['dataRootOwners'][number],
-  identity: OrcadMachineIdentity,
+  owner: LanydMachineHomeProbe['dataRootOwners'][number],
+  identity: LanydMachineIdentity,
   host: RemoteHostPlatform
 ): 'this' | 'foreign' | 'unknown' {
   if (owner.machineIdentity) {
@@ -252,10 +252,10 @@ function ownerMachine(
 }
 
 /** Keep established machine homes stable; refuse ambiguous prior owners or unreadable claims before risking another machine's state. */
-export function decideOrcadMachineHome(
-  probe: OrcadMachineHomeProbe,
+export function decideLanydMachineHome(
+  probe: LanydMachineHomeProbe,
   host: RemoteHostPlatform
-): OrcadMachineHomeDecision {
+): LanydMachineHomeDecision {
   const { identity, claim } = probe
   // An explicit name never shares state by machine identity, which clones copy.
   if (probe.machineName) {
@@ -266,7 +266,7 @@ export function decideOrcadMachineHome(
   }
   if (claim.state === 'unreadable') {
     throw new Error(
-      `lanyd cannot tell which machine owns ${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}: ${claim.reason}`
+      `lanyd cannot tell which machine owns ${RELAY_REMOTE_DIR}/${LANYD_MACHINE_CLAIM_FILENAME}: ${claim.reason}`
     )
   }
   if (claim.state === 'present') {
@@ -290,13 +290,13 @@ export function decideOrcadMachineHome(
     : { kind: 'claim', machineKey: identity.key }
 }
 
-export function orcadMachineOwnershipUnresolvedMessage(
+export function lanydMachineOwnershipUnresolvedMessage(
   machineKey: string,
   hostname: string | null,
-  cause: OrcadMachineOwnershipUnresolvedCause = 'stopped-install'
+  cause: LanydMachineOwnershipUnresolvedCause = 'stopped-install'
 ): string {
-  const claim = JSON.stringify({ schemaVersion: ORCAD_MACHINE_CLAIM_SCHEMA_VERSION, machineKey })
-  const path = `~/${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}`
+  const claim = JSON.stringify({ schemaVersion: LANYD_MACHINE_CLAIM_SCHEMA_VERSION, machineKey })
+  const path = `~/${RELAY_REMOTE_DIR}/${LANYD_MACHINE_CLAIM_FILENAME}`
   const why =
     cause === 'stopped-install'
       ? 'that stopped server left no record of its own'
@@ -310,19 +310,19 @@ export function orcadMachineOwnershipUnresolvedMessage(
   )
 }
 
-export function orcadMachineHomeDir(
+export function lanydMachineHomeDir(
   host: RemoteHostPlatform,
   loginHome: string,
   machineKey: string
 ): string {
-  return joinRemotePath(host, loginHome, RELAY_REMOTE_DIR, ORCAD_MACHINE_HOMES_DIRNAME, machineKey)
+  return joinRemotePath(host, loginHome, RELAY_REMOTE_DIR, LANYD_MACHINE_HOMES_DIRNAME, machineKey)
 }
 
 /** Keep data roots shallow beside ~/.lany so long shared-home paths fit Unix socket limits. */
-export function orcadMachineDataRoot(
+export function lanydMachineDataRoot(
   host: RemoteHostPlatform,
   loginHome: string,
   machineKey: string
 ): string {
-  return joinRemotePath(host, loginHome, `.orca-${machineKey.slice(0, 8)}`)
+  return joinRemotePath(host, loginHome, `.lany-${machineKey.slice(0, 8)}`)
 }

@@ -9,8 +9,8 @@ import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/ag
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address-test-fixture'
-import { ORCA_CLI_SHELL_LAUNCHER } from '../../shared/cli/lany-cli-display-command'
+import { testLanySessionId } from '../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { LANY_CLI_SHELL_LAUNCHER } from '../../shared/cli/lany-cli-display-command'
 import { createClaudeJournalTranslator } from '../claude/structured/journal/claude-structured-journal-translation'
 import { claudeTurnLifecycleIdentity } from '../claude/structured/turns/claude-turn-lifecycle-item'
 import type { ClaudeJournalSnapshot } from '../claude/subagents/claude-subagent-journaled-identities'
@@ -55,7 +55,7 @@ let nextSessionCounter = 200
 
 async function createRealHarness(options?: { botKind?: 'bot' | 'bot-chat' }) {
   nextSessionCounter += 1
-  const sessionId = testOrcaSessionId(String(nextSessionCounter).padStart(8, '0'))
+  const sessionId = testLanySessionId(String(nextSessionCounter).padStart(8, '0'))
   const paneKey = chatPaneKey(sessionId)
   const journalDb = createFollowupJournalDb(sessionId)
 
@@ -309,14 +309,14 @@ async function createRealHarness(options?: { botKind?: 'bot' | 'bot-chat' }) {
       clientMessageId: `msg-${turnId}`,
       sentUuid: `sent-${turnId}`,
       turnId,
-      identity: { provider: 'orca', clientMessageId: `row-${turnId}` },
-      resultIdentity: { provider: 'orca', clientMessageId: `res-${turnId}` },
+      identity: { provider: 'lany', clientMessageId: `row-${turnId}` },
+      resultIdentity: { provider: 'lany', clientMessageId: `res-${turnId}` },
       running: {
         kind: 'turn',
         turnId,
         state: 'running',
         startedAt: at,
-        userItemId: `orca:${turnId}`
+        userItemId: `lany:${turnId}`
       }
     })
   }
@@ -522,14 +522,14 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
     expect(h.postedReplies()).toEqual([])
   })
 
-  it('10. backgrounded worker-start stays in Lany Agent (bot launcher and plain orca, live and restart) while echo mentioning worker-start and normal tasks post (B2)', async () => {
+  it('10. backgrounded worker-start stays in Lany Agent (bot launcher and plain lany, live and restart) while echo mentioning worker-start and normal tasks post (B2)', async () => {
     const h = await createRealHarness()
     const turn1ItemId = await h.startBg('ws', {
       tasks: [
         {
           toolUseId: 'toolu_ws_launcher',
           taskId: 'bg_ws_launcher',
-          command: `cd /repo && ${ORCA_CLI_SHELL_LAUNCHER} orchestration worker-start --worktree new-child --spec 'fix it'`
+          command: `cd /repo && ${LANY_CLI_SHELL_LAUNCHER} orchestration worker-start --worktree new-child --spec 'fix it'`
         },
         {
           toolUseId: 'toolu_ws_plain',
@@ -544,7 +544,7 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
         {
           toolUseId: 'toolu_ws_restart',
           taskId: 'bg_ws_restart',
-          command: `${ORCA_CLI_SHELL_LAUNCHER} orchestration worker-start --item 9 --spec 'review'`
+          command: `${LANY_CLI_SHELL_LAUNCHER} orchestration worker-start --item 9 --spec 'review'`
         },
         {
           toolUseId: 'toolu_cw_plain',
@@ -559,7 +559,7 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
         {
           toolUseId: 'toolu_echo_ws',
           taskId: 'bg_echo_ws',
-          command: `echo "${ORCA_CLI_SHELL_LAUNCHER} orchestration worker-start"`
+          command: `echo "${LANY_CLI_SHELL_LAUNCHER} orchestration worker-start"`
         },
         { toolUseId: 'toolu_normal', taskId: 'bg_normal', command: 'pnpm test' }
       ]
@@ -620,7 +620,7 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
         {
           toolUseId: 'toolu_upd_ws',
           taskId: 'bg_upd_ws',
-          command: `sleep 20 && ${ORCA_CLI_SHELL_LAUNCHER} orchestration worker-start --worktree new-child --spec 'noop'`
+          command: `sleep 20 && ${LANY_CLI_SHELL_LAUNCHER} orchestration worker-start --worktree new-child --spec 'noop'`
         },
         { toolUseId: 'toolu_upd_busy', taskId: 'bg_upd_busy', command: 'sleep 30 && echo BUSY' }
       ]

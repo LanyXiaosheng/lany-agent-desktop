@@ -11,7 +11,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type * as ProcessHost from '@orca/process-host'
+import type * as ProcessHost from '@lany/process-host'
 import { FD_CLOSING_EXEC_ARGS } from '../../daemon/launch/daemon-fd-closing-exec'
 import { relaunchWithoutNoNewPrivs } from './relaunch-without-no-new-privs'
 
@@ -25,7 +25,7 @@ const { relaunch, spawnProcess, spawned } = vi.hoisted(() => {
 })
 
 vi.mock('electron', () => ({ app: { relaunch } }))
-vi.mock('@orca/process-host', async (importActual) => {
+vi.mock('@lany/process-host', async (importActual) => {
   const actual = await importActual<typeof ProcessHost>()
   spawnProcess.mockImplementation((...args: Parameters<typeof actual.spawnProcess>) => {
     const child = actual.spawnProcess(...args)
@@ -35,7 +35,7 @@ vi.mock('@orca/process-host', async (importActual) => {
   return { spawnProcess }
 })
 
-const MOUNT = '/tmp/.mount_orcaAbc'
+const MOUNT = '/tmp/.mount_lanyAbc'
 const original = {
   platform: process.platform,
   execPath: process.execPath,
@@ -54,7 +54,7 @@ function simulate(platform: NodeJS.Platform, execPath: string, env: NodeJS.Proce
 beforeEach(() => {
   relaunch.mockReset()
   spawnProcess.mockClear()
-  scratch = mkdtempSync(join(tmpdir(), 'orca-relaunch-without-no-new-privs-'))
+  scratch = mkdtempSync(join(tmpdir(), 'lany-relaunch-without-no-new-privs-'))
 })
 
 afterEach(() => {
@@ -78,9 +78,9 @@ afterEach(() => {
 
 it.each<[NodeJS.Platform, Electron.RelaunchOptions?]>([
   ['darwin'],
-  ['win32', { execPath: 'C:\\Orca\\Lany.exe', args: ['--admin'] }]
+  ['win32', { execPath: 'C:\\Lany\\Lany.exe', args: ['--admin'] }]
 ])('keeps app.relaunch on %s', (platform, options) => {
-  simulate(platform, `${MOUNT}/lany-ide`, { APPIMAGE: '/home/u/orca.AppImage' })
+  simulate(platform, `${MOUNT}/lany-ide`, { APPIMAGE: '/home/u/lany.AppImage' })
   relaunch.mockReturnValue(false)
 
   expect(relaunchWithoutNoNewPrivs(options)).toBe(false)
@@ -107,7 +107,7 @@ describe.skipIf(process.platform !== 'linux')('Linux', () => {
   }
 
   beforeEach(() => {
-    appImage = join(scratch, 'orca.AppImage')
+    appImage = join(scratch, 'lany.AppImage')
     installed = join(scratch, 'opt', 'Lany Agent', 'lany-ide')
     output = join(scratch, 'relaunched')
     thisProcessPidFile = join(scratch, 'this-process.pid')
@@ -162,7 +162,7 @@ describe.skipIf(process.platform !== 'linux')('Linux', () => {
         '/bin/sh',
         '-c',
         expect.any(String),
-        'orca-relaunch',
+        'lany-relaunch',
         String(process.pid),
         appImage,
         ...args
@@ -182,7 +182,7 @@ describe.skipIf(process.platform !== 'linux')('Linux', () => {
   ])(
     'relaunches %s through the helper so it does not inherit NO_NEW_PRIVS',
     async (_, callerExecPath, expectedArgs) => {
-      simulate('linux', callerExecPath ? join(scratch, 'old-orca') : installed, {
+      simulate('linux', callerExecPath ? join(scratch, 'old-lany') : installed, {
         PATH: '/usr/bin:/bin'
       })
       process.argv = [process.execPath, '--open', '/home/u/repo']

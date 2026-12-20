@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { emptyOrcadActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
-import { CURRENT_ORCAD_DAEMON_PROTOCOL } from '../../managed-server/activation/lanyd-daemon-protocol-crossing'
-import { planOrcadUpdate } from '../../managed-server/activation/lanyd-update-plan'
+import { emptyLanydActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
+import { CURRENT_LANYD_DAEMON_PROTOCOL } from '../../managed-server/activation/lanyd-daemon-protocol-crossing'
+import { planLanydUpdate } from '../../managed-server/activation/lanyd-update-plan'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { readWslOrcadIncumbent, type WslOrcadIncumbentDependencies } from './wsl-lanyd-incumbent'
+import { readWslLanydIncumbent, type WslLanydIncumbentDependencies } from './wsl-lanyd-incumbent'
 
 const record = {
-  ...emptyOrcadActivationRecord(),
+  ...emptyLanydActivationRecord(),
   active: '0.1.0+old',
   activatedAt: '2026-11-01T00:00:00.000Z'
 }
@@ -15,8 +15,8 @@ const record = {
 type Wake = { outcome: 'unverifiable' } | { outcome: 'fenced' }
 
 async function incumbentAfterWake(wake: Wake) {
-  const census = vi.fn<WslOrcadIncumbentDependencies['census']>()
-  const dependencies: WslOrcadIncumbentDependencies = {
+  const census = vi.fn<WslLanydIncumbentDependencies['census']>()
+  const dependencies: WslLanydIncumbentDependencies = {
     wake: async () => wake,
     probe: vi.fn(),
     readBuildHash: vi.fn(),
@@ -24,7 +24,7 @@ async function incumbentAfterWake(wake: Wake) {
     census,
     provenStopped: vi.fn()
   }
-  const incumbent = await readWslOrcadIncumbent(
+  const incumbent = await readWslLanydIncumbent(
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a refused wake returns before any other context or slot field is read.
     { context: { activationRecord: record } as never, slot: {} as never },
     dependencies
@@ -34,26 +34,26 @@ async function incumbentAfterWake(wake: Wake) {
 }
 
 // An incumbent Lany Agent never started has no daemon to ask; blaming the daemon hid the real check (#51014).
-describe('readWslOrcadIncumbent when the incumbent cannot be woken', () => {
+describe('readWslLanydIncumbent when the incumbent cannot be woken', () => {
   it.each([false, 'live-terminals', true] as const)(
     'names the inconclusive liveness check, not a silent daemon (force %s)',
     async (force) => {
       const incumbent = await incumbentAfterWake({ outcome: 'unverifiable' })
       expect(incumbent.readiness).toBeNull()
       expect(incumbent.census.liveSessions).toBeNull()
-      const plan = planOrcadUpdate({
+      const plan = planLanydUpdate({
         record,
         candidateVersion: '0.1.0+new',
         census: incumbent.census,
-        candidateDaemonProtocol: CURRENT_ORCAD_DAEMON_PROTOCOL,
+        candidateDaemonProtocol: CURRENT_LANYD_DAEMON_PROTOCOL,
         force
       })
       expect(plan).toMatchObject({
         action: 'defer',
         code:
           force === true
-            ? 'orcad_update_daemon_protocol_unverifiable'
-            : 'orcad_update_terminal_census_unavailable'
+            ? 'lanyd_update_daemon_protocol_unverifiable'
+            : 'lanyd_update_terminal_census_unavailable'
       })
       expect(plan).not.toHaveProperty('forceable')
       const reason = 'reason' in plan ? plan.reason : ''
@@ -70,13 +70,13 @@ describe('readWslOrcadIncumbent when the incumbent cannot be woken', () => {
 })
 
 // An app update can end the incumbent for good; a wake that fails then must not defer forever (#52171).
-describe('readWslOrcadIncumbent when waking the incumbent fails', () => {
+describe('readWslLanydIncumbent when waking the incumbent fails', () => {
   async function failedWake(
-    provenStopped: WslOrcadIncumbentDependencies['provenStopped'],
-    failure = new Error('The lanyd never published an orca_server_ready line.')
+    provenStopped: WslLanydIncumbentDependencies['provenStopped'],
+    failure = new Error('The lanyd never published an lany_server_ready line.')
   ) {
-    const census = vi.fn<WslOrcadIncumbentDependencies['census']>()
-    const incumbent = await readWslOrcadIncumbent(
+    const census = vi.fn<WslLanydIncumbentDependencies['census']>()
+    const incumbent = await readWslLanydIncumbent(
       {
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a failed wake reads only the record and the slot paths.
         context: {
@@ -102,12 +102,12 @@ describe('readWslOrcadIncumbent when waking the incumbent fails', () => {
     return incumbent
   }
 
-  const plan = (census: Parameters<typeof planOrcadUpdate>[0]['census'], daemons?: number[]) =>
-    planOrcadUpdate({
+  const plan = (census: Parameters<typeof planLanydUpdate>[0]['census'], daemons?: number[]) =>
+    planLanydUpdate({
       record,
       candidateVersion: '0.1.0+new',
       census,
-      candidateDaemonProtocol: CURRENT_ORCAD_DAEMON_PROTOCOL,
+      candidateDaemonProtocol: CURRENT_LANYD_DAEMON_PROTOCOL,
       ...(daemons ? { hostDaemonProtocols: daemons } : {})
     })
 
@@ -115,7 +115,7 @@ describe('readWslOrcadIncumbent when waking the incumbent fails', () => {
     const incumbent = await failedWake(async () => true)
     expect(incumbent.readiness).toBeNull()
     expect(incumbent.census).toMatchObject({ incumbentStopped: true, inProcessSessions: 0 })
-    expect(incumbent.census.unansweredBecause).toContain('orca_server_ready')
+    expect(incumbent.census.unansweredBecause).toContain('lany_server_ready')
     expect(plan(incumbent.census, [])).toMatchObject({
       action: 'proceed',
       preservesLiveDaemon: false
@@ -128,13 +128,13 @@ describe('readWslOrcadIncumbent when waking the incumbent fails', () => {
     expect(incumbent.census.incumbentStopped).toBeUndefined()
     expect(plan(incumbent.census, [])).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_terminal_census_unavailable'
+      code: 'lanyd_update_terminal_census_unavailable'
     })
   })
 
   it('recounts as uncounted once another client started the incumbent', async () => {
     const provenStopped = vi
-      .fn<WslOrcadIncumbentDependencies['provenStopped']>()
+      .fn<WslLanydIncumbentDependencies['provenStopped']>()
       .mockResolvedValueOnce(true)
       .mockResolvedValue(false)
     const incumbent = await failedWake(provenStopped)

@@ -3,12 +3,12 @@ import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import { WslHostAccountChangedError } from '../lanyd/wsl-lanyd-account-facts'
 import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../lanyd/wsl-lanyd-host-user'
-import { recoverWslOrcad } from '../lanyd/wsl-lanyd-liveness-recovery'
-import { WslOrcadReconnectBackoff } from '../lanyd/wsl-lanyd-reconnect-backoff'
-import type { WslOrcadConnectionStatus } from '../lanyd/wsl-lanyd-connection-status'
-import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import { recoverWslLanyd } from '../lanyd/wsl-lanyd-liveness-recovery'
+import { WslLanydReconnectBackoff } from '../lanyd/wsl-lanyd-reconnect-backoff'
+import type { WslLanydConnectionStatus } from '../lanyd/wsl-lanyd-connection-status'
+import { UNVERIFIABLE_LANYD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import { retryableConnectFailure } from './wsl-host-connect-failure'
-import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
+import { LanydManagedIdentityError } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
 import {
   accountHoldingKey,
   connectAsPairedWslAccount,
@@ -37,12 +37,12 @@ const record: WslHostDeploymentRecord = {
 describe('a WSL host whose default account no longer serves its pairing', () => {
   it('is final for runtime calls and liveness, which shows it instead of reconnecting', async () => {
     expect(retryableConnectFailure('Ubuntu-24.04', changed)).toBe(changed)
-    const published: WslOrcadConnectionStatus[] = []
+    const published: WslLanydConnectionStatus[] = []
     let attempts = 0
-    await recoverWslOrcad(
+    await recoverWslLanyd(
       {
         distro: 'Ubuntu-24.04',
-        backoff: new WslOrcadReconnectBackoff(() => 0),
+        backoff: new WslLanydReconnectBackoff(() => 0),
         now: () => 0,
         current: () => true,
         wait: async () => {},
@@ -51,7 +51,7 @@ describe('a WSL host whose default account no longer serves its pairing', () => 
           attempts += 1
           throw changed
         },
-        collectCensus: async () => UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+        collectCensus: async () => UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
         arm: async () => {},
         readRunning: async () => ({ status: 'confirmed', distros: ['Ubuntu-24.04'] })
       },
@@ -64,10 +64,10 @@ describe('a WSL host whose default account no longer serves its pairing', () => 
   it('keeps backing off on a guessed foreign answer but stops on a sealed one', async () => {
     const run = async (error: Error): Promise<number> => {
       let attempts = 0
-      await recoverWslOrcad(
+      await recoverWslLanyd(
         {
           distro: 'Ubuntu-24.04',
-          backoff: new WslOrcadReconnectBackoff(() => 0),
+          backoff: new WslLanydReconnectBackoff(() => 0),
           now: () => 0,
           current: () => true,
           wait: async () => {},
@@ -76,7 +76,7 @@ describe('a WSL host whose default account no longer serves its pairing', () => 
             attempts += 1
             throw error
           },
-          collectCensus: async () => UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+          collectCensus: async () => UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
           arm: async () => {},
           readRunning: async () => ({ status: 'confirmed', distros: ['Ubuntu-24.04'] })
         },
@@ -86,9 +86,9 @@ describe('a WSL host whose default account no longer serves its pairing', () => 
     }
     // A bridge port briefly answered by something else during a restart: not proof.
     expect(
-      await run(OrcadManagedIdentityError.foreignPort(6800, 'status.get failed'))
+      await run(LanydManagedIdentityError.foreignPort(6800, 'status.get failed'))
     ).toBeGreaterThan(1)
-    expect(await run(OrcadManagedIdentityError.foreignPort(6800, 'closed 4003', true))).toBe(1)
+    expect(await run(LanydManagedIdentityError.foreignPort(6800, 'closed 4003', true))).toBe(1)
   })
 })
 

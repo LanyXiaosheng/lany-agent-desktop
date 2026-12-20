@@ -1,45 +1,45 @@
 // Drafts stay on this desktop; commit retargets their host records and restore checks disk baselines.
-import type { OrcadMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/lany-profiles/persisted-state-types'
 import type {
   PersistedOpenFile,
   WorkspaceSessionState
 } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import {
-  createOrcadMigrationSourceScope,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationPartitionScope,
-  unqualifyOrcadMigrationOwnerKey
+  createLanydMigrationSourceScope,
+  lanydMigrationOwnerMatchesScope,
+  lanydMigrationPartitionScope,
+  unqualifyLanydMigrationOwnerKey
 } from '../catalog/lanyd-source-scope'
-import { orcadMigrationSessionPartitions } from '../sessions/lanyd-source-session-partitions'
+import { lanydMigrationSessionPartitions } from '../sessions/lanyd-source-session-partitions'
 
-export type OrcadMigrationSourceDrafts = Record<string, PersistedOpenFile[]>
+export type LanydMigrationSourceDrafts = Record<string, PersistedOpenFile[]>
 
 export function isHostBoundOpenFile(file: PersistedOpenFile): boolean {
   return file.externalSshTargetId !== undefined || Boolean(file.runtimeEnvironmentId)
 }
 
-export function collectOrcadMigrationSourceDrafts(
+export function collectLanydMigrationSourceDrafts(
   state: PersistedState,
-  manifest: Pick<OrcadMigrationManifest, 'source' | 'payload'>
-): OrcadMigrationSourceDrafts {
-  const sourceScope = createOrcadMigrationSourceScope({
+  manifest: Pick<LanydMigrationManifest, 'source' | 'payload'>
+): LanydMigrationSourceDrafts {
+  const sourceScope = createLanydMigrationSourceScope({
     source: manifest.source,
     catalog: manifest.payload,
     repos: state.repos
   })
   // Prefer the host copy on duplicate files, matching app reads.
-  const partitions = orcadMigrationSessionPartitions(state, sourceScope).sort(
+  const partitions = lanydMigrationSessionPartitions(state, sourceScope).sort(
     ([a], [b]) => Number(b === sourceScope.hostId) - Number(a === sourceScope.hostId)
   )
   const drafts = new Map<string, Map<string, PersistedOpenFile>>()
   for (const [partitionId, session] of partitions) {
-    const scope = orcadMigrationPartitionScope(sourceScope, partitionId)
+    const scope = lanydMigrationPartitionScope(sourceScope, partitionId)
     for (const [ownerKey, files] of Object.entries(session.openFilesByWorktree ?? {})) {
-      if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+      if (!lanydMigrationOwnerMatchesScope(ownerKey, scope)) {
         continue
       }
-      const key = unqualifyOrcadMigrationOwnerKey(ownerKey)
+      const key = unqualifyLanydMigrationOwnerKey(ownerKey)
       for (const file of files) {
         if (file.dirtyDraftContent === undefined || isHostBoundOpenFile(file)) {
           continue
@@ -56,9 +56,9 @@ export function collectOrcadMigrationSourceDrafts(
 }
 
 /** Existing destination records win so discarded drafts cannot revive. */
-export function withRenamedOrcadMigrationDrafts(
+export function withRenamedLanydMigrationDrafts(
   destination: WorkspaceSessionState,
-  drafts: OrcadMigrationSourceDrafts,
+  drafts: LanydMigrationSourceDrafts,
   destinationEnvironmentId: string
 ): WorkspaceSessionState | null {
   const openFilesByWorktree = { ...destination.openFilesByWorktree }
@@ -79,7 +79,7 @@ export function withRenamedOrcadMigrationDrafts(
 }
 
 /** Strip unsaved contents from the session sent to the server. */
-export function withoutOrcadMigrationDrafts(session: WorkspaceSessionState): WorkspaceSessionState {
+export function withoutLanydMigrationDrafts(session: WorkspaceSessionState): WorkspaceSessionState {
   if (!session.openFilesByWorktree) {
     return session
   }

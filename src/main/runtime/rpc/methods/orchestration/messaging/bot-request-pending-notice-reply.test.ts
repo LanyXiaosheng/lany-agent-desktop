@@ -10,7 +10,7 @@ import {
 } from './bot-recipient.test-fixture'
 import { tellSenderNotStarted } from './bot-request-sender-notice'
 import { replyFollowUp, chatReader } from './reply-follow-up'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { testLanySessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 // The pending notice's advice must start the failed chat's turn when its sender follows it, from
@@ -33,7 +33,7 @@ vi.mock(
   async () => (await import('./bot-recipient.test-fixture')).botChatStatusLineMock
 )
 
-const docsChat = `orca_session_id:${DOCS_CHAT}`
+const docsChat = `lany_session_id:${DOCS_CHAT}`
 const harness = createOrchestrationRpcHarness()
 let mail: ReturnType<typeof setupBotMail>
 
@@ -101,7 +101,7 @@ async function replyPromptsDocs(
 
 it('a chat replies to the notice in its own mailbox', async () => {
   const { request, notice } = await notStartedNotice(RANGER_THREAD)
-  expect(notice.to_handle).toBe(`orca_session_id:${RANGER_THREAD}`)
+  expect(notice.to_handle).toBe(`lany_session_id:${RANGER_THREAD}`)
   await replyPromptsDocs(RANGER_THREAD, request, notice)
 })
 
@@ -110,7 +110,7 @@ it('a chat coordinating a Run replies to the notice in its Run mailbox', async (
     objective: 'Ranger run',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId(RANGER_THREAD)
+    coordinatorLanySessionId: testLanySessionId(RANGER_THREAD)
   })
   const { request, notice } = await notStartedNotice(RANGER_THREAD)
   expect(notice.to_handle).toBe(`run:${run.id}`)

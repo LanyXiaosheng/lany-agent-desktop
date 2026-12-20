@@ -1,6 +1,6 @@
 import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from './windows-native-hook-executable'
 import { parseWindowsGuardedCmdHookCommand } from './windows-guarded-cmd-hook-command'
-import { isOrcaPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
+import { isLanyPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
 import { POSIX_HOOK_ASYNC_FLAG } from './posix-hook-command'
 import { HOOK_PARENT_CAPTURE } from '../scripts/hook-process-capture'
 import {
@@ -16,7 +16,7 @@ const DIRECT_POSIX_SHELL_PREFIX = /^(?:\/bin\/sh|sh|bash)[ \t]+/
 const SIMPLE_ENV_ASSIGNMENT =
   /^[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'(?:\\''[^']*')*|"[^"\r\n`$]*"|[^\s;&|<>\r\n`"'$]+)[ \t]+/
 const POWERSHELL_ENCODED_COMMAND =
-  /^(?:if\s+defined\s+ORCA_PANE_KEY\s+)?(?:"(?:[^"\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?"|'(?:[^'\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?'|[A-Za-z]:[\\/][^;&|<>\r\n"']*[\\/]System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe|(?:[^\s;&|<>\r\n"']*[\\/])?(?:powershell|pwsh)(?:\.exe)?)(?:\s+-[A-Za-z]+(?:\s+[A-Za-z]+)?)*\s+-EncodedCommand\s+([A-Za-z0-9+/=]+)$/i
+  /^(?:if\s+defined\s+LANY_PANE_KEY\s+)?(?:"(?:[^"\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?"|'(?:[^'\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?'|[A-Za-z]:[\\/][^;&|<>\r\n"']*[\\/]System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe|(?:[^\s;&|<>\r\n"']*[\\/])?(?:powershell|pwsh)(?:\.exe)?)(?:\s+-[A-Za-z]+(?:\s+[A-Za-z]+)?)*\s+-EncodedCommand\s+([A-Za-z0-9+/=]+)$/i
 const POWERSHELL_PROGRESS_PREFIX = /^\$ProgressPreference\s*=\s*'SilentlyContinue';\s*/i
 const POWERSHELL_POLICY_PREFIX =
   /^(?:try\s*\{\s*Set-ExecutionPolicy\s+-Scope\s+Process\s+-ExecutionPolicy\s+Bypass\s+-Force\s+-ErrorAction\s+SilentlyContinue\s*\}\s*catch\s*\{\s*\};\s*|\$env:PSExecutionPolicyPreference\s*=\s*'Bypass';\s*)/i
@@ -33,9 +33,9 @@ const POWERSHELL_HOME_BRANCH =
   /^(?:\$homePath\s*=\s*\$env:HOME\s+-replace\s+'\^\/\(\[A-Za-z\]\)\/',\s*'\$1:\/';\s*\$scriptPath\s*=\s*Join-Path\s+\$homePath|\$scriptPath\s*=\s*Join-Path\s+\$env:USERPROFILE)\s+'\.lany\\agent-hooks\\([^'\\]+)';\s*if\s*\(\s*Test-Path\s+-LiteralPath\s+\$scriptPath\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*\$scriptPath;\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
 const POSIX_WRAPPER_LEADING_PREFIXES = [
   new RegExp(`^${escapeRegExp(POSIX_HOOK_ASYNC_FLAG)}`),
-  /^:\s+orca-agent-hook-form=\d+;\s*/,
+  /^:\s+lany-agent-hook-form=\d+;\s*/,
   new RegExp(`^${escapeRegExp(HOOK_PARENT_CAPTURE)}`),
-  /^\[ -n "\$\{ORCA_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
+  /^\[ -n "\$\{LANY_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
 ]
 
 export const NATIVE_EXE_SUFFIX = new RegExp(
@@ -108,7 +108,7 @@ function isManagedNativeExecutableCommand(command: string, agentName: string): b
   return args.length === 1 || (args.length === 2 && /^[A-Za-z0-9_.-]+$/.test(args[1]))
 }
 
-function isOrcaPowerShellTail(tail: string): boolean {
+function isLanyPowerShellTail(tail: string): boolean {
   let rest = tail.trim()
   if (rest.startsWith(';')) {
     rest = rest.slice(1).trimStart()
@@ -162,15 +162,15 @@ function isManagedPowerShellScript(script: string, scriptNames: ReadonlySet<stri
     return (
       isManagedScriptPathValue(firstPath, scriptNames) &&
       isManagedScriptPathValue(secondPath, scriptNames) &&
-      isOrcaPowerShellTail(literalMatch[3])
+      isLanyPowerShellTail(literalMatch[3])
     )
   }
 
   const homeMatch = trimmed.match(POWERSHELL_HOME_BRANCH)
-  return homeMatch !== null && scriptNames.has(homeMatch[1]) && isOrcaPowerShellTail(homeMatch[2])
+  return homeMatch !== null && scriptNames.has(homeMatch[1]) && isLanyPowerShellTail(homeMatch[2])
 }
 
-function isOrcaPosixFallback(fallback: string): boolean {
+function isLanyPosixFallback(fallback: string): boolean {
   let rest = fallback.trim()
   rest = rest.replace(/^printf[ \t]+'%s\\n'[ \t]+'[^']*'(?:\\''[^']*')*;\s*/, '')
   rest = rest.replace(/^printf[ \t]+'\{\}\\n';\s*/, '')
@@ -194,16 +194,16 @@ function isOrcaPosixFallback(fallback: string): boolean {
   )
 }
 
-function isOrcaRuntimeHomeFallback(fallback: string): boolean {
+function isLanyRuntimeHomeFallback(fallback: string): boolean {
   const match = fallback
     .trim()
     .match(
       /^case\s+"\$\{OSTYPE-\}"\s+in\s+msys\*\|cygwin\*\|win32\*\)\s+([\s\S]+?)\s+;;\s+\*\)\s+([\s\S]+?)\s+;;\s+esac$/
     )
-  return match !== null && isOrcaPosixFallback(match[1]) && isOrcaPosixFallback(match[2])
+  return match !== null && isLanyPosixFallback(match[1]) && isLanyPosixFallback(match[2])
 }
 
-function isOrcaRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
+function isLanyRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
   const outer = branch
     .trim()
     .match(
@@ -213,9 +213,9 @@ function isOrcaRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet
     outer !== null &&
     isManagedScriptPath(outer[1], scriptNames) &&
     isManagedPowerShellEncodedCommand(outer[2], scriptNames) &&
-    isOrcaPosixFallback(outer[3]) &&
+    isLanyPosixFallback(outer[3]) &&
     isManagedScriptPath(outer[4], scriptNames) &&
-    isOrcaPosixFallback(outer[5])
+    isLanyPosixFallback(outer[5])
   )
 }
 
@@ -229,7 +229,7 @@ function isManagedPosixIfWrapper(command: string, scriptNames: ReadonlySet<strin
   let hasManagedBranch = false
   while (rest.length > 0) {
     if (!isFirst && rest.startsWith('; else ')) {
-      return hasManagedBranch && isOrcaPosixFallback(rest.slice('; else '.length))
+      return hasManagedBranch && isLanyPosixFallback(rest.slice('; else '.length))
     }
     if (!isFirst) {
       if (!rest.startsWith('; elif ')) {
@@ -250,7 +250,7 @@ function isManagedPosixIfWrapper(command: string, scriptNames: ReadonlySet<strin
       nextElif !== -1 && (nextElse === -1 || nextElif < nextElse) ? nextElif : nextElse
     const body = nextIdx === -1 ? afterThen : afterThen.slice(0, nextIdx)
     if (
-      !isOrcaPosixCondition(condition, (path) => isManagedScriptPath(path, scriptNames)) ||
+      !isLanyPosixCondition(condition, (path) => isManagedScriptPath(path, scriptNames)) ||
       !isManagedDirectShellCommand(body, scriptNames)
     ) {
       return false
@@ -279,8 +279,8 @@ function isManagedPosixWrapperCommand(command: string, scriptNames: ReadonlySet<
   )
   if (runtimeHomeMatch) {
     return (
-      isOrcaRuntimeHomeFallback(runtimeHomeMatch[1]) &&
-      isOrcaRuntimeHomeWindowsBranch(runtimeHomeMatch[2], scriptNames) &&
+      isLanyRuntimeHomeFallback(runtimeHomeMatch[1]) &&
+      isLanyRuntimeHomeWindowsBranch(runtimeHomeMatch[2], scriptNames) &&
       isManagedPosixIfWrapper(runtimeHomeMatch[3], scriptNames)
     )
   }

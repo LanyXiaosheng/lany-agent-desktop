@@ -1,12 +1,12 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { OrcadManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import type { LanydManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import {
-  ORCAD_RECLAIM_STALE_LOCK_FLAG,
-  type OrcadStaleLockEvidence
+  LANYD_RECLAIM_STALE_LOCK_FLAG,
+  type LanydStaleLockEvidence
 } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stale-lock-reclaim'
 import type { SshManagedServerStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
-import type { ManagedOrcadPreloadApi } from '../../../../../../preload/api/runtime/managed-lanyd-api'
+import type { ManagedLanydPreloadApi } from '../../../../../../preload/api/runtime/managed-lanyd-api'
 import { quotePosixShellUnlessPlain } from '../../../../../../shared/shell/launch/shell-argument-quoting'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
@@ -29,15 +29,15 @@ import {
   DialogWarning
 } from '../../../ui/dialog-parts'
 import { Label } from '../../../ui/label'
-import { getManagedOrcadApi } from '../../../../runtime/hosts/installation/managed-lanyd-api-availability'
+import { getManagedLanydApi } from '../../../../runtime/hosts/installation/managed-lanyd-api-availability'
 
 /** Offered only when the slot's own refusal named the command, so that build supports it. */
 export function canRecoverSshHostServer(status: SshManagedServerStatus | undefined): boolean {
   return Boolean(
-    getManagedOrcadApi() &&
+    getManagedLanydApi() &&
     status?.kind === 'managed' &&
     status.serving?.state === 'unverifiable' &&
-    status.serving.detail.includes(ORCAD_RECLAIM_STALE_LOCK_FLAG)
+    status.serving.detail.includes(LANYD_RECLAIM_STALE_LOCK_FLAG)
   )
 }
 
@@ -46,7 +46,7 @@ export function staleLockReclaimCommandFrom(detail: string): string | null {
   return (
     detail
       .match(/`([^`]*)`/g)
-      ?.find((quoted) => quoted.includes(ORCAD_RECLAIM_STALE_LOCK_FLAG))
+      ?.find((quoted) => quoted.includes(LANYD_RECLAIM_STALE_LOCK_FLAG))
       ?.slice(1, -1) ?? null
   )
 }
@@ -63,7 +63,7 @@ export function SshHostRecoverServerDialog({
   onOpenChange: (open: boolean) => void
   onChanged: () => void
 }): React.JSX.Element | null {
-  const api = getManagedOrcadApi()
+  const api = getManagedLanydApi()
   if (!api || !open) {
     return null
   }
@@ -83,7 +83,7 @@ function OpenRecoverServerDialog({
   onOpenChange,
   onChanged
 }: {
-  api: ManagedOrcadPreloadApi
+  api: ManagedLanydPreloadApi
   status: SshManagedServerStatus | undefined
   onOpenChange: (open: boolean) => void
   onChanged: () => void
@@ -96,7 +96,7 @@ function OpenRecoverServerDialog({
       : null
   )
   const mountedRef = useMountedRef()
-  const [check, setCheck] = useState<OrcadManagedStaleLockReclaimResult | null>(null)
+  const [check, setCheck] = useState<LanydManagedStaleLockReclaimResult | null>(null)
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -234,7 +234,7 @@ function OpenRecoverServerDialog({
   )
 }
 
-function EligibleLock({ evidence }: { evidence: OrcadStaleLockEvidence }): React.JSX.Element {
+function EligibleLock({ evidence }: { evidence: LanydStaleLockEvidence }): React.JSX.Element {
   const t = useTranslate()
   return (
     <DialogDisclosure label={t('components.settings.recoverServer.details', 'Details')}>
@@ -243,7 +243,7 @@ function EligibleLock({ evidence }: { evidence: OrcadStaleLockEvidence }): React
   )
 }
 
-function LockEvidence({ evidence }: { evidence: OrcadStaleLockEvidence }): React.JSX.Element {
+function LockEvidence({ evidence }: { evidence: LanydStaleLockEvidence }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   return (
@@ -266,7 +266,7 @@ function CheckOutcome({
   check,
   detail
 }: {
-  check: OrcadManagedStaleLockReclaimResult
+  check: LanydManagedStaleLockReclaimResult
   detail: string
 }): React.JSX.Element {
   const t = useTranslate()

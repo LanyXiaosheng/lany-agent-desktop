@@ -16,7 +16,7 @@ import { callerChat } from '../automations/automation-caller-chat'
 import { formatBotChats, type BotChatsResult } from './bot-chats-format'
 import { formatBotAsks, type BotAsksResult } from './bot-asks-format'
 import { readInjectedBotToken } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-lany-sign-in'
+import { lanyCloudNeedsSignIn } from '../../shared/bots/host-lany-sign-in'
 
 export function formatBot(bot: Bot): string {
   return `${bot.name} (${bot.agent}${bot.paused ? ', paused' : ''})  id: ${bot.id}`
@@ -79,7 +79,7 @@ export async function findBot(
     githubEvents2: result.githubEvents2 === true,
     githubWorkflows: result.githubWorkflows === true,
     githubCiFinished: result.githubCiFinished === true,
-    cloudSignedOut: orcaCloudNeedsSignIn(result.connectorStatus),
+    cloudSignedOut: lanyCloudNeedsSignIn(result.connectorStatus),
     ...(result.signInServer !== undefined ? { signInServer: result.signInServer } : {})
   }
 }
@@ -155,7 +155,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'bot list': async ({ client, json }) => {
-    const callerTerminalHandle = process.env.ORCA_TERMINAL_HANDLE?.trim() || undefined
+    const callerTerminalHandle = process.env.LANY_TERMINAL_HANDLE?.trim() || undefined
     const result = await client.call<{
       bots: BotRosterEntry[]
       unreachable?: { name: string }[]

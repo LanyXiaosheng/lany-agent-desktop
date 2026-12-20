@@ -7,7 +7,7 @@ import {
   normalizeExecutionHostId,
   parseExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import {
   scheduleMissingRepoGitRemoteIdentityEnrichment,
   scheduleRepoGitUsernameEnrichment
@@ -39,7 +39,7 @@ import { trackProjectMembersUpdate } from '../../telemetry/multi-repo-project-te
 export function registerRepoCatalogHandlers(
   mainWindow: BrowserWindow | null,
   store: Store,
-  runtime: Pick<OrcaRuntimeService, 'removeProject'>,
+  runtime: Pick<LanyRuntimeService, 'removeProject'>,
   ipc: IpcHandleRegistrar
 ): void {
   // Enrichment deduplicates by callback identity; per-call closures accumulate broadcasts during slow sweeps.

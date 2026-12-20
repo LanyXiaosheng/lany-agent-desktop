@@ -43,7 +43,7 @@ type Props = {
   fontFamily?: string
   // File targets call this with relative/absolute path and optional :line(:col); omit on screens without viewer to leave paths plain.
   onOpenFile?: (pathText: string) => void
-  // Enable ::orca-visual directives only in assistant native-chat prose; keep callback identity stable for memoization.
+  // Enable ::lany-visual directives only in assistant native-chat prose; keep callback identity stable for memoization.
   renderImage?: (href: string, alt: string, width?: number) => ReactNode
   /** Auto-load remote https images without tap-to-load (opt-in for GitHub PR/Issue surfaces only). */
   autoLoadRemoteImages?: boolean

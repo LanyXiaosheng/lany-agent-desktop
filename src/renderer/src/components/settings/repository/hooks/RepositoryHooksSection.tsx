@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
+  LanyHooks,
   RepoHookSettings,
   SetupAgentStartupPolicy,
   SetupRunPolicy
@@ -10,7 +10,7 @@ import {
   isProjectGroupHookTrustKey,
   type WorkspaceHookOwner
 } from '../../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
-import { isOrcaHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
+import { isLanyHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 import { Button } from '@/components/ui/button'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -36,7 +36,7 @@ import {
   RepositorySetupRunPolicySetting
 } from './RepositoryHookPolicySettings'
 import type { YamlHooksState } from './RepositoryHooksYamlStatus'
-import { OrcaYamlApprovalRow } from './LanyYamlApprovalRow'
+import { LanyYamlApprovalRow } from './LanyYamlApprovalRow'
 import { RepositoryIssueCommandSetting } from './RepositoryIssueCommandSetting'
 import { useRepositoryHookSettingsDraft } from './use-repository-hook-settings-draft'
 import { useRepositoryIssueCommand } from './use-repository-issue-command'
@@ -51,7 +51,7 @@ type RepositoryHooksSectionProps = {
   showArchive?: boolean
   yamlPresentation?: HookYamlPresentation
   setupExample?: string
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LanyHooks | null
   hasHooksFile: boolean
   hooksInspectionReady: boolean
   hooksInspectionError?: boolean
@@ -82,7 +82,7 @@ export function RepositoryHooksSection({
   const settingsSearchQuery = useAppStoreKey('settingsSearchQuery')
   const repos = useAppStoreKey('repos')
   const isRepoIdOnSeveralHosts = useMemo(
-    () => isOrcaHookRepoIdOnSeveralHosts(repos, repo.id),
+    () => isLanyHookRepoIdOnSeveralHosts(repos, repo.id),
     [repos, repo.id]
   )
   const selectedHostId = getRepoExecutionHostId(repo)
@@ -117,7 +117,7 @@ export function RepositoryHooksSection({
   const hasSharedSetupScript = Boolean(sharedSetupScript?.trim())
   const hasSharedArchiveScript = showArchive && Boolean(sharedArchiveScript?.trim())
   const hasSharedScript = hasSharedSetupScript || hasSharedArchiveScript
-  const showOrcaYamlApproval =
+  const showLanyYamlApproval =
     hasSharedScript && !isProjectGroupHookTrustKey(repo.id) && !isRepoIdOnSeveralHosts
   const hasLocalScript = Boolean(
     hookSettingsDraft.scripts.setup?.trim() ||
@@ -164,8 +164,8 @@ export function RepositoryHooksSection({
                 )
         }
       >
-        {showOrcaYamlApproval ? (
-          <OrcaYamlApprovalRow
+        {showLanyYamlApproval ? (
+          <LanyYamlApprovalRow
             repoId={repo.id}
             hostId={selectedHostId}
             hasSharedSetup={hasSharedSetupScript}

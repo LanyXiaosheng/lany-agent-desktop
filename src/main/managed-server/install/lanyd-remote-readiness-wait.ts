@@ -6,108 +6,108 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  ORCAD_PID_FILENAME,
-  ORCAD_PID_MACHINE_FILENAME,
-  ORCAD_READINESS_FILENAME,
-  ORCAD_READINESS_MAX_BYTES,
-  ORCAD_LAUNCH_MACHINE_COMMAND,
+  LANYD_PID_FILENAME,
+  LANYD_PID_MACHINE_FILENAME,
+  LANYD_READINESS_FILENAME,
+  LANYD_READINESS_MAX_BYTES,
+  LANYD_LAUNCH_MACHINE_COMMAND,
   POSIX_NO_SUCH_PROCESS_CASE
 } from './lanyd-remote-host-support'
 import {
-  parseOrcadReadinessOutput,
-  readOrcadReadinessCommand,
-  type OrcadReadinessParse
+  parseLanydReadinessOutput,
+  readLanydReadinessCommand,
+  type LanydReadinessParse
 } from './lanyd-remote-launch'
 import {
-  orcadWindowsSlotOpCommand,
-  readOrcadWindowsEncodedAnswer
+  lanydWindowsSlotOpCommand,
+  readLanydWindowsEncodedAnswer
 } from './lanyd-remote-windows-node'
-import { ORCAD_WINDOWS_READINESS_MARKER } from '../host-state/lanyd-windows-host-script'
+import { LANYD_WINDOWS_READINESS_MARKER } from '../host-state/lanyd-windows-host-script'
 
 // Stay below the 30-second exec timeout so waits can answer before channel expiry.
-export const ORCAD_READINESS_WAIT_MAX_SECONDS = 20
+export const LANYD_READINESS_WAIT_MAX_SECONDS = 20
 
-const ORCAD_LAUNCH_EXITED_MARKER = 'ORCAD_LAUNCH_EXITED'
+const LANYD_LAUNCH_EXITED_MARKER = 'LANYD_LAUNCH_EXITED'
 
 function posixReadinessWaitCommand(
   host: RemoteHostPlatform,
   remoteInstallDir: string,
   waitSeconds: number
 ): string {
-  const file = quotePosixShell(joinRemotePath(host, remoteInstallDir, ORCAD_READINESS_FILENAME))
-  const read = `head -c ${ORCAD_READINESS_MAX_BYTES + 1} ${file} 2>/dev/null`
-  const pidFile = quotePosixShell(joinRemotePath(host, remoteInstallDir, ORCAD_PID_FILENAME))
+  const file = quotePosixShell(joinRemotePath(host, remoteInstallDir, LANYD_READINESS_FILENAME))
+  const read = `head -c ${LANYD_READINESS_MAX_BYTES + 1} ${file} 2>/dev/null`
+  const pidFile = quotePosixShell(joinRemotePath(host, remoteInstallDir, LANYD_PID_FILENAME))
   const pidMachine = quotePosixShell(
-    joinRemotePath(host, remoteInstallDir, ORCAD_PID_MACHINE_FILENAME)
+    joinRemotePath(host, remoteInstallDir, LANYD_PID_MACHINE_FILENAME)
   )
   return [
     // Fail early only on proven exit from the launching machine; shared homes and unverified PIDs must keep waiting.
-    `orcad_launch_here() { orcad_recorded=$(cat ${pidMachine} 2>/dev/null) && [ -n "$orcad_recorded" ] && [ "$orcad_recorded" = "$(${ORCAD_LAUNCH_MACHINE_COMMAND} 2>/dev/null)" ]; };`,
-    `orcad_launch_exited() { orcad_launch_here || return 1; pid=$(cat ${pidFile} 2>/dev/null); case "$pid" in "" | *[!0-9]*) return 1;; esac;`,
+    `lanyd_launch_here() { lanyd_recorded=$(cat ${pidMachine} 2>/dev/null) && [ -n "$lanyd_recorded" ] && [ "$lanyd_recorded" = "$(${LANYD_LAUNCH_MACHINE_COMMAND} 2>/dev/null)" ]; };`,
+    `lanyd_launch_exited() { lanyd_launch_here || return 1; pid=$(cat ${pidFile} 2>/dev/null); case "$pid" in "" | *[!0-9]*) return 1;; esac;`,
     `probe_error=$(LC_ALL=C kill -0 "$pid" 2>&1) || { case "$probe_error" in ${POSIX_NO_SUCH_PROCESS_CASE}) return 0;; esac; return 1; };`,
     // A zombie has exited too. /proc first (minimal distros ship no ps, #65477); ps on macOS. State follows the last ") ".
-    'if orcad_launch_stat=$(cat "/proc/$pid/stat" 2>/dev/null); then orcad_launch_stat=${orcad_launch_stat##*") "};',
-    'else orcad_launch_stat=$(ps -o stat= -p "$pid" 2>/dev/null) || orcad_launch_stat=; fi;',
-    'case "$orcad_launch_stat" in Z*) return 0;; esac; return 1; };',
+    'if lanyd_launch_stat=$(cat "/proc/$pid/stat" 2>/dev/null); then lanyd_launch_stat=${lanyd_launch_stat##*") "};',
+    'else lanyd_launch_stat=$(ps -o stat= -p "$pid" 2>/dev/null) || lanyd_launch_stat=; fi;',
+    'case "$lanyd_launch_stat" in Z*) return 0;; esac; return 1; };',
     // Probe fractional sleep once; POSIX hosts may support only integer seconds.
-    'if sleep 0.05 2>/dev/null; then orcad_readiness_wait_step=0.05; orcad_readiness_full_every=5;',
-    'else orcad_readiness_wait_step=1; orcad_readiness_full_every=1; fi;',
+    'if sleep 0.05 2>/dev/null; then lanyd_readiness_wait_step=0.05; lanyd_readiness_full_every=5;',
+    'else lanyd_readiness_wait_step=1; lanyd_readiness_full_every=1; fi;',
     // Bound elapsed time, not iterations: slow filesystem reads otherwise overrun the client exec deadline.
-    `orcad_readiness_wait_end=$(($(date +%s) + ${waitSeconds})); orcad_readiness_polls=0;`,
+    `lanyd_readiness_wait_end=$(($(date +%s) + ${waitSeconds})); lanyd_readiness_polls=0;`,
     // Between full checks (every 0.25 s) only a builtin test watches for the file, so polling spawns nothing.
-    `while :; do if [ -s ${file} ] || [ $((orcad_readiness_polls % orcad_readiness_full_every)) -eq 0 ]; then`,
-    '[ "$(date +%s)" -lt "$orcad_readiness_wait_end" ] || break;',
+    `while :; do if [ -s ${file} ] || [ $((lanyd_readiness_polls % lanyd_readiness_full_every)) -eq 0 ]; then`,
+    '[ "$(date +%s)" -lt "$lanyd_readiness_wait_end" ] || break;',
     `[ "$(${read} | wc -l)" -gt 0 ] && break;`,
-    `[ "$(${read} | wc -c)" -gt ${ORCAD_READINESS_MAX_BYTES} ] && break;`,
-    `orcad_launch_exited && { echo ${ORCAD_LAUNCH_EXITED_MARKER}; break; };`,
-    'fi; orcad_readiness_polls=$((orcad_readiness_polls + 1)); sleep "$orcad_readiness_wait_step"; done;',
+    `[ "$(${read} | wc -c)" -gt ${LANYD_READINESS_MAX_BYTES} ] && break;`,
+    `lanyd_launch_exited && { echo ${LANYD_LAUNCH_EXITED_MARKER}; break; };`,
+    'fi; lanyd_readiness_polls=$((lanyd_readiness_polls + 1)); sleep "$lanyd_readiness_wait_step"; done;',
     `${read} || true`
   ].join(' ')
 }
 
-export function orcadReadinessWaitCommand(
+export function lanydReadinessWaitCommand(
   host: RemoteHostPlatform,
   remoteInstallDir: string,
   waitSeconds: number
 ): string {
-  const seconds = Math.max(0, Math.min(ORCAD_READINESS_WAIT_MAX_SECONDS, Math.ceil(waitSeconds)))
+  const seconds = Math.max(0, Math.min(LANYD_READINESS_WAIT_MAX_SECONDS, Math.ceil(waitSeconds)))
   if (!isWindowsRemoteHost(host)) {
     return posixReadinessWaitCommand(host, remoteInstallDir, seconds)
   }
-  return orcadWindowsSlotOpCommand(host, remoteInstallDir, 'readiness-wait', [
-    joinRemotePath(host, remoteInstallDir, ORCAD_READINESS_FILENAME),
-    String(ORCAD_READINESS_MAX_BYTES),
+  return lanydWindowsSlotOpCommand(host, remoteInstallDir, 'readiness-wait', [
+    joinRemotePath(host, remoteInstallDir, LANYD_READINESS_FILENAME),
+    String(LANYD_READINESS_MAX_BYTES),
     String(seconds)
   ])
 }
 
-export function parseOrcadReadinessWaitOutput(
+export function parseLanydReadinessWaitOutput(
   host: RemoteHostPlatform,
   output: string
-): OrcadReadinessParse {
-  return parseOrcadReadinessOutput(
+): LanydReadinessParse {
+  return parseLanydReadinessOutput(
     isWindowsRemoteHost(host)
-      ? (readOrcadWindowsEncodedAnswer(output, ORCAD_WINDOWS_READINESS_MARKER) ?? '')
+      ? (readLanydWindowsEncodedAnswer(output, LANYD_WINDOWS_READINESS_MARKER) ?? '')
       : withoutLaunchExitedMarker(output)
   )
 }
 
-export function orcadLaunchExitedDuringWait(host: RemoteHostPlatform, output: string): boolean {
-  return !isWindowsRemoteHost(host) && output.startsWith(`${ORCAD_LAUNCH_EXITED_MARKER}\n`)
+export function lanydLaunchExitedDuringWait(host: RemoteHostPlatform, output: string): boolean {
+  return !isWindowsRemoteHost(host) && output.startsWith(`${LANYD_LAUNCH_EXITED_MARKER}\n`)
 }
 
 function withoutLaunchExitedMarker(output: string): string {
-  return output.startsWith(`${ORCAD_LAUNCH_EXITED_MARKER}\n`)
-    ? output.slice(ORCAD_LAUNCH_EXITED_MARKER.length + 1)
+  return output.startsWith(`${LANYD_LAUNCH_EXITED_MARKER}\n`)
+    ? output.slice(LANYD_LAUNCH_EXITED_MARKER.length + 1)
     : output
 }
 
-export function readOrcadReadinessNowCommand(
+export function readLanydReadinessNowCommand(
   host: RemoteHostPlatform,
   remoteInstallDir: string
 ): string {
   // Windows host wait with zero delay substitutes for the unavailable head command.
   return isWindowsRemoteHost(host)
-    ? orcadReadinessWaitCommand(host, remoteInstallDir, 0)
-    : readOrcadReadinessCommand(host, remoteInstallDir)
+    ? lanydReadinessWaitCommand(host, remoteInstallDir, 0)
+    : readLanydReadinessCommand(host, remoteInstallDir)
 }

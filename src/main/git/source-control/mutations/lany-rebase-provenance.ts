@@ -4,23 +4,23 @@
  * Kept in memory per worktree and bound to the paused run's incarnation; a restart forgets it,
  * which fails closed (Pull and Sync stay offered).
  */
-export type OrcaRebaseProvenance = {
+export type LanyRebaseProvenance = {
   branch: string
   integratedUpstreamOid: string
   incarnation: string
 }
 
-const provenanceByWorktree = new Map<string, OrcaRebaseProvenance>()
+const provenanceByWorktree = new Map<string, LanyRebaseProvenance>()
 
-export function recordOrcaRebaseProvenance(
+export function recordLanyRebaseProvenance(
   worktreePath: string,
-  provenance: OrcaRebaseProvenance
+  provenance: LanyRebaseProvenance
 ): void {
   provenanceByWorktree.set(worktreePath, provenance)
 }
 
 /** Hands back the proof only for the same paused run on the same branch, then forgets it. */
-export function takeOrcaRebaseProvenance(
+export function takeLanyRebaseProvenance(
   worktreePath: string,
   branch: string | null,
   incarnation: string | null

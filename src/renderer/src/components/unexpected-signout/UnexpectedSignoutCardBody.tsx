@@ -6,7 +6,7 @@ import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { NoticeCloseButton } from '../ui/notice-close-button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../lany-profiles/LanySignInProgress'
+import { LanySignInButton, LanySignInWaitNotice } from '../lany-profiles/LanySignInProgress'
 
 function FeatureRow({
   icon: Icon,
@@ -117,11 +117,11 @@ export function UnexpectedSignoutCardBody({
           </Collapsible>
 
           <div className="mt-0.5 flex gap-2">
-            <OrcaSignInButton variant="default" size="sm" className="flex-1" disabled={!canConnect}>
+            <LanySignInButton variant="default" size="sm" className="flex-1" disabled={!canConnect}>
               {t('auto.components.UnexpectedSignoutCard.c5b3e8a17d', 'Sign in to Lany Agent')}
-            </OrcaSignInButton>
+            </LanySignInButton>
           </div>
-          <OrcaSignInWaitNotice />
+          <LanySignInWaitNotice />
         </div>
       </Card>
     </div>

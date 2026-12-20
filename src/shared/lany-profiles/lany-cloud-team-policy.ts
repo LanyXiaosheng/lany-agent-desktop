@@ -1,15 +1,15 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
-import type { OrcaCloudCapabilities } from './lany-cloud-capabilities'
-import type { OrcaProfileAuthStatus } from './lany-profiles'
+import type { LanyCloudCapabilities } from './lany-cloud-capabilities'
+import type { LanyProfileAuthStatus } from './lany-profiles'
 
-import type { OrcaCloudTeamPolicy } from './lany-cloud-team-policy-schema'
+import type { LanyCloudTeamPolicy } from './lany-cloud-team-policy-schema'
 
-export type { RequiredPluginRule, OrcaCloudTeamPolicy } from './lany-cloud-team-policy-schema'
+export type { RequiredPluginRule, LanyCloudTeamPolicy } from './lany-cloud-team-policy-schema'
 
-export const ORCA_CLOUD_TEAM_SETTINGS = 'team_settings'
-export const ORCA_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
+export const LANY_CLOUD_TEAM_SETTINGS = 'team_settings'
+export const LANY_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
 
-export const ORCA_CLOUD_TEAM_POLICY_FLAGS = {
+export const LANY_CLOUD_TEAM_POLICY_FLAGS = {
   mobileRelay: 'relay.use',
   bots: 'desktop.bots',
   computerUse: 'desktop.computerUse',
@@ -22,38 +22,38 @@ export const ORCA_CLOUD_TEAM_POLICY_FLAGS = {
   allowMemberSources: 'plugins.memberSources'
 } as const
 
-export type OrcaCloudTeamFeatureFlag =
-  (typeof ORCA_CLOUD_TEAM_POLICY_FLAGS)[keyof typeof ORCA_CLOUD_TEAM_POLICY_FLAGS]
+export type LanyCloudTeamFeatureFlag =
+  (typeof LANY_CLOUD_TEAM_POLICY_FLAGS)[keyof typeof LANY_CLOUD_TEAM_POLICY_FLAGS]
 
 export function getGoverningTeamCapabilities(
-  capabilities: OrcaCloudCapabilities | undefined
-): OrcaCloudCapabilities | undefined {
-  return capabilities?.flags?.[ORCA_CLOUD_TEAM_SETTINGS] === true &&
+  capabilities: LanyCloudCapabilities | undefined
+): LanyCloudCapabilities | undefined {
+  return capabilities?.flags?.[LANY_CLOUD_TEAM_SETTINGS] === true &&
     capabilities.teamPolicy?.orgIds?.length
     ? capabilities
     : undefined
 }
 
 export function getDesktopReportingOrgIds(
-  capabilities: OrcaCloudCapabilities | undefined
+  capabilities: LanyCloudCapabilities | undefined
 ): string[] {
-  if (capabilities?.flags[ORCA_CLOUD_DESKTOP_REPORTING] !== true) {
+  if (capabilities?.flags[LANY_CLOUD_DESKTOP_REPORTING] !== true) {
     return []
   }
   const policy = getGoverningTeamCapabilities(capabilities)?.teamPolicy
   return policy?.reportingOrgIds?.filter((id) => policy.orgIds.includes(id)) ?? []
 }
 
-export function isOrcaCloudTeamFeatureBlocked(
-  auth: OrcaProfileAuthStatus | null,
-  flag: OrcaCloudTeamFeatureFlag
+export function isLanyCloudTeamFeatureBlocked(
+  auth: LanyProfileAuthStatus | null,
+  flag: LanyCloudTeamFeatureFlag
 ): boolean {
-  return getOrcaCloudTeamCapabilities(auth)?.flags[flag] === false
+  return getLanyCloudTeamCapabilities(auth)?.flags[flag] === false
 }
 
-export function getOrcaCloudTeamCapabilities(
-  auth: OrcaProfileAuthStatus | null
-): OrcaCloudCapabilities | undefined {
+export function getLanyCloudTeamCapabilities(
+  auth: LanyProfileAuthStatus | null
+): LanyCloudCapabilities | undefined {
   return auth?.state === 'connected' && auth.cloud
     ? getGoverningTeamCapabilities(auth.capabilities)
     : undefined
@@ -64,7 +64,7 @@ export function getOrcaCloudTeamCapabilities(
  * required update even when local automatic updates are Off or disableUpdates is set.
  */
 export function teamRequiresMinimumUpdateFor(
-  policy: Pick<OrcaCloudTeamPolicy, 'minimumVersion'> | undefined,
+  policy: Pick<LanyCloudTeamPolicy, 'minimumVersion'> | undefined,
   currentVersion: string | null
 ): boolean {
   return (
@@ -81,7 +81,7 @@ export function teamRequiresMinimumUpdateFor(
  * still be able to check for and take the required update.
  */
 export function teamDisablesUpdatesFor(
-  policy: Pick<OrcaCloudTeamPolicy, 'disableUpdates' | 'minimumVersion'> | undefined,
+  policy: Pick<LanyCloudTeamPolicy, 'disableUpdates' | 'minimumVersion'> | undefined,
   currentVersion: string | null
 ): boolean {
   if (policy?.disableUpdates !== true) {
@@ -93,7 +93,7 @@ export function teamDisablesUpdatesFor(
 export function managesUpdates(
   policy:
     | Pick<
-        OrcaCloudTeamPolicy,
+        LanyCloudTeamPolicy,
         'updateChannel' | 'updateDelayDays' | 'minimumVersion' | 'disableUpdates' | 'forceUpdates'
       >
     | undefined

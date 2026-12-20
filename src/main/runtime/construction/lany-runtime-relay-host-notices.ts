@@ -1,8 +1,8 @@
 // The runtime layer that tells phones what a desktop relays changed, so they re-read instead of polling.
-import { OrcaRuntimeWithAgentQuestions } from './lany-runtime-agent-questions'
+import { LanyRuntimeWithAgentQuestions } from './lany-runtime-agent-questions'
 import type { RuntimeStore } from './runtime-store-contract'
 
-export abstract class OrcaRuntimeWithRelayHostNotices extends OrcaRuntimeWithAgentQuestions {
+export abstract class LanyRuntimeWithRelayHostNotices extends LanyRuntimeWithAgentQuestions {
   /** Non-throwing store read for fallback RPC paths that must degrade to null when store-less. */
   peekStore(): RuntimeStore | null {
     return this.store

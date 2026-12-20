@@ -30,18 +30,18 @@ export const PARENT_AGENT_SESSION_STAMP_ENV_KEYS = [
 ] as const
 
 // Host-owned integration tokens read by Lany Agent itself; child agents, chats, and terminals should not inherit them.
-export const ORCA_HOST_CREDENTIAL_ENV_KEYS = [
-  'ORCA_AZURE_DEVOPS_TOKEN',
-  'ORCA_AZURE_DEVOPS_PAT',
-  'ORCA_AZURE_DEVOPS_ACCESS_TOKEN',
-  'ORCA_GITEA_TOKEN',
-  'ORCA_BITBUCKET_ACCESS_TOKEN',
-  'ORCA_BITBUCKET_API_TOKEN'
+export const LANY_HOST_CREDENTIAL_ENV_KEYS = [
+  'LANY_AZURE_DEVOPS_TOKEN',
+  'LANY_AZURE_DEVOPS_PAT',
+  'LANY_AZURE_DEVOPS_ACCESS_TOKEN',
+  'LANY_GITEA_TOKEN',
+  'LANY_BITBUCKET_ACCESS_TOKEN',
+  'LANY_BITBUCKET_API_TOKEN'
 ] as const
 
 const stampKeys = new Set<string>([
   ...PARENT_AGENT_SESSION_STAMP_ENV_KEYS,
-  ...ORCA_HOST_CREDENTIAL_ENV_KEYS
+  ...LANY_HOST_CREDENTIAL_ENV_KEYS
 ])
 
 export function canonicalAgentSessionStampEnvKey(key: string, platform: NodeJS.Platform): string {

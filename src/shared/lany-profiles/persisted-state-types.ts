@@ -31,10 +31,10 @@ import type { RetiredNameRegistry } from '../worktree/naming/retired-name-regist
 import type { WorkspaceLineage, WorktreeLineage } from '../worktree/lineage-types'
 import type { WorktreeMeta } from '../worktree/meta-types'
 import type { WorkspaceSessionState } from '../workspace-session/workspace-session-state-types'
-import type { OrcadMigrationEvictedReceipt } from '../lanyd-migration/lanyd-migration-evicted-receipts'
+import type { LanydMigrationEvictedReceipt } from '../lanyd-migration/lanyd-migration-evicted-receipts'
 import type {
-  OrcadMigrationImportReceipt,
-  OrcadMigrationStagedCatalog
+  LanydMigrationImportReceipt,
+  LanydMigrationStagedCatalog
 } from '../lanyd-migration/lanyd-migration-manifest'
 
 export type LegacyPaneKeyAliasEntry = {
@@ -136,11 +136,11 @@ export type PersistedState = {
   botsPermissionDefaultMigrated?: true
   botOfferDrafts?: Record<string, Bot>
   /** Catalogs an lanyd imported, so a retried commit returns the same receipt. */
-  orcadMigrationImportReceipts?: OrcadMigrationImportReceipt[]
+  lanydMigrationImportReceipts?: LanydMigrationImportReceipt[]
   /** Commits whose full receipt aged out of the list above; still answered as committed. */
-  orcadMigrationEvictedReceipts?: OrcadMigrationEvictedReceipt[]
+  lanydMigrationEvictedReceipts?: LanydMigrationEvictedReceipt[]
   /** Catalogs staged on an lanyd and not yet committed or aborted. */
-  orcadMigrationStagedCatalogs?: OrcadMigrationStagedCatalog[]
+  lanydMigrationStagedCatalogs?: LanydMigrationStagedCatalog[]
   onboarding: OnboardingState
   /** Main-owned telemetry de-dupe marker; never exposed through PersistedUIState. */
   featureInteractionTelemetryBuckets?: FeatureInteractionTelemetryBucketState

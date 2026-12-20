@@ -4,27 +4,27 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
-import { orcadPendingActivationPath } from '../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import { lanydPendingActivationPath } from '../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
 import type { LiveDaemonGeneration } from '../../daemon/launch/daemon-generation-liveness'
 import {
   TerminalUpdateAdmission,
   TerminalUpdateAdmissionClosedError
 } from '../../runtime/terminal/stop/terminal-update-admission'
-import { bindOrcadStopTerminalAdmission } from '../host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
-import { createOrcadRemoteUpdaterController } from './lanyd-remote-updater'
+import { bindLanydStopTerminalAdmission } from '../host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
+import { createLanydRemoteUpdaterController } from './lanyd-remote-updater'
 import {
-  writePendingOrcadActivationIntent,
-  type OrcadRemoteUpdaterSetupOptions
+  writePendingLanydActivationIntent,
+  type LanydRemoteUpdaterSetupOptions
 } from './lanyd-remote-updater-eligibility'
-import type { StagedOrcadCandidate } from './lanyd-remote-updater-staging'
+import type { StagedLanydCandidate } from './lanyd-remote-updater-staging'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
   await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()))
 })
 
-const NO_TERMINALS: OrcadTerminalCensus = {
+const NO_TERMINALS: LanydTerminalCensus = {
   liveSessions: 0,
   startedSinceActivation: 0,
   daemonProtocolVersion: null,
@@ -32,7 +32,7 @@ const NO_TERMINALS: OrcadTerminalCensus = {
 }
 const CHECK_PIN = { targetTag: 'v1.4.301' }
 const INSTALL_PIN = { expectedVersion: '1.4.301' }
-const CANDIDATE: StagedOrcadCandidate = {
+const CANDIDATE: StagedLanydCandidate = {
   fullVersion: '0.1.0+aaaaaaaaaaaa',
   appVersion: '1.4.301',
   buildHash: '0123456789abcdef',
@@ -42,19 +42,19 @@ const CANDIDATE: StagedOrcadCandidate = {
 }
 
 /** A server on 1.4.300 that is offered 1.4.301, with the real terminal gate and a real intent file. */
-async function makeServer(overrides: Partial<OrcadRemoteUpdaterSetupOptions> = {}) {
+async function makeServer(overrides: Partial<LanydRemoteUpdaterSetupOptions> = {}) {
   const userDataPath = await mkdtemp(join(tmpdir(), 'lanyd-updater-'))
   cleanups.push(() => rm(userDataPath, { recursive: true, force: true }))
   const admission = new TerminalUpdateAdmission(async () => [])
-  bindOrcadStopTerminalAdmission(admission)
+  bindLanydStopTerminalAdmission(admission)
   const host: {
-    census: OrcadTerminalCensus
+    census: LanydTerminalCensus
     generations: LiveDaemonGeneration[] | null
     stops: string[]
     censusCount: number
     generationScans: number
   } = { census: NO_TERMINALS, generations: [], stops: [], censusCount: 0, generationScans: 0 }
-  const updater = await createOrcadRemoteUpdaterController({
+  const updater = await createLanydRemoteUpdaterController({
     arch: 'x64',
     userDataPath,
     installRoot: join(userDataPath, 'base', 'lanyd'),
@@ -65,8 +65,8 @@ async function makeServer(overrides: Partial<OrcadRemoteUpdaterSetupOptions> = {
       release: {
         tag: targetTag ?? 'v1.4.301',
         version: (targetTag ?? 'v1.4.301').slice(1),
-        assetName: 'orca-server-linux-x64.tar.gz',
-        tarballUrl: 'https://example.invalid/orca-server-linux-x64.tar.gz',
+        assetName: 'lany-server-linux-x64.tar.gz',
+        tarballUrl: 'https://example.invalid/lany-server-linux-x64.tar.gz',
         expectedSha256: 'a'.repeat(64)
       }
     }),
@@ -96,7 +96,7 @@ async function makeServer(overrides: Partial<OrcadRemoteUpdaterSetupOptions> = {
       expect(admitted.attachOnly).toBe(false)
       admitted.release()
     },
-    intentPath: orcadPendingActivationPath(userDataPath),
+    intentPath: lanydPendingActivationPath(userDataPath),
     async download(): Promise<void> {
       updater.check('runtime', CHECK_PIN)
       await vi.waitFor(() => expect(state()).toBe('available'))
@@ -133,7 +133,7 @@ describe('terminal admission across an install', () => {
     const server = await makeServer({
       writeIntent: async (...args) => {
         await intentWrite.promise
-        return writePendingOrcadActivationIntent(...args)
+        return writePendingLanydActivationIntent(...args)
       }
     })
     await server.download()
@@ -336,8 +336,8 @@ describe('checking again after a download', () => {
   const release = (version: string, expectedSha256: string) => ({
     tag: `v${version}`,
     version,
-    assetName: 'orca-server-linux-x64.tar.gz',
-    tarballUrl: `https://example.invalid/v${version}/orca-server-linux-x64.tar.gz`,
+    assetName: 'lany-server-linux-x64.tar.gz',
+    tarballUrl: `https://example.invalid/v${version}/lany-server-linux-x64.tar.gz`,
     expectedSha256
   })
   const serverOffering = async (first: ReturnType<typeof release>) => {
@@ -565,7 +565,7 @@ describe('operation ownership', () => {
     const server = await makeServer({
       writeIntent: async (...args) => {
         writes += 1
-        return writePendingOrcadActivationIntent(...args)
+        return writePendingLanydActivationIntent(...args)
       }
     })
     await server.download()
@@ -627,15 +627,15 @@ describe('operation ownership', () => {
       // The pid file is named through the environment, so no path is spliced into the script.
       await writeFile(
         join(bin, 'sh'),
-        '#!/bin/sh\nsleep 300 &\necho "$$ $!" > "$ORCAD_TEST_PROBE_PIDS"\nwait\n',
+        '#!/bin/sh\nsleep 300 &\necho "$$ $!" > "$LANYD_TEST_PROBE_PIDS"\nwait\n',
         { mode: 0o755 }
       )
-      process.env.ORCAD_TEST_PROBE_PIDS = pids
+      process.env.LANYD_TEST_PROBE_PIDS = pids
       const path = process.env.PATH
       process.env.PATH = `${bin}:${path}`
       cleanups.push(async () => {
         process.env.PATH = path
-        delete process.env.ORCAD_TEST_PROBE_PIDS
+        delete process.env.LANYD_TEST_PROBE_PIDS
       })
       const server = await makeServer({ isSlotComplete: undefined })
       await server.download()

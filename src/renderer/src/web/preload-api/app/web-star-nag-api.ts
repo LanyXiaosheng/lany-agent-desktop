@@ -11,7 +11,7 @@ export function createWebStarNagApi(): Partial<PreloadApi> {
       complete: () => Promise.resolve(),
       disable: () => Promise.resolve(),
       openWeb: () => Promise.resolve(),
-      starOrca: () => Promise.resolve(false),
+      starLany: () => Promise.resolve(false),
       forceShow: () => Promise.resolve(),
       onRecorderChanged: () => noopUnsubscribe,
       agentValueMoment: () => Promise.resolve({ status: 'skipped' }),

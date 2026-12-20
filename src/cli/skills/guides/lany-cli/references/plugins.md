@@ -40,15 +40,15 @@ Exit codes: `0` ok, `1` error, `2` `plugin_invalid`, `3` `approval_required` or 
 ## Make and load a plugin
 
 1. `plugin create` into a new folder. Leave out `--publisher`: Lany Agent names the publisher after the
-   repository owner (`local` for a folder); an `orca-` id prefix is reserved. `components` is a TSX
-   panel with no build step; `.ts`/`.tsx` files load as written, importing only `orca` and
+   repository owner (`local` for a folder); an `lany-` id prefix is reserved. `components` is a TSX
+   panel with no build step; `.ts`/`.tsx` files load as written, importing only `lany` and
    relative files. `plugin types <dir>` (also run by `plugin dev load`) writes the typings to
    `.lany/types/`, which the plugin's `tsconfig.json` extends.
 2. Edit the files. Field rules: `docs/reference/plugin-manifest.md`, `plugin-themes.md`,
    `plugin-theme-tokens.md`, `plugin-syntax.md` and `plugin-authoring.md` in the Lany Agent repository.
 3. `plugin validate` until it passes. It is offline and never runs plugin code. For components
    panels, `plugin check` also renders each panel once in Node and reports runtime errors with
-   file:line, and `plugin test` runs the plugin's `*.test.ts(x)` files with `orca/testing`
+   file:line, and `plugin test` runs the plugin's `*.test.ts(x)` files with `lany/testing`
    (see `docs/reference/plugin-declarative-ui.md`, "Testing"). Both run the plugin's code
    unsandboxed on this machine: use them only on code you trust.
 4. `plugin dev load <dir>` adds the folder to Settings → Plugins → Development folders on the
@@ -63,10 +63,10 @@ Exit codes: `0` ok, `1` error, `2` `plugin_invalid`, `3` `approval_required` or 
    run it in a background terminal and read its output. Ctrl-C unloads the folder it loaded.
    `plugin dev emit <dir|plugin-key> <event> --data '<json>'` fires a test event at a
    development plugin's worker (if it lists the event in `contributes.events`) and its open
-   panels that subscribed with `orca.on`; the payload is checked against the event's schema.
+   panels that subscribed with `lany.on`; the payload is checked against the event's schema.
    Handler errors show in `plugin logs` and the watch.
    `plugin dev request <dir|plugin-key> <name> --data '<json>'` calls the worker's
-   `orca.panels.handle(name)` handler as a panel's `plugin.request` would and prints
+   `lany.panels.handle(name)` handler as a panel's `plugin.request` would and prints
    `{ pluginKey, name, result }`; a handler failure is `plugin_request_failed` with the worker's
    code in `error.data.requestCode`.
 5. See what you built: `plugin shot <plugin-key> --json` writes a PNG of a panel exactly as Lany Agent
@@ -93,7 +93,7 @@ Exit codes: `0` ok, `1` error, `2` `plugin_invalid`, `3` `approval_required` or 
 6. `plugin dev unload <dir>` when done.
 
 Paths are on the machine that runs Lany Agent. With `--environment <server>`, pass an absolute path
-on that server. From an SSH or WSL shell that forwards `orca` to another machine, the authoring
+on that server. From an SSH or WSL shell that forwards `lany` to another machine, the authoring
 and dev commands refuse; work on the Lany Agent host instead.
 
 `plugin_system_disabled` means plugins are off on that host. Ask the user to click "Turn on
@@ -139,7 +139,7 @@ returns `approval_required` with a `cat1-…` fingerprint for that exact URL and
 ## Private repositories
 
 Git runs on the Lany Agent host (the `--environment` server when given) with that machine's own Git
-credentials and never prompts. Nothing to pass to `orca`; set up Git there once:
+credentials and never prompts. Nothing to pass to `lany`; set up Git there once:
 
 - HTTPS on GitHub: `gh auth login` then `gh auth setup-git`. GitLab: `glab auth login`. Elsewhere:
   any credential helper (Git Credential Manager, osxkeychain, libsecret).
@@ -187,8 +187,8 @@ There is no publish command. Use Git and `gh` with the user's own credentials:
    repository that will own it (its owner becomes the publisher).
 2. Set `version` in `lany-plugin.json`, commit, then tag that commit `v<version>` and push the
    tag: `git tag -a v1.2.0 -m v1.2.0 && git push origin v1.2.0`.
-3. Add the `orca-plugin` topic to the repository: `gh repo edit <owner>/<repo> --add-topic orca-plugin`.
-4. Check the listing status at `https://www.onorca.dev/plugins/<owner>/<repo>`.
+3. Add the `lany-plugin` topic to the repository: `gh repo edit <owner>/<repo> --add-topic lany-plugin`.
+4. Check the listing status at `https://agent.lanyxiaosheng.com/plugins/<owner>/<repo>`.
 
 For a catalog (`lany-catalog.json`), commit the plugin and run `plugin release-entry <dir>`: it
 prints the `releases` entry for `HEAD` (and the `source.path` for a plugin in a subdirectory) to

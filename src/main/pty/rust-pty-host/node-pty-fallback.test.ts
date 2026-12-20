@@ -26,7 +26,7 @@ const connect = (
 ) =>
   connectCandidateRustPtyHost({
     binaryPath: '/bin/lany-terminal-host',
-    detachedRuntimeDir: '/run/orca',
+    detachedRuntimeDir: '/run/lany',
     retireOrphanedHost,
     skipPrivateFallback: false,
     onClosed: () => {}

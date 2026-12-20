@@ -11,7 +11,7 @@ import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/fo
 import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 
-function matchesOrcadTarget(
+function matchesLanydTarget(
   candidate: string | null | undefined,
   targets: string | ReadonlySet<string>
 ): boolean {
@@ -21,23 +21,23 @@ function matchesOrcadTarget(
   return candidate !== null && candidate !== undefined && targets.has(candidate)
 }
 
-function repoMatchesOrcadTargets(repo: Repo, targets: string | ReadonlySet<string>): boolean {
-  if (matchesOrcadTarget(repo.connectionId, targets)) {
+function repoMatchesLanydTargets(repo: Repo, targets: string | ReadonlySet<string>): boolean {
+  if (matchesLanydTarget(repo.connectionId, targets)) {
     return true
   }
   const host = parseExecutionHostId(getRepoExecutionHostId(repo))
-  return host?.kind === 'ssh' && matchesOrcadTarget(host.targetId, targets)
+  return host?.kind === 'ssh' && matchesLanydTarget(host.targetId, targets)
 }
 
-export function repoBelongsToOrcadSource(repo: Repo, targetId: string): boolean {
-  return repoMatchesOrcadTargets(repo, targetId)
+export function repoBelongsToLanydSource(repo: Repo, targetId: string): boolean {
+  return repoMatchesLanydTargets(repo, targetId)
 }
 
-export function repoBelongsToAnyOrcadSource(repo: Repo, targetIds: ReadonlySet<string>): boolean {
-  return repoMatchesOrcadTargets(repo, targetIds)
+export function repoBelongsToAnyLanydSource(repo: Repo, targetIds: ReadonlySet<string>): boolean {
+  return repoMatchesLanydTargets(repo, targetIds)
 }
 
-export function projectGroupBelongsToOrcadSource(
+export function projectGroupBelongsToLanydSource(
   group: Pick<ProjectGroup, 'connectionId' | 'executionHostId'>,
   targetId: string
 ): boolean {
@@ -48,19 +48,19 @@ export function projectGroupBelongsToOrcadSource(
   return host?.kind === 'ssh' && host.targetId === targetId
 }
 
-export function projectGroupBelongsToAnyOrcadSource(
+export function projectGroupBelongsToAnyLanydSource(
   group: Pick<ProjectGroup, 'connectionId' | 'executionHostId'>,
   targetIds: ReadonlySet<string>
 ): boolean {
-  if (matchesOrcadTarget(group.connectionId, targetIds)) {
+  if (matchesLanydTarget(group.connectionId, targetIds)) {
     return true
   }
   const host = parseExecutionHostId(group.executionHostId)
   return host?.kind === 'ssh' && targetIds.has(host.targetId)
 }
 
-/** One row's possible source owners (the predicate `orcadSourceFolderWorkspaceIds` applies per target). */
-export function orcadSourceTargetIdsForFolder(
+/** One row's possible source owners (the predicate `lanydSourceFolderWorkspaceIds` applies per target). */
+export function lanydSourceTargetIdsForFolder(
   state: FolderWorkspaceHostState,
   workspace: FolderWorkspace,
   groupConnection: string | null | undefined
@@ -73,7 +73,7 @@ export function orcadSourceTargetIdsForFolder(
 }
 
 /** Resolve inferred folder ownership before removing repos. */
-export function orcadSourceFolderWorkspaceIds(
+export function lanydSourceFolderWorkspaceIds(
   state: FolderWorkspaceHostState,
   targetId: string
 ): Set<string> {

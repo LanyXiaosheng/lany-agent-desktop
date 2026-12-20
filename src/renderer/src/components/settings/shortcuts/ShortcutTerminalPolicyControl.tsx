@@ -55,7 +55,7 @@ export function ShortcutTerminalPolicyControl({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="orca-first">
+              <SelectItem value="lany-first">
                 {t(
                   'auto.components.settings.ShortcutTerminalPolicyControl.63308571d8',
                   'Lany Agent first'

@@ -6,15 +6,15 @@ import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActivePr
 import { AgentSkillSetupPanel } from '@/components/skills/setup/AgentSkillSetupPanel'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
-import { useOrcaTeamFeatureBlocked } from '@/lib/lany-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/lany-profiles/lany-cloud-team-policy'
+import { useLanyTeamFeatureBlocked } from '@/lib/lany-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/lany-profiles/lany-cloud-team-policy'
 
 export function BrowserUseSkillSetupCard(props: {
   compact?: boolean
   skill: InstalledAgentSkillState
 }): JSX.Element | null {
   const t = useTranslate()
-  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
+  const blocked = useLanyTeamFeatureBlocked(LANY_CLOUD_TEAM_POLICY_FLAGS.browserUse)
   const { compact, skill } = props
   const activeSkillRuntime = useActiveProjectSkillRuntime()
   if (blocked) {

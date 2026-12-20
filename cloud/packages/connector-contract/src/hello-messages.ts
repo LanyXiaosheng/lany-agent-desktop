@@ -1,4 +1,4 @@
-import { OpaqueIdSchema, SequenceSchema } from '@orca-cloud/push-contract'
+import { OpaqueIdSchema, SequenceSchema } from '@lany-cloud/push-contract'
 import { z } from 'zod'
 import { CONNECTOR_LIMITS } from './connector-limits.js'
 import { readHelloTriggers } from './trigger-messages.js'

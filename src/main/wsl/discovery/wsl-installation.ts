@@ -1,7 +1,7 @@
-import { runProcess } from '@orca/process-host'
-import { latchWslNotInstalled } from '@orca/process-host/wsl-not-installed-latch'
-import type { ProcessResult, ProcessSpec } from '@orca/process-host/process-spec'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+import { runProcess } from '@lany/process-host'
+import { latchWslNotInstalled } from '@lany/process-host/wsl-not-installed-latch'
+import type { ProcessResult, ProcessSpec } from '@lany/process-host/process-spec'
+import { windowsSystem32Binary } from '@lany/process-host/windows-system-binary'
 import { resolveWslInteropSpawnCwdAsync } from '../execution/wsl-interop-spawn-directory'
 import { loadWindowsNativeRegistry } from '../../windows/windows-native-registry'
 

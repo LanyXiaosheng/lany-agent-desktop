@@ -1,25 +1,25 @@
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import {
-  assessOrcadLiveDaemonCrossing,
+  assessLanydLiveDaemonCrossing,
   describeDaemonProtocols,
-  type OrcadDaemonProtocolFacts
+  type LanydDaemonProtocolFacts
 } from '../../managed-server/activation/lanyd-daemon-protocol-crossing'
 import { daemonRuntimeDirFor } from '../../daemon/endpoint/publication/daemon-runtime-dir'
 import { listLiveDaemonGenerations } from '../../daemon/launch/daemon-generation-liveness'
-import { collectOrcadTerminalCensus } from '../diagnostics/lanyd-terminal-census'
-import { getOrcadStopTerminalAdmission } from '../host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
+import { collectLanydTerminalCensus } from '../diagnostics/lanyd-terminal-census'
+import { getLanydStopTerminalAdmission } from '../host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
 
 /** Refuse an update that would end a terminal: one running in-process, or one whose daemon the candidate cannot attach. */
-export async function assertOrcadTerminalRestartSafe(options: {
+export async function assertLanydTerminalRestartSafe(options: {
   targetVersion: string
-  candidateDaemonProtocol: OrcadDaemonProtocolFacts | null
+  candidateDaemonProtocol: LanydDaemonProtocolFacts | null
   hostDaemonProtocols?: readonly number[] | null
-  collectTerminalCensus?: (signal?: AbortSignal) => Promise<OrcadTerminalCensus>
+  collectTerminalCensus?: (signal?: AbortSignal) => Promise<LanydTerminalCensus>
   /** A wedged daemon answers after its own timeout, which is longer than a host stop may take. */
   signal?: AbortSignal
 }): Promise<void> {
   const collectCensus =
-    options.collectTerminalCensus ?? ((signal) => collectOrcadTerminalCensus(0, signal))
+    options.collectTerminalCensus ?? ((signal) => collectLanydTerminalCensus(0, signal))
   const census = await untilAborted(() => collectCensus(options.signal), options.signal)
   const inProcess = census.inProcessSessions ?? 0
   if (inProcess > 0) {
@@ -41,7 +41,7 @@ export async function assertOrcadTerminalRestartSafe(options: {
   if (!options.candidateDaemonProtocol) {
     throw new Error(unverifiable)
   }
-  const crossing = assessOrcadLiveDaemonCrossing(
+  const crossing = assessLanydLiveDaemonCrossing(
     census,
     options.candidateDaemonProtocol,
     options.hostDaemonProtocols ?? undefined
@@ -86,17 +86,17 @@ export async function untilAborted<T>(
  * close for the caller to keep until exit; a refusal reopens admission. A host stop ends every
  * wait and starts no further probe.
  */
-export async function closeOrcadTerminalAdmissionForRestart(options: {
+export async function closeLanydTerminalAdmissionForRestart(options: {
   targetVersion: string
-  candidateDaemonProtocol: OrcadDaemonProtocolFacts | null
+  candidateDaemonProtocol: LanydDaemonProtocolFacts | null
   userDataPath: string
   signal?: AbortSignal
-  collectTerminalCensus?: () => Promise<OrcadTerminalCensus>
+  collectTerminalCensus?: () => Promise<LanydTerminalCensus>
   listDaemonGenerations?: typeof listLiveDaemonGenerations
 }): Promise<{ release: () => void }> {
   const { signal } = options
   // Closed before the count: a terminal admitted after it would die with the stop, uncounted.
-  const admission = getOrcadStopTerminalAdmission()
+  const admission = getLanydStopTerminalAdmission()
   if (!admission) {
     throw new Error('This server is still starting. Try again in a moment.')
   }
@@ -115,7 +115,7 @@ export async function closeOrcadTerminalAdmissionForRestart(options: {
         `Cannot verify whether active terminal sessions would survive updating to ${options.targetVersion}. Retry once the terminal daemon is healthy or after closing active terminals.`
       )
     }
-    await assertOrcadTerminalRestartSafe({
+    await assertLanydTerminalRestartSafe({
       targetVersion: options.targetVersion,
       candidateDaemonProtocol: options.candidateDaemonProtocol,
       hostDaemonProtocols: generations.map((generation) => generation.protocolVersion),

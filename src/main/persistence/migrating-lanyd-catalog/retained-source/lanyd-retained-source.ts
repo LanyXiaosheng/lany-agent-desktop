@@ -1,32 +1,32 @@
 import { createHash } from 'node:crypto'
-import type { OrcadMigrationCatalogPayload } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationCatalogPayload } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import {
-  MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES,
-  MAX_ORCAD_MIGRATION_REPOSITORIES
+  MAX_LANYD_MIGRATION_FOLDER_WORKSPACES,
+  MAX_LANYD_MIGRATION_REPOSITORIES
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-fields'
 
 import {
-  isRetainedOrcadMigrationSourceCutover,
-  type OrcadMigrationSourceCutover
+  isRetainedLanydMigrationSourceCutover,
+  type LanydMigrationSourceCutover
 } from '../../../../shared/lanyd-migration/lanyd-migration-source-cutover'
 
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { getOrcadSshDeployment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { getLanydSshDeployment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../loading-store/store'
-import { collectOrcadMigrationSourceCatalog } from '../source/catalog/lanyd-source-catalog'
+import { collectLanydMigrationSourceCatalog } from '../source/catalog/lanyd-source-catalog'
 import {
-  listOrcadMigrationCutoverChainForTarget,
-  writeOrcadMigrationSourceCutover
+  listLanydMigrationCutoverChainForTarget,
+  writeLanydMigrationSourceCutover
 } from '../cutover-journals/lanyd-migration-cutover-journal'
 
-import { orcadMigrationCatalogIds } from '../source/catalog/lanyd-migration-manifest-export'
+import { lanydMigrationCatalogIds } from '../source/catalog/lanyd-migration-manifest-export'
 import type { CatalogStore } from '../source/catalog/lanyd-source-visibility'
 
 type TargetStore = Pick<Store, 'getSshTargets' | 'updateSshTarget'>
 
 /** Keep the identity-only fingerprint format stable for older builds; timestamps must not create source changes. */
-export function orcadCatalogFingerprint(catalog: OrcadMigrationCatalogPayload): string {
+export function lanydCatalogFingerprint(catalog: LanydMigrationCatalogPayload): string {
   return createHash('sha256')
     .update(
       JSON.stringify([
@@ -38,21 +38,21 @@ export function orcadCatalogFingerprint(catalog: OrcadMigrationCatalogPayload): 
     .digest('hex')
 }
 
-export function currentOrcadSourceFingerprint(
+export function currentLanydSourceFingerprint(
   store: CatalogStore,
   target: Pick<SshTarget, 'id'>
 ): string {
-  return orcadCatalogFingerprint(collectOrcadMigrationSourceCatalog(store, target))
+  return lanydCatalogFingerprint(collectLanydMigrationSourceCatalog(store, target))
 }
 
-type UnmovedOrcadSourceRows = { repositoryIds: string[]; folderWorkspaceIds: string[] }
+type UnmovedLanydSourceRows = { repositoryIds: string[]; folderWorkspaceIds: string[] }
 
 /** Delta candidates exclude moved/linked/explicitly kept projects and folders. Group organization alone never represents new server work. */
-export function unmovedOrcadSourceRows(
-  current: OrcadMigrationCatalogPayload,
-  chain: readonly OrcadMigrationSourceCutover[]
-): UnmovedOrcadSourceRows {
-  const moved = orcadMigrationCatalogIds(chain.map((cutover) => cutover.manifest.payload))
+export function unmovedLanydSourceRows(
+  current: LanydMigrationCatalogPayload,
+  chain: readonly LanydMigrationSourceCutover[]
+): UnmovedLanydSourceRows {
+  const moved = lanydMigrationCatalogIds(chain.map((cutover) => cutover.manifest.payload))
   const repositories = new Set([
     ...moved.repositoryIds,
     ...chain.flatMap((cutover) => [
@@ -75,51 +75,51 @@ export function unmovedOrcadSourceRows(
   }
 }
 
-function retainedOrcadSourceBaseline(head: OrcadMigrationSourceCutover): string {
-  return head.sourceBaselineFingerprint ?? orcadCatalogFingerprint(head.manifest.payload)
+function retainedLanydSourceBaseline(head: LanydMigrationSourceCutover): string {
+  return head.sourceBaselineFingerprint ?? lanydCatalogFingerprint(head.manifest.payload)
 }
 
-export function withKeptOrcadSourceRows(
-  head: OrcadMigrationSourceCutover,
-  unmoved: UnmovedOrcadSourceRows
-): OrcadMigrationSourceCutover {
+export function withKeptLanydSourceRows(
+  head: LanydMigrationSourceCutover,
+  unmoved: UnmovedLanydSourceRows
+): LanydMigrationSourceCutover {
   const keptRepositoryIds = [...(head.keptRepositoryIds ?? []), ...unmoved.repositoryIds]
   const keptFolderWorkspaceIds = [
     ...(head.keptFolderWorkspaceIds ?? []),
     ...unmoved.folderWorkspaceIds
   ]
   // Beyond kept-row bounds, the baseline fingerprint still records explicit reconciliation.
-  return keptRepositoryIds.length <= MAX_ORCAD_MIGRATION_REPOSITORIES &&
-    keptFolderWorkspaceIds.length <= MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES
+  return keptRepositoryIds.length <= MAX_LANYD_MIGRATION_REPOSITORIES &&
+    keptFolderWorkspaceIds.length <= MAX_LANYD_MIGRATION_FOLDER_WORKSPACES
     ? { ...head, keptRepositoryIds, keptFolderWorkspaceIds }
     : head
 }
 
 type RetainedSourceReview = {
   verdict: 'unchanged' | 'changed'
-  unrecordedKeptRows: UnmovedOrcadSourceRows | null
+  unrecordedKeptRows: UnmovedLanydSourceRows | null
 }
 
 /** New rows mark changed only when baseline differs; older explicit-keeps lack row lists and rely on that baseline. */
-function reviewRetainedOrcadSource(
+function reviewRetainedLanydSource(
   store: CatalogStore,
   target: Pick<SshTarget, 'id'>,
-  chain: readonly OrcadMigrationSourceCutover[],
-  head: OrcadMigrationSourceCutover
+  chain: readonly LanydMigrationSourceCutover[],
+  head: LanydMigrationSourceCutover
 ): RetainedSourceReview {
-  const current = collectOrcadMigrationSourceCatalog(store, target)
-  const unmoved = unmovedOrcadSourceRows(current, chain)
+  const current = collectLanydMigrationSourceCatalog(store, target)
+  const unmoved = unmovedLanydSourceRows(current, chain)
   if (unmoved.repositoryIds.length === 0 && unmoved.folderWorkspaceIds.length === 0) {
     return { verdict: 'unchanged', unrecordedKeptRows: null }
   }
-  if (orcadCatalogFingerprint(current) !== retainedOrcadSourceBaseline(head)) {
+  if (lanydCatalogFingerprint(current) !== retainedLanydSourceBaseline(head)) {
     return { verdict: 'changed', unrecordedKeptRows: null }
   }
   return { verdict: 'unchanged', unrecordedKeptRows: unmoved }
 }
 
 /** At startup, restore generation-matched managed fences and detect retained-source additions. Failed reconciliation leaves state unchanged. */
-export async function reconcileManagedOrcadSshTargets(
+export async function reconcileManagedLanydSshTargets(
   userDataPath: string,
   store: CatalogStore & TargetStore,
   now: () => Date = () => new Date()
@@ -138,11 +138,11 @@ async function restoreFencesFromManagedServers(
 ): Promise<void> {
   const targets = new Map(store.getSshTargets().map((target) => [target.id, target]))
   for (const environment of await listEnvironments(userDataPath)) {
-    const deployment = getOrcadSshDeployment(environment)
+    const deployment = getLanydSshDeployment(environment)
     const target = deployment ? targets.get(deployment.sshTargetId) : undefined
     // Recreated ids identify new registrations; restore fences only for matching generation.
-    if (target && !target.orcadFence && target.generation === deployment?.sshTargetGeneration) {
-      store.updateSshTarget(target.id, { orcadFence: { environmentId: environment.id } })
+    if (target && !target.lanydFence && target.generation === deployment?.sshTargetGeneration) {
+      store.updateSshTarget(target.id, { lanydFence: { environmentId: environment.id } })
     }
   }
 }
@@ -153,8 +153,8 @@ function markChangedRetainedSources(
   now: () => Date
 ): void {
   for (const target of store.getSshTargets()) {
-    const fence = target.orcadFence
-    const chain = fence ? listOrcadMigrationCutoverChainForTarget(userDataPath, target.id) : []
+    const fence = target.lanydFence
+    const chain = fence ? listLanydMigrationCutoverChainForTarget(userDataPath, target.id) : []
     const head = chain.at(-1)
     if (!fence || !head || fence.environmentId !== head.destinationEnvironmentId) {
       continue
@@ -164,27 +164,27 @@ function markChangedRetainedSources(
       head.supersedesMigrationId !== undefined &&
       (head.phase === 'source-fenced' || head.phase === 'destination-staged')
     const review =
-      !interruptedDelta && isRetainedOrcadMigrationSourceCutover(head)
-        ? reviewRetainedOrcadSource(store, target, chain, head)
+      !interruptedDelta && isRetainedLanydMigrationSourceCutover(head)
+        ? reviewRetainedLanydSource(store, target, chain, head)
         : null
     const kept = review?.unrecordedKeptRows
-      ? withKeptOrcadSourceRows(head, review.unrecordedKeptRows)
+      ? withKeptLanydSourceRows(head, review.unrecordedKeptRows)
       : head
     if (kept !== head) {
       // Record kept rows once so later group edits cannot turn them into new additions.
-      writeOrcadMigrationSourceCutover(userDataPath, kept)
+      writeLanydMigrationSourceCutover(userDataPath, kept)
     }
     if (fence.sourceChangedAt) {
       // Clear older builds' marks for removals/group edits that delta migration cannot carry (#31523).
       if (review?.verdict === 'unchanged') {
         const { sourceChangedAt: _lifted, ...unmarked } = fence
-        store.updateSshTarget(target.id, { orcadFence: unmarked })
+        store.updateSshTarget(target.id, { lanydFence: unmarked })
       }
       continue
     }
     if (interruptedDelta || review?.verdict === 'changed') {
       store.updateSshTarget(target.id, {
-        orcadFence: { ...fence, sourceChangedAt: now().toISOString() }
+        lanydFence: { ...fence, sourceChangedAt: now().toISOString() }
       })
     }
   }

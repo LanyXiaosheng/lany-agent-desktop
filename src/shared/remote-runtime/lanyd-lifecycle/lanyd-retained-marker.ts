@@ -5,7 +5,7 @@ import { isRecord } from '../../lanyd-migration/lanyd-migration-manifest-fields'
  * 4.5). The journal, not this mark, decides what is hidden: an older build may strip it, and the
  * next start puts it back. It stays on this desktop and is never part of a move's manifest.
  */
-export type OrcadRetainedMarker = {
+export type LanydRetainedMarker = {
   /** The newest retained move that took the row. */
   migrationId: string
   /** The host that owns the project now. */
@@ -21,7 +21,7 @@ function boundedString(value: unknown): value is string {
 }
 
 /** Undefined for anything malformed, so a bad mark reads as no mark and the next start rewrites it. */
-export function normalizeOrcadRetainedMarker(value: unknown): OrcadRetainedMarker | undefined {
+export function normalizeLanydRetainedMarker(value: unknown): LanydRetainedMarker | undefined {
   if (!isRecord(value)) {
     return undefined
   }
@@ -36,9 +36,9 @@ export function normalizeOrcadRetainedMarker(value: unknown): OrcadRetainedMarke
   }
 }
 
-export function sameOrcadRetainedMarker(
-  left: OrcadRetainedMarker | undefined,
-  right: OrcadRetainedMarker | undefined
+export function sameLanydRetainedMarker(
+  left: LanydRetainedMarker | undefined,
+  right: LanydRetainedMarker | undefined
 ): boolean {
   return (
     left?.migrationId === right?.migrationId &&
@@ -48,9 +48,9 @@ export function sameOrcadRetainedMarker(
 }
 
 /** A copy for a manifest: the mark is this desktop's record and must never reach a host. */
-export function withoutOrcadRetainedMarker<T extends { orcadRetained?: OrcadRetainedMarker }>(
+export function withoutLanydRetainedMarker<T extends { lanydRetained?: LanydRetainedMarker }>(
   row: T
-): Omit<T, 'orcadRetained'> {
-  const { orcadRetained: _desktopOnly, ...copy } = structuredClone(row)
+): Omit<T, 'lanydRetained'> {
+  const { lanydRetained: _desktopOnly, ...copy } = structuredClone(row)
   return copy
 }

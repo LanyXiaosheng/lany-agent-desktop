@@ -1,6 +1,6 @@
 import {
-  ORCA_CLOUD_OIDC_AUDIENCE,
-  ORCA_CLOUD_OIDC_ISSUER,
+  LANY_CLOUD_OIDC_AUDIENCE,
+  LANY_CLOUD_OIDC_ISSUER,
   buildAwsOidcTrustPolicyJson
 } from './project-cloud-oidc-contract'
 
@@ -71,7 +71,7 @@ export function buildAwsOidcCliSetupScript(args: {
   roleName?: string
   includeKmsDecrypt?: boolean
 }): string {
-  const roleName = args.roleName?.trim() || 'orca-secrets-reader'
+  const roleName = args.roleName?.trim() || 'lany-secrets-reader'
   const trustPolicy = buildAwsOidcTrustPolicyJson({
     projectId: args.projectId,
     awsAccountId: args.awsAccountId,
@@ -86,8 +86,8 @@ export function buildAwsOidcCliSetupScript(args: {
   return [
     `# 1. Ensure Lany Agent OIDC identity provider exists (safe to re-run)`,
     `aws iam create-open-id-connect-provider \\`,
-    `  --url "${ORCA_CLOUD_OIDC_ISSUER}" \\`,
-    `  --client-id-list "${ORCA_CLOUD_OIDC_AUDIENCE}" 2>/dev/null || true`,
+    `  --url "${LANY_CLOUD_OIDC_ISSUER}" \\`,
+    `  --client-id-list "${LANY_CLOUD_OIDC_AUDIENCE}" 2>/dev/null || true`,
     ``,
     `# 2. Create least-privilege IAM role scoped to this Lany Agent project`,
     `aws iam create-role \\`,
@@ -98,7 +98,7 @@ export function buildAwsOidcCliSetupScript(args: {
     `# 3. Attach Secrets Manager read permission`,
     `aws iam put-role-policy \\`,
     `  --role-name "${roleName}" \\`,
-    `  --policy-name "OrcaReadProjectSecrets" \\`,
+    `  --policy-name "LanyReadProjectSecrets" \\`,
     `  --policy-document '${permissionsPolicy.replace(/\n\s*/g, ' ')}'`
   ].join('\n')
 }

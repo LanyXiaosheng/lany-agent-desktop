@@ -259,7 +259,7 @@ export function profileStateWalFailureText(
     translate(
       'profileState.startupFailure.walDirectorySettings',
       'Set {{cliSetting}} for the Lany Agent CLI or {{serverSetting}} when starting lanyd directly.',
-      { cliSetting: 'ORCA_USER_DATA_PATH', serverSetting: 'ORCA_USER_DATA' }
+      { cliSetting: 'LANY_USER_DATA_PATH', serverSetting: 'LANY_USER_DATA' }
     )
   ].join('\n')
 }

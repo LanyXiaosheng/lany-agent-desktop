@@ -1,12 +1,12 @@
-import type { OrcaSessionId } from '../../agent-session/identity/lany-session-address'
+import type { LanySessionId } from '../../agent-session/identity/lany-session-address'
 
-/** PTY parties use terminal handle/pane, structured parties use Lany Agent session identity (orca_session_id:<id>).
+/** PTY parties use terminal handle/pane, structured parties use Lany Agent session identity (lany_session_id:<id>).
  * Structured workers also have handles/panes; ordinary chats do not. Build identity at lookup boundaries and pass it whole. */
 export type OrchestrationPartyIdentity = Readonly<{
   /** Mailbox address the party sends from and reads: its terminal handle, else its session address. */
   address: string
   terminalHandle: string | null
   paneKey: string | null
-  /** The bare Lany Agent session id the party is addressed by; mail spells it `orca_session_id:<id>`. */
-  orcaSessionId: OrcaSessionId | null
+  /** The bare Lany Agent session id the party is addressed by; mail spells it `lany_session_id:<id>`. */
+  lanySessionId: LanySessionId | null
 }>

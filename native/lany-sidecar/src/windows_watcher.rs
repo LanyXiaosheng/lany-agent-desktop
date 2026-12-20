@@ -474,7 +474,7 @@ impl WindowsWatcherState {
         let stop_addr = stop_event as usize;
 
         let handle = thread::Builder::new()
-            .name("orca-win-rdcw".into())
+            .name("lany-win-rdcw".into())
             .spawn(move || {
                 run_win_dir_reader(
                     &dir_guard,

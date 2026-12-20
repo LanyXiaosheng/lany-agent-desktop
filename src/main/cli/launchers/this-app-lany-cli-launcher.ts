@@ -1,15 +1,15 @@
-// This app's `orca` CLI by absolute path, as its own terminals get it (lany-cli-child-path.ts), for
+// This app's `lany` CLI by absolute path, as its own terminals get it (lany-cli-child-path.ts), for
 // the MCP config entries that run it. Resolved once per data folder: a run's launcher doesn't move.
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { prependOrcaCliDirToChildPath } from './lany-cli-child-path'
+import { prependLanyCliDirToChildPath } from './lany-cli-child-path'
 
 const resolved = new Map<string, string | null>()
 
-export function thisAppOrcaCliLauncher(userDataPath: string): string | null {
+export function thisAppLanyCliLauncher(userDataPath: string): string | null {
   if (!resolved.has(userDataPath)) {
     resolved.set(
       userDataPath,
-      prependOrcaCliDirToChildPath(
+      prependLanyCliDirToChildPath(
         {},
         {
           isPackaged: getAppEnvironment().isPackaged(),

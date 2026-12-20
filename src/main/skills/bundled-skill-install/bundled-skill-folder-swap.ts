@@ -36,12 +36,12 @@ export class BundledSkillReplaceRestoreError extends Error {
 export function bundledSkillSiblingKind(name: string, entryName: string): 'stage' | 'old' | null {
   if (
     entryName.startsWith(`.${name}${BUNDLED_SKILL_STAGE_MARKER}`) ||
-    entryName.startsWith(`.${name}.orca-stage-`)
+    entryName.startsWith(`.${name}.lany-stage-`)
   ) {
     return 'stage'
   }
   return entryName.startsWith(`.${name}${BUNDLED_SKILL_OLD_MARKER}`) ||
-    entryName.startsWith(`.${name}.orca-old-`)
+    entryName.startsWith(`.${name}.lany-old-`)
     ? 'old'
     : null
 }
@@ -124,7 +124,7 @@ export async function removeBundledSkillSibling(
   path: string
 ): Promise<void> {
   const name = basename(path)
-  const owner = /^\.(.+?)\.(?:orca|lany)-(?:stage|old)-/u.exec(name)?.[1]
+  const owner = /^\.(.+?)\.(?:lany|lany)-(?:stage|old)-/u.exec(name)?.[1]
   if (!owner || !bundledSkillSiblingKind(owner, name)) {
     throw new Error(`bundled-skill-refused-delete: ${path}`)
   }

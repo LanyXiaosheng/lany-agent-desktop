@@ -5,7 +5,7 @@ import type { CommandHandler } from '../../dispatch/dispatch'
 import { formatCliStatus, formatCliStatus as formatStatus } from '../status/cli-status-format'
 import { printResult } from '../../output/command-result-output'
 import { RuntimeClientError } from '../connection/types'
-import { serveOrcaApp } from '../launch'
+import { serveLanyApp } from '../launch'
 import { getOptionalServeBind } from './serve-bind-flag'
 import { stripElectronRunAsNode } from '../lany-app-executable'
 import { resolveCliStatusCaller } from '../status/status-caller'
@@ -60,7 +60,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
         'Claude Agent Teams native panes are not supported on Windows.'
       )
     }
-    const paneKey = process.env.ORCA_PANE_KEY
+    const paneKey = process.env.LANY_PANE_KEY
     if (!paneKey) {
       throw new RuntimeClientError(
         'invalid_environment',
@@ -101,13 +101,13 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
           'Pass --new-window to open a project, workspace, or bot in a new window. Usage: lany open --new-window [<project|workspace> | --bot <bot>]'
         )
       }
-      const result = await client.openOrca()
+      const result = await client.openLany()
       printResult(result, json, formatCliStatus)
       return
     }
     const status = await client.getCliStatus()
     if (!status.result.runtime.reachable) {
-      await client.openOrca()
+      await client.openLany()
     }
     const { claim, label } = await resolveOpenNewWindowClaim({ flags, client, cwd })
     const claimed = await client.call<ClaimResult>('window.claim', {
@@ -149,14 +149,14 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
         )
       }
       // Why lazy: only this mode needs lanyd's lock code, and every other command skips loading it.
-      const { printOrcadStaleLockReclaimResult, reclaimStaleOrcadInstanceLock } =
+      const { printLanydStaleLockReclaimResult, reclaimStaleLanydInstanceLock } =
         await import('../../../main/lanyd/instance-lock/lanyd-stale-lock-reclaim.js')
-      const result = await reclaimStaleOrcadInstanceLock(
+      const result = await reclaimStaleLanydInstanceLock(
         typeof dataRoot === 'string' ? resolve(dataRoot) : resolveLaunchUserDataPath(),
         // This CLI's own binary is no command to give a user; `lany serve` is.
         { yes: flags.get('yes') === true, hintRuntime: null }
       )
-      printOrcadStaleLockReclaimResult(result, json)
+      printLanydStaleLockReclaimResult(result, json)
       process.exitCode = result.exitCode
       return
     }
@@ -191,7 +191,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     const port = getOptionalServePort(flags)
     const pairingAddressValue = flags.get('pairing-address')
     reenterPackagedElectron()
-    const exitCode = await serveOrcaApp({
+    const exitCode = await serveLanyApp({
       json,
       port,
       bind,

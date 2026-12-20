@@ -10,7 +10,7 @@ import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import type { ConnectorHostOptions } from '../../connector-cloud/connector-host-install'
 import { FakeConnectorCloud } from '../../connector-cloud/fake-connector-cloud.test-fixture'
 import { fakeMachine, fakeSeam } from '../../connector-cloud/fake-connector-seam.test-fixture'
-import type { OrcaAccountService } from '../../lany-profiles/lany-account-service'
+import type { LanyAccountService } from '../../lany-profiles/lany-account-service'
 import type * as ProfileIndex from '../../lany-profiles/profile-index-store'
 import type * as ProfilePaths from '../../lany-profiles/profile-storage-paths'
 import type { Store } from '../../persistence/loading-store/store'
@@ -154,8 +154,8 @@ vi.mock('../../lany-profiles/cloud-session/profile-cloud-session-owner', () => (
 }))
 vi.mock('../../lany-profiles/profile-index-store', async (importOriginal) => ({
   ...(await importOriginal<typeof ProfileIndex>()),
-  getOrcaProfileListState: () => ({ activeProfileId: 'ada', profiles: [] }),
-  setActiveOrcaProfile: (profileId: string) => {
+  getLanyProfileListState: () => ({ activeProfileId: 'ada', profiles: [] }),
+  setActiveLanyProfile: (profileId: string) => {
     fixture.account = profileId
   }
 }))
@@ -212,7 +212,7 @@ let seam: ReturnType<typeof fakeSeam>
 
 beforeEach(() => {
   vi.resetModules()
-  fixture.userDataPath = mkdtempSync(join(tmpdir(), 'orca-cloud-quit-'))
+  fixture.userDataPath = mkdtempSync(join(tmpdir(), 'lany-cloud-quit-'))
   fixture.connector = null
   fixture.account = 'ada'
   fixture.pollSignal = null
@@ -369,17 +369,17 @@ it('keeps cloud and agent services through a quit veto and saves after a stop th
 it('keeps a switched profile fenced when unload is vetoed after restart-committed', async () => {
   const { webContents, disposeClose, connector, probe, fenceMainProcessCloudOnQuit, state } =
     await install()
-  const { registerOrcaProfileActionHandlers } =
+  const { registerLanyProfileActionHandlers } =
     await import('../../ipc/profiles/lany-profile-action-handlers')
   vi.useFakeTimers({ toFake: ['setTimeout'] })
   try {
     let profileAtPreservation: string | null = null
     let accountAtPreservation: string | null = 'ada'
-    registerOrcaProfileActionHandlers(
+    registerLanyProfileActionHandlers(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the switch only hands the store to the mocked persistence boundary.
       state.store as Store,
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the switch does not use account actions.
-      {} as OrcaAccountService,
+      {} as LanyAccountService,
       {
         onRelaunchCommitted: () => {
           state.isQuitting = true
@@ -393,7 +393,7 @@ it('keeps a switched profile fenced when unload is vetoed after restart-committe
     )
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler only reads sender.isDestroyed and sender.send.
     const event = { sender: webContents } as unknown as IpcMainInvokeEvent
-    await fixture.handlers.get('orcaProfiles:switch')!(event, { profileId: 'next' })
+    await fixture.handlers.get('lanyProfiles:switch')!(event, { profileId: 'next' })
     expect(profileAtPreservation).toBe('next')
     expect(accountAtPreservation).toBeNull()
     expect(webContents.send).toHaveBeenCalledWith('app:restart-committed')

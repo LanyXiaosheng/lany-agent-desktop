@@ -70,7 +70,7 @@ function assertPackagedWebClient(resourcesDir) {
   console.log(`[verify-packaged-serve-payload] OK — ${String(assets.length)} asset(s) unpacked`)
 }
 
-// Relative to out/; mirrors ORCAD_LOCAL_SERVE_SELECTION_ENTRY, which a test pins.
+// Relative to out/; mirrors LANYD_LOCAL_SERVE_SELECTION_ENTRY, which a test pins.
 const SERVE_SELECTION_ENTRY = 'main/lanyd/lanyd-local-serve-selection-entry.js'
 
 /** The file Node loads for a relative require, or null when none is unpacked. */

@@ -1,17 +1,17 @@
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcadRelay } from '../lanyd-relay'
+import type { LanydRelay } from '../lanyd-relay'
 import type { AiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { installOrcadRelayAndAccount } from '../lanyd-lany-account'
+import { installLanydRelayAndAccount } from '../lanyd-lany-account'
 import { installHostDaemonProviderRelayRoute } from '../../provider-relay/host-daemon-provider-relay-route'
-import { admitOrcadProviderRelaySpawn } from '../host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
+import { admitLanydProviderRelaySpawn } from '../host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
 import { persistLocalQuitResumeRecords } from '../../runtime/terminal/stop/persist-local-quit-resume-records'
 
 /** Before the chat journal opens, so chats kept by the daemon across an lanyd restart reattach. */
-export function installOrcadDaemonProviderRelayRoute(
+export function installLanydDaemonProviderRelayRoute(
   daemonStartup: Promise<unknown>,
   store: Pick<Store, 'getSettings' | 'getBots'>
 ): boolean {
@@ -20,18 +20,18 @@ export function installOrcadDaemonProviderRelayRoute(
     appVersion: getAppEnvironment().getVersion(),
     settings: () => store.getSettings(),
     bots: () => store.getBots(),
-    admitSpawn: admitOrcadProviderRelaySpawn
+    admitSpawn: admitLanydProviderRelaySpawn
   })
 }
 
 /** Wires store-backed runtime services that lanyd owns once the runtime is constructed. */
-export async function attachOrcadRuntimeServices(args: {
-  runtime: OrcaRuntimeService
+export async function attachLanydRuntimeServices(args: {
+  runtime: LanyRuntimeService
   store: Store
   userDataPath: string
   registerCleanup: (cleanup: BackendServiceCleanup) => void
   attachAccounts: () => void
-}): Promise<OrcadRelay> {
+}): Promise<LanydRelay> {
   const { runtime, store, userDataPath, registerCleanup } = args
   // Agent detection answers RPC before release reclaim, and must count Lany Agent's copies then too.
   const { provideManagedAgentDetection } =
@@ -62,9 +62,9 @@ export async function attachOrcadRuntimeServices(args: {
   const { installHostPRCache } =
     await import('../../github/pull-requests/refresh/host-pr-cache-backfill')
   installHostPRCache(store, runtime)
-  const { installOrcadEmulatorBridge } = await import('./lanyd-emulator-bridge')
-  installOrcadEmulatorBridge(runtime, registerCleanup)
-  const relay = await installOrcadRelayAndAccount(runtime, registerCleanup)
+  const { installLanydEmulatorBridge } = await import('./lanyd-emulator-bridge')
+  installLanydEmulatorBridge(runtime, registerCleanup)
+  const relay = await installLanydRelayAndAccount(runtime, registerCleanup)
   const { configureSharedBotShareClient } =
     await import('../../backend/shared-runtime-construction')
   const appEnv = getAppEnvironment()
@@ -83,14 +83,14 @@ export async function attachOrcadRuntimeServices(args: {
 }
 
 /** Starts session search plus the rule and speech services paired clients read through this host. */
-export async function startOrcadHostSearchAndModels(
+export async function startLanydHostSearchAndModels(
   store: Store,
   userDataPath: string
 ): Promise<{ apply(settings: AiVaultSearchSettings): void; dispose(): void } | null> {
-  const { installOrcadSessionSearchService } = await import('./lanyd-session-search')
+  const { installLanydSessionSearchService } = await import('./lanyd-session-search')
   const { sessionSearchScopeCatalogFromStore } =
     await import('../../ai-vault-search/scope/session-search-store-scope-catalog')
-  const sessionSearch = await installOrcadSessionSearchService({
+  const sessionSearch = await installLanydSessionSearchService({
     userDataPath,
     getSettings: () => store.getSettings(),
     // Workspace/Project scopes resolve through this host's own registrations, read per search.
@@ -109,9 +109,9 @@ export async function startOrcadHostSearchAndModels(
   return sessionSearch
 }
 
-export async function repairOrcadDuplicatePtyPanes(
+export async function repairLanydDuplicatePtyPanes(
   store: Store,
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
 ): Promise<void> {
   const { repairDuplicatePtyPanesOnStart } =
     await import('../../runtime/terminal/identity/moved-pane-owner-rekey')
@@ -120,33 +120,33 @@ export async function repairOrcadDuplicatePtyPanes(
 }
 
 /** First RPC clients must see a fully published graph. */
-export async function publishOrcadRuntimeGraph(runtime: OrcaRuntimeService): Promise<void> {
+export async function publishLanydRuntimeGraph(runtime: LanyRuntimeService): Promise<void> {
   const { publishHeadlessRuntimeGraph } =
     await import('../../runtime/session-graph/headless-runtime-graph')
   publishHeadlessRuntimeGraph(runtime)
   // Only the runtime can identify running shells and install deferred migrated history.
-  void runtime.installPendingOrcadMigrationShellHistory().catch((error: unknown) => {
+  void runtime.installPendingLanydMigrationShellHistory().catch((error: unknown) => {
     console.error('[lanyd-migration] installing pending shell history failed:', error)
   })
 }
 
-export async function startOrcadManagedRuntimeReleases(runtime: OrcaRuntimeService): Promise<void> {
+export async function startLanydManagedRuntimeReleases(runtime: LanyRuntimeService): Promise<void> {
   const { reclaimManagedRuntimeReleasesAtLaunch, startManagedRuntimeAutoUpdates } =
     await import('../../runtime/rpc/methods/host-management/managed-runtime-install')
   reclaimManagedRuntimeReleasesAtLaunch(runtime)
   startManagedRuntimeAutoUpdates()
 }
 
-export async function maintainOrcadOrchestrationDbAtQuit(
-  runtime: OrcaRuntimeService
+export async function maintainLanydOrchestrationDbAtQuit(
+  runtime: LanyRuntimeService
 ): Promise<void> {
   const { maintainOrchestrationDbAtQuit } =
     await import('../../runtime/orchestration/db/maintenance/orchestration-db-incremental-conversion')
   await maintainOrchestrationDbAtQuit(runtime, { convert: false })
 }
 
-export function registerOrcadRuntimeShutdownSteps(
-  runtime: OrcaRuntimeService,
+export function registerLanydRuntimeShutdownSteps(
+  runtime: LanyRuntimeService,
   store: Store,
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 ): void {

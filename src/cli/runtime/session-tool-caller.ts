@@ -4,9 +4,9 @@ import { join } from 'node:path'
 import { hasStructuredSessionMarker } from '../../shared/agent-launch/environment/structured-session-marker'
 import {
   CALLER_IDENTITY_ENV,
-  ORCA_ACP_DIRECT_MCP_AGENT_ENV,
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
-  ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV,
+  LANY_ACP_DIRECT_MCP_AGENT_ENV,
+  LANY_AGENT_SESSION_TOOL_TOKEN_ENV,
+  LANY_SHARED_TOOL_PROCESS_PROVIDER_ENV,
   SHARED_TOOL_PROCESS_BOT_FIELD,
   SHARED_TOOL_PROCESS_CLI_ENV,
   SHARED_TOOL_PROCESS_SESSION_FILES,
@@ -117,7 +117,7 @@ async function readRequiredSharedProviderSession(
       "This command's Lany Agent session identity file was unreadable, so it ran nothing. Start a new chat and try again."
     )
   }
-  const fileToken = readNonEmptyString(published[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV])
+  const fileToken = readNonEmptyString(published[LANY_AGENT_SESSION_TOOL_TOKEN_ENV])
   if (!fileToken) {
     throw new RuntimeClientError(
       'session_tool_caller_missing',
@@ -130,7 +130,7 @@ async function readRequiredSharedProviderSession(
 }
 
 /** Applies this session's CLI routing env from its published file before trading the token,
- *  so stale routing inherited from a shared process never points `orca` at another runtime. */
+ *  so stale routing inherited from a shared process never points `lany` at another runtime. */
 function applyPublishedSessionCliEnv(
   env: NodeJS.ProcessEnv,
   published: Record<string, unknown> | undefined
@@ -139,8 +139,8 @@ function applyPublishedSessionCliEnv(
     return
   }
   for (const key of SHARED_TOOL_PROCESS_CLI_ENV) {
-    // The packaged Windows launcher owns ORCA_CLI_COMMAND ('orca' | 'lany-ide'); don't clobber or clear it.
-    if (key === 'ORCA_CLI_COMMAND' && env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER === '1') {
+    // The packaged Windows launcher owns LANY_CLI_COMMAND ('lany' | 'lany-ide'); don't clobber or clear it.
+    if (key === 'LANY_CLI_COMMAND' && env.LANY_WINDOWS_PACKAGED_CLI_LAUNCHER === '1') {
       continue
     }
     if (!(key in published)) {
@@ -181,9 +181,9 @@ export function isInertAntigravityMcpConnect(
   flags: ReadonlyMap<string, string | boolean>,
   env: NodeJS.ProcessEnv
 ): boolean {
-  const inSharedAgy = env[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV]?.trim() === 'antigravity'
+  const inSharedAgy = env[LANY_SHARED_TOOL_PROCESS_PROVIDER_ENV]?.trim() === 'antigravity'
   const inDirectAcp =
-    hasStructuredSessionMarker(env) && env[ORCA_ACP_DIRECT_MCP_AGENT_ENV]?.trim() === 'antigravity'
+    hasStructuredSessionMarker(env) && env[LANY_ACP_DIRECT_MCP_AGENT_ENV]?.trim() === 'antigravity'
   if (
     commandPath.length !== 2 ||
     commandPath[0] !== 'mcp' ||
@@ -211,9 +211,9 @@ export async function adoptSessionToolCaller(
   env: NodeJS.ProcessEnv,
   trade: (token: string) => Promise<unknown>
 ): Promise<void> {
-  let token = env[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]?.trim()
+  let token = env[LANY_AGENT_SESSION_TOOL_TOKEN_ENV]?.trim()
   let matched: Record<string, unknown> | undefined
-  const sharedProvider = env[ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV]?.trim()
+  const sharedProvider = env[LANY_SHARED_TOOL_PROCESS_PROVIDER_ENV]?.trim()
   if (!token && sharedProvider) {
     const required = await readRequiredSharedProviderSession(env, sharedProvider)
     if (required) {
@@ -234,7 +234,7 @@ export async function adoptSessionToolCaller(
   if (!matched && !sharedProvider) {
     const entries = await readPluginPublishedSessions(env)
     matched = entries.find(
-      (entry) => entry.record[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV] === token
+      (entry) => entry.record[LANY_AGENT_SESSION_TOOL_TOKEN_ENV] === token
     )?.record
   }
   // Load the session's CLI routing env before trading the token so the local client connects to this session's Lany Agent.

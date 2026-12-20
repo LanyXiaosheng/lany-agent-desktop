@@ -16,16 +16,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   forceTerminateProcessTree,
   type forceTerminateProcessTree as ForceTerminate
-} from '@orca/process-host/process-tree-termination'
+} from '@lany/process-host/process-tree-termination'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { withOrcadActivationLock } from '../activation/lanyd-activation-lock'
-import { orcadActivationFenceLockDir } from '../activation/lanyd-activation-transaction'
-import { isLocalOrcadHostTarget } from './lanyd-host-transport'
-import { createLocalOrcadHostTransport } from './lanyd-local-host-transport'
+import { withLanydActivationLock } from '../activation/lanyd-activation-lock'
+import { lanydActivationFenceLockDir } from '../activation/lanyd-activation-transaction'
+import { isLocalLanydHostTarget } from './lanyd-host-transport'
+import { createLocalLanydHostTransport } from './lanyd-local-host-transport'
 
-vi.mock('@orca/process-host/process-tree-termination', async (importOriginal) => {
+vi.mock('@lany/process-host/process-tree-termination', async (importOriginal) => {
   const api = await importOriginal<{ forceTerminateProcessTree: typeof ForceTerminate }>()
   return { ...api, forceTerminateProcessTree: vi.fn(api.forceTerminateProcessTree) }
 })
@@ -45,15 +45,15 @@ afterEach(async () => {
   }
 })
 
-describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', () => {
+describe.skipIf(process.platform === 'win32')('createLocalLanydHostTransport', () => {
   it('releases an activation fence after the owning transport is cancelled', async () => {
-    const remoteHome = await makeTempDir('orca-local-fence-abort-')
+    const remoteHome = await makeTempDir('lany-local-fence-abort-')
     const controller = new AbortController()
-    const conn = createLocalOrcadHostTransport({ signal: controller.signal })
+    const conn = createLocalLanydHostTransport({ signal: controller.signal })
     const host = getRemoteHostPlatform('linux-x64')
 
     await expect(
-      withOrcadActivationLock(
+      withLanydActivationLock(
         { conn, host, remoteHome },
         async () => {
           controller.abort()
@@ -62,17 +62,17 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
         () => 'busy'
       )
     ).resolves.toBe('settled')
-    await expect(lstat(orcadActivationFenceLockDir(host, remoteHome))).rejects.toMatchObject({
+    await expect(lstat(lanydActivationFenceLockDir(host, remoteHome))).rejects.toMatchObject({
       code: 'ENOENT'
     })
   })
 
   it('executes commands, applies command fences, and copies files with executable modes', async () => {
-    const root = await makeTempDir('orca-local-transport-')
-    const transport = createLocalOrcadHostTransport({
+    const root = await makeTempDir('lany-local-transport-')
+    const transport = createLocalLanydHostTransport({
       target: { kind: 'local', id: 'local-test', label: 'local-test' }
     })
-    expect(isLocalOrcadHostTarget(transport.getTarget())).toBe(true)
+    expect(isLocalLanydHostTarget(transport.getTarget())).toBe(true)
 
     const out = await execCommand(transport, 'printf "hello-local"')
     expect(out).toBe('hello-local')
@@ -102,7 +102,7 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
 
   it('closes and terminates the spawned local child when transport signal aborts', async () => {
     const controller = new AbortController()
-    const transport = createLocalOrcadHostTransport({ signal: controller.signal })
+    const transport = createLocalLanydHostTransport({ signal: controller.signal })
     const channel = await transport.exec('sleep 30')
     let exited = false
     channel.once('exit', () => {
@@ -123,8 +123,8 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
   })
 
   it('terminates a descendant that ignores TERM and closes its inherited pipes', async () => {
-    const root = await makeTempDir('orca-local-group-')
-    const transport = createLocalOrcadHostTransport()
+    const root = await makeTempDir('lany-local-group-')
+    const transport = createLocalLanydHostTransport()
     const ready = join(root, 'ready')
     const script = `process.on('SIGTERM', () => {}); require('node:fs').writeFileSync(${JSON.stringify(ready)}, String(process.pid)); setTimeout(() => {}, 8000)`
     const channel = await transport.exec(
@@ -166,7 +166,7 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
   })
 
   it('cancels a running command when its per-command execOptions.signal aborts after spawn', async () => {
-    const transport = createLocalOrcadHostTransport()
+    const transport = createLocalLanydHostTransport()
     const commandAbort = new AbortController()
     const channel = await transport.exec('sleep 30', { signal: commandAbort.signal })
     const closed = new Promise<void>((resolve) => {

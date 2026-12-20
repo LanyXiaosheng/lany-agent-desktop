@@ -32,11 +32,11 @@ export function powerShellCommand(
 export function powerShellScriptFileCommand(scriptPath: string): string {
   return powerShellCommand(
     [
-      `$orcaScriptFile = ${quotePowerShellLiteral(scriptPath)}`,
-      'try { $orcaScriptText = [System.IO.File]::ReadAllText($orcaScriptFile) } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }',
-      'Remove-Item -LiteralPath $orcaScriptFile -Force -ErrorAction SilentlyContinue',
+      `$lanyScriptFile = ${quotePowerShellLiteral(scriptPath)}`,
+      'try { $lanyScriptText = [System.IO.File]::ReadAllText($lanyScriptFile) } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }',
+      'Remove-Item -LiteralPath $lanyScriptFile -Force -ErrorAction SilentlyContinue',
       // Dot-source so the script keeps top-level scope and `exit` semantics.
-      '. ([scriptblock]::Create($orcaScriptText))'
+      '. ([scriptblock]::Create($lanyScriptText))'
     ].join('; ')
   )
 }

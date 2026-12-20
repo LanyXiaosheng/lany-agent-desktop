@@ -1,22 +1,22 @@
 import type {
-  OrcaProfileCloudSummary,
-  OrcaProfileListState
+  LanyProfileCloudSummary,
+  LanyProfileListState
 } from '../../../shared/lany-profiles/lany-profiles'
 import { hasAllowedOrgMembership } from '../../../shared/lany-profiles/lany-managed-auth-gate'
 import { hostCopyEnglish, type HostCopyCode } from '../../../shared/host-copy/host-copy'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
-import type { OrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
-import { revokeOrcaCloudSession } from '../cloud-auth/profile-cloud-client'
+import type { LanyCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import { revokeLanyCloudSession } from '../cloud-auth/profile-cloud-client'
 import {
   cloudConnectLinkEpoch,
   isCloudConnectAttemptSuperseded,
   markCloudConnectAttemptLinked
 } from '../cloud-auth/profile-cloud-connect-attempts'
-import { linkOrcaProfileToCloud } from '../cloud-auth/profile-cloud-index'
+import { linkLanyProfileToCloud } from '../cloud-auth/profile-cloud-index'
 import { loadOrCreateProfileIndex, readProfileIndex } from '../profile-index-store'
-import { getOrcaProfileIndexPath } from '../profile-storage-paths'
-import type { OrcaCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
-import type { OrcaCloudSession, OrcaCloudSessionReadResult } from './profile-cloud-session-store'
+import { getLanyProfileIndexPath } from '../profile-storage-paths'
+import type { LanyCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
+import type { LanyCloudSession, LanyCloudSessionReadResult } from './profile-cloud-session-store'
 import {
   readCloudSession,
   restoreCloudSession,
@@ -44,7 +44,7 @@ export type CloudSessionCommitGuards = {
 }
 
 export type CloudSessionCommitOutcome =
-  | { status: 'committed'; list: OrcaProfileListState }
+  | { status: 'committed'; list: LanyProfileListState }
   | { status: 'cancelled' }
   | {
       status: 'refused'
@@ -55,11 +55,11 @@ export type CloudSessionCommitOutcome =
     }
 
 type CommitArgs = {
-  config: OrcaCloudAuthConfig
+  config: LanyCloudAuthConfig
   profileId: string
   userDataPath: string
   attempt: number
-  exchange: OrcaCloudSessionExchangeResponse
+  exchange: LanyCloudSessionExchangeResponse
   guards?: CloudSessionCommitGuards
 }
 
@@ -104,7 +104,7 @@ function installExchangedSession(args: CommitArgs): CloudSessionCommitOutcome {
   }
   const managedState = getManagedPolicyState()
   if (managedState.status === 'invalid') {
-    return refusedWith('orcaAccountOrgPolicyInvalid', { error: managedState.error })
+    return refusedWith('lanyAccountOrgPolicyInvalid', { error: managedState.error })
   }
   if (
     managedState.status === 'active' &&
@@ -114,7 +114,7 @@ function installExchangedSession(args: CommitArgs): CloudSessionCommitOutcome {
       managedState.policy.allowedOrgIds
     )
   ) {
-    return refusedWith('orcaAccountOrgNotApproved')
+    return refusedWith('lanyAccountOrgNotApproved')
   }
   const previousCloud = profileCloud(profileId, userDataPath)
   const refusal = guards.mayCommit?.({
@@ -130,9 +130,9 @@ function installExchangedSession(args: CommitArgs): CloudSessionCommitOutcome {
   signInCloudSession(profileId, userDataPath, exchange, {
     requireSealed: guards.requireSealedStorage
   })
-  let list: OrcaProfileListState
+  let list: LanyProfileListState
   try {
-    list = linkOrcaProfileToCloud(profileId, exchange.cloud, userDataPath, exchange.capabilities)
+    list = linkLanyProfileToCloud(profileId, exchange.cloud, userDataPath, exchange.capabilities)
   } catch (error) {
     const published = readPublishedList(profileId, userDataPath, exchange.cloud)
     if (!published) {
@@ -141,7 +141,7 @@ function installExchangedSession(args: CommitArgs): CloudSessionCommitOutcome {
     }
     // The index already names the new account, so finish the change; the artifact cleanup marker
     // keeps artifacts fenced until a later link completes it.
-    console.warn('[orca-account] Account change finished with its cleanup pending')
+    console.warn('[lany-account] Account change finished with its cleanup pending')
     list = published
   }
   markCloudConnectAttemptLinked(attempt)
@@ -154,10 +154,10 @@ function installExchangedSession(args: CommitArgs): CloudSessionCommitOutcome {
 function profileCloud(
   profileId: string,
   userDataPath: string
-): OrcaProfileCloudSummary | undefined {
+): LanyProfileCloudSummary | undefined {
   const profile = loadOrCreateProfileIndex(userDataPath).profiles.find((p) => p.id === profileId)
   if (!profile) {
-    throw new Error('unknown_orca_profile')
+    throw new Error('unknown_lany_profile')
   }
   return profile.cloud
 }
@@ -165,9 +165,9 @@ function profileCloud(
 // A restored session must carry the identity it had, or a later reader could take it for the new
 // account's; one nobody can attribute is not restored.
 function attributed(
-  previous: OrcaCloudSessionReadResult,
-  cloud: OrcaProfileCloudSummary | undefined
-): OrcaCloudSessionReadResult {
+  previous: LanyCloudSessionReadResult,
+  cloud: LanyProfileCloudSummary | undefined
+): LanyCloudSessionReadResult {
   if (previous.status !== 'found' || previous.session.identity) {
     return previous
   }
@@ -181,10 +181,10 @@ function attributed(
 function readPublishedList(
   profileId: string,
   userDataPath: string,
-  cloud: OrcaProfileCloudSummary
-): OrcaProfileListState | null {
+  cloud: LanyProfileCloudSummary
+): LanyProfileListState | null {
   try {
-    const index = readProfileIndex(getOrcaProfileIndexPath(userDataPath))
+    const index = readProfileIndex(getLanyProfileIndexPath(userDataPath))
     const linked = index?.profiles.find((profile) => profile.id === profileId)?.cloud
     return index &&
       linked?.userId === cloud.userId &&
@@ -197,10 +197,10 @@ function readPublishedList(
 }
 
 // Best effort: a session nobody keeps should not stay live in the cloud's machine list.
-function revokeInBackground(config: OrcaCloudAuthConfig, session: OrcaCloudSession): void {
+function revokeInBackground(config: LanyCloudAuthConfig, session: LanyCloudSession): void {
   void Promise.resolve()
-    .then(() => revokeOrcaCloudSession(config, session))
-    .catch(() => console.warn('[orca-account] Could not revoke an unused sign-in'))
+    .then(() => revokeLanyCloudSession(config, session))
+    .catch(() => console.warn('[lany-account] Could not revoke an unused sign-in'))
 }
 
 function errorMessage(error: unknown): string {

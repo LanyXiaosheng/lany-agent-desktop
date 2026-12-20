@@ -25,32 +25,32 @@ export async function acpLaunchServers(
      *  command is resolved from. */
     absoluteCommandsIn?: { env: Readonly<Record<string, string>>; cwd: string }
   }
-): Promise<{ mcpServers: McpServer[]; orcaMcpServerNames: string[]; toolsKey?: string }> {
-  const rawOrca = toolsOff ? [] : acpBotMcpServers(tools)
-  const orca = launchContext
+): Promise<{ mcpServers: McpServer[]; lanyMcpServerNames: string[]; toolsKey?: string }> {
+  const rawLany = toolsOff ? [] : acpBotMcpServers(tools)
+  const lany = launchContext
     ? await wrapAntigravityAcpMcpServers(
         launchContext.agent,
-        rawOrca,
+        rawLany,
         launchContext.dataDirectory,
         {
           botId: tools.botId
         }
       )
-    : rawOrca
-  const orcaNames = new Set(rawOrca.map((bot) => bot.name))
-  const ownKept = own.filter((one) => !orcaNames.has(one.name))
+    : rawLany
+  const lanyNames = new Set(rawLany.map((bot) => bot.name))
+  const ownKept = own.filter((one) => !lanyNames.has(one.name))
   const absolute = launchContext?.absoluteCommandsIn
-  const deliveredOrca = absolute
-    ? await withAbsoluteMcpCommands(orca, absolute.env, absolute.cwd)
-    : orca
+  const deliveredLany = absolute
+    ? await withAbsoluteMcpCommands(lany, absolute.env, absolute.cwd)
+    : lany
   const deliveredOwn = absolute
     ? await withAbsoluteMcpCommands(ownKept, absolute.env, absolute.cwd)
     : ownKept
-  const mcpServers = [...deliveredOrca, ...deliveredOwn]
+  const mcpServers = [...deliveredLany, ...deliveredOwn]
   // The names as stored, so a PATH change alone never reads as different tools.
   return {
     mcpServers,
-    orcaMcpServerNames: deliveredOrca.map((server) => server.name),
-    ...(ownRead ? { toolsKey: await mcpServerSetKey(orca) } : {})
+    lanyMcpServerNames: deliveredLany.map((server) => server.name),
+    ...(ownRead ? { toolsKey: await mcpServerSetKey(lany) } : {})
   }
 }

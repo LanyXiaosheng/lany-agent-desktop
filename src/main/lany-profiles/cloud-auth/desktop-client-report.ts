@@ -2,9 +2,9 @@ import { hostname } from 'node:os'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { getVersionChannel } from '../../../shared/updater/release-channel'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
-import type { OrcaCloudCapabilities } from '../../../shared/lany-profiles/lany-cloud-capabilities'
+import type { LanyCloudCapabilities } from '../../../shared/lany-profiles/lany-cloud-capabilities'
 import { getDesktopReportingOrgIds } from '../../../shared/lany-profiles/lany-cloud-team-policy'
-import type { OrcaCloudSessionIdentity } from '../cloud-session/profile-cloud-session-store'
+import type { LanyCloudSessionIdentity } from '../cloud-session/profile-cloud-session-store'
 import { getRequiredPluginFailureHeader } from '../../plugins/catalog/required-plugin-failures'
 import { isDeviceManaged } from '../managed-policy/managed-policy-state'
 
@@ -48,8 +48,8 @@ function updateReportFields(status: UpdateStatus | undefined): string[] {
 }
 
 export function collectAuthorizedDesktopReport(
-  capabilities: OrcaCloudCapabilities,
-  identity: OrcaCloudSessionIdentity | undefined
+  capabilities: LanyCloudCapabilities,
+  identity: LanyCloudSessionIdentity | undefined
 ): Record<string, string> | undefined {
   if (!getDesktopReportingOrgIds(capabilities).length || !hasAppEnvironment()) {
     return undefined
@@ -70,8 +70,8 @@ export function collectAuthorizedDesktopReport(
   }
   const failures = getRequiredPluginFailureHeader(identity)
   return {
-    'x-orca-client': fields.join('; '),
-    'x-orca-app-version': version,
-    ...(failures !== undefined ? { 'x-orca-required-plugin-failures': failures } : {})
+    'x-lany-client': fields.join('; '),
+    'x-lany-app-version': version,
+    ...(failures !== undefined ? { 'x-lany-required-plugin-failures': failures } : {})
   }
 }

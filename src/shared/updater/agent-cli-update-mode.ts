@@ -1,13 +1,13 @@
 import { MAX_CLOCK_ROLLBACK_TOLERANCE_MS } from '../lany-profiles/lany-managed-auth-gate'
 import { getGoverningTeamCapabilities } from '../lany-profiles/lany-cloud-team-policy'
-import type { OrcaProfileAuthStatus } from '../lany-profiles/lany-profiles'
+import type { LanyProfileAuthStatus } from '../lany-profiles/lany-profiles'
 
 export type AgentCliUpdateMode = 'off' | 'remind' | 'auto'
 
 export type AgentCliPolicy = AgentCliUpdateMode | 'member' | 'pending'
 
 export function agentCliPolicy(
-  auth: Pick<OrcaProfileAuthStatus, 'cloud' | 'capabilities' | 'state'> | null | undefined,
+  auth: Pick<LanyProfileAuthStatus, 'cloud' | 'capabilities' | 'state'> | null | undefined,
   now = Date.now()
 ): AgentCliPolicy {
   if (!auth?.cloud) {

@@ -33,7 +33,7 @@ vi.mock('@/runtime/provider-accounts/ownership/use-active-account-owner', () => 
   useActiveAccountOwner: () => ({ target: { kind: 'local' }, wslHostDistro: mocks.distro })
 }))
 vi.mock('@/attention/lany-window-foreground-focus', () => ({
-  isOrcaWindowForegroundFocused: () => mocks.focused
+  isLanyWindowForegroundFocused: () => mocks.focused
 }))
 vi.mock('../../../store/index', async () => ({
   useAppStore: (await import('zustand')).create(() => ({

@@ -13,13 +13,13 @@ export function pluginInstallTrustError(
   if (source.kind === 'bundled') {
     return source.bundleId === pluginKey && hasOfficialPluginPublisher(pluginKey)
       ? null
-      : 'bundled plugins must use the official stablyai publisher'
+      : 'bundled plugins must use the official lanyxiaosheng publisher'
   }
   if (!isReservedPluginIdentity(pluginKey)) {
     return null
   }
   // Why the catalog and not the repository: a direct Git URL or another catalog could point
-  // at any stablyai repository, including one never meant to ship.
+  // at any LanyXiaosheng repository, including one never meant to ship.
   return source.kind === 'marketplace' &&
     isOfficialMarketplaceGitSource(source.marketplace.url) &&
     isOfficialOrganizationGitSource(source.plugin.url)

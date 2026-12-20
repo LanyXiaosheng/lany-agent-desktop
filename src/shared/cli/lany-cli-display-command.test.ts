@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { ORCA_CLI_SHELL_LAUNCHER, orcaCliDisplayToolInput } from './lany-cli-display-command'
+import { LANY_CLI_SHELL_LAUNCHER, lanyCliDisplayToolInput } from './lany-cli-display-command'
 
-const launcher = ORCA_CLI_SHELL_LAUNCHER
+const launcher = LANY_CLI_SHELL_LAUNCHER
 
-describe('orcaCliDisplayToolInput', () => {
+describe('lanyCliDisplayToolInput', () => {
   it.each([
     ['input start', `${launcher} bot item list`, 'lany bot item list'],
     [
@@ -28,11 +28,11 @@ describe('orcaCliDisplayToolInput', () => {
     ['quoted argument', `echo "x; ${launcher} y"`, `echo "x; ${launcher} y"`],
     ['unclosed quote', `echo 'a; ${launcher} b`, `echo 'a; ${launcher} b`]
   ])('%s', (_case, input, expected) => {
-    expect(orcaCliDisplayToolInput('Bash', input)).toBe(expected)
+    expect(lanyCliDisplayToolInput('Bash', input)).toBe(expected)
   })
 
   it('rewrites only for shell tools', () => {
-    expect(orcaCliDisplayToolInput('Grep', `${launcher} bot`)).toBe(`${launcher} bot`)
-    expect(orcaCliDisplayToolInput('exec_command', `${launcher} bot`)).toBe('lany bot')
+    expect(lanyCliDisplayToolInput('Grep', `${launcher} bot`)).toBe(`${launcher} bot`)
+    expect(lanyCliDisplayToolInput('exec_command', `${launcher} bot`)).toBe('lany bot')
   })
 })

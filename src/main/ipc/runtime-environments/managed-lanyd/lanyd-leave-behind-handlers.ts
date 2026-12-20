@@ -4,9 +4,9 @@ import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { getSshTargetRegistryStore } from '../../../ssh/targets/ssh-target-registry'
 import { requiredString } from './lanyd-runtime-lifecycle-handlers'
 
-export function registerOrcadLeaveBehindHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
+export function registerLanydLeaveBehindHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   ipc.handle(
-    'runtimeEnvironments:allowOrcadMoveLeavingBehind',
+    'runtimeEnvironments:allowLanydMoveLeavingBehind',
     (_event, args: { sshTargetId: string }): void => {
       const sshTargetId = requiredString(args?.sshTargetId, 'SSH target')
       const registry = getSshTargetRegistryStore()

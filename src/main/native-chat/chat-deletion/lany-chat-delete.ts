@@ -4,10 +4,10 @@
 // and the agent's own transcript stay.
 import { dropMcpAppModelContext } from '../mcp-apps/mcp-app-model-context'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
-import { isOrcaSessionId } from '../../../shared/agent-session/identity/lany-session-address'
+import { isLanySessionId } from '../../../shared/agent-session/identity/lany-session-address'
 import { isBotGroupMemberSession } from '../../../shared/bots/bot-group'
-import type { OrcaChatDeleteResult } from '../../../shared/agent-session/chat-deletion/lany-chat-delete'
-import { createCanonicalOrcaSessionResolver } from '../../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
+import type { LanyChatDeleteResult } from '../../../shared/agent-session/chat-deletion/lany-chat-delete'
+import { createCanonicalLanySessionResolver } from '../../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
 import { readAgentSessionRecordStore } from '../../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { dropUnreadBotRequests } from '../../runtime/rpc/methods/orchestration/messaging/bot-request-outcome'
 import { structuredAgentRuntimeMetadata } from '../../runtime/agent-session/installation/structured-agent-runtime-metadata'
@@ -16,12 +16,12 @@ import { botOfSession } from '../../bots/bot-session-tabs'
 import { handOverBotChatToHome } from '../../bots/bot-side-chat-handover'
 import type { Bot } from '../../../shared/bot-types'
 import { withoutBotHome } from '../../../shared/bots/bot-home-of'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import type { DeletedChatConversation } from './deleted-chats'
 import { getStructuredAgentSessionHost } from '../agent-session-wire/host/structured-agent-session-registry'
 import { forgetHostChatFiles } from '../chat-files/chat-file-cleanup'
 import { withdrawClientAsksOf } from '../../runtime/orchestration/federation/client-asks/client-ask-queue'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/lany-session-address-prefix'
 import { retireChatRuns } from '../../runtime/orchestration/db/runs/retired-coordinator-runs'
 import {
   dropListedProviderRelay,
@@ -47,8 +47,8 @@ function chatLineage(
   if (!store.getRecord(sessionId)) {
     return null
   }
-  const resolve = createCanonicalOrcaSessionResolver(readAgentSessionRecordStore())
-  const rootOf = (id: string) => (isOrcaSessionId(id) ? resolve(id) : id)
+  const resolve = createCanonicalLanySessionResolver(readAgentSessionRecordStore())
+  const rootOf = (id: string) => (isLanySessionId(id) ? resolve(id) : id)
   const root = rootOf(sessionId)
   return {
     root,
@@ -148,7 +148,7 @@ function dropQueuedFollowUpsForDelete(host: ChatHost, sessionId: string): Promis
 /** Stops each session of the chat, dropping queued follow-ups first and covering unopened kept Codex runs,
  *  and closes its tab in every person's list on every client: a deleted chat can't stay open anywhere. */
 async function stopChat(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   host: ChatHost,
   records: readonly AgentSessionRecord[]
 ): Promise<boolean> {
@@ -209,7 +209,7 @@ async function stopChat(
 /** A teammate's Home deletes like any chat; its pointer goes too, by the whole /clear chain read
  *  before the delete, so their next open starts a new one. */
 async function forgetDeletedHome(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   bot: Bot,
   records: readonly AgentSessionRecord[]
 ): Promise<void> {
@@ -223,10 +223,10 @@ async function forgetDeletedHome(
 }
 
 /** Deletes the chat `sessionId` belongs to, stopping it first when it runs. */
-export async function deleteOrcaChat(
-  runtime: OrcaRuntimeService,
+export async function deleteLanyChat(
+  runtime: LanyRuntimeService,
   sessionId: string
-): Promise<OrcaChatDeleteResult> {
+): Promise<LanyChatDeleteResult> {
   await runtime.ensureStructuredAgentSessionHost()
   const host = getStructuredAgentSessionHost()
   if (!host || host.deps.store.readOnly) {
@@ -262,7 +262,7 @@ export async function deleteOrcaChat(
     return { outcome: 'refused', reason: committed === 'worker' ? 'workers' : 'unavailable' }
   }
   // Share one lookup only within synchronous cleanup. Handover can change Run bindings.
-  let db: ReturnType<OrcaRuntimeService['getExistingOrchestrationDb']> | undefined
+  let db: ReturnType<LanyRuntimeService['getExistingOrchestrationDb']> | undefined
   const cleanup = {
     getExistingOrchestrationDb: () => {
       if (db === undefined) {
@@ -274,7 +274,7 @@ export async function deleteOrcaChat(
   // What it asked agents on paired computers is withdrawn: no one is left to read the answers.
   withdrawClientAsksOf(
     cleanup,
-    chat.records.map((record) => `${ORCA_SESSION_ADDRESS_PREFIX}${record.sessionId}`)
+    chat.records.map((record) => `${LANY_SESSION_ADDRESS_PREFIX}${record.sessionId}`)
   )
   if (bot) {
     await forgetDeletedHome(runtime, bot, chat.records)

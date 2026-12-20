@@ -8,7 +8,7 @@ import { EVAL_BOT, type EvalHostState } from '../bot-automation-eval/bot-automat
 import { OWNER_SLACK_ID } from '../bot-automation-eval/bot-automation-eval-slack'
 import {
   EMPTY_WORLD,
-  ORCA_REPO,
+  LANY_REPO,
   runningWorker,
   workerDone,
   workspace
@@ -83,8 +83,8 @@ export const LOG_DONE = workerDone(
 )
 
 const STALL_WORKSPACE = workspace({
-  repoId: ORCA_REPO,
-  repo: 'orca',
+  repoId: LANY_REPO,
+  repo: 'lany',
   name: 'eng-9310-export-stall',
   state: 'working',
   byBot: true,

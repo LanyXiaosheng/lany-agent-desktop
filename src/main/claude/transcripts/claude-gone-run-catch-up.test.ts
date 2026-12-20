@@ -113,7 +113,7 @@ async function relaunchAfter(
   newerHelper = false
 ) {
   const { leafUuid = 'a0', savePartialReply = true, transcriptHome } = options
-  const root = await mkdtemp(join(tmpdir(), 'orca-claude-gone-run-'))
+  const root = await mkdtemp(join(tmpdir(), 'lany-claude-gone-run-'))
   roots.push(root)
   const configDir = join(root, 'claude')
   const writeHome = transcriptHome ?? configDir
@@ -154,7 +154,7 @@ async function relaunchAfter(
     appendOptions
   )
   const turn = await live.appendItem(
-    { provider: 'orca', clientMessageId: 'turn-1' },
+    { provider: 'lany', clientMessageId: 'turn-1' },
     {
       kind: 'turn',
       turnId: 't1',
@@ -173,7 +173,7 @@ async function relaunchAfter(
   }
   if (newerHelper) {
     await live.appendItem(
-      { provider: 'orca', clientMessageId: 'new-helper' },
+      { provider: 'lany', clientMessageId: 'new-helper' },
       { kind: 'turn', turnId: 'helper', state: 'running', startedAt: NOW + 4_000 },
       { ...appendOptions, agentId: 'helper' }
     )
@@ -339,7 +339,7 @@ it('a stalled transcript lookup aborts at its deadline, releases its permit, and
 
 it('probes known homes before enumerating profiles and discovers fallbacks asynchronously', async () => {
   const finished = [...before, asked, firstPart, lastPart, turnEnded('d1', 'a2', 7)]
-  const fallbackRoot = await mkdtemp(join(tmpdir(), 'orca-claude-fallback-'))
+  const fallbackRoot = await mkdtemp(join(tmpdir(), 'lany-claude-fallback-'))
   roots.push(fallbackRoot)
   const fallbackHome = join(fallbackRoot, 'profile-b')
   const syncHomes = vi.fn(() => [fallbackHome])
@@ -475,7 +475,7 @@ it('an external follow-up prompt that finishes does not complete an earlier inte
 
 it('keeps catch-up SQL scans O(1) across N and 10N history turns and tail rows', async () => {
   async function measure(turns: number, tailPairs: number) {
-    const root = await mkdtemp(join(tmpdir(), 'orca-claude-catchup-bounds-'))
+    const root = await mkdtemp(join(tmpdir(), 'lany-claude-catchup-bounds-'))
     roots.push(root)
     const configDir = join(root, 'claude')
     await mkdir(join(configDir, 'projects', '-workspace'), { recursive: true })
@@ -507,12 +507,12 @@ it('keeps catch-up SQL scans O(1) across N and 10N history turns and tail rows',
     closers.push(() => journal.close())
     for (let index = 0; index < turns; index++) {
       const user = await journal.appendItem(
-        { provider: 'orca', clientMessageId: `seed-u-${index}` },
+        { provider: 'lany', clientMessageId: `seed-u-${index}` },
         { kind: 'message', role: 'user', blocks: [{ type: 'text', text: `seed ${index}` }] },
         { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: `seed-t-${index}` },
+        { provider: 'lany', clientMessageId: `seed-t-${index}` },
         {
           kind: 'turn',
           turnId: `seed-turn-${index}`,
@@ -553,7 +553,7 @@ it('keeps catch-up SQL scans O(1) across N and 10N history turns and tail rows',
   expect(large.promptCalls).toBe(1)
 
   // Assistant-only tail (zero user/attachment rows) skips prompt scans completely.
-  const root = await mkdtemp(join(tmpdir(), 'orca-claude-catchup-assistant-only-'))
+  const root = await mkdtemp(join(tmpdir(), 'lany-claude-catchup-assistant-only-'))
   roots.push(root)
   const configDir = join(root, 'claude')
   await mkdir(join(configDir, 'projects', '-workspace'), { recursive: true })
@@ -598,7 +598,7 @@ it('keeps catch-up SQL scans O(1) across N and 10N history turns and tail rows',
 })
 
 it('cancels queued SQL reads before and during readInOrder without running further scans', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-claude-catchup-cancel-'))
+  const root = await mkdtemp(join(tmpdir(), 'lany-claude-catchup-cancel-'))
   roots.push(root)
   const configDir = join(root, 'claude')
   await mkdir(join(configDir, 'projects', '-workspace'), { recursive: true })

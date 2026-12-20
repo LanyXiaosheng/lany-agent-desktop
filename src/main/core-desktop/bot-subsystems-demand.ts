@@ -7,10 +7,10 @@ import {
 import { connectorStateFolder } from '../bots/profile-state-root'
 import { googleTriggerStatePath } from '../google/google-trigger-state-path'
 import { imessageConnectorOn } from '../imessage/imessage-switch'
-import { getActiveOrcaProfileAccount } from '../lany-profiles/cloud-auth/active-team-capabilities'
+import { getActiveLanyProfileAccount } from '../lany-profiles/cloud-auth/active-team-capabilities'
 import { getProfileUserDataPath } from '../lany-profiles/profile-storage-paths'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import {
   loadBotSubsystems,
   loadedBotSubsystems,
@@ -32,8 +32,8 @@ type ProfileStore = Pick<
   | 'getFolderWorkspaces'
 >
 
-function signedInToOrcaCloud(): boolean {
-  return getActiveOrcaProfileAccount() !== null
+function signedInToLanyCloud(): boolean {
+  return getActiveLanyProfileAccount() !== null
 }
 
 function hasExternalConversationLinks(store: ProfileStore): boolean {
@@ -75,7 +75,7 @@ export async function profileUsesBotSubsystems(store: ProfileStore): Promise<boo
     store.getBots().length > 0 ||
     store.listAutomations().length > 0 ||
     store.listAutomationRuns().length > 0 ||
-    signedInToOrcaCloud() ||
+    signedInToLanyCloud() ||
     imessageConnectorOn() ||
     hasExternalConversationLinks(store)
   ) {
@@ -109,13 +109,13 @@ function demandBotSubsystems(): void {
 
 /** A Lany Agent sign-in brings the connector its conversations. */
 export function demandBotSubsystemsIfSignedIn(): void {
-  if (!loadedBotSubsystems() && signedInToOrcaCloud()) {
+  if (!loadedBotSubsystems() && signedInToLanyCloud()) {
     demandBotSubsystems()
   }
 }
 
 /** The first bot or automation loads what a deferred profile left out. */
-function loadBotSubsystemsOnDemand(store: ProfileStore, runtime: OrcaRuntimeService): void {
+function loadBotSubsystemsOnDemand(store: ProfileStore, runtime: LanyRuntimeService): void {
   const stops = [
     runtime.onBotsWritten(demandBotSubsystems),
     runtime.onClientEvent(
@@ -136,7 +136,7 @@ function loadBotSubsystemsOnDemand(store: ProfileStore, runtime: OrcaRuntimeServ
 
 /** The scheduler now for a profile that uses the bot subsystems, else made when they load on demand. */
 export function desktopAutomationService(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   options: Parameters<BotSubsystemsModule['createRuntimeAutomationService']>[0]
 ): AutomationServiceHandle {
   const loaded = loadedBotSubsystems()

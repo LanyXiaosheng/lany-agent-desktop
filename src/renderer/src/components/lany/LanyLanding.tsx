@@ -50,7 +50,7 @@ function useLanyLandingCounts(): { automations: number | null; skills: number | 
   return { automations, skills }
 }
 
-/** Agent-First clean-mode landing: quick-prompt stage instead of the classic Orca landing. */
+/** Agent-First clean-mode landing: quick-prompt stage instead of the classic Lany landing. */
 export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
   const {
     hasProjects,

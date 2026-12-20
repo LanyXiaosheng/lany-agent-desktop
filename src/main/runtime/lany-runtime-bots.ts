@@ -30,7 +30,7 @@ import type { WorkspaceLineage } from '../../shared/worktree/lineage-types'
 import { BotsDbWorkerClient } from '../bots/db-worker/bots-db-worker-client'
 import { profileAccountUserId } from '../lany-profiles/profile-account-user-id'
 import { getProfileUserDataPath } from '../lany-profiles/profile-storage-paths'
-import { OrcaRuntimeWithBotTeamShare } from './lany-runtime-bot-team-share'
+import { LanyRuntimeWithBotTeamShare } from './lany-runtime-bot-team-share'
 import { watchBotSettingsChangeSources } from '../bots/bot-settings-change-sources'
 import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
 import type { BotChatTreeIndex } from '../bots/bot-chat-tree-index'
@@ -47,16 +47,16 @@ import {
   type ProjectBoundBotMcpScopesSnapshot
 } from '../bots/bot-project-session-context'
 
-export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
+export abstract class LanyRuntimeWithBots extends LanyRuntimeWithBotTeamShare {
   /** Set at construction (lanyd: as its account installs); a profile switch publishes another
    *  active profile while this store lives on. */
-  protected servedOrcaProfileId: string | null = null
+  protected servedLanyProfileId: string | null = null
 
-  serveOrcaProfile(profileId: string): void {
-    if (this.servedOrcaProfileId && this.servedOrcaProfileId !== profileId) {
+  serveLanyProfile(profileId: string): void {
+    if (this.servedLanyProfileId && this.servedLanyProfileId !== profileId) {
       this.botItems.slackDrain?.resetForSwitch()
     }
-    this.servedOrcaProfileId = profileId
+    this.servedLanyProfileId = profileId
   }
   /** The host's access-request store, once the desktop connector starts it; null on a host without one. */
   botAccessWatch: Pick<BotAccessRequestWatch, 'list' | 'answered' | 'cachedPendingCount'> | null =
@@ -125,8 +125,8 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
     slackIconsRoot: () => join(getProfileUserDataPath(), 'bot-slack-icons'),
     filesystem: localBotHomeFilesystem,
     accountUserId: () =>
-      this.servedOrcaProfileId
-        ? profileAccountUserId(this.servedOrcaProfileId, getProfileUserDataPath())
+      this.servedLanyProfileId
+        ? profileAccountUserId(this.servedLanyProfileId, getProfileUserDataPath())
         : null,
     forgetBot: async (botId) => {
       const pendingPicks = this.botSharePicks()

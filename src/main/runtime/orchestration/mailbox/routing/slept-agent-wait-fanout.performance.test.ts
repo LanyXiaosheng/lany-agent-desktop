@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { OrcaRuntimeService } from '../../../lany-runtime'
+import { LanyRuntimeService } from '../../../lany-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
 import { getDefaultWorkspaceSession } from '../../../../../shared/lany-profiles/constants'
 import type { RuntimeNotifier } from '../../../client/events/runtime-notifier-contract'
@@ -96,7 +96,7 @@ function mount(count: number, manual: boolean, owed = 0) {
       return [record.paneKey, record]
     })
   )
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LanyRuntimeService(
     partialRuntimeStore({
       getWorkspaceSession: () => ({
         ...getDefaultWorkspaceSession(),
@@ -374,7 +374,7 @@ it.each([100, 1_000])(
       bell.mockClear()
 
       const mail = db.getUndeliveredUnreadMessages(owed[0]).map((row) => row.id)
-      db.markAsRead(mail, { kind: 'orca' })
+      db.markAsRead(mail, { kind: 'lany' })
       await flush()
       expect(bell.mock.calls.map(([change]) => change)).toEqual([
         { held: [], released: [records[held].worktreeId] }
@@ -385,7 +385,7 @@ it.each([100, 1_000])(
       const consume = async (mailbox: string) => {
         db.markAsRead(
           db.getUndeliveredUnreadMessages(mailbox).map((row) => row.id),
-          { kind: 'orca' }
+          { kind: 'lany' }
         )
         await flush()
       }

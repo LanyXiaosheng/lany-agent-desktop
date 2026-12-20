@@ -69,7 +69,7 @@ export const terminalSendHandler: CommandHandler = async ({ flags, client, cwd, 
           ...(waitSubmitMs ? { waitSubmitMs } : {})
         }
       : {}),
-    client: { id: 'orca-cli', type: 'desktop' }
+    client: { id: 'lany-cli', type: 'desktop' }
   }
   const options = promptDeliverySupported
     ? {

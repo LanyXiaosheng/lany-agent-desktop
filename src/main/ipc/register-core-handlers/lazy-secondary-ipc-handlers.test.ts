@@ -1,14 +1,14 @@
 import type { IpcMainInvokeEvent } from 'electron'
 import { expect, it, vi } from 'vitest'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import type { StatsCollector } from '../../stats/collector'
 import { registerLazySecondaryIpcHandlers } from './lazy-secondary-ipc-handlers'
 
 const handlers = vi.hoisted(() => new Map<string, (event: IpcMainInvokeEvent) => unknown>())
 
 vi.mock('electron', () => ({
-  app: { getPath: () => '/tmp/orca-test' },
+  app: { getPath: () => '/tmp/lany-test' },
   BrowserWindow: { fromWebContents: () => null },
   dialog: { showOpenDialog: async () => ({ canceled: true, filePaths: [] }) },
   ipcMain: {
@@ -25,7 +25,7 @@ it('answers the Google setup file picker from the window handlers alone', async 
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: registration and the picker never read these.
     {} as StatsCollector,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: registration and the picker never read these.
-    {} as OrcaRuntimeService
+    {} as LanyRuntimeService
   )
   const pick = handlers.get('googleSetup:pickClientFile')
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the picker only passes the sender to the mocked BrowserWindow lookup.

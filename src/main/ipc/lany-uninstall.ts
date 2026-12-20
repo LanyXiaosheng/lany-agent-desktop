@@ -4,13 +4,13 @@ import { once } from 'node:events'
 import { homedir } from 'node:os'
 import { app, ipcMain, shell } from 'electron'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
-import { spawnDetachedWithoutInheritance } from '@orca/process-host/isolated-detached-spawn'
+import { spawnDetachedWithoutInheritance } from '@lany/process-host/isolated-detached-spawn'
 import {
-  ORCA_UNINSTALL_STEPS,
-  type OrcaUninstallCommitPlanResult,
-  type OrcaUninstallFinishAction,
-  type OrcaUninstallPlan,
-  type OrcaUninstallRunStepArgs
+  LANY_UNINSTALL_STEPS,
+  type LanyUninstallCommitPlanResult,
+  type LanyUninstallFinishAction,
+  type LanyUninstallPlan,
+  type LanyUninstallRunStepArgs
 } from '../../shared/uninstall/lany-uninstall-types'
 import { getClaudeAgentViewService } from '../claude/agent-view/agent-view-service'
 import type { Store } from '../persistence/loading-store/store'
@@ -18,12 +18,12 @@ import { isHostUninstallFenced } from '../startup/quit/host-shutdown-state'
 import { getLinuxRootPackageType } from '../updater/linux-package/linux-update-package-type'
 import {
   findWindowsUninstaller,
-  resolveOrcaInstallIdentity,
-  type OrcaInstallIdentity
+  resolveLanyInstallIdentity,
+  type LanyInstallIdentity
 } from '../uninstall/lany-install-identity'
-import { runOrcaUninstallStep } from '../uninstall/lany-uninstall-cleanup'
+import { runLanyUninstallStep } from '../uninstall/lany-uninstall-cleanup'
 import {
-  commitOrcaUninstall,
+  commitLanyUninstall,
   prepareUninstallQuit,
   previewUninstall,
   runConfirmedTerminalStep,
@@ -32,8 +32,8 @@ import {
   type UninstallResult
 } from '../uninstall/lany-uninstall-execution'
 import {
-  listOrcaUninstallSshHosts,
-  removeOrcaUninstallSshHostHooks
+  listLanyUninstallSshHosts,
+  removeLanyUninstallSshHostHooks
 } from '../uninstall/lany-uninstall-ssh-hosts'
 import {
   reconcileUninstallDaemonExits,
@@ -49,7 +49,7 @@ import { readLocalCliInstallStatus, removeLocalCliRegistration } from './cli'
 function createHost(
   store: Store,
   pendingExits: Set<string>,
-  identity: OrcaInstallIdentity,
+  identity: LanyInstallIdentity,
   targets: readonly string[] = []
 ): UninstallHost {
   const userDataPath = app.getPath('userData')
@@ -70,8 +70,8 @@ function createHost(
     launchSettings: store.getSettings(),
     getCliStatus: readLocalCliInstallStatus,
     removeCli: removeLocalCliRegistration,
-    listHosts: () => listOrcaUninstallSshHosts(userDataPath),
-    removeHostHooks: (hostId) => removeOrcaUninstallSshHostHooks(userDataPath, hostId),
+    listHosts: () => listLanyUninstallSshHosts(userDataPath),
+    removeHostHooks: (hostId) => removeLanyUninstallSshHostHooks(userDataPath, hostId),
     listTerminalDaemonTargets: () => listLocalTerminalDaemonTargets(userDataPath),
     isTerminalDaemonLive: () => isLocalTerminalDaemonLive(userDataPath),
     stopTerminalDaemon: () => stopTerminalDaemonsForUninstall(userDataPath, targets, pendingExits)
@@ -90,7 +90,7 @@ async function openWindowsUninstaller(appPath: string | null): Promise<void> {
   await once(child, 'spawn')
 }
 
-export function registerOrcaUninstallHandlers(
+export function registerLanyUninstallHandlers(
   store: Store,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
@@ -99,7 +99,7 @@ export function registerOrcaUninstallHandlers(
   const serialize = <T>(operation: () => Promise<T>) =>
     runKeyedSerializedOperation(queue, 'uninstall', operation)
   let committed: UninstallPreview | null = null
-  let reconfirming: OrcaUninstallPlan | null = null
+  let reconfirming: LanyUninstallPlan | null = null
   // Track draining processes across plans, never a shutdown refused for an ownership mismatch.
   const pendingExits = new Set<string>()
   const reconcileExits = async (listed: readonly string[]): Promise<void> => {
@@ -110,7 +110,7 @@ export function registerOrcaUninstallHandlers(
       }
     }
   }
-  const rememberPlan = async (preview: UninstallPreview): Promise<OrcaUninstallPlan> => {
+  const rememberPlan = async (preview: UninstallPreview): Promise<LanyUninstallPlan> => {
     // An inconclusive listing says nothing about pending PIDs. Finish still checks every exit.
     if (preview.plan.terminalDaemon?.state !== 'needs-user') {
       await reconcileExits(preview.targets)
@@ -138,7 +138,7 @@ export function registerOrcaUninstallHandlers(
   const recordResult = async ({
     status,
     preview
-  }: UninstallResult): Promise<OrcaUninstallCommitPlanResult> => {
+  }: UninstallResult): Promise<LanyUninstallCommitPlanResult> => {
     if (status === 'reconfirm') {
       return { status, plan: await rememberPlan(preview) }
     }
@@ -148,7 +148,7 @@ export function registerOrcaUninstallHandlers(
     return { status, plan: preview.plan }
   }
 
-  ipc.handle('orcaUninstall:getPlan', () =>
+  ipc.handle('lanyUninstall:getPlan', () =>
     serialize(async () => {
       if (committed) {
         return { ...committed.plan, completed: true }
@@ -156,7 +156,7 @@ export function registerOrcaUninstallHandlers(
       if (reconfirming) {
         return reconfirming
       }
-      const identity = await resolveOrcaInstallIdentity({
+      const identity = await resolveLanyInstallIdentity({
         platform: process.platform,
         isPackaged: app.isPackaged,
         exePath: app.getPath('exe'),
@@ -168,16 +168,16 @@ export function registerOrcaUninstallHandlers(
     })
   )
 
-  ipc.handle('orcaUninstall:commitPlan', (event, planId: string) =>
+  ipc.handle('lanyUninstall:commitPlan', (event, planId: string) =>
     serialize(async () => {
       const approved = previews.get(planId)
       if (!approved) {
         throw new Error('Uninstall plan expired. Refresh and confirm again.')
       }
       const host = createHost(store, pendingExits, approved.plan, approved.targets)
-      const result = await commitOrcaUninstall(approved, host, (plan, step) => {
+      const result = await commitLanyUninstall(approved, host, (plan, step) => {
         try {
-          event.senderFrame?.send('orcaUninstall:progress', plan, step)
+          event.senderFrame?.send('lanyUninstall:progress', plan, step)
         } catch {
           // The originating window can close while cleanup continues.
         }
@@ -189,10 +189,10 @@ export function registerOrcaUninstallHandlers(
   )
 
   ipc.handle(
-    'orcaUninstall:runStep',
-    (_event, args: OrcaUninstallRunStepArgs & { planId: string }) =>
+    'lanyUninstall:runStep',
+    (_event, args: LanyUninstallRunStepArgs & { planId: string }) =>
       serialize(async () => {
-        if (!ORCA_UNINSTALL_STEPS.includes(args?.step)) {
+        if (!LANY_UNINSTALL_STEPS.includes(args?.step)) {
           throw new Error(`Unknown uninstall step: ${String(args?.step)}`)
         }
         const approved = requireCommitted(args.planId)
@@ -207,19 +207,19 @@ export function registerOrcaUninstallHandlers(
         const only = Array.isArray(args.only)
           ? args.only.filter((id): id is string => typeof id === 'string')
           : undefined
-        let plan = await runOrcaUninstallStep(approved.plan, args.step, host, only)
+        let plan = await runLanyUninstallStep(approved.plan, args.step, host, only)
         if (
           args.step === 'agent-hooks' &&
           plan.agents.every((agent) => agent.state === 'removed')
         ) {
-          plan = await runOrcaUninstallStep(plan, 'hook-scripts', host)
+          plan = await runLanyUninstallStep(plan, 'hook-scripts', host)
         }
         return recordResult({ status: 'committed', preview: { ...approved, plan } })
       })
   )
 
-  ipc.handle('orcaUninstall:finish', (_event, action: OrcaUninstallFinishAction, planId: string) =>
-    serialize(async (): Promise<OrcaUninstallPlan | null> => {
+  ipc.handle('lanyUninstall:finish', (_event, action: LanyUninstallFinishAction, planId: string) =>
+    serialize(async (): Promise<LanyUninstallPlan | null> => {
       const approved = requireCommitted(planId)
       const { plan } = approved
       if (action === 'reveal-app') {

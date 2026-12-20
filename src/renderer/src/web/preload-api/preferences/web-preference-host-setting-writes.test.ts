@@ -13,21 +13,21 @@ it("keeps a host reply's accepted-settings list out of what a paired browser sto
 it('extracts and forwards host workspace directory and nesting settings for paired browsers', () => {
   expect(
     runtimeWorkspaceDirectorySettings({
-      workspaceDir: '/srv/orca/workspaces',
+      workspaceDir: '/srv/lany/workspaces',
       nestWorkspaces: false
     })
   ).toEqual({
-    workspaceDir: '/srv/orca/workspaces',
+    workspaceDir: '/srv/lany/workspaces',
     nestWorkspaces: false
   })
   expect(runtimeWorkspaceDirectorySettings({ workspaceDir: '' })).toEqual({ workspaceDir: '' })
   expect(
     runtimeWorkspaceDirectorySettingUpdates({
-      workspaceDir: '/srv/orca/next',
+      workspaceDir: '/srv/lany/next',
       nestWorkspaces: true
     })
   ).toEqual({
-    workspaceDir: '/srv/orca/next',
+    workspaceDir: '/srv/lany/next',
     nestWorkspaces: true
   })
 })

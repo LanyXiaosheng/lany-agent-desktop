@@ -1,26 +1,26 @@
-import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
-import type { OrcadOptions } from '../serve-startup/lanyd-start-contract'
-import { orcadCandidateUncommitted } from '../host-lifecycle/lanyd-supervisor-channel'
-import { resolveOrcadWebClientRoot } from '../serve-startup/lanyd-command-arguments'
+import { LanyRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
+import type { LanydOptions } from '../serve-startup/lanyd-start-contract'
+import { lanydCandidateUncommitted } from '../host-lifecycle/lanyd-supervisor-channel'
+import { resolveLanydWebClientRoot } from '../serve-startup/lanyd-command-arguments'
 import {
   clearDesktopRuntimeFallbackPort,
-  orcadWsPortOptions
+  lanydWsPortOptions
 } from '../serve-startup/lanyd-ws-port-policy'
 
-export function createOrcadRuntimeRpcServer(
-  runtime: OrcaRuntimeService,
+export function createLanydRuntimeRpcServer(
+  runtime: LanyRuntimeService,
   userDataPath: string,
-  options: OrcadOptions,
+  options: LanydOptions,
   bindHost: string,
   onRemoteRuntimeClientReady?: () => void
-): OrcaRuntimeRpcServer {
+): LanyRuntimeRpcServer {
   clearDesktopRuntimeFallbackPort(userDataPath)
-  return new OrcaRuntimeRpcServer({
+  return new LanyRuntimeRpcServer({
     runtime,
     userDataPath,
     enableWebSocket: true,
-    fenceUntilCommitted: orcadCandidateUncommitted(),
+    fenceUntilCommitted: lanydCandidateUncommitted(),
     // Pin operator exposure across restarts; pairing must not silently widen a loopback bind.
     pinnedBindHost: bindHost,
     onRemoteRuntimeClientReady: onRemoteRuntimeClientReady && {
@@ -32,7 +32,7 @@ export function createOrcadRuntimeRpcServer(
       refusePublic: options.refusePublic === true,
       pairingAddress: options.pairingAddress ?? null
     },
-    webClientRoot: resolveOrcadWebClientRoot(options.webClientRoot),
-    ...orcadWsPortOptions(options.port)
+    webClientRoot: resolveLanydWebClientRoot(options.webClientRoot),
+    ...lanydWsPortOptions(options.port)
   })
 }

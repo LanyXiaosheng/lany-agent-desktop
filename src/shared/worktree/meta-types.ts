@@ -13,7 +13,7 @@ import type {
   WorkspaceStatus
 } from './types'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
-import type { OrcaWorkspaceLayout } from './paths/lany-workspace-layout'
+import type { LanyWorkspaceLayout } from './paths/lany-workspace-layout'
 import type { DiffComment, MobileDiffReviewState } from '../file-review/diff-comment-types'
 import type { SmartTier } from '../sidebar-list/sorting/sort-stamps'
 import type { ExternalConversationLink } from '../connectors/external-conversation-link'
@@ -106,10 +106,10 @@ export type WorktreeMeta = {
   /** See {@link Worktree.pushTarget}. Persisted so refreshed worktree lists keep the target. */
   pushTarget?: GitPushTarget
   /** Explicit marker stamped when Lany Agent creates the worktree. */
-  orcaCreatedAt?: number
-  orcaCreationSource?: 'desktop' | 'runtime' | 'cli' | 'ssh'
+  lanyCreatedAt?: number
+  lanyCreationSource?: 'desktop' | 'runtime' | 'cli' | 'ssh'
   /** Workspace layout active when Lany Agent created the worktree. */
-  orcaCreationWorkspaceLayout?: OrcaWorkspaceLayout
+  lanyCreationWorkspaceLayout?: LanyWorkspaceLayout
   /** User-assigned workspace board status for manual sidebar organization. */
   workspaceStatus?: WorkspaceStatus
   diffComments?: DiffComment[]

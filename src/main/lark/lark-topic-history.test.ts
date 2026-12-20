@@ -23,7 +23,7 @@ import { LarkHostService } from './lark-host-service'
 import { larkConversationExternalId, larkReplyAccount } from './lark-message-text'
 import { LarkStateStore } from './lark-state-store'
 
-const SECRET_STORE_SLOT = Symbol.for('orca.host.secretStore')
+const SECRET_STORE_SLOT = Symbol.for('lany.host.secretStore')
 
 describe('Feishu/Lark group topic context (real router + bridge + stubbed REST)', () => {
   const tracker: TopicHarnessTracker = { dirs: [], servers: [], services: [] }

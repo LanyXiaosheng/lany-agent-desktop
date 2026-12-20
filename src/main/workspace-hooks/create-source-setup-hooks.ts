@@ -1,6 +1,6 @@
 import type { Repo } from '../../shared/repository/repo-types'
-import type { OrcaHooks } from '../../shared/workspace-setup/lany-yaml-hook-types'
-import { parseOrcaYaml } from '../../shared/workspace-setup/lany-yaml'
+import type { LanyHooks } from '../../shared/workspace-setup/lany-yaml-hook-types'
+import { parseLanyYaml } from '../../shared/workspace-setup/lany-yaml'
 import { scopeHooksToRepoKind } from '../../shared/folder-workspaces/folder-workspace-hooks'
 import { isFolderRepo } from '../../shared/repository/repo-kind'
 import { resolveWorktreeAddBaseRef } from '../../shared/worktree/base-refs/base-ref'
@@ -52,7 +52,7 @@ export async function readCreateSourceSetupHooks(args: {
   source: SetupHooksCreateSource
   runtime: CreateSourceSetupHooksRuntime
   gitOptions: LocalGitExecOptions
-}): Promise<{ hooks: OrcaHooks | null } | undefined> {
+}): Promise<{ hooks: LanyHooks | null } | undefined> {
   if (isFolderRepo(args.repo)) {
     return undefined
   }
@@ -78,7 +78,7 @@ export async function readCreateSourceSetupHooks(args: {
   }
   try {
     const ref = await step(() => resolveCreateSourceRef(args, gated, step))
-    return ref ? await step(() => readOrcaYamlAtRef(args.repo, ref, gated)) : undefined
+    return ref ? await step(() => readLanyYamlAtRef(args.repo, ref, gated)) : undefined
   } catch {
     return undefined
   }
@@ -142,11 +142,11 @@ async function resolveCreateSourceRef(
     : null
 }
 
-async function readOrcaYamlAtRef(
+async function readLanyYamlAtRef(
   repo: Repo,
   ref: string,
   gitOptions: LocalGitExecOptions
-): Promise<{ hooks: OrcaHooks | null } | undefined> {
+): Promise<{ hooks: LanyHooks | null } | undefined> {
   const { stdout: entry } = await gitExecFileAsync(
     ['ls-tree', '--end-of-options', ref, '--', 'lany.yaml'],
     {
@@ -170,5 +170,5 @@ async function readOrcaYamlAtRef(
     cwd: repo.path,
     ...gitOptions
   })
-  return { hooks: scopeHooksToRepoKind(repo, parseOrcaYaml(stdout)) }
+  return { hooks: scopeHooksToRepoKind(repo, parseLanyYaml(stdout)) }
 }

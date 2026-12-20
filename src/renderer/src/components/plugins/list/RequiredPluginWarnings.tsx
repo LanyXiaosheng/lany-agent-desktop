@@ -1,16 +1,16 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { useRequiredPluginFailures } from '@/store/plugins/updates/required-plugin-failures'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { getOrcaCloudTeamCapabilities } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
+import { getLanyCloudTeamCapabilities } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
 import { PluginWarningBanner } from '../review/PluginWarningBanner'
 
 export function RequiredPluginWarnings(): React.JSX.Element | null {
   const t = useTranslate()
   const pluginKeys = useRequiredPluginFailures((state) => state.pluginKeys)
   const required = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) =>
-      getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy?.requiredPlugins
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) =>
+      getLanyCloudTeamCapabilities(lanyProfileAuthStatus)?.teamPolicy?.requiredPlugins
   )
   const failures = pluginKeys.filter((key) => required?.includes(key))
   if (failures.length === 0) {

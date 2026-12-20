@@ -39,7 +39,7 @@ LANY orchestration worker-start --environment local --spec "<task>" --worktree c
 ```
 
 `--environment local` keeps a command on this machine's Lany Agent whatever
-`ORCA_ENVIRONMENT` or a pairing code in your shell selects. Put it on every
+`LANY_ENVIRONMENT` or a pairing code in your shell selects. Put it on every
 start you mean to run here, and on the commands that create or list that
 Run's Tasks and workers (`run-create`, `task-create`, `task-list`,
 `worker-list`) so they reach the same Lany Agent; a start on a paired server takes

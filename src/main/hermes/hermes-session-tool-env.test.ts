@@ -14,17 +14,17 @@ import {
 const execFileAsync = promisify(execFile)
 
 let home: string
-const file = () => join(home, 'orca-sessions', 'local-abc.json')
+const file = () => join(home, 'lany-sessions', 'local-abc.json')
 const publish = (token: string, live: () => boolean, bot?: { agentVersion?: string }) =>
   publishHermesSessionToolEnv({
     env: { HERMES_HOME: home },
     providerSessionId: 'local-abc',
-    values: { ORCA_AGENT_SESSION_TOOL_TOKEN: token },
+    values: { LANY_AGENT_SESSION_TOOL_TOKEN: token },
     live,
     mustReach: bot !== undefined,
     ...(bot?.agentVersion ? { agentVersion: bot.agentVersion } : {})
   })
-const sessionsDir = () => join(home, 'orca-sessions')
+const sessionsDir = () => join(home, 'lany-sessions')
 // This test process stands in for the gateway: alive, and named by the profile's pid file.
 const markGateway = async (generation: string) => {
   await writeFile(join(home, 'gateway.pid'), JSON.stringify({ pid: process.pid }))
@@ -73,10 +73,10 @@ const writeMark = (name: string, generation: string) =>
   writeFile(join(sessionsDir(), `.loaded-${name}`), generation)
 
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), 'orca-hermes-session-env-'))
-  await mkdir(join(home, 'plugins', 'orca-status'), { recursive: true })
-  await writeFile(join(home, 'plugins', 'orca-status', '__init__.py'), getPluginInitSource())
-  await writeFile(join(home, 'config.yaml'), 'plugins:\n  enabled: [orca-status]\n')
+  home = await mkdtemp(join(tmpdir(), 'lany-hermes-session-env-'))
+  await mkdir(join(home, 'plugins', 'lany-status'), { recursive: true })
+  await writeFile(join(home, 'plugins', 'lany-status', '__init__.py'), getPluginInitSource())
+  await writeFile(join(home, 'config.yaml'), 'plugins:\n  enabled: [lany-status]\n')
 })
 
 afterEach(async () => {
@@ -93,7 +93,7 @@ describe('publishHermesSessionToolEnv', () => {
     await publish('late-old', () => oldLive)
     await withdrawOld()
     expect(JSON.parse(await readFile(file(), 'utf-8'))).toEqual({
-      ORCA_AGENT_SESSION_TOOL_TOKEN: 'new'
+      LANY_AGENT_SESSION_TOOL_TOKEN: 'new'
     })
 
     await withdrawNew()
@@ -105,7 +105,7 @@ describe('publishHermesSessionToolEnv', () => {
     const withdrawBot = await publish('bot', () => true, {})
     // A bot's shell that outlives the chat keeps a token-free mark that refuses it.
     await withdrawBot()
-    expect(JSON.parse(await readFile(file(), 'utf-8'))).toEqual({ orcaBot: '1' })
+    expect(JSON.parse(await readFile(file(), 'utf-8'))).toEqual({ lanyBot: '1' })
     await expect(publish('bot', () => true, { agentVersion: '0.23.0' })).rejects.toMatchObject({
       installation: { minimumVersion: '0.23.1' }
     })
@@ -118,7 +118,7 @@ describe('publishHermesSessionToolEnv', () => {
     await markGateway(HERMES_PLUGIN_GENERATION)
     await writeFile(
       join(home, 'config.yaml'),
-      'plugins:\n  enabled: [orca-status]\n  disabled: [orca-status]\n'
+      'plugins:\n  enabled: [lany-status]\n  disabled: [lany-status]\n'
     )
     await expect(publish('bot', () => true, {})).rejects.toMatchObject({
       reason: 'botToolsNeedStatusHooks'
@@ -179,20 +179,20 @@ describe('publishHermesSessionToolEnv', () => {
     })
   })
 
-  it('isolates per-session ORCA_CHAT_SCRATCH_DIR and inline visuals prompt sections in Python', async () => {
+  it('isolates per-session LANY_CHAT_SCRATCH_DIR and inline visuals prompt sections in Python', async () => {
     expect(HERMES_SESSION_ENV_NAMES).toEqual([
-      'ORCA_AGENT_SESSION_TOOL_TOKEN',
-      'ORCA_CLI_COMMAND',
-      'ORCA_CHAT_SCRATCH_DIR'
+      'LANY_AGENT_SESSION_TOOL_TOKEN',
+      'LANY_CLI_COMMAND',
+      'LANY_CHAT_SCRATCH_DIR'
     ])
     const withdrawA = await publishHermesSessionToolEnv({
       env: { HERMES_HOME: home },
       providerSessionId: 'chat-a',
       values: {
-        ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
-        ORCA_CLI_COMMAND: '/bin/lany',
-        ORCA_CHAT_SCRATCH_DIR: '/scratch/a',
-        orcaVisualsPrompt: '## Inline visuals\nUse /scratch/a'
+        LANY_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
+        LANY_CLI_COMMAND: '/bin/lany',
+        LANY_CHAT_SCRATCH_DIR: '/scratch/a',
+        lanyVisualsPrompt: '## Inline visuals\nUse /scratch/a'
       },
       live: () => true,
       mustReach: false
@@ -201,19 +201,19 @@ describe('publishHermesSessionToolEnv', () => {
       env: { HERMES_HOME: home },
       providerSessionId: 'chat-b',
       values: {
-        ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
-        ORCA_CLI_COMMAND: '/bin/lany',
-        ORCA_CHAT_SCRATCH_DIR: null
+        LANY_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
+        LANY_CLI_COMMAND: '/bin/lany',
+        LANY_CHAT_SCRATCH_DIR: null
       },
       live: () => true,
       mustReach: false
     })
-    await writeFile(join(sessionsDir(), 'closed-bot.json'), JSON.stringify({ orcaBot: '1' }))
+    await writeFile(join(sessionsDir(), 'closed-bot.json'), JSON.stringify({ lanyBot: '1' }))
     try {
-      const pluginFile = join(home, 'plugins', 'orca-status', '__init__.py')
+      const pluginFile = join(home, 'plugins', 'lany-status', '__init__.py')
       const script = [
         'import importlib.util, json, os, sys, types',
-        'spec = importlib.util.spec_from_file_location("orca_status", sys.argv[1])',
+        'spec = importlib.util.spec_from_file_location("lany_status", sys.argv[1])',
         'mod = importlib.util.module_from_spec(spec)',
         'spec.loader.exec_module(mod)',
         'state = {}',
@@ -233,14 +233,14 @@ describe('publishHermesSessionToolEnv', () => {
         '    "mark_exists_after_prompt_error": mark_exists_after_prompt_error,',
         '    "env_a": state["env_fn"]("chat-a"),',
         '    "env_b": state["env_fn"]("chat-b"),',
-        '    "env_non_orca": state["env_fn"]("plain-cli"),',
+        '    "env_non_lany": state["env_fn"]("plain-cli"),',
         '    "env_closed_bot": state["env_fn"]("closed-bot"),',
         '    "prompt_a_proxy": state["prompt_fn"](mp({"session_id": "chat-a"})),',
         '    "prompt_a_dict": state["prompt_fn"]({"session_id": "chat-a"}),',
         '    "prompt_non_mapping": state["prompt_fn"](None),',
         '    "prompt_compacted": state["prompt_fn"](mp({"session_id": "compacted-1", "conversation_id": "chat-a"})),',
         '    "prompt_b": state["prompt_fn"](mp({"session_id": "chat-b", "conversation_id": "chat-a"})),',
-        '    "prompt_non_orca": state["prompt_fn"](mp({"session_id": "plain-cli"})),',
+        '    "prompt_non_lany": state["prompt_fn"](mp({"session_id": "plain-cli"})),',
         '    "prompt_closed_bot": state["prompt_fn"](mp({"session_id": "closed-bot", "conversation_id": "chat-a"}))',
         '}))'
       ].join('\n')
@@ -274,33 +274,33 @@ describe('publishHermesSessionToolEnv', () => {
       const [pythonBin, ...pythonArgs] = interpreter
       const { stdout } = await execFileAsync(pythonBin, [...pythonArgs, '-c', script, pluginFile])
       expect(JSON.parse(stdout)).toEqual({
-        env_names: ['ORCA_AGENT_SESSION_TOOL_TOKEN', 'ORCA_CLI_COMMAND', 'ORCA_CHAT_SCRATCH_DIR'],
-        prompt_id: 'orca.inline-visuals',
+        env_names: ['LANY_AGENT_SESSION_TOOL_TOKEN', 'LANY_CLI_COMMAND', 'LANY_CHAT_SCRATCH_DIR'],
+        prompt_id: 'lany.inline-visuals',
         mark_exists_after_prompt_error: true,
         env_a: {
-          ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
-          ORCA_CLI_COMMAND: '/bin/lany',
-          ORCA_CHAT_SCRATCH_DIR: '/scratch/a'
+          LANY_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
+          LANY_CLI_COMMAND: '/bin/lany',
+          LANY_CHAT_SCRATCH_DIR: '/scratch/a'
         },
         env_b: {
-          ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
-          ORCA_CLI_COMMAND: '/bin/lany',
-          ORCA_CHAT_SCRATCH_DIR: null
+          LANY_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
+          LANY_CLI_COMMAND: '/bin/lany',
+          LANY_CHAT_SCRATCH_DIR: null
         },
-        env_non_orca: {
-          ORCA_AGENT_SESSION_TOOL_TOKEN: null,
-          ORCA_CHAT_SCRATCH_DIR: null
+        env_non_lany: {
+          LANY_AGENT_SESSION_TOOL_TOKEN: null,
+          LANY_CHAT_SCRATCH_DIR: null
         },
         env_closed_bot: {
-          ORCA_AGENT_SESSION_TOOL_TOKEN: null,
-          ORCA_CHAT_SCRATCH_DIR: null
+          LANY_AGENT_SESSION_TOOL_TOKEN: null,
+          LANY_CHAT_SCRATCH_DIR: null
         },
         prompt_a_proxy: '## Inline visuals\nUse /scratch/a',
         prompt_a_dict: '## Inline visuals\nUse /scratch/a',
         prompt_non_mapping: '',
         prompt_compacted: '## Inline visuals\nUse /scratch/a',
         prompt_b: '',
-        prompt_non_orca: '',
+        prompt_non_lany: '',
         prompt_closed_bot: ''
       })
     } finally {

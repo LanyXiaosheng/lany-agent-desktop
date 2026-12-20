@@ -1,4 +1,4 @@
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
 import { isTeamFeatureBlocked } from '../lany-profiles/cloud-auth/active-team-capabilities'
 import {
   isAgentRpcCaller,
@@ -95,7 +95,7 @@ export function isAgentBrowserUseDisabledBySetting(): boolean {
 }
 
 export function isTeamBrowserUseBlocked(): boolean {
-  return isTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
+  return isTeamFeatureBlocked(LANY_CLOUD_TEAM_POLICY_FLAGS.browserUse)
 }
 
 export function assertTeamAllowsBrowserUse(): void {

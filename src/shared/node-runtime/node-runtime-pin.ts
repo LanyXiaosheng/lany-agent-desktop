@@ -27,7 +27,7 @@ export const COMPAT_SERVER_TARGET_BASES: Record<CompatServerTarget, ServerTarget
 }
 
 // Include every target for Windows SSH node-pty/ConPTY slots (D5), although managed lanyd launch remains POSIX-only (lanyd-remote-host-support.ts).
-export const ORCAD_TEMPLATE_TARGETS: readonly ServerTarget[] = SERVER_TARGETS
+export const LANYD_TEMPLATE_TARGETS: readonly ServerTarget[] = SERVER_TARGETS
 
 export type NodeRuntimePin = {
   version: string

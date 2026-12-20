@@ -8,7 +8,7 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     usage: 'lany agent list [--worktree <selector>] [--state <state>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'state'],
     notes: [
-      "Lists agents in this Lany Agent host's workspaces: chats and terminal agents alike, each with its `orca_session_id:` ID. A terminal agent shows no ID until it first reports to Lany Agent.",
+      "Lists agents in this Lany Agent host's workspaces: chats and terminal agents alike, each with its `lany_session_id:` ID. A terminal agent shows no ID until it first reports to Lany Agent.",
       'A chat keeps its ID across /clear; a terminal agent gets a new one when /clear starts a new conversation.',
       '--state keeps agents in one state: working, blocked, waiting or done. blocked and waiting both mean the agent needs a person; which one appears depends on the agent, so check both.',
       'To see which agent CLIs are installed and can be launched, use `lany agent installed`.',
@@ -24,10 +24,10 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'id'],
     positionalArgs: ['id'],
     notes: [
-      '<id> is the `orca_session_id:` ID from `lany agent list` or Copy Lany Agent Session ID.',
+      '<id> is the `lany_session_id:` ID from `lany agent list` or Copy Lany Agent Session ID.',
       'An agent resumed in two panes shows both; one that is closed shows none. A listed sleeping terminal agent shows its last state and where it wakes when its workspace is reopened.'
     ],
-    examples: ['lany agent show orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json']
+    examples: ['lany agent show lany_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json']
   },
   {
     path: ['agent', 'read'],
@@ -42,8 +42,8 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
       'A terminal agent can be read while Lany Agent knows where its transcript is: while it is open, or asleep in a workspace. On Windows, a sleeping agent that ran in WSL can be read once its tab is reopened.'
     ],
     examples: [
-      'lany agent read orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --limit 10',
-      'lany agent read orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json'
+      'lany agent read lany_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --limit 10',
+      'lany agent read lany_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json'
     ]
   },
   {
@@ -60,7 +60,7 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
       'If the reply is lost, rerun the exact command with `--retry-request <request-id>`: it only replays the earlier send, never sends twice, and refuses when the host no longer has its receipt. Replay is available while the host still retains the receipt (normally up to about 30 days), only on the same host and from the same caller.'
     ],
     examples: [
-      'lany agent send orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 "Run the tests again" --json'
+      'lany agent send lany_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 "Run the tests again" --json'
     ]
   },
   {

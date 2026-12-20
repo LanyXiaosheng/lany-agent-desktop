@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process'
 import { assertWin32 } from './platform-guard.mjs'
 import { runCommandSync } from './powershell-runner.mjs'
 
-const PRODUCT_NAME = 'Orca'
+const PRODUCT_NAME = 'Lany'
 const EXE_NAME = 'Lany.exe'
 
 /** Programs root that per-user oneClick NSIS installs into. */
@@ -28,7 +28,7 @@ export function resolveInstaller({ localPath, releaseTag, assetPattern }) {
   if (!releaseTag) {
     throw new Error('resolveInstaller: neither localPath nor releaseTag provided')
   }
-  const outDir = mkdtempSync(path.join(tmpdir(), 'orca-e2e-installer-'))
+  const outDir = mkdtempSync(path.join(tmpdir(), 'lany-e2e-installer-'))
   const result = spawnSync(
     'gh',
     ['release', 'download', releaseTag, '--pattern', assetPattern, '--dir', outDir],
@@ -176,7 +176,7 @@ export function getInstalledAppVersion(exePath) {
  * SAFETY: `installDir` is REQUIRED and must be the exact directory the harness
  * installed into this run — there is deliberately no scan-and-discover fallback,
  * because a `null` default once made this function locate and uninstall the
- * developer's REAL Orca. It additionally refuses to run against the default
+ * developer's REAL Lany. It additionally refuses to run against the default
  * per-user install location unless `allowDefaultLocation` is explicitly set (only
  * the owns-the-install non-isolated teardown may do so).
  */
@@ -189,7 +189,7 @@ export function silentUninstall(installDir, { allowDefaultLocation = false } = {
   if (!allowDefaultLocation && pathsEqual(resolved, path.join(programsRoot(), PRODUCT_NAME))) {
     throw new Error(
       `Refusing to uninstall the default install location "${resolved}" — this is where a ` +
-        `developer's REAL Orca lives. Isolated mode must target a separate --install-dir.`
+        `developer's REAL Lany lives. Isolated mode must target a separate --install-dir.`
     )
   }
   const exe = path.join(resolved, EXE_NAME)

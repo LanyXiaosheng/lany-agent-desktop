@@ -92,7 +92,7 @@ export function RuntimeHostAccessForm({
           }}
           placeholder={t(
             'auto.components.settings.RuntimeHostAccessForm.accessLinkPlaceholder',
-            'orca://pair?code=...'
+            'lany://pair?code=...'
           )}
           className="min-w-0 font-mono"
           autoFocus

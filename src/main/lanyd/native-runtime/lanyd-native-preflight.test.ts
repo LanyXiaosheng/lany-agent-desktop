@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ORCAD_EXIT_CONFIGURATION } from '../serve-startup/lanyd-configuration-exit'
+import { LANYD_EXIT_CONFIGURATION } from '../serve-startup/lanyd-configuration-exit'
 import {
-  evaluateOrcadNativePreflightReport,
-  runOrcadNativePreflightVerdict
+  evaluateLanydNativePreflightReport,
+  runLanydNativePreflightVerdict
 } from './lanyd-native-preflight'
 import type { NodePtyPreconditionVerdict } from './node-pty-precondition'
 import { setRuntimeTerminalUnavailableCause } from '../../runtime/terminal/launch/native-terminal-availability'
@@ -15,27 +15,27 @@ const stubAbi = {
   nodeAbi: '127'
 }
 
-describe('evaluateOrcadNativePreflightReport', () => {
+describe('evaluateLanydNativePreflightReport', () => {
   it('returns ok when a verified Rust PTY host binary passes its readiness probe', async () => {
     const checkNodePty = vi.fn()
-    const report = await evaluateOrcadNativePreflightReport({
+    const report = await evaluateLanydNativePreflightReport({
       probeRustPtyHost: async () => 'ready',
       isBunStandalone: () => true,
       checkNodePty
     })
-    expect(report).toEqual({ type: 'orcad_native_preflight', status: 'ok', reason: null })
+    expect(report).toEqual({ type: 'lanyd_native_preflight', status: 'ok', reason: null })
     expect(checkNodePty).not.toHaveBeenCalled()
   })
 
   it('reports blocked under Bun standalone when no Rust PTY host binary passes the probe', async () => {
     const checkNodePty = vi.fn()
-    const report = await evaluateOrcadNativePreflightReport({
+    const report = await evaluateLanydNativePreflightReport({
       probeRustPtyHost: async () => 'unavailable',
       isBunStandalone: () => true,
       checkNodePty
     })
     expect(report).toEqual({
-      type: 'orcad_native_preflight',
+      type: 'lanyd_native_preflight',
       status: 'blocked',
       reason: 'rust_pty_host_unavailable'
     })
@@ -43,12 +43,12 @@ describe('evaluateOrcadNativePreflightReport', () => {
   })
 
   it('reports unverifiable, not blocked, under Bun standalone when the probe never answered', async () => {
-    const report = await evaluateOrcadNativePreflightReport({
+    const report = await evaluateLanydNativePreflightReport({
       probeRustPtyHost: async () => 'unanswered',
       isBunStandalone: () => true
     })
     expect(report).toEqual({
-      type: 'orcad_native_preflight',
+      type: 'lanyd_native_preflight',
       status: 'unverifiable',
       reason: 'unknown'
     })
@@ -62,21 +62,21 @@ describe('evaluateOrcadNativePreflightReport', () => {
       reason: 'load_failed'
     }
     const checkNodePty = vi.fn(() => fallbackVerdict)
-    const report = await evaluateOrcadNativePreflightReport({
+    const report = await evaluateLanydNativePreflightReport({
       probeRustPtyHost: async () => 'unavailable',
       isBunStandalone: () => false,
       checkNodePty
     })
     expect(checkNodePty).toHaveBeenCalledTimes(1)
     expect(report).toEqual({
-      type: 'orcad_native_preflight',
+      type: 'lanyd_native_preflight',
       status: 'blocked',
       reason: 'load_failed'
     })
   })
 })
 
-describe('runOrcadNativePreflightVerdict on Bun standalone', () => {
+describe('runLanydNativePreflightVerdict on Bun standalone', () => {
   // The verdict records the terminal cause at module scope; shared-worker files reuse that module,
   // so a leftover cause would surface as a terminal degradation in later files' runtime status.
   afterEach(() => {
@@ -90,14 +90,14 @@ describe('runOrcadNativePreflightVerdict on Bun standalone', () => {
       throw new Error(`exit:${code}`)
     })
     expect(() =>
-      runOrcadNativePreflightVerdict({
+      runLanydNativePreflightVerdict({
         qualified: false,
         bunStandalone: true,
         check,
         fail,
         exit
       })
-    ).toThrow(`exit:${ORCAD_EXIT_CONFIGURATION}`)
+    ).toThrow(`exit:${LANYD_EXIT_CONFIGURATION}`)
     expect(check).not.toHaveBeenCalled()
     expect(fail).toHaveBeenCalledWith(expect.stringContaining('rust_pty_host_unavailable'))
   })
@@ -107,7 +107,7 @@ describe('runOrcadNativePreflightVerdict on Bun standalone', () => {
       throw new Error(`exit:${code}`)
     })
     expect(
-      runOrcadNativePreflightVerdict({
+      runLanydNativePreflightVerdict({
         qualified: false,
         bunStandalone: true,
         rustPtyHost: 'unanswered',

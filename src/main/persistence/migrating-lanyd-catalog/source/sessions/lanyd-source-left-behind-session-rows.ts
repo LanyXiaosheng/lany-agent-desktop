@@ -1,25 +1,25 @@
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import type { TabGroup } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import '../../../../../shared/lany-profiles/constants'
-import { ORCA_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
+import { LANY_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
 import { ownedEditorFileId } from '../../../../../shared/workspace-session/workspace-session-pane-ownership'
-import { isOrcadSourceTabHost } from './lanyd-source-workspace-session-eligibility'
+import { isLanydSourceTabHost } from './lanyd-source-workspace-session-eligibility'
 import {
-  orcadMigrationOwnerMatchesScope,
-  type OrcadMigrationSourceScope
+  lanydMigrationOwnerMatchesScope,
+  type LanydMigrationSourceScope
 } from '../catalog/lanyd-source-scope'
 
 /** Filter an export copy; retain unsupported rows in the source profile for downgrade. */
 export function withoutLeftBehindSessionRows(
   session: WorkspaceSessionState,
-  scope: OrcadMigrationSourceScope,
+  scope: LanydMigrationSourceScope,
   /** "Move anyway" also excludes clean host-bound files and foreign-host tabs. */
   leaveBehind = false,
   /** Allow drafts only where a retained host-partition copy survives the move. */
   options: { leaveDrafts: boolean } = { leaveDrafts: false }
 ): WorkspaceSessionState {
-  const owns = (ownerKey: string): boolean => orcadMigrationOwnerMatchesScope(ownerKey, scope)
+  const owns = (ownerKey: string): boolean => lanydMigrationOwnerMatchesScope(ownerKey, scope)
   const isolated = new Set(
     Object.entries(session.browserTabsByWorktree ?? {}).flatMap(([ownerKey, workspaces]) =>
       owns(ownerKey) ? workspaces.filter(usesSessionProfile).map((workspace) => workspace.id) : []
@@ -32,7 +32,7 @@ export function withoutLeftBehindSessionRows(
           ? tabs.filter(
               (tab) =>
                 tab.executionHostId !== undefined &&
-                !isOrcadSourceTabHost(tab.executionHostId, scope)
+                !isLanydSourceTabHost(tab.executionHostId, scope)
             )
           : []
       )
@@ -179,10 +179,10 @@ function withoutTabs(group: TabGroup, tabIds: ReadonlySet<string>): TabGroup {
   return { ...group, tabOrder, ...(recentTabIds ? { recentTabIds } : {}), activeTabId }
 }
 
-export function isOrcaProfileBrowserDefaultPartition(partition: string): boolean {
+export function isLanyProfileBrowserDefaultPartition(partition: string): boolean {
   return (
-    partition === ORCA_BROWSER_PARTITION ||
-    (partition.startsWith('persist:orca-profile-') &&
+    partition === LANY_BROWSER_PARTITION ||
+    (partition.startsWith('persist:lany-profile-') &&
       partition.endsWith('-browser-default') &&
       !partition.includes('-browser-session-'))
   )
@@ -193,7 +193,7 @@ function usesSessionProfile(workspace: BrowserWorkspace): boolean {
   const { sessionProfileId, sessionPartition } = workspace
   return (
     (sessionProfileId ? sessionProfileId !== 'default' : false) ||
-    (sessionPartition ? !isOrcaProfileBrowserDefaultPartition(sessionPartition) : false)
+    (sessionPartition ? !isLanyProfileBrowserDefaultPartition(sessionPartition) : false)
   )
 }
 

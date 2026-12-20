@@ -1,30 +1,30 @@
-import type { OrcadMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import {
   REMOTE_RUNTIME_MAX_INBOUND_REQUEST_JSON_BYTES,
   REMOTE_RUNTIME_REQUEST_ENVELOPE_RESERVE_BYTES
 } from '../../../../shared/remote-runtime/remote-runtime-memory-limits'
-import { describeOversizedOrcadMigrationPayload } from './lanyd-migration-payload-capacity'
+import { describeOversizedLanydMigrationPayload } from './lanyd-migration-payload-capacity'
 
 /** The largest catalog-request params that still fit the host's sealed inbound frame. */
-export const ORCAD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES =
+export const LANYD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES =
   REMOTE_RUNTIME_MAX_INBOUND_REQUEST_JSON_BYTES - REMOTE_RUNTIME_REQUEST_ENVELOPE_RESERVE_BYTES
 
 /** Reject oversized manifest requests before fencing: stage/state/full abort would all exceed the sealed frame and close its socket. */
-export function assertOrcadMigrationRequestFits(params: {
-  manifest: OrcadMigrationManifest
+export function assertLanydMigrationRequestFits(params: {
+  manifest: LanydMigrationManifest
 }): void {
-  if (!orcadMigrationRequestFits(params)) {
+  if (!lanydMigrationRequestFits(params)) {
     throw new Error(
-      describeOversizedOrcadMigrationPayload(
+      describeOversizedLanydMigrationPayload(
         params.manifest.payload,
-        ORCAD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES
+        LANYD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES
       )
     )
   }
 }
 
-export function orcadMigrationRequestFits(params: { manifest: OrcadMigrationManifest }): boolean {
+export function lanydMigrationRequestFits(params: { manifest: LanydMigrationManifest }): boolean {
   return (
-    Buffer.byteLength(JSON.stringify(params), 'utf8') <= ORCAD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES
+    Buffer.byteLength(JSON.stringify(params), 'utf8') <= LANYD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES
   )
 }

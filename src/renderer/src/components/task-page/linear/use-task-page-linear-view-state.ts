@@ -73,7 +73,7 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
     () => buildLinearIssueWorkspaceAttachmentIndex(linearAttachmentWorkspaces),
     [linearAttachmentWorkspaces]
   )
-  const inOrcaLinkedLinearRefs = useMemo(
+  const inLanyLinkedLinearRefs = useMemo(
     () =>
       collectLinkedLinearIssueRefsFromWorktrees(linearAttachmentWorkspaces, {
         workspaceId: selectedLinearWorkspaceId,
@@ -81,15 +81,15 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
       }),
     [linearAttachmentWorkspaces, linearStatus.workspaces, selectedLinearWorkspaceId]
   )
-  const inOrcaLinkedLinearRefsSignature = useMemo(
-    () => linkedLinearIssueRefsSignature(inOrcaLinkedLinearRefs),
-    [inOrcaLinkedLinearRefs]
+  const inLanyLinkedLinearRefsSignature = useMemo(
+    () => linkedLinearIssueRefsSignature(inLanyLinkedLinearRefs),
+    [inLanyLinkedLinearRefs]
   )
-  const inOrcaLinkedLinearRefsRef = useRef(inOrcaLinkedLinearRefs)
-  // Keep latest linked refs for the in-orca loader without re-running it on identity churn.
+  const inLanyLinkedLinearRefsRef = useRef(inLanyLinkedLinearRefs)
+  // Keep latest linked refs for the in-lany loader without re-running it on identity churn.
   useEffect(() => {
-    inOrcaLinkedLinearRefsRef.current = inOrcaLinkedLinearRefs
-  }, [inOrcaLinkedLinearRefs])
+    inLanyLinkedLinearRefsRef.current = inLanyLinkedLinearRefs
+  }, [inLanyLinkedLinearRefs])
 
   const source = model.linearTaskSourceContext ?? defaultScopeSource(model.settings)
   const scopeKey = useAppStore(() => getLinearSourceScope(source).contextKey)
@@ -102,7 +102,7 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
       appliedLinearSearch,
       linearIssueLimit,
       linearAttributeFilter,
-      linearMode === 'in-orca' ? inOrcaLinkedLinearRefsSignature : null
+      linearMode === 'in-lany' ? inLanyLinkedLinearRefsSignature : null
     ]),
     [],
     scope
@@ -171,9 +171,9 @@ export function useTaskPageLinearViewStatePrelude(model: TaskPageDetailRoutingMo
   const nextModel = Object.assign(model, {
     linearAttachmentWorkspaces,
     linearIssueAttachmentIndex,
-    inOrcaLinkedLinearRefs,
-    inOrcaLinkedLinearRefsSignature,
-    inOrcaLinkedLinearRefsRef,
+    inLanyLinkedLinearRefs,
+    inLanyLinkedLinearRefsSignature,
+    inLanyLinkedLinearRefsRef,
 
     linearMode: linearMode,
     setLinearMode: setLinearMode,

@@ -16,7 +16,7 @@ import type { BotAccountShare } from '../../shared/bots/bot-team-shares'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import { withCallerHome } from '../runtime/rpc/methods/automations/runs-in-caller-chat'
 import type { BotRunFields } from '../bots/bot-run-message-body'
 import { readBotActingTurn } from '../bots/bot-request-asker'
@@ -36,7 +36,7 @@ import { WAIT_EXPIRY_MS } from '../../shared/automation-once'
 const ALICE_ID = 'acct-alice'
 const alice: BotRequestAsker = {
   kind: 'person',
-  source: 'orca',
+  source: 'lany',
   userId: ALICE_ID,
   name: 'Alice',
   workspaceId: null,
@@ -74,7 +74,7 @@ const runtime = {
   showAutomation: () => {
     throw new Error('gone')
   }
-} as unknown as OrcaRuntimeService
+} as unknown as LanyRuntimeService
 
 function installBotChats(): void {
   const home = folderWorkspaceKey(bot.folderWorkspaceId)
@@ -327,7 +327,7 @@ describe('wait deadline and 7-day expiry prompts', () => {
       run: { trigger: 'scheduled', scheduledFor: expiryAt }
     })
     expect(expired.text).toBe(
-      `Check the build.\n\n[Orca: nothing you were waiting for came within 7 days (expired ${new Date(expiryAt).toISOString()}). This is the wait's only run — wait again, move the item, or close it.]`
+      `Check the build.\n\n[Lany: nothing you were waiting for came within 7 days (expired ${new Date(expiryAt).toISOString()}). This is the wait's only run — wait again, move the item, or close it.]`
     )
     expect(expired.run?.automationRun?.wait).toEqual({ kind: 'deadline', at: expiryAt })
 
@@ -337,7 +337,7 @@ describe('wait deadline and 7-day expiry prompts', () => {
       run: { trigger: 'scheduled', scheduledFor: explicitBy }
     })
     expect(deadline.text).toBe(
-      `Check the build.\n\n[Orca: the deadline ${new Date(explicitBy).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
+      `Check the build.\n\n[Lany: the deadline ${new Date(explicitBy).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
     )
     expect(deadline.run?.automationRun?.wait).toEqual({ kind: 'deadline', at: explicitBy })
   })

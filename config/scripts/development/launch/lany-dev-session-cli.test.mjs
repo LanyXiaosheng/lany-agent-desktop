@@ -17,7 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const projectDir = path.resolve(import.meta.dirname, '../../../..')
 const launcherFile = 'config/scripts/development/launch/lany-dev.mjs'
-const nodeExecutable = process.env.ORCA_TEST_NODE_EXECUTABLE ?? process.execPath
+const nodeExecutable = process.env.LANY_TEST_NODE_EXECUTABLE ?? process.execPath
 const launcherFiles = [
   launcherFile,
   'config/scripts/development/launch/dev-cli-terminal-wrapper.mjs',
@@ -32,12 +32,12 @@ function setupFakeCheckout(dir, checkoutLabel) {
   mkdirSync(path.join(dir, 'out', 'cli'), { recursive: true })
   writeFileSync(
     path.join(dir, 'out', 'cli', 'index.js'),
-    `process.stdout.write(JSON.stringify({ checkout: ${JSON.stringify(checkoutLabel)}, argv: process.argv.slice(2), profile: process.env.ORCA_USER_DATA_PATH, cliCommand: process.env.ORCA_CLI_COMMAND, devInvocation: process.env.ORCA_DEV_CLI_INVOCATION }))`
+    `process.stdout.write(JSON.stringify({ checkout: ${JSON.stringify(checkoutLabel)}, argv: process.argv.slice(2), profile: process.env.LANY_USER_DATA_PATH, cliCommand: process.env.LANY_CLI_COMMAND, devInvocation: process.env.LANY_DEV_CLI_INVOCATION }))`
   )
   return path.join(dir, launcherFile)
 }
 
-// Inside a Lany Agent session ORCA_CLI_COMMAND names the session's own (possibly real) app; lany-dev must never run it.
+// Inside a Lany Agent session LANY_CLI_COMMAND names the session's own (possibly real) app; lany-dev must never run it.
 describe.skipIf(process.platform === 'win32')(
   'lany-dev inside a session',
   { timeout: 60_000 },
@@ -54,7 +54,7 @@ describe.skipIf(process.platform === 'win32')(
     let basePath
 
     beforeAll(() => {
-      root = realpathSync(mkdtempSync(path.join(tmpdir(), 'orca-dev-session-cli-')))
+      root = realpathSync(mkdtempSync(path.join(tmpdir(), 'lany-dev-session-cli-')))
       checkoutA = path.join(root, 'checkout-a')
       checkoutB = path.join(root, 'checkout-b')
       launcher = setupFakeCheckout(checkoutA, 'A')
@@ -85,10 +85,10 @@ describe.skipIf(process.platform === 'win32')(
           env: {
             PATH: basePath,
             HOME: path.join(root, 'home'),
-            ORCA_CLI_COMMAND: sessionCli,
-            ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile'),
-            ORCA_DEV_USER_DATA_PATH: profile,
-            ORCA_APP_EXECUTABLE: path.join(root, 'Electron')
+            LANY_CLI_COMMAND: sessionCli,
+            LANY_USER_DATA_PATH: path.join(root, 'real-app-profile'),
+            LANY_DEV_USER_DATA_PATH: profile,
+            LANY_APP_EXECUTABLE: path.join(root, 'Electron')
           },
           encoding: 'utf8'
         })
@@ -108,7 +108,7 @@ describe.skipIf(process.platform === 'win32')(
       }
     })
 
-    it('replays recovery commands on the original profile even after out/dev-instance.json and ORCA_DEV_PROFILE change', () => {
+    it('replays recovery commands on the original profile even after out/dev-instance.json and LANY_DEV_PROFILE change', () => {
       const profileP = path.join(root, 'replay-profile-p')
       const profileQ = path.join(root, 'replay-profile-q')
       mkdirSync(profileP, { recursive: true })
@@ -120,9 +120,9 @@ describe.skipIf(process.platform === 'win32')(
         env: {
           PATH: basePath,
           HOME: path.join(root, 'home'),
-          ORCA_CLI_COMMAND: sessionCli,
-          ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile'),
-          ORCA_APP_EXECUTABLE: path.join(root, 'Electron')
+          LANY_CLI_COMMAND: sessionCli,
+          LANY_USER_DATA_PATH: path.join(root, 'real-app-profile'),
+          LANY_APP_EXECUTABLE: path.join(root, 'Electron')
         },
         encoding: 'utf8'
       })
@@ -136,7 +136,7 @@ describe.skipIf(process.platform === 'win32')(
         devInvocation: '1'
       })
 
-      // Later dev app switches out/dev-instance.json to Q and replay shell sets ORCA_DEV_PROFILE=shared.
+      // Later dev app switches out/dev-instance.json to Q and replay shell sets LANY_DEV_PROFILE=shared.
       writeFileSync(instanceRecord, JSON.stringify({ userData: profileQ, profile: 'worktree' }))
       const replay = spawnSync(
         expectedShim,
@@ -145,9 +145,9 @@ describe.skipIf(process.platform === 'win32')(
           env: {
             PATH: basePath,
             HOME: path.join(root, 'home'),
-            ORCA_CLI_COMMAND: sessionCli,
-            ORCA_DEV_PROFILE: 'shared',
-            ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile')
+            LANY_CLI_COMMAND: sessionCli,
+            LANY_DEV_PROFILE: 'shared',
+            LANY_USER_DATA_PATH: path.join(root, 'real-app-profile')
           },
           encoding: 'utf8'
         }
@@ -168,12 +168,12 @@ describe.skipIf(process.platform === 'win32')(
         {
           name: 'stale-wrapper-shim',
           content: (profileDir) =>
-            `#!/usr/bin/env bash\nexport ORCA_USER_DATA_PATH=${JSON.stringify(profileDir)}\nexport ORCA_DEV_CLI_INVOCATION=1\nexport ORCA_APP_EXECUTABLE=${JSON.stringify(path.join(checkoutA, 'Electron'))}\nexport ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nexec node ${JSON.stringify(checkoutACli)} "$@"\n`
+            `#!/usr/bin/env bash\nexport LANY_USER_DATA_PATH=${JSON.stringify(profileDir)}\nexport LANY_DEV_CLI_INVOCATION=1\nexport LANY_APP_EXECUTABLE=${JSON.stringify(path.join(checkoutA, 'Electron'))}\nexport LANY_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nexec node ${JSON.stringify(checkoutACli)} "$@"\n`
         },
         {
           name: 'stale-dev-launcher-shim',
           content: (profileDir) =>
-            `#!/usr/bin/env bash\nset -euo pipefail\nELECTRON='${nodeExecutable.replaceAll("'", `'"'"'`)}'\nCLI='${checkoutACli.replaceAll("'", `'"'"'`)}'\nexport ORCA_USER_DATA_PATH='${profileDir.replaceAll("'", `'"'"'`)}'\nif [ -z "\${ORCA_APP_EXECUTABLE:-}" ]; then\n  export ORCA_APP_EXECUTABLE="$ELECTRON"\n  export ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nfi\nexport ORCA_NODE_OPTIONS="\${NODE_OPTIONS-}"\nexport ORCA_NODE_REPL_EXTERNAL_MODULE="\${NODE_REPL_EXTERNAL_MODULE-}"\nunset NODE_OPTIONS\nunset NODE_REPL_EXTERNAL_MODULE\nELECTRON_RUN_AS_NODE=1 exec "$ELECTRON" "$CLI" "$@"\n`
+            `#!/usr/bin/env bash\nset -euo pipefail\nELECTRON='${nodeExecutable.replaceAll("'", `'"'"'`)}'\nCLI='${checkoutACli.replaceAll("'", `'"'"'`)}'\nexport LANY_USER_DATA_PATH='${profileDir.replaceAll("'", `'"'"'`)}'\nif [ -z "\${LANY_APP_EXECUTABLE:-}" ]; then\n  export LANY_APP_EXECUTABLE="$ELECTRON"\n  export LANY_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nfi\nexport LANY_NODE_OPTIONS="\${NODE_OPTIONS-}"\nexport LANY_NODE_REPL_EXTERNAL_MODULE="\${NODE_REPL_EXTERNAL_MODULE-}"\nunset NODE_OPTIONS\nunset NODE_REPL_EXTERNAL_MODULE\nELECTRON_RUN_AS_NODE=1 exec "$ELECTRON" "$CLI" "$@"\n`
         }
       ]
 
@@ -188,10 +188,10 @@ describe.skipIf(process.platform === 'win32')(
           env: {
             PATH: basePath,
             HOME: path.join(root, 'home'),
-            ORCA_CLI_COMMAND: sessionCli,
-            ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile'),
-            ORCA_DEV_USER_DATA_PATH: staleProfile,
-            ORCA_APP_EXECUTABLE: path.join(checkoutB, 'Electron')
+            LANY_CLI_COMMAND: sessionCli,
+            LANY_USER_DATA_PATH: path.join(root, 'real-app-profile'),
+            LANY_DEV_USER_DATA_PATH: staleProfile,
+            LANY_APP_EXECUTABLE: path.join(checkoutB, 'Electron')
           },
           encoding: 'utf8'
         })
@@ -206,7 +206,7 @@ describe.skipIf(process.platform === 'win32')(
           env: {
             PATH: basePath,
             HOME: path.join(root, 'home'),
-            ORCA_CLI_COMMAND: sessionCli
+            LANY_CLI_COMMAND: sessionCli
           },
           encoding: 'utf8'
         })
@@ -230,10 +230,10 @@ describe.skipIf(process.platform === 'win32')(
         env: {
           PATH: basePath,
           HOME: path.join(root, 'home'),
-          ORCA_CLI_COMMAND: sessionCli,
-          ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile'),
-          ORCA_DEV_USER_DATA_PATH: trickyProfile,
-          ORCA_APP_EXECUTABLE: path.join(checkoutA, 'Electron')
+          LANY_CLI_COMMAND: sessionCli,
+          LANY_USER_DATA_PATH: path.join(root, 'real-app-profile'),
+          LANY_DEV_USER_DATA_PATH: trickyProfile,
+          LANY_APP_EXECUTABLE: path.join(checkoutA, 'Electron')
         },
         encoding: 'utf8'
       })
@@ -245,7 +245,7 @@ describe.skipIf(process.platform === 'win32')(
           PATH: basePath,
           HOME: path.join(root, 'home'),
           EXPANDED: 'SHOULD_NOT_EXPAND',
-          ORCA_CLI_COMMAND: sessionCli
+          LANY_CLI_COMMAND: sessionCli
         },
         encoding: 'utf8'
       })
@@ -260,7 +260,7 @@ describe.skipIf(process.platform === 'win32')(
       })
     })
 
-    it('keeps checkout-local out/bin shims from overwriting an inherited profile-pinned ORCA_CLI_COMMAND', () => {
+    it('keeps checkout-local out/bin shims from overwriting an inherited profile-pinned LANY_CLI_COMMAND', () => {
       const profileP = path.join(root, 'checkout-local-preserve-p')
       const pinnedShim = path.join(profileP, 'cli', 'bin', 'lany-dev')
       const outBinShim = path.join(checkoutA, 'out', 'bin', 'lany-dev')
@@ -269,21 +269,21 @@ describe.skipIf(process.platform === 'win32')(
         env: {
           PATH: basePath,
           HOME: path.join(root, 'home'),
-          ORCA_CLI_COMMAND: sessionCli,
-          ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile'),
-          ORCA_DEV_USER_DATA_PATH: profileP,
-          ORCA_APP_EXECUTABLE: path.join(checkoutA, 'Electron')
+          LANY_CLI_COMMAND: sessionCli,
+          LANY_USER_DATA_PATH: path.join(root, 'real-app-profile'),
+          LANY_DEV_USER_DATA_PATH: profileP,
+          LANY_APP_EXECUTABLE: path.join(checkoutA, 'Electron')
         },
         encoding: 'utf8'
       })
       expect(run.status).toBe(0)
-      expect(readFileSync(outBinShim, 'utf8')).not.toContain('ORCA_CLI_COMMAND')
+      expect(readFileSync(outBinShim, 'utf8')).not.toContain('LANY_CLI_COMMAND')
 
       const localWrapperRun = spawnSync(outBinShim, ['status'], {
         env: {
           PATH: basePath,
           HOME: path.join(root, 'home'),
-          ORCA_CLI_COMMAND: pinnedShim
+          LANY_CLI_COMMAND: pinnedShim
         },
         encoding: 'utf8'
       })

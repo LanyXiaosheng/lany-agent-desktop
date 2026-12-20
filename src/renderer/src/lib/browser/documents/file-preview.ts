@@ -23,7 +23,7 @@ import { useAppStore } from '@/store/index'
 import { sideGroupPlacement } from './side-group-placement'
 import { sshHostWithoutServerMessage } from '../../../../../shared/project/host-setup/project-host-setup-target'
 import '../../../../../shared/lany-profiles/constants'
-import { ORCA_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
+import { LANY_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
 import {
   selectFolderWorkspaces,
   selectWorktreesByRepo
@@ -61,7 +61,7 @@ function getLocalFilePreviewPlan(
   }
 }
 
-/** Use embedded browser tabs locally; remote documents require this desktop’s granted orca-preview scheme because client guests refuse file: and local file URLs would read the wrong machine. */
+/** Use embedded browser tabs locally; remote documents require this desktop’s granted lany-preview scheme because client guests refuse file: and local file URLs would read the wrong machine. */
 export type WorkspaceFilePreviewPlan =
   | { status: 'browser-tab'; url: string; title: string }
   | { status: 'doc-preview' }
@@ -198,7 +198,7 @@ function openDocPreviewTab(
     }
     return
   }
-  state.createBrowserTab(placementWorkspaceId, ORCA_BROWSER_BLANK_URL, {
+  state.createBrowserTab(placementWorkspaceId, LANY_BROWSER_BLANK_URL, {
     docLocation,
     title: basename(params.filePath) || params.filePath,
     ...placement,

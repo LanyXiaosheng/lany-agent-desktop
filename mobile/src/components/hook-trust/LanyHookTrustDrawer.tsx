@@ -7,7 +7,7 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { BottomDrawer } from '../bottom-drawer/BottomDrawer'
 
-export type OrcaHookTrustPrompt = {
+export type LanyHookTrustPrompt = {
   kind: 'setup' | 'archive'
   repoId: string
   repoName: string
@@ -24,7 +24,7 @@ export type OrcaHookTrustPrompt = {
 
 type Props = {
   visible: boolean
-  prompt: OrcaHookTrustPrompt | null
+  prompt: LanyHookTrustPrompt | null
   busy?: boolean
   allowAlwaysTrust?: boolean
   // Automations run unattended, so a one-time approval can't cover them.
@@ -37,7 +37,7 @@ type Props = {
 }
 
 // Prompt before untrusted repo-owned lany.yaml setup or archive runs; caller retains async persistence and the action.
-export function OrcaHookTrustDrawer({
+export function LanyHookTrustDrawer({
   visible,
   prompt,
   busy = false,
@@ -144,7 +144,7 @@ export function OrcaHookTrustDrawer({
 
 function hookTrustCopy(
   t: Translate,
-  prompt: OrcaHookTrustPrompt
+  prompt: LanyHookTrustPrompt
 ): { title: string; description: string; scriptLabel: string } {
   const repoName = { repoName: prompt.repoName }
   const changed = prompt.versionOnly && prompt.previouslyApproved

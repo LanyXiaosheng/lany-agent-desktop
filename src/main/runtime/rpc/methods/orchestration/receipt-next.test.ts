@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import { orchestrationReader } from '../../../orchestration/db/reader-worker/orchestration-reader-client'
 import { withRunCheckNext } from './receipt-next'
 
@@ -21,7 +21,7 @@ describe('withRunCheckNext', () => {
     const runtime = {
       getOrchestrationDb: () => ({}),
       getOrchestrationFleetAgentStatusSnapshot: () => []
-    } as unknown as OrcaRuntimeService
+    } as unknown as LanyRuntimeService
     const check = { runId: 'run_1', count: 0 }
 
     await expect(withRunCheckNext(runtime, check)).resolves.toBe(check)

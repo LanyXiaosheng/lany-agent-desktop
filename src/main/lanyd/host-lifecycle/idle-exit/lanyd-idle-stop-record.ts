@@ -4,44 +4,44 @@ import { join } from 'node:path'
 import { readNodeFileSyncWithinLimit } from '../../../../shared/file-content/node-bounded-file-reader'
 import { writeDurableSecureJsonFile } from '../../../../shared/secure-storage/secure-file'
 import {
-  ORCAD_IDLE_STOP_RECORD_FILENAME,
-  OrcadIdleStopRecordSchema,
-  type OrcadIdleStopRecord
+  LANYD_IDLE_STOP_RECORD_FILENAME,
+  LanydIdleStopRecordSchema,
+  type LanydIdleStopRecord
 } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
-import type { OrcadIdleExitEvidence } from './lanyd-idle-exit-monitor'
+import type { LanydIdleExitEvidence } from './lanyd-idle-exit-monitor'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 
 const RECORD_MAX_BYTES = 16 * 1024
 
-export function orcadIdleStopRecordPath(userDataPath: string): string {
-  return join(userDataPath, ORCAD_IDLE_STOP_RECORD_FILENAME)
+export function lanydIdleStopRecordPath(userDataPath: string): string {
+  return join(userDataPath, LANYD_IDLE_STOP_RECORD_FILENAME)
 }
 
-export function writeOrcadIdleStopRecord(
+export function writeLanydIdleStopRecord(
   userDataPath: string,
-  evidence: OrcadIdleExitEvidence,
+  evidence: LanydIdleExitEvidence,
   version: string
 ): void {
-  const record: OrcadIdleStopRecord = {
+  const record: LanydIdleStopRecord = {
     schemaVersion: 1,
-    kind: 'orcad_idle_stop',
+    kind: 'lanyd_idle_stop',
     pid: process.pid,
     version,
     quietSince: new Date(evidence.quietSince).toISOString(),
     stoppedAt: new Date(evidence.stoppedAt).toISOString(),
     idleTimeoutMs: evidence.timeoutMs
   }
-  if (!writeDurableSecureJsonFile(orcadIdleStopRecordPath(userDataPath), record)) {
-    throw new Error('orcad_idle_stop_record_permissions_unconfirmed')
+  if (!writeDurableSecureJsonFile(lanydIdleStopRecordPath(userDataPath), record)) {
+    throw new Error('lanyd_idle_stop_record_permissions_unconfirmed')
   }
 }
 
-export function consumeOrcadIdleStopRecord(userDataPath: string): OrcadIdleStopRecord | null {
-  const path = orcadIdleStopRecordPath(userDataPath)
-  let record: OrcadIdleStopRecord | null = null
+export function consumeLanydIdleStopRecord(userDataPath: string): LanydIdleStopRecord | null {
+  const path = lanydIdleStopRecordPath(userDataPath)
+  let record: LanydIdleStopRecord | null = null
   try {
     const raw = readNodeFileSyncWithinLimit(path, RECORD_MAX_BYTES).buffer.toString('utf8')
-    record = OrcadIdleStopRecordSchema.parse(JSON.parse(raw))
+    record = LanydIdleStopRecordSchema.parse(JSON.parse(raw))
   } catch (error) {
     if (hasErrorCode(error, 'ENOENT')) {
       return null
@@ -52,6 +52,6 @@ export function consumeOrcadIdleStopRecord(userDataPath: string): OrcadIdleStopR
   return record
 }
 
-export function discardOrcadIdleStopRecord(userDataPath: string): void {
-  rmSync(orcadIdleStopRecordPath(userDataPath), { force: true })
+export function discardLanydIdleStopRecord(userDataPath: string): void {
+  rmSync(lanydIdleStopRecordPath(userDataPath), { force: true })
 }

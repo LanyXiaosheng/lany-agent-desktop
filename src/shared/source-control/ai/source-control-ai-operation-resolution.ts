@@ -44,7 +44,7 @@ export type ResolvedSourceControlAiGenerationParams = {
   agentId: TuiAgent | 'custom'
   model: string
   /** Lany Agent passed its own default (spec.defaultModelId) because no available model was picked. */
-  usesOrcaDefaultModel?: boolean
+  usesLanyDefaultModel?: boolean
   thinkingLevel?: string
   customPrompt?: string
   commandInputTemplate?: string
@@ -265,7 +265,7 @@ export function resolveSourceControlAiForOperation(
       params: {
         agentId: resolvedAgent,
         model: model.id,
-        ...(pickedModel ? {} : { usesOrcaDefaultModel: true }),
+        ...(pickedModel ? {} : { usesLanyDefaultModel: true }),
         thinkingLevel,
         ...commonParams,
         ...(customAgentCommand ? { customAgentCommand } : {}),

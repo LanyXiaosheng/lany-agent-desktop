@@ -275,7 +275,7 @@ export function codexPromptIdentity(input: {
   const threadId = codexJournalPromptIdPart(input.threadId)
   const promptKey = codexJournalPromptIdPart(input.promptKey)
   return {
-    provider: 'orca',
+    provider: 'lany',
     clientMessageId: `codex-prompt:${threadId}:${promptKey}${suffix}`
   }
 }

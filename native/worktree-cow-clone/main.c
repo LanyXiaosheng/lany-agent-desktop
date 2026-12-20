@@ -218,7 +218,7 @@ static int rename_exclusive(const char *old_path, const char *new_path) {
 }
 
 static int make_stage_path(const char *dst_path, char *out, size_t out_size) {
-  int n = snprintf(out, out_size, "%s.orca-cow-stage.%ld.%llx", dst_path, (long)getpid(),
+  int n = snprintf(out, out_size, "%s.lany-cow-stage.%ld.%llx", dst_path, (long)getpid(),
                    (unsigned long long)stage_nonce());
   return (n > 0 && (size_t)n < out_size) ? 0 : -1;
 }
@@ -474,7 +474,7 @@ static int linux_open_probe_file(const char *dir_path, int dirfd, const char *su
   unsigned long long nonce =
       ((unsigned long long)getpid() << 32) ^ (unsigned long long)(uintptr_t)&name ^
       (unsigned long long)time(NULL);
-  int n = snprintf(name, sizeof(name), ".orca-cow-probe.%s.%llx", suffix, nonce);
+  int n = snprintf(name, sizeof(name), ".lany-cow-probe.%s.%llx", suffix, nonce);
   if (n <= 0 || (size_t)n >= sizeof(name)) {
     return -1;
   }

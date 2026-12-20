@@ -90,7 +90,7 @@ export async function postTelegramPrompt(
   const token = randomBytes(4).toString('hex')
   const isApproval = prompt.kind === 'approval'
   // Outside a private chat a Lany Agent-raised prompt shows neither its text nor its option labels.
-  const masked = prompt.raisedBy === 'orca' && !isPrivateTelegramChatId(target.chatId)
+  const masked = prompt.raisedBy === 'lany' && !isPrivateTelegramChatId(target.chatId)
   const text = masked
     ? 'Needs attention in Lany Agent.'
     : isApproval

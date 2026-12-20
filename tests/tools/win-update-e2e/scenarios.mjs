@@ -25,7 +25,7 @@ import { isPidAlive } from './daemon-processes.mjs'
 const HERE = import.meta.dirname
 const PROBE = path.join(HERE, 'install-folder-probe.ps1')
 const DIALOG = path.join(HERE, 'installer-dialog.ps1')
-const INSTALL_DIR = path.join(process.env.LOCALAPPDATA, 'Programs', 'Orca')
+const INSTALL_DIR = path.join(process.env.LOCALAPPDATA, 'Programs', 'Lany')
 const INSTALLER_TIMEOUT_MS = 5 * 60_000
 
 function arg(name) {
@@ -44,7 +44,7 @@ const installers = {
 }
 const outDir = arg('--out') ?? 'artifacts/scenarios'
 const only = arg('--only')?.split(',')
-const work = mkdtempSync(path.join(tmpdir(), 'orca-update-scenarios-'))
+const work = mkdtempSync(path.join(tmpdir(), 'lany-update-scenarios-'))
 const rows = []
 const owned = new Set()
 
@@ -193,7 +193,7 @@ function installFolderProcesses() {
   return Array.isArray(parsed) ? parsed : [parsed]
 }
 
-// One leftover that holds app.asar the way Orca itself does: the installed Lany.exe in Electron
+// One leftover that holds app.asar the way Lany itself does: the installed Lany.exe in Electron
 // mode (it has loaded its main code from app.asar), reduced to that one main process. GPU and
 // network service run inside it so there are no children to restart; any other child is ended.
 let appLeftoverNote = null
@@ -207,8 +207,8 @@ function startAppLeftover() {
     {
       env: {
         ...env,
-        ORCA_E2E_USER_DATA_DIR: mkdtempSync(path.join(work, 'leftover-profile-')),
-        ORCA_BACKGROUND_LAUNCH: '1'
+        LANY_E2E_USER_DATA_DIR: mkdtempSync(path.join(work, 'leftover-profile-')),
+        LANY_BACKGROUND_LAUNCH: '1'
       },
       detached: true,
       stdio: 'ignore',
@@ -291,7 +291,7 @@ function cleanSlate() {
   rmSync(INSTALL_DIR, { recursive: true, force: true })
   runCommandSync(
     "Get-ChildItem 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall' | " +
-      "Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -like 'Orca*' } | Remove-Item -Recurse -Force"
+      "Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -like 'Lany*' } | Remove-Item -Recurse -Force"
   )
 }
 
@@ -485,13 +485,13 @@ const scenarios = {
       freshInstall(installers.prN)
       const leftover = startLeftover()
       await step(
-        '7 manual install, Orca running',
+        '7 manual install, Lany running',
         `interactive, press ${press}`,
         installers.prTrace,
         [],
         {
           leftover,
-          extraEnv: { ORCA_E2E_NSIS_TRACE: trace },
+          extraEnv: { LANY_E2E_NSIS_TRACE: trace },
           during: () => interactiveWithDialog(press, leftover),
           expect:
             press === 'cancel'
@@ -503,13 +503,13 @@ const scenarios = {
     freshInstall(installers.prN)
     const leftover = startLeftover()
     await step(
-      '7 manual install, Orca running',
+      '7 manual install, Lany running',
       'silent (/S, prompt auto-accepted), traced',
       installers.prTrace,
       ['/S'],
       {
         leftover,
-        extraEnv: { ORCA_E2E_NSIS_TRACE: trace },
+        extraEnv: { LANY_E2E_NSIS_TRACE: trace },
         expect: all(checks.ok, checks.leftoverEnded)
       }
     )

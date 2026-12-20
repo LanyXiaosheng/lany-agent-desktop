@@ -10,7 +10,7 @@ import {
   withDurableRuntimeStore,
   withRuntimePaneAdmission
 } from '../../construction/test-context/runtime-durable-store-fixture'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import type { LayoutCommandRunOptions } from './runtime-layout-apply'
 import { committingSpawn } from './bind-first-pane.test-fixture'
 import type { RuntimeNotifier } from '../../client/events/runtime-notifier-contract'
@@ -25,7 +25,7 @@ export const REPO = {
 }
 export const WORKTREE_ID = 'repo-1::/workspace'
 
-export class ProvisioningRuntime extends OrcaRuntimeService {
+export class ProvisioningRuntime extends LanyRuntimeService {
   provisioningHost() {
     return this.getWorktreeTerminalProvisioningHost()
   }
@@ -58,8 +58,8 @@ export function setupLayoutOwnerRuntime() {
   return createLayoutOwnerRuntime(ProvisioningRuntime)
 }
 
-function createLayoutOwnerRuntime<T extends OrcaRuntimeService>(
-  Runtime: new (...args: ConstructorParameters<typeof OrcaRuntimeService>) => T,
+function createLayoutOwnerRuntime<T extends LanyRuntimeService>(
+  Runtime: new (...args: ConstructorParameters<typeof LanyRuntimeService>) => T,
   deps?: RuntimeConstructionDependencies
 ) {
   let session: WorkspaceSessionState = getDefaultWorkspaceSession()
@@ -153,7 +153,7 @@ function createLayoutOwnerRuntime<T extends OrcaRuntimeService>(
 
 // A worktree with `count` terminal tabs, as `lany terminal` sees it from that worktree's directory.
 export async function setupTerminals(count: number, deps?: RuntimeConstructionDependencies) {
-  const { runtime, store } = createLayoutOwnerRuntime(OrcaRuntimeService, deps)
+  const { runtime, store } = createLayoutOwnerRuntime(LanyRuntimeService, deps)
   const worktree = `id:${WORKTREE_ID}`
   const resolved = { id: WORKTREE_ID, repoId: 'repo-1', path: '/workspace', connectionId: null }
   Object.assign(store, {

@@ -111,7 +111,7 @@ export function bunAotRuntimeDownloadUrl(
   platform: SupportedBunAotPlatform,
   arch: SupportedBunAotArch
 ): string {
-  const override = process.env.ORCA_BUN_AOT_RUNTIME_URL?.trim()
+  const override = process.env.LANY_BUN_AOT_RUNTIME_URL?.trim()
   if (override) {
     return override
   }
@@ -119,7 +119,7 @@ export function bunAotRuntimeDownloadUrl(
   const repo = channel ? getReleaseRepoForChannel(channel) : MAIN_RELEASE_REPO
   const normalizedVersion = normalizeTagToVersion(appVersion)
   const exeSuffix = platform === 'win32' ? '.exe' : ''
-  return `https://github.com/${repo}/releases/download/v${normalizedVersion}/orca-runtime-${platform}-${arch}${exeSuffix}`
+  return `https://github.com/${repo}/releases/download/v${normalizedVersion}/lany-runtime-${platform}-${arch}${exeSuffix}`
 }
 
 export async function downloadAndVerifyBunAotBinary(options: {

@@ -8,17 +8,17 @@ import {
 } from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
 import { collapseHomePath } from '../../shared/skills/bundled/bundled-skill-locations'
 import type {
-  OrcaUninstallPlan,
-  OrcaUninstallSimpleEntry
+  LanyUninstallPlan,
+  LanyUninstallSimpleEntry
 } from '../../shared/uninstall/lany-uninstall-types'
 import { daemonRuntimeDirFor } from '../daemon/endpoint/publication/daemon-runtime-dir'
-import type { OrcaUninstallHost } from './lany-uninstall-cleanup'
+import type { LanyUninstallHost } from './lany-uninstall-cleanup'
 import { translateMain } from '../i18n/main-i18n'
-import { orcaUninstallErrorText as errorText } from './lany-uninstall-error-text'
+import { lanyUninstallErrorText as errorText } from './lany-uninstall-error-text'
 
 export async function serviceEntry(
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallSimpleEntry | null> {
+  host: LanyUninstallHost
+): Promise<LanyUninstallSimpleEntry | null> {
   const units = await listInstalledServeServiceUnits(host.platform, host.homeDir, {
     run: host.runServiceManager ?? runServeServiceManager
   })
@@ -33,8 +33,8 @@ export async function serviceEntry(
 }
 
 export async function terminalDaemonEntry(
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallSimpleEntry | null> {
+  host: LanyUninstallHost
+): Promise<LanyUninstallSimpleEntry | null> {
   return (await host.isTerminalDaemonLive().catch(() => false))
     ? {
         location: collapseHomePath(daemonRuntimeDirFor(host.userDataPath), host.homeDir),
@@ -45,9 +45,9 @@ export async function terminalDaemonEntry(
 }
 
 export async function runBackgroundService(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallSimpleEntry | null> {
+  plan: LanyUninstallPlan,
+  host: LanyUninstallHost
+): Promise<LanyUninstallSimpleEntry | null> {
   const entry = plan.backgroundService
   if (!entry || entry.state === 'removed') {
     return entry
@@ -113,9 +113,9 @@ export async function runBackgroundService(
 }
 
 export async function runTerminalDaemon(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallSimpleEntry | null> {
+  plan: LanyUninstallPlan,
+  host: LanyUninstallHost
+): Promise<LanyUninstallSimpleEntry | null> {
   const entry = plan.terminalDaemon
   if (!entry || entry.state === 'removed') {
     return entry

@@ -1,8 +1,8 @@
 import { NODE_RUNTIME_PIN } from '../../node-runtime/node-runtime-pin'
-import type { OrcadPreflightRuntimeIdentity } from './lanyd-profile-preflight'
+import type { LanydPreflightRuntimeIdentity } from './lanyd-profile-preflight'
 
 /** What a Node slot's candidate must report: the pinned runtime, never a host Node. */
-export const ORCAD_NODE_RUNTIME_IDENTITY: OrcadPreflightRuntimeIdentity = {
+export const LANYD_NODE_RUNTIME_IDENTITY: LanydPreflightRuntimeIdentity = {
   runtime: 'node',
   runtimeVersion: NODE_RUNTIME_PIN.version
 }

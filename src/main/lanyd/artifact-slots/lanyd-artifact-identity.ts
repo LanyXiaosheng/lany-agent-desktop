@@ -4,32 +4,32 @@ import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import {
-  ORCAD_MOBILE_WEB_MANIFEST,
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_VERSION,
-  orcadArtifactFilenames,
-  orcadMobileWebAssetFilenames
+  LANYD_MOBILE_WEB_MANIFEST,
+  LANYD_SERVER_TARGET_FILENAME,
+  LANYD_VERSION,
+  lanydArtifactFilenames,
+  lanydMobileWebAssetFilenames
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { orcadStandaloneArtifactFilenames } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts'
+import { lanydStandaloneArtifactFilenames } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts'
 import {
   COMPAT_SERVER_TARGETS,
   SERVER_TARGETS
 } from '../../../shared/node-runtime/node-runtime-pin'
-import { orcadAgentBrowserNativeName } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-agent-browser-name'
+import { lanydAgentBrowserNativeName } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-agent-browser-name'
 
 /** Hash installed bytes in the build's order; a version marker is not proof of delivery. */
-export async function readOrcadArtifactIdentity(directory: string): Promise<string> {
+export async function readLanydArtifactIdentity(directory: string): Promise<string> {
   const hash = createHash('sha256')
-  for (const filename of await listOrcadArtifactFilenames(directory)) {
+  for (const filename of await listLanydArtifactFilenames(directory)) {
     for await (const chunk of createReadStream(join(directory, filename))) {
       hash.update(chunk)
     }
   }
-  return `${ORCAD_VERSION}+${hash.digest('hex').slice(0, 12)}`
+  return `${LANYD_VERSION}+${hash.digest('hex').slice(0, 12)}`
 }
 
 /** The installed files the artifact identity covers, in the build's order. */
-export async function listOrcadArtifactFilenames(directory: string): Promise<string[]> {
+export async function listLanydArtifactFilenames(directory: string): Promise<string[]> {
   const pathExists = (filename: string): Promise<boolean> =>
     access(join(directory, filename)).then(
       () => true,
@@ -41,26 +41,26 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
       ? 'lanyd'
       : null
   if (standaloneBin) {
-    if (await pathExists(ORCAD_SERVER_TARGET_FILENAME)) {
+    if (await pathExists(LANYD_SERVER_TARGET_FILENAME)) {
       const target = z
         .enum([...SERVER_TARGETS, ...COMPAT_SERVER_TARGETS])
-        .parse((await readFile(join(directory, ORCAD_SERVER_TARGET_FILENAME), 'utf8')).trim())
+        .parse((await readFile(join(directory, LANYD_SERVER_TARGET_FILENAME), 'utf8')).trim())
       const platform = target.startsWith('win32-')
         ? 'win32'
         : target.startsWith('darwin-')
           ? 'darwin'
           : 'linux'
-      const browser = orcadAgentBrowserNativeName(
+      const browser = lanydAgentBrowserNativeName(
         platform,
         target.split('-')[1] ?? '',
         target.endsWith('-musl') ? 'musl' : 'glibc'
       )
-      const mobileWebAssets = (await pathExists(ORCAD_MOBILE_WEB_MANIFEST))
-        ? orcadMobileWebAssetFilenames(
-            await readFile(join(directory, ORCAD_MOBILE_WEB_MANIFEST), 'utf8')
+      const mobileWebAssets = (await pathExists(LANYD_MOBILE_WEB_MANIFEST))
+        ? lanydMobileWebAssetFilenames(
+            await readFile(join(directory, LANYD_MOBILE_WEB_MANIFEST), 'utf8')
           )
         : null
-      const filenames = orcadStandaloneArtifactFilenames(target, mobileWebAssets)
+      const filenames = lanydStandaloneArtifactFilenames(target, mobileWebAssets)
       if (await pathExists(browser)) {
         filenames.push(browser)
       }
@@ -77,20 +77,20 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
   }
   const target = z
     .enum([...SERVER_TARGETS, ...COMPAT_SERVER_TARGETS])
-    .parse((await readFile(join(directory, ORCAD_SERVER_TARGET_FILENAME), 'utf8')).trim())
+    .parse((await readFile(join(directory, LANYD_SERVER_TARGET_FILENAME), 'utf8')).trim())
   const platform = target.startsWith('win32-')
     ? 'win32'
     : target.startsWith('darwin-')
       ? 'darwin'
       : 'linux'
-  const browser = orcadAgentBrowserNativeName(
+  const browser = lanydAgentBrowserNativeName(
     platform,
     target.split('-')[1] ?? '',
     target.endsWith('-musl') ? 'musl' : 'glibc'
   )
-  const filenames = orcadArtifactFilenames(
+  const filenames = lanydArtifactFilenames(
     target,
-    orcadMobileWebAssetFilenames(await readFile(join(directory, ORCAD_MOBILE_WEB_MANIFEST), 'utf8'))
+    lanydMobileWebAssetFilenames(await readFile(join(directory, LANYD_MOBILE_WEB_MANIFEST), 'utf8'))
   )
   if (existsSync(join(directory, browser))) {
     filenames.push(browser)

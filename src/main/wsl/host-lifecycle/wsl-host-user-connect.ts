@@ -14,8 +14,8 @@ import {
   WslHostAccountChangedError,
   WslHostPairedAccountMissingError
 } from '../lanyd/wsl-lanyd-account-facts'
-import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
-import type { WslOrcadConnectIntent } from '../lanyd/wsl-lanyd-connection-status'
+import { LanydManagedIdentityError } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
+import type { WslLanydConnectIntent } from '../lanyd/wsl-lanyd-connection-status'
 import { connectReplacedWslDistro, replacedWslDistroGuid } from './wsl-host-replaced-distro-connect'
 
 export type WslHostUserConnectPort = {
@@ -48,7 +48,7 @@ export async function connectWslHostForUser(
     const replacedGuid = acceptReplacedDistro
       ? await replacedWslDistroGuid(port.deps, record)
       : null
-    const connect = (signal?: AbortSignal, more: WslOrcadConnectIntent = {}) =>
+    const connect = (signal?: AbortSignal, more: WslLanydConnectIntent = {}) =>
       port.connector.connect(distro, {
         ...(intent ? { intent } : {}),
         ...(pastLiveTerminals ? { pastLiveTerminals } : {}),
@@ -62,7 +62,7 @@ export async function connectWslHostForUser(
     await connect().catch(async (error: unknown) => {
       // #49180: an unpinned host's paired server may run under another Linux user of the distro.
       const mismatch =
-        error instanceof WslHostAccountChangedError || error instanceof OrcadManagedIdentityError
+        error instanceof WslHostAccountChangedError || error instanceof LanydManagedIdentityError
       if (!mismatch || record.linuxUser) {
         throw error
       }

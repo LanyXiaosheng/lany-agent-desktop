@@ -1,41 +1,41 @@
 // A listening lanyd can have a dead terminal daemon; activation needs candidate identity and cross-process health.
 import type { ServeReadiness } from '../../server/serve-readiness'
 
-type OrcadActivationRejectCode =
-  | 'orcad_activation_no_readiness'
-  | 'orcad_activation_no_health'
-  | 'orcad_activation_build_mismatch'
-  | 'orcad_activation_not_listening'
-  | 'orcad_activation_daemon_absent'
-  | 'orcad_activation_daemon_degraded'
-  | 'orcad_activation_pty_self_test_failed'
-  | 'orcad_activation_no_persistent_terminals'
+type LanydActivationRejectCode =
+  | 'lanyd_activation_no_readiness'
+  | 'lanyd_activation_no_health'
+  | 'lanyd_activation_build_mismatch'
+  | 'lanyd_activation_not_listening'
+  | 'lanyd_activation_daemon_absent'
+  | 'lanyd_activation_daemon_degraded'
+  | 'lanyd_activation_pty_self_test_failed'
+  | 'lanyd_activation_no_persistent_terminals'
 
-export type OrcadActivationVerdict =
+export type LanydActivationVerdict =
   | {
       decision: 'activate'
       /** pty-spawn proves creation/teardown; handshake proves contact only, as on Windows. */
       coverage: 'pty-spawn' | 'handshake'
       warnings: string[]
     }
-  | { decision: 'reject'; code: OrcadActivationRejectCode; reason: string }
+  | { decision: 'reject'; code: LanydActivationRejectCode; reason: string }
 
-export type OrcadActivationExpectation = {
+export type LanydActivationExpectation = {
   /** Entry bytes uploaded by this client, rather than a candidate's self-claimed version. */
   buildHash: string
   fullVersion: string
 }
 
-export function evaluateOrcadActivation(
+export function evaluateLanydActivation(
   readiness: Pick<ServeReadiness, 'health' | 'boundEndpoint'> | null,
-  expected: OrcadActivationExpectation
-): OrcadActivationVerdict {
+  expected: LanydActivationExpectation
+): LanydActivationVerdict {
   if (!readiness) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_no_readiness',
+      code: 'lanyd_activation_no_readiness',
       reason:
-        'The candidate lanyd never published an `orca_server_ready` line. It may have exited, ' +
+        'The candidate lanyd never published an `lany_server_ready` line. It may have exited, ' +
         'failed to bind, or be wedged before readiness. Nothing was activated.'
     }
   }
@@ -43,7 +43,7 @@ export function evaluateOrcadActivation(
   if (!health) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_no_health',
+      code: 'lanyd_activation_no_health',
       reason:
         'The candidate published readiness without a health payload, so its terminal daemon ' +
         'is unverified. Absence of a verdict is not a healthy verdict — treat this build as ' +
@@ -54,7 +54,7 @@ export function evaluateOrcadActivation(
   if (health.buildHash !== expected.buildHash) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_build_mismatch',
+      code: 'lanyd_activation_build_mismatch',
       reason:
         `The process that answered is running build ${health.buildHash}, not the ` +
         `${expected.buildHash} this deploy installed. Something else owns that port, or the ` +
@@ -64,7 +64,7 @@ export function evaluateOrcadActivation(
   if (!readiness.boundEndpoint) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_not_listening',
+      code: 'lanyd_activation_not_listening',
       reason:
         'The candidate reported no bound endpoint, so no client could reach it. Nothing was ' +
         'activated.'
@@ -74,7 +74,7 @@ export function evaluateOrcadActivation(
   if (daemon.state === 'absent') {
     return {
       decision: 'reject',
-      code: 'orcad_activation_daemon_absent',
+      code: 'lanyd_activation_daemon_absent',
       reason:
         'The candidate has no terminal daemon. Every terminal on this host would run in the ' +
         'lanyd process and die with it, which is the exact regression the daemon exists to ' +
@@ -85,7 +85,7 @@ export function evaluateOrcadActivation(
   if (daemon.state === 'degraded') {
     return {
       decision: 'reject',
-      code: 'orcad_activation_daemon_degraded',
+      code: 'lanyd_activation_daemon_degraded',
       reason:
         `The candidate's terminal daemon is degraded (self-test: ${daemon.selfTest.verdict}). ` +
         'Existing sessions keep working, but fresh terminals would not survive a restart. ' +
@@ -95,7 +95,7 @@ export function evaluateOrcadActivation(
   if (!daemon.selfTest.ok) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_pty_self_test_failed',
+      code: 'lanyd_activation_pty_self_test_failed',
       reason:
         `The candidate's PTY self-test failed (${daemon.selfTest.verdict}). The host is ` +
         'listening but cannot create a terminal. Nothing was activated.'
@@ -104,7 +104,7 @@ export function evaluateOrcadActivation(
   if (!daemon.ownsFreshSessions) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_no_persistent_terminals',
+      code: 'lanyd_activation_no_persistent_terminals',
       reason:
         'The candidate answered healthy but does not own fresh sessions, so new terminals ' +
         'would not survive its own restart. Nothing was activated.'
@@ -121,7 +121,7 @@ export function evaluateOrcadActivation(
     // Matching bytes already prove identity; version mismatch diagnoses launch environment without rejecting activation.
     warnings.push(
       `The candidate reports version ${health.buildVersion} but was installed as ` +
-        `${expected.fullVersion}; check ORCA_VERSION in the launch command.`
+        `${expected.fullVersion}; check LANY_VERSION in the launch command.`
     )
   }
   return { decision: 'activate', coverage: daemon.selfTest.coverage, warnings }

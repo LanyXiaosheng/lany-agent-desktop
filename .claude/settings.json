@@ -1,11 +1,11 @@
 {
   "extraKnownMarketplaces": {
-    "orca-agent-plugins": {
+    "lany-agent-plugins": {
       "source": { "source": "directory", "path": "./config/agent-plugins" }
     }
   },
   "enabledPlugins": {
-    "orca-typescript@orca-agent-plugins": true,
+    "lany-typescript@lany-agent-plugins": true,
     "typescript-lsp@claude-plugins-official": false
   }
 }

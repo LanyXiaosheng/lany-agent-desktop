@@ -18,8 +18,8 @@ const HOST_UPDATE_SENTENCES: Partial<
   capacity: (t, update) =>
     joinSentences([t('session.writeNotice.requestLimit', REQUEST_LIMIT_SENTENCE), update]),
   unsupported: (_t, update) => update,
-  updateOrcaToKeepUsing: (_t, update) => update,
-  updateOrcaToOpenChat: (_t, update) => update
+  updateLanyToKeepUsing: (_t, update) => update,
+  updateLanyToOpenChat: (_t, update) => update
 }
 
 /** A notice only a newer Lany Agent on the chat's computer fixes, so it offers the shared notice's Update. */
@@ -127,14 +127,14 @@ function baseWriteNoticeSentences(
       t('session.writeNotice.freeDiskSpace', 'Free up space on that disk, then try again.'),
     savedInOtherFolder: () =>
       t('session.writeNotice.savedInOtherFolder', 'This conversation was saved in another folder.'),
-    savedByNewerOrca: () =>
-      t('session.writeNotice.savedByNewerOrca', 'Chats were saved by a newer Lany Agent.'),
-    updateOrcaToKeepUsing: () =>
-      t('session.writeNotice.updateOrcaToKeepUsing', 'Update Lany Agent to keep using them.'),
-    chatSavedByNewerOrca: () =>
-      t('session.writeNotice.chatSavedByNewerOrca', 'This chat was saved by a newer Lany Agent.'),
-    updateOrcaToOpenChat: () =>
-      t('session.writeNotice.updateOrcaToOpenChat', 'Update Lany Agent to open it.'),
+    savedByNewerLany: () =>
+      t('session.writeNotice.savedByNewerLany', 'Chats were saved by a newer Lany Agent.'),
+    updateLanyToKeepUsing: () =>
+      t('session.writeNotice.updateLanyToKeepUsing', 'Update Lany Agent to keep using them.'),
+    chatSavedByNewerLany: () =>
+      t('session.writeNotice.chatSavedByNewerLany', 'This chat was saved by a newer Lany Agent.'),
+    updateLanyToOpenChat: () =>
+      t('session.writeNotice.updateLanyToOpenChat', 'Update Lany Agent to open it.'),
     unsupported: () =>
       t(
         'session.writeNotice.unsupported',

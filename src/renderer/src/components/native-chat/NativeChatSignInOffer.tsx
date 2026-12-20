@@ -15,8 +15,8 @@ import {
 } from '@/lib/bot-host-link-read'
 import { useBotHostVerified } from '@/lib/bot-host-status'
 import {
-  useBotHostOrcaAccountReading,
-  useBotHostOrcaAccountSettled
+  useBotHostLanyAccountReading,
+  useBotHostLanyAccountSettled
 } from '@/lib/bot-host-lany-account'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import type { Bot } from '../../../../shared/bot-types'
@@ -25,9 +25,9 @@ import {
   type ConnectorOffer
 } from '../../../../shared/bots/bot-connector-offer'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { OrcaCloudSignInLine } from '../bots/lany-cloud-sign-in'
-import { readOrcaCloudSignedOut, useOrcaCloudNeedsSignIn } from '../bots/lany-cloud-signed-out'
-import type { OrcaProfileAuthStatus } from '../../../../shared/lany-profiles/lany-profiles'
+import { LanyCloudSignInLine } from '../bots/lany-cloud-sign-in'
+import { readLanyCloudSignedOut, useLanyCloudNeedsSignIn } from '../bots/lany-cloud-signed-out'
+import type { LanyProfileAuthStatus } from '../../../../shared/lany-profiles/lany-profiles'
 import { BotConnectorsHostNotice, useServerNoticeState } from '../bots/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../bots/use-bot-host-label'
 import { useNativeChatOffer } from './NativeChatOfferActions'
@@ -79,8 +79,8 @@ function tellBot(answering: ReturnType<typeof useNativeChatOffer>): void {
 
 // This computer's sign-in as far as its link goes: who, and whether signed in. A change starts the
 // link's count again, so nothing acts on a read from before it.
-function localSignInKey(state: { orcaProfileAuthStatus: OrcaProfileAuthStatus | null }): string {
-  const status = state.orcaProfileAuthStatus
+function localSignInKey(state: { lanyProfileAuthStatus: LanyProfileAuthStatus | null }): string {
+  const status = state.lanyProfileAuthStatus
   return `${status?.state ?? ''}|${status?.cloud?.userId ?? ''}`
 }
 
@@ -103,7 +103,7 @@ async function tellOnceLinked(
     await refreshBotHost(LOCAL_EXECUTION_HOST_ID)
     if (
       !signInChanged &&
-      !readOrcaCloudSignedOut() &&
+      !readLanyCloudSignedOut() &&
       botHostLinkReadSince(LOCAL_EXECUTION_HOST_ID, mark) &&
       readBotHostConnectorStatus(LOCAL_EXECUTION_HOST_ID) === 'ok'
     ) {
@@ -123,7 +123,7 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
   const t = useTranslate()
   const answering = useNativeChatOffer(bot.id, messageId)
   // Signed in only while Lany Agent Cloud takes this computer's sign-in, not merely while it has one.
-  const needsSignIn = useOrcaCloudNeedsSignIn()
+  const needsSignIn = useLanyCloudNeedsSignIn()
   const link = useBotHostLinkReadSinceOpen(
     LOCAL_EXECUTION_HOST_ID,
     refreshBotHost,
@@ -132,7 +132,7 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
   const connector = useBotHostConnectorStatus(LOCAL_EXECUTION_HOST_ID)
   if (needsSignIn) {
     return (
-      <OrcaCloudSignInLine
+      <LanyCloudSignInLine
         text={signInReason(offer, t)}
         onSignedIn={() => tellOnceLinked(link.mark, answering)}
       />
@@ -194,11 +194,11 @@ export function ServerSignInOffer({
   const t = useTranslate()
   const host = useBotHostLabel(bot.hostId)
   const verified = useBotHostVerified(bot.hostId)
-  const settled = useBotHostOrcaAccountSettled(bot.hostId)
+  const settled = useBotHostLanyAccountSettled(bot.hostId)
   const { state, account, connector } = useServerNoticeState(bot.hostId, bot)
   const answering = useNativeChatOffer(bot.id, messageId)
   const offline = useBotHostOffline(bot.hostId)
-  const reading = useBotHostOrcaAccountReading(bot.hostId)
+  const reading = useBotHostLanyAccountReading(bot.hostId)
   const linkRead = useBotHostLinkReadSinceOpen(bot.hostId, refreshBotHost).fresh
   // Only positive proof, read now: a live, verified server signed in, and its link to Lany Agent Cloud read
   // since this card opened and saying ok. Having told the bot once proves nothing about it since.

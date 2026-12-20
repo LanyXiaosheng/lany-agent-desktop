@@ -1,20 +1,20 @@
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { ManagedServerUpdateDeps } from './managed-server-update-check'
-import { requireManagedOrcadTargetStore } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
+import { requireManagedLanydTargetStore } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
 import {
-  orcadUpdateFailedThisLaunch,
-  recordOrcadUpdateFailedThisLaunch
+  lanydUpdateFailedThisLaunch,
+  recordLanydUpdateFailedThisLaunch
 } from '../../managed-server/lifecycle/lanyd-managed-update-failure-memory'
 
 export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpdateDeps {
-  const registry = requireManagedOrcadTargetStore()
+  const registry = requireManagedLanydTargetStore()
   const appVersion = getAppEnvironment().getVersion()
   return {
     // Only managed lanyd hosts update; keep the deploy/install stack out of eager main.
     autoUpdate: async (environmentId, options) => {
-      const { autoUpdateManagedOrcadEnvironment } =
+      const { autoUpdateManagedLanydEnvironment } =
         await import('../../managed-server/lifecycle/lanyd-managed-auto-update')
-      return await autoUpdateManagedOrcadEnvironment(userDataPath, {
+      return await autoUpdateManagedLanydEnvironment(userDataPath, {
         environmentId,
         appVersion,
         ...options
@@ -26,11 +26,11 @@ export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpda
       return failure?.appVersion === appVersion ? failure.reason : null
     },
     // Only attempted failures suppress retry; keep launch-only state out of peer-published SshTarget.
-    failedThisLaunch: (target) => orcadUpdateFailedThisLaunch({ kind: 'ssh', id: target.id }),
+    failedThisLaunch: (target) => lanydUpdateFailedThisLaunch({ kind: 'ssh', id: target.id }),
     recordUpdateFailure: (target, reason) => {
-      recordOrcadUpdateFailedThisLaunch(
+      recordLanydUpdateFailedThisLaunch(
         { kind: 'ssh', id: target.id },
-        { code: 'orcad_update_failed', reason }
+        { code: 'lanyd_update_failed', reason }
       )
       registry.updateTarget(target.id, { managedServerUpdateFailure: { reason, appVersion } })
     },

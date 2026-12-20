@@ -2,11 +2,11 @@ export function resolveOrchestrationCliExecutable(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform
 ): string {
-  const configured = env.ORCA_CLI_COMMAND?.trim()
+  const configured = env.LANY_CLI_COMMAND?.trim()
   if (configured) {
     return configured
   }
-  if (env.ORCA_DEV_REPO_ROOT) {
+  if (env.LANY_DEV_REPO_ROOT) {
     return 'lany-dev'
   }
   return platform === 'linux' ? 'lany-ide' : 'lany'

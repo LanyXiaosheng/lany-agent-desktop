@@ -84,14 +84,14 @@ function sendAll(batch: AgentSessionQueueBatch, clientMessageId = hostTestOperat
 }
 
 // The previous Lany Agent refuses a chat holding any submission key its format-1 schema lacks.
-const PREVIOUS_ORCA_KEYS =
+const PREVIOUS_LANY_KEYS =
   'acceptedSequence clientMessageId dispatchState fence handoverRecorded origin payloadFingerprint providerItemId queuedMessageId reason resolvedAt submittedAt submittedSequence'
-async function expectPreviousOrcaOpens(id: string) {
+async function expectPreviousLanyOpens(id: string) {
   const sql = 'SELECT payload_json AS json FROM journal_submission_attempts WHERE message_id=?'
   const json = String(
     await withTestAgentSessionDatabase(rig!.root, (db) => db.prepare(sql).get(id)!.json)
   )
-  expect(Object.keys(JSON.parse(json)).sort().join(' ')).toBe(PREVIOUS_ORCA_KEYS)
+  expect(Object.keys(JSON.parse(json)).sort().join(' ')).toBe(PREVIOUS_LANY_KEYS)
   const key = JSON.stringify(id)
   const record = { field: 'submissions', key, deleted: false, json: `[${key},${json}]` }
   expect(admitOutcomeFormat1(record)).not.toBe('unknown')
@@ -563,7 +563,7 @@ it.each('ended,changed,provider changed,replacement,refused,lost,Pi settling,Pi 
       return dispatchCodexTurn(codex, input, undefined)
     })
     expect(await sendAll(batch, id)).toMatchObject({ ok: true })
-    await expectPreviousOrcaOpens(id)
+    await expectPreviousLanyOpens(id)
     const lost = scenario === 'lost'
     const outcome = lost
       ? { dispatchState: 'unknown' }

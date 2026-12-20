@@ -1,6 +1,6 @@
 // RPC readiness cannot prove terminal health; cross the daemon socket boundary for its own self-test.
 import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
-import { hashOrcadLauncher } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-build-identity'
+import { hashLanydLauncher } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-build-identity'
 import { confirmPtyProcessCeiling } from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 import process from 'node:process'
 import { checkDaemonHealthWithCoverage, type DaemonHealth } from '../../daemon/health/daemon-health'
@@ -10,16 +10,16 @@ import {
   getDaemonEndpointFacts,
   readDaemonPidRecord
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
-import type { OrcadProfileStateAuthoritySelection } from '../profile-state/lanyd-profile-state-telemetry'
-import { ORCAD_STOP_REQUESTS_CAPABILITY } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
-import type { OrcadIdleStopRecord } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
-import { orcadPreviousUnexpectedExit } from '../host-lifecycle/lanyd-unexpected-exit'
+import type { LanydProfileStateAuthoritySelection } from '../profile-state/lanyd-profile-state-telemetry'
+import { LANYD_STOP_REQUESTS_CAPABILITY } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import type { LanydIdleStopRecord } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
+import { lanydPreviousUnexpectedExit } from '../host-lifecycle/lanyd-unexpected-exit'
 import type {
-  OrcadHealth,
+  LanydHealth,
   TerminalDaemonHealth
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-health-types'
 
-export type { OrcadHealth, TerminalDaemonHealth }
+export type { LanydHealth, TerminalDaemonHealth }
 
 /** Distinguish real PTY spawn coverage from handshake-only platform probes. */
 type PtySelfTestCoverage = 'pty-spawn' | 'handshake'
@@ -34,7 +34,7 @@ type PtySelfTest = {
 const cachedBuildHashes = new Map<string, string>()
 
 /** Hash launcher contents: inherited version strings cannot prove that rollback replaced a build. */
-export function computeOrcadBuildHash(entryPath = process.argv[1]): string {
+export function computeLanydBuildHash(entryPath = process.argv[1]): string {
   const targetPath = isBunCompiledExecutable(entryPath) ? process.execPath : entryPath
   if (!targetPath) {
     return 'unknown'
@@ -47,7 +47,7 @@ export function computeOrcadBuildHash(entryPath = process.argv[1]): string {
     }
   }
   try {
-    const hash = hashOrcadLauncher(targetPath)
+    const hash = hashLanydLauncher(targetPath)
     if (entryPath === process.argv[1]) {
       cachedBuildHashes.set(targetPath, hash)
     }
@@ -115,13 +115,13 @@ export async function collectTerminalDaemonHealth(): Promise<TerminalDaemonHealt
   }
 }
 
-export async function collectOrcadHealth(
+export async function collectLanydHealth(
   buildVersion: string,
-  profileStateAuthority?: OrcadProfileStateAuthoritySelection,
-  previousIdleStop?: OrcadIdleStopRecord | null
-): Promise<OrcadHealth> {
+  profileStateAuthority?: LanydProfileStateAuthoritySelection,
+  previousIdleStop?: LanydIdleStopRecord | null
+): Promise<LanydHealth> {
   return {
-    buildHash: computeOrcadBuildHash(),
+    buildHash: computeLanydBuildHash(),
     buildVersion,
     nodeVersion: process.versions.node,
     nodeAbi: process.versions.modules ?? 'unknown',
@@ -130,9 +130,9 @@ export async function collectOrcadHealth(
     pid: process.pid,
     terminalDaemon: await collectTerminalDaemonHealth(),
     ...(profileStateAuthority ? { profileStateAuthority } : {}),
-    stopRequests: ORCAD_STOP_REQUESTS_CAPABILITY,
+    stopRequests: LANYD_STOP_REQUESTS_CAPABILITY,
     fencedManagedStop: true,
     ...(previousIdleStop !== undefined ? { previousIdleStop } : {}),
-    previousUnexpectedExit: orcadPreviousUnexpectedExit()
+    previousUnexpectedExit: lanydPreviousUnexpectedExit()
   }
 }

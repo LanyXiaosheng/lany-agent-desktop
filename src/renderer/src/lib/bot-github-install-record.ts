@@ -214,7 +214,7 @@ function signInToGitHub(
     bot,
     owner: gitHubSetupOwner(bot),
     onOpened: (destination) => {
-      if (destination === 'orca-browser') {
+      if (destination === 'lany-browser') {
         minimizeGitHubInstall()
       }
     }
@@ -248,7 +248,7 @@ export function tripToGitHubInstall(
   update({
     before: before ?? record.before ?? [],
     inSystemBrowser: destination === 'system-browser',
-    ...(destination === 'orca-browser' ? { surface: 'pill' as const } : {})
+    ...(destination === 'lany-browser' ? { surface: 'pill' as const } : {})
   })
   own(started)
 }

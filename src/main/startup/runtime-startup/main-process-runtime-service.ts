@@ -16,7 +16,7 @@ import {
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { sessionSearchScopeCatalogFromStore } from '../../ai-vault-search/scope/session-search-store-scope-catalog'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import { setWindowOwnershipReader } from '../../runtime/window-ownership/window-ownership-reader'
 import { clearProviderPtyState } from '../../ipc/pty/provider/state-cleanup'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
@@ -34,7 +34,7 @@ import { createOrchestrationEnvironmentTransport } from '../../ipc/runtime-envir
 import { createRemoteServerLayoutTransport } from '../../ipc/runtime-environments/workspace-layout/remote-server-layout-transport'
 import { trackRuntimeEnvironmentVerifiedTransitions } from '../../ipc/runtime-environments/status/runtime-environment-verified-transitions'
 import { onRuntimeEnvironmentStatusPublished } from '../../ipc/runtime-environments/status/runtime-environment-status-owner'
-import { installWslOrcadAccountShim } from '../wsl-startup/wsl-lanyd-account-env-wiring'
+import { installWslLanydAccountShim } from '../wsl-startup/wsl-lanyd-account-env-wiring'
 import { codexStructuredLaunchHomeResolvers } from '../agent-accounts/codex-launch-preparation'
 import { recordObservedAgentStatusPaneIdentity } from '../../runtime/terminal/identity/agent-status-observed-pane-identity'
 import { bindTerminalPaneStatusLifecycle } from '../../ipc/pty/pane/terminal-pane-status-lifecycle'
@@ -48,7 +48,7 @@ import {
   attachSharedRuntimeHostPorts,
   bindSharedRuntimeAgentHooks,
   configureSharedBotShareClient,
-  createSharedOrcaRuntime
+  createSharedLanyRuntime
 } from '../../backend/shared-runtime-construction'
 
 export type DesktopRuntimeServiceDeps = {
@@ -56,7 +56,7 @@ export type DesktopRuntimeServiceDeps = {
   stats: StatsCollector
   userDataPath: string
   isPackaged: boolean
-  servedOrcaProfileId: string | undefined
+  servedLanyProfileId: string | undefined
   desktopHost: RuntimeDesktopHostPorts
   awaitLocalPtyProviderStartup?: () => Promise<void>
   registerCleanup: (cleanup: () => void) => void
@@ -65,12 +65,12 @@ export type DesktopRuntimeServiceDeps = {
 export function initializeMainProcessRuntime(
   core: DesktopCore,
   deps: DesktopRuntimeServiceDeps
-): OrcaRuntimeService {
+): LanyRuntimeService {
   const { store, stats, userDataPath } = deps
   // Desktop and headless serve alike: whichever runs the profile's cleanup reports through here.
   installLegacyJournalRetirementReporting()
   // Process-scope subscription covers desktop, headless serve and fleet status.
-  const { runtime, observedPaneIdentities } = createSharedOrcaRuntime({
+  const { runtime, observedPaneIdentities } = createSharedLanyRuntime({
     store,
     stats,
     agentSessionClaimSigner: loadAgentSessionClaimSigner(
@@ -79,7 +79,7 @@ export function initializeMainProcessRuntime(
     ),
     agentHookServer,
     attestAgentHookCompatibilityAuthority: true,
-    servedOrcaProfileId: deps.servedOrcaProfileId,
+    servedLanyProfileId: deps.servedLanyProfileId,
     skillTransactionRecovery: core.skillTransactionRecovery,
     // Paired/local settings writes must reconcile the scanner child through the same path.
     applySessionSearchSettings: applySessionSearchSettingsChange,
@@ -217,7 +217,7 @@ export function initializeMainProcessRuntime(
 
 export function configureRuntimeServices(
   core: DesktopCore,
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   {
     store,
     userDataPath,
@@ -233,7 +233,7 @@ export function configureRuntimeServices(
   configureDesktopCloudServices(runtime, () => store.getSettings(), userDataPath)
   configureSharedBotShareClient(runtime, { userDataPath, isPackaged })
   runtime.setAccountServices({ claudeAccounts, codexAccounts, rateLimits })
-  installWslOrcadAccountShim(store)
+  installWslLanydAccountShim(store)
   runtime.setCommitMessageAgentEnvironmentResolvers({
     // Resolve every Codex launch through runtime-home, including default-account hooks/auth.
     prepareForCodexLaunch: async (target) => {

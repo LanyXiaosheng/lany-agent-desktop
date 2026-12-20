@@ -29,8 +29,8 @@ export const PLUGIN_PANEL_CSP =
   "style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'"
 
 /** Renderer fills theme/tokens before mounting srcdoc; main cannot know the active presentation values. */
-export const PANEL_SHELL_TOKENS_PLACEHOLDER = '/*__ORCA_PANEL_TOKENS__*/'
-export const PANEL_SHELL_COLOR_SCHEME_PLACEHOLDER = '__ORCA_COLOR_SCHEME__'
+export const PANEL_SHELL_TOKENS_PLACEHOLDER = '/*__LANY_PANEL_TOKENS__*/'
+export const PANEL_SHELL_COLOR_SCHEME_PLACEHOLDER = '__LANY_COLOR_SCHEME__'
 const PANEL_SHELL_TOKENS_STYLE_ID = 'lany-design-tokens'
 
 export type PluginFrameSurface = 'panel' | 'editor'

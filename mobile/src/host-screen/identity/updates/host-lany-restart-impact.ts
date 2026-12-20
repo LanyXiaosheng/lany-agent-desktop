@@ -1,14 +1,14 @@
 import type { RemoteServerUpdateRestartImpact } from '../../../../../src/shared/remote-runtime/host-catalog/remote-server-update'
 import type { RpcClientContextValue } from '../../../transport/connection/rpc-client-context-contract'
-import type { HostOrcaRestartImpact } from './host-lany-update'
+import type { HostLanyRestartImpact } from './host-lany-update'
 import { updaterRestartImpactRead } from './host-lany-update-operations'
 import { connectedClient, STATUS_READ_TIMEOUT_MS } from './host-lany-update-transport'
 
 /** What a restart of the computer would stop, as it says now; unknown when it can't say. */
-export async function readHostOrcaRestartImpact(
+export async function readHostLanyRestartImpact(
   connections: RpcClientContextValue,
   hostId: string
-): Promise<Exclude<HostOrcaRestartImpact, { state: 'loading' }>> {
+): Promise<Exclude<HostLanyRestartImpact, { state: 'loading' }>> {
   try {
     const client = connectedClient(connections, hostId)
     const impact = updaterRestartImpactRead.interpret(
@@ -32,8 +32,8 @@ function namedKeys(impact: RemoteServerUpdateRestartImpact): string[] {
 
 /** True when everything `next` would stop was already on the confirm the user accepted. */
 export function restartImpactShown(
-  shown: HostOrcaRestartImpact | null,
-  next: Exclude<HostOrcaRestartImpact, { state: 'loading' }>
+  shown: HostLanyRestartImpact | null,
+  next: Exclude<HostLanyRestartImpact, { state: 'loading' }>
 ): boolean {
   // An unknown confirm already warned that what Lany Agent runs itself stops.
   if (shown?.state === 'unknown') {

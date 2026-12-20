@@ -1,13 +1,13 @@
 /** D2: each accepted loopback socket owns a pinned-Node wsl.exe stdio bridge. Avoid WSL localhost forwarding, whose startup refusal window and network-mode dependence make it unreliable. */
 import {
-  observeWslOrcadBridgeChannel,
-  type WslOrcadBridgeChannelEvents
+  observeWslLanydBridgeChannel,
+  type WslLanydBridgeChannelEvents
 } from './wsl-lanyd-bridge-activity'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import {
-  ORCAD_STDIO_BRIDGE_DEPENDENCIES,
-  startOrcadStdioBridge,
-  type OrcadStdioBridgeDependencies
+  LANYD_STDIO_BRIDGE_DEPENDENCIES,
+  startLanydStdioBridge,
+  type LanydStdioBridgeDependencies
 } from '../../managed-server/lifecycle/lanyd-stdio-bridge-provider'
 import type { StartedPortForward } from '../../ssh/port-forwarding/ssh-port-forward-provider'
 import { wasWslDistroLastSeenRunningSettled } from '../discovery/wsl-background-distro-gate'
@@ -15,9 +15,9 @@ import { WSL_UNC_RUNNING_LEASE_MS } from '../filesystem/wsl-path-blocked-distro'
 import { assertWslUncPathRunning } from '../filesystem/wsl-unc-access-gate'
 
 // One wsl.exe per socket and no SSH MaxSessions to share; this only bounds a leaky client's spawns.
-const WSL_ORCAD_STDIO_BRIDGE_MAX_CHANNELS = 64
+const WSL_LANYD_STDIO_BRIDGE_MAX_CHANNELS = 64
 
-export type WslOrcadStdioBridgeOptions = {
+export type WslLanydStdioBridgeOptions = {
   environmentId: string
   /** The distro each bridge child runs in; a dial is refused while it is stopped (E9). */
   distro: string
@@ -27,16 +27,16 @@ export type WslOrcadStdioBridgeOptions = {
   localPort: number
   label: string
   /** Each bridged socket's lifetime, for the liveness watch that rides the desktop's sockets. */
-  events?: WslOrcadBridgeChannelEvents
+  events?: WslLanydBridgeChannelEvents
 }
 
-export function listenWslOrcadStdioBridge(
-  transport: OrcadHostTransport,
-  options: WslOrcadStdioBridgeOptions,
-  dependencies: OrcadStdioBridgeDependencies = ORCAD_STDIO_BRIDGE_DEPENDENCIES
+export function listenWslLanydStdioBridge(
+  transport: LanydHostTransport,
+  options: WslLanydStdioBridgeOptions,
+  dependencies: LanydStdioBridgeDependencies = LANYD_STDIO_BRIDGE_DEPENDENCIES
 ): Promise<StartedPortForward> {
   const { distro, events } = options
-  return startOrcadStdioBridge(
+  return startLanydStdioBridge(
     transport,
     {
       id: `wsl-lanyd:${options.environmentId}`,
@@ -58,23 +58,23 @@ export function listenWslOrcadStdioBridge(
           await assertWslUncPathRunning('', distro, { fresh: true })
         }
         const channel = await dependencies.openChannel(conn, bridge)
-        return events ? observeWslOrcadBridgeChannel(channel, events) : channel
+        return events ? observeWslLanydBridgeChannel(channel, events) : channel
       }
     },
-    WSL_ORCAD_STDIO_BRIDGE_MAX_CHANNELS
+    WSL_LANYD_STDIO_BRIDGE_MAX_CHANNELS
   )
 }
 
-type WslOrcadStdioBridgeListen = (
-  transport: OrcadHostTransport,
-  options: WslOrcadStdioBridgeOptions
+type WslLanydStdioBridgeListen = (
+  transport: LanydHostTransport,
+  options: WslLanydStdioBridgeOptions
 ) => Promise<StartedPortForward>
 
 /** A persisted local port may be taken by now; a free one beats no connection. */
-export async function listenWslOrcadStdioBridgeOnPreferredPort(
-  transport: OrcadHostTransport,
-  options: WslOrcadStdioBridgeOptions,
-  listen: WslOrcadStdioBridgeListen = listenWslOrcadStdioBridge
+export async function listenWslLanydStdioBridgeOnPreferredPort(
+  transport: LanydHostTransport,
+  options: WslLanydStdioBridgeOptions,
+  listen: WslLanydStdioBridgeListen = listenWslLanydStdioBridge
 ): Promise<StartedPortForward> {
   try {
     return await listen(transport, options)

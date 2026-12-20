@@ -242,10 +242,10 @@ async function linkedBotChat(externalId: string, channel: string) {
           ensureStructuredAgentSessionHost: async () => {}
         },
         orchestrationCaller: {
-          address: `orca_session_id:${CHAT}`,
+          address: `lany_session_id:${CHAT}`,
           terminalHandle: null,
           paneKey: null,
-          orcaSessionId: CHAT,
+          lanySessionId: CHAT,
           sessionId: CHAT,
           workspaceId: 'w'
         }

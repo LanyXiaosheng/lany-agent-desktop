@@ -6,8 +6,8 @@ import { dirname, join } from 'node:path'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { profileStateDatabaseFile } from '../../shared/lany-profiles/profile-state-storage-paths'
-import { getOrcaProfileDataFile } from '../lany-profiles/profile-storage-paths'
-import { initializeNewOrcaProfileState } from '../lany-profiles/storage/new-profile-state'
+import { getLanyProfileDataFile } from '../lany-profiles/profile-storage-paths'
+import { initializeNewLanyProfileState } from '../lany-profiles/storage/new-profile-state'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
 import { experimentCohortProps } from '../telemetry/experiment-cohort-props'
 import { commonPropsSchema, validate } from '../telemetry/validator'
@@ -37,7 +37,7 @@ vi.mock('node:crypto', async (importOriginal) => ({
 }))
 
 beforeAll(async () => {
-  bundleRoot = mkdtempSync(join(tmpdir(), 'orca-onboarding-writer-'))
+  bundleRoot = mkdtempSync(join(tmpdir(), 'lany-onboarding-writer-'))
   workerPath = join(bundleRoot, 'profile-state-writer-worker-entry.cjs')
   await build({
     entryPoints: ['src/main/persistence/profile-state/writer/profile-state-writer-worker-entry.ts'],
@@ -62,7 +62,7 @@ afterEach(async () => {
 afterAll(() => rmSync(bundleRoot, { recursive: true, force: true }))
 
 function profile(): ProfileStateStartupAuthorityOptions {
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orca-onboarding-cohort-'))
+  const userDataPath = mkdtempSync(join(tmpdir(), 'lany-onboarding-cohort-'))
   roots.add(userDataPath)
   installFakeAppEnvironment({ getPath: () => userDataPath })
   initDataPath()
@@ -91,21 +91,21 @@ async function close(store: Store): Promise<void> {
 
 it('enrolls once with a forced background E2E identity and inherits both across profiles', async () => {
   const options = { ...profile(), onboardingAgentSurfaceLaunch: 'background' as const }
-  vi.stubEnv('ORCA_E2E_HEADLESS', '1')
-  vi.stubEnv('ORCA_E2E_ONBOARDING_AGENT_SURFACE_ARM', 'treatment')
+  vi.stubEnv('LANY_E2E_HEADLESS', '1')
+  vi.stubEnv('LANY_E2E_ONBOARDING_AGENT_SURFACE_ARM', 'treatment')
   const fresh = await start(options)
   const first = fresh.getSettings().telemetry
   expect(first?.onboardingAgentSurfaceCohort).toBe('treatment')
   await close(fresh)
 
-  vi.stubEnv('ORCA_E2E_ONBOARDING_AGENT_SURFACE_ARM', 'control')
+  vi.stubEnv('LANY_E2E_ONBOARDING_AGENT_SURFACE_ARM', 'control')
   const reopened = await start(options)
   expect(reopened.getSettings().telemetry).toEqual(first)
   await close(reopened)
 
   const root = dirname(options.dataFile)
-  initializeNewOrcaProfileState('secondary', first, root)
-  const inherited = readPersistedState(getOrcaProfileDataFile('secondary', root), 'secondary')
+  initializeNewLanyProfileState('secondary', first, root)
+  const inherited = readPersistedState(getLanyProfileDataFile('secondary', root), 'secondary')
   expect(inherited.settings.telemetry).toMatchObject({
     installId: first?.installId,
     onboardingAgentSurfaceCohort: 'treatment'
@@ -113,18 +113,18 @@ it('enrolls once with a forced background E2E identity and inherits both across 
 })
 
 it('ignores a forced arm outside main E2E mode', async () => {
-  vi.stubEnv('ORCA_E2E_HEADLESS', undefined)
-  vi.stubEnv('ORCA_E2E_USER_DATA_DIR', undefined)
-  vi.stubEnv('ORCA_E2E_ONBOARDING_AGENT_SURFACE_ARM', 'treatment')
+  vi.stubEnv('LANY_E2E_HEADLESS', undefined)
+  vi.stubEnv('LANY_E2E_USER_DATA_DIR', undefined)
+  vi.stubEnv('LANY_E2E_ONBOARDING_AGENT_SURFACE_ARM', 'treatment')
   const store = await start(profile())
   expect(store.getSettings().telemetry?.onboardingAgentSurfaceCohort).toBe('control')
 })
 
 it('keeps a fresh background identity unassigned on later interactive startup', async () => {
   const options = profile()
-  vi.stubEnv('ORCA_E2E_HEADLESS', undefined)
-  vi.stubEnv('ORCA_E2E_USER_DATA_DIR', undefined)
-  vi.stubEnv('ORCA_E2E_ONBOARDING_AGENT_SURFACE_ARM', 'treatment')
+  vi.stubEnv('LANY_E2E_HEADLESS', undefined)
+  vi.stubEnv('LANY_E2E_USER_DATA_DIR', undefined)
+  vi.stubEnv('LANY_E2E_ONBOARDING_AGENT_SURFACE_ARM', 'treatment')
   const background = await start({ ...options, onboardingAgentSurfaceLaunch: 'background' })
   const initial = background.getSettings().telemetry
   expect(initial?.installId).toMatch(/^[\da-f-]{36}$/)
@@ -189,8 +189,8 @@ it.each(['cli', 'lanyd', 'serve', 'legacy JSON', 'legacy JSON recovery'])(
 
 it('enrolls a first boot that published its empty database but never committed', async () => {
   const options = profile()
-  vi.stubEnv('ORCA_E2E_HEADLESS', undefined)
-  vi.stubEnv('ORCA_E2E_USER_DATA_DIR', undefined)
+  vi.stubEnv('LANY_E2E_HEADLESS', undefined)
+  vi.stubEnv('LANY_E2E_USER_DATA_DIR', undefined)
   // What an interrupted first launch leaves: the empty revision-0 database, and no commit.
   bootstrapProfileStateAuthority({
     ...options,
@@ -204,8 +204,8 @@ it('enrolls a first boot that published its empty database but never committed',
   await close(first)
 
   // Once committed, the arm is never drawn again, even by an assigner that would pick the other one.
-  vi.stubEnv('ORCA_E2E_HEADLESS', '1')
-  vi.stubEnv('ORCA_E2E_ONBOARDING_AGENT_SURFACE_ARM', 'treatment')
+  vi.stubEnv('LANY_E2E_HEADLESS', '1')
+  vi.stubEnv('LANY_E2E_ONBOARDING_AGENT_SURFACE_ARM', 'treatment')
   const reopened = await start(options)
   expect(reopened.getSettings().telemetry).toEqual(enrolled)
 })
@@ -242,7 +242,7 @@ it('validates the arm as common metadata and keeps outcome payload schemas intac
     platform: 'darwin',
     arch: 'arm64',
     os_release: 'test',
-    orca_channel: 'rc'
+    lany_channel: 'rc'
   }
   for (const arm of ['control', 'treatment', undefined, 'invalid']) {
     const telemetry = { ...original }

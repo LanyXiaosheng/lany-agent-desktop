@@ -4,7 +4,7 @@ import type {
   ManagedHostAgentHookStatus,
   RemoteAgentHookInstallStatus
 } from '../../../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { getOrcadSshDeployment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { getLanydSshDeployment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { callRuntimeEnvironment } from '../requests/runtime-environment-transport-routing'
 import { connectionManager } from '../../ssh/ssh-ipc-context'
@@ -62,7 +62,7 @@ export async function readManagedHostAgentHookStatuses(
   const userDataPath = getUserDataPath()
   const environments = await listEnvironments(userDataPath)
   const managed = environments.flatMap((environment) => {
-    const deployment = getOrcadSshDeployment(environment)
+    const deployment = getLanydSshDeployment(environment)
     return deployment ? [{ environment, sshTargetId: deployment.sshTargetId }] : []
   })
   if (managed.length === 0) {

@@ -69,7 +69,7 @@ export type AutomationRunNotStartedRow = Omit<AgentJournalAutomationRunNotStarte
 }
 
 /** A card Lany Agent writes into a chat's transcript when the chat's agent does something through Lany Agent. */
-export type AgentJournalOrcaCardItem =
+export type AgentJournalLanyCardItem =
   | AgentJournalAgentStartItem
   | AgentJournalAgentHandoffItem
   | AgentJournalAutomationSavedItem

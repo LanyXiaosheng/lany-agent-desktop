@@ -135,7 +135,7 @@ export function withConversationNotes(
   const itemMail = sender === BOT_ITEM_MAIL_SENDER
   const itemAnswer = `if this needs an answer, give it on the item with \`${cliCommand} bot item comment <n> --text '...'\`, attaching any files with \`--file <path>\` on that comment.`
   const place = itemMail
-    ? `[Orca: ${itemAnswer}${
+    ? `[Lany: ${itemAnswer}${
         !bound
           ? ''
           : bound.answersThere
@@ -145,8 +145,8 @@ export function withConversationNotes(
     : !bound
       ? null
       : bound.answersThere
-        ? `[Orca: your final message and \`${cliCommand} bot reply\` (with any files) go to ${bound.place}.]`
-        : `[Orca: this mail did not come from ${bound.place}, so your final message stays in Lany Agent.]`
+        ? `[Lany: your final message and \`${cliCommand} bot reply\` (with any files) go to ${bound.place}.]`
+        : `[Lany: this mail did not come from ${bound.place}, so your final message stays in Lany Agent.]`
   const placed = [{ type: 'text' as const, text: place ? `${text}\n\n${place}` : text }]
   if (itemMail || bound?.answersThere) {
     return [placed]

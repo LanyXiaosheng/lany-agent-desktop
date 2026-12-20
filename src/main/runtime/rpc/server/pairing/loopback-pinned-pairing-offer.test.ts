@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../../lany-runtime'
-import { OrcaRuntimeRpcServer } from '../runtime-rpc'
+import { LanyRuntimeService } from '../../../lany-runtime'
+import { LanyRuntimeRpcServer } from '../runtime-rpc'
 import { createOwnerPairingOffer } from './pairing-offer-requests'
 
 const RELAY_HOST_ID = 'relayHostId00001'
@@ -20,9 +20,9 @@ describe('pairing a loopback-pinned server', () => {
     // Only Date: the offer schema checks invite expiry against now; server timers stay real.
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-loopback-pinned-pairing-'))
-    const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+    const userDataPath = mkdtempSync(join(tmpdir(), 'lany-loopback-pinned-pairing-'))
+    const server = new LanyRuntimeRpcServer({
+      runtime: new LanyRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0,

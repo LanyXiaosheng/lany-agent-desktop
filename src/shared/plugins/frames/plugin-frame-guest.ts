@@ -14,14 +14,14 @@ export const PLUGIN_FRAME_IPC_CHANNEL = 'lany-plugin-frame'
 /** Preload → host only: modifier chords from trusted keydowns, the one source of a guest save. */
 export const PLUGIN_FRAME_KEY_CHANNEL = 'lany-plugin-frame-key'
 /** One-shot main-world handoff from the guest preload to Lany Agent's injected frame shell. */
-export const PLUGIN_FRAME_TRANSPORT_GLOBAL = '__orcaPluginFrameTransport'
+export const PLUGIN_FRAME_TRANSPORT_GLOBAL = '__lanyPluginFrameTransport'
 /** One-shot main-world hook letting Lany Agent's declarative boot script post `ui.*` events. */
-export const PLUGIN_DECLARATIVE_POST_GLOBAL = '__orcaDeclarativePost'
+export const PLUGIN_DECLARATIVE_POST_GLOBAL = '__lanyDeclarativePost'
 /** Lany Agent-served files under the reserved prefix (plugin-frame-protocol.ts). */
 export const PLUGIN_DECLARATIVE_HOST_FILE = 'declarative-host.html'
 export const PLUGIN_DECLARATIVE_RUNTIME_FILE = 'lany-runtime.mjs'
 /** Paths under this prefix are reserved for files Lany Agent ships; plugin files there are never served. */
-export const PLUGIN_FRAME_RESERVED_SEGMENT = '__orca'
+export const PLUGIN_FRAME_RESERVED_SEGMENT = '__lany'
 
 const FRAME_KEY_PATTERN = /^[0-9a-f]{16}$/
 
@@ -93,7 +93,7 @@ export function parsePluginFrameUrl(url: string): PluginFrameUrlTarget | null {
       return null
     }
     // Why decoded checks: `%2F` or `%5C` must not smuggle a separator into one segment.
-    // Why trailing dots and spaces: Windows strips them, so `__orca.` or `app.js ` would name
+    // Why trailing dots and spaces: Windows strips them, so `__lany.` or `app.js ` would name
     // another file than the one checked.
     if (
       segment.length === 0 ||

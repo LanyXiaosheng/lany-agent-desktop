@@ -12,8 +12,8 @@ import { publishSettingsChanges } from './client/settings/runtime-settings-chang
 import { publishWorkspaceViewChanges } from './client/settings/runtime-workspace-view-change-events'
 import { syncPRAutoRefreshCadence } from '../github/pull-requests/refresh/pr-auto-refresh-cadence-sync'
 import { sidebarFactsRuntime } from './sidebar-inputs/lany-runtime-sidebar-temporal'
-import { OrcaRuntimeWithWindowOwnership } from './window-ownership/lany-runtime-window-ownership'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LanyRuntimeWithWindowOwnership } from './window-ownership/lany-runtime-window-ownership'
+import { LANY_SIDEBAR_INPUTS_IS_MAIN } from '../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import type { RuntimeCommandSurfaceHost } from './construction/runtime-installed-command-surfaces'
 import type {
   AgentLaunchTabPublished,
@@ -64,7 +64,7 @@ import { publishEveryonesActivityMarkChanges } from './client/activity-marks/tea
 import { createBotHomeTabGuard } from './window-ownership/window-bot-home-tab-lock'
 
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- SAFETY: The existing Linear installer supplies the canonical prototype surface.
-class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
+class LanyRuntimeService extends LanyRuntimeWithWindowOwnership {
   protected override assertStructuredQueuedMessageAllowed(sessionId: string, messageId: string) {
     BotHosts.assertBotGroupQueuedMessage(this, sessionId, messageId)
   }
@@ -126,12 +126,12 @@ class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
     this.peerMailRelay?.stop()
   }
 
-  /** Sidebar facts are absent unless ORCA_SIDEBAR_INPUTS=main. */
+  /** Sidebar facts are absent unless LANY_SIDEBAR_INPUTS=main. */
   get sidebarFacts() {
     return sidebarFactsRuntime(this)
   }
   // Idle without relay hosts; refresh only while a window or phone consumes sidebar state.
-  readonly pairedServerRows = ORCA_SIDEBAR_INPUTS_IS_MAIN
+  readonly pairedServerRows = LANY_SIDEBAR_INPUTS_IS_MAIN
     ? new PairedServerRowsProducer({
         hasDemand: () =>
           this.sidebarInputsFeed?.subscribed === true ||
@@ -147,8 +147,8 @@ class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
     fetch: (url, init) => getMainHttpClient().fetch(url, init),
     encoder: () => getRuntimeDesktopSurface().encodeRepoIconPng
   })
-  readonly collapseWriteOrder = ORCA_SIDEBAR_INPUTS_IS_MAIN ? new CollapseWriteOrder() : null
-  readonly workspaceRows = ORCA_SIDEBAR_INPUTS_IS_MAIN
+  readonly collapseWriteOrder = LANY_SIDEBAR_INPUTS_IS_MAIN ? new CollapseWriteOrder() : null
+  readonly workspaceRows = LANY_SIDEBAR_INPUTS_IS_MAIN
     ? new WorkspaceRowsProducer({
         store: this.store,
         // Join metadata at read time so writes do not wait on Git scans.
@@ -159,7 +159,7 @@ class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
         onClientEvent: (listener, options) => this.onClientEvent(listener, options)
       })
     : null
-  readonly sidebarInputsFeed = ORCA_SIDEBAR_INPUTS_IS_MAIN
+  readonly sidebarInputsFeed = LANY_SIDEBAR_INPUTS_IS_MAIN
     ? new SidebarInputsFeed(
         () =>
           sidebarInputsFeedDomains({
@@ -195,7 +195,7 @@ class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
     return this.references.find(params)
   }
 
-  constructor(...args: ConstructorParameters<typeof OrcaRuntimeWithWindowOwnership>) {
+  constructor(...args: ConstructorParameters<typeof LanyRuntimeWithWindowOwnership>) {
     super(...args)
     // Bot hosts install with the bot subsystems: at once for a profile that loaded them.
     const withBotHosts = BotHosts.botHostInstaller(this)
@@ -353,12 +353,12 @@ class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
 }
 // Linear installs these methods on the final runtime prototype below.
 // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-unsafe-declaration-merging -- SAFETY: This merge models the installed Linear API.
-interface OrcaRuntimeService extends RuntimeLinearCommandSurface {}
+interface LanyRuntimeService extends RuntimeLinearCommandSurface {}
 
-type OrcaRuntimeServiceExport = RuntimeCommandSurfaceHost<OrcaRuntimeService>
-const OrcaRuntimeServiceExport: {
-  new (...args: ConstructorParameters<typeof OrcaRuntimeService>): OrcaRuntimeServiceExport
-  readonly prototype: OrcaRuntimeServiceExport
-} = OrcaRuntimeService
-export { OrcaRuntimeServiceExport as OrcaRuntimeService }
-installRuntimeLinearCommandSurface(OrcaRuntimeServiceExport.prototype)
+type LanyRuntimeServiceExport = RuntimeCommandSurfaceHost<LanyRuntimeService>
+const LanyRuntimeServiceExport: {
+  new (...args: ConstructorParameters<typeof LanyRuntimeService>): LanyRuntimeServiceExport
+  readonly prototype: LanyRuntimeServiceExport
+} = LanyRuntimeService
+export { LanyRuntimeServiceExport as LanyRuntimeService }
+installRuntimeLinearCommandSurface(LanyRuntimeServiceExport.prototype)

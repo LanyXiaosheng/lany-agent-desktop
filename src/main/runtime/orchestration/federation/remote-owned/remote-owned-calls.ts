@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 import { environmentStoreWriteCount } from '../../../../../shared/remote-runtime/host-store/runtime-environment-store-worker-client'
 import type { RuntimeRequestGuard } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
@@ -14,7 +14,7 @@ import {
 import { pairedRuntimeConnectionIdentity } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 
 export type RemoteOwnedRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   | 'getOrchestrationDb'
   | 'resolveOrchestrationWorkerServer'
   | 'callOrchestrationWorkerServer'
@@ -22,7 +22,7 @@ export type RemoteOwnedRuntime = Pick<
   | 'getRuntimeId'
   | 'notifyMessageArrived'
 > &
-  Partial<Pick<OrcaRuntimeService, 'coordinatorApprovalsEnabled'>>
+  Partial<Pick<LanyRuntimeService, 'coordinatorApprovalsEnabled'>>
 
 /**
  * Every call this Lany Agent makes about a Run it coordinates on a paired server: as that Run's

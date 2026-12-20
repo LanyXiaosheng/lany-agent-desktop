@@ -19,10 +19,10 @@ import {
   isAgentSessionProviderHandleInNamespace
 } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { orcaStopCauseOfRow } from '../../../../shared/native-chat/transcript/continuation/native-chat-lany-stop-cut'
+import { lanyStopCauseOfRow } from '../../../../shared/native-chat/transcript/continuation/native-chat-lany-stop-cut'
 import {
-  isUnplannedAgentSessionOrcaStop,
-  type AgentSessionOrcaStopCause
+  isUnplannedAgentSessionLanyStop,
+  type AgentSessionLanyStopCause
 } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-lany-stop'
 import {
   isBackgroundTaskBlock,
@@ -120,7 +120,7 @@ export function crashCutResumeMarker(input: {
   const provenCut =
     settled.some(
       (item) =>
-        inTurn(item, turnItem.itemId) && isUnplannedAgentSessionOrcaStop(orcaStopCauseOfRow(item))
+        inTurn(item, turnItem.itemId) && isUnplannedAgentSessionLanyStop(lanyStopCauseOfRow(item))
     ) ||
     (settled.includes(turnItem) && turn.state === 'interrupted')
   // No proof its agent exited: it may still be running, so only a person may continue it.
@@ -147,7 +147,7 @@ export function crashCutResumeMarker(input: {
     // A reboot, like a crash, recorded no offer; its row keeps the words.
     trigger: markerTrigger(
       settled.flatMap(
-        (item) => (inTurn(item, turnItem.itemId) && orcaStopCauseOfRow(item)) || []
+        (item) => (inTurn(item, turnItem.itemId) && lanyStopCauseOfRow(item)) || []
       )[0]
     ),
     teardownId: crashCutTeardownId(input.crashedRuntime),
@@ -167,7 +167,7 @@ export function crashCutResumeMarker(input: {
 }
 
 function markerTrigger(
-  cause: AgentSessionOrcaStopCause | undefined
+  cause: AgentSessionLanyStopCause | undefined
 ): AgentSessionResumeMarker['trigger'] {
   return cause === undefined || cause === 'crash' || cause === 'reboot' ? 'crash' : cause
 }

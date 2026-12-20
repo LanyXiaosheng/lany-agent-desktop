@@ -37,7 +37,7 @@ function forkNotice(outcome: 'pending' | 'working' | 'none', agent: string | nul
 
 /** A structured chat's Lany Agent commands, run by the composer before a send as desktop's are:
  *  `/fork` and `/usage` run here, `/resume`, `/side` and `/btw` are refused, never sent as text. */
-export function useMobileNativeChatOrcaCommands(input: {
+export function useMobileNativeChatLanyCommands(input: {
   structured: MobileNativeChatStructuredComposer | null
   agent: string | null
   /** Where a picked skill's origin is recorded, so a skill named like a Lany Agent command still reaches the agent. */

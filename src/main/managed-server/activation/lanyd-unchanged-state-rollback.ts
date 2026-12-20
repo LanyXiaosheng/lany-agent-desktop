@@ -1,82 +1,82 @@
 /** Unchanged state makes restoring the snapshot a no-op, so rollback is one atomic record write. Any doubt keeps record and snapshot. */
-import { execOrcadRemote } from '../install/lanyd-remote-runtime-control'
-import { orcadRemoteBaseDir } from '../install/lanyd-remote-windows-node'
+import { execLanydRemote } from '../install/lanyd-remote-runtime-control'
+import { lanydRemoteBaseDir } from '../install/lanyd-remote-windows-node'
 import {
-  compareOrcadStateSnapshotCommand,
-  orcadSnapshotIsUnchanged
+  compareLanydStateSnapshotCommand,
+  lanydSnapshotIsUnchanged
 } from '../host-state/lanyd-state-snapshot'
-import { ORCAD_RECOVERY_CHANGED_STATE_CODE } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import { LANYD_RECOVERY_CHANGED_STATE_CODE } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { withOrcadActivationLock } from './lanyd-activation-lock'
-import { withRolledBackVersion, type OrcadActivationRecord } from './lanyd-activation-record'
+import { withLanydActivationLock } from './lanyd-activation-lock'
+import { withRolledBackVersion, type LanydActivationRecord } from './lanyd-activation-record'
 import {
-  readOrcadActivationRecordStrict,
-  writeOrcadActivationRecord
+  readLanydActivationRecordStrict,
+  writeLanydActivationRecord
 } from './lanyd-activation-record-store'
-import { readOrcadActivationTransaction } from './lanyd-activation-transaction-store'
+import { readLanydActivationTransaction } from './lanyd-activation-transaction-store'
 import {
-  initialOrcadActivationAdmissionCommand,
-  parseInitialOrcadActivationAdmission
+  initialLanydActivationAdmissionCommand,
+  parseInitialLanydActivationAdmission
 } from './lanyd-initial-activation-admission'
-import { orcadSnapshotPath } from './lanyd-incumbent-recovery'
-import type { OrcadSlotOptions } from './lanyd-recovery-slot'
+import { lanydSnapshotPath } from './lanyd-incumbent-recovery'
+import type { LanydSlotOptions } from './lanyd-recovery-slot'
 
-export type OrcadUnchangedStateRollback =
-  | { outcome: 'rolled-back'; record: OrcadActivationRecord }
+export type LanydUnchangedStateRollback =
+  | { outcome: 'rolled-back'; record: LanydActivationRecord }
   /** `retry` marks a refusal another run or a later boot may clear by itself. */
   | { outcome: 'refused'; code: string; retry: boolean; reason: string }
 
-export async function rollBackUnchangedOrcadActivation(
-  options: OrcadSlotOptions,
+export async function rollBackUnchangedLanydActivation(
+  options: LanydSlotOptions,
   input: {
     /** The unusable active slot; a record that moved on is not this caller's to roll back. */
     activeVersion: string
     /** Proves the exact predecessor and names a slot dir whose runtime can run the owner probe. */
     provePredecessor: (
-      record: OrcadActivationRecord
+      record: LanydActivationRecord
     ) => Promise<{ runtimeDir: string } | { refusal: string }>
     now?: () => Date
   }
-): Promise<OrcadUnchangedStateRollback> {
-  const refuse = (code: string, reason: string, retry = false): OrcadUnchangedStateRollback => ({
+): Promise<LanydUnchangedStateRollback> {
+  const refuse = (code: string, reason: string, retry = false): LanydUnchangedStateRollback => ({
     outcome: 'refused',
     code,
     retry,
     reason
   })
   try {
-    return await withOrcadActivationLock<OrcadUnchangedStateRollback>(
+    return await withLanydActivationLock<LanydUnchangedStateRollback>(
       options,
       async () => {
-        if (await readOrcadActivationTransaction(options)) {
+        if (await readLanydActivationTransaction(options)) {
           return refuse(
-            'orcad_boot_rollback_transaction_pending',
+            'lanyd_boot_rollback_transaction_pending',
             'An interrupted activation must be reconciled first.',
             true
           )
         }
-        const record = await readOrcadActivationRecordStrict(options)
+        const record = await readLanydActivationRecordStrict(options)
         if (record.active !== input.activeVersion) {
           return refuse(
-            'orcad_boot_rollback_record_changed',
+            'lanyd_boot_rollback_record_changed',
             'Another run changed the activation record.',
             true
           )
         }
         if (!record.snapshot) {
           return refuse(
-            'orcad_boot_rollback_snapshot_missing',
+            'lanyd_boot_rollback_snapshot_missing',
             'The activation record names no pre-activation snapshot.'
           )
         }
         const predecessor = await input.provePredecessor(record)
         if ('refusal' in predecessor) {
-          return refuse('orcad_boot_rollback_no_safe_predecessor', predecessor.refusal)
+          return refuse('lanyd_boot_rollback_no_safe_predecessor', predecessor.refusal)
         }
-        const owner = parseInitialOrcadActivationAdmission(
-          await execOrcadRemote(
+        const owner = parseInitialLanydActivationAdmission(
+          await execLanydRemote(
             options,
-            initialOrcadActivationAdmissionCommand(
+            initialLanydActivationAdmissionCommand(
               options.host,
               options.userDataDir,
               predecessor.runtimeDir,
@@ -87,34 +87,34 @@ export async function rollBackUnchangedOrcadActivation(
         if (owner.decision !== 'proceed') {
           return refuse(owner.code, owner.reason, true)
         }
-        const snapshotDir = orcadSnapshotPath(options, record.snapshot.dirName)
-        const comparison = await execOrcadRemote(
+        const snapshotDir = lanydSnapshotPath(options, record.snapshot.dirName)
+        const comparison = await execLanydRemote(
           options,
-          compareOrcadStateSnapshotCommand(
+          compareLanydStateSnapshotCommand(
             options.host,
             options.userDataDir,
             snapshotDir,
-            orcadRemoteBaseDir(options.host, options.remoteHome)
+            lanydRemoteBaseDir(options.host, options.remoteHome)
           )
         ).catch(() => '')
-        if (!orcadSnapshotIsUnchanged(comparison)) {
+        if (!lanydSnapshotIsUnchanged(comparison)) {
           return refuse(
-            ORCAD_RECOVERY_CHANGED_STATE_CODE,
+            LANYD_RECOVERY_CHANGED_STATE_CODE,
             `Profile state changed since the snapshot at ${snapshotDir} (or the comparison ` +
               'could not be made), so the previous build was not started against it. The ' +
               'snapshot is retained.'
           )
         }
         const rolledBack = withRolledBackVersion(record, (input.now ?? (() => new Date()))())
-        await writeOrcadActivationRecord(options, rolledBack)
+        await writeLanydActivationRecord(options, rolledBack)
         return { outcome: 'rolled-back', record: rolledBack }
       },
       () =>
-        refuse('orcad_boot_rollback_fence_held', 'Another run holds the activation fence.', true)
+        refuse('lanyd_boot_rollback_fence_held', 'Another run holds the activation fence.', true)
     )
   } catch (error) {
     return refuse(
-      'orcad_boot_rollback_unverifiable',
+      'lanyd_boot_rollback_unverifiable',
       `The rollback preconditions could not be verified: ${errorMessage(error)}`
     )
   }

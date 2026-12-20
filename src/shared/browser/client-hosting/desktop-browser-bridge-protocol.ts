@@ -68,7 +68,7 @@ export function desktopBrowserBridgeUnroutedMessage(
   reason?: DesktopBrowserBridgeUnroutedReason
 ): string {
   const prefix =
-    "This host's browser tabs browse from your desktop's own network, so its orca CLI cannot use them. Your host permission is still on;"
+    "This host's browser tabs browse from your desktop's own network, so its lany CLI cannot use them. Your host permission is still on;"
   if (reason === 'global') {
     return `${prefix} set ${DESKTOP_BROWSER_BRIDGE_ROUTING_SETTING_LABEL} to "SSH host" to restore browser control.`
   }

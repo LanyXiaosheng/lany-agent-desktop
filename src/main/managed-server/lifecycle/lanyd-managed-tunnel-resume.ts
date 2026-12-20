@@ -6,35 +6,35 @@ import {
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import type { OrcadManagedServing } from './lanyd-managed-serving'
+import type { LanydManagedServing } from './lanyd-managed-serving'
 import type { SshConnectionManager } from '../../ssh/connection/ssh-connection-manager'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
 import type { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import {
-  dropActiveOrcadTunnel,
+  dropActiveLanydTunnel,
   managedTunnelAccess,
-  recordActiveOrcadTunnel,
-  type ActiveOrcadTunnel
+  recordActiveLanydTunnel,
+  type ActiveLanydTunnel
 } from './lanyd-managed-tunnel-active'
 import {
   environmentForwardChecks,
-  forwardToVerifiedOrcad,
-  type OrcadManagedTunnelTargeting
+  forwardToVerifiedLanyd,
+  type LanydManagedTunnelTargeting
 } from './lanyd-managed-tunnel-target'
 
-export type OrcadManagedTunnelProbe = (
+export type LanydManagedTunnelProbe = (
   environment: KnownRuntimeEnvironment,
   timeoutMs: number
 ) => Promise<boolean>
 
-export type OrcadManagedServingCheck = (input: {
+export type LanydManagedServingCheck = (input: {
   environment: KnownRuntimeEnvironment
   target: SshTarget
   connection: SshConnection
   remotePort: number
-}) => Promise<OrcadManagedServing>
+}) => Promise<LanydManagedServing>
 
-export type OrcadManagedTunnelResumeOptions = {
+export type LanydManagedTunnelResumeOptions = {
   attempts: number
   resolveEnvironment: (
     environmentId: string
@@ -43,15 +43,15 @@ export type OrcadManagedTunnelResumeOptions = {
 }
 
 type ResumeRecoveryDependencies = {
-  active: Map<string, ActiveOrcadTunnel>
+  active: Map<string, ActiveLanydTunnel>
   forwards: SshPortForwardManager
   getConnectionManager: () => SshConnectionManager | null
   getManagerGeneration: () => number
   getTargetStore: () => ReturnType<typeof getSshTargetRegistryStore>
   inFlight: Map<string, Promise<void>>
   ownershipGenerations: Map<string, number>
-  probeTunnel?: OrcadManagedTunnelProbe
-  targeting: OrcadManagedTunnelTargeting
+  probeTunnel?: LanydManagedTunnelProbe
+  targeting: LanydManagedTunnelTargeting
   /** Drop moved-port forwards for the next ensure; never rebuild recursively. */
   checkServing?: (environment: KnownRuntimeEnvironment) => Promise<unknown>
 }
@@ -61,19 +61,19 @@ type ResolvedManagedTunnelEnvironment = {
   environment: KnownRuntimeEnvironment
 }
 
-export class OrcadManagedTunnelResumeRecovery {
-  private readonly probeTunnel: OrcadManagedTunnelProbe
+export class LanydManagedTunnelResumeRecovery {
+  private readonly probeTunnel: LanydManagedTunnelProbe
   private resumeInFlight: Promise<void> | null = null
 
   constructor(private readonly dependencies: ResumeRecoveryDependencies) {
-    this.probeTunnel = dependencies.probeTunnel ?? probeManagedOrcadTunnel
+    this.probeTunnel = dependencies.probeTunnel ?? probeManagedLanydTunnel
   }
 
   dispose(): void {
     this.resumeInFlight = null
   }
 
-  recover(options: OrcadManagedTunnelResumeOptions): Promise<void> {
+  recover(options: LanydManagedTunnelResumeOptions): Promise<void> {
     if (this.resumeInFlight) {
       return this.resumeInFlight
     }
@@ -101,9 +101,9 @@ export class OrcadManagedTunnelResumeRecovery {
 
   private async recoverActive(
     environmentId: string,
-    active: ActiveOrcadTunnel,
+    active: ActiveLanydTunnel,
     managerGeneration: number,
-    options: OrcadManagedTunnelResumeOptions
+    options: LanydManagedTunnelResumeOptions
   ): Promise<void> {
     const ownershipGeneration = this.dependencies.ownershipGenerations.get(environmentId) ?? 0
     for (let attempt = 0; attempt < options.attempts; attempt++) {
@@ -157,11 +157,11 @@ export class OrcadManagedTunnelResumeRecovery {
 
   private async reconnectAndRebuild(
     environment: KnownRuntimeEnvironment,
-    active: ActiveOrcadTunnel,
+    active: ActiveLanydTunnel,
     connectionManager: SshConnectionManager,
     ownershipGeneration: number,
     managerGeneration: number,
-    options: OrcadManagedTunnelResumeOptions
+    options: LanydManagedTunnelResumeOptions
   ): Promise<void> {
     await connectionManager.reconnect(active.targetId)
     if (
@@ -185,7 +185,7 @@ export class OrcadManagedTunnelResumeRecovery {
       return
     }
     if (currentActive === active) {
-      await dropActiveOrcadTunnel(
+      await dropActiveLanydTunnel(
         this.dependencies.active,
         this.dependencies.forwards,
         environment.id,
@@ -221,7 +221,7 @@ export class OrcadManagedTunnelResumeRecovery {
         this.stillOwned(environment.id, active, ownershipGeneration, managerGeneration) &&
         resolved !== null
     }
-    const forward = await forwardToVerifiedOrcad({
+    const forward = await forwardToVerifiedLanyd({
       targetId: active.targetId,
       connection: active.connection,
       forwards: this.dependencies.forwards,
@@ -235,7 +235,7 @@ export class OrcadManagedTunnelResumeRecovery {
       await (forward && this.dependencies.forwards.removeForwardAndWait(forward.id))
       return
     }
-    recordActiveOrcadTunnel(this.dependencies.active, environment.id, forward, {
+    recordActiveLanydTunnel(this.dependencies.active, environment.id, forward, {
       connection: active.connection,
       preferredPort: deployment.remotePort,
       sshTargetGeneration: active.sshTargetGeneration,
@@ -248,8 +248,8 @@ export class OrcadManagedTunnelResumeRecovery {
 
   private async resolveEnvironment(
     environmentId: string,
-    active: ActiveOrcadTunnel,
-    options: OrcadManagedTunnelResumeOptions
+    active: ActiveLanydTunnel,
+    options: LanydManagedTunnelResumeOptions
   ): Promise<ResolvedManagedTunnelEnvironment | null> {
     const environment = await options.resolveEnvironment(environmentId)
     const deployment = managedTunnelAccess(
@@ -268,7 +268,7 @@ export class OrcadManagedTunnelResumeRecovery {
 
   private stillOwned(
     environmentId: string,
-    active: ActiveOrcadTunnel,
+    active: ActiveLanydTunnel,
     ownershipGeneration: number,
     managerGeneration: number
   ): boolean {
@@ -281,7 +281,7 @@ export class OrcadManagedTunnelResumeRecovery {
   }
 }
 
-export async function probeManagedOrcadTunnel(
+export async function probeManagedLanydTunnel(
   environment: KnownRuntimeEnvironment,
   timeoutMs: number
 ): Promise<boolean> {

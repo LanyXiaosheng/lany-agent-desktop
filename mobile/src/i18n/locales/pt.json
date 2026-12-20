@@ -92,7 +92,7 @@
       "showDetails": "Mostrar detalhes",
       "loading": "Carregando sessões do agente…",
       "showAllAgents": "Mostrar todos os agentes",
-      "needsNewerOrca": "O histórico de sessões de agente requer uma versão mais recente."
+      "needsNewerLany": "O histórico de sessões de agente requer uma versão mais recente."
     },
     "resumeTarget": {
       "differentHost": "Esta sessão pertence a um host diferente. Abra um espaço de trabalho no mesmo host para retomá-la.",
@@ -192,7 +192,7 @@
       "openSettings": "Abrir Configurações",
       "pairingFailed": "Falha no pareamento: {{error}}",
       "pasteCodeMessage": "Copie o código que aparece abaixo do QR no seu computador.",
-      "pasteCodePlaceholder": "orca://pair?code=... ou cole o código",
+      "pasteCodePlaceholder": "lany://pair?code=... ou cole o código",
       "pasteCodeTitle": "Colar código de pareamento",
       "runtimeAccessLink": "Este link é para outro app do Lany Agent. Escaneie o código em Configurações → Mobile no seu computador ou execute lany pair --mobile no seu servidor.",
       "couldNotPair": "Não foi possível parear",
@@ -606,7 +606,7 @@
       "greenLead": "CI verde em",
       "at": "em"
     },
-    "orcaStop": {
+    "lanyStop": {
       "canContinue": "Você pode continuar nesta conversa.",
       "crash": "O Lany Agent ({{machine}}) parou inesperadamente enquanto esta resposta estava em andamento.",
       "quit": "O Lany Agent ({{machine}}) foi fechado enquanto esta resposta estava em andamento.",
@@ -783,7 +783,7 @@
       "notReportedMarker": "Não informado",
       "moreModels": "Mais modelos",
       "fewerModels": "Menos modelos",
-      "permissionModesNeedNewerOrca": "Todos os chats aqui usam as mesmas permissões. Escolher um modo por chat requer uma versão mais recente.",
+      "permissionModesNeedNewerLany": "Todos os chats aqui usam as mesmas permissões. Escolher um modo por chat requer uma versão mais recente.",
       "legacyTag": "Legado"
     },
     "stopButton": {
@@ -1521,8 +1521,8 @@
         "tools_one": "{{count}} ferramenta",
         "tools_other": "{{count}} ferramentas",
         "waitingForSignIn": "Aguardando login…",
-        "orcaRemoved": "Removido: reinicia na próxima mensagem",
-        "orcaChanged": "Alterado: reinicia na próxima mensagem"
+        "lanyRemoved": "Removido: reinicia na próxima mensagem",
+        "lanyChanged": "Alterado: reinicia na próxima mensagem"
       },
       "source": {
         "project": "Projeto",
@@ -1561,7 +1561,7 @@
       "pasteHint": "Quando o navegador chegar a uma página que não carrega, copie o endereço e cole aqui.",
       "manage": "Gerenciar servidores MCP",
       "stillFailing": "Continua falhando após reconectar.",
-      "needsNewerOrca": "Atualize o Lany Agent em {{host}} para gerenciar os servidores MCP aqui.",
+      "needsNewerLany": "Atualize o Lany Agent em {{host}} para gerenciar os servidores MCP aqui.",
       "pasteHintCopyLink": "Não foi possível abrir o navegador automaticamente. Toque em “Copiar link”, abra-o no navegador e cole o endereço final aqui."
     },
     "lookAroundOff": {
@@ -1957,7 +1957,7 @@
       "connectTitle": "Conecte sua conta do Jira",
       "connectMessage": "Navegue e comece a trabalhar nas suas issues atribuídas do Jira direto em Tarefas.",
       "connect": "Conectar Jira",
-      "needsNewerOrca": "O Jira requer uma versão mais recente."
+      "needsNewerLany": "O Jira requer uma versão mais recente."
     },
     "markdownBlocks": {
       "copyCode": "Copiar código",
@@ -2010,7 +2010,7 @@
       "loadingProjects": "Carregando projetos…",
       "newWorkspace": "Novo espaço de trabalho",
       "create": "Criar",
-      "branchChoiceNeedsNewerOrca": "Escolher um branch requer uma versão mais recente.",
+      "branchChoiceNeedsNewerLany": "Escolher um branch requer uma versão mais recente.",
       "noProjectsYet": "Ainda não há projetos"
     },
     "newWorktreeModal": {
@@ -2895,7 +2895,7 @@
       "downloading": "Baixando {{bytes}} de {{total}}",
       "loadFailed": "Não foi possível carregar a mídia",
       "loading": "Carregando mídia…",
-      "needsNewerOrca": "A pré-visualização de mídia requer uma versão mais recente.",
+      "needsNewerLany": "A pré-visualização de mídia requer uma versão mais recente.",
       "updateRequired": "Atualize o Lany Agent Mobile para reproduzir mídia neste espaço de trabalho",
       "unsupportedCodec": "Não foi possível reproduzir este arquivo de mídia. O codec pode não ser compatível com este dispositivo.",
       "changed": "O arquivo foi alterado durante o download. Tente a pré-visualização novamente"
@@ -2967,7 +2967,7 @@
       "openFailed": "Não foi possível abrir este PDF",
       "opening": "Abrindo PDF…",
       "updateRequired": "Atualize o Lany Agent Mobile para abrir PDFs",
-      "needsNewerOrca": "Abrir PDFs requer uma versão mais recente.",
+      "needsNewerLany": "Abrir PDFs requer uma versão mais recente.",
       "noViewer": "Nenhum app neste celular consegue abrir PDFs"
     },
     "documentPreview": {
@@ -2975,7 +2975,7 @@
       "updateRequired": "Atualize o Lany Agent Mobile para abrir documentos do Office",
       "opening": "Abrindo documento…",
       "open": "Abrir documento",
-      "needsNewerOrca": "Abrir documentos do Office requer uma versão mais recente.",
+      "needsNewerLany": "Abrir documentos do Office requer uma versão mais recente.",
       "noViewer": "Nenhum app neste celular consegue abrir este documento",
       "tooLarge": "Arquivos maiores que 256 MB não podem ser abertos no celular",
       "attachmentNeedsUpdate": "Atualize o Lany Agent Mobile para abrir anexos de chat em outro aplicativo."
@@ -3022,7 +3022,7 @@
       "showFor": "Mostrar automações de",
       "toggleFailed": "Não foi possível atualizar {{name}}",
       "pairComputer": "Pareie um desktop para ver e executar automações.",
-      "needsNewerOrca": "As automações precisam de uma versão mais recente.",
+      "needsNewerLany": "As automações precisam de uma versão mais recente.",
       "loading": "Carregando automações…"
     },
     "listFooter": {
@@ -3095,7 +3095,7 @@
         "items_other": "{{count}} itens"
       },
       "pairComputer": "Pareie um computador para ver os bots dele aqui.",
-      "needsNewerOrca": "Os bots precisam de uma versão mais recente.",
+      "needsNewerLany": "Os bots precisam de uma versão mais recente.",
       "search": "Buscar bots",
       "filterNeedsYou": "Só o que precisa de você",
       "filterPaused": "Pausados",
@@ -3158,7 +3158,7 @@
       "updateStepsServiceManager": "Atualize-o pelo gerenciador de pacotes ou pelo gerenciador de serviços.",
       "updateStepsSourceCheckout": "Atualize-o a partir do seu checkout de origem.",
       "updateStepsServer": "Atualize o Lany Agent no servidor e depois reinicie-o.",
-      "orcaVersion": "Versão do Lany Agent",
+      "lanyVersion": "Versão do Lany Agent",
       "computerNotFound": "Este computador não está na lista deste celular.",
       "goBack": "Voltar",
       "name": "Nome",
@@ -3190,17 +3190,17 @@
       "title": "Atualizações",
       "updateAll": "Atualizar todos",
       "doneNote": "Os itens atualizados saem da lista na próxima vez que você abrir esta tela.",
-      "orca": "Lany Agent",
+      "lany": "Lany Agent",
       "updatingTo": "Atualizando para {{version}}…",
       "hide": "Ocultar",
       "version": "Versão",
-      "updateOrca": "Atualizar o Lany Agent",
+      "updateLany": "Atualizar o Lany Agent",
       "restarting": "Reiniciando o Lany Agent em {{host}}…",
       "notBack": "{{host}} ainda não voltou",
       "mayStillInstall": "A instalação ainda pode estar em andamento.",
       "checkAgain": "Verificar novamente",
       "couldntUpdate": "Não foi possível atualizar",
-      "restartOrca": "Reiniciar o Lany Agent",
+      "restartLany": "Reiniciar o Lany Agent",
       "downloading": "Baixando",
       "percent": "{{percent}}%",
       "download": "Baixar",
@@ -4070,7 +4070,7 @@
     },
     "contentRow": {
       "dismissCreationWarning": "Dispensar aviso de criação do espaço de trabalho",
-      "setupNeedsNewerOrca": "A configuração foi aprovada. Executá-la aqui requer uma versão mais recente.",
+      "setupNeedsNewerLany": "A configuração foi aprovada. Executá-la aqui requer uma versão mais recente.",
       "dismissSetupUpdateNotice": "Dispensar aviso de atualização"
     },
     "diffLineRow": {
@@ -4089,7 +4089,7 @@
       "reviewNotesLoadFailed": "Não foi possível carregar as notas de revisão",
       "commitLoadFailed": "Não foi possível carregar este commit",
       "commitDiffUnavailable": "O diff do commit não está disponível.",
-      "needsNewerOrca": "A revisão requer uma versão mais recente."
+      "needsNewerLany": "A revisão requer uma versão mais recente."
     },
     "diffReviewQueue": {
       "committedOnBranch": "Commitado na branch",
@@ -4413,7 +4413,7 @@
       "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "Longo demais para salvar.",
       "terminalCommand": "Comando de Terminal",
-      "longerPromptsNeedNewerOrca": "Longo demais para este computador. Prompts mais longos requerem uma versão mais recente."
+      "longerPromptsNeedNewerLany": "Longo demais para este computador. Prompts mais longos requerem uma versão mais recente."
     },
     "quickCommandLaunch": {
       "defaultLabel": "Comando rápido",
@@ -4695,7 +4695,7 @@
       "cannotRunHere": "O Lany Agent não pode executar este agente em um chat aqui.",
       "capacity": "O Lany Agent no computador que executa este chat atingiu um limite de requisições. Atualize o Lany Agent lá e tente novamente.",
       "chatNotFound": "O Lany Agent não consegue encontrar este chat.",
-      "chatSavedByNewerOrca": "Este chat foi salvo por uma versão mais recente do Lany Agent.",
+      "chatSavedByNewerLany": "Este chat foi salvo por uma versão mais recente do Lany Agent.",
       "clearAfterAnswer": "Responda à pergunta ou ao pedido de aprovação do agente e execute /clear.",
       "clearAfterRetry": "Tente enviar sua mensagem anterior novamente e execute /clear.",
       "clearAfterSending": "Sua mensagem anterior ainda está sendo enviada. Execute /clear após o envio.",
@@ -4746,7 +4746,7 @@
       "restartFailed": "Não foi possível reiniciar o agente.",
       "runClearWhenDone": "Execute /clear quando terminar.",
       "runCompactWhenDone": "Execute /compact quando terminar.",
-      "savedByNewerOrca": "Os chats foram salvos por uma versão mais recente do Lany Agent.",
+      "savedByNewerLany": "Os chats foram salvos por uma versão mais recente do Lany Agent.",
       "sendOutcomeLost": "O Lany Agent não conseguiu confirmar que sua mensagem chegou ao agente. Verifique o chat e envie-a novamente, se necessário.",
       "settleEarlierMessage": "Aguarde o envio da sua mensagem anterior ou tente enviá-la novamente.",
       "shortenMessage": "Encurte ou divida a mensagem e envie novamente.",
@@ -4759,8 +4759,8 @@
       "turnActive": "O agente ainda está respondendo.",
       "unreachable": "O Lany Agent não conseguiu se conectar ao agente.",
       "unsupported": "Isto exige uma versão mais recente do Lany Agent no computador que executa este chat. Atualize o Lany Agent lá e tente novamente.",
-      "updateOrcaToKeepUsing": "Atualize o Lany Agent para continuar usando-os.",
-      "updateOrcaToOpenChat": "Atualize o Lany Agent para abri-lo.",
+      "updateLanyToKeepUsing": "Atualize o Lany Agent para continuar usando-os.",
+      "updateLanyToOpenChat": "Atualize o Lany Agent para abri-lo.",
       "waitForBackgroundTasks": "Aguarde a conclusão das tarefas em segundo plano.",
       "waitForCommand": "Aguarde a conclusão do /compact ou /clear.",
       "waitForStart": "Aguarde o agente terminar de iniciar.",
@@ -4854,7 +4854,7 @@
       "outsideWorkspace": "Este arquivo está fora do espaço de trabalho. Abra-o no computador para visualizá-lo."
     },
     "linkActionSheet": {
-      "openInOrca": "Abrir no navegador do Lany Agent",
+      "openInLany": "Abrir no navegador do Lany Agent",
       "openInBrowser": "Abrir no navegador do sistema",
       "copyLink": "Copiar link"
     },
@@ -4912,7 +4912,7 @@
       "default": "Padrão",
       "workspaceDefault": "Padrão do espaço de trabalho"
     },
-    "orcaCommands": {
+    "lanyCommands": {
       "desktopOnly": "Disponível no app desktop"
     },
     "terminalInputActions": {
@@ -5117,7 +5117,7 @@
       "loadFailed": "Não foi possível carregar as configurações de entrega. Reabra esta tela para tentar novamente.",
       "saveFailed": "Não foi possível salvar as configurações de entrega. Tente novamente.",
       "updateDesktopHint": "Pareie um host atualizado para receber notificações neste celular.",
-      "needsNewerOrca": "As notificações neste celular requerem uma versão mais recente."
+      "needsNewerLany": "As notificações neste celular requerem uma versão mais recente."
     },
     "notificationDisplayTest": {
       "accepted": "O serviço de notificações push do Lany Agent aceitou o teste. Verifique se a notificação chegou.",
@@ -5143,7 +5143,7 @@
       "noToken": "Nenhum token push está disponível neste telefone.",
       "registrationPending": "O registro push ainda não está pronto neste computador. Tente novamente em instantes.",
       "liveFallbackScheduled": "{{reason}} Teste local agendado. Verifique a notificação. Os alertas ao vivo estão disponíveis enquanto o Lany Agent estiver em execução e conectado.",
-      "needsNewerOrca": "As notificações push requerem uma versão mais recente."
+      "needsNewerLany": "As notificações push requerem uma versão mais recente."
     },
     "notificationSettingsScreen": {
       "description": "Receba notificações neste dispositivo quando um agente precisar da sua resposta ou concluir uma tarefa.",
@@ -5368,7 +5368,7 @@
       "reconnectingToComputer": "Reconectando…",
       "noChanges": "Nenhuma alteração",
       "regenerateHint": "Limpe a mensagem para gerar novamente.",
-      "stageAllNeedsNewerOrca": "Preparar todas as alterações requer uma versão mais recente. Nada foi preparado."
+      "stageAllNeedsNewerLany": "Preparar todas as alterações requer uma versão mais recente. Nada foi preparado."
     },
     "createPrAction": {
       "checkingStatus": "Verificando status de review…",
@@ -5519,7 +5519,7 @@
     },
     "loaders": {
       "loadFailed": "Não foi possível carregar o controle de versão",
-      "needsNewerOrca": "O controle de versão precisa de uma versão mais recente."
+      "needsNewerLany": "O controle de versão precisa de uma versão mais recente."
     },
     "modals": {
       "discardButton": "Descartar",
@@ -6046,7 +6046,7 @@
     },
     "listSurface": {
       "connectLinearButton": "Conectar Linear",
-      "needsNewerOrca": "As tarefas precisam de uma versão mais recente.",
+      "needsNewerLany": "As tarefas precisam de uma versão mais recente.",
       "connectLinearMessage": "Veja as issues do Linear atribuídas a você e comece a trabalhar nelas diretamente em Tarefas.",
       "connectLinearTitle": "Conecte sua conta do Linear",
       "jiraStatusFailed": "Falha ao ler o status do Jira"
@@ -6168,11 +6168,11 @@
       "projectSubtitle": "Projeto do GitHub · {{repository}}{{itemNumber}}",
       "pullRequest": "Pull request",
       "reopenItem": "Reabrir item",
-      "repositoryNotInOrca": "Repositório não está no Lany Agent",
+      "repositoryNotInLany": "Repositório não está no Lany Agent",
       "status": "Status",
       "type": "Tipo",
       "workspaceCreationRequirement": "Espaços de trabalho só podem ser criados a partir de issues e pull requests do GitHub.",
-      "notInOrca": "Não está no Lany Agent",
+      "notInLany": "Não está no Lany Agent",
       "cloneTo": "Clonar em {{host}}",
       "chooseItsFolder": "Escolher a pasta…"
     },
@@ -6469,7 +6469,7 @@
       "updateHost": "Atualize o Lany Agent neste host para navegar pelo Jira no celular."
     },
     "github": {
-      "needsNewerOrca": "Editar itens do GitHub requer uma versão mais recente.",
+      "needsNewerLany": "Editar itens do GitHub requer uma versão mais recente.",
       "repositoryServer": "o servidor que executa este repositório"
     },
     "trackerAccount": {
@@ -6909,9 +6909,9 @@
       "reset": "Redefinir",
       "done": "Concluído",
       "noMatchingRuns": "Nenhuma execução correspondente",
-      "needsNewerOrca": "Necessário para executar automações aqui",
+      "needsNewerLany": "Necessário para executar automações aqui",
       "chooseHost": "Automações em {{host}}, escolha outro host",
-      "agentVerificationNeedsNewerOrca": "Verificar os agentes deste projeto requer uma versão mais recente.",
+      "agentVerificationNeedsNewerLany": "Verificar os agentes deste projeto requer uma versão mais recente.",
       "once": "Uma vez"
     },
     "orphanIssues": {
@@ -7401,7 +7401,7 @@
   },
   "bots": {
     "link": {
-      "updateOrca": "Atualize o Lany Agent",
+      "updateLany": "Atualize o Lany Agent",
       "openRequestFailed": "Não foi possível abrir o pedido",
       "botNotFound": "Bot não encontrado",
       "openOn": "Abrir {{name}} em",
@@ -7425,7 +7425,7 @@
       "unreachableSingle": "Não foi possível conectar a {{name}}. Verifique se o Lany Agent está aberto nele e tente novamente.",
       "workspaceUnavailable": "O espaço de trabalho desta conversa não está mais disponível em {{name}}.",
       "workspaceUnavailableUnnamed": "O espaço de trabalho desta conversa não está mais disponível no seu computador.",
-      "needsNewerOrca": "Abrir este link requer uma versão mais recente.",
+      "needsNewerLany": "Abrir este link requer uma versão mais recente.",
       "itemNotOpened": "Não é possível abrir isto",
       "itemNotOwner": "Este trabalho é acompanhado no Lany Agent do proprietário. Só o proprietário do agente pode abri-lo.",
       "itemMissing": "Esse item não está neste computador."
@@ -7469,7 +7469,7 @@
       "deleteBot": "Excluir bot…",
       "accountChecking": "Verificando…",
       "signedOut": "Sessão do Lany Agent encerrada",
-      "orcaAccount": "Conta do Lany Agent",
+      "lanyAccount": "Conta do Lany Agent",
       "folder": "Pasta",
       "copyPath": "Copiar caminho",
       "pathCopied": "Caminho copiado",
@@ -7665,7 +7665,7 @@
       "starting": "Iniciando…",
       "peerReadReplyFrom": "{{reader}} leu a resposta de {{peer}}",
       "stopValue": "Parar {{value0}}",
-      "peerNeedsNewerOrca": "Adicionar os bots dele a um grupo requer uma versão mais recente.",
+      "peerNeedsNewerLany": "Adicionar os bots dele a um grupo requer uma versão mais recente.",
       "stoppedBeforeReply": "Interrompido antes de responder",
       "noReply": "Encerrado sem resposta",
       "continuedInNextMessage": "Continuou com a sua próxima mensagem",
@@ -7678,7 +7678,7 @@
       "title": "Modelos de bots",
       "blank": "Bot em branco",
       "blankLine": "Diga no primeiro chat para que ele serve.",
-      "byOrca": "{{category}} · pelo Lany Agent",
+      "byLany": "{{category}} · pelo Lany Agent",
       "useTemplate": "Usar modelo…",
       "firstChat": "O que ele faz primeiro",
       "needsSetup": "Precisa de configuração",
@@ -8670,7 +8670,7 @@
       "copiedKey": "Chave copiada",
       "back": "Voltar para Webhooks",
       "hookCount_many": "{{count}} hooks",
-      "needsNewerOrca": "Os webhooks requerem uma versão mais recente.",
+      "needsNewerLany": "Os webhooks requerem uma versão mais recente.",
       "startsAutomation": "“{{automation}}” · {{results}}"
     },
     "errors": {
@@ -8875,7 +8875,7 @@
       "valueNew": "Novo valor",
       "valueSaved": "Salvo",
       "hostMcpServers": "Seus servidores MCP",
-      "signInNeedsNewerOrca": "Entrar em apps requer uma versão mais recente.",
+      "signInNeedsNewerLany": "Entrar em apps requer uma versão mais recente.",
       "lostLogin": "O login ou a chave salvos estão ausentes"
     },
     "handToBot": {
@@ -8932,7 +8932,7 @@
       "more": "Mais ações",
       "makeNew": "Criar um novo bot em vez disso",
       "folderItems_many": "{{count}} itens",
-      "needsNewerOrca": "Importar bots requer uma versão mais recente."
+      "needsNewerLany": "Importar bots requer uma versão mais recente."
     },
     "saveFailed": "Não foi possível salvar",
     "sheet": {
@@ -9264,7 +9264,7 @@
         "originAnonymous": "De um link compartilhado",
         "back": "Voltar",
         "continue": "Continuar",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "https://app.lanyxiaosheng.com/bots/share/…",
         "link": "Link",
         "paste": "Colar",
         "have": "Você já tem este bot",
@@ -9477,7 +9477,7 @@
       "botsOffOn": "Os bots estão desativados em {{host}}",
       "updateDesktopFirst": "Primeiro, atualize o Lany Agent em {{host}}",
       "checking": "Verificando…",
-      "longerPurposeNeedsNewerOrca": "Para que serve passa de 200 caracteres. Encurte ou atualize para textos mais longos.",
+      "longerPurposeNeedsNewerLany": "Para que serve passa de 200 caracteres. Encurte ou atualize para textos mais longos.",
       "agentAsked": "{{bot}} pediu {{agent}}.",
       "agentAskedUnavailableOn": "{{bot}} pediu {{agent}}, que {{computer}} não consegue executar."
     },
@@ -9595,8 +9595,8 @@
       "postAs": {
         "title": "Publicar como",
         "changeOn": "Altere em {{host}}",
-        "orcaUser": "Usuário do Lany Agent",
-        "viaOrca": "{{name}} (via Lany Agent)",
+        "lanyUser": "Usuário do Lany Agent",
+        "viaLany": "{{name}} (via Lany Agent)",
         "sample": "Pode publicar depois disso",
         "linePlain": "Quando você responde a uma thread do Slack pelo Lany Agent, a resposta é publicada como {{name}}.",
         "approve": "Aprovar no Slack",
@@ -9893,8 +9893,8 @@
         "description": "Escolha como {{bot}} entra no seu Gmail, Agenda e Drive.",
         "self": "Auto-hospedado",
         "selfNote": "Seu próprio app do Google.",
-        "orca": "Hospedado pelo Lany Agent",
-        "orcaNote": "Entre com o Google.",
+        "lany": "Hospedado pelo Lany Agent",
+        "lanyNote": "Entre com o Google.",
         "soon": "Em breve"
       },
       "importFromTeam": "Importar um arquivo de configuração da sua equipe",
@@ -9970,7 +9970,7 @@
       "tidyUp": "Arrumação"
     },
     "list": {
-      "updateOrcaOn": "Atualize o Lany Agent em {{host}}",
+      "updateLanyOn": "Atualize o Lany Agent em {{host}}",
       "cantReach": "Não foi possível acessar {{host}}. Os bots dele aparecem quando ele voltar.",
       "waitingFor": "Aguardando {{host}}…",
       "notConnected": "{{host}} não está conectado. Verifique no seu computador.",
@@ -10116,8 +10116,8 @@
     "signIn": "Entrar",
     "projectsOnly": "Somente {{projects}}",
     "moreFor": "Mais para {{name}}",
-    "moveToOrca": "Mover para o Lany Agent",
-    "copyToOrca": "Copiar para o Lany Agent",
+    "moveToLany": "Mover para o Lany Agent",
+    "copyToLany": "Copiar para o Lany Agent",
     "signInAgain": "Entrar novamente",
     "signOut": "Sair",
     "workspaces": "Espaços de trabalho",
@@ -10273,8 +10273,8 @@
     "antigravityKeychainUnanswered": "O chaveiro não respondeu. Desbloqueie-o e tente novamente.",
     "antigravityKeychainDenied": "O acesso do Lany Agent ao login do agy no chaveiro foi negado. Permita quando solicitado para mostrar ou trocar de conta.",
     "antigravityMultipleSignInRequests": "O Antigravity iniciou mais de uma solicitação de login do Google.",
-    "orcaAccountOrgPolicyInvalid": "Este dispositivo tem uma política de organização inválida ({{error}}). Entre em contato com seu administrador de TI.",
-    "orcaAccountOrgNotApproved": "Este dispositivo é gerenciado pela sua organização. Entre com uma conta pertencente a uma organização aprovada.",
+    "lanyAccountOrgPolicyInvalid": "Este dispositivo tem uma política de organização inválida ({{error}}). Entre em contato com seu administrador de TI.",
+    "lanyAccountOrgNotApproved": "Este dispositivo é gerenciado pela sua organização. Entre com uma conta pertencente a uma organização aprovada.",
     "gitAmInProgress": "Conclua ou aborte o git am em andamento antes de fazer commit.",
     "noMergeInProgress": "Não há nenhum merge em andamento.",
     "googleSignInNetwork": "O Lany Agent não conseguiu contatar o Google a partir deste computador. Verifique sua VPN, proxy ou inspeção HTTPS e tente novamente.",

@@ -30,26 +30,26 @@ import {
   type TeamUpdatePolicy
 } from '../../updater/releases/updater-release-policy'
 import {
-  fetchOrcadReleasePublishedAtMs,
-  fetchQualifyingOrcadReleases,
+  fetchLanydReleasePublishedAtMs,
+  fetchQualifyingLanydReleases,
   isLowestMinimumReleaseExemption,
-  type OrcadUpdatePolicyFetch
+  type LanydUpdatePolicyFetch
 } from './lanyd-release-age-policy'
 
-export type { OrcadUpdatePolicyFetch } from './lanyd-release-age-policy'
+export type { LanydUpdatePolicyFetch } from './lanyd-release-age-policy'
 
 export const REMOTE_UPDATE_SERVER_POLICY_BLOCKED_CODE = 'remote_update_server_policy_blocked'
 
 const POLICY_BLOCKED_STATUS_MESSAGE =
   "This server's administrator policy does not allow this update."
 
-export type OrcadPinnedVersionVerdict =
+export type LanydPinnedVersionVerdict =
   | 'allow'
   | 'blocked'
   | 'age-unknown'
   | { delayed: DelayedUpdate }
 
-export function orcadTeamUpdatePolicy(appVersion: string): TeamUpdatePolicy | undefined {
+export function lanydTeamUpdatePolicy(appVersion: string): TeamUpdatePolicy | undefined {
   return applyEmergencyUpdateFloor(
     getActiveTeamCapabilities()?.teamPolicy,
     getEmergencyUpdateFloor(),
@@ -57,7 +57,7 @@ export function orcadTeamUpdatePolicy(appVersion: string): TeamUpdatePolicy | un
   )
 }
 
-export function watchOrcadEmergencyFloor(): () => void {
+export function watchLanydEmergencyFloor(): () => void {
   let syncEmergencyFloor: ((governed: boolean) => void) | null = null
   const sync = (): void => {
     const governed = getActiveTeamCapabilities() !== undefined
@@ -74,7 +74,7 @@ export function watchOrcadEmergencyFloor(): () => void {
   }
 }
 
-export function orcadPolicyErrorStatus(message: string): {
+export function lanydPolicyErrorStatus(message: string): {
   message: string
   messageCode?: string
   retryable: boolean
@@ -88,11 +88,11 @@ export function orcadPolicyErrorStatus(message: string): {
   return { message, retryable: true }
 }
 
-export function orcadRemoteUpdateSupport(
+export function lanydRemoteUpdateSupport(
   appVersion: string,
   availableSupport: RemoteServerUpdateSupport
 ): RemoteServerUpdateSupport {
-  return isTeamUpdatesDisabled(orcadTeamUpdatePolicy(appVersion), appVersion)
+  return isTeamUpdatesDisabled(lanydTeamUpdatePolicy(appVersion), appVersion)
     ? {
         installMode: availableSupport.installMode,
         automatic: false,
@@ -103,7 +103,7 @@ export function orcadRemoteUpdateSupport(
 
 function isNotNewerWhenEnabled(appVersion: string, normalized: string | undefined): boolean {
   return (
-    !isTeamUpdatesDisabled(orcadTeamUpdatePolicy(appVersion), appVersion) &&
+    !isTeamUpdatesDisabled(lanydTeamUpdatePolicy(appVersion), appVersion) &&
     normalized !== undefined &&
     isValidVersion(normalized) &&
     isValidVersion(appVersion) &&
@@ -111,16 +111,16 @@ function isNotNewerWhenEnabled(appVersion: string, normalized: string | undefine
   )
 }
 
-export async function resolveOrcadPolicyCheckStatus(
+export async function resolveLanydPolicyCheckStatus(
   appVersion: string,
   targetTag: string,
-  fetchFn: OrcadUpdatePolicyFetch | undefined,
+  fetchFn: LanydUpdatePolicyFetch | undefined,
   signal: AbortSignal
 ): Promise<UpdateStatus | null> {
   if (isNotNewerWhenEnabled(appVersion, normalizeTagToVersion(targetTag.trim()))) {
     return { state: 'not-available', userInitiated: true }
   }
-  const verdict = await checkOrcadPinnedVersion(appVersion, targetTag, { fetch: fetchFn, signal })
+  const verdict = await checkLanydPinnedVersion(appVersion, targetTag, { fetch: fetchFn, signal })
   signal.throwIfAborted()
   if (verdict === 'allow') {
     return null
@@ -139,7 +139,7 @@ export async function resolveOrcadPolicyCheckStatus(
   return { state: 'not-available', userInitiated: true, delayedUpdate: verdict.delayed }
 }
 
-export function assertOrcadPinnedVersionAllowed(
+export function assertLanydPinnedVersionAllowed(
   appVersion: string,
   version: string | undefined
 ): void {
@@ -157,13 +157,13 @@ export function assertOrcadPinnedVersionAllowed(
   }
 }
 
-export async function assertOrcadInstallAllowed(
+export async function assertLanydInstallAllowed(
   appVersion: string,
   version: string,
-  fetchFn: OrcadUpdatePolicyFetch | undefined,
+  fetchFn: LanydUpdatePolicyFetch | undefined,
   signal: AbortSignal
 ): Promise<void> {
-  const verdict = await checkOrcadPinnedVersion(appVersion, version, { fetch: fetchFn, signal })
+  const verdict = await checkLanydPinnedVersion(appVersion, version, { fetch: fetchFn, signal })
   signal.throwIfAborted()
   if (verdict === 'age-unknown') {
     throw new Error(updaterFailureText('updateServerUnreachable'))
@@ -173,11 +173,11 @@ export async function assertOrcadInstallAllowed(
   }
 }
 
-export async function checkOrcadPinnedVersion(
+export async function checkLanydPinnedVersion(
   appVersion: string,
   version: string | undefined,
-  options?: { fetch?: OrcadUpdatePolicyFetch; now?: () => number; signal?: AbortSignal }
-): Promise<OrcadPinnedVersionVerdict> {
+  options?: { fetch?: LanydUpdatePolicyFetch; now?: () => number; signal?: AbortSignal }
+): Promise<LanydPinnedVersionVerdict> {
   const teamPolicy = getActiveTeamCapabilities()?.teamPolicy
   const emergencyFloor = getEmergencyUpdateFloor()
   const effectiveTeam = applyEmergencyUpdateFloor(teamPolicy, emergencyFloor, appVersion)
@@ -204,20 +204,20 @@ export async function checkOrcadPinnedVersion(
   if (selection.delayDays <= 0) {
     return 'allow'
   }
-  const fetchFn: OrcadUpdatePolicyFetch =
+  const fetchFn: LanydUpdatePolicyFetch =
     options?.fetch ?? ((url, init) => getMainHttpClient().fetch(url, init))
   const delayMs = updateDelayDaysToMs(selection.delayDays)
   const cutoffMs = (options?.now ?? Date.now)() - delayMs
   const releases =
     selection.minimumVersion !== undefined
-      ? await fetchQualifyingOrcadReleases(selection.includePrerelease, fetchFn, options?.signal)
+      ? await fetchQualifyingLanydReleases(selection.includePrerelease, fetchFn, options?.signal)
       : undefined
   if (releases === null) {
     return 'age-unknown'
   }
   const publishedAtMs =
     releases?.find((entry) => compareVersions(entry.version, normalized) === 0)?.publishedAtMs ??
-    (await fetchOrcadReleasePublishedAtMs(`v${normalized}`, fetchFn, options?.signal))
+    (await fetchLanydReleasePublishedAtMs(`v${normalized}`, fetchFn, options?.signal))
   if (publishedAtMs === null) {
     return 'age-unknown'
   }

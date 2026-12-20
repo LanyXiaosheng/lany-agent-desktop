@@ -3,7 +3,7 @@ description: Build optional standalone Bun AOT lany-runtime release asset and SH
 
 inputs:
   out-dir:
-    description: Output directory for orca-runtime-<platform>-<arch>[.exe] and .sha256
+    description: Output directory for lany-runtime-<platform>-<arch>[.exe] and .sha256
     required: false
     default: .build/bun-aot-runtime
 

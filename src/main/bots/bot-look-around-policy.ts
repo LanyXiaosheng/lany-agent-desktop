@@ -35,7 +35,7 @@ export const REPLY_ONLY_REFUSAL = 'A tidy-up only replies: everything it needs i
 
 /** Read-only commands, by program then subcommand words; the subcommand must come first. */
 const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
-  orca: [
+  lany: [
     ['slack', 'find'],
     ['slack', 'read'],
     ['slack', 'check'],
@@ -71,7 +71,7 @@ const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
 /** Arguments that make an otherwise-read command write, run something, or send something. */
 const REFUSED_ARGUMENTS: Record<string, (word: string) => boolean> = {
   // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another Lany Agent.
-  orca: (word) =>
+  lany: (word) =>
     /^--(join|download|out|offer)/.test(word) ||
     CLI_GLOBAL_VALUE_FLAGS.some((flag) => word === `--${flag}` || word.startsWith(`--${flag}=`)),
   // Bundled short flags (`-iXPOST`, `-if`) count: any single-dash word naming X, f or F.
@@ -143,7 +143,7 @@ function partRefusal(part: string, shell: LookAroundShell): string | null {
   const read = part.replace(TRAILING_REDIRECT[shell], '')
   const inner =
     shell === 'bash' && read.startsWith(BOT_CLI_PREFIX)
-      ? `orca ${read.slice(BOT_CLI_PREFIX.length)}`
+      ? `lany ${read.slice(BOT_CLI_PREFIX.length)}`
       : read
   const parsed = words(inner)
   if (!parsed) {

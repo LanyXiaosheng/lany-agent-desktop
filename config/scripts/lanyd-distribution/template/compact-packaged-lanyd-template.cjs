@@ -13,9 +13,9 @@ const {
 } = require('node:fs')
 const { extname, join } = require('node:path')
 const {
-  ORCAD_TEMPLATE_MANIFEST_FILENAME
+  LANYD_TEMPLATE_MANIFEST_FILENAME
 } = require('../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts')
-const { verifyPackagedOrcadTemplate } = require('./verify-packaged-lanyd-template.cjs')
+const { verifyPackagedLanydTemplate } = require('./verify-packaged-lanyd-template.cjs')
 
 // Only deduplicate non-signable data/JS/web assets so post-afterPack macOS/Windows code signers never mutate shared files.
 const NON_SIGNABLE_COMMON_EXTENSIONS = new Set([
@@ -85,10 +85,10 @@ function pruneEmptyDirs(dir, rootDir) {
  * in the desktop's copy of `lanyd-template` against `Resources/`. Only regular, non-symlink files
  * whose SHA-256 matches the template manifest are shared.
  */
-function compactPackagedOrcadTemplate(resourcesDir) {
+function compactPackagedLanydTemplate(resourcesDir) {
   const templateDir = join(resourcesDir, 'lanyd-template')
-  const manifestPath = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
-  verifyPackagedOrcadTemplate(resourcesDir)
+  const manifestPath = join(templateDir, LANYD_TEMPLATE_MANIFEST_FILENAME)
+  verifyPackagedLanydTemplate(resourcesDir)
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 
   const packagedCommonPaths = { ...manifest.packagedCommonPaths }
@@ -130,7 +130,7 @@ function compactPackagedOrcadTemplate(resourcesDir) {
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
     pruneEmptyDirs(templateDir, templateDir)
   }
-  verifyPackagedOrcadTemplate(resourcesDir)
+  verifyPackagedLanydTemplate(resourcesDir)
   if (removedCount > 0) {
     console.log(
       `[compact-packaged-lanyd-template] OK — deduplicated ${removedCount} common file(s) (-${(removedBytes / (1024 * 1024)).toFixed(2)} MiB)`
@@ -140,5 +140,5 @@ function compactPackagedOrcadTemplate(resourcesDir) {
 }
 
 module.exports = {
-  compactPackagedOrcadTemplate
+  compactPackagedLanydTemplate
 }

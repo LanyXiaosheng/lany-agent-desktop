@@ -46,7 +46,7 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
     'cursor_metadata_title_rows_version',
     `instr(rows.session, '"agent":"cursor"') > 0 AND instr(rows.session, '"title":"<') > 0`
   ],
-  ['orca_journal_context_clear_rows_version', "rows.path GLOB '*#orca-journal:*'"],
+  ['lany_journal_context_clear_rows_version', "rows.path GLOB '*#lany-journal:*'"],
   [
     'opencode_cache_tokens_rows_version',
     `instr(rows.session, '"agent":"opencode"') > 0 OR instr(rows.session, '"agent":"opencode2"') > 0 OR instr(rows.session, '"agent":"zcode"') > 0`
@@ -66,7 +66,7 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
     `instr(rows.session, '"agent":"codex"') > 0 AND (instr(rows.session, '"title":"#') > 0 OR instr(rows.session, '"title":"<') > 0 OR instr(rows.session, '"lastUserPrompt":"#') > 0 OR instr(rows.session, '"lastUserPrompt":"<') > 0 OR instr(rows.session, '"role":"user","text":"#') > 0 OR instr(rows.session, '"role":"user","text":"<') > 0)`
   ],
   // Lany Agent context turns also counted toward messageCount, which no cached field reveals.
-  ['antigravity_orca_context_rows_version', `instr(rows.session, '"agent":"antigravity"') > 0`],
+  ['antigravity_lany_context_rows_version', `instr(rows.session, '"agent":"antigravity"') > 0`],
   // Copilot rows that counted subagent turns; their resume points drop as orphans on open.
   ['copilot_subagent_rows_version', `instr(rows.session, '"agent":"copilot"') > 0`],
   // Droid rows that counted user_only/llm_only messages; their resume points drop as orphans on open.

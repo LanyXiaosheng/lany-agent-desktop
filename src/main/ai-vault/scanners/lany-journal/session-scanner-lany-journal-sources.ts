@@ -5,7 +5,7 @@ import type {
   AiVaultScanIssue
 } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { createAiVaultScopeCwdMatcher } from '../../../../shared/ai-vault/scanning/ai-vault-scope-cwd-match'
-import { buildOrcaJournalSessionPath } from '../../../../shared/ai-vault/session-display/lany-journal-session-path'
+import { buildLanyJournalSessionPath } from '../../../../shared/ai-vault/session-display/lany-journal-session-path'
 import type {
   AiVaultScanOptions,
   FileWithMtime,
@@ -15,22 +15,22 @@ import { scopeOnlyScan } from '../../scope/session-scope-cwd'
 import { isMissingTranscriptPathError } from '../../discovery/session-path-absence'
 import { recordSessionScanIssue, scanIssueTextFromError } from '../../parsing/session-scan-issues'
 import { throwIfAiVaultScanCancelled } from '../../scan-lifecycle/ai-vault-scan-cancellation'
-import type { OrcaJournalDiscoveryRow } from './lany-journal-sqlite-protocol'
+import type { LanyJournalDiscoveryRow } from './lany-journal-sqlite-protocol'
 import {
   nativePathsCoverSession,
   nativeSearchableCoverage
 } from './session-scanner-lany-journal-coverage'
-import { discoverOrcaJournalRowsViaWorker } from './session-scanner-lany-journal-worker'
+import { discoverLanyJournalRowsViaWorker } from './session-scanner-lany-journal-worker'
 
 // Embedded ACP sessions for these providers do not write searchable external transcript files.
 const JOURNAL_PRIMARY_AGENTS = new Set<AiVaultAgent>(['devin', 'cursor'])
 
-export type PreparedOrcaJournalDiscovery =
+export type PreparedLanyJournalDiscovery =
   | {
       status: 'ready'
       dbPath: string
       rootDir: string
-      rows: OrcaJournalDiscoveryRow[]
+      rows: LanyJournalDiscoveryRow[]
       dbIssues: AiVaultScanIssue[]
     }
   | {
@@ -41,10 +41,10 @@ export type PreparedOrcaJournalDiscovery =
     }
 
 /** Read local journal metadata once so native slot discovery and journal filtering share it. */
-export async function prepareOrcaJournalDiscovery(
+export async function prepareLanyJournalDiscovery(
   options: AiVaultScanOptions
-): Promise<PreparedOrcaJournalDiscovery | null> {
-  const dbPath = options.orcaJournalDbPath
+): Promise<PreparedLanyJournalDiscovery | null> {
+  const dbPath = options.lanyJournalDbPath
   if (!dbPath) {
     return null
   }
@@ -69,7 +69,7 @@ export async function prepareOrcaJournalDiscovery(
     return null
   }
   const dbIssues: AiVaultScanIssue[] = []
-  const rows = await discoverOrcaJournalRowsViaWorker({
+  const rows = await discoverLanyJournalRowsViaWorker({
     dbPath,
     folderWorkspacePathsById: options.folderWorkspacePathsById,
     issues: dbIssues,
@@ -79,16 +79,16 @@ export async function prepareOrcaJournalDiscovery(
 }
 
 /** Discover local journal-backed chats lacking a searchable native transcript, without reading bodies. */
-export async function orcaJournalDiscoveries(
+export async function lanyJournalDiscoveries(
   options: AiVaultScanOptions,
   limitPerAgent: number,
   issues: AiVaultScanIssue[],
   nativeDiscoveries: readonly SessionFileDiscovery[],
   // Files an Unlimited scan streamed out of discovery instead of listing.
   streamedPaths?: ReadonlyMap<AiVaultAgent, readonly string[]>,
-  prepared?: PreparedOrcaJournalDiscovery | null
+  prepared?: PreparedLanyJournalDiscovery | null
 ): Promise<SessionFileDiscovery[]> {
-  const resolved = prepared === undefined ? await prepareOrcaJournalDiscovery(options) : prepared
+  const resolved = prepared === undefined ? await prepareLanyJournalDiscovery(options) : prepared
   if (!resolved) {
     return []
   }
@@ -96,7 +96,7 @@ export async function orcaJournalDiscoveries(
   const sqliteContainer = { path: dbPath, fullyEnumerated: false }
   if (resolved.status === 'access-failed') {
     recordSessionScanIssue(issues, resolved.issue)
-    return [{ agent: 'devin', rootDir, orcaJournal: true, sqliteContainer, files: [] }]
+    return [{ agent: 'devin', rootDir, lanyJournal: true, sqliteContainer, files: [] }]
   }
   const { indexByAgent, exhaustiveByAgent } = nativeSearchableCoverage(
     nativeDiscoveries,
@@ -136,14 +136,14 @@ export async function orcaJournalDiscoveries(
     return !nativePathsCoverSession(indexByAgent.get(row.agent), row.nativeId)
   })
 
-  const byAgent = new Map<AiVaultAgent, OrcaJournalDiscoveryRow[]>()
+  const byAgent = new Map<AiVaultAgent, LanyJournalDiscoveryRow[]>()
   for (const row of rows) {
     const list = byAgent.get(row.agent) ?? []
     list.push(row)
     byAgent.set(row.agent, list)
   }
-  const toFile = (row: OrcaJournalDiscoveryRow): FileWithMtime => ({
-    path: buildOrcaJournalSessionPath(dbPath, row.sessionId),
+  const toFile = (row: LanyJournalDiscoveryRow): FileWithMtime => ({
+    path: buildLanyJournalSessionPath(dbPath, row.sessionId),
     mtimeMs: row.mtimeMs,
     modifiedAt: new Date(row.mtimeMs).toISOString(),
     revision: row.lastSequence
@@ -162,14 +162,14 @@ export async function orcaJournalDiscoveries(
     discoveries.push({
       agent,
       rootDir,
-      orcaJournal: true,
+      lanyJournal: true,
       sqliteContainer,
       files,
       ...(scopeFiles && scopeFiles.length > 0 ? { scopeFiles } : {})
     })
   }
   if (discoveries.length === 0) {
-    discoveries.push({ agent: 'devin', rootDir, orcaJournal: true, sqliteContainer, files: [] })
+    discoveries.push({ agent: 'devin', rootDir, lanyJournal: true, sqliteContainer, files: [] })
   }
   return discoveries
 }

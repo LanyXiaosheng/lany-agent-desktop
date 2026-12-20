@@ -1,41 +1,41 @@
 // Reconcile interrupted transactions to the recorded slot and state; retain the fence whenever ownership remains unproven.
 import type { ServeReadiness } from '../../server/serve-readiness'
 import {
-  planOrcadTransactionRecovery,
-  type OrcadActivationTransaction
+  planLanydTransactionRecovery,
+  type LanydActivationTransaction
 } from './lanyd-activation-transaction'
-import { readOrcadActivationTransaction } from './lanyd-activation-transaction-store'
+import { readLanydActivationTransaction } from './lanyd-activation-transaction-store'
 import {
-  readOrcadActivationRecord,
-  writeOrcadActivationRecord
+  readLanydActivationRecord,
+  writeLanydActivationRecord
 } from './lanyd-activation-record-store'
 import {
-  orcadActivationFenceExists,
-  withStaleOrcadActivationRecoveryLock
+  lanydActivationFenceExists,
+  withStaleLanydActivationRecoveryLock
 } from './lanyd-activation-lock'
 import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
 import {
   dataRootOwnerAdmission,
-  ensureOrcadSlotServing,
-  orcadSlotDir,
-  resolveOrcadSlotIdentity
+  ensureLanydSlotServing,
+  lanydSlotDir,
+  resolveLanydSlotIdentity
 } from './lanyd-recovery-slot'
-import { reconcileOrcadDecommission } from '../lifecycle/lanyd-decommission-recovery'
-import { recoverFencedOrcadStop } from '../lifecycle/lanyd-decommission-stop'
+import { reconcileLanydDecommission } from '../lifecycle/lanyd-decommission-recovery'
+import { recoverFencedLanydStop } from '../lifecycle/lanyd-decommission-stop'
 import {
-  recoverOrcadIncumbent,
-  type OrcadIncumbentRecoveryOptions
+  recoverLanydIncumbent,
+  type LanydIncumbentRecoveryOptions
 } from './lanyd-incumbent-recovery'
-import type { OrcadManagedRefusal } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
-import { resumeInterruptedOrcadCandidate } from './lanyd-interrupted-candidate-resume'
+import type { LanydManagedRefusal } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import { resumeInterruptedLanydCandidate } from './lanyd-interrupted-candidate-resume'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { isOrcadLaunchFailure } from './lanyd-launch-failure'
+import { isLanydLaunchFailure } from './lanyd-launch-failure'
 import {
-  clearOrcadActivationFailure,
-  lastOrcadActivationFailure
+  clearLanydActivationFailure,
+  lastLanydActivationFailure
 } from './lanyd-activation-failure-note'
 
-export type OrcadActivationRecoveryResult =
+export type LanydActivationRecoveryResult =
   | { outcome: 'none' }
   | { outcome: 'pending'; code: string; reason: string }
   | {
@@ -45,89 +45,89 @@ export type OrcadActivationRecoveryResult =
       readiness: ServeReadiness | null
     }
   /** A launch failure behind an unverifiable refusal still ended a run. */
-  | (OrcadManagedRefusal & { launchFailure?: Error })
+  | (LanydManagedRefusal & { launchFailure?: Error })
 
-type OrcadActivationRecoveryOptions = OrcadIncumbentRecoveryOptions
+type LanydActivationRecoveryOptions = LanydIncumbentRecoveryOptions
 
-export const ORCAD_RECOVERY_UNVERIFIABLE_CODE = 'orcad_recovery_unverifiable'
+export const LANYD_RECOVERY_UNVERIFIABLE_CODE = 'lanyd_recovery_unverifiable'
 
 /** Both pre-fence answers, read moments ago on this connect; they only skip the same two reads. */
-export type OrcadActivationIdlePreRead = { transactionAbsent: boolean; fenceOpen: boolean }
+export type LanydActivationIdlePreRead = { transactionAbsent: boolean; fenceOpen: boolean }
 
-export async function recoverInterruptedOrcadActivation(
-  options: OrcadActivationRecoveryOptions,
-  preRead?: OrcadActivationIdlePreRead
-): Promise<OrcadActivationRecoveryResult> {
+export async function recoverInterruptedLanydActivation(
+  options: LanydActivationRecoveryOptions,
+  preRead?: LanydActivationIdlePreRead
+): Promise<LanydActivationRecoveryResult> {
   if (preRead?.transactionAbsent && preRead.fenceOpen) {
     return { outcome: 'none' }
   }
   try {
     if (
-      !(await readOrcadActivationTransaction(options)) &&
-      !(await orcadActivationFenceExists(options))
+      !(await readLanydActivationTransaction(options)) &&
+      !(await lanydActivationFenceExists(options))
     ) {
       return { outcome: 'none' }
     }
-    return await withStaleOrcadActivationRecoveryLock(options, async (lock) => {
-      const transaction = await readOrcadActivationTransaction(options)
+    return await withStaleLanydActivationRecoveryLock(options, async (lock) => {
+      const transaction = await readLanydActivationTransaction(options)
       if (!transaction) {
         // Interrupted release can remove the journal before the fence; finishing release is enough.
         return { outcome: 'none' }
       }
-      const result = await reconcileOrcadTransaction(options, transaction)
+      const result = await reconcileLanydTransaction(options, transaction)
       if (result.outcome !== 'recovered') {
         lock.retain()
       } else {
-        clearOrcadActivationFailure(options)
+        clearLanydActivationFailure(options)
       }
       return result
     })
   } catch (error) {
     if (error instanceof RemoteInstallLockBusyError) {
       // The fence may be the one this desktop's failed run left: its cause is the real error.
-      const lastFailure = lastOrcadActivationFailure(options)
+      const lastFailure = lastLanydActivationFailure(options)
       const failed = lastFailure
         ? `The last activation from this desktop failed: ${lastFailure} `
         : ''
       return {
         outcome: 'pending',
-        code: 'orcad_recovery_transaction_still_fresh',
+        code: 'lanyd_recovery_transaction_still_fresh',
         reason: `The activation fence is held by a run that may still be working. ${failed}Retry after the install lock recovery window.`
       }
     }
     return {
       outcome: 'refused',
       verdict: 'unverifiable',
-      code: ORCAD_RECOVERY_UNVERIFIABLE_CODE,
+      code: LANYD_RECOVERY_UNVERIFIABLE_CODE,
       reason:
         `The interrupted activation could not be reconciled safely: ${errorMessage(error)} ` +
         'The host remains fenced.',
-      ...(isOrcadLaunchFailure(error) ? { launchFailure: error } : {})
+      ...(isLanydLaunchFailure(error) ? { launchFailure: error } : {})
     }
   }
 }
 
 /** Requires a held fence; unverifiable steps throw to preserve it. */
-async function reconcileOrcadTransaction(
-  options: OrcadActivationRecoveryOptions,
-  transaction: OrcadActivationTransaction
-): Promise<OrcadActivationRecoveryResult> {
+async function reconcileLanydTransaction(
+  options: LanydActivationRecoveryOptions,
+  transaction: LanydActivationTransaction
+): Promise<LanydActivationRecoveryResult> {
   // Whatever the journal decides next, the child of the lost supervisor must not keep the profile.
   const candidateStop =
     transaction.operation === 'activate' && transaction.candidateProcess
       ? await options.stopForegroundCandidate?.(transaction.candidateProcess)
       : undefined
-  const plan = planOrcadTransactionRecovery(transaction, await readOrcadActivationRecord(options))
+  const plan = planLanydTransactionRecovery(transaction, await readLanydActivationRecord(options))
   if (plan.action === 'refuse') {
     return { outcome: 'refused', verdict: 'unverifiable', code: plan.code, reason: plan.reason }
   }
   if (plan.action === 'undo' && transaction.operation === 'rollback' && transaction.stopRequest) {
-    const stop = await recoverFencedOrcadStop(options, transaction.stopRequest)
+    const stop = await recoverFencedLanydStop(options, transaction.stopRequest)
     if (stop.state === 'unsettled') {
       return {
         outcome: 'refused',
         verdict: stop.verdict,
-        code: 'orcad_recovery_rollback_stop_unsettled',
+        code: 'lanyd_recovery_rollback_stop_unsettled',
         reason: stop.reason
       }
     }
@@ -140,7 +140,7 @@ async function reconcileOrcadTransaction(
         readiness: null
       }
     }
-    return reconcileOrcadDecommission(options, {
+    return reconcileLanydDecommission(options, {
       action: 'keep-serving',
       version: transaction.incumbentVersion
     })
@@ -150,7 +150,7 @@ async function reconcileOrcadTransaction(
     plan.action === 'resume-stop' ||
     plan.action === 'keep-serving'
   ) {
-    return reconcileOrcadDecommission(options, plan)
+    return reconcileLanydDecommission(options, plan)
   }
   if (plan.action === 'stabilize-committed' || plan.action === 'finish-commit') {
     const activeVersion = plan.action === 'finish-commit' ? plan.record.active : plan.activeVersion
@@ -159,7 +159,7 @@ async function reconcileOrcadTransaction(
     }
     if (candidateStop && candidateStop !== 'exited') {
       // The undo path proves ownership when it quiesces; a committed slot must not be started on less.
-      const owner = await dataRootOwnerAdmission(options, orcadSlotDir(options, activeVersion))
+      const owner = await dataRootOwnerAdmission(options, lanydSlotDir(options, activeVersion))
       if (owner.decision !== 'proceed') {
         return {
           outcome: 'refused',
@@ -172,7 +172,7 @@ async function reconcileOrcadTransaction(
       }
     }
     if (plan.action === 'finish-commit') {
-      await writeOrcadActivationRecord(options, plan.record)
+      await writeLanydActivationRecord(options, plan.record)
     }
     return {
       outcome: 'recovered',
@@ -180,9 +180,9 @@ async function reconcileOrcadTransaction(
       activeVersion,
       readiness: options.skipIncumbentLaunch
         ? null
-        : await ensureOrcadSlotServing(
+        : await ensureLanydSlotServing(
             options,
-            await resolveOrcadSlotIdentity(options, activeVersion)
+            await resolveLanydSlotIdentity(options, activeVersion)
           )
     }
   }
@@ -192,7 +192,7 @@ async function reconcileOrcadTransaction(
     transaction.operation === 'activate' &&
     plan.launchedVersion
   ) {
-    const readiness = await resumeInterruptedOrcadCandidate(options, transaction)
+    const readiness = await resumeInterruptedLanydCandidate(options, transaction)
     if (readiness && 'outcome' in readiness) {
       return readiness
     }
@@ -208,12 +208,12 @@ async function reconcileOrcadTransaction(
     }
   }
   const fallbackIncumbent = await options.fallbackIncumbent?.(transaction.recordBefore)
-  const recovery = await recoverOrcadIncumbent(options, {
+  const recovery = await recoverLanydIncumbent(options, {
     transactionStartedAt: transaction.startedAt,
     launchedVersion: plan.launchedVersion,
     incumbent:
       fallbackIncumbent ??
-      (plan.activeVersion ? await resolveOrcadSlotIdentity(options, plan.activeVersion) : null),
+      (plan.activeVersion ? await resolveLanydSlotIdentity(options, plan.activeVersion) : null),
     restoreState: plan.restoreState,
     launchedFromState: plan.launchedFromState,
     candidateProcess:

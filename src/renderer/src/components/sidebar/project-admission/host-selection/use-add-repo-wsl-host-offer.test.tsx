@@ -23,7 +23,7 @@ const UBUNTU_HOST: PublicKnownRuntimeEnvironment = {
   runtimeId: null,
   preferredEndpointId: 'default',
   endpoints: [],
-  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 4100, remotePort: 4200 }
+  lanydDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 4100, remotePort: 4200 }
 }
 
 const initialState = useAppStore.getState()

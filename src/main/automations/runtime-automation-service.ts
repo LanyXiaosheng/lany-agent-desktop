@@ -3,7 +3,7 @@ import { readAutomationRunReceipt } from './launch/automation-run-receipt'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
 import { automationRunFailure } from '../../shared/automations/history/automation-run-failure-copy'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import { AutomationService } from './automation-service'
 import { createRuntimeRunTerminalRetention } from './terminal-retention/runtime-run-terminal-retention'
 import {
@@ -38,7 +38,7 @@ type TerminalLaunchDeps = {
 
 export function createRuntimeAutomationService(input: {
   store: Store
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   claudeUsage?: AutomationUsageClient
   codexUsage?: AutomationUsageClient
   /** Only server processes execute remote_host_service schedules. */

@@ -11,7 +11,7 @@ import {
 
 const transports = vi.hoisted((): { options: unknown[] } => ({ options: [] }))
 vi.mock('../../wsl/lanyd/wsl-lanyd-host-transport', () => ({
-  createWslOrcadHostTransport: (options: unknown) => {
+  createWslLanydHostTransport: (options: unknown) => {
     transports.options.push(options)
     return { dispose: () => {} }
   }

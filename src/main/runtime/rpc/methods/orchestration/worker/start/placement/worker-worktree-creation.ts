@@ -4,7 +4,7 @@ import type { RuntimeTerminalCreate } from '../../../../../../../../shared/termi
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { suggestCreatureNameForPaths } from '../../../../../../../../shared/worktree/naming/worktree-name-suggestion'
-import type { OrcaRuntimeService } from '../../../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import {
   formatUnattendedSetupSkipWarning,
@@ -37,7 +37,7 @@ export type WorkerWorktreeCreationTarget = {
 }
 
 export async function resolveWorkerWorktreeCreationTarget(args: {
-  runtime: Pick<OrcaRuntimeService, 'showManagedWorktree'>
+  runtime: Pick<LanyRuntimeService, 'showManagedWorktree'>
   requestedWorktree: string
   repo?: string
   callerWorktreeId: string
@@ -130,10 +130,10 @@ export async function resolveWorkerWorktreeName(
   return { name: generated, nameWasGenerated: true }
 }
 
-const SESSION_ADDRESS = 'orca_session_id:'
+const SESSION_ADDRESS = 'lany_session_id:'
 
 export async function createWorkerWorktree(args: {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   db: OrchestrationDb
   dispatchId: string
   requestedWorktree: string
@@ -158,7 +158,7 @@ export async function createWorkerWorktree(args: {
   onStartupPromptCarry?: (carried: boolean) => void
   effects: WorkerEffect[]
 }): Promise<{
-  worktree: Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>
+  worktree: Awaited<ReturnType<LanyRuntimeService['showManagedWorktree']>>
   terminalHandle: string | undefined
   terminalCreation?: RuntimeTerminalCreate
   setupReceipt: WorkerSetupReceipt
@@ -311,7 +311,7 @@ export async function createWorkerWorktree(args: {
     terminalId: setupTerminalHandle ?? setupTerminal?.id
   })
   return {
-    worktree: created.worktree as Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>,
+    worktree: created.worktree as Awaited<ReturnType<LanyRuntimeService['showManagedWorktree']>>,
     terminalHandle,
     terminalCreation,
     setupReceipt,

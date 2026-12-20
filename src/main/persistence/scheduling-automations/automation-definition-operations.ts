@@ -35,7 +35,7 @@ import {
 import { firstAutomationRunAt } from './automation-schedule-operations'
 import { canonicalAutomationSchedule } from '../../../shared/automations/scheduling/automation-schedule-canonical-form'
 import { botAndTriggerFields } from './automation-bot-trigger-fields'
-import { refuseManagedOrcadHost } from '../../automations/ownership/lanyd-fenced-automation'
+import { refuseManagedLanydHost } from '../../automations/ownership/lanyd-fenced-automation'
 import {
   automationProjectionContext,
   automationWorkspaceSshPin,
@@ -97,7 +97,7 @@ export function createAutomation(
         ),
         workspaceSshPin
       })
-  refuseManagedOrcadHost(operations.state, executionTarget, workspaceSshPin)
+  refuseManagedLanydHost(operations.state, executionTarget, workspaceSshPin)
   if (options?.destination) {
     const context = automationProjectionContext(
       operations.state,

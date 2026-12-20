@@ -63,7 +63,7 @@ afterEach(() => {
   }
 })
 
-const native = process.env.ORCA_JOURNAL_NATIVE_LOCK_TEST === '1'
+const native = process.env.LANY_JOURNAL_NATIVE_LOCK_TEST === '1'
 
 /** Without the built helper, the same removal the helper performs once it holds the lock. */
 export async function fakeLease(filename: string) {
@@ -78,7 +78,7 @@ export async function fakeLease(filename: string) {
 }
 
 /** An older Lany Agent's writable open of the original, adding one chat with saved history. */
-export function olderOrcaChat(filename: string, sessionId: string): void {
+export function olderLanyChat(filename: string, sessionId: string): void {
   const { db } = openJournalDatabase(filename)
   runJournalTransaction(db, () => {
     publishJournalSessionEpoch(db, { sessionId, workspaceId: 'workspace' }, 'epoch')
@@ -94,7 +94,7 @@ export function olderOrcaChat(filename: string, sessionId: string): void {
 }
 
 /** An older Lany Agent's later turns in a chat, as a new epoch replacing the old (as its /clear does). */
-export function continueInOlderOrca(filename: string, sessionId: string): void {
+export function continueInOlderLany(filename: string, sessionId: string): void {
   const { db } = openJournalDatabase(filename)
   runJournalTransaction(db, () => {
     db.prepare("DELETE FROM journal_rows WHERE session_id=? AND epoch<>'continued'").run(sessionId)
@@ -119,20 +119,20 @@ export async function profile(
     storage?: () => Promise<JournalConversionStorage>
   } = {}
 ) {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-retirement-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-retirement-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const filename = journalDatabasePath(root)
   if (options.original) {
     options.original(filename)
   } else {
-    olderOrcaChat(filename, 'unopened')
+    olderLanyChat(filename, 'unopened')
   }
   if (options.seed) {
     const { db: legacy } = openJournalDatabase(filename)
     options.seed(legacy)
     legacy.close()
   }
-  vi.stubEnv('ORCA_APP_VERSION', options.copiedBy ?? '1.0.0')
+  vi.stubEnv('LANY_APP_VERSION', options.copiedBy ?? '1.0.0')
   const domainFile = await initializeJournalDomainDatabase(root)
   const { db } = openJournalDomainDatabase(domainFile)
   cleanup.push(() => db.close())

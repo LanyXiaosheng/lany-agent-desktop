@@ -7,20 +7,20 @@ import {
   setRuntimeBrowserCommandsFactory
 } from '../../runtime/browser/installation/runtime-browser-commands-factory'
 import {
-  resolveOrcadBrowserProvider,
-  type OrcadBrowserProvider,
-  type OrcadBrowserProviderOptions
+  resolveLanydBrowserProvider,
+  type LanydBrowserProvider,
+  type LanydBrowserProviderOptions
 } from './lanyd-browser-provider'
-import { orcadClientPageCommand } from './lanyd-client-page-commands'
+import { lanydClientPageCommand } from './lanyd-client-page-commands'
 import { explainMissingEngineTab } from './lanyd-hidden-engine-refusal'
 
 /** Discover browsers asynchronously so authorization UI cannot block core RPC readiness. */
-export function startOrcadBrowserProvider(options: OrcadBrowserProviderOptions): {
+export function startLanydBrowserProvider(options: LanydBrowserProviderOptions): {
   ready: Promise<void>
   stop(): Promise<void>
 } {
   const controller = new AbortController()
-  let provider: OrcadBrowserProvider | null = null
+  let provider: LanydBrowserProvider | null = null
   let startupError: unknown
   let stopping: Promise<void> | undefined
   const engineAvailable = (): boolean => !controller.signal.aborted && !!provider?.isAvailable()
@@ -45,7 +45,7 @@ export function startOrcadBrowserProvider(options: OrcadBrowserProviderOptions):
             return explainMissingEngineTab(host, () => callBrowserCommand(engine, name, args))
           }
           return (
-            orcadClientPageCommand(host, property, forward, engineAvailable, engineCanStream) ??
+            lanydClientPageCommand(host, property, forward, engineAvailable, engineCanStream) ??
             ((...args: unknown[]) => forward(args))
           )
         }
@@ -73,13 +73,13 @@ export function startOrcadBrowserProvider(options: OrcadBrowserProviderOptions):
       identity: () => provider?.identity?.() ?? null,
       headless: true,
       clientHostingWithoutEngine: true,
-      // lanyd lists its engine's profiles, but a desktop-hosted page can only take Default (orcadBrowserProfileId refuses the rest).
+      // lanyd lists its engine's profiles, but a desktop-hosted page can only take Default (lanydBrowserProfileId refuses the rest).
       limitsClientPagesToDefaultProfile: true,
       isAvailable: engineAvailable
     }
   )
   const ready = Promise.resolve()
-    .then(() => resolveOrcadBrowserProvider({ ...options, signal: controller.signal }))
+    .then(() => resolveLanydBrowserProvider({ ...options, signal: controller.signal }))
     .then(
       // The factory still serves desktop-hosted pages when no engine provider resolves.
       (resolved) => {

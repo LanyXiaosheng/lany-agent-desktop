@@ -1,10 +1,10 @@
-import type { OrcaManagedAuthGateState } from '../../../../shared/lany-profiles/lany-managed-policy'
+import type { LanyManagedAuthGateState } from '../../../../shared/lany-profiles/lany-managed-policy'
 import { getActiveManagedAuthGate } from '../../../lany-profiles/cloud-auth/active-team-capabilities'
 import type { RpcEnvelopeMeta, RpcRequest, RpcResponse } from '../core'
 import { errorResponse } from '../responses/rpc-response'
 
-const MANAGED_GATE_ALLOWED_PREFIXES = ['orcaAccount.']
-// `status.get` is called first by `lany auth login` before `orcaAccount.signIn.start`.
+const MANAGED_GATE_ALLOWED_PREFIXES = ['lanyAccount.']
+// `status.get` is called first by `lany auth login` before `lanyAccount.signIn.start`.
 const MANAGED_GATE_ALLOWED_METHODS = new Set(['status.get'])
 
 export function isRpcMethodAllowedUnderManagedGate(methodName: string): boolean {
@@ -14,7 +14,7 @@ export function isRpcMethodAllowedUnderManagedGate(methodName: string): boolean 
   return MANAGED_GATE_ALLOWED_PREFIXES.some((prefix) => methodName.startsWith(prefix))
 }
 
-export function managedAuthGateErrorMessage(gate: OrcaManagedAuthGateState): string {
+export function managedAuthGateErrorMessage(gate: LanyManagedAuthGateState): string {
   switch (gate.reason) {
     case 'policy-invalid':
       return `Lany Agent is locked because the device's organization policy is invalid (${gate.error ?? 'unknown error'}). Contact your IT administrator.`

@@ -9,7 +9,7 @@ const FIT_WIDTH_WORLD_ID = 1_210
  */
 function browserPageFitWidthScript(enabled: boolean, expectedSite: string | null): string {
   return `(() => {
-  const KEY = '__orcaFitWidth'
+  const KEY = '__lanyFitWidth'
   if (${enabled}) {
     let site = null
     try {

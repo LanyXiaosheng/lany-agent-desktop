@@ -7,9 +7,9 @@ import {
   configureRemoteServerUpdater,
   resetRemoteServerUpdaterForTests
 } from '../../runtime/hosts/management/remote-server-updater'
-import { createOrcadRemoteUpdaterController } from '../updates/lanyd-remote-updater'
-import { installOrcadShutdownSignals } from './lanyd-lifecycle'
-import { stopOrcadAfterStartup } from './lanyd-stop-after-startup'
+import { createLanydRemoteUpdaterController } from '../updates/lanyd-remote-updater'
+import { installLanydShutdownSignals } from './lanyd-lifecycle'
+import { stopLanydAfterStartup } from './lanyd-stop-after-startup'
 
 const roots: string[] = []
 afterEach(async () => {
@@ -21,7 +21,7 @@ afterEach(async () => {
 async function serverWithStalledDownload(events: string[]) {
   const userDataPath = await mkdtemp(join(tmpdir(), 'lanyd-stop-'))
   roots.push(userDataPath)
-  const updater = await createOrcadRemoteUpdaterController({
+  const updater = await createLanydRemoteUpdaterController({
     arch: 'x64',
     userDataPath,
     installRoot: join(userDataPath, 'base', 'lanyd'),
@@ -32,8 +32,8 @@ async function serverWithStalledDownload(events: string[]) {
       release: {
         tag: 'v1.4.301',
         version: '1.4.301',
-        assetName: 'orca-server-linux-x64.tar.gz',
-        tarballUrl: 'https://example.invalid/orca-server-linux-x64.tar.gz',
+        assetName: 'lany-server-linux-x64.tar.gz',
+        tarballUrl: 'https://example.invalid/lany-server-linux-x64.tar.gz',
         expectedSha256: 'a'.repeat(64)
       }
     }),
@@ -61,8 +61,8 @@ describe('a stop that arrives while startup is still finishing', () => {
     // RPC already serves; readiness, and so startup, has not finished.
     const startup = Promise.withResolvers<{ stop: () => Promise<void> }>()
     const exited = Promise.withResolvers<number>()
-    const requestShutdown = installOrcadShutdownSignals(
-      () => stopOrcadAfterStartup(startup.promise),
+    const requestShutdown = installLanydShutdownSignals(
+      () => stopLanydAfterStartup(startup.promise),
       15_000,
       { exit: (code) => exited.resolve(code) }
     )
@@ -95,8 +95,8 @@ describe('a managed stop that is still preparing', () => {
     const updater = await serverWithStalledDownload(events)
     const preparation = Promise.withResolvers<void>()
     const exited = Promise.withResolvers<number>()
-    const requestShutdown = installOrcadShutdownSignals(
-      () => stopOrcadAfterStartup(Promise.resolve({ stop: async () => {} })),
+    const requestShutdown = installLanydShutdownSignals(
+      () => stopLanydAfterStartup(Promise.resolve({ stop: async () => {} })),
       15_000,
       { exit: (code) => exited.resolve(code) }
     )

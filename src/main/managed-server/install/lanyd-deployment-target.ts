@@ -5,24 +5,24 @@ import {
   type NodeRuntimeTarget,
   type ServerTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
-import { ORCAD_SERVER_TARGET_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { LANYD_SERVER_TARGET_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import type { RemoteInstallTransport } from './remote-install-transport'
 import { probeLinuxLibc, type GlibcVersion } from '../../node-runtime/linux-libc-probe'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
-type OrcadDeploymentTargetFacts = {
+type LanydDeploymentTargetFacts = {
   target: ServerTarget
   /** The host's glibc, when the libc probe printed one; null on musl and non-Linux hosts. */
   glibc: GlibcVersion | null
 }
 
-export async function resolveOrcadDeploymentTargetFacts(options: {
+export async function resolveLanydDeploymentTargetFacts(options: {
   conn: RemoteInstallTransport
   host: RemoteHostPlatform
   signal?: AbortSignal
   exec?: (command: string) => Promise<string>
-}): Promise<OrcadDeploymentTargetFacts> {
+}): Promise<LanydDeploymentTargetFacts> {
   const { host } = options
   if (host.os !== 'linux') {
     return { target: `${host.os}-${host.arch}`, glibc: null }
@@ -38,8 +38,8 @@ export async function resolveOrcadDeploymentTargetFacts(options: {
 }
 
 /** Read the assembled bundle's recorded runtime target, including compatibility builds. */
-export function readOrcadBundleTarget(localOrcadDir: string): NodeRuntimeTarget {
-  const recorded = readFileSync(join(localOrcadDir, ORCAD_SERVER_TARGET_FILENAME), 'utf8').trim()
+export function readLanydBundleTarget(localLanydDir: string): NodeRuntimeTarget {
+  const recorded = readFileSync(join(localLanydDir, LANYD_SERVER_TARGET_FILENAME), 'utf8').trim()
   if (!isNodeRuntimeTarget(recorded)) {
     throw new Error(`The lanyd bundle names no known server target: ${recorded}`)
   }

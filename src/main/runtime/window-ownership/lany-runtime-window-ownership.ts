@@ -9,7 +9,7 @@ import {
 } from '../../../shared/window-ownership/window-claims'
 import type { Worktree } from '../../../shared/worktree/types'
 import { onOwnershipItemGone } from '../../persistence/window-ownership-item-gone'
-import { OrcaRuntimeWithClosedTabReopen } from '../session-tabs/reopen/closed-tab-reopen-runtime'
+import { LanyRuntimeWithClosedTabReopen } from '../session-tabs/reopen/closed-tab-reopen-runtime'
 import { structuredAgentSessionHostTabId } from '../../../shared/agent-session/view/structured-agent-session-host-tab-id'
 import type { FocusEditorTabOptions } from '../client/events/runtime-notifier-contract'
 import type { PairedServerRowsProducer } from '../sidebar-inputs/workspace-rows/paired-server-rows-producer'
@@ -38,7 +38,7 @@ import type {
 } from '../terminal/layout/runtime-layout-apply'
 
 /** Adds multi-window ownership, layout-ready tracking, and PTY ownership binding to the runtime. */
-export abstract class OrcaRuntimeWithWindowOwnership extends OrcaRuntimeWithClosedTabReopen {
+export abstract class LanyRuntimeWithWindowOwnership extends LanyRuntimeWithClosedTabReopen {
   readonly windowOwnership = new WindowOwnershipService(
     {},
     {
@@ -203,7 +203,7 @@ export abstract class OrcaRuntimeWithWindowOwnership extends OrcaRuntimeWithClos
     )
   }
 
-  /** Read this runtime's own ownership table (N1; overrides OrcaRuntimeWithSidebarTemporal when active). */
+  /** Read this runtime's own ownership table (N1; overrides LanyRuntimeWithSidebarTemporal when active). */
   protected resolveWorkspaceOwner(ws: WorkspaceIdentity, tabId?: string | null): string {
     return this.windowOwnership.groups.ownerOfTab(ws, tabId)
   }

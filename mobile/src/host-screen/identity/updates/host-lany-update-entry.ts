@@ -3,7 +3,7 @@ import type {
   RemoteServerUpdateEntry,
   RemoteServerUpdateTiming
 } from '../../../../../src/shared/remote-runtime/host-updates/remote-server-update-entry'
-import { offeredOrcaVersion } from './host-lany-update-snapshot'
+import { offeredLanyVersion } from './host-lany-update-snapshot'
 
 // A phone polls gently: once a second is enough to move a progress bar and see the restart.
 export const PHONE_UPDATE_TIMING: RemoteServerUpdateTiming = {
@@ -23,7 +23,7 @@ export function startEntry(
     name,
     phase: 'available',
     currentVersion: snapshot.appVersion,
-    targetVersion: offeredOrcaVersion(snapshot),
+    targetVersion: offeredLanyVersion(snapshot),
     progress: null,
     runtimeId: snapshot.runtimeId,
     liveTabCount: 0,

@@ -1,23 +1,23 @@
 import { hostname } from 'node:os'
 import {
-  isOnOrcaCloudOrigin,
-  type OrcaAccountMachinePlatform,
-  type OrcaAccountServerStatus,
-  type OrcaAccountSignInIntent,
-  type OrcaAccountSignInPrompt
+  isOnLanyCloudOrigin,
+  type LanyAccountMachinePlatform,
+  type LanyAccountServerStatus,
+  type LanyAccountSignInIntent,
+  type LanyAccountSignInPrompt
 } from '../../shared/lany-account-server-sign-in'
 import { HostCopyError } from '../../shared/host-copy/host-copy-error'
 import type { CallerOwnedSignInChannel } from '../runtime/caller-owned-sign-in-contract'
-import type { OrcaAccountService } from './lany-account-service'
+import type { LanyAccountService } from './lany-account-service'
 import {
-  getOrcaCloudAuthConfig,
-  type OrcaCloudAuthConfig
+  getLanyCloudAuthConfig,
+  type LanyCloudAuthConfig
 } from './cloud-auth/profile-cloud-auth-config'
-import { createOrcaCloudPkceSecrets } from './cloud-auth/profile-cloud-pkce'
-import { readOrcaAccountStorage } from './lany-account-server-status'
+import { createLanyCloudPkceSecrets } from './cloud-auth/profile-cloud-pkce'
+import { readLanyAccountStorage } from './lany-account-server-status'
 import {
-  probeOrcaServerSignIn,
-  type OrcaServerSignInProbe
+  probeLanyServerSignIn,
+  type LanyServerSignInProbe
 } from './lany-cloud-server-sign-in-probe'
 import { cloudConnectLinkEpoch } from './cloud-auth/profile-cloud-connect-attempts'
 import {
@@ -32,24 +32,24 @@ import {
   type ServerSignInApprovalDeps
 } from './lany-server-sign-in-approval'
 
-const DEFAULT_SERVER_CLIENT_ID = 'orca-server'
+const DEFAULT_SERVER_CLIENT_ID = 'lany-server'
 const HOSTED_CODE_PAGE_PATH = '/v1/desktop/auth/server-sign-in/code'
 // The cloud's code lives 5 minutes; a flow nobody finishes stops holding the host after 10.
 const FLOW_TTL_MS = 10 * 60 * 1000
 
 export type SignInCode = { code: string; state: string; redirectUri: string }
-export type SignInResult = { account: OrcaAccountServerStatus }
+export type SignInResult = { account: LanyAccountServerStatus }
 // The flow's kind stays on the host; clients still see only the intent.
-export type SignInProvider = OrcaAccountSignInIntent | `${OrcaAccountSignInIntent}:approve`
-type SignInChannel = CallerOwnedSignInChannel<OrcaAccountSignInPrompt, SignInCode>
+export type SignInProvider = LanyAccountSignInIntent | `${LanyAccountSignInIntent}:approve`
+type SignInChannel = CallerOwnedSignInChannel<LanyAccountSignInPrompt, SignInCode>
 
-export type OrcaServerSignInDeps = {
+export type LanyServerSignInDeps = {
   account: Pick<
-    OrcaAccountService,
+    LanyAccountService,
     'getAuthStatus' | 'signInWithCode' | 'selectOrg' | 'signOut' | 'refreshAuth'
   > &
-    Partial<Pick<OrcaAccountService, 'onSignOutStarted' | 'signInContext'>>
-  probe?: OrcaServerSignInProbe
+    Partial<Pick<LanyAccountService, 'onSignOutStarted' | 'signInContext'>>
+  probe?: LanyServerSignInProbe
   env?: NodeJS.ProcessEnv
   machineLabel?: () => string
   platform?: NodeJS.Platform
@@ -61,30 +61,30 @@ export type OrcaServerSignInDeps = {
 /** Runs one sign-in on the host: the PKCE secrets are made and kept here, and only the exchange
  * result leaves. Paste mode waits for a relayed code; approve mode polls Lany Agent Cloud. */
 export async function runServerSignIn(
-  deps: OrcaServerSignInDeps,
+  deps: LanyServerSignInDeps,
   provider: SignInProvider,
   channel: SignInChannel,
-  publish: () => OrcaAccountServerStatus
+  publish: () => LanyAccountServerStatus
 ): Promise<SignInResult> {
   // Bound before any await: a sign-out or another sign-in after this point makes this one stale.
   const epoch = cloudConnectLinkEpoch()
   const isSuperseded = (): boolean => cloudConnectLinkEpoch() !== epoch
-  const configState = getOrcaCloudAuthConfig(deps.env)
+  const configState = getLanyCloudAuthConfig(deps.env)
   if (!configState.configured) {
     throw new Error(configState.setupMessage)
   }
   const config = configState.config
-  const storage = readOrcaAccountStorage()
+  const storage = readLanyAccountStorage()
   if (storage.kind === 'refused') {
     throw new Error(`Lany Agent can't save your sign-in on this server: ${storage.reason}`)
   }
   assertMayStart(deps, intentOf(provider))
-  const clientId = deps.env?.ORCA_CLOUD_SERVER_CLIENT_ID?.trim() || DEFAULT_SERVER_CLIENT_ID
-  const probe = deps.probe ?? probeOrcaServerSignIn
+  const clientId = deps.env?.LANY_CLOUD_SERVER_CLIENT_ID?.trim() || DEFAULT_SERVER_CLIENT_ID
+  const probe = deps.probe ?? probeLanyServerSignIn
   if (!(await probe(config, clientId))) {
     throw new Error("Lany Agent Cloud doesn't support server sign-in yet.")
   }
-  const pkce = createOrcaCloudPkceSecrets()
+  const pkce = createLanyCloudPkceSecrets()
   const authorizeOrigin = new URL(config.authorizeEndpoint).origin
   const hostedCodePageUrl = `${authorizeOrigin}${HOSTED_CODE_PAGE_PATH}`
   const binding = {
@@ -142,14 +142,14 @@ export async function runServerSignIn(
         : 'The sign-in was stopped. Start it again.'
     )
   }
-  console.info('[orca-account] Signed in')
+  console.info('[lany-account] Signed in')
   return { account: publish() }
 }
 
 /** Starts a Lany Agent Cloud sign-in request and waits for the person to approve it in a browser. */
 async function awaitApproval(
-  deps: OrcaServerSignInDeps,
-  config: OrcaCloudAuthConfig,
+  deps: LanyServerSignInDeps,
+  config: LanyCloudAuthConfig,
   binding: ServerSignInRequestBody,
   channel: SignInChannel,
   isSuperseded: () => boolean
@@ -162,7 +162,7 @@ async function awaitApproval(
     moveContext(deps)
   )
   // Only show a link on the Lany Agent Cloud this host signs in to.
-  if (!isOnOrcaCloudOrigin(request.verificationUrl, config.authorizeEndpoint)) {
+  if (!isOnLanyCloudOrigin(request.verificationUrl, config.authorizeEndpoint)) {
     throw new Error('Lany Agent Cloud sent a sign-in link for another site. Start again.')
   }
   channel.onPrompt({
@@ -190,7 +190,7 @@ async function awaitApproval(
 }
 
 /** For the approval page: the account this host was on, and who its bots' links belong to. */
-function moveContext(deps: OrcaServerSignInDeps): ServerSignInMoveContext | undefined {
+function moveContext(deps: LanyServerSignInDeps): ServerSignInMoveContext | undefined {
   const context = deps.account.signInContext?.()
   if (!context?.previous && !context?.links) {
     return undefined
@@ -212,24 +212,24 @@ function moveContext(deps: OrcaServerSignInDeps): ServerSignInMoveContext | unde
 const MOVE_CONTEXT_MAX_OWNERS = 8
 const MOVE_CONTEXT_MAX_BOT_NAMES = 5
 
-function assertMayStart(deps: OrcaServerSignInDeps, intent: OrcaAccountSignInIntent): void {
+function assertMayStart(deps: LanyServerSignInDeps, intent: LanyAccountSignInIntent): void {
   if (intent === 'sign-in' && deps.account.getAuthStatus().state === 'connected') {
     throw new Error('This server is already signed in. Use Switch account to change it.')
   }
 }
 
-export function intentOf(provider: SignInProvider): OrcaAccountSignInIntent {
+export function intentOf(provider: SignInProvider): LanyAccountSignInIntent {
   return provider.startsWith('switch-account') ? 'switch-account' : 'sign-in'
 }
 
 function describeExchangeFailure(error: string): string {
   // The cloud spends the code on first use and expires it after five minutes.
-  return /^orca_cloud_request_failed_4\d\d$/.test(error)
+  return /^lany_cloud_request_failed_4\d\d$/.test(error)
     ? "Lany Agent Cloud didn't accept that code. It may have expired or already been used. Start again."
     : error
 }
 
-function machinePlatform(platform: NodeJS.Platform): OrcaAccountMachinePlatform {
+function machinePlatform(platform: NodeJS.Platform): LanyAccountMachinePlatform {
   return platform === 'darwin' ? 'macos' : platform === 'win32' ? 'windows' : 'linux'
 }
 

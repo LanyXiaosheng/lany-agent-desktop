@@ -12,20 +12,20 @@ import {
 } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import process from 'node:process'
-import { OrcadInstanceLockError } from './lanyd-data-root-privacy'
+import { LanydInstanceLockError } from './lanyd-data-root-privacy'
 import {
   readNodeFileSyncWithinLimit,
   readNodeFileWithinLimit
 } from '../../../shared/file-content/node-bounded-file-reader'
 import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 
-export const MAX_ORCAD_LOCK_BYTES = 64 * 1024
+export const MAX_LANYD_LOCK_BYTES = 64 * 1024
 // Serialize recovery so reclaimers cannot displace newly published live locks.
 const RECOVERY_DIR_SUFFIX = '.recovery'
 const RECOVERY_OWNER_FILE = 'owner'
 const RECOVERY_RELEASED_FILE = 'released'
 
-export type OrcadLockRecoveryOwner = {
+export type LanydLockRecoveryOwner = {
   record: string
   exited: (ownerRecord: string) => boolean
 }
@@ -36,12 +36,12 @@ export function reclaimAndPublish(
   dataRoot: string,
   inspectedContents: string,
   publish: () => boolean,
-  owner: OrcadLockRecoveryOwner
+  owner: LanydLockRecoveryOwner
 ): void {
   return withRecoveryLock(lockPath, inspectedContents, owner, () => {
     if (readBoundedLockFile(lockPath) !== inspectedContents) {
-      throw new OrcadInstanceLockError(
-        'orcad_instance_lock_held',
+      throw new LanydInstanceLockError(
+        'lanyd_instance_lock_held',
         `Another process took the data root ${dataRoot} while this one was reclaiming a stale lock.`
       )
     }
@@ -59,8 +59,8 @@ function renameAndPublish(
   try {
     renameSync(lockPath, claimPath)
   } catch {
-    throw new OrcadInstanceLockError(
-      'orcad_instance_lock_held',
+    throw new LanydInstanceLockError(
+      'lanyd_instance_lock_held',
       `Could not reclaim the stale lanyd instance lock at ${lockPath}; another process is ` +
         'holding it. Retry, or stop the other lanyd.'
     )
@@ -69,16 +69,16 @@ function renameAndPublish(
   const claimedContents = readBoundedLockFile(claimPath)
   if (claimedContents !== inspectedContents) {
     restoreDisplacedLock(claimPath, lockPath, claimedContents)
-    throw new OrcadInstanceLockError(
-      'orcad_instance_lock_held',
+    throw new LanydInstanceLockError(
+      'lanyd_instance_lock_held',
       `The lanyd instance lock at ${lockPath} changed while reclaiming a stale record.`
     )
   }
   const published = publish()
   unlinkQuietly(claimPath)
   if (!published) {
-    throw new OrcadInstanceLockError(
-      'orcad_instance_lock_held',
+    throw new LanydInstanceLockError(
+      'lanyd_instance_lock_held',
       `Another lanyd took the data root ${dataRoot} while this one was reclaiming a stale lock.`
     )
   }
@@ -88,10 +88,10 @@ function renameAndPublish(
 function withRecoveryLock<T>(
   lockPath: string,
   inspectedContents: string,
-  owner: OrcadLockRecoveryOwner,
+  owner: LanydLockRecoveryOwner,
   recover: () => T
 ): T {
-  const prefix = orcadLockRecoveryPrefix(lockPath, inspectedContents)
+  const prefix = lanydLockRecoveryPrefix(lockPath, inspectedContents)
   const generations = recoveryGenerations(prefix)
   const newest = generations.at(-1)
   const newestDir = `${prefix}${newest}`
@@ -104,8 +104,8 @@ function withRecoveryLock<T>(
       (existsSync(join(newestDir, RECOVERY_RELEASED_FILE)) || owner.exited(newestOwner.record)))
   const generation = newest === undefined ? 0 : newest + 1
   if (!free || !takeRecoveryLock(`${prefix}${generation}`, owner.record)) {
-    throw new OrcadInstanceLockError(
-      'orcad_instance_lock_held',
+    throw new LanydInstanceLockError(
+      'lanyd_instance_lock_held',
       `Another process is reclaiming the stale lanyd instance lock at ${lockPath}. Retry.`
     )
   }
@@ -129,7 +129,7 @@ function withRecoveryLock<T>(
 }
 
 /** Key by inspected contents so all contenders share recovery despite intervening inode/path changes. */
-export function orcadLockRecoveryPrefix(lockPath: string, inspectedContents: string): string {
+export function lanydLockRecoveryPrefix(lockPath: string, inspectedContents: string): string {
   const key = createHash('sha256').update(inspectedContents).digest('hex')
   return `${lockPath}${RECOVERY_DIR_SUFFIX}-${key.slice(0, 16)}-`
 }
@@ -154,8 +154,8 @@ function takeRecoveryLock(dir: string, ownerRecord: string): boolean {
     writeFileSync(join(staged, RECOVERY_OWNER_FILE), ownerRecord, { flag: 'wx', mode: 0o600 })
   } catch (error) {
     rmSync(staged, { recursive: true, force: true })
-    throw new OrcadInstanceLockError(
-      'orcad_data_root_unusable',
+    throw new LanydInstanceLockError(
+      'lanyd_data_root_unusable',
       `Cannot create ${staged}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
@@ -221,7 +221,7 @@ export function unlinkQuietly(path: string): void {
 
 export function readBoundedLockFile(path: string): string | null {
   try {
-    const { buffer, stats } = readNodeFileSyncWithinLimit(path, MAX_ORCAD_LOCK_BYTES)
+    const { buffer, stats } = readNodeFileSyncWithinLimit(path, MAX_LANYD_LOCK_BYTES)
     return stats.isFile() ? buffer.toString('utf8') : null
   } catch {
     return null
@@ -231,7 +231,7 @@ export function readBoundedLockFile(path: string): string | null {
 /** For per-beat reads on Electron main, where a slow disk stalled every window (#59246). */
 export async function readBoundedLockFileAsync(path: string): Promise<string | null> {
   try {
-    const { buffer } = await readNodeFileWithinLimit(path, MAX_ORCAD_LOCK_BYTES, {
+    const { buffer } = await readNodeFileWithinLimit(path, MAX_LANYD_LOCK_BYTES, {
       regularFileOnly: true
     })
     return buffer.toString('utf8')

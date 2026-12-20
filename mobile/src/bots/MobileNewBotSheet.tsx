@@ -45,7 +45,7 @@ import {
   isOlderHostPurposeRefusal,
   NewBotRunsOnRow,
   useNewBotAgentChoices,
-  useOtherOrcaAccount
+  useOtherLanyAccount
 } from './MobileNewBotPickers'
 
 type NewBotSheetProps = {
@@ -135,7 +135,7 @@ function NewBotForm(props: NewBotSheetProps) {
   // kept; until it answers, the kept one shows.
   const kept = keptAgent(picked, seed, answer)
   const agent = kept ?? answer?.defaultAgent ?? choices?.[0] ?? 'claude'
-  const otherAccount = useOtherOrcaAccount(
+  const otherAccount = useOtherLanyAccount(
     computer?.hostId.startsWith('runtime:') ? client : null,
     computer ? props.pairedClientFor(computer.id) : null
   )

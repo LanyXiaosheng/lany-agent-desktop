@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import {
   deferUntilWslDistroRunning,
@@ -40,11 +40,11 @@ vi.mock(
   async (original) => ({
     ...(await original<object>()),
     resolveEnvironment: vi.fn(async (_userDataPath: string, environmentId: string) => ({
-      orcadDeployment: { kind: 'wsl', distro: environmentId.replace(/^env-/, '') }
+      lanydDeployment: { kind: 'wsl', distro: environmentId.replace(/^env-/, '') }
     }))
   })
 )
-vi.mock('@orca/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
+vi.mock('@lany/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
 vi.mock('../discovery/wsl-installation', () => ({
   peekWslInstallation: vi.fn(() => 'present'),
   peekWslInstallationAndRefreshIfDue: vi.fn(() => 'present'),

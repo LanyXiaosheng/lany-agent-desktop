@@ -2,12 +2,12 @@ import { join, basename } from 'node:path'
 import { mkdirSync, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import {
-  dropInheritedOrcaFishHistory,
+  dropInheritedLanyFishHistory,
   fishHistorySessionName,
   isSafeFishHistorySession,
   resolveFishHistoryDir
 } from './fish-history-session'
-import { dropInheritedOrcaHistFile } from './worktree-history-file-path'
+import { dropInheritedLanyHistFile } from './worktree-history-file-path'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { toLinuxPath } from '../../../shared/file-access/wsl-paths'
 import { getHistoryRoot, getHistoryRootWsl } from './terminal-history-paths'
@@ -206,9 +206,9 @@ export function injectHistoryEnv(
   options: { wslDistro?: string | null } = {}
 ): HistoryInjectionResult {
   // Nested Lany Agent launches inherit this value; clear it before any early return to prevent history leaks.
-  delete spawnEnv.ORCA_HISTFILE
-  dropInheritedOrcaFishHistory(spawnEnv)
-  dropInheritedOrcaHistFile(spawnEnv)
+  delete spawnEnv.LANY_HISTFILE
+  dropInheritedLanyFishHistory(spawnEnv)
+  dropInheritedLanyHistFile(spawnEnv)
 
   const shell = resolveShellKind(shellPath)
   const result: HistoryInjectionResult = {
@@ -254,7 +254,7 @@ export function injectHistoryEnv(
 
   spawnEnv.HISTFILE = wslDistro ? toLinuxPath(histFilePath) : histFilePath
   // Preserve the injected path across system zshrc's unconditional HISTFILE assignment.
-  spawnEnv.ORCA_HISTFILE = spawnEnv.HISTFILE
+  spawnEnv.LANY_HISTFILE = spawnEnv.HISTFILE
 
   result.histFile = spawnEnv.HISTFILE
   result.historyDir = spawnEnv.HISTFILE.replace(/[/\\][^/\\]+$/, '')
@@ -268,7 +268,7 @@ export function injectWslFishHistoryEnv(
   wslDistro: string
 ): string | null {
   // Drop inherited Lany Agent sessions even when the caller did not run injectHistoryEnv first.
-  dropInheritedOrcaFishHistory(spawnEnv)
+  dropInheritedLanyFishHistory(spawnEnv)
   if (spawnEnv.fish_history) {
     return null
   }
@@ -299,11 +299,11 @@ export function updateHistoryEnvForFallback(
   const newFilename = historyFilename(resolveShellKind(fallbackShellPath))
   if (!newFilename) {
     delete spawnEnv.HISTFILE
-    delete spawnEnv.ORCA_HISTFILE
+    delete spawnEnv.LANY_HISTFILE
     return
   }
   spawnEnv.HISTFILE = `${injected.historyDir}/${newFilename}`
-  spawnEnv.ORCA_HISTFILE = spawnEnv.HISTFILE
+  spawnEnv.LANY_HISTFILE = spawnEnv.HISTFILE
 }
 
 export function logHistoryInjection(worktreeId: string, result: HistoryInjectionResult): void {

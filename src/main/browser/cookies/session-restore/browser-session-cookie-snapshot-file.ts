@@ -6,7 +6,7 @@ import { getSecretStore, hasSecretStore } from '../../../../shared/secure-storag
 import { writeSecureFile } from '../../../../shared/secure-storage/secure-file'
 import { isValidCdpCookie, type CdpCookie } from '../browser-cdp-cookie'
 
-const SNAPSHOT_FORMAT = 'orca-browser-session-cookies-v1'
+const SNAPSHOT_FORMAT = 'lany-browser-session-cookies-v1'
 const SNAPSHOT_DIRECTORY = 'browser-session-cookies'
 const ROUTE_SNAPSHOT_DIRECTORY = 'route-partitions'
 const MAX_ALTERNATE_SNAPSHOTS = 3
@@ -193,7 +193,7 @@ function keychainProbeFailure(): 'keychain_unavailable' | 'keychain_locked' | nu
     if (store.describeSealing?.().kind !== 'os-keychain' || store.mockKeychain?.() === true) {
       return 'keychain_unavailable'
     }
-    const probe = 'orca-browser-session-cookies-probe'
+    const probe = 'lany-browser-session-cookies-probe'
     return store.decryptString(store.encryptString(probe)) === probe ? null : 'keychain_locked'
   } catch {
     return 'keychain_locked'

@@ -81,7 +81,7 @@ export type AgentStatusEntry = {
   /** Provider model currently used by this session. */
   model?: string
   /** Command installed by the running OMP extension; absent on older hosts. */
-  modelSwitchCommand?: 'orca-model'
+  modelSwitchCommand?: 'lany-model'
   /** Composite key: `${tabId}:${leafId}` where leafId is a stable UUID layout leaf. */
   paneKey: string
   /** Runtime terminal handle for matching retained parent rows when the parent
@@ -131,7 +131,7 @@ export type AgentStatusEntry = {
   providerSession?: AgentProviderSessionMetadata
   /** The execution host's Lany Agent id for this terminal agent's conversation; null while that host
    *  has not named it yet; absent from older hosts. */
-  orcaSessionId?: string | null
+  lanySessionId?: string | null
   /** The launch owner's last word: its admitted launch runs (true) or none (false); absent from older hosts. */
   launchAttested?: boolean
   /** Host-only: the host saw its user end this pane's agent, so the conversation is not resumed.
@@ -160,7 +160,7 @@ export type AgentStatusPayload = {
   prompt?: string
   agentType?: AgentType
   model?: string
-  modelSwitchCommand?: 'orca-model'
+  modelSwitchCommand?: 'lany-model'
   toolName?: string
   toolInput?: string
   /** JSON string of the AskUserQuestion tool input, captured live. See the
@@ -330,8 +330,8 @@ function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload |
     // Why: normalize like the other single-line fields so embedded newlines (e.g. `agentType: "claude\nrogue"`) can't break single-line UI and equality checks.
     agentType: normalizeOptionalField(obj.agentType, AGENT_TYPE_MAX_LENGTH),
     model: normalizeOptionalField(obj.model, AGENT_MODEL_MAX_LENGTH),
-    ...(obj.modelSwitchCommand === 'orca-model'
-      ? { modelSwitchCommand: 'orca-model' as const }
+    ...(obj.modelSwitchCommand === 'lany-model'
+      ? { modelSwitchCommand: 'lany-model' as const }
       : {}),
     toolName: normalizeOptionalField(obj.toolName, AGENT_STATUS_TOOL_NAME_MAX_LENGTH),
     toolInput: normalizeOptionalField(obj.toolInput, AGENT_STATUS_TOOL_INPUT_MAX_LENGTH),

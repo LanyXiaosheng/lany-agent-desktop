@@ -2,20 +2,20 @@
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { execCommand, isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
-import { isSshOrcadHostTarget, type OrcadHostTransport } from './lanyd-host-transport'
+import { isSshLanydHostTarget, type LanydHostTransport } from './lanyd-host-transport'
 import {
-  ORCAD_LAUNCH_BLOCKED_MARKER,
-  ORCAD_LAUNCH_REUSED_MARKER,
-  ORCAD_LAUNCH_SPAWNED_MARKER
+  LANYD_LAUNCH_BLOCKED_MARKER,
+  LANYD_LAUNCH_REUSED_MARKER,
+  LANYD_LAUNCH_SPAWNED_MARKER
 } from './lanyd-remote-pid-marker'
 import {
-  allocOrcadSshAuthOwnerSeq,
-  ORCA_SSH_AUTH_SOCK_DEFERRED_MARKER,
-  ORCA_SSH_AUTH_SOCK_NEEDS_REFRESH_MARKER,
-  ORCA_SSH_AUTH_SOCK_UNAVAILABLE_MARKER,
-  orcadPrepareLaunchSshAuthSockCommand,
-  orcadRefreshSshAuthSockCommand,
-  orcadSshAuthOwnerId,
+  allocLanydSshAuthOwnerSeq,
+  LANY_SSH_AUTH_SOCK_DEFERRED_MARKER,
+  LANY_SSH_AUTH_SOCK_NEEDS_REFRESH_MARKER,
+  LANY_SSH_AUTH_SOCK_UNAVAILABLE_MARKER,
+  lanydPrepareLaunchSshAuthSockCommand,
+  lanydRefreshSshAuthSockCommand,
+  lanydSshAuthOwnerId,
   parsePreparedLaunchSshAuthSock,
   type PreparedLaunchSshAuthSock
 } from './lanyd-ssh-auth-sock-command'
@@ -27,13 +27,13 @@ const MAX_UNFENCED_INITIAL_ERROR_RETRIES = 2
 const DEFERRED_TAKEOVER_DELAYS_MS = [5_000, 10_000, 20_000, 30_000] as const
 
 const deferredTakeoverByConnection = new WeakMap<
-  OrcadHostTransport,
+  LanydHostTransport,
   { token: number; cancel: () => void }
 >()
 let nextDeferredTakeoverToken = 0
 
 type RefreshSshAuthSockContext = {
-  connection: OrcadHostTransport
+  connection: LanydHostTransport
   host: RemoteHostPlatform
   userDataDir: string
   signal?: AbortSignal
@@ -41,7 +41,7 @@ type RefreshSshAuthSockContext = {
 }
 
 function isConnectionActiveForGeneration(
-  connection: OrcadHostTransport,
+  connection: LanydHostTransport,
   generation: number,
   signal?: AbortSignal
 ): boolean {
@@ -108,7 +108,7 @@ function scheduleDeferredSshAuthTakeover(
       deferredTakeoverByConnection.delete(context.connection)
       return
     }
-    void refreshManagedOrcadSshAuthSockInternal(
+    void refreshManagedLanydSshAuthSockInternal(
       context,
       attempt + 1,
       token,
@@ -119,7 +119,7 @@ function scheduleDeferredSshAuthTakeover(
   timer.unref?.()
 }
 
-async function refreshManagedOrcadSshAuthSockInternal(
+async function refreshManagedLanydSshAuthSockInternal(
   context: RefreshSshAuthSockContext,
   attempt: number,
   token: number,
@@ -130,8 +130,8 @@ async function refreshManagedOrcadSshAuthSockInternal(
     return
   }
   const generation = context.connection.getConnectGeneration()
-  const ownerId = orcadSshAuthOwnerId(context.connection.getTarget?.()?.id)
-  const command = orcadRefreshSshAuthSockCommand(context.host, context.userDataDir, {
+  const ownerId = lanydSshAuthOwnerId(context.connection.getTarget?.()?.id)
+  const command = lanydRefreshSshAuthSockCommand(context.host, context.userDataDir, {
     ownerId,
     expectedIncarnation
   })
@@ -147,10 +147,10 @@ async function refreshManagedOrcadSshAuthSockInternal(
     if (deferredTakeoverByConnection.get(context.connection)?.token !== token) {
       return
     }
-    const deferredIncarnation = parseFencedIncarnation(output, ORCA_SSH_AUTH_SOCK_DEFERRED_MARKER)
+    const deferredIncarnation = parseFencedIncarnation(output, LANY_SSH_AUTH_SOCK_DEFERRED_MARKER)
     const unavailableIncarnation = parseFencedIncarnation(
       output,
-      ORCA_SSH_AUTH_SOCK_UNAVAILABLE_MARKER
+      LANY_SSH_AUTH_SOCK_UNAVAILABLE_MARKER
     )
     const nextUnavailableStreak = deferredIncarnation ? 0 : unavailableStreak + 1
     const retryIncarnation =
@@ -194,31 +194,31 @@ async function refreshManagedOrcadSshAuthSockInternal(
   }
 }
 
-/** Prepares the stable SSH_AUTH_SOCK symlink out-of-band so orcadLaunchCommand stays well within Windows' 32 KB limit. */
-export async function prepareOrcadLaunchSshAuth(
-  target: { conn: OrcadHostTransport; host: RemoteHostPlatform; signal?: AbortSignal },
+/** Prepares the stable SSH_AUTH_SOCK symlink out-of-band so lanydLaunchCommand stays well within Windows' 32 KB limit. */
+export async function prepareLanydLaunchSshAuth(
+  target: { conn: LanydHostTransport; host: RemoteHostPlatform; signal?: AbortSignal },
   userDataDir: string
 ): Promise<{
   options: { preparedSshAuthSock?: PreparedLaunchSshAuthSock | null }
   handleLaunchError: (
     error: unknown,
-    execTarget: { conn: OrcadHostTransport; host: RemoteHostPlatform; signal?: AbortSignal }
+    execTarget: { conn: LanydHostTransport; host: RemoteHostPlatform; signal?: AbortSignal }
   ) => Promise<void>
   handleDeferred: (
     outputLines: readonly string[],
-    execTarget: { conn: OrcadHostTransport; host: RemoteHostPlatform; signal?: AbortSignal },
+    execTarget: { conn: LanydHostTransport; host: RemoteHostPlatform; signal?: AbortSignal },
     dataDir: string
   ) => Promise<void>
 }> {
   const launchTarget = target.conn.getTarget?.()
-  const stableSshAuthSock = Boolean(launchTarget && isSshOrcadHostTarget(launchTarget))
+  const stableSshAuthSock = Boolean(launchTarget && isSshLanydHostTarget(launchTarget))
   const persistentForwarding = target.conn.hasPersistentAgentForwarding?.() === true
   let preparedSshAuthSock: PreparedLaunchSshAuthSock | null = null
   // Skip preparation when persistent forwarding is disabled so non-forwarded SSH sessions keep SSH_AUTH_SOCK untouched (e.g., unset for shell-managed agents).
   if (stableSshAuthSock && persistentForwarding) {
-    const ownerId = orcadSshAuthOwnerId(launchTarget?.id)
-    const ownerSeq = allocOrcadSshAuthOwnerSeq()
-    const command = orcadPrepareLaunchSshAuthSockCommand(target.host, userDataDir, {
+    const ownerId = lanydSshAuthOwnerId(launchTarget?.id)
+    const ownerSeq = allocLanydSshAuthOwnerSeq()
+    const command = lanydPrepareLaunchSshAuthSockCommand(target.host, userDataDir, {
       ownerId,
       ownerSeq,
       persistentForwarding
@@ -237,7 +237,7 @@ export async function prepareOrcadLaunchSshAuth(
     }
   }
   const cleanupUnpublishedCandidate = async (execTarget: {
-    conn: OrcadHostTransport
+    conn: LanydHostTransport
     host: RemoteHostPlatform
     signal?: AbortSignal
   }): Promise<void> => {
@@ -268,23 +268,23 @@ export async function prepareOrcadLaunchSshAuth(
       }
       const lines = error.stdout.split(/\r?\n/u).map((line) => line.trim())
       if (
-        !lines.includes(ORCAD_LAUNCH_SPAWNED_MARKER) &&
-        lines.includes(ORCAD_LAUNCH_BLOCKED_MARKER)
+        !lines.includes(LANYD_LAUNCH_SPAWNED_MARKER) &&
+        lines.includes(LANYD_LAUNCH_BLOCKED_MARKER)
       ) {
         await cleanupUnpublishedCandidate(execTarget)
       }
     },
     handleDeferred: async (outputLines, execTarget, dataDir) => {
-      if (!outputLines.includes(ORCAD_LAUNCH_SPAWNED_MARKER)) {
+      if (!outputLines.includes(LANYD_LAUNCH_SPAWNED_MARKER)) {
         await cleanupUnpublishedCandidate(execTarget)
       }
       if (
         stableSshAuthSock &&
-        (outputLines.includes(ORCAD_LAUNCH_REUSED_MARKER) ||
-          (outputLines.includes(ORCAD_LAUNCH_SPAWNED_MARKER) &&
-            outputLines.includes(ORCA_SSH_AUTH_SOCK_NEEDS_REFRESH_MARKER)))
+        (outputLines.includes(LANYD_LAUNCH_REUSED_MARKER) ||
+          (outputLines.includes(LANYD_LAUNCH_SPAWNED_MARKER) &&
+            outputLines.includes(LANY_SSH_AUTH_SOCK_NEEDS_REFRESH_MARKER)))
       ) {
-        await refreshManagedOrcadSshAuthSock({
+        await refreshManagedLanydSshAuthSock({
           connection: execTarget.conn,
           host: execTarget.host,
           userDataDir: dataDir,
@@ -296,11 +296,11 @@ export async function prepareOrcadLaunchSshAuth(
 }
 
 /** Refreshes the remote stable SSH_AUTH_SOCK symlink whenever a persistent SSH session connects or recovers. */
-export async function refreshManagedOrcadSshAuthSock(
+export async function refreshManagedLanydSshAuthSock(
   context: RefreshSshAuthSockContext
 ): Promise<void> {
   const token = ++nextDeferredTakeoverToken
   deferredTakeoverByConnection.get(context.connection)?.cancel()
   deferredTakeoverByConnection.set(context.connection, { token, cancel: () => {} })
-  await refreshManagedOrcadSshAuthSockInternal(context, 0, token)
+  await refreshManagedLanydSshAuthSockInternal(context, 0, token)
 }

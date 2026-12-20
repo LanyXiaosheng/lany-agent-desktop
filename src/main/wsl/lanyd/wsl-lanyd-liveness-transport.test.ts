@@ -1,7 +1,7 @@
 import { spawn as spawnChild, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { PipedProcessSpawner } from '@orca/process-host/process-spec'
+import type { PipedProcessSpawner } from '@lany/process-host/process-spec'
 import type * as DistroCatalog from '../discovery/distro-catalog'
 
 const wsl = vi.hoisted((): { listed: string[]; probes: number } => ({ listed: [], probes: 0 }))
@@ -30,15 +30,15 @@ import { readWslGuestIdentity } from '../execution/wsl-guest-process-identity'
 import { runAsWslUserAct } from '../filesystem/wsl-unc-access-gate'
 import { WSL_COMMAND_LOOP_ARGV0, WSL_COMMAND_LOOP_SCRIPT } from '../execution/wsl-command-loop'
 import {
-  createWslOrcadHostTransport,
-  type WslOrcadHostTransportOptions
+  createWslLanydHostTransport,
+  type WslLanydHostTransportOptions
 } from './wsl-lanyd-host-transport'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { fenceTransportOnStop, openWslConnectStopFence } from './wsl-lanyd-connect-stop-fence'
 import { WslDistroNotRunningError } from './wsl-lanyd-connection-errors'
 import { withStopFencedWslLivenessTransport } from './wsl-lanyd-liveness-transport'
-import { openWslOrcadWatch, unverifiableWslOrcadWatch } from './wsl-lanyd-watch'
+import { openWslLanydWatch, unverifiableWslLanydWatch } from './wsl-lanyd-watch'
 
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 
@@ -80,9 +80,9 @@ function wslStandIn(
     spawned.push(guest.join(' '))
     return spawnChild(guest[0], guest.slice(1), { stdio: 'pipe' })
   }
-  const target: WslOrcadHostTarget = { kind: 'wsl', id: `wsl:${distro}`, distro, label: distro }
-  const createTransport = (options: WslOrcadHostTransportOptions) =>
-    createWslOrcadHostTransport({
+  const target: WslLanydHostTarget = { kind: 'wsl', id: `wsl:${distro}`, distro, label: distro }
+  const createTransport = (options: WslLanydHostTransportOptions) =>
+    createWslLanydHostTransport({
       ...options,
       spawn,
       user: null,
@@ -118,9 +118,9 @@ describeOnPosix('WSL liveness transport and the stop fence', () => {
       target,
       async (transport) => {
         noteWslDistroMayHaveStopped(target.distro)
-        return openWslOrcadWatch(transport, 4567)
+        return openWslLanydWatch(transport, 4567)
       },
-      unverifiableWslOrcadWatch,
+      unverifiableWslLanydWatch,
       createTransport
     )
     expect(watch.signal).toBe('unverifiable')

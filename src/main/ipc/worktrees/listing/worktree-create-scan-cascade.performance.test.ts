@@ -35,7 +35,7 @@ vi.mock('../../../git/worktrees/catalog/worktree-list-reader', async (importOrig
 import { addWorktree } from '../../../git/worktrees/creation/worktree-add'
 import { listDetectedGitWorktrees } from './detected-worktree-scan-cache'
 import { registerDetectedWorktreeScanInvalidation } from './register-detected-worktree-scan-invalidation'
-import { extendOrcaWorktreeSettle, runOrcaWorktreeMutation } from './lany-worktree-mutation-echo'
+import { extendLanyWorktreeSettle, runLanyWorktreeMutation } from './lany-worktree-mutation-echo'
 import {
   closeWorktreeRemovalRecords,
   failedWorktreeRemovals,
@@ -84,7 +84,7 @@ async function git(args: string[], cwd: string): Promise<void> {
 
 beforeEach(async () => {
   setWorktreeCatalogRouteResolver(null)
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-create-cascade-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'lany-create-cascade-')))
   const repoPath = join(scratchDir, 'repo')
   await mkdir(repoPath, { recursive: true })
   await git(['init', '-q', '-b', 'main'], repoPath)
@@ -184,7 +184,7 @@ function rendererHarness() {
   }
   // Desktop and runtime creates send their full notice at once and keep the repo settling for the rearm.
   const notifyCreated = (): void => {
-    extendOrcaWorktreeSettle(repo.id)
+    extendLanyWorktreeSettle(repo.id)
     notifyChangedNow()
   }
   return {
@@ -211,7 +211,7 @@ it('lists once per Lany Agent create while watcher echoes of the add arrive', as
   const addDone = new Promise<void>((resolve) => {
     added = resolve
   })
-  const create = runOrcaWorktreeMutation(repo.id, async () => {
+  const create = runLanyWorktreeMutation(repo.id, async () => {
     const result = await addWorktree(repo.path, join(scratchDir, 'feature'), 'feature', 'HEAD')
     added()
     // A large checkout keeps the add running past the watcher debounce.
@@ -241,7 +241,7 @@ it('releases echoes already covered by a later full notice without another list'
   const { gitCommon, notice, notifyChangedNow, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   const before = worktreeListRuns.count
-  await runOrcaWorktreeMutation(repo.id, async () => {
+  await runLanyWorktreeMutation(repo.id, async () => {
     const result = await addWorktree(repo.path, join(scratchDir, 'feature'), 'feature', 'HEAD')
     notice(gitCommon)
     return result
@@ -264,7 +264,7 @@ it('lists twice for a desktop create whose immediate notice lands among its echo
   const { gitCommon, notice, notifyCreated, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   const before = worktreeListRuns.count
-  await runOrcaWorktreeMutation(repo.id, async () => {
+  await runLanyWorktreeMutation(repo.id, async () => {
     const result = await addWorktree(repo.path, join(scratchDir, 'feature'), 'feature', 'HEAD')
     notice(gitCommon)
     return result
@@ -287,7 +287,7 @@ it('lists twice for a runtime create that notifies before any echo', async () =>
   const { gitCommon, notice, notifyCreated, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   const before = worktreeListRuns.count
-  await runOrcaWorktreeMutation(repo.id, () =>
+  await runLanyWorktreeMutation(repo.id, () =>
     addWorktree(repo.path, join(scratchDir, 'feature'), 'feature', 'HEAD')
   )
   notifyCreated()
@@ -311,7 +311,7 @@ async function listedPreparations(): Promise<number> {
   const { stdout } = await execFileAsync('git', ['worktree', 'list', '--porcelain'], {
     cwd: repo.path
   })
-  return stdout.match(/^locked orca-create-preparation/gm)?.length ?? 0
+  return stdout.match(/^locked lany-create-preparation/gm)?.length ?? 0
 }
 
 async function preparedDesktopCreate(name: string, harness: ReturnType<typeof rendererHarness>) {
@@ -320,7 +320,7 @@ async function preparedDesktopCreate(name: string, harness: ReturnType<typeof re
     repo.path,
     getWorktreePathSettings(repo, minimalStore.getSettings(), undefined)
   )
-  const attempt = await runOrcaWorktreeMutation(repo.id, async () => {
+  const attempt = await runLanyWorktreeMutation(repo.id, async () => {
     const consumed = await consumePreparedWorktreeCreate({
       repoPath: repo.path,
       workspaceRoot,
@@ -373,7 +373,7 @@ it('lists once for a prepared create, and a burst rearm joins its echoes', async
 it('delivers an external add that lands among the echoes of a Lany Agent create', async () => {
   const { gitCommon, notice, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
-  await runOrcaWorktreeMutation(repo.id, () =>
+  await runLanyWorktreeMutation(repo.id, () =>
     addWorktree(repo.path, join(scratchDir, 'feature'), 'feature', 'HEAD')
   )
   notice(gitCommon)

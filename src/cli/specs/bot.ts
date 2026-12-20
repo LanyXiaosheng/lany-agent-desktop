@@ -94,7 +94,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
       "Gives a chat its tab in the bot's home again, with its history. That works for a running chat that is not shown (a Lany Agent restart can drop its tab) and for most closed chats, such as a task chat Lany Agent closed once its task finished. --focus also makes it the active tab in the host's Lany Agent window.",
       'The id may carry its chat: prefix. `lany bot chats --all` lists closed chats with their ids.'
     ],
-    examples: ['lany bot chats open chat:orca_session_id:2f9e... --bot ranger --focus']
+    examples: ['lany bot chats open chat:lany_session_id:2f9e... --bot ranger --focus']
   },
   {
     path: ['bot', 'new-chat'],

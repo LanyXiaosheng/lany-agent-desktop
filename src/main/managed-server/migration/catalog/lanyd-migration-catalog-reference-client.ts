@@ -1,30 +1,30 @@
-import { parseOrcadMigrationCatalogReferenceAbortResult } from '../../../../shared/lanyd-migration/lanyd-migration-catalog-state'
+import { parseLanydMigrationCatalogReferenceAbortResult } from '../../../../shared/lanyd-migration/lanyd-migration-catalog-state'
 import type {
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult
+  LanydMigrationCatalogReference,
+  LanydMigrationCatalogReferenceAbortResult
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
-import { ORCAD_MIGRATION_CATALOG_ABORT_BY_REFERENCE_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/lanyd-runtime-capabilities'
+import { LANYD_MIGRATION_CATALOG_ABORT_BY_REFERENCE_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/lanyd-runtime-capabilities'
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
 import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
-  ORCAD_MIGRATION_DESTINATION_UNSUPPORTED,
+  LANYD_MIGRATION_DESTINATION_UNSUPPORTED,
   sendSupportedMigrationRequest,
   type CatalogRequestOptions
 } from './lanyd-migration-request'
 
 /** Unlike migration-unsupported, this refusal cannot prove no earlier stage exists. */
-export const ORCAD_MIGRATION_DESTINATION_ABORT_BY_REFERENCE_UNSUPPORTED =
-  'orcad_migration_destination_abort_by_reference_unsupported:Update Lany Agent on this host to cancel this move.'
+export const LANYD_MIGRATION_DESTINATION_ABORT_BY_REFERENCE_UNSUPPORTED =
+  'lanyd_migration_destination_abort_by_reference_unsupported:Update Lany Agent on this host to cancel this move.'
 
 /** Abort by manifest identity when the full request cannot fit the sealed frame. */
-export async function abortRemoteOrcadMigrationCatalogByReference(
+export async function abortRemoteLanydMigrationCatalogByReference(
   pairingCode: string,
-  manifest: OrcadMigrationCatalogReference,
+  manifest: LanydMigrationCatalogReference,
   options: CatalogRequestOptions = {}
-): Promise<OrcadMigrationCatalogReferenceAbortResult> {
+): Promise<LanydMigrationCatalogReferenceAbortResult> {
   const pairing = parsePairingCode(pairingCode)
   if (!pairing) {
-    throw new Error('orcad_migration_pairing_code_invalid')
+    throw new Error('lanyd_migration_pairing_code_invalid')
   }
   let supportsReference = false
   let response: RuntimeRpcResponse<unknown>
@@ -38,10 +38,10 @@ export async function abortRemoteOrcadMigrationCatalogByReference(
       null,
       (capabilities) => {
         supportsReference = capabilities.includes(
-          ORCAD_MIGRATION_CATALOG_ABORT_BY_REFERENCE_RUNTIME_CAPABILITY
+          LANYD_MIGRATION_CATALOG_ABORT_BY_REFERENCE_RUNTIME_CAPABILITY
         )
         if (!supportsReference) {
-          throw new Error(ORCAD_MIGRATION_DESTINATION_ABORT_BY_REFERENCE_UNSUPPORTED)
+          throw new Error(LANYD_MIGRATION_DESTINATION_ABORT_BY_REFERENCE_UNSUPPORTED)
         }
       }
     )
@@ -50,14 +50,14 @@ export async function abortRemoteOrcadMigrationCatalogByReference(
     if (
       supportsReference &&
       error instanceof Error &&
-      error.message === ORCAD_MIGRATION_DESTINATION_UNSUPPORTED
+      error.message === LANYD_MIGRATION_DESTINATION_UNSUPPORTED
     ) {
-      throw new Error(ORCAD_MIGRATION_DESTINATION_ABORT_BY_REFERENCE_UNSUPPORTED)
+      throw new Error(LANYD_MIGRATION_DESTINATION_ABORT_BY_REFERENCE_UNSUPPORTED)
     }
     throw error
   }
   if (!response.ok) {
-    throw new Error(`orcad_migration_abort_failed:${response.error.message}`)
+    throw new Error(`lanyd_migration_abort_failed:${response.error.message}`)
   }
-  return parseOrcadMigrationCatalogReferenceAbortResult(response.result, manifest)
+  return parseLanydMigrationCatalogReferenceAbortResult(response.result, manifest)
 }

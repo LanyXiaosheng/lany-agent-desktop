@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WslHostDistro } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadConnectionStatus } from '../lanyd/wsl-lanyd-connection-status'
+import type { WslLanydConnectionStatus } from '../lanyd/wsl-lanyd-connection-status'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import type * as Conflict from './wsl-host-ssh-lanyd-conflict'
 
@@ -29,13 +29,13 @@ afterEach(() => {
 
 type Harness = {
   calls: string[]
-  progress: WslOrcadConnectionStatus[]
+  progress: WslLanydConnectionStatus[]
   add: (args?: { startIfStopped?: boolean }) => ReturnType<typeof registerWslHost>
 }
 
 function harness(state: WslHostDistro['state'], options: { startFails?: boolean } = {}): Harness {
   const calls: string[] = []
-  const progress: WslOrcadConnectionStatus[] = []
+  const progress: WslLanydConnectionStatus[] = []
   const unused = async (): Promise<never> => {
     throw new Error('not used by Add')
   }
@@ -47,8 +47,8 @@ function harness(state: WslHostDistro['state'], options: { startFails?: boolean 
         throw new Error('WSL distro Ubuntu did not start within 60000 ms')
       }
     },
-    readOrcadPublicKey: async () => {
-      calls.push('readOrcadPublicKey')
+    readLanydPublicKey: async () => {
+      calls.push('readLanydPublicKey')
       return null
     },
     // Ends the Add after the steps under test; the connect is covered elsewhere.
@@ -69,7 +69,7 @@ function harness(state: WslHostDistro['state'], options: { startFails?: boolean 
   }
   const deps: WslHostServiceDependencies = {
     // Never read: the lookup is faked and the connect ends the Add before anything is saved.
-    userDataPath: () => '/nonexistent/orca-user-data',
+    userDataPath: () => '/nonexistent/lany-user-data',
     isEnabled: () => true,
     hasServerFiles: () => true,
     publish: () => {},
@@ -100,7 +100,7 @@ describe('adding a WSL host whose distro is stopped', () => {
   it('boots the distro under the holder before the 30 s key read, and says so', async () => {
     const h = harness('stopped')
     await h.add({ startIfStopped: true })
-    expect(h.calls.slice(0, 3)).toEqual(['startForAdd', 'readOrcadPublicKey', 'connect'])
+    expect(h.calls.slice(0, 3)).toEqual(['startForAdd', 'readLanydPublicKey', 'connect'])
     expect(h.progress[0]).toMatchObject({ state: 'connecting', addStage: 'starting-distro' })
   })
 
@@ -125,7 +125,7 @@ describe('adding a WSL host whose distro is stopped', () => {
       kind: 'failed',
       message: expect.stringMatching(/did not start/)
     })
-    expect(h.calls).not.toContain('readOrcadPublicKey')
+    expect(h.calls).not.toContain('readLanydPublicKey')
     expect(h.calls).toContain('releaseHolder')
   })
 
@@ -134,6 +134,6 @@ describe('adding a WSL host whose distro is stopped', () => {
     const h = harness('stopped')
     const result = await h.add({ startIfStopped: true })
     expect(result).toMatchObject({ ok: false, kind: 'ssh-managed' })
-    expect(h.calls).toEqual(['startForAdd', 'readOrcadPublicKey', 'disconnect', 'releaseHolder'])
+    expect(h.calls).toEqual(['startForAdd', 'readLanydPublicKey', 'disconnect', 'releaseHolder'])
   })
 })

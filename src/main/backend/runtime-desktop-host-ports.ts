@@ -1,5 +1,5 @@
 import type { RuntimeConstructionDependencies } from '../runtime/construction/runtime-construction-dependencies'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import type { RuntimeDesktopWindowStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TerminalSideEffectBatch } from '../../shared/terminal/output/terminal-side-effect-facts'
 
@@ -14,7 +14,7 @@ export type RuntimeDesktopHostPorts = {
   getSetupTerminalTitle?: () => string
   getDesktopWindowStatus?: () => RuntimeDesktopWindowStatus
   sendTerminalSideEffects?: (batch: TerminalSideEffectBatch) => void
-  attachBrowserHost?: (runtime: OrcaRuntimeService) => void
+  attachBrowserHost?: (runtime: LanyRuntimeService) => void
   systemAppearance?: RuntimeSystemAppearancePort
 }
 

@@ -27,7 +27,7 @@ export function resolveLocalPluginPath(
   command: string
 ): string {
   rejectRemoteSelectionFlags(ctx.flags, `lany plugin ${command}; it works on local files`)
-  if (process.env.ORCA_CLI_CWD) {
+  if (process.env.LANY_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
       `lany plugin ${command} works on the files of the machine that runs it, but this shell forwards lany to the Lany Agent host. Write and check the plugin files on this machine directly, or run the command on the Lany Agent host.`

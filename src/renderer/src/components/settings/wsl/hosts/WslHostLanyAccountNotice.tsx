@@ -4,15 +4,15 @@ import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import { ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../../../shared/lany-account-runtime-capabilities'
-import type { OrcaAccountServerStatus } from '../../../../../../shared/lany-account-server-sign-in'
+import { LANY_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../../../shared/lany-account-runtime-capabilities'
+import type { LanyAccountServerStatus } from '../../../../../../shared/lany-account-server-sign-in'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   cancelBotHostSignIn,
   startBotHostSignIn,
-  useBotHostOrcaAccount,
+  useBotHostLanyAccount,
   useBotHostSignIn,
   type BotHostSignInView
 } from '@/lib/bot-host-lany-account'
@@ -26,7 +26,7 @@ const CODE_PILL = {
   )
 }
 
-export type WslHostAccountNoticeStatus = Pick<OrcaAccountServerStatus, 'state' | 'storage'>
+export type WslHostAccountNoticeStatus = Pick<LanyAccountServerStatus, 'state' | 'storage'>
 export type WslHostNoticeVariant = 'row' | 'mobile-single' | 'mobile-group'
 
 export function isWslHostAccountSignedOut(
@@ -35,7 +35,7 @@ export function isWslHostAccountSignedOut(
   return account?.state === 'signed-out' || account?.state === 'reconnect-required'
 }
 
-export type WslHostOrcaAccountNoticeViewProps = {
+export type WslHostLanyAccountNoticeViewProps = {
   account: WslHostAccountNoticeStatus
   signIn: BotHostSignInView
   updateRequired: boolean
@@ -47,8 +47,8 @@ export type WslHostOrcaAccountNoticeViewProps = {
 }
 
 /** Quiet signed-out / waiting notice for `WslHostRow` (`row`) and `Settings → Mobile` (`mobile-*`). */
-export function WslHostOrcaAccountNoticeView(
-  p: WslHostOrcaAccountNoticeViewProps
+export function WslHostLanyAccountNoticeView(
+  p: WslHostLanyAccountNoticeViewProps
 ): React.JSX.Element | null {
   const t = useTranslate()
   if (!isWslHostAccountSignedOut(p.account)) {
@@ -215,7 +215,7 @@ export function WslHostOrcaAccountNoticeView(
 }
 
 /** Wires sign-in actions and host capability checks for an already-read WSL host account status. */
-export function WslHostLiveOrcaAccountNotice(p: {
+export function WslHostLiveLanyAccountNotice(p: {
   hostId: ExecutionHostId
   account: WslHostAccountNoticeStatus
   variant?: WslHostNoticeVariant
@@ -224,9 +224,9 @@ export function WslHostLiveOrcaAccountNotice(p: {
   const t = useTranslate()
   const signIn = useBotHostSignIn(p.hostId)
   const verified = useBotHostVerified(p.hostId)
-  const approves = useBotHostHas(p.hostId, ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
+  const approves = useBotHostHas(p.hostId, LANY_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
   return (
-    <WslHostOrcaAccountNoticeView
+    <WslHostLanyAccountNoticeView
       account={p.account}
       signIn={signIn}
       updateRequired={verified && !approves}
@@ -245,7 +245,7 @@ export function WslHostLiveOrcaAccountNotice(p: {
 }
 
 /** E9-safe signed-out warning for a managed WSL host: never queries unless the host is `ready`. */
-export function WslHostOrcaAccountNotice({
+export function WslHostLanyAccountNotice({
   environmentId,
   ready
 }: {
@@ -254,8 +254,8 @@ export function WslHostOrcaAccountNotice({
 }): React.JSX.Element | null {
   const hostId = toRuntimeExecutionHostId(environmentId)
   // E9: stopped/idle/connecting WSL distros must never be probed for account status.
-  const account = useBotHostOrcaAccount(hostId, ready)
+  const account = useBotHostLanyAccount(hostId, ready)
   return ready && isWslHostAccountSignedOut(account) ? (
-    <WslHostLiveOrcaAccountNotice hostId={hostId} account={account} />
+    <WslHostLiveLanyAccountNotice hostId={hostId} account={account} />
   ) : null
 }

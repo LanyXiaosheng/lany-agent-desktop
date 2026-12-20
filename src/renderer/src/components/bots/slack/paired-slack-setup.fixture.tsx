@@ -112,7 +112,7 @@ function stub(scene: Scene): void {
           return createCompatibleRuntimeStatusResponse('build-box')
         case 'bots.list':
           return answered({ bots: [scene.long ? longBot : base] })
-        case 'orcaAccount.status':
+        case 'lanyAccount.status':
           return answered({
             state: 'signed-in',
             email: scene.serverEmail ?? 'builder@example.com',
@@ -145,8 +145,8 @@ function stub(scene: Scene): void {
   Reflect.set(window.api, 'slackHandOff', {
     redeem: async () => ({ ok: true, value: { appId: 'A1', authorizeUrl: AUTHORIZE } })
   })
-  Reflect.set(window.api, 'orcaProfiles', {
-    authStatus: async () => store.orcaProfileAuthStatus
+  Reflect.set(window.api, 'lanyProfiles', {
+    authStatus: async () => store.lanyProfileAuthStatus
   })
 }
 
@@ -159,7 +159,7 @@ const store = {
       { status: createCompatibleRuntimeStatusResponse('build-box').result, checkedAt: 1 }
     ]
   ]),
-  orcaProfileAuthStatus: {
+  lanyProfileAuthStatus: {
     activeProfileId: 'p1',
     configured: true,
     state: 'connected' as const,
@@ -204,16 +204,16 @@ async function fromMenu(item?: string): Promise<void> {
 const longStore = {
   ...store,
   runtimeEnvironments: [{ ...buildBox, name: 'build-box-with-a-very-long-made-up-example-name' }],
-  orcaProfileAuthStatus: {
-    ...store.orcaProfileAuthStatus,
-    cloud: { ...store.orcaProfileAuthStatus.cloud, email: LONG_EMAIL }
+  lanyProfileAuthStatus: {
+    ...store.lanyProfileAuthStatus,
+    cloud: { ...store.lanyProfileAuthStatus.cloud, email: LONG_EMAIL }
   }
 }
 
 // Signed in, with the account not read yet: nothing to offer until it is.
 const lateStore = {
   ...store,
-  orcaProfileAuthStatus: { ...store.orcaProfileAuthStatus, cloud: undefined }
+  lanyProfileAuthStatus: { ...store.lanyProfileAuthStatus, cloud: undefined }
 }
 
 const droppedStore = (state: 'reconnecting' | 'closed') => ({
@@ -315,7 +315,7 @@ export const offerLateWhileTyping = scene(
       )
       field.dispatchEvent(new Event('input', { bubbles: true }))
     }
-    useAppStore.setState({ orcaProfileAuthStatus: store.orcaProfileAuthStatus })
+    useAppStore.setState({ lanyProfileAuthStatus: store.lanyProfileAuthStatus })
     await new Promise((resolve) => setTimeout(resolve, 500))
   }
 )
@@ -436,7 +436,7 @@ async function typeThenSignIn(): Promise<void> {
     )
     field.dispatchEvent(new Event('input', { bubbles: true }))
   }
-  useAppStore.setState({ orcaProfileAuthStatus: store.orcaProfileAuthStatus })
+  useAppStore.setState({ lanyProfileAuthStatus: store.lanyProfileAuthStatus })
   await whenShown(USE_HERE)
 }
 export const reconnectLateOffer340 = scene(lapsedLate, typeThenSignIn, 340)

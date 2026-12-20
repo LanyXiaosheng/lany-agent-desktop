@@ -6,7 +6,7 @@ type Props = {
   color?: string
 }
 
-export function OrcaLogo({ size = 24, color: colorProp }: Props) {
+export function LanyLogo({ size = 24, color: colorProp }: Props) {
   const colors = useMobileColors()
   const color = colorProp ?? colors.textPrimary
   const aspectRatio = 318.6 / 202.67

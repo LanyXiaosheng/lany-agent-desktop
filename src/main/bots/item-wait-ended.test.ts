@@ -37,7 +37,7 @@ vi.mock('electron', () => ({
 const TICK_MS = 60_000
 const HOUR = 3_600_000
 const AGENT: BotItemBotActor = { kind: 'bot', botId: 'b1', chatId: 'item-chat' }
-const PR = 'stablyai/orca#48061'
+const PR = 'LanyXiaosheng/lany-multi-agent-desktop#48061'
 
 describe('a linked automation ending', () => {
   let store: Awaited<ReturnType<typeof createStore>>
@@ -45,7 +45,7 @@ describe('a linked automation ending', () => {
   let uid: string
 
   beforeEach(async () => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-item-wait-ended-test-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-item-wait-ended-test-'))
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval'] })
     vi.setSystemTime(new Date('2026-11-30T08:00:30Z'))
     store = await createStore()

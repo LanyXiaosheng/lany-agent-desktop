@@ -27,7 +27,7 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
     ],
     notes: [
       'Runs in the foreground and prints the bound endpoint, advertised endpoint, and pairing status. Stop it with Ctrl+C.',
-      'Set ORCA_USER_DATA_PATH to a private, persistent directory on local disk if your home filesystem cannot host Unix sockets or SQLite shared memory. This selects a separate profile. --data-root only applies to --reclaim-stale-lock.',
+      'Set LANY_USER_DATA_PATH to a private, persistent directory on local disk if your home filesystem cannot host Unix sockets or SQLite shared memory. This selects a separate profile. --data-root only applies to --reclaim-stale-lock.',
       'With --port, serve exits with an error when that port is already in use. Without it, serve uses 6768 and moves to another port when 6768 is taken.',
       '--pairing-address changes only the client-advertised address; use a reachable LAN, Tailscale, SSH-forward, or reverse-proxy endpoint.',
       '--bind controls the interface the runtime listens on; it accepts a literal IP such as 127.0.0.1, a Tailscale address, or 0.0.0.0. --mobile-pairing needs no --bind, --bind 0.0.0.0, or a network interface address such as a Tailscale IP; it never widens a pinned --bind.',
@@ -35,16 +35,16 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
       'Use --recipe-json with --project-root from VM recipes to print the recipe result JSON and leave the server running.',
       'Use --mobile-pairing to print a mobile-scoped pairing QR/link instead of the default runtime-environment pairing link. To pair later without restarting, run `lany pair`.',
       'Each start prints a new link and retires the unused one the previous start printed.',
-      'On a packaged macOS app serve runs Electron, which needs a desktop login; over SSH with nobody logged in, set ORCA_SERVE_RUNTIME=lanyd to run the Node server instead (it has no in-app updater).',
+      'On a packaged macOS app serve runs Electron, which needs a desktop login; over SSH with nobody logged in, set LANY_SERVE_RUNTIME=lanyd to run the Node server instead (it has no in-app updater).',
       "Without --grant-desktop-control, Lany Agent won't drive this machine's desktop (lany computer) for a paired client. Anything with a terminal here can, and a paired client can open terminals.",
       'When the web client bundle is available, the server also prints a browser URL with the pairing data embedded.',
       'Exits with code 3, without starting anything, when another Lany Agent already serves this profile or cannot be shown to have stopped.',
       "--reclaim-stale-lock starts nothing. When a start refuses because this profile's lock may belong to a Lany Agent on another machine sharing this home (for example after a reboot, on a network home), it checks that the lock was written on a host with this name in an earlier boot, was last written or refreshed at least 5 minutes ago, and that nothing answers on this machine at its holder's endpoints. Those checks cannot rule out another machine with the same host name, so it then only prints what it found (exit 2); add --yes, once you are sure no other machine sharing this home runs Lany Agent for this profile, to clear it (exit 0). It exits 1 when a check fails and 4 when there is no lock. --data-root names the data root the refusal printed. --json prints the status (none, eligible, refused or reclaimed). Linux only.",
       'On macOS, after Lany Agent serve aborts at startup (it could not register with Launch Services), later runs from the same environment refuse for 30 minutes with exit code 78. Use --force to try anyway.',
       '--supervise is for service managers (launchd, systemd). Lany Agent serve then restarts the server itself with growing delays instead of exiting when it stops, waits while an update replaces the app, and waits while another Lany Agent serves this profile. On the lanyd runtime (the default), a supervised server does not start without its terminal daemon, because terminals outside it would not survive a restart; that counts as a failure. After 6 failures in 15 minutes it gives up and exits with code 0 so the manager stops too, and later supervised runs refuse until a new build is installed or --force is passed. Not available on Windows yet.',
-      "Copies of a machine image share the server's pairing identity. Set ORCA_INSTANCE_ID to a value unique to each instance, or run `lany serve reset-identity` on each copy.",
-      'Experimental and off by default: set ORCA_TERMINAL_PROCESS_CEILING=<n> (64 or more) before the terminal host starts to have the OS cap how many processes each terminal may run (Linux, through a systemd user scope per terminal, which needs a user manager that outlives logout; Windows, through a job per terminal). `lany serve` reports the ceiling as on or off, with the reason.',
-      'Off by default: set ORCA_TERMINAL_MEMORY_MAX=<size> (256M or more) and ORCA_TERMINAL_MEMORY_SWAP_MAX=<size> (0 for no swap) before the terminal host starts to cap the memory and swap of each terminal on Linux, through the same per-terminal systemd user scope. A terminal over its limit has its largest process OOM-killed; the host and other terminals keep running. Sizes take K, M, G or T. A limit the host cannot enforce is skipped and logged in the terminal host log. No effect on macOS or Windows.',
+      "Copies of a machine image share the server's pairing identity. Set LANY_INSTANCE_ID to a value unique to each instance, or run `lany serve reset-identity` on each copy.",
+      'Experimental and off by default: set LANY_TERMINAL_PROCESS_CEILING=<n> (64 or more) before the terminal host starts to have the OS cap how many processes each terminal may run (Linux, through a systemd user scope per terminal, which needs a user manager that outlives logout; Windows, through a job per terminal). `lany serve` reports the ceiling as on or off, with the reason.',
+      'Off by default: set LANY_TERMINAL_MEMORY_MAX=<size> (256M or more) and LANY_TERMINAL_MEMORY_SWAP_MAX=<size> (0 for no swap) before the terminal host starts to cap the memory and swap of each terminal on Linux, through the same per-terminal systemd user scope. A terminal over its limit has its largest process OOM-killed; the host and other terminals keep running. Sizes take K, M, G or T. A limit the host cannot enforce is skipped and logged in the terminal host log. No effect on macOS or Windows.',
       "The lanyd server adds the host OS certificate store to its own HTTPS calls unless Node certificate settings are configured; set NODE_USE_SYSTEM_CA=0 to stop Lany Agent from adding them (does not remove the runtime's own trust)."
     ],
     examples: [
@@ -76,7 +76,7 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       'Replaces the pairing key and installation id and removes every paired device, so clients must pair again. Use it on each copy of a machine image that was made after Lany Agent had run, so the copies stop sharing one identity.',
       'Asks for confirmation in a terminal; pass --yes to skip it. Stop Lany Agent (the desktop app or `lany serve`) for this profile first; the command refuses while it runs.',
-      'To have each copy rotate on its own instead, start `lany serve` with ORCA_INSTANCE_ID set to a value unique to that instance (for example the cloud-init instance id). When the value differs from the one recorded with the current identity, Lany Agent rotates it at startup. The first value seen is only recorded, and an unset variable never rotates anything.'
+      'To have each copy rotate on its own instead, start `lany serve` with LANY_INSTANCE_ID set to a value unique to that instance (for example the cloud-init instance id). When the value differs from the one recorded with the current identity, Lany Agent rotates it at startup. The first value seen is only recorded, and an unset variable never rotates anything.'
     ],
     examples: ['lany serve reset-identity', 'lany serve reset-identity --yes']
   },
@@ -99,8 +99,8 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
       'macOS writes a LaunchAgent; Linux writes a systemd user unit. Both run `lany serve --supervise --no-pairing` for this profile, so the server restarts with growing delays and gives up after repeated failures instead of looping.',
       'The service never prints a pairing link to its log. Pair clients with `lany pair` while it runs, or from the desktop app.',
       'On Linux the service stops at logout unless lingering is on (`loginctl enable-linger`); install reports it.',
-      "Reinstalling replaces the unit and clears a previous give-up. --command defaults to the installed Lany Agent app's `orca` command on PATH (`lany-ide` on Linux) and must not be a launcher tied to one Lany Agent version. --dry-run prints the unit without installing it.",
-      "Needs the Lany Agent app installed on this machine. The `orca` command in a Lany Agent terminal on an SSH host belongs to that connection's server and cannot install a service.",
+      "Reinstalling replaces the unit and clears a previous give-up. --command defaults to the installed Lany Agent app's `lany` command on PATH (`lany-ide` on Linux) and must not be a launcher tied to one Lany Agent version. --dry-run prints the unit without installing it.",
+      "Needs the Lany Agent app installed on this machine. The `lany` command in a Lany Agent terminal on an SSH host belongs to that connection's server and cannot install a service.",
       'Not available on Windows yet.'
     ],
     examples: [

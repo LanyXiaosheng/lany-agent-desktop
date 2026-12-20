@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { OrcadManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import type { LanydManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import type { SshManagedServerStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { SshHostRecoverServerDialog } from './SshHostRecoverServerAction'
 
@@ -12,7 +12,7 @@ const status: SshManagedServerStatus = {
   serving: { state: 'unverifiable', detail: DETAIL }
 }
 
-const eligible: OrcadManagedStaleLockReclaimResult = {
+const eligible: LanydManagedStaleLockReclaimResult = {
   status: 'eligible',
   message: 'The lock was written before this host last restarted.',
   lockPath: '/home/dev/.lany/lanyd.lock',
@@ -42,14 +42,14 @@ async function confirmAndClear(): Promise<void> {
 }
 
 function dialogFixture(
-  reclaim: (args: { yes: boolean }) => Promise<OrcadManagedStaleLockReclaimResult>,
+  reclaim: (args: { yes: boolean }) => Promise<LanydManagedStaleLockReclaimResult>,
   interact?: () => Promise<void>
 ) {
   return defineFixture({
     width: 640,
     setup: () => {
       Object.assign(window.api.runtimeEnvironments, {
-        managedOrcad: { reclaimStaleLock: reclaim }
+        managedLanyd: { reclaimStaleLock: reclaim }
       })
     },
     render: () => (

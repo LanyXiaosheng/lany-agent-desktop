@@ -52,7 +52,7 @@ export const DOWNGRADE_DETAIL: Record<AgentLaunchDowngradeReason, string> = {
   agent_cli_too_old: 'the installed CLI is too old for chat — update it to the latest version',
   chat_runtime_not_installed:
     "its chat runtime isn't installed on this host (install it from a new chat tab in Lany Agent)",
-  chat_cannot_run_orca_commands: "its chats here can't run Lany Agent commands as themselves"
+  chat_cannot_run_lany_commands: "its chats here can't run Lany Agent commands as themselves"
 }
 
 export function downgraded(

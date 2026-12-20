@@ -35,7 +35,7 @@ export function useMobileTasksProjectWorkspaceCommentActions(model: WorkspaceCre
     setProjectEditingCommentDraft,
     setProjectEditingCommentId,
     setProjectMutating,
-    setProjectRepoNotInOrca,
+    setProjectRepoNotInLany,
     setProjectRowDetailError,
     setProjectRowItem,
     tasksSupported
@@ -58,7 +58,7 @@ export function useMobileTasksProjectWorkspaceCommentActions(model: WorkspaceCre
       }
       if (!repo) {
         const slug = splitRepositorySlug(row.content.repository)
-        setProjectRepoNotInOrca({
+        setProjectRepoNotInLany({
           owner: slug?.owner ?? 'Unknown',
           repo: slug?.repo ?? row.content.repository ?? 'repository',
           url: row.content.url ?? null,

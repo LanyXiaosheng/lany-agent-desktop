@@ -1,7 +1,7 @@
 // CLI entry for `lany serve reset-identity`; plain Node, loaded from the packaged CLI.
 import { existsSync } from 'node:fs'
-import { acquireOrcadInstanceLock } from '../instance-lock/lanyd-instance-lock'
-import { OrcadInstanceLockError } from '../instance-lock/lanyd-data-root-privacy'
+import { acquireLanydInstanceLock } from '../instance-lock/lanyd-instance-lock'
+import { LanydInstanceLockError } from '../instance-lock/lanyd-data-root-privacy'
 import {
   HostIdentityRotationNotStartedError,
   rotateHostIdentity
@@ -17,8 +17,8 @@ export type HostIdentityResetResult =
   | { status: 'incomplete'; message: string }
 
 const RUNNING_LOCK_CODES: ReadonlySet<string> = new Set([
-  'orcad_instance_lock_held',
-  'orcad_instance_lock_holder_unverifiable'
+  'lanyd_instance_lock_held',
+  'lanyd_instance_lock_holder_unverifiable'
 ])
 
 /** Holds the profile lock so no running Lany Agent reads or rewrites the files mid-rotation. */
@@ -26,13 +26,13 @@ export function resetHostIdentityUnderLock(userDataPath: string): HostIdentityRe
   if (!existsSync(userDataPath)) {
     return { status: 'missing' }
   }
-  let lock: ReturnType<typeof acquireOrcadInstanceLock>
+  let lock: ReturnType<typeof acquireLanydInstanceLock>
   try {
     // The path may be a desktop profile, whose permissions a reset must not change.
-    lock = acquireOrcadInstanceLock(userDataPath, { enforcePrivateDataRoot: false })
+    lock = acquireLanydInstanceLock(userDataPath, { enforcePrivateDataRoot: false })
   } catch (error) {
     // Other lock errors (an unusable or shared data root) carry their own guidance.
-    if (error instanceof OrcadInstanceLockError && RUNNING_LOCK_CODES.has(error.code)) {
+    if (error instanceof LanydInstanceLockError && RUNNING_LOCK_CODES.has(error.code)) {
       return { status: 'running', message: error.message }
     }
     throw error

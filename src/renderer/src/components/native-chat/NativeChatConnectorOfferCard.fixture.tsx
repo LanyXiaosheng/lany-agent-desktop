@@ -100,8 +100,10 @@ export const githubConnectedGhSignedOut = defineFixture({
         ok: true,
         value: {
           installUrl: 'https://github.com/apps/lany-ide/installations/new',
-          account: { userId: '42', login: 'cos-orca' },
-          installations: [{ installationId: '1', accountLogin: 'stablyai', repositories: null }],
+          account: { userId: '42', login: 'cos-lany' },
+          installations: [
+            { installationId: '1', accountLogin: 'LanyXiaosheng', repositories: null }
+          ],
           defaultBotId: null,
           gh: 'signed-out'
         }

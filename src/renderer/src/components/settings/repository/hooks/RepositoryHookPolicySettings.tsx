@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
+  LanyHooks,
   SetupAgentStartupPolicy,
   SetupRunPolicy
 } from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
@@ -194,7 +194,7 @@ export function RepositoryHookCommandSourceSetting({
   setupOnly?: boolean
   yamlPresentation?: HookYamlPresentation
   yamlState: YamlHooksState
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LanyHooks | null
   copiedTemplate: boolean
   isAdvancedOpen: boolean
   onSelectPolicy: (policy: HookCommandSourcePolicy) => void

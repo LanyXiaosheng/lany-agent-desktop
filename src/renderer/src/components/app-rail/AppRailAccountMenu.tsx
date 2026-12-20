@@ -3,7 +3,7 @@ import { Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
-import type { OrcaProfileCloudSummary } from '../../../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileCloudSummary } from '../../../../shared/lany-profiles/lany-profiles'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -25,19 +25,19 @@ const LazyAppRailAccountMenuContent = lazyWithRetry(
   { reloadKey: 'app-rail-account-menu-content' }
 )
 
-const LazyOrcaProfileSignOutConfirmDialog = lazyWithRetry(
+const LazyLanyProfileSignOutConfirmDialog = lazyWithRetry(
   () =>
     import('@/components/lany-profiles/LanyProfileSignOutConfirmDialog').then((module) => ({
-      default: module.OrcaProfileSignOutConfirmDialog
+      default: module.LanyProfileSignOutConfirmDialog
     })),
-  { reloadKey: 'orca-profile-sign-out-confirm-dialog' }
+  { reloadKey: 'lany-profile-sign-out-confirm-dialog' }
 )
 
 export type AppRailAccount = { name: string; email: string | undefined; initial: string }
 
 /** How the signed-in account reads on the rail: its name (else email, else `fallbackName`) and that name's initial. */
 export function appRailAccount(
-  cloud: OrcaProfileCloudSummary | undefined,
+  cloud: LanyProfileCloudSummary | undefined,
   fallbackName: string
 ): AppRailAccount {
   const email = cloud?.email.trim() || undefined
@@ -69,15 +69,15 @@ export function AppRailAccountMenu({
 }): React.JSX.Element {
   const t = useTranslate()
   const signedIn = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.state === 'connected'
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) => lanyProfileAuthStatus?.state === 'connected'
   )
   // A stable store reference, so the rail re-renders only when the auth status changes.
   const cloud = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) => lanyProfileAuthStatus?.cloud
   )
-  const fallbackName = t('auto.components.settings.orcaAccount.account', 'Lany Agent account')
+  const fallbackName = t('auto.components.settings.lanyAccount.account', 'Lany Agent account')
   const account = useMemo(
     () => (signedIn ? appRailAccount(cloud, fallbackName) : null),
     [signedIn, cloud, fallbackName]
@@ -104,7 +104,7 @@ export function AppRailAccountMenu({
       return
     }
     setSigningOut(true)
-    const result = await useAppStore.getState().signOutCurrentOrcaProfile()
+    const result = await useAppStore.getState().signOutCurrentLanyProfile()
     setSigningOut(false)
     if (result) {
       setSignOutOpen(false)
@@ -195,7 +195,7 @@ export function AppRailAccountMenu({
       ) : null}
       {hasOpenedSignOut ? (
         <React.Suspense fallback={null}>
-          <LazyOrcaProfileSignOutConfirmDialog
+          <LazyLanyProfileSignOutConfirmDialog
             open={signOutOpen}
             onOpenChange={setSignOutOpen}
             onConfirm={() => void confirmSignOut()}

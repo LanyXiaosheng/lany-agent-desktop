@@ -12,13 +12,13 @@ import {
   resolveUserSshConfigHost
 } from '../../ssh/config/ssh-config-host-picker'
 import {
-  getManagedOrcadClaimEnvironmentIds,
-  getManagedOrcadFenceEnvironmentId
+  getManagedLanydClaimEnvironmentIds,
+  getManagedLanydFenceEnvironmentId
 } from '../../../shared/remote-runtime/ssh/managed-lanyd-ssh-owner'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { readSavedRuntimeEnvironmentIds } from '../runtime-environments/catalog/runtime-environment-saved-ids'
-import { listPendingManagedOrcadMigrations } from '../../managed-server/lifecycle/lanyd-managed-migration-status'
-import { loadedManagedOrcadTunnels } from '../../managed-server/lifecycle/lanyd-managed-loaded-state'
+import { listPendingManagedLanydMigrations } from '../../managed-server/lifecycle/lanyd-managed-migration-status'
+import { loadedManagedLanydTunnels } from '../../managed-server/lifecycle/lanyd-managed-loaded-state'
 import { rotateSshProviderAuthority } from '../../ssh/connection/authority/ssh-provider-authority'
 import {
   getSshTargetRegistryStore,
@@ -26,7 +26,7 @@ import {
 } from '../../ssh/targets/ssh-target-registry'
 import {
   allowsDirectSshRelay,
-  isManagedOrcadSshTarget,
+  isManagedLanydSshTarget,
   isRuntimeOwnedSshTarget
 } from '../../ssh/targets/ssh-target-runtime-ownership'
 import { connectionManager } from './ssh-ipc-context'
@@ -69,8 +69,8 @@ function publishRepoReadoptions(repoReadoptions: SshRepoReadoption[]): SshRepoRe
 function omitRendererSshTargetGeneration<
   T extends {
     generation?: unknown
-    orcadProvisioning?: unknown
-    orcadFence?: unknown
+    lanydProvisioning?: unknown
+    lanydFence?: unknown
     managedServerUnavailable?: unknown
     managedServerMoveOffered?: unknown
     managedServerLeaveBehind?: unknown
@@ -83,8 +83,8 @@ function omitRendererSshTargetGeneration<
 ): Omit<
   T,
   | 'generation'
-  | 'orcadProvisioning'
-  | 'orcadFence'
+  | 'lanydProvisioning'
+  | 'lanydFence'
   | 'managedServerUnavailable'
   | 'managedServerMoveOffered'
   | 'managedServerLeaveBehind'
@@ -94,8 +94,8 @@ function omitRendererSshTargetGeneration<
 > {
   const {
     generation: _generation,
-    orcadProvisioning: _orcadProvisioning,
-    orcadFence: _orcadFence,
+    lanydProvisioning: _lanydProvisioning,
+    lanydFence: _lanydFence,
     managedServerUnavailable: _managedServerUnavailable,
     managedServerMoveOffered: _managedServerMoveOffered,
     managedServerLeaveBehind: _managedServerLeaveBehind,
@@ -118,7 +118,7 @@ function assertNotRuntimeOwned(targetId: string, action: string): void {
  *  Caller holds the target lifecycle, so a running deploy has saved or released its claim. */
 async function assertNotManagedServerHost(targetId: string): Promise<void> {
   const target = getSshTargetRegistryStore()!.getTarget(targetId)
-  if (target && isManagedOrcadSshTarget(target) && !(await isAbandonedOrcadClaim(target))) {
+  if (target && isManagedLanydSshTarget(target) && !(await isAbandonedLanydClaim(target))) {
     throw managedServerHostRemovalError()
   }
 }
@@ -130,15 +130,15 @@ function managedServerHostRemovalError(): Error {
 }
 
 /** A claim naming no saved server or pending move has no Stop or Forget left to free it. */
-async function isAbandonedOrcadClaim(target: SshTarget): Promise<boolean> {
+async function isAbandonedLanydClaim(target: SshTarget): Promise<boolean> {
   const userDataPath = getAppEnvironment().getPath('userData')
   // An interrupted first setup has never written the registry.
   const savedIds = await readSavedRuntimeEnvironmentIds(userDataPath, { requireStoreFile: false })
-  if (!savedIds || getManagedOrcadClaimEnvironmentIds(target).some((id) => savedIds.has(id))) {
+  if (!savedIds || getManagedLanydClaimEnvironmentIds(target).some((id) => savedIds.has(id))) {
     return false
   }
   try {
-    return !listPendingManagedOrcadMigrations(userDataPath).some(
+    return !listPendingManagedLanydMigrations(userDataPath).some(
       (migration) => migration.sshTargetId === target.id
     )
   } catch {
@@ -166,14 +166,14 @@ function updateSshTarget(id: string, updates: SshTargetUpdateInput): SshTarget |
   if (isRemoteCliControlAllowed(updated)) {
     setDesktopBrowserBridgeHostStopped(id, false)
   }
-  const environmentId = getManagedOrcadFenceEnvironmentId(updated ?? undefined)
+  const environmentId = getManagedLanydFenceEnvironmentId(updated ?? undefined)
   if (environmentId && updated) {
     // Edited managed hosts need fresh tunnels and transports; unserved hosts have no managed route to redial.
     const redial =
       !allowsDirectSshRelay(updated) &&
       (!before || fingerprintRuntimeSshTarget(before) !== fingerprintRuntimeSshTarget(updated))
     void runTargetLifecycle(id, async () => {
-      await loadedManagedOrcadTunnels()?.close(environmentId)
+      await loadedManagedLanydTunnels()?.close(environmentId)
       if (redial) {
         await connectionManager?.disconnect(id)
       }
@@ -187,7 +187,7 @@ function assertRemovalNotRefusedNow(id: string): void {
   assertNotRuntimeOwned(id, 'removed')
   const target = getSshTargetRegistryStore()!.getTarget(id)
   // Queueing would wait out a whole deploy; a claim still being worked on is not abandoned.
-  if (target && isManagedOrcadSshTarget(target) && targetLifecycleInFlight.has(id)) {
+  if (target && isManagedLanydSshTarget(target) && targetLifecycleInFlight.has(id)) {
     throw managedServerHostRemovalError()
   }
 }

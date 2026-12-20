@@ -1,47 +1,47 @@
 import {
-  planManagedOrcadAutoUpdate,
-  type ManagedOrcadAutoUpdateSkip
+  planManagedLanydAutoUpdate,
+  type ManagedLanydAutoUpdateSkip
 } from './lanyd-managed-update-decision'
-import { OrcadCrashLoopError } from './lanyd-managed-crash-loop'
-import { materializeOrcadArtifact } from '../../lanyd/artifact-slots/lanyd-artifact-materializer'
+import { LanydCrashLoopError } from './lanyd-managed-crash-loop'
+import { materializeLanydArtifact } from '../../lanyd/artifact-slots/lanyd-artifact-materializer'
 import {
-  OrcadArtifactsUnavailableError,
-  OrcadHostUnsupportedError
+  LanydArtifactsUnavailableError,
+  LanydHostUnsupportedError
 } from '../../lanyd/diagnostics/lanyd-host-unavailable'
-import { findIncompleteManagedOrcadMigration } from './lanyd-managed-migration-status'
-import { ORCAD_ACTIVATION_FENCE_BUSY_CODE } from '../activation/lanyd-activation-fence-hold'
-import { resolveLinkedOrcadContext } from './lanyd-managed-runtime-context'
-import { runManagedOrcadUpdate } from './lanyd-runtime-maintenance'
-import { withManagedOrcadLifecycle } from './lanyd-managed-lifecycle'
-import type { OrcadUpdateDeferCode } from '../activation/lanyd-update-plan'
+import { findIncompleteManagedLanydMigration } from './lanyd-managed-migration-status'
+import { LANYD_ACTIVATION_FENCE_BUSY_CODE } from '../activation/lanyd-activation-fence-hold'
+import { resolveLinkedLanydContext } from './lanyd-managed-runtime-context'
+import { runManagedLanydUpdate } from './lanyd-runtime-maintenance'
+import { withManagedLanydLifecycle } from './lanyd-managed-lifecycle'
+import type { LanydUpdateDeferCode } from '../activation/lanyd-update-plan'
 import { readLocalFullVersion } from '../install/remote-versioned-install'
 
-export type ManagedOrcadAutoUpdateOutcome =
-  | { outcome: 'skipped'; reason: ManagedOrcadAutoUpdateSkip }
+export type ManagedLanydAutoUpdateOutcome =
+  | { outcome: 'skipped'; reason: ManagedLanydAutoUpdateSkip }
   | { outcome: 'updated'; activeVersion: string }
   | { outcome: 'deferred'; code: string; reason: string }
   /** Candidate rejection or update failure; consult host state before assuming the incumbent serves. */
   | { outcome: 'failed'; reason: string }
 
 const WAITING_CODES: ReadonlySet<string> = new Set<
-  OrcadUpdateDeferCode | typeof ORCAD_ACTIVATION_FENCE_BUSY_CODE
+  LanydUpdateDeferCode | typeof LANYD_ACTIVATION_FENCE_BUSY_CODE
 >([
-  ORCAD_ACTIVATION_FENCE_BUSY_CODE,
-  'orcad_update_terminals_running',
-  'orcad_update_terminal_census_unavailable',
-  'orcad_update_strands_live_terminals',
-  'orcad_update_daemon_protocol_unverifiable',
-  'orcad_update_ends_in_process_terminals',
-  'orcad_update_chats_running',
-  'orcad_update_chats_uncounted'
+  LANYD_ACTIVATION_FENCE_BUSY_CODE,
+  'lanyd_update_terminals_running',
+  'lanyd_update_terminal_census_unavailable',
+  'lanyd_update_strands_live_terminals',
+  'lanyd_update_daemon_protocol_unverifiable',
+  'lanyd_update_ends_in_process_terminals',
+  'lanyd_update_chats_running',
+  'lanyd_update_chats_uncounted'
 ])
 
 /** Temporary deferrals retry on later connects; interrupted activations require recovery. */
-export function isWaitingOrcadUpdateDeferral(code: string): boolean {
+export function isWaitingLanydUpdateDeferral(code: string): boolean {
   return WAITING_CODES.has(code)
 }
 
-export async function autoUpdateManagedOrcadEnvironment(
+export async function autoUpdateManagedLanydEnvironment(
   userDataPath: string,
   args: {
     environmentId: string
@@ -50,15 +50,15 @@ export async function autoUpdateManagedOrcadEnvironment(
     failedBefore: () => boolean
     onUpdating: () => void
   }
-): Promise<ManagedOrcadAutoUpdateOutcome> {
-  return await withManagedOrcadLifecycle(userDataPath, args.environmentId, async (managed) => {
+): Promise<ManagedLanydAutoUpdateOutcome> {
+  return await withManagedLanydLifecycle(userDataPath, args.environmentId, async (managed) => {
     // Restarting during migration would race cutover staging.
-    if (findIncompleteManagedOrcadMigration(userDataPath, managed.environment.id)) {
+    if (findIncompleteManagedLanydMigration(userDataPath, managed.environment.id)) {
       return { outcome: 'skipped', reason: 'migrating' }
     }
-    const context = await resolveLinkedOrcadContext(managed.environment, managed.deployment)
-    const candidateVersion = await bundledManagedOrcadVersion(context.serverTarget)
-    const plan = planManagedOrcadAutoUpdate({
+    const context = await resolveLinkedLanydContext(managed.environment, managed.deployment)
+    const candidateVersion = await bundledManagedLanydVersion(context.serverTarget)
+    const plan = planManagedLanydAutoUpdate({
       record: context.activationRecord,
       candidateVersion,
       appVersion: args.appVersion,
@@ -68,12 +68,12 @@ export async function autoUpdateManagedOrcadEnvironment(
       return { outcome: 'skipped', reason: plan.reason }
     }
     args.onUpdating()
-    let lockedSkip: ManagedOrcadAutoUpdateSkip | null = null
+    let lockedSkip: ManagedLanydAutoUpdateSkip | null = null
     try {
-      const result = await runManagedOrcadUpdate(userDataPath, managed, context, {
+      const result = await runManagedLanydUpdate(userDataPath, managed, context, {
         // Another desktop may activate or stop a newer build during upload; recheck under the fence.
         admitRecord: (record) => {
-          const locked = planManagedOrcadAutoUpdate({
+          const locked = planManagedLanydAutoUpdate({
             record,
             candidateVersion,
             appVersion: args.appVersion,
@@ -92,12 +92,12 @@ export async function autoUpdateManagedOrcadEnvironment(
       if (result.outcome !== 'deferred') {
         return { outcome: 'updated', activeVersion: result.activeVersion }
       }
-      return isWaitingOrcadUpdateDeferral(result.code)
+      return isWaitingLanydUpdateDeferral(result.code)
         ? { outcome: 'deferred', code: result.code, reason: result.reason }
         : { outcome: 'failed', reason: result.reason }
     } catch (error) {
       // The host already runs this build; the brake's reason shows on its server status instead.
-      if (error instanceof OrcadCrashLoopError) {
+      if (error instanceof LanydCrashLoopError) {
         return { outcome: 'skipped', reason: 'current' }
       }
       return { outcome: 'failed', reason: error instanceof Error ? error.message : String(error) }
@@ -105,19 +105,19 @@ export async function autoUpdateManagedOrcadEnvironment(
   })
 }
 
-type OrcadTarget = Parameters<typeof materializeOrcadArtifact>[0]
+type LanydTarget = Parameters<typeof materializeLanydArtifact>[0]
 
 // Packaged templates cannot change during this session; avoid repeated hashing.
-const bundledVersions = new Map<OrcadTarget, Promise<string | null>>()
+const bundledVersions = new Map<LanydTarget, Promise<string | null>>()
 
 /** This build's lanyd version for `target`; null when the build bundles none for it. */
-export function bundledManagedOrcadVersion(target: OrcadTarget): Promise<string | null> {
+export function bundledManagedLanydVersion(target: LanydTarget): Promise<string | null> {
   let version = bundledVersions.get(target)
   if (!version) {
-    version = materializeOrcadArtifact(target).then(readLocalFullVersion, (error: unknown) => {
+    version = materializeLanydArtifact(target).then(readLocalFullVersion, (error: unknown) => {
       if (
-        error instanceof OrcadHostUnsupportedError ||
-        error instanceof OrcadArtifactsUnavailableError
+        error instanceof LanydHostUnsupportedError ||
+        error instanceof LanydArtifactsUnavailableError
       ) {
         return null
       }

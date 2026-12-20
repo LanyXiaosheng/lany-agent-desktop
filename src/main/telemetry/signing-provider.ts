@@ -18,8 +18,8 @@ async function readMarker(appPath: string | null): Promise<WindowsSigningProvide
   }
   try {
     const parsed: unknown = JSON.parse(await readFile(join(appPath, 'package.json'), 'utf8'))
-    if (parsed && typeof parsed === 'object' && 'orcaSigningProvider' in parsed) {
-      return parseWindowsSigningProvider(parsed.orcaSigningProvider)
+    if (parsed && typeof parsed === 'object' && 'lanySigningProvider' in parsed) {
+      return parseWindowsSigningProvider(parsed.lanySigningProvider)
     }
   } catch {
     // Missing or unreadable packaged metadata falls back to unsigned.

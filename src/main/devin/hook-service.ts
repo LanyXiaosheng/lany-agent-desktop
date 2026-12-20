@@ -32,7 +32,7 @@ import {
 import {
   mergeHookInstallDetail,
   parseDevinHooksConfigText,
-  readConfigFromOrcaOverlapDetail,
+  readConfigFromLanyOverlapDetail,
   readDevinHooksConfig,
   readDevinHooksSource,
   serializeDevinHooksConfig
@@ -58,10 +58,10 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     ...buildPosixHookSpoolLines('devin'),
     // Refresh endpoint credentials for PTYs that outlive a Lany Agent restart.
     // Keep endpoint-file races and parse errors out of agent transcripts.
-    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    'if [ -n "$LANY_AGENT_HOOK_ENDPOINT" ] && [ -r "$LANY_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$LANY_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
+    'if [ -z "$LANY_AGENT_HOOK_PORT" ] || [ -z "$LANY_AGENT_HOOK_TOKEN" ] || [ -z "$LANY_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -70,11 +70,11 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       pathname: '/hook/devin',
       includeLaunchToken: true,
       dataUrlencodeFields: [
-        'paneKey=${ORCA_PANE_KEY}',
-        'tabId=${ORCA_TAB_ID}',
-        'worktreeId=${ORCA_WORKTREE_ID}',
-        'env=${ORCA_AGENT_HOOK_ENV}',
-        'version=${ORCA_AGENT_HOOK_VERSION}'
+        'paneKey=${LANY_PANE_KEY}',
+        'tabId=${LANY_TAB_ID}',
+        'worktreeId=${LANY_WORKTREE_ID}',
+        'env=${LANY_AGENT_HOOK_ENV}',
+        'version=${LANY_AGENT_HOOK_VERSION}'
       ],
       suffix: ' >/dev/null 2>&1 || spool_hook_event'
     }),
@@ -136,7 +136,7 @@ export class DevinHookService {
       state,
       configPath,
       managedHooksPresent,
-      detail: mergeHookInstallDetail(detail, readConfigFromOrcaOverlapDetail(config))
+      detail: mergeHookInstallDetail(detail, readConfigFromLanyOverlapDetail(config))
     }
   }
 

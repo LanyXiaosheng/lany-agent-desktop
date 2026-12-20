@@ -41,7 +41,7 @@ const builder: Bot = {
   linear: null,
   github: {},
   google: true,
-  skillProjects: ['orca', 'website'],
+  skillProjects: ['lany', 'website'],
   chatSessionId: null,
   createdAt: 1,
   updatedAt: 1
@@ -188,7 +188,7 @@ const payments: Project = {
 
 const store = {
   projects: [payments],
-  repos: [repo('orca'), repo('website')],
+  repos: [repo('lany'), repo('website')],
   folderWorkspaces: [
     makeFolderWorkspace({
       id: 'fw-builder',
@@ -291,7 +291,7 @@ function sharedLink(): void {
               value: [
                 {
                   id: 'k7Qm2xR9vTb4',
-                  url: 'https://app.onorca.dev/bots/share/k7Qm2xR9vTb4',
+                  url: 'https://app.lanyxiaosheng.com/bots/share/k7Qm2xR9vTb4',
                   packageId: 'package-1',
                   name: botPackageName(builder.id),
                   createdAt: '2026-10-30T15:00:00.000Z',

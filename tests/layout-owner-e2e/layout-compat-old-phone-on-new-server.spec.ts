@@ -3,7 +3,7 @@
 import { expect, test } from './helpers/lany-app'
 import {
   cliClient,
-  orcadNodeExecutable,
+  lanydNodeExecutable,
   startHeadlessOracleHost,
   type HeadlessHostKind
 } from './helpers/headless-layout-oracle-hosts'
@@ -106,7 +106,7 @@ for (const server of SERVERS) {
   test(`old-phone-on-${server.name}: create, activate, rename, focus, close, open a file, reconnect`, async ({
     testRepoPath
   }, testInfo) => {
-    test.skip(server.kind === 'lanyd' && !orcadNodeExecutable(), 'out/lanyd is not built')
+    test.skip(server.kind === 'lanyd' && !lanydNodeExecutable(), 'out/lanyd is not built')
     test.setTimeout(240_000)
     const oracleHost = await startHeadlessOracleHost(server.kind, { mobilePairing: true })
     const host = {

@@ -32,7 +32,7 @@ export function mirroringCloud(cloud: SlackMirrorCloud | null): SlackMirrorCloud
 // Every mirror route but the post itself answers 204 with no body.
 const NoContent = lazyZodSchema(() => z.undefined())
 // Bot and chat picks in Lany Agent's own markup, `[Bot: Atlas](bot:id)`, read in Slack as their names.
-const ORCA_MENTION = /\[([^\]\n]{1,200})\]\((?:bot|bot-chat):[^)\s]{1,400}\)/g
+const LANY_MENTION = /\[([^\]\n]{1,200})\]\((?:bot|bot-chat):[^)\s]{1,400}\)/g
 
 /** The text and attachment paths of a person's message, as Slack gets them. */
 export async function slackMirrorContent(body: AgentJournalMessageItem): Promise<{
@@ -63,7 +63,7 @@ export async function slackMirrorContent(body: AgentJournalMessageItem): Promise
     }
   }
   return {
-    text: words.join('\n').replace(ORCA_MENTION, '$1').trim(),
+    text: words.join('\n').replace(LANY_MENTION, '$1').trim(),
     paths: [...new Set(paths)]
   }
 }
@@ -126,7 +126,7 @@ export async function postSlackMirrorMessage(
     clientMessageId: string
     conversation: ConnectorConversation
     body: AgentJournalMessageItem
-    orcaName: string
+    lanyName: string
   }
 ): Promise<ConnectorResult<unknown>> {
   const { clientMessageId, conversation } = message
@@ -151,7 +151,7 @@ export async function postSlackMirrorMessage(
     text,
     ...(staged.fileIds.length > 0 ? { files: staged.fileIds } : {}),
     author: {
-      orcaName: sliceAtCodeUnitLimit(message.orcaName, 80) || 'Lany Agent',
+      lanyName: sliceAtCodeUnitLimit(message.lanyName, 80) || 'Lany Agent',
       ...slackMirrorTypist(message.body)
     }
   }

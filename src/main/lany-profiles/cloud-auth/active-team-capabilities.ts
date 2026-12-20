@@ -1,21 +1,21 @@
 import { agentCliPolicy, type AgentCliPolicy } from '../../../shared/updater/agent-cli-update-mode'
-import type { OrcaCloudCapabilities } from '../../../shared/lany-profiles/lany-cloud-capabilities'
+import type { LanyCloudCapabilities } from '../../../shared/lany-profiles/lany-cloud-capabilities'
 import {
   managesUpdates,
   getGoverningTeamCapabilities,
-  type OrcaCloudTeamFeatureFlag
+  type LanyCloudTeamFeatureFlag
 } from '../../../shared/lany-profiles/lany-cloud-team-policy'
-import type { OrcaManagedAuthGateState } from '../../../shared/lany-profiles/lany-managed-policy'
+import type { LanyManagedAuthGateState } from '../../../shared/lany-profiles/lany-managed-policy'
 import { evaluateManagedAuthGate } from '../../../shared/lany-profiles/lany-managed-auth-gate'
-import type { OrcaProfileSummary } from '../../../shared/lany-profiles/lany-profiles'
-import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
+import type { LanyProfileSummary } from '../../../shared/lany-profiles/lany-profiles'
+import type { LanyCloudSession } from '../cloud-session/profile-cloud-session-store'
 import { sessionBelongsToProfile } from '../cloud-session/profile-cloud-session-identity'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
 
 type ActiveTeamProfile = {
   root: string
-  profile: OrcaProfileSummary
-  session: Pick<OrcaCloudSession, 'identity' | 'capabilities' | 'organizations'> | undefined
+  profile: LanyProfileSummary
+  session: Pick<LanyCloudSession, 'identity' | 'capabilities' | 'organizations'> | undefined
   sessionRevision: number
 }
 
@@ -30,16 +30,16 @@ function getActiveCloudSession(): ActiveTeamProfile['session'] {
 }
 
 /** The active profile's authenticated account, fenced by the session owner's clear. */
-export function getActiveOrcaSessionAccount(): string | null {
+export function getActiveLanySessionAccount(): string | null {
   return getActiveCloudSession() ? (active?.profile.cloud?.userId ?? null) : null
 }
 
 /** The active profile's signed-in account, current on every index write; its session may still load. */
-export function getActiveOrcaProfileAccount(): string | null {
+export function getActiveLanyProfileAccount(): string | null {
   return active?.profile.cloud?.userId ?? null
 }
 
-export function getActiveTeamCapabilities(): OrcaCloudCapabilities | undefined {
+export function getActiveTeamCapabilities(): LanyCloudCapabilities | undefined {
   return getGoverningTeamCapabilities(getActiveCloudSession()?.capabilities)
 }
 
@@ -148,8 +148,8 @@ function publishChange(previous: string, reset = false) {
 
 export function initializeActiveTeamProfile(
   root: string,
-  profile: OrcaProfileSummary
-): (session: OrcaCloudSession | undefined) => void {
+  profile: LanyProfileSummary
+): (session: LanyCloudSession | undefined) => void {
   const candidate: ActiveTeamProfile = { root, profile, session: undefined, sessionRevision: 0 }
   active = candidate
   publishChange('', true)
@@ -160,7 +160,7 @@ export function initializeActiveTeamProfile(
   }
 }
 
-export function observeActiveTeamProfile(root: string, profile: OrcaProfileSummary): void {
+export function observeActiveTeamProfile(root: string, profile: LanyProfileSummary): void {
   if (active?.root !== root) {
     return
   }
@@ -176,7 +176,7 @@ export function observeActiveTeamProfile(root: string, profile: OrcaProfileSumma
 export function observeActiveTeamSession(
   root: string,
   profileId: string,
-  session: OrcaCloudSession | undefined
+  session: LanyCloudSession | undefined
 ): void {
   if (active?.root !== root || active.profile.id !== profileId) {
     return
@@ -213,7 +213,7 @@ export function onTeamCapabilitiesInvalidated(listener: () => void): () => void 
   }
 }
 
-export function getActiveManagedAuthGate(now = Date.now()): OrcaManagedAuthGateState | undefined {
+export function getActiveManagedAuthGate(now = Date.now()): LanyManagedAuthGateState | undefined {
   const loadState = getManagedPolicyState()
   if (loadState.status === 'none') {
     return undefined
@@ -249,7 +249,7 @@ export function getActiveManagedOfflineGraceExpiryAt(now = Date.now()): number |
   return refreshedAt + gate.offlineGraceHours * 60 * 60 * 1000
 }
 
-export function isTeamFeatureBlocked(flag: OrcaCloudTeamFeatureFlag): boolean {
+export function isTeamFeatureBlocked(flag: LanyCloudTeamFeatureFlag): boolean {
   if (isActiveManagedAuthBlocked()) {
     return true
   }
@@ -257,7 +257,7 @@ export function isTeamFeatureBlocked(flag: OrcaCloudTeamFeatureFlag): boolean {
 }
 
 export function onTeamFeatureBlockChanged(
-  flag: OrcaCloudTeamFeatureFlag,
+  flag: LanyCloudTeamFeatureFlag,
   listener: (blocked: boolean) => void
 ): () => void {
   let blocked = isTeamFeatureBlocked(flag)

@@ -1,21 +1,21 @@
 import { createProfileStateStoreForStartup } from '../../persistence/profile-state/startup/profile-state-startup-authority'
 import type { ProfileStateStoreFactoryResult } from '../../persistence/profile-state/startup/profile-state-store-factory'
-import { ensureActiveOrcaProfile } from '../../lany-profiles/profile-index-store'
+import { ensureActiveLanyProfile } from '../../lany-profiles/profile-index-store'
 import { initializeTeamCapabilities } from '../../lany-profiles/cloud-auth/initialize-team-capabilities'
-import { initOrcaProfilePaths } from '../../lany-profiles/profile-storage-paths'
+import { initLanyProfilePaths } from '../../lany-profiles/profile-storage-paths'
 import { initSshHostKeyStoreFile } from '../../ssh/host-keys/ssh-host-key-store'
-import { initOrcadHeldFenceTokenFile } from '../../managed-server/activation/lanyd-held-fence-tokens'
-import { emitOrcadProfileStateAuthoritySelected } from './lanyd-profile-state-telemetry'
-import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
-import { recordOrcadServedProfile } from '../lanyd-served-profile'
+import { initLanydHeldFenceTokenFile } from '../../managed-server/activation/lanyd-held-fence-tokens'
+import { emitLanydProfileStateAuthoritySelected } from './lanyd-profile-state-telemetry'
+import { isWslHostLanydProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { recordLanydServedProfile } from '../lanyd-served-profile'
 import { loadOrchestrationDbClassIfPresent } from '../../runtime/orchestration/db/orchestration-db-class'
 
 /** WSL hosts are held to a per-distro memory budget; the idle writer thread costs ~13-15 MB. */
 export const WSL_HOST_PROFILE_WRITER_IDLE_STOP_MS = 60_000
 
 /** SSH hosts keep their writer thread running; WSL hosts and desktop retire it when idle. */
-export function orcadProfileWriterIdleStopMs(
-  isWslHost: () => boolean = isWslHostOrcadProcess
+export function lanydProfileWriterIdleStopMs(
+  isWslHost: () => boolean = isWslHostLanydProcess
 ): number | undefined {
   return isWslHost() ? WSL_HOST_PROFILE_WRITER_IDLE_STOP_MS : undefined
 }
@@ -37,7 +37,7 @@ export function setDesktopCoreWslStartup(steps: ProfileStateWslStartup | undefin
   desktopCoreWslStartup = steps
 }
 
-type OrcadProfileStateStartup = {
+type LanydProfileStateStartup = {
   store: ProfileStateStoreFactoryResult['store']
   authority: {
     backend: ProfileStateStoreFactoryResult['backend']
@@ -48,12 +48,12 @@ type OrcadProfileStateStartup = {
   }
 }
 
-export async function createOrcadProfileStateStartup(
+export async function createLanydProfileStateStartup(
   userDataPath: string
-): Promise<OrcadProfileStateStartup> {
+): Promise<LanydProfileStateStartup> {
   const wsl = desktopCoreWslStartup
-  initOrcaProfilePaths()
-  const profile = ensureActiveOrcaProfile(userDataPath)
+  initLanyProfilePaths()
+  const profile = ensureActiveLanyProfile(userDataPath)
   await initializeTeamCapabilities(userDataPath, profile.profile)
   await wsl?.beforeDriveAnswers(profile.profile.id)
   // As main does: install the access gate's mapped-drive checks, then seed saved drive answers,
@@ -70,7 +70,7 @@ export async function createOrcadProfileStateStartup(
     profileId: profile.profile.id,
     runtime: 'lanyd',
     storageAuthority: 'runtime',
-    writerIdleStopMs: orcadProfileWriterIdleStopMs()
+    writerIdleStopMs: lanydProfileWriterIdleStopMs()
   })
   const authority = {
     backend: result.backend,
@@ -84,9 +84,9 @@ export async function createOrcadProfileStateStartup(
     await classifyProjectDrives(result.store)
     await wsl?.afterDrives(result.store)
     initSshHostKeyStoreFile(profile.dataFile)
-    initOrcadHeldFenceTokenFile(profile.dataFile)
-    emitOrcadProfileStateAuthoritySelected(authority)
-    recordOrcadServedProfile(profile.profile.id)
+    initLanydHeldFenceTokenFile(profile.dataFile)
+    emitLanydProfileStateAuthoritySelected(authority)
+    recordLanydServedProfile(profile.profile.id)
     // Restart recovery reads an existing orchestration database synchronously during construction.
     await loadOrchestrationDbClassIfPresent(result.store, userDataPath)
     return { store: result.store, authority }

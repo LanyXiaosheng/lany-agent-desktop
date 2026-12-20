@@ -403,7 +403,7 @@ export default function PairScanScreen() {
         )}
         placeholder={t(
           'app.pairScan.pasteCodePlaceholder',
-          'orca://pair?code=... or paste the code'
+          'lany://pair?code=... or paste the code'
         )}
         onSubmit={handlePasteSubmit}
         onCancel={() => setPasteVisible(false)}

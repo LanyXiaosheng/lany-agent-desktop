@@ -317,31 +317,31 @@ export function agentMcpServerMergeKey(configName: string, server: BotToolServer
   )
 }
 
-const ORCA_LAUNCHER = /(^|[\\/])orca(-[a-z]+)?(\.(cmd|exe))?$/i
+const LANY_LAUNCHER = /(^|[\\/])lany(-[a-z]+)?(\.(cmd|exe))?$/i
 
-export const hasOrcaBridgeWords = (words: readonly string[]): boolean =>
+export const hasLanyBridgeWords = (words: readonly string[]): boolean =>
   words.some(
     (word, index) =>
-      ORCA_LAUNCHER.test(word) &&
+      LANY_LAUNCHER.test(word) &&
       words[index + 1] === 'mcp' &&
       (words[index + 2] === 'connect' || words[index + 2] === 'exec')
   )
 
 /** Whether the server runs Lany Agent's own `lany mcp connect` / `lany mcp exec` bridge command. */
-export function hasOrcaBridgeCommand(server: BotToolServer): boolean {
+export function hasLanyBridgeCommand(server: BotToolServer): boolean {
   if ('url' in server) {
     return false
   }
-  return hasOrcaBridgeWords([server.command, ...server.args])
+  return hasLanyBridgeWords([server.command, ...server.args])
 }
 
 /**
  * An entry Lany Agent keeps in an agent's file itself: the `lany mcp connect` / `lany mcp exec` bridge,
  * possibly behind `cmd /c`, which pins Lany Agent's data folder. Never listed as the agent's own.
  */
-export function isOrcaOwnedAgentMcpServer(server: BotToolServer): boolean {
+export function isLanyOwnedAgentMcpServer(server: BotToolServer): boolean {
   if ('url' in server) {
     return false
   }
-  return server.env?.ORCA_USER_DATA_PATH !== undefined || hasOrcaBridgeCommand(server)
+  return server.env?.LANY_USER_DATA_PATH !== undefined || hasLanyBridgeCommand(server)
 }

@@ -41,7 +41,10 @@ export function MobileBotSharePasteLink(props: {
       <TextField
         value={value}
         onChangeText={setValue}
-        placeholder={t('bots.share.receive.linkPlaceholder', 'https://app.orca.dev/bots/share/…')}
+        placeholder={t(
+          'bots.share.receive.linkPlaceholder',
+          'https://app.lanyxiaosheng.com/bots/share/…'
+        )}
         accessibilityLabel={t('bots.share.receive.link', 'Link')}
         monospace
         autoFocus

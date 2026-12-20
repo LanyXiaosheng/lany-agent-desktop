@@ -9,7 +9,7 @@ import {
   readyAntigravityHostAcpVersion
 } from '../../../../antigravity/antigravity-host-acp'
 import { antigravityLaunchSettingsSignature } from '../../../../antigravity/antigravity-host-acp-version'
-import { isAntigravityAgyOrcaAccountHome } from '../../../../antigravity/antigravity-agy-lany-home'
+import { isAntigravityAgyLanyAccountHome } from '../../../../antigravity/antigravity-agy-lany-home'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   resolveHostStructuredAgentLaunchEnvironment,
@@ -18,7 +18,7 @@ import {
 import { acpHostBackendInput } from '../../../../acp/launch/acp-launch-command'
 import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../../antigravity/antigravity-acp-launch-spec'
 import { getProfileUserDataPath } from '../../../../lany-profiles/profile-storage-paths'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import {
   antigravityAgySignIn,
   savedChatAuthIsPersonal,
@@ -38,7 +38,7 @@ const CHAT_BACKEND_WAIT_MS = 1_500
 const LAUNCH_HOME_WAIT_MS = 1_000
 
 /** The agy new chats on this host would run, found where launches look; bare when absent. */
-async function hostAgyInput(runtime: OrcaRuntimeService) {
+async function hostAgyInput(runtime: LanyRuntimeService) {
   const settings = runtime.requireStore().getSettings()
   const started = antigravityLaunchSettingsSignature(settings)
   const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
@@ -57,14 +57,14 @@ async function hostAgyInput(runtime: OrcaRuntimeService) {
 
 /** Where new chats on this host run, and agy's own sign-in for those on its home. */
 async function hostChatRoute(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   input?: Awaited<ReturnType<typeof hostAgyInput>>
 ) {
   const settings = runtime.requireStore().getSettings()
-  const orcaHome = !savedChatAuthIsPersonal(settings.antigravityChatAuth)
+  const lanyHome = !savedChatAuthIsPersonal(settings.antigravityChatAuth)
   // Enterprise runs on Lany Agent's home but with agy's login, so its sign-in is read too.
-  if (orcaHome && !savedChatAuthUsesAgyLogin(settings.antigravityChatAuth)) {
-    return { agy: false as const, orcaHome }
+  if (lanyHome && !savedChatAuthUsesAgyLogin(settings.antigravityChatAuth)) {
+    return { agy: false as const, lanyHome }
   }
   const agy = input === undefined ? await hostAgyInput(runtime) : input
   const isCurrent = () =>
@@ -78,13 +78,13 @@ async function hostChatRoute(
       agy && isCurrent()
         ? await antigravityAgySignIn(agy, undefined, isCurrent)
         : ('unknown' as const),
-    orcaHome
+    lanyHome
   }
 }
 
 /** Asks agy's sign-in for Google-account chats without waiting, so every surface that subscribes
  *  to it (a chat, Settings) gets an answer, not only the one that asked first. */
-export function readAgySignInInBackground(runtime: OrcaRuntimeService): void {
+export function readAgySignInInBackground(runtime: LanyRuntimeService): void {
   void hostChatRoute(runtime).catch((error: unknown) =>
     console.warn("[antigravity] agy's sign-in couldn't be read:", error)
   )
@@ -118,7 +118,7 @@ export function sharedAgyLaunchHome(
 }
 
 /** agy in the terminal and on agy's own home starts with the shell's AGY_ADC_AUTH. */
-async function agyLaunchUsesAdc(runtime: OrcaRuntimeService): Promise<boolean> {
+async function agyLaunchUsesAdc(runtime: LanyRuntimeService): Promise<boolean> {
   const settings = runtime.requireStore().getSettings()
   return envSelectsAgyAdcAuth(
     await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
@@ -127,7 +127,7 @@ async function agyLaunchUsesAdc(runtime: OrcaRuntimeService): Promise<boolean> {
 
 /** Adds whether new chats on this host run on agy, and so on the account these rows switch. */
 export async function withAntigravityChatBackend(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   target: AntigravityAccountTarget,
   state: AntigravityAccountState
 ): Promise<AntigravityAccountState> {
@@ -153,7 +153,7 @@ export async function withAntigravityChatBackend(
     withTimeout(
       hostChatRoute(runtime, input ?? undefined).catch(() => ({
         agy: 'unknown' as const,
-        orcaHome: false
+        lanyHome: false
       })),
       CHAT_BACKEND_WAIT_MS,
       null
@@ -175,14 +175,14 @@ export async function withAntigravityChatBackend(
   if (route === null) {
     return { ...withAdc, ...installed }
   }
-  const agy = route.orcaHome ? false : route.agy
+  const agy = route.lanyHome ? false : route.agy
   const version = agy === 'signedIn' ? readyAntigravityHostAcpVersion(input ?? undefined) : null
   return {
     ...withAdc,
     ...installed,
     chatUsesAgy: agy === 'signedIn',
     chatAgySignedOut: agy === 'signedOut',
-    ...(route.orcaHome ? { chatKeyOnAgy: true } : {}),
+    ...(route.lanyHome ? { chatKeyOnAgy: true } : {}),
     ...(version ? { chatAgyVersion: version } : {})
   }
 }
@@ -206,7 +206,7 @@ export function restartIdleAgyChats(target: AntigravityAccountTarget): void {
     const home =
       host.sessionAgent(id) === 'antigravity' ? host.childAccountHome(id, true) : undefined
     // Lany Agent's homes use agy's Google login too (Enterprise, the retired server's chats).
-    if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyOrcaAccountHome(home))) {
+    if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyLanyAccountHome(home))) {
       void host.releaseIdleSession(id, true).catch((error: unknown) => {
         console.warn('[antigravity] an idle chat kept the previous account:', error)
       })

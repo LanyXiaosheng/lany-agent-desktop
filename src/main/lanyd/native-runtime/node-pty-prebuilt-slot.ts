@@ -62,8 +62,8 @@ export type PrebuiltSlotOutcome =
   | { installed: false; slot: string; why: PrebuiltSlotRefusal; detail?: string }
 
 /** Resolve beside the running bundle, independent of install location. */
-export function resolveOrcadPrebuildsDir(entryScript = process.argv[1]): string | null {
-  const override = process.env.ORCA_ORCAD_PREBUILDS_DIR
+export function resolveLanydPrebuildsDir(entryScript = process.argv[1]): string | null {
+  const override = process.env.LANY_LANYD_PREBUILDS_DIR
   if (override) {
     return override
   }
@@ -157,7 +157,7 @@ export function installPrebuiltSlot(options: {
   hostNapi?: number | null
 }): PrebuiltSlotOutcome {
   const hostSlot = nativeSlotName(options.abi)
-  const prebuildsDir = options.prebuildsDir ?? resolveOrcadPrebuildsDir()
+  const prebuildsDir = options.prebuildsDir ?? resolveLanydPrebuildsDir()
   if (!prebuildsDir || !existsSync(prebuildsDir)) {
     return { installed: false, slot: hostSlot, why: 'no-prebuilds-dir' }
   }

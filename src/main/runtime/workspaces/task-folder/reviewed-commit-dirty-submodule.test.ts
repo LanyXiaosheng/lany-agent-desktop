@@ -34,7 +34,7 @@ afterEach(async () => {
 
 // A member `web` with a committed `app.ts` and a submodule `lib`.
 async function memberWithSubmodule(): Promise<{ root: string; lib: string }> {
-  const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-reviewed-sub-')))
+  const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'lany-reviewed-sub-')))
   tempDirs.push(base)
   const lib = path.join(base, 'lib')
   const root = path.join(base, 'web')

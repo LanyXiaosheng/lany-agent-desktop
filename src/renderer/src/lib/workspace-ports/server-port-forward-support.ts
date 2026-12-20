@@ -20,13 +20,13 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import {
-  getOrcadSshDeployment,
+  getLanydSshDeployment,
   isWslHostRuntimeEnvironment,
-  type OrcadDeploymentLink
+  type LanydDeploymentLink
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 
 type ServerPortForwardState = Omit<WorktreeRuntimeOwnerState, 'runtimeEnvironments'> & {
-  runtimeEnvironments?: readonly { id: string; orcadDeployment?: OrcadDeploymentLink }[]
+  runtimeEnvironments?: readonly { id: string; lanydDeployment?: LanydDeploymentLink }[]
   /** This desktop's own SSH targets; a paired server's targets live on that server. */
   sshTargetLabels?: ReadonlyMap<string, string>
 }
@@ -43,7 +43,7 @@ export function serverSshForwardTargetId(environmentId: string): string | null {
   const environment = readOwnerState?.()?.runtimeEnvironments?.find(
     (candidate) => candidate.id === environmentId
   )
-  return (environment && getOrcadSshDeployment(environment)?.sshTargetId) || null
+  return (environment && getLanydSshDeployment(environment)?.sshTargetId) || null
 }
 
 /** A WSL distro of this computer added as a host; its loopback can be Windows' own. */

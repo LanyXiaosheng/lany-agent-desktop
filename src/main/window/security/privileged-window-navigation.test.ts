@@ -7,8 +7,8 @@ describe('normalizePrivilegedExternalUrl', () => {
     expect(normalizePrivilegedExternalUrl('  MAILTO:Help@Stably.ai  ')).toBe(
       'MAILTO:Help@Stably.ai'
     )
-    expect(normalizePrivilegedExternalUrl('https://console.onorca.dev')).toBe(
-      'https://console.onorca.dev/'
+    expect(normalizePrivilegedExternalUrl('https://console.lanyxiaosheng.com')).toBe(
+      'https://console.lanyxiaosheng.com/'
     )
   })
 

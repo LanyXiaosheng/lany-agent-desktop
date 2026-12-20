@@ -12,24 +12,24 @@ describe('resolveProviderChildEnv', () => {
     const env = resolveProviderChildEnv(
       {
         env: {
-          PATH: '/home/u/.config/orca/linux-orca-cli-shim:/tmp/.mount_orcaX/usr/bin:/usr/bin',
-          ORCA_CLI_COMMAND: '/home/u/.config/orca/linux-orca-cli-shim/orca'
+          PATH: '/home/u/.config/lany/linux-lany-cli-shim:/tmp/.mount_lanyX/usr/bin:/usr/bin',
+          LANY_CLI_COMMAND: '/home/u/.config/lany/linux-lany-cli-shim/lany'
         }
       },
       {
         APPIMAGE: '/home/u/Lany Agent.AppImage',
-        APPDIR: '/tmp/.mount_orcaX',
+        APPDIR: '/tmp/.mount_lanyX',
         ARGV0: 'lany-ide',
         OWD: '/home/u',
-        LD_LIBRARY_PATH: '/tmp/.mount_orcaX/usr/lib',
+        LD_LIBRARY_PATH: '/tmp/.mount_lanyX/usr/lib',
         PATH: '/usr/bin',
         HOME: '/home/u'
       }
     )
 
     expect(env).toEqual({
-      PATH: '/home/u/.config/orca/linux-orca-cli-shim:/usr/bin',
-      ORCA_CLI_COMMAND: '/home/u/.config/orca/linux-orca-cli-shim/orca',
+      PATH: '/home/u/.config/lany/linux-lany-cli-shim:/usr/bin',
+      LANY_CLI_COMMAND: '/home/u/.config/lany/linux-lany-cli-shim/lany',
       HOME: '/home/u'
     })
   })
@@ -42,12 +42,12 @@ describe('resolveProviderChildEnv', () => {
           Path: 'C:\\Users\\u\\AppData\\Roaming\\Lany Agent\\cli;C:\\Windows\\System32',
           AGY_CLI_DISABLE_AUTO_UPDATE: 'true'
         },
-        envToDelete: ['ORCA_PANE_KEY', 'agy_cli_disable_auto_update']
+        envToDelete: ['LANY_PANE_KEY', 'agy_cli_disable_auto_update']
       },
       {
         PATH: 'C:\\minimal\\bin',
         SYSTEMROOT: 'C:\\Windows',
-        orca_pane_key: 'stale',
+        lany_pane_key: 'stale',
         agy_cli_disable_auto_update: 'false'
       }
     )

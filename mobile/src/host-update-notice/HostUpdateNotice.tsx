@@ -12,7 +12,7 @@ import { useOptionalHostProtocolGates } from '../components/host-connection/host
 import { ListRow } from '../components/list/ListGroup'
 import { useHostProfile } from '../host-catalog/use-host-profile'
 import { useHostDisplay } from '../host-descriptors/use-host-display'
-import { canUpdateOrcaFromPhone } from '../host-descriptors/host-lany-update-support'
+import { canUpdateLanyFromPhone } from '../host-descriptors/host-lany-update-support'
 import { MANAGED_SERVER_MOBILE_RUNTIME_CAPABILITY } from '../../../src/shared/remote-runtime/protocol/host-runtime-capabilities'
 import { REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY } from '../../../src/shared/remote-runtime/host-catalog/remote-server-update'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -56,11 +56,11 @@ export function useHostUpdateNoticeTarget(
   // Inside a server workspace the route's gates are the server's; the computer's own are kept aside.
   const computerGates = server ? (server.desktopGates ?? null) : gates
   const phoneUpdates = computerGates
-    ? canUpdateOrcaFromPhone(computerGates.hostCapabilities, computerGates.hostUpdateSupport)
+    ? canUpdateLanyFromPhone(computerGates.hostCapabilities, computerGates.hostUpdateSupport)
     : false
   const open = useCallback(() => {
     // Edit computer opens the sheet only when the computer takes the update from a phone.
-    router.push(`/h/${encodeURIComponent(hostId)}/edit?update=orca`)
+    router.push(`/h/${encodeURIComponent(hostId)}/edit?update=lany`)
   }, [router, hostId])
   const openServers = useCallback(() => {
     router.push(`/h/${encodeURIComponent(hostId)}/edit`)
@@ -76,7 +76,7 @@ export function useHostUpdateNoticeTarget(
       ? desktopCapabilities.includes(MANAGED_SERVER_MOBILE_RUNTIME_CAPABILITY)
       : desktopCapabilities.includes(REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY) &&
         gates !== null &&
-        canUpdateOrcaFromPhone(gates.hostCapabilities, gates.hostUpdateSupport)
+        canUpdateLanyFromPhone(gates.hostCapabilities, gates.hostUpdateSupport)
     return {
       name: server.name ?? computerName,
       action:

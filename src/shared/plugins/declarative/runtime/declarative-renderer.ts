@@ -1,15 +1,15 @@
 import { describePluginErrorForLog } from './declarative-error-location'
 import { sliceAtCodeUnitLimit } from '../../../text/surrogate-safe-text-slice'
 import { PLUGIN_DECLARATIVE_MESSAGES } from '../plugin-declarative-message-names'
-import { hostAtom, read, subscribeAtom, trackAtomReads, type OrcaAtom } from './declarative-atoms'
-import type { OrcaComponent } from './declarative-elements'
+import { hostAtom, read, subscribeAtom, trackAtomReads, type LanyAtom } from './declarative-atoms'
+import type { LanyComponent } from './declarative-elements'
 import type {
-  OrcaDeclarativeRuntime,
-  OrcaDisposable,
-  OrcaRuntimeOptions,
-  OrcaTheme
+  LanyDeclarativeRuntime,
+  LanyDisposable,
+  LanyRuntimeOptions,
+  LanyTheme
 } from './declarative-runtime-types'
-import { evaluateOrcaTree, type OrcaCallback } from './declarative-evaluate'
+import { evaluateLanyTree, type LanyCallback } from './declarative-evaluate'
 import { createMemoryRetention } from './declarative-memory-retention'
 import { actSnapshotSubscriptions } from './declarative-act-snapshot'
 import {
@@ -25,38 +25,38 @@ import { readHostMessage } from './declarative-host-messages'
 import { createPanelContext } from './declarative-panel-context'
 import { createHydratedPersistence } from './declarative-hydration-persistence'
 
-export type { OrcaWireNode } from './declarative-evaluate'
+export type { LanyWireNode } from './declarative-evaluate'
 export type {
-  OrcaBridge,
-  OrcaColorScheme,
-  OrcaDeclarativeRuntime,
-  OrcaDisposable,
-  OrcaPanelContext,
-  OrcaPanelModule,
-  OrcaRuntimeOptions,
-  OrcaTheme
+  LanyBridge,
+  LanyColorScheme,
+  LanyDeclarativeRuntime,
+  LanyDisposable,
+  LanyPanelContext,
+  LanyPanelModule,
+  LanyRuntimeOptions,
+  LanyTheme
 } from './declarative-runtime-types'
 
-export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaDeclarativeRuntime {
+export function createLanyDeclarativeRuntime(options: LanyRuntimeOptions): LanyDeclarativeRuntime {
   const { post } = options
   const bridge = options.bridge ?? null
   const schedule = options.schedule ?? defaultSchedule
   const now = options.now ?? (() => Date.now())
   const document = newDocumentId(now())
-  const theme = hostAtom<OrcaTheme>({ colorScheme: options.colorScheme ?? 'dark' })
+  const theme = hostAtom<LanyTheme>({ colorScheme: options.colorScheme ?? 'dark' })
   const retention = createMemoryRetention((entries) =>
     post(PLUGIN_DECLARATIVE_MESSAGES.retain, { document, entries })
   )
   const panel = createPanelContext(retention.start)
   const { context } = panel
-  let component: OrcaComponent | null = null
+  let component: LanyComponent | null = null
   let revision = 0
   let lastRenderAt = Number.NEGATIVE_INFINITY
   /** Callback tables by revision: the one on screen (accepted) plus every newer one. */
-  let renders = new Map<number, Map<string, OrcaCallback>>()
+  let renders = new Map<number, Map<string, LanyCallback>>()
   let accepted: number | null = null
   const editsSeen = new Map<string, number>()
-  let subscriptions = new Map<OrcaAtom<unknown>, () => void>()
+  let subscriptions = new Map<LanyAtom<unknown>, () => void>()
   let scheduled = false
   let setupCleanup: (() => void) | null = null
   let disposed = false
@@ -74,8 +74,8 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
     }, wait)
   }
 
-  function resubscribe(reads: Set<OrcaAtom<unknown>>): void {
-    const next = new Map<OrcaAtom<unknown>, () => void>()
+  function resubscribe(reads: Set<LanyAtom<unknown>>): void {
+    const next = new Map<LanyAtom<unknown>, () => void>()
     for (const target of reads) {
       next.set(target, subscriptions.get(target) ?? subscribeAtom(target, () => invalidate()))
     }
@@ -100,7 +100,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
     })
   }
 
-  function retain(at: number, callbacks: Map<string, OrcaCallback>): void {
+  function retain(at: number, callbacks: Map<string, LanyCallback>): void {
     renders.set(at, callbacks)
     for (const kept of renders.keys()) {
       if (renders.size <= MAX_RETAINED_RENDERS) {
@@ -118,11 +118,11 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
       return
     }
     lastRenderAt = now()
-    const reads = new Set<OrcaAtom<unknown>>()
+    const reads = new Set<LanyAtom<unknown>>()
     const mounted = component
     let evaluation
     try {
-      evaluation = trackAtomReads(reads, () => evaluateOrcaTree(mounted, editsSeen))
+      evaluation = trackAtomReads(reads, () => evaluateLanyTree(mounted, editsSeen))
     } catch (error) {
       // Nothing is committed. Keep old subscriptions too, so a fix to either state re-renders.
       resubscribe(new Set([...subscriptions.keys(), ...reads]))
@@ -197,7 +197,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
   })
   const flushPersist = persistence.flush
 
-  const bridgeSubscriptions: OrcaDisposable[] = bridge?.on
+  const bridgeSubscriptions: LanyDisposable[] = bridge?.on
     ? [
         bridge.on(PLUGIN_DECLARATIVE_MESSAGES.event, dispatchEvent),
         bridge.on(PLUGIN_DECLARATIVE_MESSAGES.ack, acknowledge),
@@ -232,7 +232,7 @@ export function createOrcaDeclarativeRuntime(options: OrcaRuntimeOptions): OrcaD
     subscriptions = new Map()
   }
 
-  const runtime: OrcaDeclarativeRuntime = {
+  const runtime: LanyDeclarativeRuntime = {
     document,
     async boot(module) {
       await panel.hydrated

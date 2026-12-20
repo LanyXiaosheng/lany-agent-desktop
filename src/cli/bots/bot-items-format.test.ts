@@ -39,18 +39,24 @@ describe('formatBotItemShow', () => {
       {
         id: 'e2',
         kind: 'wait_ended',
-        actor: { kind: 'orca', why: 'wait' },
+        actor: { kind: 'lany', why: 'wait' },
         data: { id: 'a1', name: 'Future wait', ending: { kind: 'future_kind', at: 2_000 } },
         at: 2_000
       },
       {
         id: 'e3',
         kind: 'wait_ended',
-        actor: { kind: 'orca', why: 'wait' },
+        actor: { kind: 'lany', why: 'wait' },
         data: {
           id: 'a2',
-          name: 'PR stablyai/orca#48061',
-          on: [{ source: 'github', event: 'ci_finished', subject: 'stablyai/orca#48061' }],
+          name: 'PR LanyXiaosheng/lany-multi-agent-desktop#48061',
+          on: [
+            {
+              source: 'github',
+              event: 'ci_finished',
+              subject: 'LanyXiaosheng/lany-multi-agent-desktop#48061'
+            }
+          ],
           ending: {
             kind: 'event',
             at: 3_000,

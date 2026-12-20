@@ -10,8 +10,8 @@ import { commitBotToolOAuth, readBotToolOAuth } from '../bot-tool-credentials'
 import { onBotToolCredentialEnded } from '../bot-tool-credential-ended'
 import { serveLoopbackCallback } from '../../lany-profiles/cloud-auth/loopback-callback'
 import {
-  orcaCallbackOutcome,
-  orcaCallbackReceivedPage
+  lanyCallbackOutcome,
+  lanyCallbackReceivedPage
 } from '../../lany-profiles/cloud-auth/profile-cloud-callback-page'
 import {
   ATTEMPT_TTL_MS,
@@ -123,16 +123,16 @@ export async function completeFlowSignIn(
 function outcomePage(failure: BotToolSignInFailure | null): string {
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   return failure
-    ? orcaCallbackOutcome({
+    ? lanyCallbackOutcome({
         ok: false,
         heading: translate('auth.callback.couldNotSignIn', 'Couldn’t sign in'),
         line: failedLine(failure)
       })
-    : orcaCallbackOutcome({
+    : lanyCallbackOutcome({
         ok: true,
         heading: translate('bots.toolApp.signedIn', 'Signed in'),
         line: translate(
-          'auth.callback.closeTabReturnOrca',
+          'auth.callback.closeTabReturnLany',
           'You can close this tab and return to Lany Agent.'
         )
       })
@@ -251,7 +251,7 @@ export async function serveFlowSignIn(
           }
     },
     successPage: {
-      received: orcaCallbackReceivedPage(),
+      received: lanyCallbackReceivedPage(),
       finish: async (query) => outcomePage(await finish(attempt!, query))
     },
     onListening: async (port) => {

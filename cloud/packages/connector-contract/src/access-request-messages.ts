@@ -1,4 +1,4 @@
-import { EpochMsSchema, OpaqueIdSchema } from '@orca-cloud/push-contract'
+import { EpochMsSchema, OpaqueIdSchema } from '@lany-cloud/push-contract'
 import { z } from 'zod'
 import { CONNECTOR_LIMITS } from './connector-limits.js'
 
@@ -6,7 +6,7 @@ import { CONNECTOR_LIMITS } from './connector-limits.js'
 // asked from the source's signed payload; only the owner's own Lany Agent adds them, through its usual
 // People with access path.
 
-// The token from orca://bot/access-request?t=<token> (the owner's "Review in Lany Agent").
+// The token from lany://bot/access-request?t=<token> (the owner's "Review in Lany Agent").
 export const ACCESS_REQUEST_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
 // POST `${accessRequests}/redeem`: the link works once, and only for the bot owner's account.

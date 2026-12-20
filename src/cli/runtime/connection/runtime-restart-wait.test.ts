@@ -16,7 +16,7 @@ import { runtimeRestartingError } from './runtime-restarting-error'
 describe('runtime restart marker', () => {
   let dir: string
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'orca-restart-marker-'))
+    dir = await mkdtemp(join(tmpdir(), 'lany-restart-marker-'))
   })
   afterEach(async () => {
     await rm(dir, { recursive: true, force: true })

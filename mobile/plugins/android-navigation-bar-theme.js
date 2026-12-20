@@ -4,7 +4,7 @@ const { withMainActivity } = require('expo/config-plugins')
 // behind it) once, from the phone's theme at launch (#34246). MainActivity handles uiMode itself,
 // so Lany Agent's own theme choice and later phone switches never reach the bar, leaving a white scrim
 // under a dark app. AppCompat reports both through onConfigurationChanged with the resolved uiMode.
-const MARKER = 'orca: navigation bar theme'
+const MARKER = 'lany: navigation bar theme'
 
 const CLASS_HEADER = 'class MainActivity : ReactActivity() {'
 const IMPORTS = [

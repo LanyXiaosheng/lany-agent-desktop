@@ -12,8 +12,8 @@ export type ProfileStatePaths = {
   xdgDataHome?: string
 }
 
-// A shared-home SSH server's per-machine data root, `~/.orca-<machine key prefix>`.
-const MACHINE_DATA_ROOT = /^\.orca-[a-f0-9]{8}$/u
+// A shared-home SSH server's per-machine data root, `~/.lany-<machine key prefix>`.
+const MACHINE_DATA_ROOT = /^\.lany-[a-f0-9]{8}$/u
 
 function defaultAppDataPath(home: string): string {
   if (process.platform === 'darwin') {
@@ -45,10 +45,10 @@ export function profileStateRoot(paths: ProfileStatePaths = resolveProfileStateP
   const comparable = (path: string) => normalizeRuntimePathForComparison(path).toLowerCase()
   const userData = comparable(paths.userData)
   const standardProfiles = [
-    join(paths.appData, 'orca'),
+    join(paths.appData, 'lany'),
     join(paths.appData, 'lany-dev'),
     join(paths.home, '.lany'),
-    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Orca')] : [])
+    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Lany')] : [])
   ].map(comparable)
   const machineDataRoot =
     comparable(dirname(paths.userData)) === comparable(paths.home) &&

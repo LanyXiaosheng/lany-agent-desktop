@@ -1,30 +1,30 @@
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationDormantStatePayload,
-  OrcadMigrationManifestSource
+  LanydMigrationCatalogPayload,
+  LanydMigrationDormantStatePayload,
+  LanydMigrationManifestSource
 } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
-import type { OrcadMigrationDependencyKind } from '../../../../../shared/lanyd-migration/lanyd-migration-preflight'
+import type { LanydMigrationDependencyKind } from '../../../../../shared/lanyd-migration/lanyd-migration-preflight'
 import type { PersistedState } from '../../../../../shared/lany-profiles/persisted-state-types'
 import type { TerminalScrollbackSnapshotStorage } from '../../../../pty/scrollback/terminal-scrollback-snapshots'
 import { projectHostSetupProjectionFromRepos } from '../../../../../shared/project/host-setup/project-host-setup-projection'
 import { isEmptyRetiredNameRegistry } from '../../../../../shared/worktree/naming/retired-name-registry'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
-import { toOrcadDestinationRepository } from '../../destination/lanyd-destination-catalog-projection'
-import { collectOrcadMigrationRetiredWorktreeNamespaces } from '../worktrees/lanyd-source-retired-worktree-names'
-import { collectOrcadMigrationSourceAutomationState } from '../automations/lanyd-source-automation-state'
-import { collectOrcadMigrationSourceWorkspaceSession } from '../sessions/lanyd-source-workspace-session'
+import { toLanydDestinationRepository } from '../../destination/lanyd-destination-catalog-projection'
+import { collectLanydMigrationRetiredWorktreeNamespaces } from '../worktrees/lanyd-source-retired-worktree-names'
+import { collectLanydMigrationSourceAutomationState } from '../automations/lanyd-source-automation-state'
+import { collectLanydMigrationSourceWorkspaceSession } from '../sessions/lanyd-source-workspace-session'
 import {
-  createOrcadMigrationExportScope,
-  orcadMigrationMayMoveChild,
-  orcadMigrationOwnerMatchesScope,
-  unqualifyOrcadMigrationOwnerKey
+  createLanydMigrationExportScope,
+  lanydMigrationMayMoveChild,
+  lanydMigrationOwnerMatchesScope,
+  unqualifyLanydMigrationOwnerKey
 } from '../catalog/lanyd-source-scope'
-import { collectOrcadMigrationSourceClientState } from '../clients/lanyd-source-client-state'
-import { inspectOrcadSourceWorktreeMetadata } from '../worktrees/lanyd-source-worktree-metadata'
+import { collectLanydMigrationSourceClientState } from '../clients/lanyd-source-client-state'
+import { inspectLanydSourceWorktreeMetadata } from '../worktrees/lanyd-source-worktree-metadata'
 import { compareKeys } from '../catalog/lanyd-source-key-order'
 import { assertNoCrossStoreLinkedWorkspaceInMove } from '../../../../../shared/worktree/lineage/cross-store-lineage-move-refusal'
 
-export const ORCAD_MIGRATION_TRANSFERRED_DORMANT_KINDS = [
+export const LANYD_MIGRATION_TRANSFERRED_DORMANT_KINDS = [
   'worktree-metadata',
   'worktree-lineage',
   'workspace-lineage',
@@ -36,12 +36,12 @@ export const ORCAD_MIGRATION_TRANSFERRED_DORMANT_KINDS = [
   'mobile-tab-selection',
   'ui-routing',
   'saved-port-forward'
-] as const satisfies readonly OrcadMigrationDependencyKind[]
+] as const satisfies readonly LanydMigrationDependencyKind[]
 
-type TransferredDormantKind = (typeof ORCAD_MIGRATION_TRANSFERRED_DORMANT_KINDS)[number]
+type TransferredDormantKind = (typeof LANYD_MIGRATION_TRANSFERRED_DORMANT_KINDS)[number]
 
-export type OrcadMigrationSourceDormantInspection = {
-  payload: OrcadMigrationDormantStatePayload
+export type LanydMigrationSourceDormantInspection = {
+  payload: LanydMigrationDormantStatePayload
   blockedCounts: Record<TransferredDormantKind, number>
   /** Session blockers and remedies. */
   blockedSessionItems: string[]
@@ -56,7 +56,7 @@ export type OrcadMigrationSourceDormantInspection = {
 }
 
 /** Confirmed "Move anyway" permits retaining unsupported state; unsaved-draft blockers still apply. */
-export function orcadMigrationLeavesBehind(
+export function lanydMigrationLeavesBehind(
   state: PersistedState,
   targetId: string | null
 ): boolean {
@@ -69,31 +69,31 @@ export function orcadMigrationLeavesBehind(
   )
 }
 
-export function collectOrcadMigrationSourceDormantState(
+export function collectLanydMigrationSourceDormantState(
   state: PersistedState,
-  source: OrcadMigrationManifestSource,
-  catalog: OrcadMigrationCatalogPayload,
+  source: LanydMigrationManifestSource,
+  catalog: LanydMigrationCatalogPayload,
   storage?: TerminalScrollbackSnapshotStorage,
   destinationEnvironmentId?: string,
-  /** A WSL move's slept panes; see `projectOrcadMigrationSessionScrollback`. */
+  /** A WSL move's slept panes; see `projectLanydMigrationSessionScrollback`. */
   daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
-): OrcadMigrationSourceDormantInspection {
-  const scope = createOrcadMigrationExportScope({ source, catalog, repos: state.repos })
+): LanydMigrationSourceDormantInspection {
+  const scope = createLanydMigrationExportScope({ source, catalog, repos: state.repos })
   assertNoCrossStoreLinkedWorkspaceInMove(state, (childKey) =>
-    orcadMigrationMayMoveChild(state, childKey, scope)
+    lanydMigrationMayMoveChild(state, childKey, scope)
   )
   const blockedCounts = emptyBlockedCounts()
-  const destinationRepos = catalog.repositories.map(toOrcadDestinationRepository)
+  const destinationRepos = catalog.repositories.map(toLanydDestinationRepository)
   const setupByRepoId = new Map(
     projectHostSetupProjectionFromRepos(destinationRepos).setups.flatMap((setup) =>
       setup.repoId ? [[setup.repoId, setup] as const] : []
     )
   )
-  const metadata = inspectOrcadSourceWorktreeMetadata(state, scope)
+  const metadata = inspectLanydSourceWorktreeMetadata(state, scope)
   blockedCounts['worktree-metadata'] = metadata.blockedCount
   const worktreeMeta = uniqueDestinationRows(
     metadata.rows.flatMap(({ sourceKey, meta }) => {
-      const worktreeId = unqualifyOrcadMigrationOwnerKey(sourceKey)
+      const worktreeId = unqualifyLanydMigrationOwnerKey(sourceKey)
       const setup = setupByRepoId.get(getRepoIdFromWorktreeId(worktreeId))
       return [
         {
@@ -113,20 +113,20 @@ export function collectOrcadMigrationSourceDormantState(
   const worktreeLineage = uniqueDestinationRows(
     Object.entries(state.worktreeLineageById).flatMap(([sourceKey, lineage]) => {
       const touches = [sourceKey, lineage.worktreeId, lineage.parentWorktreeId].some((value) =>
-        orcadMigrationOwnerMatchesScope(value, scope)
+        lanydMigrationOwnerMatchesScope(value, scope)
       )
       if (!touches) {
         return []
       }
-      const worktreeId = unqualifyOrcadMigrationOwnerKey(sourceKey)
+      const worktreeId = unqualifyLanydMigrationOwnerKey(sourceKey)
       if (worktreeId !== lineage.worktreeId) {
         blockedCounts['worktree-lineage'] += 1
         return []
       }
       // Cross-host history belongs to the desktop and stays in its retained source profile.
       if (
-        !orcadMigrationOwnerMatchesScope(lineage.worktreeId, scope) ||
-        !orcadMigrationOwnerMatchesScope(lineage.parentWorktreeId, scope)
+        !lanydMigrationOwnerMatchesScope(lineage.worktreeId, scope) ||
+        !lanydMigrationOwnerMatchesScope(lineage.parentWorktreeId, scope)
       ) {
         return []
       }
@@ -138,19 +138,19 @@ export function collectOrcadMigrationSourceDormantState(
   const workspaceLineage = uniqueDestinationRows(
     Object.entries(state.workspaceLineageByChildKey).flatMap(([sourceKey, lineage]) => {
       const touches = [sourceKey, lineage.childWorkspaceKey, lineage.parentWorkspaceKey].some(
-        (value) => orcadMigrationOwnerMatchesScope(value, scope)
+        (value) => lanydMigrationOwnerMatchesScope(value, scope)
       )
       if (!touches) {
         return []
       }
-      const childWorkspaceKey = unqualifyOrcadMigrationOwnerKey(sourceKey)
+      const childWorkspaceKey = unqualifyLanydMigrationOwnerKey(sourceKey)
       if (childWorkspaceKey !== lineage.childWorkspaceKey) {
         blockedCounts['workspace-lineage'] += 1
         return []
       }
       if (
-        !orcadMigrationOwnerMatchesScope(lineage.childWorkspaceKey, scope) ||
-        !orcadMigrationOwnerMatchesScope(lineage.parentWorkspaceKey, scope)
+        !lanydMigrationOwnerMatchesScope(lineage.childWorkspaceKey, scope) ||
+        !lanydMigrationOwnerMatchesScope(lineage.parentWorkspaceKey, scope)
       ) {
         return []
       }
@@ -185,8 +185,8 @@ export function collectOrcadMigrationSourceDormantState(
         : []
     })
     .sort((left, right) => compareKeys(left.repoId, right.repoId))
-  const leaveBehind = orcadMigrationLeavesBehind(state, scope.targetId)
-  const workspaceSession = collectOrcadMigrationSourceWorkspaceSession(
+  const leaveBehind = lanydMigrationLeavesBehind(state, scope.targetId)
+  const workspaceSession = collectLanydMigrationSourceWorkspaceSession(
     state,
     source,
     catalog,
@@ -195,10 +195,10 @@ export function collectOrcadMigrationSourceDormantState(
     daemonHistoryLeaf
   )
   const blockedSessionItems = [...workspaceSession.blockedItems]
-  const automationState = collectOrcadMigrationSourceAutomationState(state, source, catalog)
+  const automationState = collectLanydMigrationSourceAutomationState(state, source, catalog)
   blockedCounts.automation = automationState.blockedAutomationCount
   blockedCounts['automation-run'] = automationState.blockedRunCount
-  const clientState = collectOrcadMigrationSourceClientState(
+  const clientState = collectLanydMigrationSourceClientState(
     state,
     source,
     catalog,
@@ -216,7 +216,7 @@ export function collectOrcadMigrationSourceDormantState(
   blockedCounts['workspace-session'] = blockedSessionItems.length
   if (leaveBehind) {
     // These rows are excluded already; saved port conflicts are checked by the server.
-    for (const kind of ORCAD_MIGRATION_TRANSFERRED_DORMANT_KINDS) {
+    for (const kind of LANYD_MIGRATION_TRANSFERRED_DORMANT_KINDS) {
       if (
         kind !== 'workspace-session' &&
         kind !== 'saved-port-forward' &&
@@ -241,7 +241,7 @@ export function collectOrcadMigrationSourceDormantState(
       ),
       sparsePresets,
       retiredWorktreeNames,
-      retiredWorktreeNamespaces: collectOrcadMigrationRetiredWorktreeNamespaces(state, catalog),
+      retiredWorktreeNamespaces: collectLanydMigrationRetiredWorktreeNamespaces(state, catalog),
       ...(workspaceSession.payload ? { workspaceSession: workspaceSession.payload } : {}),
       ...(workspaceSession.snapshots.length > 0
         ? { terminalScrollbackSnapshots: workspaceSession.snapshots }
@@ -269,7 +269,7 @@ export function collectOrcadMigrationSourceDormantState(
   }
 }
 
-export function emptyDormantPayload(): OrcadMigrationDormantStatePayload {
+export function emptyDormantPayload(): LanydMigrationDormantStatePayload {
   return {
     version: 1,
     worktreeMeta: [],

@@ -15,7 +15,7 @@ import { BotAccessControlLine } from './BotAccessReach'
 import type { BotWhoCanAskService } from './BotWhoCanAskList'
 import { requestLine, useBotWhoCanAsk } from './use-bot-who-can-ask'
 import { BotWhoCanAskPicker } from './BotWhoCanAskPicker'
-import { OrcaCloudSignInLine } from './lany-cloud-sign-in'
+import { LanyCloudSignInLine } from './lany-cloud-sign-in'
 import { refreshAccessRequests } from '@/lib/bot-access-requests'
 import { SettingsInsetGroup } from './settings-view/BotSettingsRows'
 import { useBotConnectorPaged } from './bot-connector-page'
@@ -40,7 +40,7 @@ export function BotWhoCanAskInsetList({
   return (
     <AskSection>
       {list.requestsWaitOnSignIn ? (
-        <OrcaCloudSignInLine
+        <LanyCloudSignInLine
           className="mb-2"
           text={t('bots.cloudSignIn.accessRequests', 'Access requests need Lany Agent sign-in.')}
           onSignedIn={refreshAccessRequests}

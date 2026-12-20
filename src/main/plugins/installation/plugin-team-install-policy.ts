@@ -1,4 +1,4 @@
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS as flags } from '../../../shared/lany-profiles/lany-cloud-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS as flags } from '../../../shared/lany-profiles/lany-cloud-team-policy'
 import { allowsTeamCatalogSource } from '../catalog/plugin-marketplace-team-policy'
 import type {
   PluginBlockNotice,

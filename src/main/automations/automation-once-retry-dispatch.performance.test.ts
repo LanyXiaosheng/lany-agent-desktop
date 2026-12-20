@@ -75,7 +75,7 @@ async function createRetryAndScheduledFixture() {
         id: 'ci_finished',
         source: 'github',
         event: 'ci_finished',
-        subject: 'stablyai/orca#62075'
+        subject: 'LanyXiaosheng/lany-multi-agent-desktop#62075'
       }
     ],
     once: { by: eventAt + 2 * HOUR }
@@ -85,7 +85,7 @@ async function createRetryAndScheduledFixture() {
     source: 'github',
     event: 'ci_finished',
     key: 'ci-retry-1',
-    subject: 'stablyai/orca#62075',
+    subject: 'LanyXiaosheng/lany-multi-agent-desktop#62075',
     occurredAt: eventAt
   })
   store.updateAutomationRun({
@@ -116,7 +116,7 @@ async function createRetryAndScheduledFixture() {
 
 describe('retried one-time bot event wait dispatch isolation (STA-25465)', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-once-retry-dispatch-perf-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-once-retry-dispatch-perf-'))
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval'] })
   })
 

@@ -26,18 +26,18 @@ function sshTarget(id: string, extra: Partial<SshTarget> = {}): SshTarget {
 
 describe('visibleSessionHostIds (#42761)', () => {
   it('hides frozen journal-less fenced ssh partitions while preserving unfenced, rolled-back, and provisioning targets', () => {
-    const userData = mkdtempSync(join(tmpdir(), 'orca-retained-session-'))
+    const userData = mkdtempSync(join(tmpdir(), 'lany-retained-session-'))
     tempDirs.push(userData)
     const store = {
       getSshTargets: () => [
         sshTarget('manual'),
-        sshTarget('legacy-fenced', { orcadFence: { environmentId: 'env-1' } }),
+        sshTarget('legacy-fenced', { lanydFence: { environmentId: 'env-1' } }),
         sshTarget('rolled-back', {
-          orcadFence: { environmentId: 'env-2', sourceChangedAt: '2026-12-01T00:00:00.000Z' }
+          lanydFence: { environmentId: 'env-2', sourceChangedAt: '2026-12-01T00:00:00.000Z' }
         }),
         sshTarget('provisioning', {
-          orcadFence: { environmentId: 'env-3' },
-          orcadProvisioning: { requestId: 'env-3', name: 'prov' }
+          lanydFence: { environmentId: 'env-3' },
+          lanydProvisioning: { requestId: 'env-3', name: 'prov' }
         })
       ]
     }

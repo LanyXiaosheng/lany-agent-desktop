@@ -13,7 +13,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-history-reader-test-'))
+  const dir = mkdtempSync(join(tmpdir(), 'lany-history-reader-test-'))
   tempDirs.push(dir)
   return dir
 }
@@ -50,7 +50,7 @@ describe('foreign SQLite browser history reader', () => {
     const insertChrome = chromeDb.prepare(
       'INSERT INTO urls (url, title, visit_count, hidden, last_visit_time) VALUES (?, ?, ?, ?, ?)'
     )
-    insertChrome.run('https://github.com/orca', 'Lany Agent', 5, 0, chromeMicros)
+    insertChrome.run('https://github.com/lany', 'Lany Agent', 5, 0, chromeMicros)
     insertChrome.run('chrome://settings/', 'Settings', 3, 0, chromeMicros)
     insertChrome.run(
       'https://kagi.com/search?token=secret123&q=hi',
@@ -93,7 +93,7 @@ describe('foreign SQLite browser history reader', () => {
         chromeResult.entries.map((entry) => [new URL(entry.url).hostname, entry])
       )
       expect(byHost.get('github.com')).toMatchObject({
-        url: 'https://github.com/orca',
+        url: 'https://github.com/lany',
         title: 'Lany Agent',
         visitCount: 5,
         lastVisitedAt: visitMs

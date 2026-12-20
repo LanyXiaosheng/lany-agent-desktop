@@ -1,35 +1,35 @@
 import { ipcRenderer } from 'electron'
 import type {
-  OrcaUninstallCommitPlanResult,
-  OrcaUninstallFinishAction,
-  OrcaUninstallPlan,
-  OrcaUninstallRunStepArgs,
-  OrcaUninstallStep
+  LanyUninstallCommitPlanResult,
+  LanyUninstallFinishAction,
+  LanyUninstallPlan,
+  LanyUninstallRunStepArgs,
+  LanyUninstallStep
 } from '../../../shared/uninstall/lany-uninstall-types'
 import type { PreloadApi } from '../../api-types'
 
-export const orcaUninstallApi = {
-  getPlan: (): Promise<OrcaUninstallPlan> => ipcRenderer.invoke('orcaUninstall:getPlan'),
-  commitPlan: async (planId, onProgress): Promise<OrcaUninstallCommitPlanResult> => {
+export const lanyUninstallApi = {
+  getPlan: (): Promise<LanyUninstallPlan> => ipcRenderer.invoke('lanyUninstall:getPlan'),
+  commitPlan: async (planId, onProgress): Promise<LanyUninstallCommitPlanResult> => {
     const listener = (
       _event: Electron.IpcRendererEvent,
-      plan: OrcaUninstallPlan,
-      step: OrcaUninstallStep
+      plan: LanyUninstallPlan,
+      step: LanyUninstallStep
     ): void => {
       if (plan.planId === planId) {
         onProgress(plan, step)
       }
     }
-    ipcRenderer.on('orcaUninstall:progress', listener)
+    ipcRenderer.on('lanyUninstall:progress', listener)
     try {
-      return await ipcRenderer.invoke('orcaUninstall:commitPlan', planId)
+      return await ipcRenderer.invoke('lanyUninstall:commitPlan', planId)
     } finally {
-      ipcRenderer.removeListener('orcaUninstall:progress', listener)
+      ipcRenderer.removeListener('lanyUninstall:progress', listener)
     }
   },
   runStep: (
-    args: OrcaUninstallRunStepArgs & { planId: string }
-  ): Promise<OrcaUninstallCommitPlanResult> => ipcRenderer.invoke('orcaUninstall:runStep', args),
-  finish: (action: OrcaUninstallFinishAction, planId: string): Promise<OrcaUninstallPlan | null> =>
-    ipcRenderer.invoke('orcaUninstall:finish', action, planId)
-} satisfies PreloadApi['orcaUninstall']
+    args: LanyUninstallRunStepArgs & { planId: string }
+  ): Promise<LanyUninstallCommitPlanResult> => ipcRenderer.invoke('lanyUninstall:runStep', args),
+  finish: (action: LanyUninstallFinishAction, planId: string): Promise<LanyUninstallPlan | null> =>
+    ipcRenderer.invoke('lanyUninstall:finish', action, planId)
+} satisfies PreloadApi['lanyUninstall']

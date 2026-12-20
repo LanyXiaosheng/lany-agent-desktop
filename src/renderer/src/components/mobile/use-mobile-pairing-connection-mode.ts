@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useOrcaTeamFeatureBlocked } from '@/lib/lany-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/lany-profiles/lany-cloud-team-policy'
+import { useLanyTeamFeatureBlocked } from '@/lib/lany-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/lany-profiles/lany-cloud-team-policy'
 import {
   nextMobilePairingConnectionMode,
   resolveMobilePairingConnectionMode,
@@ -18,10 +18,10 @@ export function useMobilePairingConnectionMode(): [
     (settings) => settings?.mobilePairingConnectionMode
   )
   const signedIn = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.state === 'connected'
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) => lanyProfileAuthStatus?.state === 'connected'
   )
-  const relayBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)
+  const relayBlocked = useLanyTeamFeatureBlocked(LANY_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)
   const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>(() =>
     resolveMobilePairingConnectionMode(savedConnectionMode, { signedIn })
   )

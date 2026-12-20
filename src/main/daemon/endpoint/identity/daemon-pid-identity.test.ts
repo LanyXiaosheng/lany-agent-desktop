@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { commandLineMatchesDaemon } from './daemon-pid-identity'
 
 describe('commandLineMatchesDaemon', () => {
-  const winPipe = '\\\\?\\pipe\\orca-terminal-host-v72-0123456789ab'
+  const winPipe = '\\\\?\\pipe\\lany-terminal-host-v72-0123456789ab'
   const winToken =
     'C:\\Users\\alice\\AppData\\Roaming\\Lany Agent\\daemon-runtime\\daemon-v72.token'
 
@@ -41,7 +41,7 @@ describe('commandLineMatchesDaemon', () => {
   it('accepts daemon-entry and daemon-relay-entry with Windows pipe paths', () => {
     expect(
       commandLineMatchesDaemon(
-        `"C:\\Program Files\\Orca\\Lany.exe" "C:\\Program Files\\Orca\\resources\\app.asar.unpacked\\out\\main\\daemon-entry.js" --socket ${winPipe} --token ${winToken}`,
+        `"C:\\Program Files\\Lany\\Lany.exe" "C:\\Program Files\\Lany\\resources\\app.asar.unpacked\\out\\main\\daemon-entry.js" --socket ${winPipe} --token ${winToken}`,
         winPipe,
         winToken
       )
@@ -65,7 +65,7 @@ describe('commandLineMatchesDaemon', () => {
     ).toBe(true)
     expect(
       commandLineMatchesDaemon(
-        `/Applications/Orca Agents.app/Contents/Resources/bin/lany-terminal-host --socket /tmp/daemon-v65.sock --token /tmp/daemon-v65.token`,
+        `/Applications/Lany Agents.app/Contents/Resources/bin/lany-terminal-host --socket /tmp/daemon-v65.sock --token /tmp/daemon-v65.token`,
         '/tmp/daemon-v65.sock',
         '/tmp/daemon-v65.token'
       )

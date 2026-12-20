@@ -92,8 +92,8 @@ it('reads WSL usage over HTTP with Lany Agent headers without starting app-serve
     ])
     for (const [, request] of httpFetch.mock.calls) {
       const headers = new Headers(request.headers)
-      expect(headers.get('user-agent')).toBe('Orca')
-      expect(headers.get('originator')).toBe('orca')
+      expect(headers.get('user-agent')).toBe('Lany')
+      expect(headers.get('originator')).toBe('lany')
     }
   } finally {
     Object.defineProperty(process, 'platform', { value: realPlatform })
@@ -235,8 +235,8 @@ describe('Codex reset credit redemption via app-server first', () => {
       expect(actual).toBe('reset')
       expect(httpFetch).toHaveBeenCalledTimes(1)
       const headers = new Headers(httpFetch.mock.calls[0]?.[1]?.headers)
-      expect(headers.get('user-agent')).toBe('Orca')
-      expect(headers.get('originator')).toBe('orca')
+      expect(headers.get('user-agent')).toBe('Lany')
+      expect(headers.get('originator')).toBe('lany')
     }
   )
 

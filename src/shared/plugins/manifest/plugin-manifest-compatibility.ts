@@ -1,5 +1,5 @@
 import type { PluginCatalogRelease } from '../catalog/plugin-catalog-release'
-import { satisfiesOrcaEngineRange } from './plugin-manifest'
+import { satisfiesLanyEngineRange } from './plugin-manifest'
 
 /** Newest manifest format this build reads. */
 export const PLUGIN_MANIFEST_VERSION_CURRENT = 2
@@ -15,7 +15,7 @@ export function pluginManifestCompatibilityError(raw: unknown, hostVersion: stri
     typeof engines === 'object' && engines !== null && 'lany' in engines ? engines.lany : undefined
   // Why only the leading floor: a later range grammar (`>=1.6.0 <2`) must still name the gap here.
   const floor = typeof range === 'string' ? /^\s*(>=\d+\.\d+\.\d+)/.exec(range)?.[1] : undefined
-  if (typeof range === 'string' && floor && !satisfiesOrcaEngineRange(hostVersion, floor)) {
+  if (typeof range === 'string' && floor && !satisfiesLanyEngineRange(hostVersion, floor)) {
     return `requires Lany Agent ${range} (this is ${hostVersion})`
   }
   const version = 'manifestVersion' in raw ? raw.manifestVersion : undefined
@@ -35,7 +35,7 @@ export function pluginCatalogReleaseCompatibilityError(
   release: PluginCatalogRelease,
   hostVersion: string
 ): string | null {
-  return satisfiesOrcaEngineRange(hostVersion, `>=${release.minimumOrca}`)
+  return satisfiesLanyEngineRange(hostVersion, `>=${release.minimumLany}`)
     ? null
-    : `requires Lany Agent >=${release.minimumOrca} (this is ${hostVersion})`
+    : `requires Lany Agent >=${release.minimumLany} (this is ${hostVersion})`
 }

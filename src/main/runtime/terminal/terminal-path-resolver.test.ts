@@ -18,7 +18,7 @@ describe('RuntimeTerminalPathResolver', () => {
   let missingFile: string
 
   beforeEach(async () => {
-    rootDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-terminal-path-resolver-')))
+    rootDir = await realpath(await mkdtemp(join(tmpdir(), 'lany-terminal-path-resolver-')))
     workspaceDir = join(rootDir, 'workspace')
     outsideDir = join(rootDir, 'outside')
     outsideFile = join(outsideDir, 'report.html')
@@ -194,10 +194,10 @@ describe('RuntimeTerminalPathResolver taskFolderRoot fallback', () => {
 
   beforeEach(() => {
     invalidateAuthorizedRootsCache()
-    rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-terminal-path-resolver-')))
+    rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'lany-terminal-path-resolver-')))
     installFakeAppEnvironment({ getPath: (name) => join(rootDir, '.lany-app', name) })
     taskRoot = join(rootDir, 'improve-mobile-chat-ui')
-    repoDir = join(taskRoot, 'orca')
+    repoDir = join(taskRoot, 'lany')
     mkdirSync(join(taskRoot, 'mobile-chat-review'), { recursive: true })
     mkdirSync(join(repoDir, 'src'), { recursive: true })
     writeFileSync(join(taskRoot, 'mobile-chat-review', 'grouping.html'), '<html></html>')
@@ -258,7 +258,7 @@ describe('RuntimeTerminalPathResolver taskFolderRoot fallback', () => {
         {
           id: 'repo-1',
           path: repoDir,
-          displayName: 'orca',
+          displayName: 'lany',
           badgeColor: '#000000',
           addedAt: 0
         }

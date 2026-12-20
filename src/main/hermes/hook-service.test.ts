@@ -100,7 +100,7 @@ describe('HermesHookService', () => {
   const tempDirs: string[] = []
 
   const makeTempHome = (): string => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-hermes-hook-'))
+    const dir = mkdtempSync(join(tmpdir(), 'lany-hermes-hook-'))
     tempDirs.push(dir)
     process.env.HERMES_HOME = dir
     return dir
@@ -174,7 +174,7 @@ describe('HermesHookService', () => {
     expect(parse(files[0])).toMatchObject({
       model: 'x',
       plugins: { enabled: [HERMES_PLUGIN_NAME] },
-      terminal: { client_env_passthrough: expect.arrayContaining(['ORCA_AGENT_PANE']) }
+      terminal: { client_env_passthrough: expect.arrayContaining(['LANY_AGENT_PANE']) }
     })
     // Past the hooks check, the bot stops only on this Hermes being too old.
     await expect(bot()).rejects.toMatchObject({ installation: { minimumVersion: '0.23.1' } })
@@ -317,7 +317,7 @@ describe('HermesHookService', () => {
     expect(existsSync(missing)).toBe(false)
   })
 
-  it('installs the plugin files into an active profile that already enables orca-status', async () => {
+  it('installs the plugin files into an active profile that already enables lany-status', async () => {
     const root = makeTempHome()
     const home = join(root, 'profiles', 'soros')
     const pluginDir = join(home, 'plugins', HERMES_PLUGIN_NAME)
@@ -332,7 +332,7 @@ describe('HermesHookService', () => {
     }
     expect(parse(readFileSync(join(home, 'config.yaml'), 'utf-8'))).toMatchObject({
       plugins: { enabled: [HERMES_PLUGIN_NAME] },
-      terminal: { client_env_passthrough: expect.arrayContaining(['ORCA_AGENT_PANE']) }
+      terminal: { client_env_passthrough: expect.arrayContaining(['LANY_AGENT_PANE']) }
     })
 
     // A terminal section Lany Agent cannot edit safely must not keep the plugin out.

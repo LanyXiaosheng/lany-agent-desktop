@@ -21,13 +21,13 @@ function serverSelector(
   if (typeof explicit === 'string') {
     return { name: explicit, route: `--environment ${explicit}` }
   }
-  const inherited = process.env.ORCA_ENVIRONMENT?.trim()
-  return inherited ? { name: inherited, route: `ORCA_ENVIRONMENT=${inherited}` } : undefined
+  const inherited = process.env.LANY_ENVIRONMENT?.trim()
+  return inherited ? { name: inherited, route: `LANY_ENVIRONMENT=${inherited}` } : undefined
 }
 
 /** Only an agent its own Lany Agent verifies counts; a person's shell keeps --environment = run it there. */
-async function isOrcaVerifiedAgent(): Promise<boolean> {
-  if (!readInjectedAgentSessionId() && !process.env.ORCA_AGENT_LAUNCH_TOKEN?.trim()) {
+async function isLanyVerifiedAgent(): Promise<boolean> {
+  if (!readInjectedAgentSessionId() && !process.env.LANY_AGENT_LAUNCH_TOKEN?.trim()) {
     return false
   }
   try {
@@ -68,7 +68,7 @@ export async function refuseAgentServerRoute(
     return
   }
   const server = serverSelector(ctx.flags)
-  if (!server || !(await isOrcaVerifiedAgent())) {
+  if (!server || !(await isLanyVerifiedAgent())) {
     return
   }
   const { name, route } = server

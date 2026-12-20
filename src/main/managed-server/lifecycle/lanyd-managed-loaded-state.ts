@@ -15,20 +15,20 @@ type FailureForgetter = (userDataPath: string, environmentId: string) => void
 let managedTunnels: ManagedTunnelsHandle | null = null
 const failureForgetters = new Set<FailureForgetter>()
 
-export function noteManagedOrcadTunnelsLoaded(handle: ManagedTunnelsHandle): void {
+export function noteManagedLanydTunnelsLoaded(handle: ManagedTunnelsHandle): void {
   managedTunnels = handle
 }
 
-export function loadedManagedOrcadTunnels(): ManagedTunnelsHandle | null {
+export function loadedManagedLanydTunnels(): ManagedTunnelsHandle | null {
   return managedTunnels
 }
 
-export function onForgetManagedOrcadAutomaticFailures(forget: FailureForgetter): void {
+export function onForgetManagedLanydAutomaticFailures(forget: FailureForgetter): void {
   failureForgetters.add(forget)
 }
 
 /** Explicit connect clears recent repair failures and re-arms automatic starts. */
-export function forgetManagedOrcadAutomaticFailures(
+export function forgetManagedLanydAutomaticFailures(
   userDataPath: string,
   environmentId: string
 ): void {

@@ -18,7 +18,7 @@ function getSectionLabel(url: string): string {
 }
 
 function getFooterTag(title: string, section: string): string {
-  return `${title} - ${section} - Orca`
+  return `${title} - ${section} - Lany`
 }
 
 function getTitleFontSize(title: string): number {

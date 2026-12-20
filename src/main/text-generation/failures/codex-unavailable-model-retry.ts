@@ -94,7 +94,7 @@ export function codexUnavailableModelRetryPlan<T extends GenerationArgument>(
   const firstEffort = tokens.findIndex(
     (token, index) => token === '-c' && tokens[index + 1]?.startsWith('model_reasoning_effort=')
   )
-  const orcaEffort =
+  const lanyEffort =
     params.thinkingLevel !== undefined &&
     tokens[firstEffort + 1] === `model_reasoning_effort=${params.thinkingLevel}`
       ? firstEffort
@@ -105,8 +105,8 @@ export function codexUnavailableModelRetryPlan<T extends GenerationArgument>(
       removed.add(span.index + offset)
     }
     // Lany Agent's effort follows its own --model and may not fit Codex's default; recipe effort is kept.
-    if (orcaEffort >= 0 && span.index + span.consumed === orcaEffort) {
-      removed.add(orcaEffort).add(orcaEffort + 1)
+    if (lanyEffort >= 0 && span.index + span.consumed === lanyEffort) {
+      removed.add(lanyEffort).add(lanyEffort + 1)
     }
   }
   return {

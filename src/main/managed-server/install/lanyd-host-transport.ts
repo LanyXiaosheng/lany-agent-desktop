@@ -1,49 +1,49 @@
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import type { WslOrcadHostTarget } from '../../wsl/lanyd/wsl-lanyd-host-target'
+import type { WslLanydHostTarget } from '../../wsl/lanyd/wsl-lanyd-host-target'
 import type { RemoteInstallTransport } from './remote-install-transport'
-import type { OrcadLaunchDetach } from './lanyd-remote-launch'
+import type { LanydLaunchDetach } from './lanyd-remote-launch'
 
 /** Host target for in-place local Linux lanyd management without SSH or WSL. */
-export type LocalOrcadHostTarget = {
+export type LocalLanydHostTarget = {
   readonly kind: 'local'
   readonly id: string
   readonly label: string
 }
 
 /** Only id/label have the same meaning across host kinds. */
-export type OrcadHostTarget = SshTarget | WslOrcadHostTarget | LocalOrcadHostTarget
+export type LanydHostTarget = SshTarget | WslLanydHostTarget | LocalLanydHostTarget
 
-export function isWslOrcadHostTarget(target: OrcadHostTarget): target is WslOrcadHostTarget {
+export function isWslLanydHostTarget(target: LanydHostTarget): target is WslLanydHostTarget {
   return 'kind' in target && target.kind === 'wsl'
 }
 
-export function isLocalOrcadHostTarget(target: OrcadHostTarget): target is LocalOrcadHostTarget {
+export function isLocalLanydHostTarget(target: LanydHostTarget): target is LocalLanydHostTarget {
   return 'kind' in target && target.kind === 'local'
 }
 
-export function isSshOrcadHostTarget(target: OrcadHostTarget): target is SshTarget {
-  return !isWslOrcadHostTarget(target) && !isLocalOrcadHostTarget(target)
+export function isSshLanydHostTarget(target: LanydHostTarget): target is SshTarget {
+  return !isWslLanydHostTarget(target) && !isLocalLanydHostTarget(target)
 }
 
-export type OrcadHostTransport = RemoteInstallTransport & {
-  readonly cleanupTransport?: OrcadHostTransport
+export type LanydHostTransport = RemoteInstallTransport & {
+  readonly cleanupTransport?: LanydHostTransport
   /** Verify bytes in a new private payload. The caller owns publication and cleanup. */
   readonly uploadPrivatePayload?: (
     source: string,
     destination: string,
     signal?: AbortSignal
   ) => Promise<void>
-  getTarget(): OrcadHostTarget
+  getTarget(): LanydHostTarget
   /** Absent on SSH, which detaches with nohup. */
-  readonly orcadLaunchDetach?: OrcadLaunchDetach
+  readonly lanydLaunchDetach?: LanydLaunchDetach
   /** Pass client-only host facts at launch; SSH adds none. */
-  readonly orcadLaunchEnv?: (
-    launch: OrcadLaunchEnvRequest
-  ) => Promise<readonly OrcadLaunchEnvEntry[]>
+  readonly lanydLaunchEnv?: (
+    launch: LanydLaunchEnvRequest
+  ) => Promise<readonly LanydLaunchEnvEntry[]>
   /** The same host with `signal` also cancelling every command; its cleanup transport stays uncancelled. */
-  readonly withOperationSignal?: (signal: AbortSignal) => OrcadHostTransport
+  readonly withOperationSignal?: (signal: AbortSignal) => LanydHostTransport
   /** POSIX transport whose every host command first runs the fence statement. */
-  readonly withCommandFence?: (fence: string) => OrcadHostTransport
+  readonly withCommandFence?: (fence: string) => LanydHostTransport
   /** True when exec channels forward an SSH agent over a persistent SSH session (ssh2 or ControlMaster). */
   readonly hasPersistentAgentForwarding?: () => boolean
   /** True once the underlying SSH session has been permanently disposed. */
@@ -53,7 +53,7 @@ export type OrcadHostTransport = RemoteInstallTransport & {
 }
 
 /** The slot being launched; entries only its own build understands must check the version. */
-export type OrcadLaunchEnvRequest = { readonly fullVersion: string }
+export type LanydLaunchEnvRequest = { readonly fullVersion: string }
 
 /** `keep-existing` applies the value only when the launching shell has none, so a user's own setting wins. */
-export type OrcadLaunchEnvEntry = readonly [name: string, value: string, mode?: 'keep-existing']
+export type LanydLaunchEnvEntry = readonly [name: string, value: string, mode?: 'keep-existing']

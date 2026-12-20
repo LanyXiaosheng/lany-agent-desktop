@@ -3,7 +3,7 @@ import {
   parseOnboardingAgentSurfaceCohort,
   type OnboardingAgentSurfaceCohort
 } from '../../../../shared/telemetry/telemetry-settings-types'
-import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../../../shared/backend/desktop-core-owner-switch'
+import { LANY_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../../../shared/backend/desktop-core-owner-switch'
 import { getMainE2EConfig } from '../../../startup/testing/e2e-config'
 import type { AutomationStorageAuthority } from '../../scheduling-automations/automation-owner-projection'
 import '../database/profile-state-database'
@@ -53,10 +53,10 @@ export async function createProfileStateStoreForStartup(
   if (
     options.runtime === 'desktop' &&
     options.storageAuthority === 'desktop' &&
-    ORCA_DESKTOP_CORE_OWNER_IS_BACKEND
+    LANY_DESKTOP_CORE_OWNER_IS_BACKEND
   ) {
     throw new Error(
-      'Desktop main must not open the profile Store when ORCA_DESKTOP_CORE_OWNER=backend'
+      'Desktop main must not open the profile Store when LANY_DESKTOP_CORE_OWNER=backend'
     )
   }
   if (options.runtime === 'lanyd' && !isProfileStateSqliteAvailable()) {
@@ -110,7 +110,7 @@ function getOnboardingAgentSurfaceAssignment(
     return undefined
   }
   const forced = getMainE2EConfig().enabled
-    ? parseOnboardingAgentSurfaceCohort(process.env.ORCA_E2E_ONBOARDING_AGENT_SURFACE_ARM)
+    ? parseOnboardingAgentSurfaceCohort(process.env.LANY_E2E_ONBOARDING_AGENT_SURFACE_ARM)
     : undefined
   if (forced) {
     return () => forced

@@ -3,7 +3,7 @@ import { evaluateManagedAuthGate } from './lany-managed-auth-gate'
 import {
   DEFAULT_MANAGED_OFFLINE_GRACE_HOURS,
   parseRawManagedPolicy,
-  type OrcaManagedPolicyLoadState
+  type LanyManagedPolicyLoadState
 } from './lany-managed-policy'
 
 describe('parseRawManagedPolicy', () => {
@@ -128,7 +128,7 @@ describe('parseRawManagedPolicy', () => {
 })
 
 describe('evaluateManagedAuthGate', () => {
-  const activePolicy: OrcaManagedPolicyLoadState = {
+  const activePolicy: LanyManagedPolicyLoadState = {
     status: 'active',
     policy: {
       requireSignIn: true,

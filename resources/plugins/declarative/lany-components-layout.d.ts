@@ -2,7 +2,7 @@
 // Part of the `lany` module with lany.d.ts, lany-components.d.ts and lany-components-data.d.ts.
 
 declare module 'lany' {
-  import type { Align, Gap, IconName, Leaf, OrcaComponent, Tone, WithChildren } from 'lany'
+  import type { Align, Gap, IconName, Leaf, LanyComponent, Tone, WithChildren } from 'lany'
 
   /** Holds only `Tab`; Lany Agent draws the selected tab's children. */
   export type TabsProps = WithChildren & {
@@ -79,12 +79,12 @@ declare module 'lany' {
     background?: 'none' | 'muted' | 'card' | Tone
   }
 
-  export const Tabs: OrcaComponent<TabsProps>
-  export const Tab: OrcaComponent<TabProps>
-  export const Collapsible: OrcaComponent<CollapsibleProps>
-  export const Toolbar: OrcaComponent<ToolbarProps>
-  export const Grid: OrcaComponent<GridProps>
-  export const Callout: OrcaComponent<CalloutProps>
-  export const Skeleton: OrcaComponent<SkeletonProps>
-  export const Box: OrcaComponent<BoxProps>
+  export const Tabs: LanyComponent<TabsProps>
+  export const Tab: LanyComponent<TabProps>
+  export const Collapsible: LanyComponent<CollapsibleProps>
+  export const Toolbar: LanyComponent<ToolbarProps>
+  export const Grid: LanyComponent<GridProps>
+  export const Callout: LanyComponent<CalloutProps>
+  export const Skeleton: LanyComponent<SkeletonProps>
+  export const Box: LanyComponent<BoxProps>
 }

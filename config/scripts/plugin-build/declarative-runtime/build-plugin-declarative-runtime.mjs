@@ -1,5 +1,5 @@
 // Bundle the files Lany Agent ships for components panels into resources/plugins/declarative/:
-// the guest `orca` module, the `orca/testing` kit, and the Node hooks `lany plugin test` runs with.
+// the guest `lany` module, the `lany/testing` kit, and the Node hooks `lany plugin test` runs with.
 // `--check` fails when a checked-in file is stale instead of rewriting it.
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -14,9 +14,9 @@ export const DECLARATIVE_RUNTIME_OUTPUT = path.join(OUTPUT_DIR, 'lany-runtime.mj
 
 /** The kit and the panel must share one runtime instance, so the kit imports the shipped file. */
 const runtimeAsSibling = {
-  name: 'orca-runtime-as-sibling',
+  name: 'lany-runtime-as-sibling',
   setup(builder) {
-    builder.onResolve({ filter: /runtime\/orca-module$/ }, () => ({
+    builder.onResolve({ filter: /runtime\/lany-module$/ }, () => ({
       path: './lany-runtime.mjs',
       external: true
     }))

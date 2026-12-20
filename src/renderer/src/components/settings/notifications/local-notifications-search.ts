@@ -137,11 +137,11 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
   },
   {
     title: translate(
-      'settings.notifications.perfNotices.orcaChatHistory.label',
+      'settings.notifications.perfNotices.lanyChatHistory.label',
       'Large chat history'
     ),
     description: translate(
-      'settings.notifications.perfNotices.orcaChatHistory.description',
+      'settings.notifications.perfNotices.lanyChatHistory.description',
       'Suggest deleting chats with their workspace when history takes up too much space.'
     ),
     keywords: [

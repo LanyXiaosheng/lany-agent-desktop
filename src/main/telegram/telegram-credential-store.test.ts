@@ -12,8 +12,8 @@ import {
 import { TelegramHostService } from './telegram-host-service'
 import { defaultTelegramStatePath } from './telegram-state-store'
 
-const APP_ENV_SLOT = Symbol.for('orca.host.appEnvironment')
-const SECRET_STORE_SLOT = Symbol.for('orca.host.secretStore')
+const APP_ENV_SLOT = Symbol.for('lany.host.appEnvironment')
+const SECRET_STORE_SLOT = Symbol.for('lany.host.secretStore')
 const FAKE_TOKEN_SCOUT = ['100001001', `TEST_ONLY_scout_${'a'.repeat(20)}`].join(':')
 const FAKE_TOKEN_PIP = ['100002002', `TEST_ONLY_pip_${'b'.repeat(22)}`].join(':')
 
@@ -177,9 +177,9 @@ describe('TelegramCredentialStore', () => {
   })
 
   it('keeps standard-profile Telegram credential and state paths under ~/.lany/telegram', () => {
-    const fakeAppData = join(tmpdir(), 'orca-app-data-standard-telegram')
+    const fakeAppData = join(tmpdir(), 'lany-app-data-standard-telegram')
     setAppEnvironment({
-      getPath: (name) => (name === 'appData' ? fakeAppData : join(fakeAppData, 'Orca')),
+      getPath: (name) => (name === 'appData' ? fakeAppData : join(fakeAppData, 'Lany')),
       getAppPath: () => fakeAppData,
       getVersion: () => '0.0.0-test',
       isPackaged: () => false,
@@ -189,7 +189,7 @@ describe('TelegramCredentialStore', () => {
     })
 
     for (const userDataPath of [
-      join(fakeAppData, 'Orca'),
+      join(fakeAppData, 'Lany'),
       join(fakeAppData, 'lany-dev'),
       join(homedir(), '.lany')
     ]) {

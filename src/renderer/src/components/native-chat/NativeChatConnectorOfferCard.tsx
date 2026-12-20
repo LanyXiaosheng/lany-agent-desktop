@@ -25,8 +25,8 @@ import {
 import { NativeChatOfferActions, useNativeChatOffer } from './NativeChatOfferActions'
 import { NativeChatGoogleOfferCard } from './NativeChatGoogleOfferCard'
 import { notReaching, ServerSignInOffer, SignInOffer } from './NativeChatSignInOffer'
-import { OrcaCloudSignInLine, orcaCloudSignInReason } from '../bots/lany-cloud-sign-in'
-import { useOrcaCloudNeedsSignIn } from '../bots/lany-cloud-signed-out'
+import { LanyCloudSignInLine, lanyCloudSignInReason } from '../bots/lany-cloud-sign-in'
+import { useLanyCloudNeedsSignIn } from '../bots/lany-cloud-signed-out'
 import { BotConnectorsHostNotice, useServerNoticeState } from '../bots/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../bots/use-bot-host-label'
 import { GhSignedOutLine, useGhSignedOutHost } from '../bots/github/GhSignedOutLine'
@@ -207,13 +207,13 @@ function ServerOffer(props: OfferProps): React.JSX.Element {
 function LocalOffer(
   props: OfferProps & { offer: { source: LinkedOfferSource } }
 ): React.JSX.Element {
-  const needsSignIn = useOrcaCloudNeedsSignIn()
+  const needsSignIn = useLanyCloudNeedsSignIn()
   return (
     <SourceOffer
       {...props}
       pause={
         needsSignIn ? (
-          <OrcaCloudSignInLine text={orcaCloudSignInReason(props.offer.source)} />
+          <LanyCloudSignInLine text={lanyCloudSignInReason(props.offer.source)} />
         ) : undefined
       }
     />

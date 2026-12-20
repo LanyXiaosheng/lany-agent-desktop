@@ -8,16 +8,16 @@ import {
   type WslHostDeploymentRecord
 } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
-import { createWslOrcadHostTransport } from '../lanyd/wsl-lanyd-host-transport'
+import { createWslLanydHostTransport } from '../lanyd/wsl-lanyd-host-transport'
 import { pinWslHostLinuxUser, withWslHostLinuxUser } from '../lanyd/wsl-lanyd-host-user'
 import { WslHostAccountChangedError } from '../lanyd/wsl-lanyd-account-facts'
-import { ORCAD_PUBLIC_KEY_SED } from './wsl-host-ssh-lanyd-conflict'
+import { LANYD_PUBLIC_KEY_SED } from './wsl-host-ssh-lanyd-conflict'
 import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 
 /** The scan over `passwd` lines (`getent passwd`; a test seam swaps the source). */
 function accountKeysScript(passwd: string): string {
-  return `${passwd} | while IFS=: read -r _orca_n _ _ _ _ _orca_h _; do _orca_f="$_orca_h/.lany/${E2EE_KEYPAIR_FILENAME}"; [ -n "$_orca_h" ] && [ ! -L "$_orca_h/.lany" ] && [ -f "$_orca_f" ] && [ ! -L "$_orca_f" ] || continue; _orca_k=$(head -c 4096 "$_orca_f" | ${ORCAD_PUBLIC_KEY_SED} | head -n 1); [ -n "$_orca_k" ] && printf '%s %s\\n' "$_orca_n" "$_orca_k"; done`
+  return `${passwd} | while IFS=: read -r _lany_n _ _ _ _ _lany_h _; do _lany_f="$_lany_h/.lany/${E2EE_KEYPAIR_FILENAME}"; [ -n "$_lany_h" ] && [ ! -L "$_lany_h/.lany" ] && [ -f "$_lany_f" ] && [ ! -L "$_lany_f" ] || continue; _lany_k=$(head -c 4096 "$_lany_f" | ${LANYD_PUBLIC_KEY_SED} | head -n 1); [ -n "$_lany_k" ] && printf '%s %s\\n' "$_lany_n" "$_lany_k"; done`
 }
 
 // Guest side ends itself too: an abandoned wsl.exe must not leave a root scan running.
@@ -58,7 +58,7 @@ export async function findPairedWslAccount(
   }
   const { environmentId } = record
   const signal = AbortSignal.timeout(PROBE_TIMEOUT_MS)
-  const transport = createWslOrcadHostTransport({
+  const transport = createWslLanydHostTransport({
     target: { kind: 'wsl', id: environmentId, distro, label: distro },
     user: 'root',
     commandLoops: false,

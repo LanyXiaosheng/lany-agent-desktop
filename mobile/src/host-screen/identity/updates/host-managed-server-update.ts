@@ -1,7 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import {
-  orcadUpdateAnywayConfirmation,
-  type OrcadManagedPastLiveTerminals
+  lanydUpdateAnywayConfirmation,
+  type LanydManagedPastLiveTerminals
 } from '../../../../../src/shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
@@ -20,7 +20,7 @@ export type ManagedServerUpdate = {
     | { phase: 'updating' }
     | { phase: 'updated' }
     /** Deferred over terminals the server has; Update anyway passes them, as on the desktop. */
-    | { phase: 'confirm'; pastLiveTerminals: OrcadManagedPastLiveTerminals }
+    | { phase: 'confirm'; pastLiveTerminals: LanydManagedPastLiveTerminals }
     | { phase: 'failed'; reason: string }
 }
 
@@ -118,7 +118,7 @@ export async function runManagedServerUpdate(
   environmentId: string,
   /** Whether the computer's own list says its SSH to the server is up, once the phone can ask it. */
   serverConnected: () => Promise<boolean>,
-  pastLiveTerminals?: OrcadManagedPastLiveTerminals
+  pastLiveTerminals?: LanydManagedPastLiveTerminals
 ): Promise<boolean> {
   if (read(key).run.phase === 'updating') {
     return false
@@ -150,7 +150,7 @@ export async function runManagedServerUpdate(
         run: { phase: 'updated' }
       }))
     } else {
-      const confirmation = pastLiveTerminals ? null : orcadUpdateAnywayConfirmation(outcome)
+      const confirmation = pastLiveTerminals ? null : lanydUpdateAnywayConfirmation(outcome)
       refused = confirmation === null
       write(key, owner, (update) => ({
         ...update,

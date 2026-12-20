@@ -47,8 +47,8 @@ function encFilesIn(dir: string): string[] {
   }
 }
 
-/** Keep credentials outside disposable ORCA_USER_DATA roots. */
-export function orcadCredentialRoot(): string {
+/** Keep credentials outside disposable LANY_USER_DATA roots. */
+export function lanydCredentialRoot(): string {
   return join(homedir(), '.lany')
 }
 

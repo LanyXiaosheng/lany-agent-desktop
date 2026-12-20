@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useMemo } from 'react'
 import { Monitor } from 'lucide-react'
-import type { OrcaUninstallHostEntry } from '../../../../../../shared/uninstall/lany-uninstall-types'
+import type { LanyUninstallHostEntry } from '../../../../../../shared/uninstall/lany-uninstall-types'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { Badge } from '../../../ui/badge'
@@ -10,13 +10,13 @@ import { useBoundedHostRows } from '../../../host-picker/use-bounded-host-rows'
 import { HostListSearchField } from '../../../host-picker/HostListSearchField'
 import { HostListOverflowNote } from '../../../host-picker/HostListOverflowNote'
 import { SETTINGS_GROUP_SCROLL_ROW_LIMIT } from '../../section-layout/SettingsGroup'
-import { isOrcaUninstallProblem } from './lany-uninstall-plan-state'
-import { getOrcaUninstallSlotKind } from './LanyUninstallStatus'
+import { isLanyUninstallProblem } from './lany-uninstall-plan-state'
+import { getLanyUninstallSlotKind } from './LanyUninstallStatus'
 import { PATH_CLASS, SUB_ROW_CLASS, SubRowSlot, type RowsModel } from './LanyUninstallRowLayout'
-import { orcaUninstallRetryKey } from './use-lany-uninstall'
+import { lanyUninstallRetryKey } from './use-lany-uninstall'
 
 /** Sub-rows of the hooks row: on a host, uninstall only turns that host's agent hooks off. */
-export function OrcaUninstallHostSubRows({
+export function LanyUninstallHostSubRows({
   model
 }: {
   model: RowsModel
@@ -30,7 +30,7 @@ export function OrcaUninstallHostSubRows({
   const problemIds = useMemo(
     () =>
       new Set(
-        hosts.filter((entry) => isOrcaUninstallProblem(entry.state)).map((entry) => entry.hostId)
+        hosts.filter((entry) => isLanyUninstallProblem(entry.state)).map((entry) => entry.hostId)
       ),
     [hosts]
   )
@@ -62,14 +62,14 @@ function HostSubRow({
   entry
 }: {
   model: RowsModel
-  entry: OrcaUninstallHostEntry
+  entry: LanyUninstallHostEntry
 }): React.JSX.Element {
   const t = useTranslate()
   const running =
     (model.runningStep === 'ssh-hosts' && entry.state === 'present') ||
-    model.retrying.has(orcaUninstallRetryKey('ssh-hosts', entry.hostId))
-  const kind = getOrcaUninstallSlotKind([entry.state], running)
-  const canRetry = model.phase === 'done' && isOrcaUninstallProblem(entry.state)
+    model.retrying.has(lanyUninstallRetryKey('ssh-hosts', entry.hostId))
+  const kind = getLanyUninstallSlotKind([entry.state], running)
+  const canRetry = model.phase === 'done' && isLanyUninstallProblem(entry.state)
   const action = canRetry ? (
     <Button
       variant="outline"

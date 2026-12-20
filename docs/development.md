@@ -1,4 +1,4 @@
-# Orca Development Environment
+# Lany Development Environment
 
 Setup details beyond [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md).
 
@@ -32,19 +32,19 @@ Re-run `pnpm -C mobile install --frozen-lockfile` whenever `mobile/pnpm-lock.yam
 
 ## Dev Profiles and Parallel Instances
 
-`pnpm dev` in a linked Git worktree uses its own profile, renderer port (from 15200), and CDP port (from 9333), so worktrees run side by side. The main checkout uses the shared `orca-dev` profile. The chosen profile and ports are printed on an `ORCA_DEV_INSTANCE` line and written to `out/dev-instance.json`.
+`pnpm dev` in a linked Git worktree uses its own profile, renderer port (from 15200), and CDP port (from 9333), so worktrees run side by side. The main checkout uses the shared `lany-dev` profile. The chosen profile and ports are printed on an `LANY_DEV_INSTANCE` line and written to `out/dev-instance.json`.
 
 | Option                                                                  | Effect                                                     |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `pnpm dev --shared-profile` or `ORCA_DEV_PROFILE=shared`                | Use the shared `orca-dev` profile                          |
-| `pnpm dev --worktree-profile` or `ORCA_DEV_PROFILE=worktree`            | Use a per-worktree profile, including in the main checkout |
-| `ORCA_DEV_USER_DATA_PATH=<dir>`                                         | Use an explicit profile directory                          |
-| `REMOTE_DEBUGGING_PORT=<port>`, `ORCA_DEV_RENDERER_PORT=<port>`         | Pin a port                                                 |
-| `pnpm dev --seed-profile[=<dir>]` or `ORCA_DEV_SEED_PROFILE=<dir or 1>` | Seed an empty profile on first launch                      |
+| `pnpm dev --shared-profile` or `LANY_DEV_PROFILE=shared`                | Use the shared `lany-dev` profile                          |
+| `pnpm dev --worktree-profile` or `LANY_DEV_PROFILE=worktree`            | Use a per-worktree profile, including in the main checkout |
+| `LANY_DEV_USER_DATA_PATH=<dir>`                                         | Use an explicit profile directory                          |
+| `REMOTE_DEBUGGING_PORT=<port>`, `LANY_DEV_RENDERER_PORT=<port>`         | Pin a port                                                 |
+| `pnpm dev --seed-profile[=<dir>]` or `LANY_DEV_SEED_PROFILE=<dir or 1>` | Seed an empty profile on first launch                      |
 
-After a worktree is removed and no process still uses its profile, a later `pnpm dev` can automatically delete that profile and its saved state. Back up any state you need before removing the worktree; the `userData` field in `ORCA_DEV_INSTANCE` or `out/dev-instance.json` gives the profile directory.
+After a worktree is removed and no process still uses its profile, a later `pnpm dev` can automatically delete that profile and its saved state. Back up any state you need before removing the worktree; the `userData` field in `LANY_DEV_INSTANCE` or `out/dev-instance.json` gives the profile directory.
 
-Seeding copies projects, workspaces, settings, SSH targets, and the Orca account session from another profile (default `orca-dev`, else the installed app's). Seed from `orca-dev` if you need to stay signed in: dev builds cannot decrypt secrets the installed app encrypted.
+Seeding copies projects, workspaces, settings, SSH targets, and the Lany account session from another profile (default `lany-dev`, else the installed app's). Seed from `lany-dev` if you need to stay signed in: dev builds cannot decrypt secrets the installed app encrypted.
 
 ```bash
 pnpm dev:seed-profile [--from=<profile dir>] [--to=<profile dir>] [--reset]
@@ -53,13 +53,13 @@ pnpm dev:fresh [--keep] [--seed-from[=<profile dir>]]   # temporary profile, rem
 
 ## Installs and Builds
 
-- Local installs use pnpm's global virtual store (`~/pnpm/store`) shared by all worktrees. Do not keep a `node_modules` in your home directory: it hides missing-dependency bugs. Set `ORCA_PNPM_GLOBAL_VIRTUAL_STORE=0` in your shell to opt out.
+- Local installs use pnpm's global virtual store (`~/pnpm/store`) shared by all worktrees. Do not keep a `node_modules` in your home directory: it hides missing-dependency bugs. Set `LANY_PNPM_GLOBAL_VIRTUAL_STORE=0` in your shell to opt out.
 - Before a cross-architecture build (including `pnpm build:mac`, which builds x64 and arm64), run `pnpm install:release`.
 - On Linux, `pnpm build`, `pnpm build:native`, and packaging need a running Docker daemon for the clipboard helper. For native Wayland development, run `pnpm build:native` before `pnpm dev`. See the [clipboard build guide](../native/wayland-clipboard/README.md#building-and-testing).
 
 ## Troubleshooting
 
-- Main-process source maps are off in local builds and `pnpm dev` to save disk space and build time; set `ORCA_DEV_MAIN_SOURCEMAPS=1` (or `ORCA_MAIN_SOURCEMAPS=1` for `pnpm build`) when you need them.
-- Renderer misbehaving in dev: set `ORCA_DEV_BUNDLED=0` to turn off bundled dev mode, and report it.
-- Test passes alone but fails after others: add `// @orca-isolated-worker` to the file; `ORCA_VITEST_ISOLATE_EVERY_FILE=1` isolates every file to confirm a leak. Windows always isolates every file, because native addons kept across files corrupt the heap.
+- Main-process source maps are off in local builds and `pnpm dev` to save disk space and build time; set `LANY_DEV_MAIN_SOURCEMAPS=1` (or `LANY_MAIN_SOURCEMAPS=1` for `pnpm build`) when you need them.
+- Renderer misbehaving in dev: set `LANY_DEV_BUNDLED=0` to turn off bundled dev mode, and report it.
+- Test passes alone but fails after others: add `// @lany-isolated-worker` to the file; `LANY_VITEST_ISOLATE_EVERY_FILE=1` isolates every file to confirm a leak. Windows always isolates every file, because native addons kept across files corrupt the heap.
 - Slow typechecks: where supported, `pnpm tc` keeps incremental caches in `.cache/typecheck/`; delete it to force a fresh check.

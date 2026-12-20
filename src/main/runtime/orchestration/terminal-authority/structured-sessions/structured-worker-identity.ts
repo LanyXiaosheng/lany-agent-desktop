@@ -26,8 +26,8 @@ import {
   parsePaneKey
 } from '../../../../../shared/workspace-layout/stable-pane-id'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId
+  isLanySessionId,
+  type LanySessionId
 } from '../../../../../shared/agent-session/identity/lany-session-address'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import {
@@ -92,11 +92,11 @@ function persistedStructuredWorkerPaneKeyIsValid(
 }
 
 /** The Lany Agent session id a `structured:<sessionId>` incarnation names; null for any other. */
-export function structuredWorkerOrcaSessionIdForIncarnation(
+export function structuredWorkerLanySessionIdForIncarnation(
   processIncarnation: string | null | undefined
-): OrcaSessionId | null {
+): LanySessionId | null {
   const sessionId = sessionIdFromStructuredWorkerIncarnation(processIncarnation)
-  return sessionId !== null && isOrcaSessionId(sessionId) ? sessionId : null
+  return sessionId !== null && isLanySessionId(sessionId) ? sessionId : null
 }
 
 /** Structured sessions can only exist local and outside WSL; anything else is not our authority. */

@@ -170,7 +170,7 @@ function AttentionLineInLocale(): React.JSX.Element {
         install={{ state: { kind: 'idle' }, retry: () => undefined }}
         attention={{
           retry: () => undefined,
-          message: bundledSkillSetupAttentionMessage(seededPlan('orca', false))
+          message: bundledSkillSetupAttentionMessage(seededPlan('lany', false))
         }}
       />
     </div>

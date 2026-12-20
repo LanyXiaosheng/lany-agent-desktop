@@ -5,8 +5,8 @@ import { View, type HostInstance } from 'react-native'
 import { ArrowUpRight, Trash2 } from 'lucide-react-native'
 import {
   AGENT_SESSION_PHONE_DELETE_RUNTIME_CAPABILITY,
-  orcaChatDeleteRefusalText,
-  type OrcaChatDeleteResult
+  lanyChatDeleteRefusalText,
+  type LanyChatDeleteResult
 } from '../../../src/shared/agent-session/chat-deletion/lany-chat-delete'
 import { botChatOffersDelete, type BotChatTreeChat } from '../../../src/shared/bots/bot-chat-tree'
 import type { PresentAutomationSheet } from '../automations/AutomationSheets'
@@ -39,7 +39,7 @@ export function useMobileBotChatDelete(
   }
   const remove = async (chat: BotChatTreeChat) => {
     try {
-      const result = await callAgentSession<OrcaChatDeleteResult>(
+      const result = await callAgentSession<LanyChatDeleteResult>(
         client,
         'agentSession.delete',
         { sessionId: chat.chatId },
@@ -52,7 +52,7 @@ export function useMobileBotChatDelete(
         panel.routeBot.refresh()
         return
       }
-      showToast(orcaChatDeleteRefusalText(t, result.reason))
+      showToast(lanyChatDeleteRefusalText(t, result.reason))
     } catch {
       showToast(t('chats.delete.failed', "Couldn't delete the chat"))
     }

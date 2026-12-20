@@ -1,22 +1,22 @@
 import type React from 'react'
 import { Trans } from 'react-i18next'
 import { finalSentenceStop } from '../../../../../../shared/text/sentence-joining'
-import type { OrcaUninstallPlan } from '../../../../../../shared/uninstall/lany-uninstall-types'
+import type { LanyUninstallPlan } from '../../../../../../shared/uninstall/lany-uninstall-types'
 import { i18n } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { SettingsGroupDisclosure } from '../../section-layout/SettingsGroupDisclosure'
 import {
-  countOrcaUninstallPendingKept,
-  countOrcaUninstallProblems
+  countLanyUninstallPendingKept,
+  countLanyUninstallProblems
 } from './lany-uninstall-plan-state'
-import { OrcaUninstallFooter } from './LanyUninstallFooter'
-import { describeOrcaUninstallHookTargets, OrcaUninstallRows } from './LanyUninstallRows'
-import { useOrcaUninstall, type OrcaUninstallModel } from './use-lany-uninstall'
+import { LanyUninstallFooter } from './LanyUninstallFooter'
+import { describeLanyUninstallHookTargets, LanyUninstallRows } from './LanyUninstallRows'
+import { useLanyUninstall, type LanyUninstallModel } from './use-lany-uninstall'
 
 // Parts are joined by Intl.ListFormat, so each one is a lowercase fragment.
-function describePlanParts(plan: OrcaUninstallPlan, t: Translate, intlLocale: string): string {
+function describePlanParts(plan: LanyUninstallPlan, t: Translate, intlLocale: string): string {
   const parts: string[] = []
-  const hookTargets = describeOrcaUninstallHookTargets(plan, t, intlLocale)
+  const hookTargets = describeLanyUninstallHookTargets(plan, t, intlLocale)
   if (hookTargets) {
     parts.push(
       t('settings.uninstall.summary.hooksIn', 'hooks in {{targets}}', { targets: hookTargets })
@@ -47,10 +47,10 @@ function describePlanParts(plan: OrcaUninstallPlan, t: Translate, intlLocale: st
   return `${sentence}${finalSentenceStop(sentence)}`
 }
 
-function OrcaUninstallSummary({
+function LanyUninstallSummary({
   model
 }: {
-  model: Pick<OrcaUninstallModel, 'plan' | 'loadFailed' | 'phase'>
+  model: Pick<LanyUninstallModel, 'plan' | 'loadFailed' | 'phase'>
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -65,8 +65,8 @@ function OrcaUninstallSummary({
     )
   }
   if (model.phase === 'done') {
-    const problems = countOrcaUninstallProblems(plan)
-    if (problems === 0 && countOrcaUninstallPendingKept(plan) > 0) {
+    const problems = countLanyUninstallProblems(plan)
+    if (problems === 0 && countLanyUninstallPendingKept(plan) > 0) {
       return (
         <>
           {t(
@@ -101,21 +101,21 @@ function OrcaUninstallSummary({
 }
 
 /** The disclosure is the confirmation: expanding it lists every part before Uninstall is reachable. */
-export function OrcaUninstallPanel({ model }: { model: OrcaUninstallModel }): React.JSX.Element {
+export function LanyUninstallPanel({ model }: { model: LanyUninstallModel }): React.JSX.Element {
   const t = useTranslate()
   return (
     <SettingsGroupDisclosure
       label={t('settings.uninstall.title', 'Uninstall Lany Agent')}
-      summary={<OrcaUninstallSummary model={model} />}
+      summary={<LanyUninstallSummary model={model} />}
     >
       <div className="divide-y divide-border border-t border-border">
-        <OrcaUninstallRows model={model} />
-        <OrcaUninstallFooter model={model} />
+        <LanyUninstallRows model={model} />
+        <LanyUninstallFooter model={model} />
       </div>
     </SettingsGroupDisclosure>
   )
 }
 
-export function OrcaUninstallSection(): React.JSX.Element {
-  return <OrcaUninstallPanel model={useOrcaUninstall()} />
+export function LanyUninstallSection(): React.JSX.Element {
+  return <LanyUninstallPanel model={useLanyUninstall()} />
 }

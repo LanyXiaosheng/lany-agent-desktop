@@ -34,12 +34,12 @@ const COPY: Record<AiVaultScanIssueCode, (values: Values) => string | null> = {
       : translate('aiVault.scanIssues.openCodeScanIncomplete', EN.openCodeScanIncomplete, {
           detail
         }),
-  orcaJournalScannerUnavailable: () =>
-    translate('aiVault.scanIssues.orcaJournalScannerUnavailable', EN.orcaJournalScannerUnavailable),
-  orcaJournalScanIncomplete: ({ detail }) =>
+  lanyJournalScannerUnavailable: () =>
+    translate('aiVault.scanIssues.lanyJournalScannerUnavailable', EN.lanyJournalScannerUnavailable),
+  lanyJournalScanIncomplete: ({ detail }) =>
     detail === null
       ? null
-      : translate('aiVault.scanIssues.orcaJournalScanIncomplete', EN.orcaJournalScanIncomplete, {
+      : translate('aiVault.scanIssues.lanyJournalScanIncomplete', EN.lanyJournalScanIncomplete, {
           detail
         }),
   openCodeWslReaderPreparing: () =>

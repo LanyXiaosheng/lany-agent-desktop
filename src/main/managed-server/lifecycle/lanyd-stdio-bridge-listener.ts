@@ -1,9 +1,9 @@
 import { createServer, type Socket } from 'node:net'
-import type { OrcadStdioBridgeMode } from './lanyd-stdio-bridge-script'
+import type { LanydStdioBridgeMode } from './lanyd-stdio-bridge-script'
 import {
-  OrcadStdioBridgeBase64Encoder,
-  OrcadStdioBridgeDecoder,
-  type OrcadStdioBridgeSignal
+  LanydStdioBridgeBase64Encoder,
+  LanydStdioBridgeDecoder,
+  type LanydStdioBridgeSignal
 } from './lanyd-stdio-bridge-stream'
 import type { RemoteCommandChannel } from '../install/remote-install-transport'
 import type {
@@ -13,18 +13,18 @@ import type {
 import { listenForPortForward } from '../../ssh/port-forwarding/ssh2-port-forward-provider'
 
 // OpenSSH defaults to 10 sessions; cap bridges at 8 to leave capacity for exec work.
-export const ORCAD_STDIO_BRIDGE_MAX_CHANNELS = 8
-const ORCAD_STDIO_BRIDGE_QUEUE_TIMEOUT_MS = 30_000
+export const LANYD_STDIO_BRIDGE_MAX_CHANNELS = 8
+const LANYD_STDIO_BRIDGE_QUEUE_TIMEOUT_MS = 30_000
 
-type OrcadStdioBridgeChannelFactory = () => Promise<{
+type LanydStdioBridgeChannelFactory = () => Promise<{
   channel: RemoteCommandChannel
-  mode: OrcadStdioBridgeMode
+  mode: LanydStdioBridgeMode
 }>
 
-export async function listenOrcadStdioBridge(
+export async function listenLanydStdioBridge(
   options: PortForwardStartOptions,
-  openChannel: OrcadStdioBridgeChannelFactory,
-  maxChannels = ORCAD_STDIO_BRIDGE_MAX_CHANNELS
+  openChannel: LanydStdioBridgeChannelFactory,
+  maxChannels = LANYD_STDIO_BRIDGE_MAX_CHANNELS
 ): Promise<StartedPortForward> {
   const sockets = new Set<Socket>()
   const channels = new Set<RemoteCommandChannel>()
@@ -52,7 +52,7 @@ export async function listenOrcadStdioBridge(
       return
     }
     open += 1
-    let opened: Awaited<ReturnType<OrcadStdioBridgeChannelFactory>>
+    let opened: Awaited<ReturnType<LanydStdioBridgeChannelFactory>>
     try {
       opened = await openChannel()
     } catch {
@@ -77,7 +77,7 @@ export async function listenOrcadStdioBridge(
     socket.on('error', () => socket.destroy())
     const entry = {
       socket,
-      timer: setTimeout(() => socket.destroy(), ORCAD_STDIO_BRIDGE_QUEUE_TIMEOUT_MS)
+      timer: setTimeout(() => socket.destroy(), LANYD_STDIO_BRIDGE_QUEUE_TIMEOUT_MS)
     }
     socket.on('close', () => {
       sockets.delete(socket)
@@ -125,11 +125,11 @@ export async function listenOrcadStdioBridge(
 function pipeSocketThroughBridge(
   socket: Socket,
   channel: RemoteCommandChannel,
-  mode: OrcadStdioBridgeMode
+  mode: LanydStdioBridgeMode
 ): void {
-  const decoder = new OrcadStdioBridgeDecoder(mode)
+  const decoder = new LanydStdioBridgeDecoder(mode)
   // Refused dials close only their socket, matching forwarding-channel refusal.
-  decoder.once('signal', (signal: OrcadStdioBridgeSignal) => {
+  decoder.once('signal', (signal: LanydStdioBridgeSignal) => {
     if (signal !== 'ready') {
       socket.destroy()
       closeChannel(channel)
@@ -141,7 +141,7 @@ function pipeSocketThroughBridge(
   })
   channel.pipe(decoder).pipe(socket)
   if (mode === 'base64') {
-    socket.pipe(new OrcadStdioBridgeBase64Encoder()).pipe(channel)
+    socket.pipe(new LanydStdioBridgeBase64Encoder()).pipe(channel)
   } else {
     socket.pipe(channel)
   }

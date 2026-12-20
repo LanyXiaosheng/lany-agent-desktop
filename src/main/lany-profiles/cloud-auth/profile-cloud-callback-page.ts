@@ -1,10 +1,10 @@
-import type { ConnectCurrentOrcaProfileResult } from '../../../shared/lany-profiles/lany-profiles'
+import type { ConnectCurrentLanyProfileResult } from '../../../shared/lany-profiles/lany-profiles'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
 const callbackTranslate = () => getRuntimeDesktopSurface().translateNotification ?? englishTranslate
 
-export const ORCA_CLOUD_CALLBACK_RESPONSE_HEADERS = {
+export const LANY_CLOUD_CALLBACK_RESPONSE_HEADERS = {
   'cache-control': 'no-store',
   'content-security-policy':
     "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
@@ -119,7 +119,7 @@ const PAGE_END = `  </body>
 </html>`
 
 /** A whole page with one heading; `heading` is escaped, though it should be a fixed string of ours. */
-export function orcaCallbackSuccessPage(heading: string, line?: string): string {
+export function lanyCallbackSuccessPage(heading: string, line?: string): string {
   const translate = callbackTranslate()
   const resolvedLine =
     line ??
@@ -131,7 +131,7 @@ export function orcaCallbackSuccessPage(heading: string, line?: string): string 
  * A page sent in two parts: the neutral first part as soon as the browser is back, and the outcome
  * once the work it waits on is done, which hides the first part (no script runs on these pages).
  */
-export const orcaCallbackReceivedPage = (): string => {
+export const lanyCallbackReceivedPage = (): string => {
   const translate = callbackTranslate()
   return `${pageStart('Lany Agent')}${pageMain(
     translate('bots.toolApp.finishing', 'Finishing sign-in…'),
@@ -142,7 +142,7 @@ export const orcaCallbackReceivedPage = (): string => {
 }
 
 /** `ok: null` is no outcome yet, e.g. the tab stopped waiting while Lany Agent still finishes. */
-export function orcaCallbackOutcome(outcome: {
+export function lanyCallbackOutcome(outcome: {
   ok: boolean | null
   heading: string
   line: string
@@ -152,15 +152,15 @@ export function orcaCallbackOutcome(outcome: {
 ${pageMain(outcome.heading, outcome.line, mark)}${PAGE_END}`
 }
 
-export type OrcaCloudCallbackOutcome =
+export type LanyCloudCallbackOutcome =
   | { status: 'connected' }
   | { status: 'cancelled' }
   | { status: 'failed'; error: string }
 
 /** A connect that ended signed in (even through a newer tab) shows success; any other end but a failure is neutral. */
-export function orcaCloudCallbackOutcomeOf(
-  result: ConnectCurrentOrcaProfileResult
-): OrcaCloudCallbackOutcome {
+export function lanyCloudCallbackOutcomeOf(
+  result: ConnectCurrentLanyProfileResult
+): LanyCloudCallbackOutcome {
   if (result.status === 'failed') {
     return { status: 'failed', error: result.error }
   }
@@ -168,10 +168,10 @@ export function orcaCloudCallbackOutcomeOf(
 }
 
 /** How a Lany Agent sign-in tab ends once the app has exchanged (or failed to exchange) its code. */
-export function orcaCloudCallbackOutcome(outcome: OrcaCloudCallbackOutcome): string {
+export function lanyCloudCallbackOutcome(outcome: LanyCloudCallbackOutcome): string {
   const translate = callbackTranslate()
   if (outcome.status === 'connected') {
-    return orcaCallbackOutcome({
+    return lanyCallbackOutcome({
       ok: true,
       heading: translate('bots.cloudSignIn.signedIn', 'Signed in to Lany Agent'),
       line: translate(
@@ -181,18 +181,18 @@ export function orcaCloudCallbackOutcome(outcome: OrcaCloudCallbackOutcome): str
     })
   }
   if (outcome.status === 'cancelled') {
-    return orcaCallbackOutcome({
+    return lanyCallbackOutcome({
       ok: null,
-      heading: translate('auth.callback.orcaCancelled', 'Lany Agent sign-in was cancelled'),
+      heading: translate('auth.callback.lanyCancelled', 'Lany Agent sign-in was cancelled'),
       line: translate(
         'auth.callback.stoppedWaiting',
         'Lany Agent stopped waiting for this sign-in. Return to Lany Agent to sign in again.'
       )
     })
   }
-  return orcaCallbackOutcome({
+  return lanyCallbackOutcome({
     ok: false,
-    heading: translate('auth.callback.orcaFailed', 'Lany Agent could not finish signing in'),
+    heading: translate('auth.callback.lanyFailed', 'Lany Agent could not finish signing in'),
     line: translate(
       'auth.callback.tryAgainWithError',
       'Return to Lany Agent and try again. ({{error}})',

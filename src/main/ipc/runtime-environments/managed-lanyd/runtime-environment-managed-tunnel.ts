@@ -1,6 +1,6 @@
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
-  getOrcadSshDeployment,
+  getLanydSshDeployment,
   type KnownRuntimeEnvironment
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { classifyRuntimeEnvironmentHost } from '../../../../shared/remote-runtime/host-catalog/runtime-environment-host-kind'
@@ -9,7 +9,7 @@ import type {
   SshManagedServerUpdateNote,
   SshTarget
 } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import { setManagedOrcadStartListener } from '../../../managed-server/lifecycle/lanyd-managed-start-listener'
+import { setManagedLanydStartListener } from '../../../managed-server/lifecycle/lanyd-managed-start-listener'
 import {
   getSshHostServerStatus,
   setSshHostServerStatus
@@ -136,7 +136,7 @@ async function prepareWslHostForCall(
     const gate = getWslHostPhoneGate()
     if (!gate) {
       const distro =
-        environment.orcadDeployment?.kind === 'wsl' ? environment.orcadDeployment.distro : null
+        environment.lanydDeployment?.kind === 'wsl' ? environment.lanydDeployment.distro : null
       throw wslHostPhoneRefusal('unavailable', distro ?? environment.id, preparation.audience)
     }
     await gate.requireRunningWithoutStart(environment.id, phoneWake, preparation.audience)
@@ -168,47 +168,47 @@ async function prepareNetworkServerForCall(
   environment: KnownRuntimeEnvironment
 ): Promise<void> {
   const [
-    { ensureOrcadManagedTunnel, rebuildOrcadManagedTunnel },
-    { verifyOrcadManagedServing },
-    { getManagedOrcadCrashLoopBrake, OrcadCrashLoopError },
-    { MANAGED_ORCAD_NOT_ACTIVATED_DETAIL },
-    { redeployStoppedManagedOrcad, updateManagedOrcadOnRestore },
+    { ensureLanydManagedTunnel, rebuildLanydManagedTunnel },
+    { verifyLanydManagedServing },
+    { getManagedLanydCrashLoopBrake, LanydCrashLoopError },
+    { MANAGED_LANYD_NOT_ACTIVATED_DETAIL },
+    { redeployStoppedManagedLanyd, updateManagedLanydOnRestore },
     { managedServerUpdateDeps }
   ] = await loadManagedServerStack()
-  await ensureOrcadManagedTunnel(userDataPath, environment.id)
+  await ensureLanydManagedTunnel(userDataPath, environment.id)
   restoreForwardsOverTunnel(environment)
   // Calls must restart managed servers stopped by idle timeout, kill or host reboot.
-  const serving = await verifyOrcadManagedServing(userDataPath, environment.id)
+  const serving = await verifyLanydManagedServing(userDataPath, environment.id)
   const crashLoop =
-    serving.state === 'unverifiable' ? getManagedOrcadCrashLoopBrake().detail(environment.id) : null
+    serving.state === 'unverifiable' ? getManagedLanydCrashLoopBrake().detail(environment.id) : null
   if (crashLoop) {
     // Fail with the reason instead of waiting out the status timeout against a stopped server.
-    throw new OrcadCrashLoopError(crashLoop)
+    throw new LanydCrashLoopError(crashLoop)
   }
   const createDeps = () => ({
     ...managedServerUpdateDeps(userDataPath),
     target: () => {
-      const targetId = getOrcadSshDeployment(environment)?.sshTargetId
+      const targetId = getLanydSshDeployment(environment)?.sshTargetId
       return targetId ? (getSshTargetRegistryStore()?.getTarget(targetId) ?? null) : null
     },
     publish: publishRestoreUpdate
   })
   const stoppedElsewhere =
-    serving.state === 'unverifiable' && serving.detail === MANAGED_ORCAD_NOT_ACTIVATED_DETAIL
+    serving.state === 'unverifiable' && serving.detail === MANAGED_LANYD_NOT_ACTIVATED_DETAIL
   if (stoppedElsewhere) {
     // Await redeployment: another desktop can stop the server mid-session.
-    if (await redeployStoppedManagedOrcad(environment.id, createDeps)) {
-      const targetId = getOrcadSshDeployment(environment)?.sshTargetId
+    if (await redeployStoppedManagedLanyd(environment.id, createDeps)) {
+      const targetId = getLanydSshDeployment(environment)?.sshTargetId
       if (targetId) {
         await forgetLaunchSessionVerdictLazily(targetId)
       }
       // Redeployment may change the server port behind the existing forward.
-      await rebuildOrcadManagedTunnel(userDataPath, environment.id)
+      await rebuildLanydManagedTunnel(userDataPath, environment.id)
     }
   } else {
     // Auto-restored hosts may never get an SSH connect to trigger their update.
-    const update = updateManagedOrcadOnRestore(environment.id, createDeps)
-    const targetId = getOrcadSshDeployment(environment)?.sshTargetId
+    const update = updateManagedLanydOnRestore(environment.id, createDeps)
+    const targetId = getLanydSshDeployment(environment)?.sshTargetId
     if (targetId) {
       // Publish the warning after update status settles; import lazily to break the publishing cycle.
       void Promise.resolve(update)
@@ -223,7 +223,7 @@ async function prepareNetworkServerForCall(
 
 // The tunnel proves the host served even when no update check or start publishes its status (#32484).
 function restoreForwardsOverTunnel(environment: KnownRuntimeEnvironment): void {
-  const targetId = getOrcadSshDeployment(environment)?.sshTargetId
+  const targetId = getLanydSshDeployment(environment)?.sshTargetId
   if (targetId) {
     void restoreManagedHostPortForwards(targetId, { tunnelUp: true })
   }
@@ -249,8 +249,8 @@ function publishRestoreUpdate(
   )
 }
 
-export function installManagedOrcadStartStatus(): void {
-  setManagedOrcadStartListener({
+export function installManagedLanydStartStatus(): void {
+  setManagedLanydStartListener({
     starting: (target) =>
       publishHostServerStatus(target.id, { kind: 'setting-up', phase: 'starting' }),
     settled: (target, environmentId, serving) => {

@@ -21,7 +21,7 @@ import { larkConversationExternalId } from './lark-message-text'
 import { LarkStateStore } from './lark-state-store'
 
 const APP_SCOUT = 'cli_a1b2c3d4e5f60001'
-const SECRET_STORE_SLOT = Symbol.for('orca.host.secretStore')
+const SECRET_STORE_SLOT = Symbol.for('lany.host.secretStore')
 
 function makePromptSeam() {
   const listeners = new Set<ConversationWatchListener>()
@@ -229,12 +229,12 @@ describe('Lark prompt lifecycle', () => {
       worktreeId: 'folder:scout',
       paneKey: 'pane:grp',
       prompt: {
-        promptId: 'prompt_orca_group',
+        promptId: 'prompt_lany_group',
         kind: 'approval',
         tool: 'Bash',
         summary: 'SECRET_CMD_VALUE',
         options: [{ id: 'allow', label: 'PRIVATE_OPT' }],
-        raisedBy: 'orca'
+        raisedBy: 'lany'
       }
     })
     await vi.waitFor(() =>
@@ -269,7 +269,7 @@ describe('Lark prompt lifecycle', () => {
 
     // 1) Answered in Lany Agent (approval with option label).
     const approval: ConnectorPrompt = {
-      promptId: 'prompt_orca_ans',
+      promptId: 'prompt_lany_ans',
       kind: 'approval',
       tool: 'Bash',
       summary: '`pnpm test`',

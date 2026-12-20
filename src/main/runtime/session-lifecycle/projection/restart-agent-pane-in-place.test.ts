@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import {
   getDefaultSettings,
   getDefaultWorkspaceSession
@@ -80,7 +80,7 @@ function savedLayout(savedPtyId: string, savedTabs: TerminalTab[]): WorkspaceSes
 
 /** The agent's terminal starts bound to its pane, then the saved layout changes under it. */
 function runtimeWithSavedLayout(savedPtyId: string, savedTabs: TerminalTab[]) {
-  folder = mkdtempSync(join(tmpdir(), 'orca-restart-in-place-'))
+  folder = mkdtempSync(join(tmpdir(), 'lany-restart-in-place-'))
   let session = savedLayout(RUNNING, [{ ...savedTab, ptyId: RUNNING }])
   const workspace = storeFolderWorkspace({
     id: 'ws',
@@ -97,7 +97,7 @@ function runtimeWithSavedLayout(savedPtyId: string, savedTabs: TerminalTab[]) {
       }
     })
   )
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LanyRuntimeService(store)
   const stopped: string[] = []
   runtime.setPtyController({
     write: () => true,

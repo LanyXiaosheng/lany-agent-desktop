@@ -3,13 +3,13 @@ import type { ConnectorOffer } from './bot-connector-offer'
 import { connectorOfferOpenLine, connectorOfferThreadNote } from './bot-connector-offer-thread-note'
 
 // Lany Agent Cloud's test for a Slack answer that gets the thread's "Open this thread in Lany Agent" link under
-// it (orca-cloud connector thread-posts.ts, linkedInstruction). Kept in step by hand.
+// it (lany-cloud connector thread-posts.ts, linkedInstruction). Kept in step by hand.
 const CLOUD_LINKED_INSTRUCTION = /\b(?:open|answer|check)[^\n]{0,80}\bLany Agent\b/i
 
 const SLACK = {
   source: 'slack' as const,
   bot: { kind: 'bot' as const, botId: 'bot-1' },
-  place: '#orca'
+  place: '#lany'
 }
 const CONNECT: ConnectorOffer = { botId: 'bot-1', source: 'github' }
 
@@ -55,14 +55,14 @@ describe('connectorOfferOpenLine', () => {
 describe('connectorOfferThreadNote', () => {
   it('tells the bot the card is only in Lany Agent and how to end its Slack answer', () => {
     const note = connectorOfferThreadNote('bot-1', SLACK, CONNECT)
-    expect(note).toContain("not in the Slack thread in #orca, so don't say it is there")
+    expect(note).toContain("not in the Slack thread in #lany, so don't say it is there")
     expect(note).toContain(
       'End it with this line, word for word and in English even if the rest is in another language, and put no table in that message: "Open Lany Agent to connect GitHub."'
     )
     expect(note).toContain(
       "Lany Agent then adds a link to this chat under it, so don't write one yourself."
     )
-    expect(note).not.toContain('orca://')
+    expect(note).not.toContain('lany://')
   })
 
   it("covers the bot's Chat answering a DM", () => {

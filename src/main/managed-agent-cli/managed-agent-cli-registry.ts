@@ -165,7 +165,7 @@ export function appendAgentFallbackDirsToChildPath(
   platform: NodeJS.Platform = process.platform,
   options: AppendAgentFallbackDirsOptions = {}
 ): void {
-  delete env.ORCA_MANAGED_AGENT_PATH
+  delete env.LANY_MANAGED_AGENT_PATH
   const folders = MANAGED_AGENT_CLI_IDS.flatMap((agent) => {
     const folder = installedFolders.get(agent)
     return folder ? [dirname(MANAGED_AGENT_CLIS[agent].executable(folder))] : []
@@ -194,5 +194,5 @@ export function appendAgentFallbackDirsToChildPath(
     env[key] = [...entries, ...missing].join(separator)
   }
   // Startup files re-add these fallbacks after a login profile rebuilds PATH.
-  env.ORCA_MANAGED_AGENT_PATH = folders.join(separator)
+  env.LANY_MANAGED_AGENT_PATH = folders.join(separator)
 }

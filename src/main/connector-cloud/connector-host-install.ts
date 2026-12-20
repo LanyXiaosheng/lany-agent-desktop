@@ -13,8 +13,8 @@ import { botAccessSeenFile, createBotAccessRequestWatch } from '../bots/bot-acce
 import { notifyBotCouldNotFinish, runtimeBotOwnerNotice } from '../bots/bot-could-not-finish'
 import { WebhookHostService } from '../webhooks/webhook-host-service'
 import { installComposioUpkeep } from '../runtime/rpc/methods/bots-composio-upkeep'
-import { getOrcaCloudAuthConfig } from '../lany-profiles/cloud-auth/profile-cloud-auth-config'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import { getLanyCloudAuthConfig } from '../lany-profiles/cloud-auth/profile-cloud-auth-config'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { withGitHubMembersTagged } from '../../shared/bot-types'
 import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
@@ -22,13 +22,13 @@ import { imessageConnectorOn } from '../imessage/imessage-switch'
 import { installTelegramHost } from '../telegram/telegram-host-install'
 import { installLarkHost } from '../lark/lark-host-install'
 import { splitBotsByOlderBuildSupport } from '../../shared/bots/bot-older-build-support'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
 import { onTeamFeatureBlockChanged } from '../lany-profiles/cloud-auth/active-team-capabilities'
 
 const LINEAR_LOGIN_REFRESH_DELAY_MS = 30_000
 
 export type ConnectorHostOptions = {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   store: Store
   /** This host's own data folder, so the connector mints as its own account and install id. */
   userDataPath: string
@@ -59,7 +59,7 @@ export function installConnectorHost({
 }: ConnectorHostOptions): ConnectorHost {
   const account = () => connectorAccount(userDataPath)
   // The connector's own account sends a share's invite email too, so every host kind emails it.
-  const authConfig = getOrcaCloudAuthConfig()
+  const authConfig = getLanyCloudAuthConfig()
   runtime.botCloudAuth = authConfig.configured
     ? connectorAccountCloudCall(authConfig.config, userDataPath)
     : null
@@ -137,7 +137,7 @@ export function installConnectorHost({
       () => composio.stop(),
       // A sign-in or sign-out writes an account; Google on, its accounts or a share is a bot write.
       onGoogleAccountWritten(() => void google.refresh()),
-      onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => {
+      onTeamFeatureBlockChanged(LANY_CLOUD_TEAM_POLICY_FLAGS.bots, () => {
         connector.helloInputsChanged()
         runtime.notifyBotsChanged({ kinds: ['settings', 'bot'] })
       })
@@ -183,7 +183,7 @@ export function installConnectorHost({
   )
   // A team turning bots on or off, Lany Agent Cloud answering again, or a sign-in: each is a real step for the
   // pictures, so one that failed to send goes then.
-  stops.push(onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => avatars.changed()))
+  stops.push(onTeamFeatureBlockChanged(LANY_CLOUD_TEAM_POLICY_FLAGS.bots, () => avatars.changed()))
   if (connector) {
     stops.push(connector.onBack((why) => avatars.retryOwed(why)))
   }

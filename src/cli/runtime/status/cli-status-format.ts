@@ -16,7 +16,7 @@ export function formatCliStatus(status: CliStatusResult): string {
     `runtimeId: ${status.runtime.runtimeId ?? 'none'}`,
     `graphState: ${status.graph.state}`,
     ...(status.runtime.degradations ?? []).map((degradation) => `degraded: ${degradation.message}`),
-    ...(status.caller === undefined ? [] : [`orcaSessionId: ${formatStatusCaller(status.caller)}`])
+    ...(status.caller === undefined ? [] : [`lanySessionId: ${formatStatusCaller(status.caller)}`])
   ].join('\n')
 }
 
@@ -24,7 +24,7 @@ function formatStatusCaller(caller: CliStatusCaller): string {
   if ('refusal' in caller) {
     return `none (refused: ${caller.refusal.code})`
   }
-  return `${caller.orcaSessionId}${caller.live ? '' : ' (not live)'}`
+  return `${caller.lanySessionId}${caller.live ? '' : ' (not live)'}`
 }
 
 function formatRestarting(restarting: NonNullable<CliStatusResult['app']['restarting']>): string {

@@ -17,9 +17,9 @@ import {
   openTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
 import { WORKTREE_SET_METHOD } from '../../rpc/methods/workspaces/worktree-set-method'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 
-class LocationProbe extends OrcaRuntimeService {
+class LocationProbe extends LanyRuntimeService {
   location(selector: string) {
     return this.resolveStructuredAgentSessionLocation(selector)
   }
@@ -35,7 +35,7 @@ afterEach(async () => {
 
 async function movedRuntime(project?: Parameters<typeof seedRecordedWslMove>[0]) {
   cleanups.push((await seedRecordedWslMove(project)).cleanup)
-  const dir = mkdtempSync(join(tmpdir(), 'orca-moved-location-'))
+  const dir = mkdtempSync(join(tmpdir(), 'lany-moved-location-'))
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }))
   cleanups.push(closeTrackedTopologyStores)
   const store = await openTopologyStore(dir)

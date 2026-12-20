@@ -1,16 +1,16 @@
 import { getGoverningTeamCapabilities } from '../../../shared/lany-profiles/lany-cloud-team-policy'
-import type { OrcaCloudCapabilities } from '../../../shared/lany-profiles/lany-cloud-capabilities'
+import type { LanyCloudCapabilities } from '../../../shared/lany-profiles/lany-cloud-capabilities'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import type {
-  OrcaProfileCloudSummary,
-  OrcaProfileListState,
-  OrcaProfileSummary
+  LanyProfileCloudSummary,
+  LanyProfileListState,
+  LanyProfileSummary
 } from '../../../shared/lany-profiles/lany-profiles'
 import { sanitizeProfileName } from '../profile-index-schema'
 import { loadOrCreateProfileIndex, writeProfileIndex } from '../profile-index-store'
 import { retainAgentCliLock, hasPendingAgentCliLock } from './profile-agent-cli-lock'
-import { getOrcaProfileDirectory, getOrcaProfileIndexPath } from '../profile-storage-paths'
+import { getLanyProfileDirectory, getLanyProfileIndexPath } from '../profile-storage-paths'
 import {
   artifactCloudCleanupNeedsCommit,
   commitArtifactCloudCleanup,
@@ -18,8 +18,8 @@ import {
   prepareArtifactCloudCleanup
 } from './profile-artifact-cloud-cleanup'
 
-export type CreateCloudLinkedOrcaProfileRecordResult = OrcaProfileListState & {
-  profile: OrcaProfileSummary
+export type CreateCloudLinkedLanyProfileRecordResult = LanyProfileListState & {
+  profile: LanyProfileSummary
 }
 
 function profileInitial(name: string): string {
@@ -28,10 +28,10 @@ function profileInitial(name: string): string {
 
 function withAgentCliLock(
   profileId: string,
-  cloud: OrcaProfileCloudSummary,
-  caps?: OrcaCloudCapabilities,
-  previous?: OrcaProfileCloudSummary
-): OrcaProfileCloudSummary {
+  cloud: LanyProfileCloudSummary,
+  caps?: LanyCloudCapabilities,
+  previous?: LanyProfileCloudSummary
+): LanyProfileCloudSummary {
   const { lastAgentCliLock: _ignored, ...summary } = cloud
   const { userId, cloudProfileId } = summary
   const prior =
@@ -47,10 +47,10 @@ function withAgentCliLock(
 }
 
 function toCloudLinkedProfile(
-  profile: OrcaProfileSummary,
-  cloud: OrcaProfileCloudSummary,
+  profile: LanyProfileSummary,
+  cloud: LanyProfileCloudSummary,
   now: number
-): OrcaProfileSummary {
+): LanyProfileSummary {
   return {
     ...profile,
     kind: 'cloud-linked',
@@ -60,7 +60,7 @@ function toCloudLinkedProfile(
   }
 }
 
-function toLocalProfile(profile: OrcaProfileSummary, now: number): OrcaProfileSummary {
+function toLocalProfile(profile: LanyProfileSummary, now: number): LanyProfileSummary {
   const { cloud: _cloud, ...localProfile } = profile
   return {
     ...localProfile,
@@ -73,7 +73,7 @@ function toLocalProfile(profile: OrcaProfileSummary, now: number): OrcaProfileSu
 function reconcileCurrentArtifactCloudCleanup(
   profileId: string,
   userDataPath: string,
-  currentCloud: OrcaProfileCloudSummary | undefined
+  currentCloud: LanyProfileCloudSummary | undefined
 ): void {
   completeArtifactCloudCleanupIfCommitted(profileId, userDataPath, currentCloud)
   if (!artifactCloudCleanupNeedsCommit(profileId, userDataPath, currentCloud)) {
@@ -83,17 +83,17 @@ function reconcileCurrentArtifactCloudCleanup(
   completeArtifactCloudCleanupIfCommitted(profileId, userDataPath, currentCloud)
 }
 
-export function createCloudLinkedOrcaProfileRecord(
-  cloud: OrcaProfileCloudSummary,
-  args: { name?: string; capabilities?: OrcaCloudCapabilities },
+export function createCloudLinkedLanyProfileRecord(
+  cloud: LanyProfileCloudSummary,
+  args: { name?: string; capabilities?: LanyCloudCapabilities },
   userDataPath: string
-): CreateCloudLinkedOrcaProfileRecordResult {
+): CreateCloudLinkedLanyProfileRecordResult {
   const index = loadOrCreateProfileIndex(userDataPath)
   const now = Date.now()
   const fallbackName = cloud.activeOrgName ?? cloud.displayName ?? cloud.email
   const name = sanitizeProfileName(args.name, fallbackName)
   const id = `cloud-${randomUUID()}`
-  const profile: OrcaProfileSummary = {
+  const profile: LanyProfileSummary = {
     id,
     name,
     avatar: {
@@ -111,8 +111,8 @@ export function createCloudLinkedOrcaProfileRecord(
     ...index,
     profiles: [...index.profiles, profile]
   }
-  mkdirSync(getOrcaProfileDirectory(profile.id, userDataPath), { recursive: true })
-  writeProfileIndex(getOrcaProfileIndexPath(userDataPath), nextIndex)
+  mkdirSync(getLanyProfileDirectory(profile.id, userDataPath), { recursive: true })
+  writeProfileIndex(getLanyProfileIndexPath(userDataPath), nextIndex)
   return {
     activeProfileId: nextIndex.activeProfileId,
     profiles: nextIndex.profiles,
@@ -120,17 +120,17 @@ export function createCloudLinkedOrcaProfileRecord(
   }
 }
 
-export function linkOrcaProfileToCloud(
+export function linkLanyProfileToCloud(
   profileId: string,
-  cloud: OrcaProfileCloudSummary | undefined,
+  cloud: LanyProfileCloudSummary | undefined,
   userDataPath: string,
-  caps?: OrcaCloudCapabilities,
+  caps?: LanyCloudCapabilities,
   options?: { recordUnexpectedSignout?: boolean }
-): OrcaProfileListState {
+): LanyProfileListState {
   const index = loadOrCreateProfileIndex(userDataPath)
   const current = index.profiles.find((profile) => profile.id === profileId)
   if (!current) {
-    throw new Error('unknown_orca_profile')
+    throw new Error('unknown_lany_profile')
   }
   const existing = current.cloud
   const target = cloud ?? existing
@@ -143,7 +143,7 @@ export function linkOrcaProfileToCloud(
   const linked = recordUnexpectedSignout
     ? { ...withLock, unexpectedSignoutEventId: existingSignoutEventId ?? randomUUID() }
     : withLock
-  const indexPath = getOrcaProfileIndexPath(userDataPath)
+  const indexPath = getLanyProfileIndexPath(userDataPath)
   if (
     !cloud &&
     (!recordUnexpectedSignout || existingSignoutEventId !== undefined) &&
@@ -191,14 +191,14 @@ export function linkOrcaProfileToCloud(
   return { activeProfileId: index.activeProfileId, profiles }
 }
 
-export function unlinkOrcaProfileFromCloud(
+export function unlinkLanyProfileFromCloud(
   profileId: string,
   userDataPath: string
-): OrcaProfileListState {
+): LanyProfileListState {
   const index = loadOrCreateProfileIndex(userDataPath)
   const currentProfile = index.profiles.find((profile) => profile.id === profileId)
   if (!currentProfile) {
-    throw new Error('unknown_orca_profile')
+    throw new Error('unknown_lany_profile')
   }
   reconcileCurrentArtifactCloudCleanup(profileId, userDataPath, currentProfile.cloud)
   const now = Date.now()
@@ -211,14 +211,14 @@ export function unlinkOrcaProfileFromCloud(
     return toLocalProfile(profile, now)
   })
   if (!found) {
-    throw new Error('unknown_orca_profile')
+    throw new Error('unknown_lany_profile')
   }
   prepareArtifactCloudCleanup(profileId, userDataPath, undefined)
   const nextIndex = {
     ...index,
     profiles
   }
-  writeProfileIndex(getOrcaProfileIndexPath(userDataPath), nextIndex)
+  writeProfileIndex(getLanyProfileIndexPath(userDataPath), nextIndex)
   commitArtifactCloudCleanup(profileId, userDataPath, undefined)
   completeArtifactCloudCleanupIfCommitted(profileId, userDataPath, undefined)
   return {

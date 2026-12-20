@@ -1,5 +1,5 @@
 /** Recover fixed ports only from parentless processes with the exact same Lany Agent forward/host argv; user SSH and live Lany Agent tunnels are excluded. */
-import { parseWindowsCommandLine } from '@orca/process-host/windows-command-line'
+import { parseWindowsCommandLine } from '@lany/process-host/windows-command-line'
 import { getFreshShellForegroundSnapshot } from '../../../../shared/process-observation/tables/process-table-snapshot-reader'
 import { readWindowsProcessTableFresh } from '../../../windows/windows-process-table'
 import {
@@ -70,7 +70,7 @@ function laterAddedForwardArgPairIndex(args: readonly string[], index: number): 
 }
 
 /** Lany Agent's leading options end after `-T` and its trailing later-added pairs; routing such as a ProxyCommand follows. */
-function orcaLeadingOptionsEnd(args: readonly string[]): number {
+function lanyLeadingOptionsEnd(args: readonly string[]): number {
   let end = args.indexOf('-T')
   if (end === -1) {
     return 0
@@ -85,7 +85,7 @@ function orcaLeadingOptionsEnd(args: readonly string[]): number {
 // Accept historical Lany Agent argv: ExitOnForwardFailure=yes (pre STA-10471) or missing later-added leading pairs.
 function normalizeForwardArgv(args: readonly string[]): string[] {
   const normalized: string[] = []
-  const leadingEnd = orcaLeadingOptionsEnd(args)
+  const leadingEnd = lanyLeadingOptionsEnd(args)
   // Why once per pair: a duplicated pair is not argv Lany Agent ever produced, so it must still mismatch.
   const droppedPairs = new Set<number>()
   for (let index = 0; index < args.length; index += 1) {
@@ -113,7 +113,7 @@ function sshArgv(command: string, platform: NodeJS.Platform): string[] | null {
 }
 
 /** Extra argv belongs to another SSH invocation; require the complete Lany Agent forward. */
-function isOrcaForward(
+function isLanyForward(
   command: string,
   expectedArgs: readonly string[],
   platform: NodeJS.Platform
@@ -147,7 +147,7 @@ function parentIsGone(
   return row.ppid <= 1 || !parent || REAPER_NAMES.has(executableName(parent.command))
 }
 
-export function findOrphanedOrcaSshForward(
+export function findOrphanedLanySshForward(
   rows: readonly SshForwardProcessRow[],
   expectedArgs: readonly string[],
   platform: NodeJS.Platform
@@ -156,7 +156,7 @@ export function findOrphanedOrcaSshForward(
   return (
     rows.find(
       (row) =>
-        isOrcaForward(row.command, expectedArgs, platform) && parentIsGone(row, byPid, platform)
+        isLanyForward(row.command, expectedArgs, platform) && parentIsGone(row, byPid, platform)
     ) ?? null
   )
 }
@@ -185,14 +185,14 @@ async function waitUntilGone(
 }
 
 /** True when an orphaned Lany Agent forward was signalled; false means nothing was touched. */
-export async function stopOrphanedOrcaSshForward(
+export async function stopOrphanedLanySshForward(
   localPort: number,
   expectedArgs: readonly string[],
   deps: OrphanedForwardDeps = DEFAULT_DEPS
 ): Promise<boolean> {
   const find = async (): Promise<SshForwardProcessRow | null> => {
     try {
-      return findOrphanedOrcaSshForward(await deps.listProcesses(), expectedArgs, deps.platform)
+      return findOrphanedLanySshForward(await deps.listProcesses(), expectedArgs, deps.platform)
     } catch {
       return null
     }

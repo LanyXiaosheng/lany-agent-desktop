@@ -18,11 +18,11 @@ import {
 
 type IssueCommandGitOptions = GitRuntimeOptions | (() => GitRuntimeOptions)
 
-const ORCA_DIR = '.lany'
+const LANY_DIR = '.lany'
 const ISSUE_COMMAND_FILENAME = 'issue-command'
 
 export function getIssueCommandFilePath(repoPath: string): string {
-  return join(repoPath, ORCA_DIR, ISSUE_COMMAND_FILENAME)
+  return join(repoPath, LANY_DIR, ISSUE_COMMAND_FILENAME)
 }
 
 export function getSharedIssueCommand(repoPath: string): string | null {
@@ -55,7 +55,7 @@ async function isContainedWithinRepo(repoPath: string, targetPath: string): Prom
 async function hasIssueCommandSymlink(repoPath: string): Promise<boolean> {
   try {
     const [dirStat, fileStat] = await Promise.all([
-      lstat(join(repoPath, ORCA_DIR)),
+      lstat(join(repoPath, LANY_DIR)),
       lstat(getIssueCommandFilePath(repoPath))
     ])
     return dirStat.isSymbolicLink() || fileStat.isSymbolicLink()
@@ -65,9 +65,9 @@ async function hasIssueCommandSymlink(repoPath: string): Promise<boolean> {
 }
 
 /** A submodule or nested repo at .lany commits the file in an index the outer ls-files never lists. */
-async function isOrcaDirNestedRepo(repoPath: string): Promise<boolean> {
+async function isLanyDirNestedRepo(repoPath: string): Promise<boolean> {
   try {
-    await lstat(join(repoPath, ORCA_DIR, '.git'))
+    await lstat(join(repoPath, LANY_DIR, '.git'))
     return true
   } catch (error) {
     return !(error instanceof Error && 'code' in error && error.code === 'ENOENT')
@@ -205,12 +205,12 @@ export async function writeIssueCommand(
       return
     }
 
-    const orcaDir = join(repoPath, ORCA_DIR)
-    if (!existsSync(orcaDir)) {
-      mkdirSync(orcaDir, { recursive: true })
+    const lanyDir = join(repoPath, LANY_DIR)
+    if (!existsSync(lanyDir)) {
+      mkdirSync(lanyDir, { recursive: true })
     }
     if (!(await isIssueCommandIgnoredByGit(repoPath, options))) {
-      ensureOrcaDirIgnored(repoPath)
+      ensureLanyDirIgnored(repoPath)
     }
     // A partial in-place write would leave a truncated override; swap a complete temp file in instead.
     const written = await replaceLocalFileBytesIfUnchanged(
@@ -234,7 +234,7 @@ async function isIssueCommandUntracked(
   // Never auto-trust a symlinked .lany dir or issue-command file: a tracked symlink fools git ls-files.
   if (
     (await hasIssueCommandSymlink(repoPath)) ||
-    (await isOrcaDirNestedRepo(repoPath)) ||
+    (await isLanyDirNestedRepo(repoPath)) ||
     !(await isContainedWithinRepo(repoPath, getIssueCommandFilePath(repoPath)))
   ) {
     return false
@@ -242,7 +242,7 @@ async function isIssueCommandUntracked(
   try {
     // icase: macOS/Windows check a committed `.Lany Agent/issue-command` out as this very file.
     const { stdout } = await gitExecFileAsync(
-      ['ls-files', '-z', '--', `:(icase,literal)${ORCA_DIR}/${ISSUE_COMMAND_FILENAME}`],
+      ['ls-files', '-z', '--', `:(icase,literal)${LANY_DIR}/${ISSUE_COMMAND_FILENAME}`],
       gitOptionsForWorktree(repoPath, typeof options === 'function' ? options() : options)
     )
     return stdout.split('\0').every((trackedPath) => !trackedPath)
@@ -258,7 +258,7 @@ async function isIssueCommandIgnoredByGit(
   options: IssueCommandGitOptions = {}
 ): Promise<boolean> {
   try {
-    const issueCommandPath = `${ORCA_DIR}/${ISSUE_COMMAND_FILENAME}`
+    const issueCommandPath = `${LANY_DIR}/${ISSUE_COMMAND_FILENAME}`
     const ignored = await checkIgnoredPaths(
       repoPath,
       [issueCommandPath],
@@ -272,7 +272,7 @@ async function isIssueCommandIgnoredByGit(
   }
 }
 
-function ensureOrcaDirIgnored(repoPath: string): void {
+function ensureLanyDirIgnored(repoPath: string): void {
   const gitignorePath = join(repoPath, '.gitignore')
   try {
     if (existsSync(gitignorePath)) {

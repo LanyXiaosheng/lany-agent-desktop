@@ -1,41 +1,41 @@
 /**
  * WSL reads an active slot's liveness, readiness and pid in one guest command; SSH keeps
- * `probeActiveOrcadReadiness`'s separate reads. The answers are judged exactly as those are.
+ * `probeActiveLanydReadiness`'s separate reads. The answers are judged exactly as those are.
  */
-import type { OrcadHostTarget } from '../../managed-server/install/lanyd-host-transport'
-import type { OrcadRemoteContext } from '../../managed-server/install/lanyd-remote-context'
-import { orcadLivenessProbeCommand } from '../../managed-server/install/lanyd-remote-launch'
-import { readOrcadReadinessNowCommand } from '../../managed-server/install/lanyd-remote-readiness-wait'
-import { execOrcadRemote } from '../../managed-server/install/lanyd-remote-runtime-control'
-import { ORCAD_PID_FILENAME } from '../../managed-server/install/lanyd-remote-host-support'
-import { managedOrcadInstallDir } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
+import type { LanydHostTarget } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydRemoteContext } from '../../managed-server/install/lanyd-remote-context'
+import { lanydLivenessProbeCommand } from '../../managed-server/install/lanyd-remote-launch'
+import { readLanydReadinessNowCommand } from '../../managed-server/install/lanyd-remote-readiness-wait'
+import { execLanydRemote } from '../../managed-server/install/lanyd-remote-runtime-control'
+import { LANYD_PID_FILENAME } from '../../managed-server/install/lanyd-remote-host-support'
+import { managedLanydInstallDir } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
 import {
-  activeOrcadReadinessFromOutput,
-  assertActiveOrcadLive,
-  OrcadActiveReadinessError
+  activeLanydReadinessFromOutput,
+  assertActiveLanydLive,
+  LanydActiveReadinessError
 } from '../../managed-server/activation/lanyd-active-readiness'
-import { computeLocalOrcadBuildHash } from '../../managed-server/install/lanyd-local-build-hash'
+import { computeLocalLanydBuildHash } from '../../managed-server/install/lanyd-local-build-hash'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import { LANYD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 
-const SECTION_END = '__ORCA_WSL_ACTIVE_PROBE_END__'
-const WSL_HOST_LAUNCH = '__ORCA_WSL_HOST_LAUNCH__'
-const OTHER_LAUNCH = '__ORCA_OTHER_LAUNCH__'
+const SECTION_END = '__LANY_WSL_ACTIVE_PROBE_END__'
+const WSL_HOST_LAUNCH = '__LANY_WSL_HOST_LAUNCH__'
+const OTHER_LAUNCH = '__LANY_OTHER_LAUNCH__'
 
 /**
  * How the serving lanyd was started: by a WSL host (it carries the marker), some other way
  * (usually an SSH host pointed at the distro, #43632), or unknown when its environment is unreadable.
  */
-export type WslOrcadLaunchMode = 'wsl-host' | 'other' | 'unknown'
+export type WslLanydLaunchMode = 'wsl-host' | 'other' | 'unknown'
 
-type WslContext = OrcadRemoteContext<OrcadHostTarget>
+type WslContext = LanydRemoteContext<LanydHostTarget>
 
 function pidFile(context: WslContext, fullVersion: string): string {
   return quotePosixShell(
-    joinRemotePath(context.host, managedOrcadInstallDir(context, fullVersion), ORCAD_PID_FILENAME)
+    joinRemotePath(context.host, managedLanydInstallDir(context, fullVersion), LANYD_PID_FILENAME)
   )
 }
 
@@ -49,15 +49,15 @@ function pidCommand(context: WslContext, fullVersion: string): string {
  */
 function launchModeCommand(context: WslContext, fullVersion: string): string {
   return (
-    `orcad_lp=$(cat ${pidFile(context, fullVersion)} 2>/dev/null); case "$orcad_lp" in "" | *[!0-9]*) ;; ` +
-    `*) orcad_le=$(tr '\\0' '\\n' 2>/dev/null < "/proc/$orcad_lp/environ"); ` +
-    `if [ -n "$orcad_le" ]; then if printf '%s\\n' "$orcad_le" | ` +
-    `grep -qx ${quotePosixShell(`${ORCAD_WSL_HOST_ENV}=1`)}; then echo ${WSL_HOST_LAUNCH}; ` +
+    `lanyd_lp=$(cat ${pidFile(context, fullVersion)} 2>/dev/null); case "$lanyd_lp" in "" | *[!0-9]*) ;; ` +
+    `*) lanyd_le=$(tr '\\0' '\\n' 2>/dev/null < "/proc/$lanyd_lp/environ"); ` +
+    `if [ -n "$lanyd_le" ]; then if printf '%s\\n' "$lanyd_le" | ` +
+    `grep -qx ${quotePosixShell(`${LANYD_WSL_HOST_ENV}=1`)}; then echo ${WSL_HOST_LAUNCH}; ` +
     `else echo ${OTHER_LAUNCH}; fi; fi;; esac`
   )
 }
 
-function parseLaunchMode(output: string): WslOrcadLaunchMode {
+function parseLaunchMode(output: string): WslLanydLaunchMode {
   // A pid file without its newline runs the pid and the answer together.
   return output.includes(WSL_HOST_LAUNCH)
     ? 'wsl-host'
@@ -71,7 +71,7 @@ function parsePid(output: string): number | null {
   return Number.isSafeInteger(pid) && pid > 0 ? pid : null
 }
 
-export async function readWslOrcadPid(
+export async function readWslLanydPid(
   context: WslContext,
   fullVersion: string,
   signal?: AbortSignal
@@ -82,13 +82,13 @@ export async function readWslOrcadPid(
 }
 
 /** Each section ends with a marker on its own line; the newline before it is the probe's own. */
-export function wslOrcadActiveProbeCommand(context: WslContext, fullVersion: string): string {
-  const installDir = managedOrcadInstallDir(context, fullVersion)
+export function wslLanydActiveProbeCommand(context: WslContext, fullVersion: string): string {
+  const installDir = managedLanydInstallDir(context, fullVersion)
   const end = `printf '\\n%s\\n' ${SECTION_END}`
   return [
-    orcadLivenessProbeCommand(context.host, installDir),
+    lanydLivenessProbeCommand(context.host, installDir),
     end,
-    readOrcadReadinessNowCommand(context.host, installDir),
+    readLanydReadinessNowCommand(context.host, installDir),
     end,
     pidCommand(context, fullVersion),
     // Same section as the pid: parsePid reads only its first number.
@@ -96,28 +96,28 @@ export function wslOrcadActiveProbeCommand(context: WslContext, fullVersion: str
   ].join('\n')
 }
 
-export async function probeWslActiveOrcad(
+export async function probeWslActiveLanyd(
   context: WslContext,
-  localOrcadDir: string,
+  localLanydDir: string,
   fullVersion: string,
   signal?: AbortSignal
-): Promise<{ readiness: ServeReadiness; pid: number | null; launch: WslOrcadLaunchMode }> {
-  const output = await execOrcadRemote(
+): Promise<{ readiness: ServeReadiness; pid: number | null; launch: WslLanydLaunchMode }> {
+  const output = await execLanydRemote(
     { conn: context.connection, host: context.host, signal },
-    wslOrcadActiveProbeCommand(context, fullVersion)
+    wslLanydActiveProbeCommand(context, fullVersion)
   )
   const sections = output.split(`\n${SECTION_END}\n`)
   if (sections.length !== 3) {
-    throw new OrcadActiveReadinessError(
+    throw new LanydActiveReadinessError(
       'unverifiable',
       `lanyd ${fullVersion} process state is unverifiable.`
     )
   }
   const [liveness = '', readiness = '', pid = ''] = sections
-  const expectation = { buildHash: computeLocalOrcadBuildHash(localOrcadDir), fullVersion }
-  assertActiveOrcadLive(liveness, expectation)
+  const expectation = { buildHash: computeLocalLanydBuildHash(localLanydDir), fullVersion }
+  assertActiveLanydLive(liveness, expectation)
   return {
-    readiness: activeOrcadReadinessFromOutput(context.host, readiness, expectation),
+    readiness: activeLanydReadinessFromOutput(context.host, readiness, expectation),
     pid: parsePid(pid),
     launch: parseLaunchMode(pid)
   }

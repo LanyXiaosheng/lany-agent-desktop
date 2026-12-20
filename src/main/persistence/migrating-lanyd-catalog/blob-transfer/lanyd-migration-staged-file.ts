@@ -15,20 +15,20 @@ import {
   writeSync
 } from 'node:fs'
 import { join } from 'node:path'
-import type { OrcadMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 
-export const ORCAD_MIGRATION_STAGING_DIRECTORY = '.lanyd-migration-staging'
+export const LANYD_MIGRATION_STAGING_DIRECTORY = '.lanyd-migration-staging'
 
-/** Selects error codes such as orcad_migration_<channel>_offset_invalid. */
-export type OrcadMigrationStagingChannel = 'snapshot' | 'blob'
+/** Selects error codes such as lanyd_migration_<channel>_offset_invalid. */
+export type LanydMigrationStagingChannel = 'snapshot' | 'blob'
 
-export type OrcadMigrationRequestIdentity = { migrationId: string; manifestSha256: string }
+export type LanydMigrationRequestIdentity = { migrationId: string; manifestSha256: string }
 
-export type OrcadMigrationStagedContent = { sha256: string; byteLength: number }
+export type LanydMigrationStagedContent = { sha256: string; byteLength: number }
 
-export type OrcadMigrationStagedChunk = {
-  channel: OrcadMigrationStagingChannel
+export type LanydMigrationStagedChunk = {
+  channel: LanydMigrationStagingChannel
   path: string
   offset: number
   bytes: Buffer
@@ -36,28 +36,28 @@ export type OrcadMigrationStagedChunk = {
 }
 
 /** Retried ranges must match; returns staged size. */
-export function appendOrcadMigrationStagedChunk(chunk: OrcadMigrationStagedChunk): number {
+export function appendLanydMigrationStagedChunk(chunk: LanydMigrationStagedChunk): number {
   const { channel, path, offset, bytes } = chunk
   const descriptorFd = openStagedFile(path)
   try {
     const size = statSync(path).size
     if (offset > size || offset + bytes.length > chunk.byteLength) {
-      throw new Error(`orcad_migration_${channel}_offset_invalid`)
+      throw new Error(`lanyd_migration_${channel}_offset_invalid`)
     }
     if (offset < size) {
       if (offset + bytes.length > size) {
-        throw new Error(`orcad_migration_${channel}_offset_invalid`)
+        throw new Error(`lanyd_migration_${channel}_offset_invalid`)
       }
       const existing = Buffer.alloc(bytes.length)
       const read = readSync(descriptorFd, existing, 0, existing.length, offset)
       if (read !== bytes.length || !existing.equals(bytes)) {
-        throw new Error(`orcad_migration_${channel}_retry_mismatch`)
+        throw new Error(`lanyd_migration_${channel}_retry_mismatch`)
       }
       return size
     }
     const written = writeSync(descriptorFd, bytes, 0, bytes.length, offset)
     if (written !== bytes.length) {
-      throw new Error(`orcad_migration_${channel}_write_incomplete`)
+      throw new Error(`lanyd_migration_${channel}_write_incomplete`)
     }
     fsyncSync(descriptorFd)
     return size + bytes.length
@@ -66,7 +66,7 @@ export function appendOrcadMigrationStagedChunk(chunk: OrcadMigrationStagedChunk
   }
 }
 
-export function orcadMigrationStagedFileSize(path: string, byteLength: number): number {
+export function lanydMigrationStagedFileSize(path: string, byteLength: number): number {
   try {
     return Math.min(statSync(path).size, byteLength)
   } catch {
@@ -74,9 +74,9 @@ export function orcadMigrationStagedFileSize(path: string, byteLength: number): 
   }
 }
 
-export function orcadMigrationFileMatches(
+export function lanydMigrationFileMatches(
   path: string,
-  expected: OrcadMigrationStagedContent
+  expected: LanydMigrationStagedContent
 ): boolean {
   try {
     const bytes = readFileSync(path)
@@ -89,28 +89,28 @@ export function orcadMigrationFileMatches(
   }
 }
 
-export function inspectOrcadMigrationFinalFile(
+export function inspectLanydMigrationFinalFile(
   path: string | null,
-  expected: OrcadMigrationStagedContent
+  expected: LanydMigrationStagedContent
 ): 'absent' | 'matching' | 'conflict' {
   if (!path || !existsSync(path)) {
     return 'absent'
   }
-  return orcadMigrationFileMatches(path, expected) ? 'matching' : 'conflict'
+  return lanydMigrationFileMatches(path, expected) ? 'matching' : 'conflict'
 }
 
 /** An identical final file makes a retried hard-link commit succeed; different bytes refuse. */
-export function linkOrcadMigrationStagedFile(args: {
+export function linkLanydMigrationStagedFile(args: {
   stagedPath: string
   finalPath: string
-  expected: OrcadMigrationStagedContent
+  expected: LanydMigrationStagedContent
   conflictError: string
 }): void {
-  if (inspectOrcadMigrationFinalFile(args.finalPath, args.expected) !== 'matching') {
+  if (inspectLanydMigrationFinalFile(args.finalPath, args.expected) !== 'matching') {
     try {
       linkSync(args.stagedPath, args.finalPath)
     } catch (error) {
-      const finalStatus = inspectOrcadMigrationFinalFile(args.finalPath, args.expected)
+      const finalStatus = inspectLanydMigrationFinalFile(args.finalPath, args.expected)
       if (finalStatus === 'conflict') {
         throw new Error(args.conflictError)
       }
@@ -122,40 +122,40 @@ export function linkOrcadMigrationStagedFile(args: {
   rmSync(args.stagedPath, { force: true })
 }
 
-export function orcadMigrationStagingDirectory(
+export function lanydMigrationStagingDirectory(
   root: string,
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
 ): string {
-  return join(root, ORCAD_MIGRATION_STAGING_DIRECTORY, orcadMigrationStagingKey(manifest))
+  return join(root, LANYD_MIGRATION_STAGING_DIRECTORY, lanydMigrationStagingKey(manifest))
 }
 
-export function ensureOrcadMigrationDirectory(path: string): void {
+export function ensureLanydMigrationDirectory(path: string): void {
   mkdirSync(path, { recursive: true, mode: 0o700 })
 }
 
-export function removeOrcadMigrationStagingDirectory(
+export function removeLanydMigrationStagingDirectory(
   root: string,
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
 ): void {
-  rmSync(orcadMigrationStagingDirectory(root, manifest), { recursive: true, force: true })
-  syncDirectoryDurablySync(join(root, ORCAD_MIGRATION_STAGING_DIRECTORY))
+  rmSync(lanydMigrationStagingDirectory(root, manifest), { recursive: true, force: true })
+  syncDirectoryDurablySync(join(root, LANYD_MIGRATION_STAGING_DIRECTORY))
 }
 
-export function pruneOrcadMigrationStagingDirectories(
+export function pruneLanydMigrationStagingDirectories(
   root: string,
-  stagedManifests: readonly OrcadMigrationManifest[]
+  stagedManifests: readonly LanydMigrationManifest[]
 ): void {
-  pruneOrcadMigrationKeyedDirectories(
-    join(root, ORCAD_MIGRATION_STAGING_DIRECTORY),
+  pruneLanydMigrationKeyedDirectories(
+    join(root, LANYD_MIGRATION_STAGING_DIRECTORY),
     stagedManifests
   )
 }
 
-export function pruneOrcadMigrationKeyedDirectories(
+export function pruneLanydMigrationKeyedDirectories(
   parent: string,
-  retainedMigrations: readonly OrcadMigrationRequestIdentity[]
+  retainedMigrations: readonly LanydMigrationRequestIdentity[]
 ): void {
-  const retained = new Set(retainedMigrations.map(orcadMigrationStagingKey))
+  const retained = new Set(retainedMigrations.map(lanydMigrationStagingKey))
   let entries: string[]
   try {
     entries = readdirSync(parent)
@@ -170,11 +170,11 @@ export function pruneOrcadMigrationKeyedDirectories(
 }
 
 /** Refuse through the channel's error if its staged manifest does not match. */
-export function requireStagedOrcadMigrationManifest(
-  staged: OrcadMigrationManifest | null,
-  request: OrcadMigrationRequestIdentity,
+export function requireStagedLanydMigrationManifest(
+  staged: LanydMigrationManifest | null,
+  request: LanydMigrationRequestIdentity,
   notStagedError: string
-): OrcadMigrationManifest {
+): LanydMigrationManifest {
   if (
     !staged ||
     staged.migrationId !== request.migrationId ||
@@ -185,7 +185,7 @@ export function requireStagedOrcadMigrationManifest(
   return staged
 }
 
-export function orcadMigrationStagingKey(manifest: OrcadMigrationRequestIdentity): string {
+export function lanydMigrationStagingKey(manifest: LanydMigrationRequestIdentity): string {
   return createHash('sha256')
     .update(`${manifest.migrationId}\0${manifest.manifestSha256}`)
     .digest('hex')

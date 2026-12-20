@@ -7,15 +7,15 @@ import { CliInstaller } from '../cli-installer'
 
 describe('Windows CLI PATH registration with quoted entries', () => {
   it('recognizes, avoids duplicating, and removes quoted user PATH entries', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-cli-path-'))
+    const root = mkdtempSync(join(tmpdir(), 'lany-cli-path-'))
     try {
       const localAppData = join(root, 'John Smith', 'Local')
-      const resourcesPath = join(localAppData, 'Programs', 'orca', 'resources')
+      const resourcesPath = join(localAppData, 'Programs', 'lany', 'resources')
       const binDir = join(resourcesPath, 'bin')
       mkdirSync(binDir, { recursive: true })
       writeFileSync(join(binDir, 'lany.exe'), 'stub')
 
-      let registryPath = `"%LOCALAPPDATA%\\Programs\\orca\\resources\\bin\\";C:\\Tools`
+      let registryPath = `"%LOCALAPPDATA%\\Programs\\lany\\resources\\bin\\";C:\\Tools`
       const written: [string, boolean][] = []
       const installer = new CliInstaller({
         platform: 'win32',

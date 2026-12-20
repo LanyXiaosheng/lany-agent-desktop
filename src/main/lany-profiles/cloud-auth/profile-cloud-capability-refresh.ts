@@ -1,30 +1,30 @@
-import type { RefreshCurrentOrcaProfileAuthResult } from '../../../shared/lany-profiles/lany-profiles'
-import { getOrcaCloudAuthConfig, isOrcaCloudDevAuthEnabled } from './profile-cloud-auth-config'
-import { getOrcaProfileAuthStatusFromProfile } from './profile-cloud-auth-status'
+import type { RefreshCurrentLanyProfileAuthResult } from '../../../shared/lany-profiles/lany-profiles'
+import { getLanyCloudAuthConfig, isLanyCloudDevAuthEnabled } from './profile-cloud-auth-config'
+import { getLanyProfileAuthStatusFromProfile } from './profile-cloud-auth-status'
 import {
-  refreshOrcaCloudCapabilities,
+  refreshLanyCloudCapabilities,
   uploadDesktopReportAfterCapabilityRefresh
 } from './profile-cloud-client'
-import { ensureActiveOrcaProfile } from '../profile-index-store'
-import { refreshDevOrcaCloudProfile } from './profile-cloud-dev-service'
+import { ensureActiveLanyProfile } from '../profile-index-store'
+import { refreshDevLanyCloudProfile } from './profile-cloud-dev-service'
 import {
   commitCloudSessionCapabilities,
   takeCloudSessionTicket,
   type CloudSessionTicket
 } from '../cloud-session/profile-cloud-session-owner'
-import { runWithFreshOrcaCloudSession } from '../cloud-session/profile-cloud-session-refresh'
+import { runWithFreshLanyCloudSession } from '../cloud-session/profile-cloud-session-refresh'
 
-export async function refreshCurrentOrcaProfileAuth(
+export async function refreshCurrentLanyProfileAuth(
   userDataPath: string
-): Promise<RefreshCurrentOrcaProfileAuthResult> {
-  const active = ensureActiveOrcaProfile(userDataPath)
+): Promise<RefreshCurrentLanyProfileAuthResult> {
+  const active = ensureActiveLanyProfile(userDataPath)
   const auth = () =>
-    getOrcaProfileAuthStatusFromProfile(ensureActiveOrcaProfile(userDataPath), userDataPath)
+    getLanyProfileAuthStatusFromProfile(ensureActiveLanyProfile(userDataPath), userDataPath)
   if (!active.profile.cloud) {
     return { status: 'local', auth: auth() }
   }
-  if (isOrcaCloudDevAuthEnabled()) {
-    const result = refreshDevOrcaCloudProfile(active, userDataPath)
+  if (isLanyCloudDevAuthEnabled()) {
+    const result = refreshDevLanyCloudProfile(active, userDataPath)
     if (result.status !== 'updated') {
       return { status: 'reconnect-required', auth: auth() }
     }
@@ -35,14 +35,14 @@ export async function refreshCurrentOrcaProfileAuth(
       profiles: result.list.profiles
     }
   }
-  const configState = getOrcaCloudAuthConfig()
+  const configState = getLanyCloudAuthConfig()
   if (!configState.configured) {
     return { status: 'unconfigured', auth: auth() }
   }
   try {
     const cloud = active.profile.cloud
     let ticket: CloudSessionTicket | undefined
-    const operation = await runWithFreshOrcaCloudSession(
+    const operation = await runWithFreshLanyCloudSession(
       configState.config,
       active,
       userDataPath,
@@ -52,11 +52,11 @@ export async function refreshCurrentOrcaProfileAuth(
           (session.identity.userId !== cloud.userId ||
             session.identity.cloudProfileId !== cloud.cloudProfileId)
         ) {
-          throw new Error('orca_cloud_identity_changed_during_capability_refresh')
+          throw new Error('lany_cloud_identity_changed_during_capability_refresh')
         }
         // Take the ticket after refresh because refreshing may relink the session.
         ticket = takeCloudSessionTicket(active.profile.id, userDataPath)
-        return { session, refresh: await refreshOrcaCloudCapabilities(configState.config, session) }
+        return { session, refresh: await refreshLanyCloudCapabilities(configState.config, session) }
       }
     )
     if (operation.status !== 'ok' || !ticket) {
@@ -68,7 +68,7 @@ export async function refreshCurrentOrcaProfileAuth(
       (refresh.cloud.userId !== cloud.userId ||
         refresh.cloud.cloudProfileId !== cloud.cloudProfileId)
     ) {
-      throw new Error('orca_cloud_identity_changed_during_capability_refresh')
+      throw new Error('lany_cloud_identity_changed_during_capability_refresh')
     }
     const list = commitCloudSessionCapabilities(active.profile.id, userDataPath, ticket, refresh)
     if (!list) {

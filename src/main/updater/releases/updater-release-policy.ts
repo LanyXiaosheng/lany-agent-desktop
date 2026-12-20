@@ -1,7 +1,7 @@
 import { managesUpdates } from '../../../shared/lany-profiles/lany-cloud-team-policy'
 import { isDeepStrictEqual } from 'node:util'
 import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
-import type { OrcaCloudTeamPolicy } from '../../../shared/lany-profiles/lany-cloud-team-policy'
+import type { LanyCloudTeamPolicy } from '../../../shared/lany-profiles/lany-cloud-team-policy'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import {
@@ -12,7 +12,7 @@ import {
 } from '../../../shared/updater/release-channel'
 
 export type TeamUpdatePolicy = Pick<
-  OrcaCloudTeamPolicy,
+  LanyCloudTeamPolicy,
   | 'updateChannel'
   | 'updateDelayDays'
   | 'minimumVersion'

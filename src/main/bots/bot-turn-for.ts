@@ -3,16 +3,16 @@
 // turn says owner. A request Lany Agent didn't verify as the chat itself (another session, or none it could
 // verify) says none, so its post counts as no one, not even the person its turn started for.
 import type { ConnectorTurnFor } from '../../shared/connectors/connector-cloud-contract'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import { isLanySessionId } from '../../shared/agent-session/identity/lany-session-address'
+import { canonicalLanySessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import { readBotTurn } from '../runtime/rpc/methods/orchestration/messaging/bot-recipient'
 import { turnActsForOwner, type BotActingTurn } from './bot-request-asker'
 
 /** Whether two ids name one agent session, however each is spelled. */
 export const sameSession = (a: string, b: string): boolean =>
-  (isOrcaSessionId(a) ? canonicalOrcaSessionId(a) : a) ===
-  (isOrcaSessionId(b) ? canonicalOrcaSessionId(b) : b)
+  (isLanySessionId(a) ? canonicalLanySessionId(a) : a) ===
+  (isLanySessionId(b) ? canonicalLanySessionId(b) : b)
 
 /** Who asks: the host itself (a run's final result it delivers), or a request with the session Lany Agent
  *  verified it came from; `undefined` when it verified none (a paired client, or no evidence). */
@@ -20,7 +20,7 @@ export type BotTurnCaller = 'host' | { verifiedSessionId: string | undefined }
 
 /** `known`: the running turn, when the caller already read it. */
 export async function botTurnFor(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   sessionId: string,
   caller: BotTurnCaller,
   known?: BotActingTurn

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import type { ChildProcess } from 'node:child_process'
-import * as ProcessHost from '@orca/process-host'
+import * as ProcessHost from '@lany/process-host'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 type OsBoundary = {
@@ -129,7 +129,7 @@ vi.mock('../../../windows/windows-job-suspended-child', () => ({
   }
 }))
 
-vi.mock('@orca/process-host', async (importOriginal) => {
+vi.mock('@lany/process-host', async (importOriginal) => {
   const actual = await importOriginal<typeof ProcessHost>()
   return {
     ...actual,
@@ -230,7 +230,7 @@ afterEach(async () => {
 
 describe('Suspect 1 (#52836+#54375): Windows relay close after graceful stdin-end exit', () => {
   it('proves tree exit and removes a live Windows relay after graceful stdin-end exit so Codex delete succeeds', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-win-relay-close-'))
+    const dir = await mkdtemp(join(tmpdir(), 'lany-win-relay-close-'))
     tempDirs.push(dir)
 
     const host = new ProviderRelayHost({
@@ -337,7 +337,7 @@ describe('Windows relay forced close when taskkill cannot report the tree termin
   const SLEEP = { pid: 9_002, ppid: BASH.pid, name: 'sleep.exe', creationTimeMs: 1_002 }
 
   async function spawnRelay(): Promise<{ host: ProviderRelayHost; relayId: string }> {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-win-relay-forced-'))
+    const dir = await mkdtemp(join(tmpdir(), 'lany-win-relay-forced-'))
     tempDirs.push(dir)
     const host = new ProviderRelayHost({
       runtimeDir: dir,

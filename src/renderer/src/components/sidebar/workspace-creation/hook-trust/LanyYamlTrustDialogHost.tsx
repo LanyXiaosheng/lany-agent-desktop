@@ -2,17 +2,17 @@ import { ModalBoundary } from '@/app-shell/root-surfaces/app-root-surface-bounda
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 
-const OrcaYamlTrustDialog = lazy(() => import('./LanyYamlTrustDialog'))
+const LanyYamlTrustDialog = lazy(() => import('./LanyYamlTrustDialog'))
 
 /** Mounted at the app root so trust prompts work from Settings and toasts when the sidebar is unmounted. */
-export function OrcaYamlTrustDialogHost(): React.JSX.Element | null {
+export function LanyYamlTrustDialogHost(): React.JSX.Element | null {
   const open = useAppStoreKey(
     'activeModal',
-    (activeModal) => activeModal === 'confirm-orca-yaml-hooks'
+    (activeModal) => activeModal === 'confirm-lany-yaml-hooks'
   )
   return open ? (
-    <ModalBoundary boundaryId="modal.orca-yaml-trust" resetKey>
-      <OrcaYamlTrustDialog />
+    <ModalBoundary boundaryId="modal.lany-yaml-trust" resetKey>
+      <LanyYamlTrustDialog />
     </ModalBoundary>
   ) : null
 }

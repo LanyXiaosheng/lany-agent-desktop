@@ -11,19 +11,19 @@ import {
 } from '../../runtime/browser/installation/runtime-browser-commands-factory'
 import { ExternalChromiumBrowserProcess } from './chromium/external-chromium-browser-process'
 import type { ExternalChromiumLaunch } from './chromium/external-chromium-browser-session'
-import { resolveOrcadAgentBrowserBinary } from './lanyd-agent-browser-binary'
+import { resolveLanydAgentBrowserBinary } from './lanyd-agent-browser-binary'
 import { ElectronServeBrowserProcess } from './electron/electron-serve-browser-process'
 import { electronSidecarIdentity } from './electron/electron-sidecar-identity'
 import {
   openWindowsBrowserInstallPark,
-  watchOrcadBrowserInstallPark
+  watchLanydBrowserInstallPark
 } from './lanyd-browser-install-park'
 import { openServeBundlePark } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
-import { ORCAD_BROWSER_PARK_LABEL } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
+import { LANYD_BROWSER_PARK_LABEL } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { ORCA_SERVE_APPIMAGE_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import { LANY_SERVE_APPIMAGE_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 
-export type OrcadBrowserProvider = {
+export type LanydBrowserProvider = {
   kind: 'electron' | 'chromium'
   factory: RuntimeBrowserCommandsFactory
   isAvailable(): boolean
@@ -39,7 +39,7 @@ export type OrcadBrowserProvider = {
   stop(): Promise<void>
 }
 
-export type OrcadBrowserProviderOptions = {
+export type LanydBrowserProviderOptions = {
   userDataPath: string
   signal?: AbortSignal
   environment?: NodeJS.ProcessEnv
@@ -49,7 +49,7 @@ export type OrcadBrowserProviderOptions = {
 
 type ExecutableProbe = 'ok' | 'missing' | 'not_executable'
 
-class OrcadBrowserCleanupError extends AggregateError {}
+class LanydBrowserCleanupError extends AggregateError {}
 
 async function cleanupFailedProvider(
   processHandle: { stop(): Promise<void> },
@@ -58,7 +58,7 @@ async function cleanupFailedProvider(
   try {
     await processHandle.stop()
   } catch (cleanupError) {
-    throw new OrcadBrowserCleanupError([startupError, cleanupError], 'orcad_browser_cleanup_failed')
+    throw new LanydBrowserCleanupError([startupError, cleanupError], 'lanyd_browser_cleanup_failed')
   }
   throw startupError
 }
@@ -93,24 +93,24 @@ export function installedElectronCandidates(
   const joinPath = platform === 'win32' ? win32.join : posix.join
   if (platform === 'darwin') {
     return [
-      '/Applications/Lany Agent.app/Contents/MacOS/Orca',
-      joinPath(homePath, 'Applications', 'Lany Agent.app', 'Contents', 'MacOS', 'Orca')
+      '/Applications/Lany Agent.app/Contents/MacOS/Lany',
+      joinPath(homePath, 'Applications', 'Lany Agent.app', 'Contents', 'MacOS', 'Lany')
     ]
   }
   if (platform === 'win32') {
     return [
       ...(environment.LOCALAPPDATA
-        ? [joinPath(environment.LOCALAPPDATA, 'Programs', 'Orca', 'Lany.exe')]
+        ? [joinPath(environment.LOCALAPPDATA, 'Programs', 'Lany', 'Lany.exe')]
         : []),
-      ...(environment.ProgramFiles ? [joinPath(environment.ProgramFiles, 'Orca', 'Lany.exe')] : [])
+      ...(environment.ProgramFiles ? [joinPath(environment.ProgramFiles, 'Lany', 'Lany.exe')] : [])
     ]
   }
-  const servedAppImage = environment[ORCA_SERVE_APPIMAGE_ENV]
+  const servedAppImage = environment[LANY_SERVE_APPIMAGE_ENV]
   return [
     joinPath(homePath, '.local', 'bin', 'lany-ide'),
     '/usr/local/bin/lany-ide',
     '/usr/bin/lany-ide',
-    '/opt/Orca/lany-ide',
+    '/opt/Lany/lany-ide',
     // Last: hosts where an installer copy already works keep it.
     ...(servedAppImage && posix.isAbsolute(servedAppImage) ? [servedAppImage] : [])
   ]
@@ -148,7 +148,7 @@ async function startProvider(
   launch: ExternalChromiumLaunch,
   userDataPath: string,
   signal?: AbortSignal
-): Promise<OrcadBrowserProvider> {
+): Promise<LanydBrowserProvider> {
   const processHandle = new ExternalChromiumBrowserProcess(agentBrowserPath, launch, userDataPath)
   try {
     await processHandle.start(signal)
@@ -168,14 +168,14 @@ async function startElectronServeProvider(
   userDataPath: string,
   signal?: AbortSignal,
   environment?: NodeJS.ProcessEnv
-): Promise<OrcadBrowserProvider> {
+): Promise<LanydBrowserProvider> {
   const processHandle = new ElectronServeBrowserProcess(executablePath, userDataPath)
   // Register for macOS bundle replacement and Windows installer locks.
   const park =
     openWindowsBrowserInstallPark({ env: environment }) ??
     openServeBundlePark({
       executable: executablePath,
-      label: ORCAD_BROWSER_PARK_LABEL,
+      label: LANYD_BROWSER_PARK_LABEL,
       env: environment
     })
   // Launching the app while an installer replaces it fails or aborts the install; the watcher starts it once the hold ends.
@@ -200,7 +200,7 @@ async function startElectronServeProvider(
       }
     }
   }
-  const installPark = park ? watchOrcadBrowserInstallPark(helper, { park, parked }) : null
+  const installPark = park ? watchLanydBrowserInstallPark(helper, { park, parked }) : null
   return {
     kind: 'electron',
     supportsEngineCapability: (capability) => processHandle.sidecarWith(capability) !== null,
@@ -216,9 +216,9 @@ async function startElectronServeProvider(
   }
 }
 
-export async function resolveOrcadBrowserProvider(
-  options: OrcadBrowserProviderOptions
-): Promise<OrcadBrowserProvider | null> {
+export async function resolveLanydBrowserProvider(
+  options: LanydBrowserProviderOptions
+): Promise<LanydBrowserProvider | null> {
   const environment = options.environment ?? process.env
   if (options.signal?.aborted) {
     return null
@@ -248,7 +248,7 @@ export async function resolveOrcadBrowserProvider(
         environment
       )
     } catch (error) {
-      if (error instanceof OrcadBrowserCleanupError) {
+      if (error instanceof LanydBrowserCleanupError) {
         throw error
       }
       if (options.signal?.aborted) {
@@ -260,12 +260,12 @@ export async function resolveOrcadBrowserProvider(
   }
 
   // Read configuration before probing drivers so missing drivers cannot look like missing configuration.
-  const chromiumExecutable = environment.ORCA_BROWSER_EXECUTABLE?.trim()
+  const chromiumExecutable = environment.LANY_BROWSER_EXECUTABLE?.trim()
   if (!chromiumExecutable) {
     return declined(electronFailure ?? { reason: 'unconfigured' })
   }
 
-  const agentBrowserPath = (options.resolveAgentBrowserBinary ?? resolveOrcadAgentBrowserBinary)()
+  const agentBrowserPath = (options.resolveAgentBrowserBinary ?? resolveLanydAgentBrowserBinary)()
   if (!agentBrowserPath) {
     return declined({ reason: 'driver_missing' })
   }
@@ -290,7 +290,7 @@ export async function resolveOrcadBrowserProvider(
       options.signal
     )
   } catch (error) {
-    if (error instanceof OrcadBrowserCleanupError) {
+    if (error instanceof LanydBrowserCleanupError) {
       throw error
     }
     if (options.signal?.aborted) {

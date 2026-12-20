@@ -1,11 +1,11 @@
 import { BotsDisabledError, isBotsEnabled } from '../../shared/bots-switch'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
 import { isTeamFeatureBlocked } from '../lany-profiles/cloud-auth/active-team-capabilities'
 
 export const BOTS_BLOCKED_BY_TEAM = 'Bots are turned off by your team.'
 
 export function botsBlockedByTeam(): boolean {
-  return isTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots)
+  return isTeamFeatureBlocked(LANY_CLOUD_TEAM_POLICY_FLAGS.bots)
 }
 
 export function areHostBotsEnabled(settings: Parameters<typeof isBotsEnabled>[0]): boolean {

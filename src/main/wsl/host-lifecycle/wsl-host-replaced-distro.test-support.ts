@@ -7,10 +7,10 @@ import {
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import * as core from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-operations'
 import { resolveEnvironmentPairingOffer } from '../../../shared/remote-runtime/host-store/runtime-environment-store-operations'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { WslOrcadDeployOptions, WslOrcadLaunch } from '../lanyd/wsl-lanyd-launch-contract'
-import { WslOrcadConnectionManager } from '../lanyd/wsl-lanyd-connection'
+import type { WslLanydDeployOptions, WslLanydLaunch } from '../lanyd/wsl-lanyd-launch-contract'
+import { WslLanydConnectionManager } from '../lanyd/wsl-lanyd-connection'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import type { WslHostConnectRequest } from './wsl-host-connect-request'
 import { connectWslHostForUser } from './wsl-host-user-connect'
@@ -34,7 +34,7 @@ export const offer = (publicKeyB64: string, port: number, deviceToken: string): 
  */
 export function serverLaunch(
   server: 'fresh' | 'restored'
-): Extract<WslOrcadLaunch, { outcome: 'ready' }> {
+): Extract<WslLanydLaunch, { outcome: 'ready' }> {
   const readiness: ServeReadiness = {
     runtimeId: 'runtime-new',
     boundEndpoint: null,
@@ -108,10 +108,10 @@ export function replacedDistroConnectRig(userDataPath: string, rig: ReplacedDist
   const { server } = rig
   const identityChecks: string[] = []
   const serverKey = server === 'fresh' ? NEW_KEY : OLD_KEY
-  const deploys: WslOrcadDeployOptions[] = []
-  const manager = new WslOrcadConnectionManager({
+  const deploys: WslLanydDeployOptions[] = []
+  const manager = new WslLanydConnectionManager({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stubbed deploy and bridge never use it.
-    createTransport: () => ({}) as OrcadHostTransport,
+    createTransport: () => ({}) as LanydHostTransport,
     deployAndLaunch: async (distro, options) => {
       deploys.push(options)
       if (rig.accountChanged && options.pairedOffer) {
@@ -146,10 +146,10 @@ export function replacedDistroConnectRig(userDataPath: string, rig: ReplacedDist
     forgetPairingFailures: () => {},
     get: (distro) => manager.get(distro),
     // The key the server in the distro holds now, as Add's SSH-conflict check reads it.
-    readOrcadPublicKey: async () => serverKey
+    readLanydPublicKey: async () => serverKey
   } as Pick<
     WslHostConnector,
-    'connect' | 'forgetPairingFailures' | 'get' | 'readOrcadPublicKey'
+    'connect' | 'forgetPairingFailures' | 'get' | 'readLanydPublicKey'
   > as WslHostConnector
   const pairingChanged: Mock<WslHostServiceDependencies['pairingChanged']> = vi.fn()
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the user connect reads only these.

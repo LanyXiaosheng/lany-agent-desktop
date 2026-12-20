@@ -5,14 +5,14 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { PipedProcessSpawner } from '@orca/process-host/process-spec'
+import type { PipedProcessSpawner } from '@lany/process-host/process-spec'
 import { acquireInstallLock } from '../../managed-server/install/remote-install-lock'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { noteWslDistroMayHaveStopped } from '../discovery/wsl-background-distro-gate'
 import { WslDistroNotRunningError } from './wsl-lanyd-connection-errors'
-import { WslOrcadConnectionManager } from './wsl-lanyd-connection'
-import { createWslOrcadHostTransport } from './wsl-lanyd-host-transport'
-import type { WslOrcadDeployOptions, WslOrcadLaunch } from './wsl-lanyd-launch-contract'
+import { WslLanydConnectionManager } from './wsl-lanyd-connection'
+import { createWslLanydHostTransport } from './wsl-lanyd-host-transport'
+import type { WslLanydDeployOptions, WslLanydLaunch } from './wsl-lanyd-launch-contract'
 
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 const running = async (): Promise<boolean> => true
@@ -52,8 +52,8 @@ describeOnPosix('a no-boot reconnect waiting on the install lock when the distro
     const deploys: ('no-boot' | 'user')[] = []
     const deployAndLaunch = async (
       _distro: string,
-      options: WslOrcadDeployOptions
-    ): Promise<WslOrcadLaunch> => {
+      options: WslLanydDeployOptions
+    ): Promise<WslLanydLaunch> => {
       if (!options.requireRunning) {
         deploys.push('user')
         // The user's own deploy may boot the distro; it fails here so the test needs no bridge.
@@ -68,10 +68,10 @@ describeOnPosix('a no-boot reconnect waiting on the install lock when the distro
       )
       throw new Error('the held lock was acquired')
     }
-    const manager = new WslOrcadConnectionManager({
+    const manager = new WslLanydConnectionManager({
       deployAndLaunch,
       createTransport: (target) =>
-        createWslOrcadHostTransport({ target, spawn, user: null, commandLoops: false })
+        createWslLanydHostTransport({ target, spawn, user: null, commandLoops: false })
     })
 
     const reconnect = manager.ensure(distro, { requireRunning: running })

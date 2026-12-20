@@ -19,7 +19,7 @@ import { AcpAtRestCommandCatalog } from '../acp/discovery/acp-at-rest-commands'
 import { agentSessionRecordFixture } from '../native-chat/testing/agent-session-record-test-fixture'
 import { antigravityAgySignIn } from './antigravity-chat-route'
 import { agyDiscoveryFolder, agyDiscoveryHomeArgs } from './agy-discovery-home'
-import { antigravityAgyOrcaAccountHome } from './antigravity-agy-lany-home'
+import { antigravityAgyLanyAccountHome } from './antigravity-agy-lany-home'
 import type { AntigravityChatAuthConfig } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { AGY_HOME_SKILL_FOLDERS, linkAntigravityUserSkills } from './antigravity-chat-user-skills'
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
@@ -54,7 +54,7 @@ afterEach(() => {
 })
 
 function fakeHost() {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agy-discovery-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-agy-discovery-'))
   roots.push(root)
   const home = join(root, '.gemini')
   const data = join(home, 'antigravity-cli')
@@ -347,8 +347,8 @@ it('reports and stamps the host settings.json model for Enterprise Lany Agent-ho
       return child
     }
   })
-  const identity = { agent: 'antigravity', fingerprint: 'agy-orca' }
-  const home = antigravityAgyOrcaAccountHome(host.root)
+  const identity = { agent: 'antigravity', fingerprint: 'agy-lany' }
+  const home = antigravityAgyLanyAccountHome(host.root)
 
   writeFileSync(settings, '{"model":"pro-model"}')
   const stampBefore = (await probe.resolve!(home, '')).inputStamp
@@ -382,14 +382,14 @@ it('reports and stamps the host settings.json model for Enterprise Lany Agent-ho
 
 it('shares only the skill directories and keeps agy config migrations in each probe', async () => {
   const host = fakeHost()
-  const orca = join(host.root, 'antigravity-agy-chat')
+  const lany = join(host.root, 'antigravity-agy-chat')
   for (const skills of ['skills', join('config', 'skills'), join('antigravity-cli', 'skills')]) {
     mkdirSync(join(host.home, skills), { recursive: true })
   }
-  await linkAntigravityUserSkills(orca, host.root, process.platform, AGY_HOME_SKILL_FOLDERS)
+  await linkAntigravityUserSkills(lany, host.root, process.platform, AGY_HOME_SKILL_FOLDERS)
   for (const [source, appData] of [
     [host.home, 'antigravity-cli'],
-    [orca, 'antigravity-acp']
+    [lany, 'antigravity-acp']
   ] as const) {
     const config = join(source, 'config')
     const privateFiles = ['hooks.json', 'mcp_config.json', '.migrated']
@@ -506,26 +506,26 @@ it('copies ~/.gemini/config/config.json into personal discovery homes only and d
   ).toBe('signedOut')
 
   // Lany Agent-owned homes do not inherit config/config.json by default, but personal Lany Agent-home discovery opts in.
-  const orca = join(host.root, 'antigravity-agy-chat')
-  mkdirSync(join(orca, 'config'), { recursive: true })
+  const lany = join(host.root, 'antigravity-agy-chat')
+  mkdirSync(join(lany, 'config'), { recursive: true })
   writeFileSync(
-    join(orca, 'config', 'config.json'),
+    join(lany, 'config', 'config.json'),
     JSON.stringify({ gateway: { url: 'http://127.0.0.1:4000' } })
   )
-  const folder = mkdtempSync(join(host.root, 'probe-orca-'))
-  const [, discoveryHome] = await agyDiscoveryHomeArgs(folder, orca)
+  const folder = mkdtempSync(join(host.root, 'probe-lany-'))
+  const [, discoveryHome] = await agyDiscoveryHomeArgs(folder, lany)
   expect(existsSync(join(discoveryHome!, 'config', 'config.json'))).toBe(false)
 
-  const orcaSpec = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.specFor({
+  const lanySpec = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.specFor({
     variable: 'GEMINI_HOME',
-    path: orca
+    path: lany
   })!
-  expect(orcaSpec.modelDiscovery.kind).toBe('session')
-  if (orcaSpec.modelDiscovery.kind !== 'session') {
+  expect(lanySpec.modelDiscovery.kind).toBe('session')
+  if (lanySpec.modelDiscovery.kind !== 'session') {
     throw new Error('expected session model discovery')
   }
-  const personalFolder = mkdtempSync(join(host.root, 'probe-orca-personal-'))
-  const personalArgs = await orcaSpec.modelDiscovery.argsInSessionFolder!(
+  const personalFolder = mkdtempSync(join(host.root, 'probe-lany-personal-'))
+  const personalArgs = await lanySpec.modelDiscovery.argsInSessionFolder!(
     personalFolder,
     ['acp'],
     host.env,

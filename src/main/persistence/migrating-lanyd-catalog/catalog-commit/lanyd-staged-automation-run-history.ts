@@ -1,22 +1,22 @@
 import {
-  orcadMigrationAutomationRunHistoryBlob,
-  withOrcadMigrationAutomationRunHistory
+  lanydMigrationAutomationRunHistoryBlob,
+  withLanydMigrationAutomationRunHistory
 } from '../../../../shared/lanyd-migration/lanyd-migration-automation-run-history'
-import type { OrcadMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
-import { readOrcadMigrationBlob } from '../blob-transfer/lanyd-migration-blob-staging'
+import type { LanydMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { readLanydMigrationBlob } from '../blob-transfer/lanyd-migration-blob-staging'
 
 /** The manifest signs the history's digest, so its rows import with the catalog or not at all. */
 export function withStagedAutomationRunHistory(
-  manifest: OrcadMigrationManifest,
+  manifest: LanydMigrationManifest,
   blobRoot: string
-): OrcadMigrationManifest {
+): LanydMigrationManifest {
   const ref = manifest.payload.dormantState?.automationRunHistory
   if (!ref) {
     return manifest
   }
-  const descriptor = orcadMigrationAutomationRunHistoryBlob(ref)
-  return withOrcadMigrationAutomationRunHistory(
+  const descriptor = lanydMigrationAutomationRunHistoryBlob(ref)
+  return withLanydMigrationAutomationRunHistory(
     manifest,
-    readOrcadMigrationBlob(manifest, blobRoot, descriptor).toString('utf8')
+    readLanydMigrationBlob(manifest, blobRoot, descriptor).toString('utf8')
   )
 }

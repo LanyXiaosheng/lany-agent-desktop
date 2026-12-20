@@ -664,7 +664,7 @@ describe('agents on a paired server messaging an agent on this computer', () => 
       conversationId,
       messageId: 'forged_1',
       kind: 'client_reply',
-      payload: reply('orca_session_id:someone-else')
+      payload: reply('lany_session_id:someone-else')
     })
     await importItem({
       conversationId: 'conversation_never_opened',

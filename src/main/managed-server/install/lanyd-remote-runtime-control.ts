@@ -1,36 +1,36 @@
-import { ORCAD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-profile-preflight'
-import { ORCAD_LAUNCH_REUSED_MARKER, ORCAD_LAUNCH_SPAWNED_MARKER } from './lanyd-remote-pid-marker'
+import { LANYD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-profile-preflight'
+import { LANYD_LAUNCH_REUSED_MARKER, LANYD_LAUNCH_SPAWNED_MARKER } from './lanyd-remote-pid-marker'
 import {
   parseEndpointPort,
   parseLaunchMarkerPid,
-  parseOrcadRuntimeMetadataEndpoint,
+  parseLanydRuntimeMetadataEndpoint,
   parseReusedIncumbentPid,
   posixLiveSlotMetadataCommand,
   posixRepairVerifiedSlotPidCommand
 } from './lanyd-runtime-metadata-parse'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import {
-  orcadLaunchCommand,
-  parseOrcadReadinessOutput,
-  type OrcadLaunchSpec,
-  type OrcadReadinessParse
+  lanydLaunchCommand,
+  parseLanydReadinessOutput,
+  type LanydLaunchSpec,
+  type LanydReadinessParse
 } from './lanyd-remote-launch'
 import {
-  hasWindowsOrcadLaunchReport,
-  readWindowsOrcadLaunchReport,
-  readWindowsOrcadSlotRuntime,
-  readWindowsOrcadSlotEntry,
-  windowsOrcadLaunchCommand,
-  windowsOrcadLaunchRuntimeCommand
+  hasWindowsLanydLaunchReport,
+  readWindowsLanydLaunchReport,
+  readWindowsLanydSlotRuntime,
+  readWindowsLanydSlotEntry,
+  windowsLanydLaunchCommand,
+  windowsLanydLaunchRuntimeCommand
 } from './lanyd-remote-launch-windows'
 import {
-  ORCAD_READINESS_WAIT_MAX_SECONDS,
-  orcadLaunchExitedDuringWait,
-  orcadReadinessWaitCommand,
-  parseOrcadReadinessWaitOutput
+  LANYD_READINESS_WAIT_MAX_SECONDS,
+  lanydLaunchExitedDuringWait,
+  lanydReadinessWaitCommand,
+  parseLanydReadinessWaitOutput
 } from './lanyd-remote-readiness-wait'
-import type { OrcadHostTransport } from './lanyd-host-transport'
-import { prepareOrcadLaunchSshAuth } from './lanyd-ssh-auth-sock'
+import type { LanydHostTransport } from './lanyd-host-transport'
+import { prepareLanydLaunchSshAuth } from './lanyd-ssh-auth-sock'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
   execCommand,
@@ -38,13 +38,13 @@ import {
   isUnconfirmedSshCommandTermination
 } from '../../ssh/remote-exec/remote-exec-command'
 import {
-  currentOrcadFence,
-  isOrcadFenceLost,
-  OrcadFenceLostError,
-  posixOrcadFenceGuard
+  currentLanydFence,
+  isLanydFenceLost,
+  LanydFenceLostError,
+  posixLanydFenceGuard
 } from '../activation/lanyd-activation-fence-scope'
-import { orcadWindowsHomeOpCommand } from './lanyd-remote-windows-node'
-import { ORCAD_WINDOWS_FENCE_ARG } from '../host-state/lanyd-windows-host-fence-ops'
+import { lanydWindowsHomeOpCommand } from './lanyd-remote-windows-node'
+import { LANYD_WINDOWS_FENCE_ARG } from '../host-state/lanyd-windows-host-fence-ops'
 import {
   isWindowsRemoteHost,
   type RemoteHostPlatform
@@ -53,8 +53,8 @@ import {
 // Pause even after early host answers to avoid a tight retry loop.
 const READINESS_RETRY_PAUSE_MS = 1_000
 
-export type OrcadRemoteExecTarget = {
-  conn: OrcadHostTransport
+export type LanydRemoteExecTarget = {
+  conn: LanydHostTransport
   host: RemoteHostPlatform
   signal?: AbortSignal
   /** Locates the runtime store for host-record scripts; required on Windows, unused elsewhere. */
@@ -62,13 +62,13 @@ export type OrcadRemoteExecTarget = {
 }
 
 /** A held activation fence must still name this run before any host step. */
-export async function execOrcadRemote(
-  target: OrcadRemoteExecTarget,
+export async function execLanydRemote(
+  target: LanydRemoteExecTarget,
   command: string,
   signal = target.signal,
   beforeDispatch?: () => void
 ): Promise<string> {
-  const fence = currentOrcadFence()
+  const fence = currentLanydFence()
   const run = (line: string): Promise<string> =>
     execCommand(target.conn, line, {
       wrapCommand: target.host.commandDialect !== 'powershell',
@@ -81,11 +81,11 @@ export async function execOrcadRemote(
     }
     if (!isWindowsRemoteHost(target.host)) {
       beforeDispatch?.()
-      return await run(`${posixOrcadFenceGuard(fence)} ${command}`)
+      return await run(`${posixLanydFenceGuard(fence)} ${command}`)
     }
     // Host ops check ownership internally; other commands need a preceding check.
-    if (!command.includes(ORCAD_WINDOWS_FENCE_ARG) && target.remoteHome) {
-      await run(orcadWindowsHomeOpCommand(target.host, target.remoteHome, 'fence-check', []))
+    if (!command.includes(LANYD_WINDOWS_FENCE_ARG) && target.remoteHome) {
+      await run(lanydWindowsHomeOpCommand(target.host, target.remoteHome, 'fence-check', []))
     }
     beforeDispatch?.()
     return await run(command)
@@ -93,18 +93,18 @@ export async function execOrcadRemote(
     if (isUnconfirmedSshCommandTermination(error)) {
       throw error
     }
-    throw isOrcadFenceLost(error) ? new OrcadFenceLostError() : error
+    throw isLanydFenceLost(error) ? new LanydFenceLostError() : error
   }
 }
 
 /** Only confirmed failures use fallback; unconfirmed failures and lost fences propagate. */
-export function execOrcadRemoteOr(
-  target: OrcadRemoteExecTarget,
+export function execLanydRemoteOr(
+  target: LanydRemoteExecTarget,
   command: string,
   fallback = ''
 ): Promise<string> {
-  return execOrcadRemote(target, command).catch((error: unknown) => {
-    if (isUnconfirmedSshCommandTermination(error) || error instanceof OrcadFenceLostError) {
+  return execLanydRemote(target, command).catch((error: unknown) => {
+    if (isUnconfirmedSshCommandTermination(error) || error instanceof LanydFenceLostError) {
       throw error
     }
     return fallback
@@ -120,8 +120,8 @@ export function withoutAbortSignal<T extends { signal?: AbortSignal }>(
 }
 
 async function readinessMatchesReusedIncumbent(
-  target: OrcadRemoteExecTarget,
-  spec: Pick<OrcadLaunchSpec, 'userDataDir' | 'remoteInstallDir' | 'nodePath'>,
+  target: LanydRemoteExecTarget,
+  spec: Pick<LanydLaunchSpec, 'userDataDir' | 'remoteInstallDir' | 'nodePath'>,
   reusedPid: number,
   readiness: ServeReadiness
 ): Promise<boolean> {
@@ -134,7 +134,7 @@ async function readinessMatchesReusedIncumbent(
   if (readiness.health?.pid !== undefined && readiness.health.pid !== reusedPid) {
     return false
   }
-  const raw = await execOrcadRemote(
+  const raw = await execLanydRemote(
     target,
     posixLiveSlotMetadataCommand({
       host: target.host,
@@ -144,7 +144,7 @@ async function readinessMatchesReusedIncumbent(
       legacyNodePath: spec.nodePath
     })
   )
-  const meta = parseOrcadRuntimeMetadataEndpoint(raw, readiness.runtimeId)
+  const meta = parseLanydRuntimeMetadataEndpoint(raw, readiness.runtimeId)
   if (!meta || meta.pid !== reusedPid) {
     return false
   }
@@ -152,54 +152,54 @@ async function readinessMatchesReusedIncumbent(
   return readyPort === null || readyPort === meta.port
 }
 
-export type OrcadLaunchOwnership = 'launched' | 'reused' | 'blocked'
-export type OrcadLaunchReadinessResult = OrcadReadinessParse & { reusedIncumbent?: boolean }
+export type LanydLaunchOwnership = 'launched' | 'reused' | 'blocked'
+export type LanydLaunchReadinessResult = LanydReadinessParse & { reusedIncumbent?: boolean }
 
-export async function launchOrcadAndAwaitReadiness(
-  target: OrcadRemoteExecTarget & {
+export async function launchLanydAndAwaitReadiness(
+  target: LanydRemoteExecTarget & {
     readinessTimeoutMs?: number
     sleep?: (ms: number) => Promise<void>
-    onLaunchOwnership?: (ownership: OrcadLaunchOwnership, spawnedPid?: number | null) => void
+    onLaunchOwnership?: (ownership: LanydLaunchOwnership, spawnedPid?: number | null) => void
   },
-  spec: OrcadLaunchSpec
-): Promise<OrcadLaunchReadinessResult> {
+  spec: LanydLaunchSpec
+): Promise<LanydLaunchReadinessResult> {
   let reusedIncumbent = false
   let reusedPid: number | null = null
   if (isWindowsRemoteHost(target.host)) {
-    const slotAnswer = await execOrcadRemote(
+    const slotAnswer = await execLanydRemote(
       target,
-      windowsOrcadLaunchRuntimeCommand(target.host, spec.remoteInstallDir)
+      windowsLanydLaunchRuntimeCommand(target.host, spec.remoteInstallDir)
     )
-    const slotRuntime = readWindowsOrcadSlotRuntime(slotAnswer)
-    const slotEntry = readWindowsOrcadSlotEntry(slotAnswer, target.host, spec.remoteInstallDir)
+    const slotRuntime = readWindowsLanydSlotRuntime(slotAnswer)
+    const slotEntry = readWindowsLanydSlotEntry(slotAnswer, target.host, spec.remoteInstallDir)
     target.onLaunchOwnership?.('launched')
-    readWindowsOrcadLaunchReport(
+    readWindowsLanydLaunchReport(
       await windowsLaunchReportOutput(
         target,
-        windowsOrcadLaunchCommand(target.host, spec, slotRuntime, slotEntry)
+        windowsLanydLaunchCommand(target.host, spec, slotRuntime, slotEntry)
       )
     )
   } else {
-    const launchDetach = target.conn.orcadLaunchDetach ?? 'nohup'
-    const authSock = await prepareOrcadLaunchSshAuth(target, spec.userDataDir)
-    const launchCommand = orcadLaunchCommand(
+    const launchDetach = target.conn.lanydLaunchDetach ?? 'nohup'
+    const authSock = await prepareLanydLaunchSshAuth(target, spec.userDataDir)
+    const launchCommand = lanydLaunchCommand(
       target.host,
       spec,
       launchDetach,
-      (await target.conn.orcadLaunchEnv?.({ fullVersion: spec.fullVersion })) ?? [],
+      (await target.conn.lanydLaunchEnv?.({ fullVersion: spec.fullVersion })) ?? [],
       authSock.options
     )
     let launchOutput: string
     try {
-      launchOutput = await execOrcadRemote(target, launchCommand)
+      launchOutput = await execLanydRemote(target, launchCommand)
     } catch (error) {
       if (
         isSshCommandExitError(error) &&
-        error.stdout.split(/\r?\n/u).some((line) => line.trim() === ORCAD_LAUNCH_SPAWNED_MARKER)
+        error.stdout.split(/\r?\n/u).some((line) => line.trim() === LANYD_LAUNCH_SPAWNED_MARKER)
       ) {
         target.onLaunchOwnership?.(
           'launched',
-          parseLaunchMarkerPid(error.stdout, ORCAD_LAUNCH_SPAWNED_MARKER)
+          parseLaunchMarkerPid(error.stdout, LANYD_LAUNCH_SPAWNED_MARKER)
         )
       } else {
         await authSock.handleLaunchError(error, target)
@@ -207,40 +207,40 @@ export async function launchOrcadAndAwaitReadiness(
       throw error
     }
     const outputLines = launchOutput.split(/\r?\n/u).map((line) => line.trim())
-    if (outputLines.includes(ORCAD_LAUNCH_REUSED_MARKER)) {
+    if (outputLines.includes(LANYD_LAUNCH_REUSED_MARKER)) {
       reusedIncumbent = true
       reusedPid = parseReusedIncumbentPid(launchOutput)
       target.onLaunchOwnership?.('reused')
-    } else if (outputLines.includes(ORCAD_LAUNCH_SPAWNED_MARKER)) {
+    } else if (outputLines.includes(LANYD_LAUNCH_SPAWNED_MARKER)) {
       target.onLaunchOwnership?.(
         'launched',
-        parseLaunchMarkerPid(launchOutput, ORCAD_LAUNCH_SPAWNED_MARKER)
+        parseLaunchMarkerPid(launchOutput, LANYD_LAUNCH_SPAWNED_MARKER)
       )
     }
     await authSock.handleDeferred(outputLines, target, spec.userDataDir)
   }
-  const deadline = Date.now() + (target.readinessTimeoutMs ?? ORCAD_STARTUP_READINESS_TIMEOUT_MS)
+  const deadline = Date.now() + (target.readinessTimeoutMs ?? LANYD_STARTUP_READINESS_TIMEOUT_MS)
   const sleep = target.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)))
-  let last = parseOrcadReadinessOutput('')
+  let last = parseLanydReadinessOutput('')
   let lastWaitError: unknown
   // Always read once, even if client scheduling outlasted the deadline.
   for (let first = true; first || Date.now() < deadline; first = false) {
     target.signal?.throwIfAborted()
     const waitSeconds = Math.min(
-      ORCAD_READINESS_WAIT_MAX_SECONDS,
+      LANYD_READINESS_WAIT_MAX_SECONDS,
       Math.ceil((deadline - Date.now()) / 1000)
     )
     let output: string
     try {
-      output = await execOrcadRemote(
+      output = await execLanydRemote(
         target,
-        orcadReadinessWaitCommand(target.host, spec.remoteInstallDir, waitSeconds)
+        lanydReadinessWaitCommand(target.host, spec.remoteInstallDir, waitSeconds)
       )
     } catch (error) {
       if (
         (error instanceof Error && error.name === 'AbortError') ||
         isUnconfirmedSshCommandTermination(error) ||
-        error instanceof OrcadFenceLostError
+        error instanceof LanydFenceLostError
       ) {
         throw error
       }
@@ -251,7 +251,7 @@ export async function launchOrcadAndAwaitReadiness(
       continue
     }
     target.signal?.throwIfAborted()
-    last = parseOrcadReadinessWaitOutput(target.host, output)
+    last = parseLanydReadinessWaitOutput(target.host, output)
     if (last.state === 'ready' && reusedIncumbent) {
       let matched = false
       if (reusedPid !== null) {
@@ -261,7 +261,7 @@ export async function launchOrcadAndAwaitReadiness(
           if (
             (error instanceof Error && error.name === 'AbortError') ||
             isUnconfirmedSshCommandTermination(error) ||
-            error instanceof OrcadFenceLostError
+            error instanceof LanydFenceLostError
           ) {
             throw error
           }
@@ -276,7 +276,7 @@ export async function launchOrcadAndAwaitReadiness(
       if (!matched) {
         last = { state: 'pending' }
       } else if (reusedPid !== null) {
-        await execOrcadRemoteOr(
+        await execLanydRemoteOr(
           target,
           posixRepairVerifiedSlotPidCommand({
             host: target.host,
@@ -291,7 +291,7 @@ export async function launchOrcadAndAwaitReadiness(
     }
     lastWaitError = undefined
     // An exited launch answers as the deadline would, so callers attach the same log tail.
-    const launchExited = !reusedIncumbent && orcadLaunchExitedDuringWait(target.host, output)
+    const launchExited = !reusedIncumbent && lanydLaunchExitedDuringWait(target.host, output)
     if (last.state !== 'pending' || launchExited) {
       return reusedIncumbent ? { ...last, reusedIncumbent: true } : last
     }
@@ -305,14 +305,14 @@ export async function launchOrcadAndAwaitReadiness(
 
 /** The launcher writes its report before exiting nonzero, so a failed launch still names its cause. */
 async function windowsLaunchReportOutput(
-  target: OrcadRemoteExecTarget,
+  target: LanydRemoteExecTarget,
   command: string
 ): Promise<string> {
   try {
-    return await execOrcadRemote(target, command)
+    return await execLanydRemote(target, command)
   } catch (error) {
     // Without a report the command error carries the better diagnostic.
-    if (isSshCommandExitError(error) && hasWindowsOrcadLaunchReport(error.stdout)) {
+    if (isSshCommandExitError(error) && hasWindowsLanydLaunchReport(error.stdout)) {
       return error.stdout
     }
     throw error

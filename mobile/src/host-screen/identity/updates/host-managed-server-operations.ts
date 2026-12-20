@@ -1,6 +1,6 @@
 // The two desktop RPCs a phone uses for the computer's SSH-managed servers; the desktop answers both.
 import * as z from 'zod'
-import type { OrcadManagedPastLiveTerminals } from '../../../../../src/shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import type { LanydManagedPastLiveTerminals } from '../../../../../src/shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../../transport/rpc/rpc-operation-result-reader'
 
@@ -70,5 +70,5 @@ export const managedServerUpdate = bindDeferredRpcOperation(
 
 export type ManagedServerUpdateParams = {
   selector: string
-  pastLiveTerminals?: OrcadManagedPastLiveTerminals
+  pastLiveTerminals?: LanydManagedPastLiveTerminals
 }

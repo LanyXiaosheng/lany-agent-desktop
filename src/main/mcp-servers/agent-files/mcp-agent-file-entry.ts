@@ -19,7 +19,7 @@ export function mcpAgentFileEntry(
   platform: NodeJS.Platform
 ): McpAgentFileEntry {
   const args = ['mcp', 'connect', serverId, '--agent', agent]
-  const env = { ORCA_USER_DATA_PATH: instance.userDataPath }
+  const env = { LANY_USER_DATA_PATH: instance.userDataPath }
   // A dev build's launcher is a .cmd script, which the agents can only start through cmd.
   return platform === 'win32' && /\.(cmd|bat)$/i.test(instance.launcher)
     ? { command: 'cmd', args: ['/c', instance.launcher, ...args.map(cmdShimArgument)], env }
@@ -28,8 +28,8 @@ export function mcpAgentFileEntry(
 
 /**
  * The entry's name: the server's, then this Lany Agent's data folder by name and a short hash of its full
- * path (`linear-orca-3f2a1c`), so two Lany Agents on one machine never claim one name, even two profiles
- * whose folders are both called `orca`.
+ * path (`linear-lany-3f2a1c`), so two Lany Agents on one machine never claim one name, even two profiles
+ * whose folders are both called `lany`.
  */
 export function mcpAgentFileEntryName(serverName: string, userDataPath: string): string {
   return `${serverName}${entrySuffix(userDataPath)}`
@@ -43,7 +43,7 @@ function entrySuffix(userDataPath: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9_-]+/g, '-')
     .slice(0, 24)
-  return `-${folder || 'orca'}-${instanceHash(userDataPath).slice(0, 6)}`
+  return `-${folder || 'lany'}-${instanceHash(userDataPath).slice(0, 6)}`
 }
 
 /** The host server an entry this Lany Agent wrote stands for, by name; null for anyone else's entry. */
@@ -53,21 +53,21 @@ export function mcpHostServerNameOfEntry(
   userDataPath: string
 ): string | null {
   const suffix = entrySuffix(userDataPath)
-  return entryEnv?.ORCA_USER_DATA_PATH === userDataPath && entryName.endsWith(suffix)
+  return entryEnv?.LANY_USER_DATA_PATH === userDataPath && entryName.endsWith(suffix)
     ? entryName.slice(0, entryName.length - suffix.length)
     : null
 }
 
 /** Where this instance holds an agent's file while it decides whether it can delete it. */
 export function mcpAgentFileHeldPath(path: string, userDataPath: string): string {
-  return `${path}.orca-held-${instanceHash(userDataPath).slice(0, 12)}`
+  return `${path}.lany-held-${instanceHash(userDataPath).slice(0, 12)}`
 }
 
 /** The marker lines around this instance's block in a TOML file. */
 export function mcpAgentFileMarkers(userDataPath: string): ManagedTomlMarkers {
   const tag = instanceHash(userDataPath).slice(0, 12)
   return {
-    startMarker: `# BEGIN ORCA MCP SERVERS ${tag}`,
-    endMarker: `# END ORCA MCP SERVERS ${tag}`
+    startMarker: `# BEGIN LANY MCP SERVERS ${tag}`,
+    endMarker: `# END LANY MCP SERVERS ${tag}`
   }
 }

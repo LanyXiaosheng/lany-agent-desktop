@@ -45,7 +45,7 @@ const servers: PublicKnownRuntimeEnvironment[] = [
 const wslHost: PublicKnownRuntimeEnvironment = {
   ...environment('ubuntu-wsl', 'ws://192.0.2.16:6768'),
   name: 'Ubuntu (WSL)',
-  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
+  lanydDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
 }
 
 const oldManualServer = environment('build-box', 'ws://192.0.2.17:6768')
@@ -65,7 +65,7 @@ function update(
       runtimeId: null,
       liveTabCount: 0,
       liveLeafCount: 0,
-      isLinuxOrcad: true,
+      isLinuxLanyd: true,
       support: {
         installMode: 'unsupported-headless-serve',
         automatic: false,
@@ -133,12 +133,12 @@ function installApi(
   listSettles: boolean,
   web: boolean
 ): () => void {
-  const previousWeb = Object.getOwnPropertyDescriptor(window, '__ORCA_WEB_CLIENT__')
+  const previousWeb = Object.getOwnPropertyDescriptor(window, '__LANY_WEB_CLIENT__')
   const previousApi = window.api
   runtimeServersLog = []
   Reflect.set(window, '__runtimeServersLog', runtimeServersLog)
-  Reflect.set(window, '__ORCA_WEB_CLIENT__', web)
-  const baseManagedOrcad = previousApi.runtimeEnvironments.managedOrcad
+  Reflect.set(window, '__LANY_WEB_CLIENT__', web)
+  const baseManagedLanyd = previousApi.runtimeEnvironments.managedLanyd
   const runtimeEnvironments: typeof window.api.runtimeEnvironments = {
     ...previousApi.runtimeEnvironments,
     list: () => (listSettles ? Promise.resolve(saved) : new Promise<never>(() => {})),
@@ -153,8 +153,8 @@ function installApi(
       unreachable.delete(selector)
       return okStatus(selector)
     },
-    managedOrcad: baseManagedOrcad
-      ? { ...baseManagedOrcad, listPendingMigrations: async () => [] }
+    managedLanyd: baseManagedLanyd
+      ? { ...baseManagedLanyd, listPendingMigrations: async () => [] }
       : undefined
   }
   const mobile: typeof window.api.mobile = {
@@ -168,9 +168,9 @@ function installApi(
   return () => {
     window.api = previousApi
     if (previousWeb) {
-      Object.defineProperty(window, '__ORCA_WEB_CLIENT__', previousWeb)
+      Object.defineProperty(window, '__LANY_WEB_CLIENT__', previousWeb)
     } else {
-      Reflect.deleteProperty(window, '__ORCA_WEB_CLIENT__')
+      Reflect.deleteProperty(window, '__LANY_WEB_CLIENT__')
     }
   }
 }

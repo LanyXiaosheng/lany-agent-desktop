@@ -1,60 +1,60 @@
 // Keep claims, tunnels and registration until the host proves server exit.
 import type {
-  OrcadManagedCancelStopResult,
-  OrcadManagedForgetResult,
-  OrcadManagedStopResult
+  LanydManagedCancelStopResult,
+  LanydManagedForgetResult,
+  LanydManagedStopResult
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
-import type { OrcadDaemonRetirementVerdict } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
-import { removeManagedOrcadEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-lanyd-store'
+import type { LanydDaemonRetirementVerdict } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import { removeManagedLanydEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-lanyd-store'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { findManagedSshTwin } from '../../../shared/remote-runtime/host-catalog/runtime-environment-host-key-match'
 import type {
   KnownRuntimeEnvironment,
-  OrcadSshDeploymentLink
+  LanydSshDeploymentLink
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { recoverInterruptedOrcadActivation } from '../activation/lanyd-activation-recovery'
-import { withStaleOrcadActivationRecoveryLock } from '../activation/lanyd-activation-lock'
-import { readOrcadActivationTransaction } from '../activation/lanyd-activation-transaction-store'
-import { reconcileOrcadDecommission } from './lanyd-decommission-recovery'
-import { cancelRemoteOrcadManagedStop } from './lanyd-managed-remote-stop'
+import { recoverInterruptedLanydActivation } from '../activation/lanyd-activation-recovery'
+import { withStaleLanydActivationRecoveryLock } from '../activation/lanyd-activation-lock'
+import { readLanydActivationTransaction } from '../activation/lanyd-activation-transaction-store'
+import { reconcileLanydDecommission } from './lanyd-decommission-recovery'
+import { cancelRemoteLanydManagedStop } from './lanyd-managed-remote-stop'
 import {
-  managedOrcadSlot,
-  requireManagedOrcadInfrastructure,
-  resolveLinkedOrcadContext
+  managedLanydSlot,
+  requireManagedLanydInfrastructure,
+  resolveLinkedLanydContext
 } from './lanyd-managed-runtime-context'
-import { closeOrcadManagedTunnel, ensureOrcadManagedTunnel } from './lanyd-managed-tunnel'
-import { clearManagedOrcadUpdateDeferral } from './lanyd-managed-update-deferrals'
-import { removeOrcadMigrationJournalsForDestination } from '../../persistence/migrating-lanyd-catalog/cutover-journals/lanyd-migration-cutover-journal'
-import { decommissionRemoteOrcad } from '../install/lanyd-remote-decommission'
-import { withManagedOrcadLifecycle } from './lanyd-managed-lifecycle'
+import { closeLanydManagedTunnel, ensureLanydManagedTunnel } from './lanyd-managed-tunnel'
+import { clearManagedLanydUpdateDeferral } from './lanyd-managed-update-deferrals'
+import { removeLanydMigrationJournalsForDestination } from '../../persistence/migrating-lanyd-catalog/cutover-journals/lanyd-migration-cutover-journal'
+import { decommissionRemoteLanyd } from '../install/lanyd-remote-decommission'
+import { withManagedLanydLifecycle } from './lanyd-managed-lifecycle'
 import { collectManagedTerminalCensus } from './lanyd-terminal-census-client'
 import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
 
-type ManagedOrcadStopPolicy = {
+type ManagedLanydStopPolicy = {
   isActiveEnvironment: (environmentId: string) => boolean
   retireLocalState: (environmentId: string) => Promise<void> | void
   /** Runs inside the host's lifecycle, so a Connect queued behind the unlink still wins. */
   releaseHostTransport: (sshTargetId: string) => Promise<void>
 }
 
-type Refusal = Extract<OrcadManagedStopResult, { outcome: 'refused' }>
-type Stopped = { version: string | null; retirement: OrcadDaemonRetirementVerdict | null }
+type Refusal = Extract<LanydManagedStopResult, { outcome: 'refused' }>
+type Stopped = { version: string | null; retirement: LanydDaemonRetirementVerdict | null }
 
 function refuse(verdict: Refusal['verdict'], code: string, reason: string): Refusal {
   return { outcome: 'refused', verdict, code, reason }
 }
 
-export async function stopManagedOrcadEnvironment(
+export async function stopManagedLanydEnvironment(
   userDataPath: string,
   args: { selector: string; signal?: AbortSignal },
-  policy: ManagedOrcadStopPolicy
-): Promise<OrcadManagedStopResult> {
-  return await withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
+  policy: ManagedLanydStopPolicy
+): Promise<LanydManagedStopResult> {
+  return await withManagedLanydLifecycle(userDataPath, args.selector, async (managed) => {
     const { environment, deployment } = managed
     if (policy.isActiveEnvironment(environment.id)) {
       return refuse(
         'live',
-        'orcad_stop_active_environment',
+        'lanyd_stop_active_environment',
         'This server is the default host for new projects. Make another host the default in Remote Lany Agent servers settings before stopping it.'
       )
     }
@@ -75,28 +75,28 @@ export async function stopManagedOrcadEnvironment(
 }
 
 /** Forget local state without assuming host exit; later connects may relink a still-running server. */
-export async function forgetManagedOrcadEnvironment(
+export async function forgetManagedLanydEnvironment(
   userDataPath: string,
   args: { selector: string },
-  policy: ManagedOrcadStopPolicy
-): Promise<OrcadManagedForgetResult> {
-  return await withManagedOrcadLifecycle(userDataPath, args.selector, (managed) =>
+  policy: ManagedLanydStopPolicy
+): Promise<LanydManagedForgetResult> {
+  return await withManagedLanydLifecycle(userDataPath, args.selector, (managed) =>
     forgetLinkedEnvironment(userDataPath, managed, policy)
   )
 }
 
 /** Forget one of two saved entries for one managed server; the other keeps managing it, so the host is not contacted. */
-export async function forgetRedundantManagedOrcadEnvironment(
+export async function forgetRedundantManagedLanydEnvironment(
   userDataPath: string,
   args: { selector: string },
-  policy: ManagedOrcadStopPolicy
-): Promise<OrcadManagedForgetResult> {
-  return await withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
+  policy: ManagedLanydStopPolicy
+): Promise<LanydManagedForgetResult> {
+  return await withManagedLanydLifecycle(userDataPath, args.selector, async (managed) => {
     // Checked in the queue and unlinked in the same tick, so two Removes cannot each count the other as the twin.
     if (!findManagedSshTwin(await listEnvironments(userDataPath), managed.environment)) {
       return refuse(
         'live',
-        'orcad_forget_no_managed_twin',
+        'lanyd_forget_no_managed_twin',
         'No other saved entry manages this server anymore, so removing this one would leave it unmanaged. Stop it instead.'
       )
     }
@@ -109,13 +109,13 @@ async function forgetLinkedEnvironment(
   {
     environment,
     deployment
-  }: { environment: KnownRuntimeEnvironment; deployment: OrcadSshDeploymentLink },
-  policy: ManagedOrcadStopPolicy
-): Promise<OrcadManagedForgetResult> {
+  }: { environment: KnownRuntimeEnvironment; deployment: LanydSshDeploymentLink },
+  policy: ManagedLanydStopPolicy
+): Promise<LanydManagedForgetResult> {
   if (policy.isActiveEnvironment(environment.id)) {
     return refuse(
       'live',
-      'orcad_forget_active_environment',
+      'lanyd_forget_active_environment',
       'This server is the default host for new projects. Make another host the default in Remote Lany Agent servers settings before forgetting it.'
     )
   }
@@ -131,16 +131,16 @@ async function forgetLinkedEnvironment(
 async function stopRemote(
   userDataPath: string,
   environment: KnownRuntimeEnvironment,
-  deployment: OrcadSshDeploymentLink,
+  deployment: LanydSshDeploymentLink,
   signal?: AbortSignal,
   retried = false
 ): Promise<Stopped | Refusal> {
-  const context = await resolveLinkedOrcadContext(environment, deployment, signal)
-  const slot = managedOrcadSlot(context, deployment.remotePort, signal)
-  const transaction = await readOrcadActivationTransaction(slot)
+  const context = await resolveLinkedLanydContext(environment, deployment, signal)
+  const slot = managedLanydSlot(context, deployment.remotePort, signal)
+  const transaction = await readLanydActivationTransaction(slot)
   if (transaction?.operation === 'decommission') {
     // Resume the exact interrupted stop from its journal.
-    const recovered = await recoverInterruptedOrcadActivation(slot)
+    const recovered = await recoverInterruptedLanydActivation(slot)
     if (recovered.outcome === 'recovered' && recovered.activeVersion === null) {
       return { version: transaction.activeVersion, retirement: null }
     }
@@ -155,21 +155,21 @@ async function stopRemote(
       return retried
         ? refuse(
             'unverifiable',
-            'orcad_stop_journal_changed',
+            'lanyd_stop_journal_changed',
             'Another run on this server changed its stop while this one waited. Refresh and retry.'
           )
         : stopRemote(userDataPath, environment, deployment, signal, true)
     }
     return refuse(
       'live',
-      'orcad_stop_withdrawn',
+      'lanyd_stop_withdrawn',
       'The interrupted stop was withdrawn and the server keeps serving. Stop it again.'
     )
   }
   if (transaction) {
     return refuse(
       'unverifiable',
-      'orcad_activation_recovery_required',
+      'lanyd_activation_recovery_required',
       'An earlier update on this server was interrupted. Recover it before stopping.'
     )
   }
@@ -178,7 +178,7 @@ async function stopRemote(
     return { version: null, retirement: null }
   }
   const census = await collectManagedTerminalCensus(userDataPath, environment, record)
-  const result = await decommissionRemoteOrcad({
+  const result = await decommissionRemoteLanyd({
     ...slot,
     record,
     census,
@@ -194,35 +194,35 @@ async function stopRemote(
 async function unlinkEnvironmentLocally(
   userDataPath: string,
   environment: KnownRuntimeEnvironment,
-  deployment: OrcadSshDeploymentLink,
-  policy: ManagedOrcadStopPolicy
+  deployment: LanydSshDeploymentLink,
+  policy: ManagedLanydStopPolicy
 ): Promise<void> {
   // Remove registration before releasing claims so crashes leave a resumable hidden target.
-  await removeManagedOrcadEnvironment(userDataPath, environment.id)
+  await removeManagedLanydEnvironment(userDataPath, environment.id)
   await policy.retireLocalState(environment.id)
-  await closeOrcadManagedTunnel(environment.id)
-  const { claims } = requireManagedOrcadInfrastructure()
+  await closeLanydManagedTunnel(environment.id)
+  const { claims } = requireManagedLanydInfrastructure()
   claims.releaseForUserRemoval(deployment.sshTargetId, environment.id)
-  clearManagedOrcadUpdateDeferral(environment.id)
+  clearManagedLanydUpdateDeferral(environment.id)
   await claims.flush()
   // Clear journals after the fence; stale leftovers are recoverable on later conversion.
-  removeOrcadMigrationJournalsForDestination(userDataPath, deployment.sshTargetId, environment.id)
+  removeLanydMigrationJournalsForDestination(userDataPath, deployment.sshTargetId, environment.id)
   // No server serves the host now, and an unserved host never stays connected.
   await policy.releaseHostTransport(deployment.sshTargetId)
 }
 
-export async function cancelManagedOrcadStop(
+export async function cancelManagedLanydStop(
   userDataPath: string,
   args: { selector: string; signal?: AbortSignal }
-): Promise<OrcadManagedCancelStopResult> {
-  return await withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
+): Promise<LanydManagedCancelStopResult> {
+  return await withManagedLanydLifecycle(userDataPath, args.selector, async (managed) => {
     const { environment, deployment } = managed
-    const context = await resolveLinkedOrcadContext(environment, deployment, args.signal)
-    const slot = managedOrcadSlot(context, deployment.remotePort, args.signal)
-    let result: OrcadManagedCancelStopResult
+    const context = await resolveLinkedLanydContext(environment, deployment, args.signal)
+    const slot = managedLanydSlot(context, deployment.remotePort, args.signal)
+    let result: LanydManagedCancelStopResult
     try {
-      result = await withStaleOrcadActivationRecoveryLock(slot, async (lock) => {
-        const transaction = await readOrcadActivationTransaction(slot)
+      result = await withStaleLanydActivationRecoveryLock(slot, async (lock) => {
+        const transaction = await readLanydActivationTransaction(slot)
         if (transaction?.operation !== 'decommission') {
           if (transaction) {
             lock.retain()
@@ -234,18 +234,18 @@ export async function cancelManagedOrcadStop(
           return { outcome: 'already-stopped' }
         }
         if (transaction.request) {
-          const cancellation = await cancelRemoteOrcadManagedStop(slot, transaction.request)
+          const cancellation = await cancelRemoteLanydManagedStop(slot, transaction.request)
           if (cancellation.outcome !== 'canceled') {
             lock.retain()
             return {
               outcome: 'refused',
               verdict: 'live',
-              code: 'orcad_stop_already_dispatched',
+              code: 'lanyd_stop_already_dispatched',
               reason: 'lanyd already acted on the stop and is shutting down; it cannot be canceled.'
             }
           }
         }
-        const kept = await reconcileOrcadDecommission(slot, {
+        const kept = await reconcileLanydDecommission(slot, {
           action: 'keep-serving',
           version: transaction.activeVersion
         })
@@ -254,7 +254,7 @@ export async function cancelManagedOrcadStop(
           return {
             outcome: 'refused',
             verdict: 'unverifiable',
-            code: 'orcad_stop_cancel_unverifiable',
+            code: 'lanyd_stop_cancel_unverifiable',
             reason: 'The stop was withdrawn but the server could not be shown to be serving.'
           }
         }
@@ -265,14 +265,14 @@ export async function cancelManagedOrcadStop(
         return {
           outcome: 'refused',
           verdict: 'unverifiable',
-          code: 'orcad_stop_still_running',
+          code: 'lanyd_stop_still_running',
           reason: 'A stop on this server may still be running. Retry after it settles.'
         }
       }
       throw error
     }
     if (result.outcome === 'canceled') {
-      await ensureOrcadManagedTunnel(userDataPath, environment.id)
+      await ensureLanydManagedTunnel(userDataPath, environment.id)
     }
     return result
   })

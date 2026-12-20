@@ -2,7 +2,7 @@
 name: lany-cli
 description: >-
   Operate Lany Agent-managed worktrees, folder contexts, terminals, repos, automations, worktree
-  comments, and Lany Agent's embedded browser through the `orca` CLI. Use when the user says
+  comments, and Lany Agent's embedded browser through the `lany` CLI. Use when the user says
   "$lany-cli", "Lany Agent worktree", "child worktree", "spawn codex/claude in a worktree",
   "read/wait/send Lany Agent terminal", "handoff" / "handover" / "give this to another agent",
   "ask/tell/message another agent" (including an agent on a paired Lany Agent server), or
@@ -15,13 +15,13 @@ description: >-
 
 # Lany Agent CLI
 
-Use `orca` when Lany Agent's running editor/runtime is the source of truth. Use plain shell tools when Lany Agent state does not matter.
+Use `lany` when Lany Agent's running editor/runtime is the source of truth. Use plain shell tools when Lany Agent state does not matter.
 
 ## Start Here
 
 `LANY` is a placeholder for the executable you resolved in the stub; substitute it before running.
 
-**Dev builds (`pnpm dev`):** after `pnpm build:cli` the dev CLI is `lany-dev`, and `./config/scripts/lany-dev.mjs` invokes it worktree-locally without depending on the /usr/local/bin symlink. Plain `orca` targets any installed production Lany Agent.
+**Dev builds (`pnpm dev`):** after `pnpm build:cli` the dev CLI is `lany-dev`, and `./config/scripts/lany-dev.mjs` invokes it worktree-locally without depending on the /usr/local/bin symlink. Plain `lany` targets any installed production Lany Agent.
 
 Prefer `--json` for agent-driven calls, but run `skills get` without it so the guide stays Markdown. If the CLI is missing, say so explicitly instead of inspecting source files first.
 
@@ -60,7 +60,7 @@ LANY agent launch --agent codex --worktree id:<repoId>::<worktreePath> --prompt 
 Handoff to an agent that is already running:
 
 ```text
-LANY orchestration send --to <terminal handle or orca_session_id:<chat id>> --subject '<task name>' --body '<task brief>' --json
+LANY orchestration send --to <terminal handle or lany_session_id:<chat id>> --subject '<task name>' --body '<task brief>' --json
 ```
 
 ## Starting agents
@@ -73,9 +73,9 @@ If a launch reply is lost, use the returned `operationId` to re-issue the exact 
 
 ## Agents by ID
 
-Every agent, chat or terminal, has a Lany Agent session ID (`orca_session_id:<id>`; what Copy Lany Agent Session ID copies). Use it to find, read and message agents:
+Every agent, chat or terminal, has a Lany Agent session ID (`lany_session_id:<id>`; what Copy Lany Agent Session ID copies). Use it to find, read and message agents:
 
-- `LANY agent list --json` lists agents in this host's workspaces, with `orcaSessionId`, `kind` (chat or terminal), state, workspace and last reply. A terminal agent has no ID until it first reports to Lany Agent. Agents on other hosts are not listed; the output names those hosts and the `--environment` to use. A finished terminal agent stays listed as done while asleep, even after Lany Agent restarts, unless it was reopened and slept again before doing anything new. An agent put to sleep mid-turn is not listed. After reopening, a terminal agent reappears only once it reports to Lany Agent (for Codex, on its next turn). `agent read <id>` still reads it in all these cases.
+- `LANY agent list --json` lists agents in this host's workspaces, with `lanySessionId`, `kind` (chat or terminal), state, workspace and last reply. A terminal agent has no ID until it first reports to Lany Agent. Agents on other hosts are not listed; the output names those hosts and the `--environment` to use. A finished terminal agent stays listed as done while asleep, even after Lany Agent restarts, unless it was reopened and slept again before doing anything new. An agent put to sleep mid-turn is not listed. After reopening, a terminal agent reappears only once it reports to Lany Agent (for Codex, on its next turn). `agent read <id>` still reads it in all these cases.
 - `LANY agent show <id> --json` shows where one agent is (none if closed, two if resumed in two panes). A listed sleeping terminal agent shows its last state and where it wakes when its workspace is reopened.
 - `LANY agent read <id> --json` reads what the agent said: a chat's history or a terminal agent's transcript, never its screen. It needs no running agent and never starts one. `state` describes the latest turn in this read's own history: `working` means that history shows an unfinished turn and the reply may not be there yet; a missing `state` means unknown, never done. A terminal agent that exited mid-turn may keep reading `working`; check `LANY agent show`. `agent list`/`show` report the last state known to Lany Agent, which may differ. A terminal agent is readable while Lany Agent knows its transcript (open, or asleep in a workspace; on Windows, a sleeping WSL agent only once its tab is reopened).
 - `LANY agent send <id> "<text>" --json` sends a message to a chat agent on the host it runs on (add `--environment <host>` for one on a paired host). A busy chat queues it behind its current turn; `--now` steers the running turn instead. "Accepted" means the chat took the message, not that the agent read or answered it. Terminal agents are refused; message them with `orchestration send` to their terminal handle. If the reply is lost, rerun the exact command with `--retry-request <requestId>`: it only replays that send and never sends twice, and refuses once the host no longer keeps its receipt (normally up to about 30 days, same host and caller only).
@@ -93,17 +93,17 @@ Never use heredocs (<<) or here-strings (<<<); they can hang the shell.
 If send, reply or worker-start fails, do only what the CLI prints and keep that file unchanged. Never retry on your own or with a new ID.
 
 ```text
-LANY orchestration send --to <terminal handle or orca_session_id:<chat id>> [--type question|dispatch|merge_ready|handoff] --subject '<topic>' --body '<message>' --json
+LANY orchestration send --to <terminal handle or lany_session_id:<chat id>> [--type question|dispatch|merge_ready|handoff] --subject '<topic>' --body '<message>' --json
 ```
 
 - Set `--type` for what you need: `question` when you want an answer (the receiver gets a reply hint), `dispatch` to give it a task, `merge_ready` when your branch is ready to merge, `handoff` to pass work on. Without `--type` the mail is `status`, an update that needs no answer.
-- Address a terminal agent by its terminal handle (`launch.outcome.handle`, or from `terminal list`); its Lany Agent session ID is refused for sending today. Address a chat by `orca_session_id:<id>`.
-- To find a terminal agent by its tab's name, match that name to a tab `title` in `terminal list --include-visual-layouts --json` and use the handle of the terminal in that tab. A terminal's own `title` is the agent's running title, and an agent may put the task's words in it, so it can repeat the name you are looking for. Chat tabs are not in that list; find a chat by its `title` in `agent list --json`. If no tab or several terminals match, ask the user. In a terminal, `ORCA_TERMINAL_HANDLE`, when set, is your own handle; never send to it.
+- Address a terminal agent by its terminal handle (`launch.outcome.handle`, or from `terminal list`); its Lany Agent session ID is refused for sending today. Address a chat by `lany_session_id:<id>`.
+- To find a terminal agent by its tab's name, match that name to a tab `title` in `terminal list --include-visual-layouts --json` and use the handle of the terminal in that tab. A terminal's own `title` is the agent's running title, and an agent may put the task's words in it, so it can repeat the name you are looking for. Chat tabs are not in that list; find a chat by its `title` in `agent list --json`. If no tab or several terminals match, ask the user. In a terminal, `LANY_TERMINAL_HANDLE`, when set, is your own handle; never send to it.
 - A one-way message needs no Task or Run. For a terminal, the warning that it "is a live terminal-only mailbox" and delivery "is not durable after that terminal closes" is expected; it only means the mail is lost if that terminal closes.
 - For ordinary mail, the receipt means the mail was stored, not that the agent read it or started work. Exception: a send to a finished worker's `dispatch:<id>` can start a follow-up Task, and Lany Agent enters its body in the worker as that task's prompt (the receipt says so). Follow progress with `agent read` or `terminal read`.
 - For ordinary mail, a chat gets the whole message with its sender header; one too large for a chat message gets a note to run `lany orchestration check` instead. Ordinary mail never types your words into a terminal agent's input: when Lany Agent wakes one, it types only that note, and the agent reads the mail by running the `check` command the note names (an agent already waiting in `check --wait` gets it as that call's result). Either answers with `LANY orchestration reply --id <message_id> --body '<answer>' --json`.
 - In a terminal, Lany Agent types that note only once the agent's live status shows it takes input (idle or working). Until then the mail waits unread, and the send receipt says so in a `recipient_delivery_held` warning; the warning stays true whether the status is late or never comes. The command it names is for the agent in that terminal to run in its own terminal; don't run it yourself, because it would read that agent's mail. If the receipt says that terminal won't read the mail, do what it says instead (message that terminal's handle or its coordinator); its own check can't read that message. An agent already waiting in `check --wait` (with no `--types`, or with types that include this message's) gets the mail without a note or warning. For a Run, the receipt reports its current coordinator. Start agents with `agent launch` or `worktree create --agent`, and put the first task in `--prompt`.
-- On Windows, send and reply with `orca` or `lany.exe`; `lany.cmd` refuses `orchestration send` and `reply` because cmd.exe can't pass a message body safely.
+- On Windows, send and reply with `lany` or `lany.exe`; `lany.cmd` refuses `orchestration send` and `reply` because cmd.exe can't pass a message body safely.
 - A terminal opened through Lany Agent's older SSH relay can read mail only while it works a Task or coordinates a Run; otherwise its `orchestration check` is refused, so tell the user instead of messaging it.
 - As an agent, reach an agent on a paired server with `orchestration send --on <server>`, not `--environment`. Set `--type` as you would locally: `question`, `dispatch`, `merge_ready`, `handoff`, or no type for `status` (see the `orchestration` skill).
 - Mail comes from you, not the user. An agent waiting for its user's answer may still ask the user before acting on it; when it does, tell the user to answer that agent themselves.
@@ -113,7 +113,7 @@ LANY orchestration send --to <terminal handle or orca_session_id:<chat id>> [--t
 
 A Lany Agent worktree is Lany Agent's tracked view of a repo checkout, its metadata, terminals, browser tabs, and UI state.
 
-Its id is a two-part address, `<repoId>::<worktreePath>`, such as `repo-123::/Users/me/orca/fix-login`. Copy the whole `id` field from `LANY worktree create --json` or `LANY worktree list --json`. `repo-123` alone names only the repo.
+Its id is a two-part address, `<repoId>::<worktreePath>`, such as `repo-123::/Users/me/lany/fix-login`. Copy the whole `id` field from `LANY worktree create --json` or `LANY worktree list --json`. `repo-123` alone names only the repo.
 
 For local creation, omit `--repo` and `--project` to stay in the caller's project. Use `--parent-worktree active` for a child of the current workspace. Project selection and parent selection are separate: a native folder parent supplies lineage, not a Git destination, so pass an explicit Git target when creating from a folder outside any managed checkout. Otherwise, pass `--repo` or `--project` only when deliberately creating in another project, or when Lany Agent asks you to disambiguate. Outside any Lany Agent-managed project, pass an explicit target. With a paired server, discover and use that server's exact target instead of the local cwd.
 
@@ -184,7 +184,7 @@ Selectors:
 - When several workspaces match, the error usually lists each choice's kind, host, path and exact selector; pass one of those. If it lists none, find the row with `LANY worktree ps --json` (if `truncated`, repeat with `--limit <totalCount>`) and pass `identity:<identity.key>`, `folder:<folderId>`, or `id:<worktreeId>` when no other row has that id. A folder id that two folder workspaces share can't be selected; the error says how to repair it.
 - For a workspace in another environment, add `--environment <id>` to the command, as with any other selector.
 - The full id is the exact `<repo-id>::<path>` value returned by `LANY worktree create --json` or `LANY worktree list --json`; a bare repo id is not a worktree id.
-- `active` / `current` for the Lany Agent workspace enclosing the shell cwd, worktree or folder workspace: the innermost one wins, so a worktree nested inside a folder workspace is picked over the folder; at equal depth this terminal's own workspace wins, otherwise the error lists the choices. Pass `folder:<folderId>` to get the folder itself. `worktree rm` refuses `current`/`active` and needs an explicit selector; its error prints the one `current` resolves to. Run from a terminal or agent session inside the workspace it removes, `worktree rm` answers `removing: true` with `stopsCaller: true` once its pre-stop checks pass, then Lany Agent stops that session and continues removing the workspace, so report anything you still need to before running it; `removing: true` is not confirmation, and any later failure reaches only the Lany Agent log (leaving the workspace in place or partially removed). `current` resolves on this machine's Lany Agent, so it is refused with `--environment <id>` or `--pairing-code`; use an explicit selector from that environment instead (`--environment local` keeps it on this machine even when `ORCA_ENVIRONMENT` is set).
+- `active` / `current` for the Lany Agent workspace enclosing the shell cwd, worktree or folder workspace: the innermost one wins, so a worktree nested inside a folder workspace is picked over the folder; at equal depth this terminal's own workspace wins, otherwise the error lists the choices. Pass `folder:<folderId>` to get the folder itself. `worktree rm` refuses `current`/`active` and needs an explicit selector; its error prints the one `current` resolves to. Run from a terminal or agent session inside the workspace it removes, `worktree rm` answers `removing: true` with `stopsCaller: true` once its pre-stop checks pass, then Lany Agent stops that session and continues removing the workspace, so report anything you still need to before running it; `removing: true` is not confirmation, and any later failure reaches only the Lany Agent log (leaving the workspace in place or partially removed). `current` resolves on this machine's Lany Agent, so it is refused with `--environment <id>` or `--pairing-code`; use an explicit selector from that environment instead (`--environment local` keeps it on this machine even when `LANY_ENVIRONMENT` is set).
 - `--environment` selects which Lany Agent receives the command (`local` is this machine's own Lany Agent); `host` is that Lany Agent's stored location metadata. Never derive an environment from `host`.
 - `worktree ps` and `worktree show` give each workspace an `address` (text: an `address:` line). Copy `address.line` as is, keeping its `--environment`, or pass `address.environment` and `address.worktree` as `--environment` and `--worktree`. If `address` is null, follow `addressUnavailable` (`one-off-connection`, `unverifiable-row` or `duplicate-folder-id`) and never construct a route yourself. `parent` names the parent's environment when it is known; with `state: unknown-environment` there is no route to it from here.
 - For `worktree create --parent-worktree`, folder/worktree parent context keys are also valid: `folder:<folderId>`, `worktree:<repoId>::<worktreePath>`, `id:folder:<folderId>`, `id:worktree:<repoId>::<worktreePath>`. `worktree set --parent-worktree` also takes the folder keys, `folder:<folderId>` or `id:folder:<folderId>`. On both, `path:` and `name:` record a folder workspace parent when they match one.
@@ -234,7 +234,7 @@ LANY reference find STA-1234 --json
 - Repeat create `--reference` to seed links before setup/agent startup. Do not combine it with legacy `--pr`, `--issue`, `--linear-issue`, `--gitlab-issue`, or `--gitlab-mr` flags. Legacy `worktree set --pr` still appends/selects; `linkedItems` remains the worktree output field.
 - Find accepts a full URL or native issue key such as `STA-1234`; no bare numbers or custom shorthand. It searches stored links across sources, not conversation text (`LANY search`). Narrow with `--worktree` or `--repo`; optionally `--include-archived`, `--limit` (default 50 workspaces). Check `truncated` before assuming complete coverage. Remote selectors refer to the execution host; never use local `current` for a paired host.
 - Find returns all known agents in each matching workspace. `linked: true` requires recorded reference/session evidence; `linked: false` means ownership is unknown. Check `liveness` (`live`, `unverifiable`, `exited`) and choose the intended agent; never infer ownership merely from workspace membership.
-- Message the agent with `orchestration send` to the returned `mailbox` (`dispatch:<id>` / `orca_session_id:<id>`) when there is one, otherwise to its exact `terminal` handle. A `dispatch:<id>` mailbox means the agent is a supervised worker. A `run:<id>` targets a coordinator. Find does not send, and adding links from a shell records no agent ownership.
+- Message the agent with `orchestration send` to the returned `mailbox` (`dispatch:<id>` / `lany_session_id:<id>`) when there is one, otherwise to its exact `terminal` handle. A `dispatch:<id>` mailbox means the agent is a supervised worker. A `run:<id>` targets a coordinator. Find does not send, and adding links from a shell records no agent ownership.
 
 ```text
 LANY orchestration send --to <terminal-from-find> --subject 'Status' --body 'Status?' --type question --json

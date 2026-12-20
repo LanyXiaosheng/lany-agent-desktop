@@ -1,12 +1,12 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 import { relayBundleCandidates } from '../../wsl/execution/relay-bundle-paths'
 import { withWslGuestLauncherRevision } from '../../wsl/execution/wsl-guest-launcher-revision'
 import {
-  orcadPosixNodeRuntimeGlobs,
-  orcadPosixStandaloneBinaryGlobs
+  lanydPosixNodeRuntimeGlobs,
+  lanydPosixStandaloneBinaryGlobs
 } from '../../managed-server/install/lanyd-node-runtime-globs'
 
 import type { MultiplexerTransport } from '../../ssh/protocol/ssh-multiplexer-transport-writer'
@@ -15,7 +15,7 @@ import {
   type waitForWslRelaySentinel,
   type WslRelayStartupFailure
 } from './wsl-hook-relay-sentinel'
-import { addOrcaWslInteropEnv } from '../../pty/shell-startup/wsl-lany-env'
+import { addLanyWslInteropEnv } from '../../pty/shell-startup/wsl-lany-env'
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import { resolveWslExecutablePath } from '../../wsl/execution/wsl-executable-path'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
@@ -58,15 +58,15 @@ function guestRelayDirExpr(version: string): string {
 export function buildGuestLaunchScript(version: string): string {
   const dir = guestRelayDirExpr(version)
   // A WSL host distro may have no system node; fall back to lanyd's pinned Node or standalone Bun binary.
-  const [orcadRuntime, orcadMachineRuntimes] = orcadPosixNodeRuntimeGlobs()
-  const [standaloneSlots, machineStandaloneSlots] = orcadPosixStandaloneBinaryGlobs()
+  const [lanydRuntime, lanydMachineRuntimes] = lanydPosixNodeRuntimeGlobs()
+  const [standaloneSlots, machineStandaloneSlots] = lanydPosixStandaloneBinaryGlobs()
   return [
     '#!/bin/sh',
     `d="${dir}"`,
     `v="$(cat "$d/${WSL_HOOK_RELAY_VERSION_FILE}" 2>/dev/null || true)"`,
     `[ -n "$${WSL_HOOK_RELAY_VERSION_ENV}" ] && [ "$v" = "$${WSL_HOOK_RELAY_VERSION_ENV}" ] || exit ${WSL_HOOK_RELAY_STALE_EXIT_CODE}`,
     'n=""',
-    `for c in "$(command -v node 2>/dev/null || true)" "$HOME/.nvm/versions/node"/*/bin/node /usr/local/bin/node /usr/bin/node "$HOME/.local/bin/node" ${orcadRuntime} ${orcadMachineRuntimes}; do`,
+    `for c in "$(command -v node 2>/dev/null || true)" "$HOME/.nvm/versions/node"/*/bin/node /usr/local/bin/node /usr/bin/node "$HOME/.local/bin/node" ${lanydRuntime} ${lanydMachineRuntimes}; do`,
     '  [ -n "$c" ] && [ -x "$c" ] || continue',
     `  if "$c" -e 'process.exit(Number(process.versions.node.split(".")[0])>=18?0:1)' 2>/dev/null; then`,
     '    n="$c"',
@@ -78,7 +78,7 @@ export function buildGuestLaunchScript(version: string): string {
     `for c in ${standaloneSlots} ${machineStandaloneSlots}; do`,
     '  [ -n "$c" ] && [ -x "$c" ] || continue',
     `  if [ -f "$(dirname "$c")/.aot" ] && [ "$(cat "$(dirname "$c")/.aot" 2>/dev/null)" = "1" ] && "$c" --version >/dev/null 2>&1; then`,
-    `    exec "$c" --orca-internal-child run-script "$d/${WSL_HOOK_RELAY_BUNDLE_NAME}"`,
+    `    exec "$c" --lany-internal-child run-script "$d/${WSL_HOOK_RELAY_BUNDLE_NAME}"`,
     '  fi',
     `  if BUN_BE_BUN=1 "$c" --config=/dev/null --no-env-file -e 'process.exit(Number(process.versions.node.split(".")[0])>=18?0:1)' 2>/dev/null; then`,
     `    exec env BUN_BE_BUN=1 "$c" --config=/dev/null --no-env-file "$d/${WSL_HOOK_RELAY_BUNDLE_NAME}"`,
@@ -97,13 +97,13 @@ export function buildGuestInstallScript(bundleJs: Buffer, version: string): stri
     'umask 077',
     `d="${guestRelayDirExpr(version)}"`,
     'mkdir -p "$d"',
-    `base64 -d > "$d/bundle.$$.tmp" << 'ORCA_EOF_BUNDLE'`,
+    `base64 -d > "$d/bundle.$$.tmp" << 'LANY_EOF_BUNDLE'`,
     b64.trimEnd(),
-    'ORCA_EOF_BUNDLE',
+    'LANY_EOF_BUNDLE',
     `mv "$d/bundle.$$.tmp" "$d/${WSL_HOOK_RELAY_BUNDLE_NAME}"`,
-    `cat > "$d/launch.$$.tmp" << 'ORCA_EOF_LAUNCH'`,
+    `cat > "$d/launch.$$.tmp" << 'LANY_EOF_LAUNCH'`,
     buildGuestLaunchScript(version).trimEnd(),
-    'ORCA_EOF_LAUNCH',
+    'LANY_EOF_LAUNCH',
     'mv "$d/launch.$$.tmp" "$d/launch.sh"',
     'chmod 700 "$d/launch.sh"',
     // Publish the version marker after the bundle and launcher are ready.
@@ -238,15 +238,15 @@ export function buildWslRelaySpawnEnv(
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     WSL_UTF8: '1',
-    ORCA_AGENT_HOOK_PORT: coords.ORCA_AGENT_HOOK_PORT,
-    ORCA_AGENT_HOOK_TOKEN: coords.ORCA_AGENT_HOOK_TOKEN,
-    ORCA_AGENT_HOOK_ENV: coords.ORCA_AGENT_HOOK_ENV,
-    ORCA_AGENT_HOOK_VERSION: coords.ORCA_AGENT_HOOK_VERSION,
+    LANY_AGENT_HOOK_PORT: coords.LANY_AGENT_HOOK_PORT,
+    LANY_AGENT_HOOK_TOKEN: coords.LANY_AGENT_HOOK_TOKEN,
+    LANY_AGENT_HOOK_ENV: coords.LANY_AGENT_HOOK_ENV,
+    LANY_AGENT_HOOK_VERSION: coords.LANY_AGENT_HOOK_VERSION,
     [WSL_HOOK_RELAY_VERSION_ENV]: bundleVersion,
     [WSL_HOOK_RELAY_INSTANCE_ENV]: instanceKey
   }
   // The guest derives its endpoint path; do not translate the Windows endpoint through WSLENV.
-  delete env.ORCA_AGENT_HOOK_ENDPOINT
-  addOrcaWslInteropEnv(env as Record<string, string>)
+  delete env.LANY_AGENT_HOOK_ENDPOINT
+  addLanyWslInteropEnv(env as Record<string, string>)
   return env
 }

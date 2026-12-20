@@ -1,23 +1,23 @@
 import { EXIT_SETTLE_MS } from './wsl-lanyd-liveness-evidence'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import type { SystemPowerLifecycleListener } from '../../power/system-power-lifecycle'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import type { WslGuestIdentity } from '../execution/wsl-guest-process-identity'
-import type { WslOrcadConnection } from './wsl-lanyd-connection-types'
-import type { WslOrcadConnectionManager } from './wsl-lanyd-connection'
-import type { WslOrcadConnectionStatus } from './wsl-lanyd-connection-status'
+import type { WslLanydConnection } from './wsl-lanyd-connection-types'
+import type { WslLanydConnectionManager } from './wsl-lanyd-connection'
+import type { WslLanydConnectionStatus } from './wsl-lanyd-connection-status'
 import type { WslLivenessEvidence, WslLivenessTrigger } from './wsl-lanyd-liveness-verdict'
-import type { WslOrcadReconnectBackoff } from './wsl-lanyd-reconnect-backoff'
-import type { WslOrcadWatch } from './wsl-lanyd-watch'
+import type { WslLanydReconnectBackoff } from './wsl-lanyd-reconnect-backoff'
+import type { WslLanydWatch } from './wsl-lanyd-watch'
 
 /** A ready connection with a held watch re-reads only the running list this often. */
-export const WSL_ORCAD_HEARTBEAT_MS = 120_000
+export const WSL_LANYD_HEARTBEAT_MS = 120_000
 
-export type WslOrcadTimer = { cancel(): void }
+export type WslLanydTimer = { cancel(): void }
 
-export type WslOrcadLivenessDependencies = {
+export type WslLanydLivenessDependencies = {
   manager: Pick<
-    WslOrcadConnectionManager,
+    WslLanydConnectionManager,
     'ensure' | 'get' | 'publish' | 'close' | 'retireListener'
   >
   /**
@@ -34,9 +34,9 @@ export type WslOrcadLivenessDependencies = {
     /** A held watch proves lanyd, so a stop since the last list would have fired it. */
     watchProving?: boolean
   }) => Promise<WslRunningDistrosRead>
-  readIdentity: (distro: string, orcadPid: number | null) => Promise<WslGuestIdentity | null>
-  openWatch: (connection: WslOrcadConnection) => Promise<WslOrcadWatch>
-  collectCensus: (connection: WslOrcadConnection) => Promise<OrcadTerminalCensus>
+  readIdentity: (distro: string, lanydPid: number | null) => Promise<WslGuestIdentity | null>
+  openWatch: (connection: WslLanydConnection) => Promise<WslLanydWatch>
+  collectCensus: (connection: WslLanydConnection) => Promise<LanydTerminalCensus>
   /** The distro's lanyd closed its sockets saying it stopped idle (#46567). */
   wasIdleStopped?: (distro: string) => boolean
   /** A WSL project or terminal the user can see is open on this distro. */
@@ -48,7 +48,7 @@ export type WslOrcadLivenessDependencies = {
   ensureHolder?: (distro: string) => Promise<unknown>
   subscribePower?: (listener: SystemPowerLifecycleListener) => () => void
   monotonicNow?: () => number
-  schedule?: (delayMs: number, task: () => void) => WslOrcadTimer
+  schedule?: (delayMs: number, task: () => void) => WslLanydTimer
   random?: () => number
   heartbeatMs?: number
 }
@@ -60,15 +60,15 @@ export type Supervised = {
   key: string
   generation: number
   expected: WslLivenessEvidence['expected']
-  watch: WslOrcadWatch | null
-  timer: WslOrcadTimer | null
+  watch: WslLanydWatch | null
+  timer: WslLanydTimer | null
   /** Ends a recovery's backoff wait early once the distro stops being supervised. */
   wakeWait: (() => void) | null
-  backoff: WslOrcadReconnectBackoff
+  backoff: WslLanydReconnectBackoff
   verifyStreak: number
   busy: boolean
   pending: Trigger | null
-  state: WslOrcadConnectionStatus['state'] | null
+  state: WslLanydConnectionStatus['state'] | null
   lastBeatMs: number
   /** When a watch or holder last exited; a running list read soon after may still be stale. */
   lastExitMs: number | null
@@ -80,7 +80,7 @@ export function newSupervised(
   distro: string,
   key: string,
   nowMs: number,
-  backoff: WslOrcadReconnectBackoff
+  backoff: WslLanydReconnectBackoff
 ): Supervised {
   return {
     distro: distro.trim(),
@@ -116,7 +116,7 @@ export function disarmSupervised(entry: Supervised): void {
 /** An idle stop waits only for the user; any other stop also for a running distro (#46567). */
 export function deferSupervisedUntilRunning(
   entry: Supervised,
-  deps: Pick<WslOrcadLivenessDependencies, 'wasIdleStopped' | 'deferUntilRunning'>,
+  deps: Pick<WslLanydLivenessDependencies, 'wasIdleStopped' | 'deferUntilRunning'>,
   verify: () => unknown
 ): void {
   entry.cancelDeferral = deps.wasIdleStopped?.(entry.distro)

@@ -55,7 +55,7 @@ export function openBotHostPage(
     openBotToolSignInPage(url)
     return 'system-browser'
   }
-  return openOnServer(hostId, url, options.bot, options) ? 'orca-browser' : 'unrouted'
+  return openOnServer(hostId, url, options.bot, options) ? 'lany-browser' : 'unrouted'
 }
 
 /**
@@ -151,7 +151,7 @@ export function openOnServer(
         onBrowserOpenComplete: completion.onBrowserOpenComplete
       })
     : openAppHttpLink(url, { worktreeId, forceInApp: true })
-  return opened === 'orca-browser'
+  return opened === 'lany-browser'
 }
 
 // The server's own browser only: never this device's, even when its SSH host browses from here.

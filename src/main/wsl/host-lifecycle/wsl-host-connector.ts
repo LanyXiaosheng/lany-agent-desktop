@@ -1,14 +1,14 @@
-import { WslOrcadBridgeActivity, wslHostBridgeEvents } from '../lanyd/wsl-lanyd-bridge-activity'
-import { isWslHostIdleStopped, waitForIdleStoppedOrcadExit } from './wsl-host-idle-stop'
-import { listenWslOrcadStdioBridge } from '../lanyd/wsl-lanyd-stdio-bridge'
-import { createWslOrcadPairingRecovery } from '../lanyd/wsl-lanyd-pairing-repair'
+import { WslLanydBridgeActivity, wslHostBridgeEvents } from '../lanyd/wsl-lanyd-bridge-activity'
+import { isWslHostIdleStopped, waitForIdleStoppedLanydExit } from './wsl-host-idle-stop'
+import { listenWslLanydStdioBridge } from '../lanyd/wsl-lanyd-stdio-bridge'
+import { createWslLanydPairingRecovery } from '../lanyd/wsl-lanyd-pairing-repair'
 import {
   readSettledConfirmedRunningWslDistros,
   wasWslDistroLastSeenRunningSettled
 } from '../discovery/wsl-background-distro-gate'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { verifyOrcadPairingIdentity } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
+import { verifyLanydPairingIdentity } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
 import { resolveEnvironmentPairingOffer } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { findWslHostDeployment } from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
 import { createWslDistroHolder } from '../discovery/wsl-distro-holder'
@@ -16,42 +16,42 @@ import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { listWslHostDistros } from './wsl-host-distro-list'
 import { resolveWslDistroName } from '../discovery/wsl-distro-registry-id'
 import type { WslHostConnector, WslHostReachability } from './wsl-host-connector-contract'
-import { readWslDistroOrcadPublicKey } from './wsl-host-ssh-lanyd-conflict'
-import { WslOrcadConnectionManager } from '../lanyd/wsl-lanyd-connection'
+import { readWslDistroLanydPublicKey } from './wsl-host-ssh-lanyd-conflict'
+import { WslLanydConnectionManager } from '../lanyd/wsl-lanyd-connection'
 import type {
-  WslOrcadConnection,
-  WslOrcadConnectionDependencies
+  WslLanydConnection,
+  WslLanydConnectionDependencies
 } from '../lanyd/wsl-lanyd-connection-types'
-import { defaultWslOrcadEnvironmentId, deployAndLaunchWslOrcad } from '../lanyd/wsl-lanyd-deploy'
-import { createWslOrcadHostTransport } from '../lanyd/wsl-lanyd-host-transport'
-import type { WslOrcadHostTarget } from '../lanyd/wsl-lanyd-host-target'
+import { defaultWslLanydEnvironmentId, deployAndLaunchWslLanyd } from '../lanyd/wsl-lanyd-deploy'
+import { createWslLanydHostTransport } from '../lanyd/wsl-lanyd-host-transport'
+import type { WslLanydHostTarget } from '../lanyd/wsl-lanyd-host-target'
 import {
-  decommissionWslHostOrcad,
+  decommissionWslHostLanyd,
   stopWslHostServer,
   wslHostRuntimeStopSteps,
   type WslHostRuntimeAccess
 } from './wsl-host-server-stop'
-import { createWslOrcadLivenessSupervisor } from '../lanyd/wsl-lanyd-liveness-wiring'
-import type { WslOrcadLivenessSupervisor } from '../lanyd/wsl-lanyd-liveness-supervisor'
+import { createWslLanydLivenessSupervisor } from '../lanyd/wsl-lanyd-liveness-wiring'
+import type { WslLanydLivenessSupervisor } from '../lanyd/wsl-lanyd-liveness-supervisor'
 import { confirmsRunning } from '../lanyd/wsl-lanyd-liveness-evidence'
 import { requireConfirmedRunning } from '../lanyd/wsl-lanyd-connection-errors'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { wslHostSwitchedOffRefusal } from './wsl-host-add-admission'
 import { wslHostServerStopReason } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 
-function targetFor(distro: string): WslOrcadHostTarget {
-  return { kind: 'wsl', id: defaultWslOrcadEnvironmentId(distro), distro, label: distro }
+function targetFor(distro: string): WslLanydHostTarget {
+  return { kind: 'wsl', id: defaultWslLanydEnvironmentId(distro), distro, label: distro }
 }
 
 function transportFor(distro: string) {
-  return createWslOrcadHostTransport({ target: targetFor(distro) })
+  return createWslLanydHostTransport({ target: targetFor(distro) })
 }
 
 type Reachability = WslHostReachability
 
 export function createWslHostConnector(options: {
   userDataPath: string
-  onChange: NonNullable<WslOrcadConnectionDependencies['onChange']>
+  onChange: NonNullable<WslLanydConnectionDependencies['onChange']>
   hasUserVisibleWork: (distro: string) => boolean | Promise<boolean>
   /** False once a distro's host is gone: nothing may be spawned for it again. */
   isKnownDistro: (distro: string) => boolean | Promise<boolean>
@@ -63,7 +63,7 @@ export function createWslHostConnector(options: {
   const refuseUnknown = (distro: string): Error =>
     new Error(`${distro} is no longer a WSL host; Lany Agent will not start anything for it.`)
   // Assigned below; a holder exit cannot arrive before the first ensure.
-  let supervisor: WslOrcadLivenessSupervisor | null = null
+  let supervisor: WslLanydLivenessSupervisor | null = null
   const unguardedHolder = createWslDistroHolder({
     userDataPath: options.userDataPath,
     onHolderExit: (distro, exit) => supervisor?.noteHolderExit(distro, exit)
@@ -76,13 +76,13 @@ export function createWslHostConnector(options: {
         ? unguardedHolder.ensureHeld(distro, ensureOptions)
         : Promise.reject(refuseUnknown(distro))
   }
-  const pairingRecovery = createWslOrcadPairingRecovery(options.userDataPath)
+  const pairingRecovery = createWslLanydPairingRecovery(options.userDataPath)
   // The desktop's own bridged sockets double as the liveness watch; no bridge is held for it.
-  const bridgeActivity = new WslOrcadBridgeActivity()
-  const manager = new WslOrcadConnectionManager({
+  const bridgeActivity = new WslLanydBridgeActivity()
+  const manager = new WslLanydConnectionManager({
     holder,
     listen: (transport, listenOptions) =>
-      listenWslOrcadStdioBridge(transport, {
+      listenWslLanydStdioBridge(transport, {
         ...listenOptions,
         events: wslHostBridgeEvents(bridgeActivity, listenOptions)
       }),
@@ -96,10 +96,10 @@ export function createWslHostConnector(options: {
     onChange: options.onChange,
     deployAndLaunch: async (distro, deployOptions) =>
       (await options.isKnownDistro(distro))
-        ? deployAndLaunchWslOrcad(distro, deployOptions)
+        ? deployAndLaunchWslLanyd(distro, deployOptions)
         : Promise.reject(refuseUnknown(distro))
   })
-  const liveness = createWslOrcadLivenessSupervisor({
+  const liveness = createWslLanydLivenessSupervisor({
     manager,
     bridgeActivity,
     holder,
@@ -109,7 +109,7 @@ export function createWslHostConnector(options: {
   // Liveness connects in flight, per distro; a plain connect meanwhile joins rather than re-arms.
   const livenessConnects = new Map<
     string,
-    { promise: Promise<WslOrcadConnection>; noBoot: boolean; intent: boolean }
+    { promise: Promise<WslLanydConnection>; noBoot: boolean; intent: boolean }
   >()
   // Read right before a no-boot reconnect spawns anything in the distro (E9); settled, since a
   // list taken while the distro stops still names it.
@@ -123,7 +123,7 @@ export function createWslHostConnector(options: {
   const coldProbes = new Map<
     string,
     {
-      connection: WslOrcadConnection | null
+      connection: WslLanydConnection | null
       pairingOffer: string | undefined
       result: Promise<Reachability>
     }
@@ -131,7 +131,7 @@ export function createWslHostConnector(options: {
   const probe = async (
     distro: string,
     environmentId: string,
-    connection: WslOrcadConnection | null
+    connection: WslLanydConnection | null
   ): Promise<Reachability> => {
     // Bridge dialing spawns wsl.exe; passive checks must first prove the distro runs.
     const running = await readSettledConfirmedRunningWslDistros(distro)
@@ -154,7 +154,7 @@ export function createWslHostConnector(options: {
     if (!offer) {
       return 'unreachable'
     }
-    const identity = await verifyOrcadPairingIdentity(pairedRuntimeConnectionFromOffer(offer), {
+    const identity = await verifyLanydPairingIdentity(pairedRuntimeConnectionFromOffer(offer), {
       runtimeId: null
     })
     return identity.verdict === 'verified' && manager.get(distro) === connection
@@ -182,7 +182,7 @@ export function createWslHostConnector(options: {
     startForAdd: async (distro) => {
       await holder.ensureHeld(distro)
     },
-    readOrcadPublicKey: (distro) => readWslDistroOrcadPublicKey(transportFor(distro)),
+    readLanydPublicKey: (distro) => readWslDistroLanydPublicKey(transportFor(distro)),
     connect: (distro, { noBoot, ...connectOptions } = {}) => {
       const options = noBoot ? { ...connectOptions, requireRunning } : connectOptions
       const key = wslDistroHolderKey(distro)
@@ -197,7 +197,7 @@ export function createWslHostConnector(options: {
       if (pending && !pending.intent && !ownConnect && (noBoot || !pending.noBoot)) {
         // While the pending connect waits out an idle-stopped lanyd's exit, `get` still names the
         // fenced server and no bridge connect runs yet: share that connect's replacement.
-        if (isWslHostIdleStopped(defaultWslOrcadEnvironmentId(distro))) {
+        if (isWslHostIdleStopped(defaultWslLanydEnvironmentId(distro))) {
           return pending.promise
         }
         // While the bridge connect runs, `get` names the server it replaces: wait for the new one.
@@ -206,7 +206,7 @@ export function createWslHostConnector(options: {
           : Promise.resolve(manager.get(distro) ?? manager.ensure(distro, options))
       }
       // Start, a due automation and a wake all wait out an idle-stopped lanyd's exit (#46567).
-      const connected = waitForIdleStoppedOrcadExit(defaultWslOrcadEnvironmentId(distro))
+      const connected = waitForIdleStoppedLanydExit(defaultWslLanydEnvironmentId(distro))
         .then(() => {
           // A connect in flight when the switch turned off must not arm a liveness watch after
           // the switch-off disconnect stopped this distro's.
@@ -258,7 +258,7 @@ export function createWslHostConnector(options: {
       return stopWslHostServer({
         ...wslHostRuntimeStopSteps(options.runtime, environmentId),
         closeBridge: () => liveness.stop(distro),
-        decommission: decommissionWslHostOrcad(target, createWslOrcadHostTransport({ target }))
+        decommission: decommissionWslHostLanyd(target, createWslLanydHostTransport({ target }))
       })
     },
     resolveDistroName: (distro, distroId) => resolveWslDistroName(distro, distroId),

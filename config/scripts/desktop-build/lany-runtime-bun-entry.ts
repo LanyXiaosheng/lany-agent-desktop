@@ -1,14 +1,14 @@
 import process from 'node:process'
 import {
-  isOrcaInternalChildName,
-  ORCA_INTERNAL_CHILD_FLAG
+  isLanyInternalChildName,
+  LANY_INTERNAL_CHILD_FLAG
 } from '../../../src/shared/runtime/lanyd-internal-child'
 
 async function runCli(args: readonly string[]): Promise<void> {
   process.argv = [process.argv[0] ?? process.execPath, process.execPath, ...args]
   const cliCwd =
-    typeof process.env.ORCA_CLI_CWD === 'string' && process.env.ORCA_CLI_CWD.length > 0
-      ? process.env.ORCA_CLI_CWD
+    typeof process.env.LANY_CLI_CWD === 'string' && process.env.LANY_CLI_CWD.length > 0
+      ? process.env.LANY_CLI_CWD
       : process.cwd()
   if (args[0] === 'mcp' && args[1] === 'stdio-bridge') {
     const { main } = await import('../../../src/cli/index')
@@ -21,10 +21,10 @@ async function runCli(args: readonly string[]): Promise<void> {
 }
 
 async function bootDesktopBunAotRuntime(): Promise<void> {
-  if (process.argv[2] === ORCA_INTERNAL_CHILD_FLAG) {
+  if (process.argv[2] === LANY_INTERNAL_CHILD_FLAG) {
     const childName = process.argv[3] ?? ''
     const remainingArgs = process.argv.slice(4)
-    if (!isOrcaInternalChildName(childName)) {
+    if (!isLanyInternalChildName(childName)) {
       process.stderr.write(`Unknown internal Lany Agent child target: ${childName}\n`)
       process.exit(1)
     }
@@ -32,13 +32,13 @@ async function bootDesktopBunAotRuntime(): Promise<void> {
       await runCli(remainingArgs)
       return
     }
-    const { dispatchOrcadInternalMainChild } =
+    const { dispatchLanydInternalMainChild } =
       await import('../lanyd-distribution/server-bundle/lanyd-internal-child-dispatch')
-    await dispatchOrcadInternalMainChild(childName, remainingArgs)
+    await dispatchLanydInternalMainChild(childName, remainingArgs)
     return
   }
 
-  // Default mode: act directly as the `orca` CLI binary.
+  // Default mode: act directly as the `lany` CLI binary.
   await runCli(process.argv.slice(2))
 }
 

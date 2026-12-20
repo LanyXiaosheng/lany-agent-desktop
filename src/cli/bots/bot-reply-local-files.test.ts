@@ -20,12 +20,12 @@ describe('bot reply --file CLI wiring', () => {
   let logs: string[]
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-bot-reply-files-'))
+    dir = mkdtempSync(join(tmpdir(), 'lany-bot-reply-files-'))
     logs = []
-    vi.stubEnv('ORCA_AGENT_SESSION_ID', SESSION_ID)
-    vi.stubEnv('ORCA_PANE_KEY', undefined)
-    vi.stubEnv('ORCA_AGENT_PANE', undefined)
-    vi.stubEnv('ORCA_CLI_CWD', undefined)
+    vi.stubEnv('LANY_AGENT_SESSION_ID', SESSION_ID)
+    vi.stubEnv('LANY_PANE_KEY', undefined)
+    vi.stubEnv('LANY_AGENT_PANE', undefined)
+    vi.stubEnv('LANY_CLI_CWD', undefined)
     vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
       logs.push(args.map(String).join(' '))
     })

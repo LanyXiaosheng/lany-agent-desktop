@@ -1,30 +1,30 @@
 import type {
-  OrcaManagedPolicy,
-  OrcaManagedPolicyLoadState
+  LanyManagedPolicy,
+  LanyManagedPolicyLoadState
 } from '../../../shared/lany-profiles/lany-managed-policy'
 import { loadManagedPolicy } from './managed-policy-reader'
 
-let currentState: OrcaManagedPolicyLoadState = { status: 'none' }
+let currentState: LanyManagedPolicyLoadState = { status: 'none' }
 let initialized = false
 
 export async function initializeManagedPolicy(
   options?: Parameters<typeof loadManagedPolicy>[0]
-): Promise<OrcaManagedPolicyLoadState> {
+): Promise<LanyManagedPolicyLoadState> {
   currentState = await loadManagedPolicy(options)
   initialized = true
   if (currentState.status === 'invalid') {
     console.warn(
-      `[orca-managed-policy] Managed policy from ${currentState.source} is invalid; failing closed: ${currentState.error}`
+      `[lany-managed-policy] Managed policy from ${currentState.source} is invalid; failing closed: ${currentState.error}`
     )
   }
   return currentState
 }
 
-export function getManagedPolicyState(): OrcaManagedPolicyLoadState {
+export function getManagedPolicyState(): LanyManagedPolicyLoadState {
   return currentState
 }
 
-export function getActiveManagedPolicy(): OrcaManagedPolicy | undefined {
+export function getActiveManagedPolicy(): LanyManagedPolicy | undefined {
   return currentState.status === 'active' ? currentState.policy : undefined
 }
 
@@ -48,7 +48,7 @@ export function isManagedPolicyInitialized(): boolean {
   return initialized
 }
 
-export function setManagedPolicyStateForTests(state: OrcaManagedPolicyLoadState): void {
+export function setManagedPolicyStateForTests(state: LanyManagedPolicyLoadState): void {
   currentState = state
   initialized = true
 }

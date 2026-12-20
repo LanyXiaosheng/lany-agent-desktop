@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Automation } from '../../shared/automations/automation-definition'
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionId
+  formatLanySessionAddress,
+  type LanySessionId
 } from '../../shared/agent-session/identity/lany-session-address'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
@@ -78,8 +78,8 @@ describe('closeFinishedBotChat', () => {
     rig = db = itemsStore = tmpDir = undefined
   })
 
-  async function setup(sessionId: OrcaSessionId = TASK_CHAT, now?: () => number) {
-    tmpDir = mkdtempSync(join(tmpdir(), 'orca-finished-chat-'))
+  async function setup(sessionId: LanySessionId = TASK_CHAT, now?: () => number) {
+    tmpDir = mkdtempSync(join(tmpdir(), 'lany-finished-chat-'))
     const d = (db = new OrchestrationDb(join(tmpDir, 'orchestration.db')))
     const store = (itemsStore = BotItemsStore.open(join(tmpDir, 'bot-items.sqlite')))
     const r = (rig = await createQueuedMessageTestRig({
@@ -205,7 +205,7 @@ describe('closeFinishedBotChat', () => {
   }
 
   const expectTabPlace = (
-    id: OrcaSessionId,
+    id: LanySessionId,
     place: ReturnType<ReturnType<typeof sessionTabPlaceCheck>>
   ) => expect(sessionTabPlaceCheck(readAgentSessionRecordStore()!)(id)).toBe(place)
 
@@ -428,7 +428,7 @@ describe('closeFinishedBotChat', () => {
       objective: 'worker',
       coordinatorHandle: null,
       coordinatorPaneKey: null,
-      coordinatorOrcaSessionId: TASK_CHAT
+      coordinatorLanySessionId: TASK_CHAT
     })
     const task = d.createTask({ runId: run.id, spec: 'do work' })
     d.createDispatchContext({
@@ -442,7 +442,7 @@ describe('closeFinishedBotChat', () => {
     d.db.prepare("UPDATE tasks SET status = 'completed' WHERE run_id = ?").run(run.id)
 
     // 7b. Unread direct mail addressed to the chat -> stays open.
-    const chatAddr = formatOrcaSessionAddress(TASK_CHAT)
+    const chatAddr = formatLanySessionAddress(TASK_CHAT)
     d.insertMessage({
       id: 'msg-direct-unread',
       from: 'owner',
@@ -651,7 +651,7 @@ describe('closeFinishedBotChat', () => {
       objective: 'worker',
       coordinatorHandle: null,
       coordinatorPaneKey: null,
-      coordinatorOrcaSessionId: BG_TASK_CHAT
+      coordinatorLanySessionId: BG_TASK_CHAT
     })
     const task = d.createTask({ runId: run.id, spec: 'do work' })
     d.createDispatchContext({
@@ -799,7 +799,7 @@ describe('closeFinishedBotChat', () => {
     async (sweep) => {
       let clock = HOST_TEST_NOW
       const [orphanChat, teammateChat, backgroundChat] = [9, 10, 11].map(testChatId)
-      const botsRoot = join(tmpdir(), 'orca-test-bots-root')
+      const botsRoot = join(tmpdir(), 'lany-test-bots-root')
       const { rig: r, runtime, bg, tabPeople } = await setup(orphanChat, () => clock)
       await r.store.pinLaunchDirectory(orphanChat, join(botsRoot, 'deleted-bot'))
       for (const id of [teammateChat, backgroundChat]) {
@@ -846,7 +846,7 @@ describe('closeFinishedBotChat', () => {
     r: QueuedMessageTestRig,
     store: BotItemsStore,
     botId: string,
-    chats: readonly OrcaSessionId[],
+    chats: readonly LanySessionId[],
     closedAt?: number
   ) => {
     for (const chat of chats) {

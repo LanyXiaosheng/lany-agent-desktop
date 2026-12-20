@@ -394,7 +394,7 @@ mod win32 {
                 candidates.push(pb);
             }
         }
-        if let Ok(env_path) = std::env::var("ORCA_CONPTY_DLL_PATH") {
+        if let Ok(env_path) = std::env::var("LANY_CONPTY_DLL_PATH") {
             let trimmed = env_path.trim();
             if !trimmed.is_empty() {
                 let pb = PathBuf::from(trimmed);
@@ -955,7 +955,7 @@ mod win32 {
             flags |= CREATE_UNICODE_ENVIRONMENT;
         }
 
-        // Orca launches the host detached (CREATE_NEW_PROCESS_GROUP), which makes it ignore Ctrl+C,
+        // Lany launches the host detached (CREATE_NEW_PROCESS_GROUP), which makes it ignore Ctrl+C,
         // and children inherit that flag. Restore default handling so ^C stops shell commands.
         // SAFETY: A null handler only toggles this process's inherited ignore-Ctrl+C flag.
         unsafe {
@@ -1167,7 +1167,7 @@ mod tests {
         use std::os::windows::process::CommandExt;
 
         let dir = std::env::temp_dir().join(format!(
-            "orca-batch-test-{}-{}",
+            "lany-batch-test-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

@@ -1,13 +1,13 @@
 /** The CLI runs the packaged selection entry under ELECTRON_RUN_AS_NODE and reads one line, avoiding app-side imports. */
-export const SERVE_RUNTIME_ENV = 'ORCA_SERVE_RUNTIME'
-/** `ORCA_SERVE_RUNTIME=electron` keeps `lany serve` on Electron; lanyd is the default. */
+export const SERVE_RUNTIME_ENV = 'LANY_SERVE_RUNTIME'
+/** `LANY_SERVE_RUNTIME=electron` keeps `lany serve` on Electron; lanyd is the default. */
 export const SERVE_RUNTIME_ELECTRON = 'electron'
-export const ORCAD_LOCAL_SERVE_SELECTION_ENTRY = 'lanyd/lanyd-local-serve-selection-entry'
-export const ORCAD_LOCAL_SERVE_SELECTION_FLAGS = {
+export const LANYD_LOCAL_SERVE_SELECTION_ENTRY = 'lanyd/lanyd-local-serve-selection-entry'
+export const LANYD_LOCAL_SERVE_SELECTION_FLAGS = {
   userData: '--user-data',
   appRoot: '--app-root'
 } as const
-const RESULT_MARKER = 'ORCA_SERVE_RUNTIME'
+const RESULT_MARKER = 'LANY_SERVE_RUNTIME'
 
 export type ServeRuntimeSelection =
   | { kind: 'lanyd'; runtime: string; entry: string; version: string }

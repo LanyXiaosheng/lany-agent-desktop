@@ -1,8 +1,8 @@
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId,
-  parseOrcaSessionAddress,
-  type OrcaSessionId
+  formatLanySessionAddress,
+  isLanySessionId,
+  parseLanySessionAddress,
+  type LanySessionId
 } from '../../../../shared/agent-session/identity/lany-session-address'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../shared/orchestration/orchestration-session-caller-codes'
 import {
@@ -11,7 +11,7 @@ import {
   resolveStructuredWorkerIdentityForRoot
 } from '../terminal-authority/structured-sessions/structured-worker-authority'
 import type { StructuredWorkerIdentity } from '../terminal-authority/structured-sessions/structured-worker-identity'
-import { canonicalOrcaSessionId } from './session-lineage/canonical-lany-session-id'
+import { canonicalLanySessionId } from './session-lineage/canonical-lany-session-id'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import type { SessionPartyReader } from './session-party-reader'
 import { mailboxAddressOf } from './orchestration-caller-identity'
@@ -20,7 +20,7 @@ import { OrchestrationError } from '../orchestration-error'
 
 /** A party named by a Lany Agent session id: a structured worker, or a chat. */
 export type OrchestrationSessionParty = OrchestrationParty &
-  Readonly<{ orcaSessionId: OrcaSessionId }>
+  Readonly<{ lanySessionId: LanySessionId }>
 
 const NO_EFFECTS = { effectsApplied: false } as const
 
@@ -39,12 +39,12 @@ export const ORCHESTRATION_TARGET_PARAM: Readonly<
 }
 
 /** The party a Lany Agent session id names. Throws when it is a worker this host lost the identity of. */
-export function resolveOrcaSessionParty(
-  orcaSessionId: OrcaSessionId,
+export function resolveLanySessionParty(
+  lanySessionId: LanySessionId,
   db: SessionPartyReader | null | undefined,
-  store?: Parameters<typeof canonicalOrcaSessionId>[1]
+  store?: Parameters<typeof canonicalLanySessionId>[1]
 ): OrchestrationSessionParty {
-  const id = canonicalOrcaSessionId(orcaSessionId, store)
+  const id = canonicalLanySessionId(lanySessionId, store)
   const worker = resolveStructuredWorkerIdentityForRoot(id, db)
   const party = sessionPartyFromWorkerIdentity(
     id,
@@ -63,17 +63,17 @@ export function resolveOrcaSessionParty(
 }
 
 export function sessionPartyFromWorkerIdentity(
-  id: OrcaSessionId,
+  id: LanySessionId,
   worker: Pick<StructuredWorkerIdentity, 'handle' | 'paneKey'> | null,
   recordedWorker: boolean
 ): OrchestrationSessionParty | undefined {
   if (!worker && recordedWorker) {
     return undefined
   }
-  const key = { terminalHandle: worker?.handle ?? null, orcaSessionId: id }
+  const key = { terminalHandle: worker?.handle ?? null, lanySessionId: id }
   return {
     ...key,
-    address: mailboxAddressOf(key) ?? formatOrcaSessionAddress(id),
+    address: mailboxAddressOf(key) ?? formatLanySessionAddress(id),
     paneKey: worker?.paneKey ?? null
   }
 }
@@ -83,27 +83,27 @@ export function resolveOrchestrationParty(
   address: string,
   db: OrchestrationDb | null | undefined
 ): OrchestrationParty {
-  const orcaSessionId = parseOrcaSessionAddress(address)
-  if (orcaSessionId) {
-    return resolveOrcaSessionParty(orcaSessionId, db)
+  const lanySessionId = parseLanySessionAddress(address)
+  if (lanySessionId) {
+    return resolveLanySessionParty(lanySessionId, db)
   }
   const worker = resolveStructuredWorkerIdentity(address, db)
   return {
     address,
     terminalHandle: address,
     paneKey: worker?.paneKey ?? null,
-    orcaSessionId:
-      worker && isOrcaSessionId(worker.sessionId) ? canonicalOrcaSessionId(worker.sessionId) : null
+    lanySessionId:
+      worker && isLanySessionId(worker.sessionId) ? canonicalLanySessionId(worker.sessionId) : null
   }
 }
 
 /** How a preamble names a party: a session by its Lany Agent session ID (its `/clear` root), else its handle. */
-export function orcaSessionIdOrHandle(
+export function lanySessionIdOrHandle(
   address: string,
   db: OrchestrationDb | null | undefined
 ): string {
-  const { orcaSessionId } = resolveOrchestrationParty(address, db)
-  return orcaSessionId === null ? address : formatOrcaSessionAddress(orcaSessionId)
+  const { lanySessionId } = resolveOrchestrationParty(address, db)
+  return lanySessionId === null ? address : formatLanySessionAddress(lanySessionId)
 }
 
 /** A caller named by a param: naming a chat's address proves nothing, unlike its own session id. */
@@ -115,7 +115,7 @@ export function resolveDeclaredCallerParty(
   if (party.terminalHandle === null) {
     throw new OrchestrationError(
       CODES.chatNotDeclarable,
-      `Agent session ${party.orcaSessionId} is a chat, and a chat is identified only by the Lany Agent session ID its own environment sends, never by naming it. No effects were applied.`,
+      `Agent session ${party.lanySessionId} is a chat, and a chat is identified only by the Lany Agent session ID its own environment sends, never by naming it. No effects were applied.`,
       NO_EFFECTS
     )
   }

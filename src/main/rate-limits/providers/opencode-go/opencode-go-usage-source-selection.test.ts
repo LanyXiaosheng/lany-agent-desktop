@@ -62,7 +62,7 @@ let requests: Headers[]
 let nextResponse: { status: number; body: string }
 
 beforeEach(() => {
-  root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-opencode-go-console-')))
+  root = realpathSync(mkdtempSync(join(tmpdir(), 'lany-opencode-go-console-')))
   environment = { XDG_DATA_HOME: root }
   mkdirSync(join(root, 'opencode'))
   requests = []

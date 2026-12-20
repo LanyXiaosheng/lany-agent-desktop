@@ -31,7 +31,7 @@ import {
 
 const tempDirs: string[] = []
 async function makeTempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-onehop-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'lany-onehop-test-'))
   tempDirs.push(dir)
   return dir
 }
@@ -50,7 +50,7 @@ function makeEligibilityInput(
   overrides: Partial<OneHopEligibilityInput> = {}
 ): OneHopEligibilityInput {
   return {
-    isOrcadSidecar: false,
+    isLanydSidecar: false,
     currentVersion: '1.4.307',
     originVersion: '1.4.306',
     automaticUpdateMode: 'notify',
@@ -62,8 +62,8 @@ function makeEligibilityInput(
 function makeUpdateInfo(version: string): UpdateInfo {
   return {
     version,
-    files: [{ url: `Orca-${version}-x64.exe`, sha512: 'abc', size: 1000 }],
-    path: `Orca-${version}-x64.exe`,
+    files: [{ url: `Lany-${version}-x64.exe`, sha512: 'abc', size: 1000 }],
+    path: `Lany-${version}-x64.exe`,
     sha512: 'abc',
     releaseDate: '2026-12-12T00:00:00.000Z'
   }
@@ -148,7 +148,7 @@ function makeRunnerHarness(overrides: Partial<OneHopRunnerDeps<FakeToken>> = {})
 
   const deps: OneHopRunnerDeps<FakeToken> = {
     arch: 'x64',
-    isOrcadSidecar: false,
+    isLanydSidecar: false,
     currentVersion: '1.4.307',
     originVersion: '1.4.306',
     automaticUpdateMode: 'notify',
@@ -160,7 +160,7 @@ function makeRunnerHarness(overrides: Partial<OneHopRunnerDeps<FakeToken>> = {})
     prepareProxy: async () => {},
     resolveFeed: async () => ({
       kind: 'ready',
-      url: 'https://github.com/stablyai/orca/releases/download/v1.4.308',
+      url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/download/v1.4.308',
       tags: ['v1.4.308'],
       includePrerelease: false,
       delayedUpdate: null,
@@ -242,7 +242,7 @@ describe('evaluateOneHopEligibility', () => {
     })
 
     const cases: [Partial<OneHopEligibilityInput>, string][] = [
-      [{ isOrcadSidecar: true }, 'non-desktop'],
+      [{ isLanydSidecar: true }, 'non-desktop'],
       [{ currentVersion: '1.4.307-hourly.202612121200' }, 'dev-channel-build'],
       [{ currentVersion: '1.4.307-perf.1' }, 'dev-channel-build'],
       [{ currentVersion: '1.4.306', originVersion: '1.4.305' }, 'below-bridge-floor'],

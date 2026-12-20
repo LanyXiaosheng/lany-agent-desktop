@@ -3,12 +3,12 @@ import { lstat, mkdir, mkdtemp, open, readFile, readdir, rm, writeFile } from 'n
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { orcadStandaloneExecutable } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
+import { lanydStandaloneExecutable } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { createLocalOrcadHostTransport } from './lanyd-local-host-transport'
-import { installOrcadBundle } from './lanyd-remote-install'
+import { createLocalLanydHostTransport } from './lanyd-local-host-transport'
+import { installLanydBundle } from './lanyd-remote-install'
 import { LOCAL_INSTALL_GATE_FILENAME } from './remote-install-local-gate'
 
 vi.mock('node:fs/promises', async (importOriginal) => {
@@ -28,14 +28,14 @@ afterEach(async () => {
 })
 
 async function installWithHeldGate(signal?: AbortSignal) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-upload-reservation-'))
+  const root = await mkdtemp(join(tmpdir(), 'lany-upload-reservation-'))
   roots.push(root)
   const store = join(root, '.lany-remote')
   const slot = join(store, `lanyd-${version}`)
   const source = join(root, 'source')
   const gate = join(store, LOCAL_INSTALL_GATE_FILENAME)
   const target = 'linux-x64-glibc'
-  const executable = orcadStandaloneExecutable(target)
+  const executable = lanydStandaloneExecutable(target)
   await mkdir(source)
   await writeFile(join(source, executable), 'standalone fixture', { mode: 0o755 })
 
@@ -65,12 +65,12 @@ async function installWithHeldGate(signal?: AbortSignal) {
     held.resolve(release)
     return realOpen(path, ...args)
   })
-  const install = installOrcadBundle(
+  const install = installLanydBundle(
     {
-      conn: createLocalOrcadHostTransport(),
+      conn: createLocalLanydHostTransport(),
       host: getRemoteHostPlatform('linux-x64'),
       target,
-      localOrcadDir: source,
+      localLanydDir: source,
       nodeRuntimeArchive: () => Promise.reject(new Error('unexpected archive acquisition')),
       skipExecutableChmod: true,
       requiredArtifacts: ['.version', executable],

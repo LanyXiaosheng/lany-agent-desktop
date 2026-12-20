@@ -1,31 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
-import { ORCAD_UPDATE_TERMINALS_RUNNING_CODE } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
-import { emptyOrcadActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
-import { CURRENT_ORCAD_DAEMON_PROTOCOL } from '../../managed-server/activation/lanyd-daemon-protocol-crossing'
-import { planOrcadUpdate } from '../../managed-server/activation/lanyd-update-plan'
-import { planOrcadUpdateForIntent } from '../../managed-server/lifecycle/lanyd-managed-update-decision'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import { LANYD_UPDATE_TERMINALS_RUNNING_CODE } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import { emptyLanydActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
+import { CURRENT_LANYD_DAEMON_PROTOCOL } from '../../managed-server/activation/lanyd-daemon-protocol-crossing'
+import { planLanydUpdate } from '../../managed-server/activation/lanyd-update-plan'
+import { planLanydUpdateForIntent } from '../../managed-server/lifecycle/lanyd-managed-update-decision'
 import { wslHostConnectOptions } from '../host-lifecycle/wsl-host-connect-request'
-import { wslOrcadDeferredUpdate, wslOrcadDeployForce } from './wsl-lanyd-update-admission'
+import { wslLanydDeferredUpdate, wslLanydDeployForce } from './wsl-lanyd-update-admission'
 
-const record = { ...emptyOrcadActivationRecord(), active: 'v1' }
+const record = { ...emptyLanydActivationRecord(), active: 'v1' }
 
-function liveCensus(chatSessions: number | undefined): OrcadTerminalCensus {
+function liveCensus(chatSessions: number | undefined): LanydTerminalCensus {
   return {
     liveSessions: 3,
     startedSinceActivation: 0,
-    daemonProtocolVersion: CURRENT_ORCAD_DAEMON_PROTOCOL.protocolVersion,
+    daemonProtocolVersion: CURRENT_LANYD_DAEMON_PROTOCOL.protocolVersion,
     inProcessSessions: 0,
     ...(chatSessions === undefined ? {} : { chatSessions })
   }
 }
 
-function plan(census: OrcadTerminalCensus, force: ReturnType<typeof wslOrcadDeployForce>) {
-  return planOrcadUpdate({
+function plan(census: LanydTerminalCensus, force: ReturnType<typeof wslLanydDeployForce>) {
+  return planLanydUpdate({
     record,
     candidateVersion: 'v2',
     census,
-    candidateDaemonProtocol: CURRENT_ORCAD_DAEMON_PROTOCOL,
+    candidateDaemonProtocol: CURRENT_LANYD_DAEMON_PROTOCOL,
     ...(force === undefined ? {} : { force })
   })
 }
@@ -35,7 +35,7 @@ const request = wslHostConnectOptions({
   intent: 'update',
   pastLiveTerminals: { incumbentVersion: 'v1' }
 })
-const keepTerminals = wslOrcadDeployForce(
+const keepTerminals = wslLanydDeployForce(
   request.intent === 'update' ? 'update' : 'connect',
   request.pastLiveTerminals
 )
@@ -49,12 +49,12 @@ describe('Update now (terminals keep running) on a WSL host', () => {
   it('holds while chats run, since the restart would end their turns', () => {
     expect(plan(liveCensus(2), keepTerminals)).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_chats_running'
+      code: 'lanyd_update_chats_running'
     })
     // So the row offers no keep-terminals button while chats run either.
-    expect(plan(liveCensus(2), undefined)).toMatchObject({ code: 'orcad_update_chats_running' })
+    expect(plan(liveCensus(2), undefined)).toMatchObject({ code: 'lanyd_update_chats_running' })
     expect(plan(liveCensus(0), undefined)).toMatchObject({
-      code: ORCAD_UPDATE_TERMINALS_RUNNING_CODE
+      code: LANYD_UPDATE_TERMINALS_RUNNING_CODE
     })
   })
 
@@ -63,14 +63,14 @@ describe('Update now (terminals keep running) on a WSL host', () => {
     for (const unknown of [liveCensus(undefined), { ...liveCensus(0), chatSessions: null }]) {
       expect(plan(unknown, keepTerminals)).toMatchObject({
         action: 'defer',
-        code: 'orcad_update_chats_uncounted'
+        code: 'lanyd_update_chats_uncounted'
       })
       expect(plan(unknown, true)).toMatchObject({ action: 'proceed' })
     }
     // Plain Update reports the same hold, so no row offers passing terminals that loops back here.
     expect(plan(liveCensus(undefined), undefined)).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_chats_uncounted'
+      code: 'lanyd_update_chats_uncounted'
     })
   })
 
@@ -83,7 +83,7 @@ describe('Update now (terminals keep running) on a WSL host', () => {
     expect(forced.intent).toBe('update')
     const newerHost = { ...record, activeAppVersion: '2.0.0' }
     expect(
-      planOrcadUpdateForIntent('update', {
+      planLanydUpdateForIntent('update', {
         record: newerHost,
         candidateVersion: 'v2',
         appVersion: '1.0.0',
@@ -96,17 +96,17 @@ describe('Update now (terminals keep running) on a WSL host', () => {
     const uncounted = wslHostConnectOptions({
       pastLiveTerminals: { incumbentVersion: 'v1', uncounted: true }
     }).pastLiveTerminals
-    expect(wslOrcadDeployForce('update', uncounted)).toBe(true)
-    expect(wslOrcadDeployForce('force', undefined)).toBe('live-terminals')
-    expect(wslOrcadDeployForce('update', undefined)).toBeUndefined()
+    expect(wslLanydDeployForce('update', uncounted)).toBe(true)
+    expect(wslLanydDeployForce('force', undefined)).toBe('live-terminals')
+    expect(wslLanydDeployForce('update', undefined)).toBeUndefined()
   })
 
   it('marks only a deferral whose census counted zero chats as safe to pass', async () => {
-    const deployed = { code: ORCAD_UPDATE_TERMINALS_RUNNING_CODE, reason: 'r', fullVersion: 'v2' }
+    const deployed = { code: LANYD_UPDATE_TERMINALS_RUNNING_CODE, reason: 'r', fullVersion: 'v2' }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the slot is read only for a policy refusal
     const slot = {} as never
-    const defer = (census: OrcadTerminalCensus | undefined) =>
-      wslOrcadDeferredUpdate(slot, deployed, '1.0.0', { version: 'v1', census })
+    const defer = (census: LanydTerminalCensus | undefined) =>
+      wslLanydDeferredUpdate(slot, deployed, '1.0.0', { version: 'v1', census })
     expect(await defer(liveCensus(0))).toMatchObject({ countedNoChats: true, forceable: true })
     expect(await defer(liveCensus(undefined))).not.toHaveProperty('countedNoChats')
     expect(await defer({ ...liveCensus(0), chatSessions: null })).not.toHaveProperty(
@@ -118,22 +118,22 @@ describe('Update now (terminals keep running) on a WSL host', () => {
   // The row offers Update anyway with stopped-server copy only when the census proved the server stopped (#52171).
   it('marks a deferral over a stopped incumbent', async () => {
     const deployed = {
-      code: 'orcad_update_terminal_census_unavailable',
+      code: 'lanyd_update_terminal_census_unavailable',
       reason: 'r',
       fullVersion: 'v2',
       forceable: true as const
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the slot is read only for a policy refusal
     const slot = {} as never
-    const stopped: OrcadTerminalCensus = {
+    const stopped: LanydTerminalCensus = {
       liveSessions: null,
       startedSinceActivation: null,
       daemonProtocolVersion: null,
       inProcessSessions: 0,
       incumbentStopped: true
     }
-    const defer = (census: OrcadTerminalCensus) =>
-      wslOrcadDeferredUpdate(slot, deployed, '1.0.0', { version: 'v1', census })
+    const defer = (census: LanydTerminalCensus) =>
+      wslLanydDeferredUpdate(slot, deployed, '1.0.0', { version: 'v1', census })
     expect(await defer(stopped)).toMatchObject({ incumbentStopped: true, forceable: true })
     expect(await defer({ ...stopped, incumbentStopped: undefined })).not.toHaveProperty(
       'incumbentStopped'
@@ -142,24 +142,24 @@ describe('Update now (terminals keep running) on a WSL host', () => {
 
   // The row's Update anyway over a stopped server sends no uncounted flag (#52171 follow-up).
   it('passes a still-stopped server, but keeps every hold on one alive again at confirm', () => {
-    const force = wslOrcadDeployForce(
+    const force = wslLanydDeployForce(
       'update',
       wslHostConnectOptions({ pastLiveTerminals: { incumbentVersion: 'v1' } }).pastLiveTerminals
     )
-    const stopped: OrcadTerminalCensus = {
+    const stopped: LanydTerminalCensus = {
       liveSessions: null,
       startedSinceActivation: null,
       daemonProtocolVersion: null,
       inProcessSessions: 0,
       incumbentStopped: true
     }
-    const attachable = [CURRENT_ORCAD_DAEMON_PROTOCOL.protocolVersion]
+    const attachable = [CURRENT_LANYD_DAEMON_PROTOCOL.protocolVersion]
     expect(
-      planOrcadUpdate({
+      planLanydUpdate({
         record,
         candidateVersion: 'v2',
         census: stopped,
-        candidateDaemonProtocol: CURRENT_ORCAD_DAEMON_PROTOCOL,
+        candidateDaemonProtocol: CURRENT_LANYD_DAEMON_PROTOCOL,
         hostDaemonProtocols: attachable,
         ...(force === undefined ? {} : { force })
       })
@@ -167,7 +167,7 @@ describe('Update now (terminals keep running) on a WSL host', () => {
     // Alive again: its in-process terminals and running chats still hold the update.
     expect(plan({ ...liveCensus(0), inProcessSessions: 2 }, force)).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_ends_in_process_terminals'
+      code: 'lanyd_update_ends_in_process_terminals'
     })
     expect(plan(liveCensus(2), force)).toMatchObject({ action: 'defer' })
   })

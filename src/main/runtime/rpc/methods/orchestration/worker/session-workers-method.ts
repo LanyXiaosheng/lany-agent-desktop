@@ -20,7 +20,7 @@ import {
 import { structuredWorkerIdentities } from '../../../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import {
   ensureSessionWorkerRecords,
   inspectSessionWorker
@@ -64,7 +64,7 @@ export const ORCHESTRATION_SESSION_WORKERS_METHODS = [
 ]
 
 export type SessionWorkersRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   | 'getOrchestrationDb'
   | 'getOrchestrationFleetAgentStatusSnapshot'
   | 'ensureStructuredAgentSessionHost'

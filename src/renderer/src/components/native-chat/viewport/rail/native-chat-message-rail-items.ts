@@ -106,7 +106,7 @@ export function buildNativeChatRailItems(
       // Exclude withdrawn sends.
       if (
         message.role !== 'user' ||
-        message.orcaNotice !== undefined ||
+        message.lanyNotice !== undefined ||
         message.from !== undefined ||
         message.stoppedBeforeStart === true
       ) {

@@ -104,11 +104,11 @@ describe('buildPluginWorkerEnv', () => {
 
   it("points a worker's lany CLI at the profile Lany Agent runs from", () => {
     expect(buildPluginWorkerEnv(sessionEnv, 'linux', '/home/ada/.config/lany-dev')).toMatchObject({
-      ORCA_USER_DATA_PATH: '/home/ada/.config/lany-dev'
+      LANY_USER_DATA_PATH: '/home/ada/.config/lany-dev'
     })
     expect(
-      buildPluginWorkerEnv({ ...sessionEnv, ORCA_USER_DATA_PATH: '/tmp/profile' }, 'linux')
-        .ORCA_USER_DATA_PATH
+      buildPluginWorkerEnv({ ...sessionEnv, LANY_USER_DATA_PATH: '/tmp/profile' }, 'linux')
+        .LANY_USER_DATA_PATH
     ).toBe('/tmp/profile')
   })
 })

@@ -30,7 +30,7 @@ function isStrictSubpath(parentDir, childDir) {
  * Guard recursive deletion of `--out` / `--out-dir` so build scripts cannot wipe `/`, `$HOME`,
  * the repo root, or arbitrary unrelated directories.
  */
-export function assertSafeOrcadBunOutDir(
+export function assertSafeLanydBunOutDir(
   outDir,
   { root, tmpDir = tmpdir(), homeDir = homedir(), runnerTemp = '', allowUnsafe = false }
 ) {
@@ -82,7 +82,7 @@ export function assertSafeOrcadBunOutDir(
   if (!inAllowedRoot && !hasBuildMarker && !allowUnsafe) {
     throw new Error(
       `[build-lanyd-bun] Refusing to recursively delete --out-dir outside ${resolvedOutBase} or ${resolvedTmp}: ${resolved}. ` +
-        'Pass a subdirectory under out/ or tmpdir, or set --allow-unsafe-out-dir / ORCAD_BUN_ALLOW_UNSAFE_OUT_DIR=1.'
+        'Pass a subdirectory under out/ or tmpdir, or set --allow-unsafe-out-dir / LANYD_BUN_ALLOW_UNSAFE_OUT_DIR=1.'
     )
   }
 }

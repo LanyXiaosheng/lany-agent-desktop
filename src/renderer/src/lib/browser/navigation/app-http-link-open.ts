@@ -23,7 +23,7 @@ export type OpenAppHttpLinkOptions = {
   /** Opens in the workspace's browser whatever the link setting says. */
   forceInApp?: boolean
   /** Explicit destination override when a surface bypasses the link setting. */
-  destination?: 'orca' | 'system'
+  destination?: 'lany' | 'system'
   /** The link comes from this computer (a plugin), so it stays off remote workspace browsers. */
   localSource?: boolean
 }
@@ -56,7 +56,7 @@ export function openAppHttpLink(
       forceSystemBrowser: true
     })
   }
-  if (options.destination === 'orca') {
+  if (options.destination === 'lany') {
     return openOwnedHttpLink(url, {
       worktreeId: host?.worktreeId ?? null,
       sourceOwner: host?.owner ?? LOCAL_OWNER,

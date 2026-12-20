@@ -54,7 +54,7 @@ export type CatalogCardHandlers = {
   openEntry: (pluginKey: string) => void
   installedHandlers: InstalledRowHandlers
   busyPluginKeys: ReadonlySet<string>
-  orcaVersion: string | null
+  lanyVersion: string | null
   /** A catalog refresh is in flight; installs wait for it. */
   refreshing: boolean
 }
@@ -117,7 +117,7 @@ export function CatalogCard({
     <PluginCardAction
       entry={entry}
       phase={phase}
-      orcaVersion={handlers.orcaVersion}
+      lanyVersion={handlers.lanyVersion}
       refreshing={handlers.refreshing}
       fit={variant === 'compact'}
       onInstall={() => {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
+import type { LanyHooks } from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
 import type { Project, ProjectUpdateArgs } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -44,7 +44,7 @@ type ProjectSettingsSubpageViewProps = {
   subpage: ProjectSettingsSubpage
   repo: Repo
   project: Project | null
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LanyHooks | null
   selectedHostId: ExecutionHostId
   settings: GlobalSettings | null
   repoOwnerSettings: GlobalSettings | null

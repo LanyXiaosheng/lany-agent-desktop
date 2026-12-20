@@ -11,10 +11,10 @@ afterEach(() => {
 
 async function runRmAgainstKeptHost(kept: RuntimeWorktreeRemoveResult, json: boolean) {
   // Run outside any Lany Agent terminal or chat so the caller lookup makes no requests.
-  vi.stubEnv('ORCA_TERMINAL_HANDLE', '')
-  vi.stubEnv('ORCA_PANE_KEY', '')
-  vi.stubEnv('ORCA_AGENT_PANE', '')
-  vi.stubEnv('ORCA_AGENT_SESSION_ID', '')
+  vi.stubEnv('LANY_TERMINAL_HANDLE', '')
+  vi.stubEnv('LANY_PANE_KEY', '')
+  vi.stubEnv('LANY_AGENT_PANE', '')
+  vi.stubEnv('LANY_AGENT_SESSION_ID', '')
   vi.spyOn(RuntimeClient.prototype, 'call').mockImplementation(async (method) => {
     const result =
       method === 'worktree.show'

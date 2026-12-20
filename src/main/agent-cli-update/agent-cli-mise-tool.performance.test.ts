@@ -1,4 +1,4 @@
-import type * as ProcessHost from '@orca/process-host'
+import type * as ProcessHost from '@lany/process-host'
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -13,7 +13,7 @@ const { runProcess, resolveCliCommandAsync, launchEnv } = vi.hoisted(() => {
   }
 })
 
-vi.mock('@orca/process-host', async (importOriginal) => ({
+vi.mock('@lany/process-host', async (importOriginal) => ({
   ...(await importOriginal<typeof ProcessHost>()),
   runProcess
 }))
@@ -24,7 +24,7 @@ vi.mock('../runtime/agent-session/launch/structured-agent-launch-support', () =>
   resolveHostStructuredAgentLaunchEnvironment: async () => launchEnv
 }))
 vi.mock('../lany-profiles/profile-storage-paths', () => ({
-  getProfileUserDataPath: () => join(tmpdir(), 'orca-profile')
+  getProfileUserDataPath: () => join(tmpdir(), 'lany-profile')
 }))
 vi.mock('../acp/launch/acp-launch-registry', () => ({ acpLaunchSpecFor: () => null }))
 vi.mock('./agent-cli-system-package', () => ({ systemPackageFor: async () => null }))

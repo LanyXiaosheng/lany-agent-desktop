@@ -1,39 +1,39 @@
-import type { OrcadManagedRuntimeStatus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import type { LanydManagedRuntimeStatus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
-import type { OrcadActivationTransaction } from '../activation/lanyd-activation-transaction'
-import { readOrcadActivationTransaction } from '../activation/lanyd-activation-transaction-store'
+import type { LanydActivationTransaction } from '../activation/lanyd-activation-transaction'
+import { readLanydActivationTransaction } from '../activation/lanyd-activation-transaction-store'
 import {
-  requireManagedOrcadEnvironment,
-  resolveLinkedOrcadContext
+  requireManagedLanydEnvironment,
+  resolveLinkedLanydContext
 } from './lanyd-managed-runtime-context'
-import { currentManagedOrcadUpdateDeferral } from './lanyd-managed-update-deferrals'
-import { findIncompleteManagedOrcadMigration } from './lanyd-managed-migration-status'
+import { currentManagedLanydUpdateDeferral } from './lanyd-managed-update-deferrals'
+import { findIncompleteManagedLanydMigration } from './lanyd-managed-migration-status'
 import { collectManagedTerminalCensus } from './lanyd-terminal-census-client'
-import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import { UNVERIFIABLE_LANYD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { bundledManagedOrcadVersion } from './lanyd-managed-auto-update'
-import { availableManagedOrcadUpdate } from './lanyd-managed-update-decision'
+import { bundledManagedLanydVersion } from './lanyd-managed-auto-update'
+import { availableManagedLanydUpdate } from './lanyd-managed-update-decision'
 
 /** Read host records without repairing them. */
-export async function getManagedOrcadRuntimeStatus(
+export async function getManagedLanydRuntimeStatus(
   userDataPath: string,
   selector: string,
   signal?: AbortSignal,
   options: { terminalCensus?: boolean } = {}
-): Promise<OrcadManagedRuntimeStatus> {
-  const { environment, deployment } = await requireManagedOrcadEnvironment(userDataPath, selector)
+): Promise<LanydManagedRuntimeStatus> {
+  const { environment, deployment } = await requireManagedLanydEnvironment(userDataPath, selector)
   const { status, record, serverTarget } = await runTargetLifecycle(
     deployment.sshTargetId,
     async () => {
-      const context = await resolveLinkedOrcadContext(environment, deployment, signal)
+      const context = await resolveLinkedLanydContext(environment, deployment, signal)
       const record = context.activationRecord
-      const transaction = await readOrcadActivationTransaction({
+      const transaction = await readLanydActivationTransaction({
         conn: context.connection,
         host: context.host,
         remoteHome: context.remoteHome,
         signal
       })
-      const status: OrcadManagedRuntimeStatus = {
+      const status: LanydManagedRuntimeStatus = {
         environmentId: environment.id,
         sshTargetId: context.target.id,
         activeVersion: record.active,
@@ -44,20 +44,20 @@ export async function getManagedOrcadRuntimeStatus(
         recovery: transaction ? managedRecoveryStatus(transaction) : null,
         terminals:
           options.terminalCensus === false
-            ? UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+            ? UNVERIFIABLE_LANYD_TERMINAL_CENSUS
             : await collectManagedTerminalCensus(userDataPath, environment, record),
         migration: migrationStatus(userDataPath, environment.id),
-        deferredUpdate: currentManagedOrcadUpdateDeferral(environment.id, record)
+        deferredUpdate: currentManagedLanydUpdateDeferral(environment.id, record)
       }
       return { status, record, serverTarget: context.serverTarget }
     }
   )
   // Outside the host queue: hashing the local template must not hold up host actions.
   // A local template fault hides only the offer, never the host's status.
-  const candidateVersion = await bundledManagedOrcadVersion(serverTarget).catch(() => null)
+  const candidateVersion = await bundledManagedLanydVersion(serverTarget).catch(() => null)
   return {
     ...status,
-    availableUpdate: availableManagedOrcadUpdate({
+    availableUpdate: availableManagedLanydUpdate({
       record,
       candidateVersion,
       appVersion: getAppEnvironment().getVersion(),
@@ -67,8 +67,8 @@ export async function getManagedOrcadRuntimeStatus(
 }
 
 function managedRecoveryStatus(
-  transaction: OrcadActivationTransaction
-): NonNullable<OrcadManagedRuntimeStatus['recovery']> {
+  transaction: LanydActivationTransaction
+): NonNullable<LanydManagedRuntimeStatus['recovery']> {
   switch (transaction.operation) {
     case 'activate':
       return {
@@ -97,8 +97,8 @@ function managedRecoveryStatus(
 function migrationStatus(
   userDataPath: string,
   environmentId: string
-): OrcadManagedRuntimeStatus['migration'] {
-  const migration = findIncompleteManagedOrcadMigration(userDataPath, environmentId)
+): LanydManagedRuntimeStatus['migration'] {
+  const migration = findIncompleteManagedLanydMigration(userDataPath, environmentId)
   return migration
     ? { migrationId: migration.migrationId, phase: migration.phase, startedAt: migration.startedAt }
     : null

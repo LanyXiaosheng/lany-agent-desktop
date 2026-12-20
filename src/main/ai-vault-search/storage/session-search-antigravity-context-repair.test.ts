@@ -9,10 +9,10 @@ import { SessionSearchStore } from './session-search-store'
 
 // The title v1.4.308 indexed for this transcript.
 const V1_4_308_TITLE =
-  '<orca_context>mentioned /repo/auth.ts</orca_context> Investigate login timeout'
+  '<lany_context>mentioned /repo/auth.ts</lany_context> Investigate login timeout'
 
 it('rereads an Antigravity search row indexed with its Lany Agent context block once', async () => {
-  const harness = await openSessionSearchIndexerHarness('orca-antigravity-context-repair')
+  const harness = await openSessionSearchIndexerHarness('lany-antigravity-context-repair')
   const home = join(harness.root, 'provider-home')
   const brain = join(home, '.gemini', 'antigravity-cli', 'brain')
   await writeAntigravityTranscript(brain, 'ag-1', [
@@ -21,7 +21,7 @@ it('rereads an Antigravity search row indexed with its Lany Agent context block 
       type: 'USER_INPUT',
       created_at: '2026-12-01T10:00:00.000Z',
       content:
-        '<USER_REQUEST><orca_context>mentioned /repo/auth.ts</orca_context>\n\nInvestigate login timeout</USER_REQUEST>'
+        '<USER_REQUEST><lany_context>mentioned /repo/auth.ts</lany_context>\n\nInvestigate login timeout</USER_REQUEST>'
     },
     {
       source: 'MODEL',
@@ -51,7 +51,7 @@ it('rereads an Antigravity search row indexed with its Lany Agent context block 
     await indexAndReadTitles()
     harness.write((db) => {
       db.prepare('UPDATE sessions SET title = ?').run(V1_4_308_TITLE)
-      db.prepare('DELETE FROM meta WHERE key = ?').run('antigravity_orca_context_files_version')
+      db.prepare('DELETE FROM meta WHERE key = ?').run('antigravity_lany_context_files_version')
     })
 
     expect(await indexAndReadTitles()).toEqual([{ title: 'Investigate login timeout' }])

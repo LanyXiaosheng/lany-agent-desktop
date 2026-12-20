@@ -10,8 +10,8 @@ import { AutomationEditorDialog, type AutomationDraft } from './AutomationEditor
 
 const REPO: Repo = {
   id: 'repo-1',
-  path: '/Users/me/orca',
-  displayName: 'orca',
+  path: '/Users/me/lany',
+  displayName: 'lany',
   badgeColor: '',
   addedAt: 1
 }

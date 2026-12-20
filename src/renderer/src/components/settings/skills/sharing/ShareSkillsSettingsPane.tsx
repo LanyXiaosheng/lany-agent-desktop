@@ -1,12 +1,12 @@
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useOrcaProfileAuthStatusRefresh } from '@/components/lany-profiles/use-lany-profile-auth-status-refresh'
+import { useLanyProfileAuthStatusRefresh } from '@/components/lany-profiles/use-lany-profile-auth-status-refresh'
 import { useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../../lany-profiles/LanySignInProgress'
+import { LanySignInButton, LanySignInWaitNotice } from '../../../lany-profiles/LanySignInProgress'
 import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
 import {
   getHostSettingUnsupportedNote,
@@ -29,7 +29,7 @@ export function ShareSkillsSettingsPane({
   const openSkillsSharedLinks = appStoreActions.openSkillsSharedLinks
   const settings = useAppStoreKey('settings')
   const updateSettings = appStoreActions.updateSettings
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const authStatus = useAppStoreKey('lanyProfileAuthStatus')
   const signedIn = authStatus?.state === 'connected'
   const isWebClient = isWebClientLocation()
   const hostLabel = usePickedSettingsHostName() ?? getLocalExecutionHostLabel()
@@ -82,7 +82,7 @@ export function ShareSkillsSettingsPane({
     )
   }
 
-  useOrcaProfileAuthStatusRefresh()
+  useLanyProfileAuthStatusRefresh()
 
   const steps: HowToStep[] = [
     {
@@ -175,13 +175,13 @@ export function ShareSkillsSettingsPane({
               </p>
             </div>
             {!isWebClient ? (
-              <OrcaSignInButton size="sm" disabled={authStatus?.configured !== true}>
+              <LanySignInButton size="sm" disabled={authStatus?.configured !== true}>
                 {authStatus?.state === 'reconnect-required'
                   ? t('auto.components.settings.shareSkills.signInAgain', 'Sign in again')
                   : t('auto.components.settings.shareSkills.signIn', 'Sign in to Lany Agent')}
-              </OrcaSignInButton>
+              </LanySignInButton>
             ) : null}
-            {!isWebClient ? <OrcaSignInWaitNotice className="basis-full" /> : null}
+            {!isWebClient ? <LanySignInWaitNotice className="basis-full" /> : null}
           </section>
         ) : null}
 

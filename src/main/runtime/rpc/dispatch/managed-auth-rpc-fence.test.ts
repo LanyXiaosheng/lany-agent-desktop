@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/lany-profiles/lany-profiles'
+import { createDefaultLocalLanyProfile } from '../../../../shared/lany-profiles/lany-profiles'
 import { initializeActiveTeamProfile } from '../../../lany-profiles/cloud-auth/active-team-capabilities'
 import {
   resetManagedPolicyStateForTests,
@@ -15,8 +15,8 @@ afterEach(() => {
 
 describe('managedAuthRpcFence', () => {
   it('blocks non-auth RPCs when device is managed and signed out, while allowing auth methods', () => {
-    const profile = createDefaultLocalOrcaProfile(1)
-    initializeActiveTeamProfile('/tmp/orca-test', profile)(undefined)
+    const profile = createDefaultLocalLanyProfile(1)
+    initializeActiveTeamProfile('/tmp/lany-test', profile)(undefined)
     setManagedPolicyStateForTests({
       status: 'active',
       policy: {
@@ -27,7 +27,7 @@ describe('managedAuthRpcFence', () => {
       }
     })
 
-    expect(isRpcMethodAllowedUnderManagedGate('orcaAccount.signIn.start')).toBe(true)
+    expect(isRpcMethodAllowedUnderManagedGate('lanyAccount.signIn.start')).toBe(true)
     expect(isRpcMethodAllowedUnderManagedGate('status.get')).toBe(true)
     expect(isRpcMethodAllowedUnderManagedGate('workspace.list')).toBe(false)
 
@@ -37,7 +37,7 @@ describe('managedAuthRpcFence', () => {
 
     expect(
       managedAuthRpcFence(
-        { id: '1', method: 'orcaAccount.signIn.start', params: {}, authToken: 'test' },
+        { id: '1', method: 'lanyAccount.signIn.start', params: {}, authToken: 'test' },
         META
       )
     ).toBeNull()

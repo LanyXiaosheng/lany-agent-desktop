@@ -3,7 +3,7 @@ import {
   sessionWorkerIsRunning,
   type OrchestrationSessionWorkerState
 } from '../../shared/orchestration-session-workers'
-import { BOT_ORCA_CLI } from './bot-preamble'
+import { BOT_LANY_CLI } from './bot-preamble'
 import {
   quotePosixDoubleQuotedUnlessPlain,
   quotePosixShellUnlessPlain
@@ -26,9 +26,9 @@ export function cleanBotWorkText(text: string): string {
 
 export function botWorkTurnNote({ row, worker, workspace }: BotWorkCheck): string {
   const send = (dispatchId: string) =>
-    `\`${BOT_ORCA_CLI} orchestration send --to dispatch:${dispatchId}\``
+    `\`${BOT_LANY_CLI} orchestration send --to dispatch:${dispatchId}\``
   if (!worker) {
-    return `[Orca: this conversation's code work belongs to worker dispatch:${row.dispatchId}, whose state can't be read now. Send follow-ups on this work to it with ${send(row.dispatchId)}; a new, unrelated request may start a new worker.]`
+    return `[Lany: this conversation's code work belongs to worker dispatch:${row.dispatchId}, whose state can't be read now. Send follow-ups on this work to it with ${send(row.dispatchId)}; a new, unrelated request may start a new worker.]`
   }
   const where = workspace ? ` in ${cleanBotWorkText(workspace.name)}` : ''
   const on = worker.hostName ? ` on ${cleanBotWorkText(worker.hostName)}` : ''
@@ -38,7 +38,7 @@ export function botWorkTurnNote({ row, worker, workspace }: BotWorkCheck): strin
     const worktree = worker.worktreeId
       ? ` --worktree ${quotePosixShellUnlessPlain(`id:${worker.worktreeId}`)}`
       : ''
-    return `[Orca: this conversation's code work belongs to ${who}. Its server takes no follow-ups for it, so start a new worker in its workspace: \`${BOT_ORCA_CLI} orchestration worker-start --on ${quotePosixDoubleQuotedUnlessPlain(cleanBotWorkText(worker.hostName ?? worker.host))}${worktree} --spec '...'\`.]`
+    return `[Lany: this conversation's code work belongs to ${who}. Its server takes no follow-ups for it, so start a new worker in its workspace: \`${BOT_LANY_CLI} orchestration worker-start --on ${quotePosixDoubleQuotedUnlessPlain(cleanBotWorkText(worker.hostName ?? worker.host))}${worktree} --spec '...'\`.]`
   }
-  return `[Orca: this conversation's code work belongs to ${who}. Send follow-ups on this work to it with ${send(worker.dispatchId)}; a new, unrelated request may start a new worker.]`
+  return `[Lany: this conversation's code work belongs to ${who}. Send follow-ups on this work to it with ${send(worker.dispatchId)}; a new, unrelated request may start a new worker.]`
 }

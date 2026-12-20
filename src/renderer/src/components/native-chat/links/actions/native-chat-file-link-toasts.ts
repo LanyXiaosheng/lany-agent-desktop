@@ -47,10 +47,10 @@ export function showFileLinkUnresolvedToast(pathText: string): void {
 }
 
 /** An explicit "Open in Lany Agent Browser" that showed no page; it never falls back to the editor silently. */
-export function showFileOrcaBrowserOpenFailureToast(filePath: string): void {
+export function showFileLanyBrowserOpenFailureToast(filePath: string): void {
   toast.error(
     translate(
-      'components.native-chat.fileLinks.orcaBrowserFailed',
+      'components.native-chat.fileLinks.lanyBrowserFailed',
       "Couldn't open {{value0}} in the Lany Agent Browser",
       { value0: filePath.split(/[\\/]/).pop() || filePath }
     )

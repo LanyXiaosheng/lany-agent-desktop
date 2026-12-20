@@ -14,44 +14,44 @@ import { readOpenCodeDatabase } from '../opencode/sqlite/session-scanner-opencod
 import type { TranscriptMessageSink } from '../../transcripts/session-transcript-consumers'
 import { transcriptMessagesFromDecodedMessage } from '../../transcripts/session-transcript-message-content'
 import type {
-  OrcaJournalCaptureResume,
-  OrcaJournalCaptureValue
+  LanyJournalCaptureResume,
+  LanyJournalCaptureValue
 } from './lany-journal-sqlite-protocol'
 import {
-  createOrcaJournalPrefixHasher,
-  updateOrcaJournalPrefixHash,
-  verifyOrcaJournalPrefixHash,
-  type OrcaJournalPrefixScope
+  createLanyJournalPrefixHasher,
+  updateLanyJournalPrefixHash,
+  verifyLanyJournalPrefixHash,
+  type LanyJournalPrefixScope
 } from './session-scanner-lany-journal-prefix-hash'
 import {
   buildRowDecoder,
   buildTailSeqColumn,
   createJournalAccumulator,
   populatePreviewMetadata,
-  readOrcaJournalVisibleMessages,
+  readLanyJournalVisibleMessages,
   VISIBLE_MESSAGE_WHERE,
-  type OrcaJournalReadArgs
+  type LanyJournalReadArgs
 } from './session-scanner-lany-journal-sqlite-read'
 
-type OrcaJournalCaptureArgs = Omit<OrcaJournalReadArgs, 'fullFirstUserPrompt'> & {
-  resume?: OrcaJournalCaptureResume
+type LanyJournalCaptureArgs = Omit<LanyJournalReadArgs, 'fullFirstUserPrompt'> & {
+  resume?: LanyJournalCaptureResume
 }
 
-type OrcaJournalCaptureOutcome = {
+type LanyJournalCaptureOutcome = {
   session: AiVaultSession | null
   mode: 'append' | 'replace'
   committedSequence: number
   prefixHash?: string
 }
 
-type CaptureContext = OrcaJournalPrefixScope & {
-  args: OrcaJournalCaptureArgs
+type CaptureContext = LanyJournalPrefixScope & {
+  args: LanyJournalCaptureArgs
   sink: TranscriptMessageSink
   projection: string
   decodeRow: ReturnType<typeof buildRowDecoder>
 }
 
-const EMPTY_OUTCOME: OrcaJournalCaptureOutcome = {
+const EMPTY_OUTCOME: LanyJournalCaptureOutcome = {
   session: null,
   mode: 'replace',
   committedSequence: 0
@@ -71,7 +71,7 @@ function streamVisibleMessages(
        ORDER BY sequence ASC, sequence_index ASC, ordinal ASC LIMIT ?`
     )
     .all(
-      ctx.args.orcaSessionId,
+      ctx.args.lanySessionId,
       ctx.header.epoch,
       ...ctx.floorParams,
       ...(afterSequence === null ? [] : [afterSequence]),
@@ -84,7 +84,7 @@ function streamVisibleMessages(
   }
   for (const raw of rows) {
     const record = asRecord(raw)
-    updateOrcaJournalPrefixHash(hasher, record)
+    updateLanyJournalPrefixHash(hasher, record)
     const decoded = ctx.decodeRow(record)
     for (const message of decoded ? transcriptMessagesFromDecodedMessage(decoded) : []) {
       ctx.sink.push(message)
@@ -99,7 +99,7 @@ function visibleSession(ctx: CaptureContext): AiVaultSession | null {
   accumulator.messageCount = ctx.messageCount
   populatePreviewMetadata({
     db: ctx.db,
-    orcaSessionId: args.orcaSessionId,
+    lanySessionId: args.lanySessionId,
     visible: ctx,
     projection: ctx.projection,
     fullFirstUserPrompt: false,
@@ -110,13 +110,13 @@ function visibleSession(ctx: CaptureContext): AiVaultSession | null {
   return finalized && { ...finalized, resumeCommand: '' }
 }
 
-function captureOrcaJournalSessionInSnapshot(
+function captureLanyJournalSessionInSnapshot(
   db: SyncDatabase,
-  args: OrcaJournalCaptureArgs,
+  args: LanyJournalCaptureArgs,
   sink: TranscriptMessageSink
-): OrcaJournalCaptureOutcome {
-  const visible = readOrcaJournalVisibleMessages(db, {
-    orcaSessionId: args.orcaSessionId,
+): LanyJournalCaptureOutcome {
+  const visible = readLanyJournalVisibleMessages(db, {
+    lanySessionId: args.lanySessionId,
     folderWorkspacePathsById: args.folderWorkspacePathsById
   })
   if (!visible) {
@@ -132,13 +132,13 @@ function captureOrcaJournalSessionInSnapshot(
     sink,
     tailSeqColumn,
     projection: `item_id, sequence, sequence_index, ordinal, revision, payload_json${tailSeqColumn}`,
-    decodeRow: buildRowDecoder(db, hasTailTable, args.orcaSessionId, header.epoch)
+    decodeRow: buildRowDecoder(db, hasTailTable, args.lanySessionId, header.epoch)
   }
   const resume = args.resume
   // The hash covers epoch and /clear floor, so a fork or new /clear mismatches and replaces every visible message.
-  const verifiedPrefix = resume ? verifyOrcaJournalPrefixHash({ ...ctx, resume }) : null
+  const verifiedPrefix = resume ? verifyLanyJournalPrefixHash({ ...ctx, resume }) : null
   const afterSequence = verifiedPrefix && resume ? resume.afterSequence : null
-  const hasher = verifiedPrefix ?? createOrcaJournalPrefixHasher(header.epoch, contextFloor)
+  const hasher = verifiedPrefix ?? createLanyJournalPrefixHasher(header.epoch, contextFloor)
   streamVisibleMessages(ctx, hasher, afterSequence)
   const session = visibleSession(ctx)
   if (!session) {
@@ -152,9 +152,9 @@ function captureOrcaJournalSessionInSnapshot(
   }
 }
 
-export function captureOrcaJournalSqliteSession(
-  args: OrcaJournalCaptureArgs
-): OrcaJournalCaptureValue {
+export function captureLanyJournalSqliteSession(
+  args: LanyJournalCaptureArgs
+): LanyJournalCaptureValue {
   if (!existsSync(args.dbPath)) {
     return { ...EMPTY_OUTCOME, messages: [] }
   }
@@ -165,7 +165,7 @@ export function captureOrcaJournalSqliteSession(
         timedSqliteStatement(args.onSnapshot, () => {
           db.exec('BEGIN')
           try {
-            return captureOrcaJournalSessionInSnapshot(db, args, sink)
+            return captureLanyJournalSessionInSnapshot(db, args, sink)
           } finally {
             db.exec('ROLLBACK')
           }

@@ -4,7 +4,7 @@ import {
   recoverableOrchestrationArgs,
   resolveOrchestrationCliExecutable
 } from './orchestration-recovery-command'
-import { quoteWindowsCmdArgument } from '@orca/process-host/windows-command-line'
+import { quoteWindowsCmdArgument } from '@lany/process-host/windows-command-line'
 import {
   escapePowerShellNativeArgQuotesExpression,
   quotePowerShellLiteral,
@@ -235,7 +235,7 @@ export function renderResolvedOrchestrationCommand(
   env: NodeJS.ProcessEnv = process.env
 ): string {
   const parts = parseCommandLine(command)
-  if (parts?.[0] !== 'lany' && parts?.[0] !== 'orca') {
+  if (parts?.[0] !== 'lany' && parts?.[0] !== 'lany') {
     return command
   }
   return renderCommand([executable, ...parts.slice(1)], platform, env)
@@ -301,7 +301,7 @@ function stripUnsafeRetryAdvice(message: string, requestId: string): string {
     .replace(` Orchestration mutation request ID: ${requestId}.`, '')
 }
 
-/** Receipts name recovery commands as `orca …`; resolve them for this install before any output, JSON included. */
+/** Receipts name recovery commands as `lany …`; resolve them for this install before any output, JSON included. */
 export function withResolvedNextCommands<T extends { nextCommands?: string[] }>(receipt: T): T {
   return receipt.nextCommands
     ? {

@@ -1,31 +1,31 @@
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
-import type { OrcadManagedRuntimeStatus } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
-import { createManagedOrcadEnvironment } from '../../../managed-server/lifecycle/lanyd-runtime-deployment'
-import { getManagedOrcadRuntimeStatus } from '../../../managed-server/lifecycle/lanyd-runtime-status'
+import type { LanydManagedRuntimeStatus } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import { createManagedLanydEnvironment } from '../../../managed-server/lifecycle/lanyd-runtime-deployment'
+import { getManagedLanydRuntimeStatus } from '../../../managed-server/lifecycle/lanyd-runtime-status'
 
-export function registerOrcadRuntimeLifecycleHandlers(
+export function registerLanydRuntimeLifecycleHandlers(
   options: {
     getUserDataPath: () => string
   },
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
-    'runtimeEnvironments:deployOrcad',
+    'runtimeEnvironments:deployLanyd',
     async (_event, args: { name: string; sshTargetId: string; force?: boolean }) =>
-      createManagedOrcadEnvironment(options.getUserDataPath(), {
+      createManagedLanydEnvironment(options.getUserDataPath(), {
         name: requiredString(args?.name, 'Server name'),
         sshTargetId: requiredString(args?.sshTargetId, 'SSH target'),
         force: args?.force === true
       })
   )
   ipc.handle(
-    'runtimeEnvironments:getOrcadStatus',
+    'runtimeEnvironments:getLanydStatus',
     (
       _event,
       args: { selector: string; terminalCensus?: false }
-    ): Promise<OrcadManagedRuntimeStatus> =>
-      getManagedOrcadRuntimeStatus(
+    ): Promise<LanydManagedRuntimeStatus> =>
+      getManagedLanydRuntimeStatus(
         options.getUserDataPath(),
         requiredString(args?.selector, 'Server'),
         undefined,

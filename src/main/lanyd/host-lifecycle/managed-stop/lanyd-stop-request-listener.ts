@@ -3,26 +3,26 @@ import { unlinkSync, watch, type FSWatcher } from 'node:fs'
 import { access, constants } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import {
-  ORCAD_STOP_REQUEST_FILENAME,
-  type OrcadManagedStopContext,
-  type OrcadManagedStopRequest
+  LANYD_STOP_REQUEST_FILENAME,
+  type LanydManagedStopContext,
+  type LanydManagedStopRequest
 } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 import {
-  orcadManagedStopRequestPath,
-  validateOrcadManagedStopRequest
+  lanydManagedStopRequestPath,
+  validateLanydManagedStopRequest
 } from './lanyd-managed-stop-request'
-import { claimOrcadManagedStopDecision } from './lanyd-managed-stop-decision'
-import { cancelOrcadManagedStop } from './lanyd-managed-stop-cancellation'
+import { claimLanydManagedStopDecision } from './lanyd-managed-stop-decision'
+import { cancelLanydManagedStop } from './lanyd-managed-stop-cancellation'
 import {
-  holdOrcadTerminalAdmissionUntilExit,
-  ownsOrcadStopAdmissionFence
+  holdLanydTerminalAdmissionUntilExit,
+  ownsLanydStopAdmissionFence
 } from './lanyd-stop-terminal-admission'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import { watchedDirectoryDeletionCheck } from '../../../../shared/file-watch/windows-deleted-directory-watch'
-import { ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS } from './lanyd-stop-deadlines'
-import { runBoundedOrcadStopPrepare } from './lanyd-bounded-stop-prepare'
+import { LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS } from './lanyd-stop-deadlines'
+import { runBoundedLanydStopPrepare } from './lanyd-bounded-stop-prepare'
 
-export type OrcadStopRequestListener = { close(): void }
+export type LanydStopRequestListener = { close(): void }
 
 const DEFAULT_POLL_INTERVAL_MS = 1_000
 
@@ -31,7 +31,7 @@ function listenForRequest<T>(
   consume: (path: string) => T | null,
   onRequest: (request: T) => void,
   pollIntervalMs: number
-): OrcadStopRequestListener {
+): LanydStopRequestListener {
   let closed = false
   let lastFailure: string | null = null
   const check = (): void => {
@@ -92,25 +92,25 @@ function listenForRequest<T>(
   }
 }
 
-export function installOrcadStopRequestListeners(
-  onRequest: (managedStop?: OrcadManagedStopRequest) => void,
+export function installLanydStopRequestListeners(
+  onRequest: (managedStop?: LanydManagedStopRequest) => void,
   options: {
     installRoot: string
-    managedStop?: OrcadManagedStopContext
+    managedStop?: LanydManagedStopContext
     /** Optional bounded preparation before onRequest; callers may instead prepare inside shutdown. */
-    beforeManagedStop?: (request: OrcadManagedStopRequest, signal: AbortSignal) => Promise<void>
+    beforeManagedStop?: (request: LanydManagedStopRequest, signal: AbortSignal) => Promise<void>
     prepareDeadlineMs?: number
     pollIntervalMs?: number
   }
-): OrcadStopRequestListener {
+): LanydStopRequestListener {
   const pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS
   const prepareDeadlineMs = Math.max(
     0,
-    options.prepareDeadlineMs ?? ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS
+    options.prepareDeadlineMs ?? LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS
   )
   // Initial checks can close listeners synchronously before setup returns.
   let closed = false
-  const listeners: OrcadStopRequestListener[] = []
+  const listeners: LanydStopRequestListener[] = []
   const close = (): void => {
     closed = true
     for (const listener of listeners) {
@@ -124,7 +124,7 @@ export function installOrcadStopRequestListeners(
       }
       listeners.push(
         listenForRequest(
-          join(options.installRoot, ORCAD_STOP_REQUEST_FILENAME),
+          join(options.installRoot, LANYD_STOP_REQUEST_FILENAME),
           (path) => {
             try {
               unlinkSync(path)
@@ -153,21 +153,21 @@ export function installOrcadStopRequestListeners(
     const prepare = options.beforeManagedStop
     listeners.push(
       listenForRequest(
-        orcadManagedStopRequestPath(managedStop.instance),
+        lanydManagedStopRequestPath(managedStop.instance),
         (path) => {
-          const request = validateOrcadManagedStopRequest(managedStop, path)
-          const decision = claimOrcadManagedStopDecision(request, 'dispatched', () =>
-            ownsOrcadStopAdmissionFence(request)
+          const request = validateLanydManagedStopRequest(managedStop, path)
+          const decision = claimLanydManagedStopDecision(request, 'dispatched', () =>
+            ownsLanydStopAdmissionFence(request)
           )
           if (decision !== 'dispatched') {
-            cancelOrcadManagedStop(request, decision)
+            cancelLanydManagedStop(request, decision)
             if (decision === 'canceled') {
-              throw new Error('orcad_managed_stop_canceled')
+              throw new Error('lanyd_managed_stop_canceled')
             }
             return null
           }
           if (request.admissionDeadline !== undefined) {
-            holdOrcadTerminalAdmissionUntilExit()
+            holdLanydTerminalAdmissionUntilExit()
           }
           return request
         },
@@ -177,7 +177,7 @@ export function installOrcadStopRequestListeners(
             onRequest(request)
             return
           }
-          void runBoundedOrcadStopPrepare(
+          void runBoundedLanydStopPrepare(
             (signal) => prepare(request, signal),
             prepareDeadlineMs,
             `[lanyd] managed stop preparation exceeded ${prepareDeadlineMs}ms — continuing shutdown`

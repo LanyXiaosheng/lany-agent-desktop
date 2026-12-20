@@ -1,12 +1,12 @@
 import { app } from 'electron'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import { agentSessionRecordStoreHostServing } from '../../runtime/agent-session/records/agent-session-record-store-serving'
 import { isHostShuttingDown } from '../quit/host-shutdown-state'
 import { mainProcessState as state } from '../main-process-state'
 import { provideManagedAgentDetection } from '../../runtime/rpc/methods/host-management/managed-copy-detection'
 import {
-  admitOrcadProviderRelaySpawn,
-  bindOrcadStopTerminalAdmission
+  admitLanydProviderRelaySpawn,
+  bindLanydStopTerminalAdmission
 } from '../../lanyd/host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
 import { installHostDaemonProviderRelayRoute } from '../../provider-relay/host-daemon-provider-relay-route'
 
@@ -18,7 +18,7 @@ let windowFence: Promise<unknown> = Promise.resolve()
 /** Serve boots the saved-chat writer now; desktop waits for the first-window fence, so window creation keeps the disk. */
 export function beginChatJournalStartup(
   runtime: Pick<
-    OrcaRuntimeService,
+    LanyRuntimeService,
     'beginStructuredAgentSessionStartupOpen' | 'terminalUpdateAdmission'
   >,
   serveMode: boolean
@@ -26,14 +26,14 @@ export function beginChatJournalStartup(
   // Detection counts Lany Agent's copies from launch, before the release reclaim in chatJournalHostServing.
   provideManagedAgentDetection()
   if (serveMode) {
-    bindOrcadStopTerminalAdmission(runtime.terminalUpdateAdmission)
+    bindLanydStopTerminalAdmission(runtime.terminalUpdateAdmission)
     // Before the journal opens: kept chats are judged against the daemon from their first read.
     installHostDaemonProviderRelayRoute({
       daemonReady: () => state.localPtyProviderStartupReady,
       appVersion: app.getVersion(),
       settings: () => state.store?.getSettings(),
       bots: () => state.store?.getBots() ?? null,
-      admitSpawn: admitOrcadProviderRelaySpawn
+      admitSpawn: admitLanydProviderRelaySpawn
     })
     runtime.beginStructuredAgentSessionStartupOpen(serving.promise)
     return

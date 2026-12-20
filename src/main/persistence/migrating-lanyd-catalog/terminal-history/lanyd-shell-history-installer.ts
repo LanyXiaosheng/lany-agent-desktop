@@ -13,8 +13,8 @@ import {
   statSync
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { ORCAD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
-import type { OrcadMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { LANYD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
+import type { LanydMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import { projectGroupIdFromRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
@@ -27,41 +27,41 @@ import { resolveUnixPaneShellPath } from '../../../daemon/shell-readiness/shell-
 import { resolveUnixShellPath } from '../../../providers/local-pty/local-pty-executable-spawn'
 import { readHistoryMeta, resolveShellKind } from '../../../pty/history/terminal-history'
 import {
-  getOrcadMigrationReceivedBlobPath,
-  listOrcadMigrationReceivedBlobNames
+  getLanydMigrationReceivedBlobPath,
+  listLanydMigrationReceivedBlobNames
 } from '../blob-transfer/lanyd-migration-blob-staging'
 import {
-  ORCAD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES,
-  parseOrcadMigrationShellHistoryHeader,
-  parseOrcadMigrationShellHistoryKey,
+  LANYD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES,
+  parseLanydMigrationShellHistoryHeader,
+  parseLanydMigrationShellHistoryKey,
   shellHistoryFileName,
-  type OrcadMigrationShellHistoryShell
+  type LanydMigrationShellHistoryShell
 } from './lanyd-migration-shell-history-format'
-import type { OrcadMigrationRequestIdentity } from '../blob-transfer/lanyd-migration-staged-file'
+import type { LanydMigrationRequestIdentity } from '../blob-transfer/lanyd-migration-staged-file'
 
 type ShellHistoryCatalog = Pick<
-  OrcadMigrationManifest['payload'],
+  LanydMigrationManifest['payload'],
   'repositories' | 'projectGroups' | 'folderWorkspaces'
 >
 
-export function assertOrcadMigrationShellHistoryValid(
+export function assertLanydMigrationShellHistoryValid(
   key: string,
   path: string,
   catalog: ShellHistoryCatalog
 ): void {
-  const { worktreeId } = parseOrcadMigrationShellHistoryHeader(
+  const { worktreeId } = parseLanydMigrationShellHistoryHeader(
     key,
-    readHead(path, ORCAD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES),
+    readHead(path, LANYD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES),
     statSync(path).size
   )
   // Refuse foreign-worktree history before commit to avoid silently losing it.
   if (!catalogOwnsWorktree(catalog, worktreeId)) {
-    throw new Error('orcad_migration_shell_history_worktree_not_migrated')
+    throw new Error('lanyd_migration_shell_history_worktree_not_migrated')
   }
 }
 
-export type OrcadShellHistoryInstall = {
-  migration: OrcadMigrationRequestIdentity
+export type LanydShellHistoryInstall = {
+  migration: LanydMigrationRequestIdentity
   root: string
   /** This host's getHistoryRoot(). */
   historyRoot: string
@@ -73,14 +73,14 @@ export type OrcadShellHistoryInstall = {
 }
 
 /** Defer live-shell histories to avoid exit-time overwrite; retain failed blobs and retry other files. */
-export function installOrcadMigrationShellHistory(install: OrcadShellHistoryInstall): void {
+export function installLanydMigrationShellHistory(install: LanydShellHistoryInstall): void {
   let firstError: unknown = null
-  for (const key of listOrcadMigrationReceivedBlobNames(
+  for (const key of listLanydMigrationReceivedBlobNames(
     install.root,
     install.migration,
     'shell-history'
   )) {
-    if (!ORCAD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].key.test(key)) {
+    if (!LANYD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].key.test(key)) {
       continue
     }
     try {
@@ -97,21 +97,21 @@ export function installOrcadMigrationShellHistory(install: OrcadShellHistoryInst
 type ReceivedShellHistory = {
   worktreeId: string
   worktreeHash: string
-  shell: OrcadMigrationShellHistoryShell
+  shell: LanydMigrationShellHistoryShell
   sha256: string
   history: Buffer
 }
 
-function installOne(install: OrcadShellHistoryInstall, key: string): void {
-  const path = getOrcadMigrationReceivedBlobPath(install.root, install.migration, {
+function installOne(install: LanydShellHistoryInstall, key: string): void {
+  const path = getLanydMigrationReceivedBlobPath(install.root, install.migration, {
     blobKind: 'shell-history',
     key
   })
   const bytes = readFileSync(path)
   let moved: ReceivedShellHistory
   try {
-    const header = parseOrcadMigrationShellHistoryHeader(key, bytes, bytes.length)
-    const { worktreeHash, shell } = parseOrcadMigrationShellHistoryKey(key)
+    const header = parseLanydMigrationShellHistoryHeader(key, bytes, bytes.length)
+    const { worktreeHash, shell } = parseLanydMigrationShellHistoryKey(key)
     moved = {
       worktreeId: header.worktreeId,
       worktreeHash,
@@ -196,7 +196,7 @@ function writeMeta(directory: string, moved: ReceivedShellHistory, now: number):
 }
 
 /** Map login history to the pane's bash/zsh shell; null lets the caller preserve the source format. */
-function paneHistoryShell(paneShellPath: () => string): OrcadMigrationShellHistoryShell | null {
+function paneHistoryShell(paneShellPath: () => string): LanydMigrationShellHistoryShell | null {
   const kind = resolveShellKind(paneShellPath())
   return kind === 'zsh' || kind === 'bash' ? kind : null
 }

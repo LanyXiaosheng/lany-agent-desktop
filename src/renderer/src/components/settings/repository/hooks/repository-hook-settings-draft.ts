@@ -1,6 +1,6 @@
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
+  LanyHooks,
   RepoHookSettings
 } from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -38,7 +38,7 @@ export function getLocalHookFields(
           ),
       placeholder: t(
         'auto.components.settings.RepositoryHooksSection.a3fc966677',
-        '# e.g. pnpm install cp "$ORCA_ROOT_PATH/.env" "$ORCA_WORKTREE_PATH/.env"'
+        '# e.g. pnpm install cp "$LANY_ROOT_PATH/.env" "$LANY_WORKTREE_PATH/.env"'
       )
     },
     {
@@ -55,7 +55,7 @@ export function getLocalHookFields(
           ),
       placeholder: t(
         'auto.components.settings.RepositoryHooksSection.9b821fa19d',
-        '# e.g. echo "Cleaning up $ORCA_WORKSPACE_NAME"'
+        '# e.g. echo "Cleaning up $LANY_WORKSPACE_NAME"'
       )
     }
   ]
@@ -129,7 +129,7 @@ export type HookYamlPresentation = {
 }
 
 export function renderYamlScriptPreview(
-  hooks: OrcaHooks | null,
+  hooks: LanyHooks | null,
   support: Pick<HookYamlPresentation, 'archive' | 'issueCommand'>
 ): string {
   const formatScript = (key: string, command?: string): string =>

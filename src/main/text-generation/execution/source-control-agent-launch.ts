@@ -1,11 +1,11 @@
 import { isAbsolute } from 'node:path'
 import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 import {
   withCliRuntimeOnPath,
   resolveCliCommand
 } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
-import { ORCA_AGENT_HOOKS_DISABLED_ENV } from '../../../shared/agent-hook-listener/transport/agent-hook-suppression-env'
+import { LANY_AGENT_HOOKS_DISABLED_ENV } from '../../../shared/agent-hook-listener/transport/agent-hook-suppression-env'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { wslAwareSpawn } from '../../git/command-runner/host-routing/wsl-aware-spawn'
 import { AGENT_PANE_HOOK_ENV_KEYS } from '../../ipc/pty/host-env/spawn-env-keys'
@@ -35,7 +35,7 @@ const WSL_LAUNCHER_ENV_KEYS = [
 
 const BACKGROUND_HOOK_ENV_KEYS = new Set<string>([
   ...AGENT_PANE_HOOK_ENV_KEYS,
-  ORCA_AGENT_HOOKS_DISABLED_ENV
+  LANY_AGENT_HOOKS_DISABLED_ENV
 ])
 
 function buildWslLauncherEnv(explicitEnv: NodeJS.ProcessEnv | undefined): NodeJS.ProcessEnv {
@@ -79,7 +79,7 @@ export const spawnSourceControlAgent: SpawnSourceControlAgent = (input) => {
       delete spawnEnv[key]
     }
   }
-  spawnEnv[ORCA_AGENT_HOOKS_DISABLED_ENV] = '1'
+  spawnEnv[LANY_AGENT_HOOKS_DISABLED_ENV] = '1'
   if (process.platform === 'win32' && wslDistro) {
     // Apply command assignments after guest login-shell setup, never to the Windows launcher.
     const commandEntries = Object.entries(input.commandEnv ?? {}).filter(
@@ -112,7 +112,7 @@ export const spawnSourceControlAgent: SpawnSourceControlAgent = (input) => {
         // Profiles may restore pane identity; clear it in the guest before invoking the agent.
         wslShellCommand: [
           `command unset ${AGENT_PANE_HOOK_ENV_KEYS.join(' ')}`,
-          `command export ${ORCA_AGENT_HOOKS_DISABLED_ENV}=1`,
+          `command export ${LANY_AGENT_HOOKS_DISABLED_ENV}=1`,
           ...exportStatements,
           quotePosixShell(assignments.length ? '/usr/bin/env' : input.binary)
         ].join(' && '),

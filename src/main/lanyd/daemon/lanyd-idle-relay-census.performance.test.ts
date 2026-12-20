@@ -9,11 +9,11 @@ import {
   replaceDaemonProvider
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
 import {
-  collectOrcadTerminalCensus,
-  listOrcadDaemonWork
+  collectLanydTerminalCensus,
+  listLanydDaemonWork
 } from '../diagnostics/lanyd-terminal-census'
 import { createRelayCensusDaemon } from './lanyd-relay-census.test-fixture'
-import { countLiveOrcadDaemonSessions } from './lanyd-daemon-retirement'
+import { countLiveLanydDaemonSessions } from './lanyd-daemon-retirement'
 import { DaemonClient } from '../../daemon/transport/client/daemon-client'
 import { discoverNewerProtocolHolds } from '../../daemon/providers/routing/daemon-newer-protocol-hold'
 import { newerDaemonRelayClients } from '../../daemon/providers/routing/daemon-newer-protocol-relay-clients'
@@ -227,11 +227,11 @@ it.skipIf(process.platform === 'win32')(
       )
       const expectedCalls = ['current listSessions', 'legacy listSessions', 'legacy relayList']
       for (rows of [100, 1000]) {
-        await expect(countLiveOrcadDaemonSessions()).resolves.toBe(rows + 1)
+        await expect(countLiveLanydDaemonSessions()).resolves.toBe(rows + 1)
         expect(calls.splice(0).sort()).toEqual(expectedCalls)
         expect(legacyBudget).toBeGreaterThan(0)
         expect(legacyBudget).toBeLessThanOrEqual(5_000)
-        await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({
+        await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({
           liveRelays: rows + 1,
           daemonProtocolVersions: [PROTOCOL_VERSION - 1, PROTOCOL_VERSION]
         })
@@ -270,10 +270,10 @@ it.skipIf(process.platform === 'win32')(
         }
         return connect.call(this, budget)
       })
-      await expect(listOrcadDaemonWork(current.adapter, 0)).resolves.toBeNull()
+      await expect(listLanydDaemonWork(current.adapter, 0)).resolves.toBeNull()
       expect(probes.size).toBe(0)
       for (let request = 0; request < 3; request++) {
-        await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({ liveRelays: 0 })
+        await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({ liveRelays: 0 })
         expect(consumer.isConnected()).toBe(false)
         expect([...probes].filter((probe) => probe.isConnected())).toHaveLength(0)
       }
@@ -296,7 +296,7 @@ it.skipIf(process.platform === 'win32')(
         return reply
       })
       await expect(
-        listOrcadDaemonWork(current.adapter, undefined, abort.signal)
+        listLanydDaemonWork(current.adapter, undefined, abort.signal)
       ).resolves.toBeNull()
       expect(heldBudget).toBeGreaterThan(0)
       expect(heldBudget).toBeLessThanOrEqual(5_000)
@@ -306,7 +306,7 @@ it.skipIf(process.platform === 'win32')(
       const relay = await retained.spawn('shared-consumer')
       await consumer.request('relayAttach', { relayId: relay.relayId, fromSeq: 0 })
       retained.advanceLifecycle(120_000)
-      await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({ liveRelays: 1 })
+      await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({ liveRelays: 1 })
       expect([...probes].filter((probe) => probe.isConnected())).toHaveLength(0)
       await expect(consumer.request('relayList', {})).resolves.toMatchObject({
         relays: [{ relayId: relay.relayId, attached: true }]
@@ -319,7 +319,7 @@ it.skipIf(process.platform === 'win32')(
     } finally {
       vi.restoreAllMocks()
       consumer?.disconnect()
-      await discoverNewerProtocolHolds('/no-orca-relay-census-test-endpoint')
+      await discoverNewerProtocolHolds('/no-lany-relay-census-test-endpoint')
       newerDaemonRelayClients()
       await disconnectDaemon()
     }

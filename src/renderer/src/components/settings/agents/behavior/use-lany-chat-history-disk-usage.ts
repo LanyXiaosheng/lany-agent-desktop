@@ -10,16 +10,16 @@ import {
   subscribeWindowParkVisibility
 } from '@/lib/window-activity/window-park-visibility'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { OrcaChatHistoryDiskUsage } from '../../../../../../shared/workspace-cleanup/lany-chat-history-disk-usage'
+import type { LanyChatHistoryDiskUsage } from '../../../../../../shared/workspace-cleanup/lany-chat-history-disk-usage'
 
 const DISK_USAGE_TIMEOUT_MS = 10_000
 
 /** What the host's Lany Agent chat history takes; null until read, or when the host can't say. */
-export function useOrcaChatHistoryDiskUsage(
+export function useLanyChatHistoryDiskUsage(
   owner: RuntimeClientTarget,
   /** False while settings search hides the row: skips the RPC until visible. */
   shown: boolean
-): OrcaChatHistoryDiskUsage | null {
+): LanyChatHistoryDiskUsage | null {
   const environmentId = runtimeTargetEnvironmentId(owner)
   const ownerKey = environmentId ?? 'local'
   const windowVisible = useSyncExternalStore(
@@ -31,7 +31,7 @@ export function useOrcaChatHistoryDiskUsage(
   const [state, setState] = useState<{
     ownerKey: string
     revision: number
-    usage: OrcaChatHistoryDiskUsage | null
+    usage: LanyChatHistoryDiskUsage | null
   } | null>(null)
   const readRevision = state?.ownerKey === ownerKey ? state.revision : null
 
@@ -51,9 +51,9 @@ export function useOrcaChatHistoryDiskUsage(
     }
     const target = runtimeTargetForOwnerEnvironment(environmentId)
     let current = true
-    void callRuntimeRpc<OrcaChatHistoryDiskUsage>(
+    void callRuntimeRpc<LanyChatHistoryDiskUsage>(
       target,
-      'workspaceCleanup.orcaChatHistoryDiskUsage',
+      'workspaceCleanup.lanyChatHistoryDiskUsage',
       undefined,
       { timeoutMs: DISK_USAGE_TIMEOUT_MS }
     ).then(

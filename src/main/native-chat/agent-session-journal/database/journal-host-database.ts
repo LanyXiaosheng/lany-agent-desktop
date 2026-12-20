@@ -28,8 +28,8 @@ export function journalDomainDatabasePath(stateDirectory: string): string {
 export const JOURNAL_LEGACY_CONVERTED_BY = 'journal.legacy-converted-by.v1'
 
 /** This host's own release: the desktop's, or the bundle lanyd stamps for itself at start. */
-export function journalRunningOrcaVersion(): string | null {
-  return process.env.ORCA_APP_VERSION?.trim() || null
+export function journalRunningLanyVersion(): string | null {
+  return process.env.LANY_APP_VERSION?.trim() || null
 }
 
 /** What journal collaborators need from a connection owner; the SQL writer supplies its own. */

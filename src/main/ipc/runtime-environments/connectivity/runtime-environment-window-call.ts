@@ -12,10 +12,10 @@ import {
   callRuntimeEnvironment
 } from '../requests/runtime-environment-transport-routing'
 import { rendererOrchestrationEnvelope } from '../connections/runtime-environment-shared-control-envelope'
-import { withWslOrcadAccountEnv } from '../../../wsl/lanyd/wsl-lanyd-account-env'
+import { withWslLanydAccountEnv } from '../../../wsl/lanyd/wsl-lanyd-account-env'
 import {
-  observeWslOrcadHostResponse,
-  wslOrcadHostSupports
+  observeWslLanydHostResponse,
+  wslLanydHostSupports
 } from '../../../wsl/lanyd/wsl-lanyd-host-environments'
 import {
   isHostSpawnFencedForWslMoveUndo,
@@ -105,12 +105,12 @@ export async function callFromWindow(
     callParams
   )
   // Every renderer request to a paired host passes this account environment boundary.
-  const accounts = await withWslOrcadAccountEnv({
+  const accounts = await withWslLanydAccountEnv({
     environmentId: environment.id,
     method: args.method,
     params: callParams,
     hostSupports: (capability) =>
-      wslOrcadHostSupports(environment.id, capability, () =>
+      wslLanydHostSupports(environment.id, capability, () =>
         callRuntimeEnvironment(
           getUserDataPath(),
           environment.id,
@@ -161,7 +161,7 @@ export async function callFromWindow(
     }
     throw error
   }
-  observeWslOrcadHostResponse(environment.id, args.method, response)
+  observeWslLanydHostResponse(environment.id, args.method, response)
   recordAnswer?.(environment, args.method, response)
   return isRuntimeEnvironmentManuallyDisconnected(environment.id)
     ? manuallyDisconnectedResponse(environment)

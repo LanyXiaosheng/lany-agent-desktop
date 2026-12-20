@@ -35,7 +35,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     usage: 'lany status [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
-      "caller.orcaSessionId is this agent's Lany Agent session ID, as Lany Agent resolved it, when the agent runs as a Lany Agent session; otherwise caller is omitted."
+      "caller.lanySessionId is this agent's Lany Agent session ID, as Lany Agent resolved it, when the agent runs as a Lany Agent session; otherwise caller is omitted."
     ],
     examples: ['lany status', 'lany status --json']
   },

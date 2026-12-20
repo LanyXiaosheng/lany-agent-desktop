@@ -23,7 +23,7 @@ import { setStructuredAgentSessionHost } from '../../../native-chat/agent-sessio
 import { agentSessionRecordFixture } from '../../../native-chat/testing/agent-session-record-test-fixture'
 import { openTestAgentSessionDatabase } from '../../agent-session/records/agent-session-record-store-test-harness'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 import { botItemMailId, sendBotItemMail } from './bots-items-mail'
 
 const HOME = '54889ba4-947c-4531-8221-8ab6aea262a9'
@@ -50,7 +50,7 @@ afterEach(async () => {
 })
 
 async function createRig() {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-item-self-echo-'))
+  const dir = await mkdtemp(join(tmpdir(), 'lany-item-self-echo-'))
   const itemDbPath = join(dir, 'items.sqlite')
   const orchDbPath = join(dir, 'orchestration.sqlite')
 
@@ -184,7 +184,7 @@ async function createRig() {
   let openedJournals = await mountHost()
   const wakes: { to: string; type: string }[] = []
 
-  const makeRuntime = (): OrcaRuntimeService =>
+  const makeRuntime = (): LanyRuntimeService =>
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: exercises sendBotItemMail against real item, orchestration, and journal SQLite stores.
     ({
       getOrchestrationDb: () => mail,
@@ -230,7 +230,7 @@ async function createRig() {
               .map((link) => ({ kind: link.kind, ref: link.ref, pr: null }))
           }))
       }
-    }) as unknown as OrcaRuntimeService
+    }) as unknown as LanyRuntimeService
 
   let runtime = makeRuntime()
 
@@ -364,7 +364,7 @@ describe('sendBotItemMail same-bot sibling-chat self-echoes', () => {
     ])
   })
 
-  it('inserts orca:items mail and wakes immediately for owner answers including askedInConversation', async () => {
+  it('inserts lany:items mail and wakes immediately for owner answers including askedInConversation', async () => {
     const rig = await createRig()
     const { uid } = rig.items.add(
       {
@@ -409,9 +409,9 @@ describe('sendBotItemMail same-bot sibling-chat self-echoes', () => {
     const sent = rig.mail.getMessageById(botItemMailId(owed!.id))
     expect(sent).toBeDefined()
     expect(sent?.from_handle).toBe(BOT_ITEM_MAIL_SENDER)
-    expect(sent?.to_handle).toBe(`orca_session_id:${THREAD}`)
+    expect(sent?.to_handle).toBe(`lany_session_id:${THREAD}`)
     expect(JSON.parse(sent!.payload!)).toMatchObject({ askedInConversation: THREAD })
-    expect(rig.wakes).toEqual([{ to: `orca_session_id:${THREAD}`, type: 'status' }])
+    expect(rig.wakes).toEqual([{ to: `lany_session_id:${THREAD}`, type: 'status' }])
 
     const notes = await rig.readNotes(THREAD)
     expect(notes).toHaveLength(1)
@@ -422,7 +422,7 @@ describe('sendBotItemMail same-bot sibling-chat self-echoes', () => {
     })
   })
 
-  it('inserts orca:items mail and wakes immediately for a mixed batch with same-bot and owner changes', async () => {
+  it('inserts lany:items mail and wakes immediately for a mixed batch with same-bot and owner changes', async () => {
     const rig = await createRig()
     const { uid } = rig.items.add(
       {
@@ -456,12 +456,12 @@ describe('sendBotItemMail same-bot sibling-chat self-echoes', () => {
     expect(sent?.subject).toContain('Your owner')
     expect(sent?.body).toContain('Drafted changelog section.')
     expect(sent?.body).toContain('Include the migration callout too.')
-    expect(rig.wakes).toEqual([{ to: `orca_session_id:${HOME}`, type: 'status' }])
+    expect(rig.wakes).toEqual([{ to: `lany_session_id:${HOME}`, type: 'status' }])
 
     expect(await rig.readNotes(HOME)).toEqual([])
   })
 
-  it("inserts orca:items mail and wakes immediately for another bot's change without writing a non-ask note", async () => {
+  it("inserts lany:items mail and wakes immediately for another bot's change without writing a non-ask note", async () => {
     const rig = await createRig()
     const { uid } = rig.items.add(
       {
@@ -485,7 +485,7 @@ describe('sendBotItemMail same-bot sibling-chat self-echoes', () => {
     expect(sent).toBeDefined()
     expect(sent?.from_handle).toBe(BOT_ITEM_MAIL_SENDER)
     expect(sent?.subject).toContain('Another agent linked to it')
-    expect(rig.wakes).toEqual([{ to: `orca_session_id:${HOME}`, type: 'status' }])
+    expect(rig.wakes).toEqual([{ to: `lany_session_id:${HOME}`, type: 'status' }])
 
     expect(await rig.readNotes(HOME)).toEqual([])
   })

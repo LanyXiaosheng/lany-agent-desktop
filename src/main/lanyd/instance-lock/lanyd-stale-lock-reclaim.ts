@@ -6,23 +6,23 @@ import { hostname } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
 import {
-  acquireOrcadInstanceLock,
-  ORCAD_LOCK_FILE_NAME,
-  type OrcadInstanceLockHooks
+  acquireLanydInstanceLock,
+  LANYD_LOCK_FILE_NAME,
+  type LanydInstanceLockHooks
 } from './lanyd-instance-lock'
-import { parseOrcadInstanceLockRecord, type OrcadLockRecord } from './lanyd-instance-lock-record'
+import { parseLanydInstanceLockRecord, type LanydLockRecord } from './lanyd-instance-lock-record'
 import { readBoundedLockFile } from './lanyd-instance-lock-reclaim'
 import {
-  currentOrcadPeerMachine,
-  orcadLockHolderLocality,
-  type OrcadPeerMachine
+  currentLanydPeerMachine,
+  lanydLockHolderLocality,
+  type LanydPeerMachine
 } from './lanyd-lock-holder-locality'
-import { ORCAD_LOCK_FRESH_MS, orcadLockPeer, orcadLockSelf } from './lanyd-lock-clone-machine'
+import { LANYD_LOCK_FRESH_MS, lanydLockPeer, lanydLockSelf } from './lanyd-lock-clone-machine'
 import {
   sameBootForeignNamespaceRefusal,
-  type OrcadEndedNamespaceReclaimHooks
+  type LanydEndedNamespaceReclaimHooks
 } from './lanyd-lock-ended-pid-namespace'
-import { orcadDataRootIsOnLocalDisk } from './lanyd-data-root-locality'
+import { lanydDataRootIsOnLocalDisk } from './lanyd-data-root-locality'
 import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import { resolveUserDataPath } from '../host-runtime/lanyd-app-paths'
 import { readRuntimeMetadata } from '../../runtime/rpc/server/runtime-metadata'
@@ -31,21 +31,21 @@ import {
   runtimeSocketDirs
 } from '../../runtime/rpc/server/runtime-rpc-socket-metadata'
 import {
-  ORCAD_RECLAIM_STALE_LOCK_FLAG,
-  ORCAD_STALE_LOCK_DATA_ROOT_FLAG,
-  ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG,
-  ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES,
-  type OrcadReclaimHintRuntime,
-  type OrcadStaleLockEvidence,
-  type OrcadStaleLockReclaimStatus
+  LANYD_RECLAIM_STALE_LOCK_FLAG,
+  LANYD_STALE_LOCK_DATA_ROOT_FLAG,
+  LANYD_STALE_LOCK_EXPECT_NONCE_FLAG,
+  LANYD_STALE_LOCK_RECLAIM_EXIT_CODES,
+  type LanydReclaimHintRuntime,
+  type LanydStaleLockEvidence,
+  type LanydStaleLockReclaimStatus
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stale-lock-reclaim'
 
 const ENDPOINT_PROBE_TIMEOUT_MS = 1_500
 
 /** Silent requires OS-confirmed absence of a listener; errors leave ownership unknown. */
-export type OrcadEndpointProbe = 'answers' | 'silent' | 'unknown'
+export type LanydEndpointProbe = 'answers' | 'silent' | 'unknown'
 
-export type OrcadStaleLockReclaimHooks = OrcadEndedNamespaceReclaimHooks & {
+export type LanydStaleLockReclaimHooks = LanydEndedNamespaceReclaimHooks & {
   now?: () => number
   hostname?: () => string
   bootId?: () => string | null
@@ -53,35 +53,35 @@ export type OrcadStaleLockReclaimHooks = OrcadEndedNamespaceReclaimHooks & {
   bootStartedAtMs?: () => number | null
   machineIdentity?: () => string | null
   dataRootIsOnLocalDisk?: (dataRoot: string) => boolean
-  probeEndpoint?: (endpoint: string) => Promise<OrcadEndpointProbe>
-  lockHooks?: OrcadInstanceLockHooks
+  probeEndpoint?: (endpoint: string) => Promise<LanydEndpointProbe>
+  lockHooks?: LanydInstanceLockHooks
 }
 
-export type OrcadStaleLockReclaimResult = {
-  status: OrcadStaleLockReclaimStatus
+export type LanydStaleLockReclaimResult = {
+  status: LanydStaleLockReclaimStatus
   exitCode: number
   lockPath: string
   message: string
-  evidence?: OrcadStaleLockEvidence
+  evidence?: LanydStaleLockEvidence
 }
 
-export async function reclaimStaleOrcadInstanceLock(
+export async function reclaimStaleLanydInstanceLock(
   dataRoot: string,
   options: {
     yes: boolean
     expectNonce?: string
-    hintRuntime: OrcadReclaimHintRuntime | null
+    hintRuntime: LanydReclaimHintRuntime | null
   },
-  hooks: OrcadStaleLockReclaimHooks = {}
-): Promise<OrcadStaleLockReclaimResult> {
-  const lockPath = join(dataRoot, ORCAD_LOCK_FILE_NAME)
+  hooks: LanydStaleLockReclaimHooks = {}
+): Promise<LanydStaleLockReclaimResult> {
+  const lockPath = join(dataRoot, LANYD_LOCK_FILE_NAME)
   const result = (
-    status: OrcadStaleLockReclaimStatus,
+    status: LanydStaleLockReclaimStatus,
     message: string,
-    evidence?: OrcadStaleLockEvidence
-  ): OrcadStaleLockReclaimResult => ({
+    evidence?: LanydStaleLockEvidence
+  ): LanydStaleLockReclaimResult => ({
     status,
-    exitCode: ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES[status],
+    exitCode: LANYD_STALE_LOCK_RECLAIM_EXIT_CODES[status],
     lockPath,
     message,
     ...(evidence ? { evidence } : {})
@@ -93,18 +93,18 @@ export async function reclaimStaleOrcadInstanceLock(
       ? result(
           'none',
           `No lanyd instance lock at ${lockPath}. If a start reported a lock in another data ` +
-            `root, re-run with ${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} and the directory it named.`
+            `root, re-run with ${LANYD_STALE_LOCK_DATA_ROOT_FLAG} and the directory it named.`
         )
       : result('refused', `The lock ${lockPath} cannot be read. Check it by hand.`)
   }
-  const holder = parseOrcadInstanceLockRecord(contents)
+  const holder = parseLanydInstanceLockRecord(contents)
   if (!holder) {
     return result('refused', `The lock ${lockPath} is not a complete record. Check it by hand.`)
   }
   if (options.expectNonce !== undefined && holder.nonce !== options.expectNonce) {
     return result('refused', 'The lock changed after you checked it. Check it again.')
   }
-  const peerSelf = currentOrcadPeerMachine(hooks)
+  const peerSelf = currentLanydPeerMachine(hooks)
   const checked = await checkStaleLock(dataRoot, lockPath, holder, peerSelf, hooks)
   if ('refusal' in checked) {
     return result('refused', `${checked.refusal} Not reclaiming ${lockPath}.`)
@@ -126,7 +126,7 @@ export async function reclaimStaleOrcadInstanceLock(
   }
   try {
     // Normal acquisition rechecks identity and atomically reclaims only this record.
-    acquireOrcadInstanceLock(dataRoot, {
+    acquireLanydInstanceLock(dataRoot, {
       ...hooks.lockHooks,
       reclaimHintRuntime: options.hintRuntime,
       // Also reclaim abandoned reclaimers from earlier boots of this host.
@@ -144,17 +144,17 @@ export async function reclaimStaleOrcadInstanceLock(
 async function checkStaleLock(
   dataRoot: string,
   lockPath: string,
-  holder: OrcadLockRecord,
-  peerSelf: OrcadPeerMachine,
-  hooks: OrcadStaleLockReclaimHooks
-): Promise<{ refusal: string } | { evidence: OrcadStaleLockEvidence }> {
+  holder: LanydLockRecord,
+  peerSelf: LanydPeerMachine,
+  hooks: LanydStaleLockReclaimHooks
+): Promise<{ refusal: string } | { evidence: LanydStaleLockEvidence }> {
   const bootId = peerSelf.bootId ?? null
   // Judge as a normal start does, so "a normal start reclaims it" stays true.
-  const self = orcadLockSelf(peerSelf, (hooks.now ?? Date.now)(), hooks.bootStartedAtMs?.())
+  const self = lanydLockSelf(peerSelf, (hooks.now ?? Date.now)(), hooks.bootStartedAtMs?.())
   const platform = hooks.platform ?? process.platform
-  const peer = orcadLockPeer(holder, lockPath)
-  const dataRootLocal = () => (hooks.dataRootIsOnLocalDisk ?? orcadDataRootIsOnLocalDisk)(dataRoot)
-  const locality = orcadLockHolderLocality(peer, self, dataRootLocal, platform)
+  const peer = lanydLockPeer(holder, lockPath)
+  const dataRootLocal = () => (hooks.dataRootIsOnLocalDisk ?? lanydDataRootIsOnLocalDisk)(dataRoot)
+  const locality = lanydLockHolderLocality(peer, self, dataRootLocal, platform)
   if (locality === 'local') {
     return {
       refusal:
@@ -182,14 +182,14 @@ async function checkStaleLock(
   }
   const now = (hooks.now ?? Date.now)()
   const writtenMs = Math.max(Date.parse(holder.acquiredAt), statOrNull(lockPath)?.mtimeMs ?? now)
-  if (!(now - writtenMs >= ORCAD_LOCK_FRESH_MS)) {
-    return { refusal: `The lock is less than ${ORCAD_LOCK_FRESH_MS / 60_000} minutes old.` }
+  if (!(now - writtenMs >= LANYD_LOCK_FRESH_MS)) {
+    return { refusal: `The lock is less than ${LANYD_LOCK_FRESH_MS / 60_000} minutes old.` }
   }
   const endpoints = await holderEndpoints(dataRoot, holder.pid)
   if (!endpoints) {
     return { refusal: 'The runtime record in the data root cannot be read.' }
   }
-  const probe = hooks.probeEndpoint ?? probeOrcadEndpoint
+  const probe = hooks.probeEndpoint ?? probeLanydEndpoint
   for (const endpoint of endpoints) {
     const answer = await probe(endpoint)
     if (answer === 'answers') {
@@ -236,7 +236,7 @@ async function holderEndpoints(dataRoot: string, pid: number): Promise<string[] 
   return [...endpoints]
 }
 
-export function probeOrcadEndpoint(endpoint: string): Promise<OrcadEndpointProbe> {
+export function probeLanydEndpoint(endpoint: string): Promise<LanydEndpointProbe> {
   let target: { path: string } | { host: string; port: number }
   try {
     const url = /^wss?:\/\//u.test(endpoint) ? new URL(endpoint) : null
@@ -250,7 +250,7 @@ export function probeOrcadEndpoint(endpoint: string): Promise<OrcadEndpointProbe
   }
   return new Promise((resolve) => {
     const socket = createConnection(target)
-    const finish = (answer: OrcadEndpointProbe): void => {
+    const finish = (answer: LanydEndpointProbe): void => {
       clearTimeout(timer)
       socket.destroy()
       resolve(answer)
@@ -280,25 +280,25 @@ function statOrNull(path: string): { mtimeMs: number } | null {
   }
 }
 
-export function printOrcadStaleLockReclaimResult(
-  result: OrcadStaleLockReclaimResult,
+export function printLanydStaleLockReclaimResult(
+  result: LanydStaleLockReclaimResult,
   json: boolean
 ): void {
   const output = json ? JSON.stringify(result) : result.message
   ;(json || result.status === 'reclaimed' ? console.log : console.error)(output)
 }
 
-export async function runOrcadStaleLockReclaimCommandAndExit(argv: string[]): Promise<never> {
+export async function runLanydStaleLockReclaimCommandAndExit(argv: string[]): Promise<never> {
   const args = argv.slice(1)
   const json = args.includes('--json')
-  const valueFlags = [ORCAD_STALE_LOCK_DATA_ROOT_FLAG, ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG]
+  const valueFlags = [LANYD_STALE_LOCK_DATA_ROOT_FLAG, LANYD_STALE_LOCK_EXPECT_NONCE_FLAG]
   const valueIndexes = valueFlags.map((flag) => args.indexOf(flag)).filter((index) => index !== -1)
   const valueOf = (flag: string): string | undefined => {
     const index = args.indexOf(flag)
     return index === -1 ? undefined : (args[index + 1] ?? '')
   }
-  const dataRoot = valueOf(ORCAD_STALE_LOCK_DATA_ROOT_FLAG) ?? resolveUserDataPath()
-  const expectNonce = valueOf(ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG)
+  const dataRoot = valueOf(LANYD_STALE_LOCK_DATA_ROOT_FLAG) ?? resolveUserDataPath()
+  const expectNonce = valueOf(LANYD_STALE_LOCK_EXPECT_NONCE_FLAG)
   const unknown = args.filter(
     (arg, index) =>
       !['--yes', '--json', ...valueFlags].includes(arg) && !valueIndexes.includes(index - 1)
@@ -308,15 +308,15 @@ export async function runOrcadStaleLockReclaimCommandAndExit(argv: string[]): Pr
     value !== undefined && (!value.trim() || value.startsWith('-'))
   if (!dataRoot || badValue(dataRoot) || badValue(expectNonce) || unknown.length) {
     console.error(
-      `Usage: lanyd ${ORCAD_RECLAIM_STALE_LOCK_FLAG} [${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} <dir>] [${ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG} <nonce>] [--yes] [--json]`
+      `Usage: lanyd ${LANYD_RECLAIM_STALE_LOCK_FLAG} [${LANYD_STALE_LOCK_DATA_ROOT_FLAG} <dir>] [${LANYD_STALE_LOCK_EXPECT_NONCE_FLAG} <nonce>] [--yes] [--json]`
     )
-    process.exit(ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES.refused)
+    process.exit(LANYD_STALE_LOCK_RECLAIM_EXIT_CODES.refused)
   }
-  const result = await reclaimStaleOrcadInstanceLock(dataRoot, {
+  const result = await reclaimStaleLanydInstanceLock(dataRoot, {
     yes: args.includes('--yes'),
     ...(expectNonce !== undefined ? { expectNonce } : {}),
     hintRuntime: { execPath: process.execPath, entry: process.argv[1] }
   })
-  printOrcadStaleLockReclaimResult(result, json)
+  printLanydStaleLockReclaimResult(result, json)
   process.exit(result.exitCode)
 }

@@ -58,7 +58,7 @@ describe('createManagedCommandMatcher ownership across Lany Agent hook builders'
       hooks: installed,
       sourcePath: '/Users/dev/.codex/hooks.json',
       material: { events: CODEX_EVENTS, command: posixCommand },
-      isOrcaCommand: matchesCodex,
+      isLanyCommand: matchesCodex,
       convertOlderForms: false
     })
     expect(settled.kind).toBe('settle')
@@ -79,7 +79,7 @@ describe('createManagedCommandMatcher ownership across Lany Agent hook builders'
       hooks: duplicated,
       sourcePath: '/Users/dev/.codex/hooks.json',
       material: { events: CODEX_EVENTS, command: posixCommand },
-      isOrcaCommand: matchesCodex,
+      isLanyCommand: matchesCodex,
       convertOlderForms: false
     })
     expect(pruned.kind).toBe('prune')
@@ -105,7 +105,7 @@ describe('createManagedCommandMatcher ownership across Lany Agent hook builders'
     const legacyWindowsPs = wrapWindowsPowerShellEncodedCommand(
       `[Console]::InputEncoding = New-Object System.Text.UTF8Encoding; $OutputEncoding = [Console]::InputEncoding; ${buildWindowsHookPowerShellCommand(
         'C:\\Users\\dev\\.lany\\agent-hooks\\cursor-hook.cmd',
-        { ORCA_CURSOR_HOOK_RESPONSE: '{"continue":true}' },
+        { LANY_CURSOR_HOOK_RESPONSE: '{"continue":true}' },
         { fallbackStdout: '{"continue":true}' }
       )}`
     )
@@ -150,7 +150,7 @@ describe('createManagedCommandMatcher ownership across Lany Agent hook builders'
     expect(
       matchesCopilot(
         wrapWindowsHookCommand('C:\\Users\\Jane Doe\\.lany\\agent-hooks\\copilot-hook.cmd', {
-          ORCA_COPILOT_HOOK_EVENT: 'SessionStart'
+          LANY_COPILOT_HOOK_EVENT: 'SessionStart'
         })
       )
     ).toBe(true)
@@ -161,13 +161,13 @@ describe('createManagedCommandMatcher ownership across Lany Agent hook builders'
         wrapPosixHookCommand(
           '/Users/dev/.lany/agent-hooks/kiro-hook.sh',
           {},
-          { exitOutsideOrca: true }
+          { exitOutsideLany: true }
         )
       )
     ).toBe(true)
     expect(
       matchesKiro(
-        `if defined ORCA_PANE_KEY ${wrapWindowsBatchHookCommand('C:\\Users\\Jane Doe\\.lany\\agent-hooks\\kiro-hook.cmd')}`
+        `if defined LANY_PANE_KEY ${wrapWindowsBatchHookCommand('C:\\Users\\Jane Doe\\.lany\\agent-hooks\\kiro-hook.cmd')}`
       )
     ).toBe(true)
 
@@ -193,7 +193,7 @@ describe('createManagedCommandMatcher ownership across Lany Agent hook builders'
     const matchesAntigravity = createManagedCommandMatcher('antigravity-hook.sh')
     const agyInner = wrapPosixHookCommand(
       '/Users/dev/.lany/agent-hooks/antigravity-hook.sh',
-      { ORCA_ANTIGRAVITY_EVENT: 'pre_tool_use' },
+      { LANY_ANTIGRAVITY_EVENT: 'pre_tool_use' },
       { fallbackStdout: '{}', stdinMayStayOpen: true }
     )
     expect(

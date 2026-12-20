@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import { prepareGroupPeerMailBinding } from '../../../../../bots/bot-group-peer-mail-binding'
 import {
   sessionCallerOf,
@@ -39,7 +39,7 @@ const NOTHING_SENT = { effectsApplied: false } as const
 /** `send --on <server>`: this Lany Agent carries the mail and keeps the conversation the replies come back on. */
 export async function sendPeerMail(args: {
   params: z.infer<typeof SendParams> & { on: string }
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   orchestrationCaller: OrchestrationEntryCaller | undefined
   attestedCaller: OrchestrationCompatibilityCallerAuthority | undefined
   orchestrationMutation: { callerFingerprint: string; requestId: string } | undefined
@@ -50,7 +50,7 @@ export async function sendPeerMail(args: {
   if (!to || /^(run|dispatch|task):/.test(to) || to.startsWith('@')) {
     throw new OrchestrationError(
       'invalid_argument',
-      `--on sends to one agent or bot on that server: --to term_…, orca_session_id:… or bot:<name>${to ? `, not ${to}` : ''}. Nothing was sent.`,
+      `--on sends to one agent or bot on that server: --to term_…, lany_session_id:… or bot:<name>${to ? `, not ${to}` : ''}. Nothing was sent.`,
       NOTHING_SENT
     )
   }

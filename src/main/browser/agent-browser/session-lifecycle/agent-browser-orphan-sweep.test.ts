@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ProcessResult, ProcessSpec } from '@orca/process-host/process-spec'
+import type { ProcessResult, ProcessSpec } from '@lany/process-host/process-spec'
 
 const runProcessMock = vi.fn<(spec: ProcessSpec) => Promise<ProcessResult>>()
-vi.mock('@orca/process-host', () => ({
+vi.mock('@lany/process-host', () => ({
   runProcess: (spec: ProcessSpec) => runProcessMock(spec)
 }))
 
 import { sweepOrphanedAgentBrowserSessions } from './agent-browser-orphan-sweep'
 
 const SWEEP_OPTIONS = {
-  binaryPath: '/opt/orca/agent-browser',
+  binaryPath: '/opt/lany/agent-browser',
   env: {},
   ownsSocketDirectory: true
 }
@@ -26,18 +26,18 @@ function processResult(overrides: Partial<ProcessResult> = {}): ProcessResult {
 }
 
 describe('sweepOrphanedAgentBrowserSessions', () => {
-  const originalDisableSweep = process.env.ORCA_DISABLE_AGENT_BROWSER_SWEEP
+  const originalDisableSweep = process.env.LANY_DISABLE_AGENT_BROWSER_SWEEP
 
   beforeEach(() => {
-    delete process.env.ORCA_DISABLE_AGENT_BROWSER_SWEEP
+    delete process.env.LANY_DISABLE_AGENT_BROWSER_SWEEP
     runProcessMock.mockReset()
   })
 
   afterEach(() => {
     if (originalDisableSweep === undefined) {
-      delete process.env.ORCA_DISABLE_AGENT_BROWSER_SWEEP
+      delete process.env.LANY_DISABLE_AGENT_BROWSER_SWEEP
     } else {
-      process.env.ORCA_DISABLE_AGENT_BROWSER_SWEEP = originalDisableSweep
+      process.env.LANY_DISABLE_AGENT_BROWSER_SWEEP = originalDisableSweep
     }
   })
 
@@ -48,36 +48,36 @@ describe('sweepOrphanedAgentBrowserSessions', () => {
           stdout: JSON.stringify({
             data: {
               sessions: [
-                'orca-tab-ok',
-                'orca-tab-exit-1',
-                'orca-tab-signaled',
-                'orca-tab-timed-out',
-                'orca-tab-spawn-error',
-                'orca-tab-after'
+                'lany-tab-ok',
+                'lany-tab-exit-1',
+                'lany-tab-signaled',
+                'lany-tab-timed-out',
+                'lany-tab-spawn-error',
+                'lany-tab-after'
               ]
             }
           })
         })
       }
       const sessionName = spec.args?.[1]
-      if (sessionName === 'orca-tab-exit-1') {
+      if (sessionName === 'lany-tab-exit-1') {
         return processResult({ code: 1 })
       }
-      if (sessionName === 'orca-tab-signaled') {
+      if (sessionName === 'lany-tab-signaled') {
         return processResult({ code: null, signal: 'SIGTERM' })
       }
-      if (sessionName === 'orca-tab-timed-out') {
+      if (sessionName === 'lany-tab-timed-out') {
         return processResult({ code: 0, timedOut: true })
       }
-      if (sessionName === 'orca-tab-spawn-error') {
+      if (sessionName === 'lany-tab-spawn-error') {
         throw new Error('spawn ENOENT')
       }
       return processResult()
     })
 
     await expect(sweepOrphanedAgentBrowserSessions(SWEEP_OPTIONS)).resolves.toEqual([
-      'orca-tab-ok',
-      'orca-tab-after'
+      'lany-tab-ok',
+      'lany-tab-after'
     ])
   })
 
@@ -85,7 +85,7 @@ describe('sweepOrphanedAgentBrowserSessions', () => {
     runProcessMock.mockResolvedValue(
       processResult({
         code: 1,
-        stdout: JSON.stringify({ data: { sessions: ['orca-tab-stale'] } })
+        stdout: JSON.stringify({ data: { sessions: ['lany-tab-stale'] } })
       })
     )
 

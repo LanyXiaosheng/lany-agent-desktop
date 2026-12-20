@@ -1,8 +1,8 @@
 // The runtime layer that decides when an agent question's asker is told its taker stopped without
 // answering: it reads each party's chat, terminal and deliveries for the question reconciler.
-import { OrcaRuntimeWithAgentTransitions } from './lany-runtime-agent-transitions'
-import { OrcaRuntimeWithSidebarTemporal } from '../sidebar-inputs/lany-runtime-sidebar-temporal'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LanyRuntimeWithAgentTransitions } from './lany-runtime-agent-transitions'
+import { LanyRuntimeWithSidebarTemporal } from '../sidebar-inputs/lany-runtime-sidebar-temporal'
+import { LANY_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import type { OrchestrationDb } from '../orchestration/db/orchestration-db'
 import {
   installQuestionReconciler,
@@ -17,16 +17,16 @@ import { mailTakerKey, sessionMailTaker } from '../orchestration/db/messages/mai
 import { isMailboxTerminalTakingInput } from '../orchestration/mailbox/routing/mailbox-owner'
 import { publishTerminalAgentAttention } from '../client/events/terminal-agent-attention-events'
 
-const OrcaRuntimeSidebarBase: typeof OrcaRuntimeWithAgentTransitions = ORCA_SIDEBAR_INPUTS_IS_MAIN
-  ? OrcaRuntimeWithSidebarTemporal
-  : OrcaRuntimeWithAgentTransitions
+const LanyRuntimeSidebarBase: typeof LanyRuntimeWithAgentTransitions = LANY_SIDEBAR_INPUTS_IS_MAIN
+  ? LanyRuntimeWithSidebarTemporal
+  : LanyRuntimeWithAgentTransitions
 
-export abstract class OrcaRuntimeWithAgentQuestions extends OrcaRuntimeSidebarBase {
+export abstract class LanyRuntimeWithAgentQuestions extends LanyRuntimeSidebarBase {
   /** Decides when an agent question's asker is told its taker stopped without answering. */
   questionReconciler: QuestionReconciler | null = null
   private stopQuestionReconciler: (() => void) | undefined
 
-  constructor(...args: ConstructorParameters<typeof OrcaRuntimeWithAgentTransitions>) {
+  constructor(...args: ConstructorParameters<typeof LanyRuntimeWithAgentTransitions>) {
     super(...args)
     // Why here: this layer is in every build's chain (the sidebar-inputs layers are not). A window
     // whose session mirrors are parked hears an agent finish or need input through this event.

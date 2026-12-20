@@ -14,7 +14,7 @@ import { installBackgroundRunAwakeHold } from '../power/background-run-awake-hol
 import { holdPowerSaveBlocker } from '../power/power-save-blocker-hold'
 import { holdWindowsAwakeWithFallback } from '../power/windows-power-request'
 import { isKeepAwakeBlockedByTeam } from '../power/keep-awake-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
 import { onTeamFeatureBlockChanged } from '../lany-profiles/cloud-auth/active-team-capabilities'
 import { readDesktopAwayState } from '../notifications/desktop-away-state'
 import {
@@ -114,7 +114,7 @@ export function initializeMainProcessObservers(store: Store): void {
   const unsubscribeHookStatus = bindAgentAwakeToHookStatus(agentHookServer, state.agentAwakeService)
   initializeSyntheticTitleRuntime()
   const unsubscribeKeepAwakePolicy = onTeamFeatureBlockChanged(
-    ORCA_CLOUD_TEAM_POLICY_FLAGS.keepAwake,
+    LANY_CLOUD_TEAM_POLICY_FLAGS.keepAwake,
     (blocked) => state.agentAwakeService?.setBlockedByTeam(blocked)
   )
   // WSL-host agents never reach the hook server; their host's own stream reports them on Windows.

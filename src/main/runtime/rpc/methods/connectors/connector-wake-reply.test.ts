@@ -66,10 +66,10 @@ const runtime = {
 const context = (sessionId: string) => ({
   runtime,
   orchestrationCaller: {
-    address: `orca_session_id:${sessionId}`,
+    address: `lany_session_id:${sessionId}`,
     terminalHandle: null,
     paneKey: null,
-    orcaSessionId: sessionId,
+    lanySessionId: sessionId,
     sessionId,
     workspaceId: 'w'
   }
@@ -91,7 +91,7 @@ const openedBy = (externalId: string | null, { claim = false }: { claim?: boolea
   }
   answered.mockResolvedValue([
     {
-      itemId: 'orca:m1',
+      itemId: 'lany:m1',
       revision: 0,
       sequence: 1,
       observedAt: 1,

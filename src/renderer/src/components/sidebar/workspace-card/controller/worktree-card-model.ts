@@ -141,7 +141,7 @@ export function formatSparseDirectoryPreview(
 }
 
 export function isWebClient(): boolean {
-  return Boolean((window as unknown as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__)
+  return Boolean((window as unknown as { __LANY_WEB_CLIENT__?: boolean }).__LANY_WEB_CLIENT__)
 }
 
 export function getDirectoryName(folderPath: string): string {

@@ -2,13 +2,13 @@ import { expect, it } from 'vitest'
 import { stripRetiredGlobalSettings } from './terminal-settings-migrations'
 
 it("drops only an Antigravity Command whose program is Lany Agent's deleted agy copy", () => {
-  const orcaCopies = [
-    '/Users/me/Library/Application\\ Support/orca/agent-runtimes/agy/1.5.16/agy',
-    '"/home/me/.config/orca/agent-runtimes/agy/1.5.16/agy" --verbose',
-    'NO_COLOR=1 /home/me/.config/orca/agent-runtimes/agy/1.5.16/agy',
-    '& "C:\\Users\\me\\AppData\\Roaming\\orca\\agent-runtimes\\agy\\1.5.16\\agy.exe"'
+  const lanyCopies = [
+    '/Users/me/Library/Application\\ Support/lany/agent-runtimes/agy/1.5.16/agy',
+    '"/home/me/.config/lany/agent-runtimes/agy/1.5.16/agy" --verbose',
+    'NO_COLOR=1 /home/me/.config/lany/agent-runtimes/agy/1.5.16/agy',
+    '& "C:\\Users\\me\\AppData\\Roaming\\lany\\agent-runtimes\\agy\\1.5.16\\agy.exe"'
   ]
-  for (const antigravity of orcaCopies) {
+  for (const antigravity of lanyCopies) {
     const stored = {
       agentCmdOverrides: { antigravity, claude: '/opt/claude' },
       antigravityManagedAgyEnabled: false,

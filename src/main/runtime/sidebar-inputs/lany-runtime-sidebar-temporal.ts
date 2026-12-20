@@ -1,8 +1,8 @@
 import { getRepoRegistrationHostIds } from '../../../shared/repository/repo-host-identity'
 import { isRemoteRuntimePtyId } from '../../../shared/remote-runtime/remote-runtime-pty-id'
-import { OrcaRuntimeWithDetectedCheckoutsAndLiveContent } from './workspace-facts/lany-runtime-detected-checkouts-live-content'
-import type { OrcaRuntimeWithAgentTransitions } from '../construction/lany-runtime-agent-transitions'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LanyRuntimeWithDetectedCheckoutsAndLiveContent } from './workspace-facts/lany-runtime-detected-checkouts-live-content'
+import type { LanyRuntimeWithAgentTransitions } from '../construction/lany-runtime-agent-transitions'
+import { LANY_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { DEFAULT_HIDE_SLEEPING_WORKSPACES } from '../../../shared/workspace-view/sleeping-workspace-visibility'
 import {
   getConnectionExecutionHostId,
@@ -47,7 +47,7 @@ import type { RpcCallerScope } from '../rpc/callers/rpc-caller-scope'
  * Feeds main's sleeping retention, and owns the host's sort stamps: clients sort by those, so main
  * keeps no order of its own.
  */
-export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDetectedCheckoutsAndLiveContent {
+export abstract class LanyRuntimeWithSidebarTemporal extends LanyRuntimeWithDetectedCheckoutsAndLiveContent {
   // The top runtime class builds it; read only after construction.
   declare readonly workspaceRows: WorkspaceRowsProducer | null
   private readonly sidebarTemporal = new SidebarRetentionOwner(this.sidebarClock, {
@@ -104,7 +104,7 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
   })
 
   constructor(
-    ...args: ConstructorParameters<typeof OrcaRuntimeWithDetectedCheckoutsAndLiveContent>
+    ...args: ConstructorParameters<typeof LanyRuntimeWithDetectedCheckoutsAndLiveContent>
   ) {
     super(...args)
     this.workspaceActivityFacts.revision.onChange(() => this.sidebarTemporal.noteActivityChange())
@@ -258,9 +258,9 @@ export abstract class OrcaRuntimeWithSidebarTemporal extends OrcaRuntimeWithDete
 
 /** The top sidebar layer, so a switch-off build folds the instanceof away with the switch. */
 export function sidebarFactsRuntime(
-  runtime: OrcaRuntimeWithAgentTransitions
-): OrcaRuntimeWithSidebarTemporal | null {
-  return ORCA_SIDEBAR_INPUTS_IS_MAIN && runtime instanceof OrcaRuntimeWithSidebarTemporal
+  runtime: LanyRuntimeWithAgentTransitions
+): LanyRuntimeWithSidebarTemporal | null {
+  return LANY_SIDEBAR_INPUTS_IS_MAIN && runtime instanceof LanyRuntimeWithSidebarTemporal
     ? runtime
     : null
 }

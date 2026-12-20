@@ -3,12 +3,12 @@ import { useAppStore } from '../../store'
 import { SIGN_IN_FAILED_TOAST_ID } from '../../store/slices/lany-profiles/lany-sign-in-failed-toast-id'
 import { subscribeAppStoreKeys } from '../../store/use-app-store-keys'
 
-export function registerOrcaProfileAuthIpcBridge(unsubs: (() => void)[]): void {
-  const api = window.api.orcaProfiles
-  let wasConnected = useAppStore.getState().orcaProfileAuthStatus?.state === 'connected'
+export function registerLanyProfileAuthIpcBridge(unsubs: (() => void)[]): void {
+  const api = window.api.lanyProfiles
+  let wasConnected = useAppStore.getState().lanyProfileAuthStatus?.state === 'connected'
   unsubs.push(
-    subscribeAppStoreKeys(['orcaProfileAuthStatus'], () => {
-      const connected = useAppStore.getState().orcaProfileAuthStatus?.state === 'connected'
+    subscribeAppStoreKeys(['lanyProfileAuthStatus'], () => {
+      const connected = useAppStore.getState().lanyProfileAuthStatus?.state === 'connected'
       // Why: the failed sign-in toast has no timeout, so any route that signs in must clear it.
       if (connected && !wasConnected) {
         toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
@@ -19,7 +19,7 @@ export function registerOrcaProfileAuthIpcBridge(unsubs: (() => void)[]): void {
   if (typeof api?.onAuthStatusChanged === 'function') {
     unsubs.push(
       api.onAuthStatusChanged(() => {
-        void useAppStore.getState().fetchOrcaProfileAuthStatus()
+        void useAppStore.getState().fetchLanyProfileAuthStatus()
       })
     )
   }
@@ -28,7 +28,7 @@ export function registerOrcaProfileAuthIpcBridge(unsubs: (() => void)[]): void {
     let ignoreSnapshot = false
     const unsubscribe = api.onSignInProgressChanged((progress) => {
       ignoreSnapshot = true
-      useAppStore.setState({ orcaProfileSignInProgress: progress })
+      useAppStore.setState({ lanyProfileSignInProgress: progress })
     })
     unsubs.push(() => {
       ignoreSnapshot = true
@@ -38,7 +38,7 @@ export function registerOrcaProfileAuthIpcBridge(unsubs: (() => void)[]): void {
       .then(() => api.signInProgress())
       .then((progress) => {
         if (!ignoreSnapshot) {
-          useAppStore.setState({ orcaProfileSignInProgress: progress ?? null })
+          useAppStore.setState({ lanyProfileSignInProgress: progress ?? null })
         }
       })
       .catch(() => {})

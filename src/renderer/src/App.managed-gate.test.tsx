@@ -166,15 +166,15 @@ describe('App global keybindings behind ManagedSignInGate', () => {
     keybindingMountSpy.mockClear()
     keybindingUnmountSpy.mockClear()
     mountOrder.length = 0
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies window.api.orcaProfiles.initialManagedDevice read by App.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies window.api.lanyProfiles.initialManagedDevice read by App.
     window.api = {
       ...originalApi,
-      orcaProfiles: {
-        ...originalApi?.orcaProfiles,
+      lanyProfiles: {
+        ...originalApi?.lanyProfiles,
         initialManagedDevice: true
       }
     } as typeof window.api
-    useAppStore.setState({ orcaProfileAuthStatus: null })
+    useAppStore.setState({ lanyProfileAuthStatus: null })
   })
 
   afterEach(() => {
@@ -188,7 +188,7 @@ describe('App global keybindings behind ManagedSignInGate', () => {
 
     act(() => {
       useAppStore.setState({
-        orcaProfileAuthStatus: {
+        lanyProfileAuthStatus: {
           activeProfileId: 'profile-1',
           persistence: 'encrypted',
           state: 'connected',
@@ -209,7 +209,7 @@ describe('App global keybindings behind ManagedSignInGate', () => {
 
     act(() => {
       useAppStore.setState({
-        orcaProfileAuthStatus: {
+        lanyProfileAuthStatus: {
           activeProfileId: 'profile-1',
           persistence: 'none',
           state: 'local',

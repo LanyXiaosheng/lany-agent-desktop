@@ -113,11 +113,11 @@ function McpServerRow(props: {
   const { server, problem } = props
   // Only the host says a key is missing: an older host's unreadable entry may still be a sign-in.
   const keyMissing = server.keyMissing === true
-  const orcaNeedsSignIn =
+  const lanyNeedsSignIn =
     !keyMissing && server.signIn !== undefined && server.signIn.state !== 'signed-in'
   const problemNeedsSignIn = !keyMissing && !server.signIn && problem?.kind === 'sign-in'
-  const needsSignIn = orcaNeedsSignIn || problemNeedsSignIn
-  const canOrcaSignIn = orcaNeedsSignIn && server.transport === 'http'
+  const needsSignIn = lanyNeedsSignIn || problemNeedsSignIn
+  const canLanySignIn = lanyNeedsSignIn && server.transport === 'http'
   const failed = !keyMissing && !needsSignIn && problem?.kind === 'failed'
   const where = isAllMcpWorkspaces(server.workspaces, props.workspaceNames)
     ? null
@@ -165,11 +165,11 @@ function McpServerRow(props: {
       value={
         ownWords
           ? undefined
-          : canOrcaSignIn
+          : canLanySignIn
             ? t('mcpServers.signIn', 'Sign in')
             : (mcpAgentsValue(server.agentsOff, props.agents, t) ?? undefined)
       }
-      valueColor={canOrcaSignIn && props.online ? colors.accentBlue : undefined}
+      valueColor={canLanySignIn && props.online ? colors.accentBlue : undefined}
       navigates
       onPress={props.onOpen}
     />
@@ -231,7 +231,7 @@ function DiscoveredRow(props: {
                     ? [
                         {
                           id: 'move',
-                          label: t('mcpServers.moveToOrca', 'Move to Lany Agent'),
+                          label: t('mcpServers.moveToLany', 'Move to Lany Agent'),
                           icon: ArrowDownToLine,
                           closeBeforePress: true,
                           onPress: props.onMove
@@ -240,7 +240,7 @@ function DiscoveredRow(props: {
                     : []),
                   {
                     id: 'copy',
-                    label: t('mcpServers.copyToOrca', 'Copy to Lany Agent'),
+                    label: t('mcpServers.copyToLany', 'Copy to Lany Agent'),
                     icon: Copy,
                     closeBeforePress: true,
                     onPress: props.onCopy

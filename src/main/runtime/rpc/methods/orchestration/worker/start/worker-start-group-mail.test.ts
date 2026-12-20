@@ -22,7 +22,7 @@ import {
 } from '../../../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { readTestHostJournal } from '../../../../../../native-chat/agent-session-journal/journal-observation.test-support'
-import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { testLanySessionId } from '../../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import type { OrchestrationSessionCaller } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -30,8 +30,8 @@ import {
   agentJournalSubmissionKey
 } from '../../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 
-const COORD = testOrcaSessionId('bot-group-member-lead')
-const WORKER = testOrcaSessionId('engineer-home')
+const COORD = testLanySessionId('bot-group-member-lead')
+const WORKER = testLanySessionId('engineer-home')
 const OTHER = 'bot-group-member-other'
 const QUESTION = 'Should pretty output use four spaces?'
 const h = createOrchestrationRpcHarness()
@@ -47,8 +47,8 @@ afterEach(async () => {
 
 const caller = (sessionId: typeof COORD): OrchestrationSessionCaller => ({
   sessionId,
-  orcaSessionId: sessionId,
-  address: `orca_session_id:${sessionId}`,
+  lanySessionId: sessionId,
+  address: `lany_session_id:${sessionId}`,
   terminalHandle: null,
   paneKey: null,
   workspaceId: HOST_TEST_LOCATION.workspaceId
@@ -174,7 +174,7 @@ async function askFromRoomWorker(wakes: number, { directSend = false } = {}) {
     objective: 'Pretty output',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: COORD
+    coordinatorLanySessionId: COORD
   })
   const task = db.createTask({ spec: 'Implement pretty output', runId: run.id })
   const questions = () =>
@@ -194,7 +194,7 @@ async function askFromRoomWorker(wakes: number, { directSend = false } = {}) {
       run: run.id,
       task: task.id,
       from: coordinator.address,
-      terminal: `orca_session_id:${WORKER}`,
+      terminal: `lany_session_id:${WORKER}`,
       keepOpen: true
     },
     { ...ctx, orchestrationCaller: coordinator }
@@ -205,7 +205,7 @@ async function askFromRoomWorker(wakes: number, { directSend = false } = {}) {
   await recordWorker.mock.results[0]?.value
   await h.call(
     'orchestration.ask',
-    { from: `orca_session_id:${WORKER}`, question: QUESTION, wait: false },
+    { from: `lany_session_id:${WORKER}`, question: QUESTION, wait: false },
     { ...ctx, orchestrationCaller: caller(WORKER) }
   )
   return { current, groups, questions, operationId }

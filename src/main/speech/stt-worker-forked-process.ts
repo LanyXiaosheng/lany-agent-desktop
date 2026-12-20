@@ -1,12 +1,12 @@
 import { dirname } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
-import { forkProcess } from '@orca/process-host/fork-process'
+import { spawnProcess } from '@lany/process-host'
+import { forkProcess } from '@lany/process-host/fork-process'
 import {
   isBunAotExecutable,
   isBunStandaloneRuntime
 } from '../../shared/runtime/bun-compiled-executable'
 import { nodeModeEnv } from '../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../shared/runtime/lanyd-internal-child'
+import { buildLanyInternalChildArgs } from '../../shared/runtime/lanyd-internal-child'
 import { getSttWorkerPath } from './stt-worker-paths'
 import {
   logSttWorkerStderr,
@@ -21,7 +21,7 @@ export function spawnSttForkedProcess(options: { cpuOnly: boolean }): SttWorkerP
   const child = isBunAotExecutable()
     ? spawnProcess({
         program: process.execPath,
-        args: buildOrcaInternalChildArgs('run-script', [modulePath]),
+        args: buildLanyInternalChildArgs('run-script', [modulePath]),
         cwd: dirname(process.execPath),
         serialization: 'advanced',
         stdio: ['ignore', 'ignore', 'pipe', 'ipc'],

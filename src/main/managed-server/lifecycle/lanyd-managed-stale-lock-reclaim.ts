@@ -3,29 +3,29 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
-  ORCAD_RECLAIM_STALE_LOCK_FLAG,
-  ORCAD_STALE_LOCK_DATA_ROOT_FLAG,
-  ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG
+  LANYD_RECLAIM_STALE_LOCK_FLAG,
+  LANYD_STALE_LOCK_DATA_ROOT_FLAG,
+  LANYD_STALE_LOCK_EXPECT_NONCE_FLAG
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stale-lock-reclaim'
 import type {
-  OrcadManagedStaleLockReclaimRequest,
-  OrcadManagedStaleLockReclaimResult
+  LanydManagedStaleLockReclaimRequest,
+  LanydManagedStaleLockReclaimResult
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import {
-  ORCAD_LAUNCHER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME
+  LANYD_LAUNCHER_FILENAME,
+  LANYD_SERVER_ENTRY_FILENAME
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { withOrcadActivationLock } from '../activation/lanyd-activation-lock'
-import { readOrcadActivationRecord } from '../activation/lanyd-activation-record-store'
-import { followLaunchedServerPort, withManagedOrcadLifecycle } from './lanyd-managed-lifecycle'
-import { managedOrcadSlot, resolveLinkedOrcadContext } from './lanyd-managed-runtime-context'
-import { selectOrcadSlotRuntimeCommand } from '../install/lanyd-remote-runtime'
-import { execOrcadRemote } from '../install/lanyd-remote-runtime-control'
-import { orcadSlotDir, type OrcadSlotOptions } from '../activation/lanyd-recovery-slot'
+import { withLanydActivationLock } from '../activation/lanyd-activation-lock'
+import { readLanydActivationRecord } from '../activation/lanyd-activation-record-store'
+import { followLaunchedServerPort, withManagedLanydLifecycle } from './lanyd-managed-lifecycle'
+import { managedLanydSlot, resolveLinkedLanydContext } from './lanyd-managed-runtime-context'
+import { selectLanydSlotRuntimeCommand } from '../install/lanyd-remote-runtime'
+import { execLanydRemote } from '../install/lanyd-remote-runtime-control'
+import { lanydSlotDir, type LanydSlotOptions } from '../activation/lanyd-recovery-slot'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
-import { wakeStoppedManagedOrcad } from './lanyd-managed-wake'
-import { ORCAD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
+import { wakeStoppedManagedLanyd } from './lanyd-managed-wake'
+import { LANYD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { translateMain } from '../../i18n/main-i18n'
 
@@ -52,8 +52,8 @@ const ReclaimAnswerSchema = lazyZodSchema(() =>
   })
 )
 
-const RECLAIM_UNSUPPORTED_SENTINEL = 'ORCA_STALE_LOCK_RECLAIM_UNSUPPORTED'
-const RECLAIM_UNPINNED_SENTINEL = 'ORCA_STALE_LOCK_RECLAIM_UNPINNED'
+const RECLAIM_UNSUPPORTED_SENTINEL = 'LANY_STALE_LOCK_RECLAIM_UNSUPPORTED'
+const RECLAIM_UNPINNED_SENTINEL = 'LANY_STALE_LOCK_RECLAIM_UNPINNED'
 
 type ReclaimAnswer = Omit<z.infer<typeof ReclaimAnswerSchema>, 'status'> & {
   status: z.infer<typeof ReclaimStatusSchema>
@@ -64,16 +64,16 @@ type SlotReclaim =
   /** Slots without nonce pinning require manual reclamation. */
   | { status: 'unsupported' | 'unpinned' | 'no-answer' | 'busy'; message: string }
 
-export async function runManagedOrcadStaleLockReclaim(
+export async function runManagedLanydStaleLockReclaim(
   userDataPath: string,
   selector: string,
-  request: OrcadManagedStaleLockReclaimRequest
-): Promise<OrcadManagedStaleLockReclaimResult> {
-  return await withManagedOrcadLifecycle(
+  request: LanydManagedStaleLockReclaimRequest
+): Promise<LanydManagedStaleLockReclaimResult> {
+  return await withManagedLanydLifecycle(
     userDataPath,
     selector,
     async ({ environment, deployment }) => {
-      const context = await resolveLinkedOrcadContext(environment, deployment)
+      const context = await resolveLinkedLanydContext(environment, deployment)
       if (context.host.os !== 'linux') {
         return unsupported(
           translateMain(
@@ -82,9 +82,9 @@ export async function runManagedOrcadStaleLockReclaim(
           )
         )
       }
-      const slot = managedOrcadSlot(context, deployment.remotePort)
+      const slot = managedLanydSlot(context, deployment.remotePort)
       // Serialize reclamation with launch so wake cannot race lock removal.
-      const ran = await withOrcadActivationLock(
+      const ran = await withLanydActivationLock(
         slot,
         () => runOnActiveSlot(slot, request),
         (): SlotReclaim => ({
@@ -96,7 +96,7 @@ export async function runManagedOrcadStaleLockReclaim(
         })
       )
       if (ran.status === 'unsupported') {
-        const lockPath = joinRemotePath(slot.host, slot.userDataDir, ORCAD_LOCK_FILE_NAME)
+        const lockPath = joinRemotePath(slot.host, slot.userDataDir, LANYD_LOCK_FILE_NAME)
         return { status: 'unsupported', message: ran.message, lockPath }
       }
       if (ran.status === 'unpinned') {
@@ -126,10 +126,10 @@ export async function runManagedOrcadStaleLockReclaim(
 async function restartAfterReclaim(
   userDataPath: string,
   environmentId: string,
-  slot: OrcadSlotOptions
+  slot: LanydSlotOptions
 ): Promise<string | null> {
   try {
-    const wake = await wakeStoppedManagedOrcad(slot)
+    const wake = await wakeStoppedManagedLanyd(slot)
     if (wake.outcome !== 'started' && wake.outcome !== 'serving') {
       return wake.outcome === 'recovery-refused'
         ? wake.reason
@@ -152,11 +152,11 @@ async function restartAfterReclaim(
 }
 
 async function runOnActiveSlot(
-  slot: OrcadSlotOptions,
-  request: OrcadManagedStaleLockReclaimRequest
+  slot: LanydSlotOptions,
+  request: LanydManagedStaleLockReclaimRequest
 ): Promise<SlotReclaim> {
   // Another client may change the active slot while this one waits for the lock.
-  const active = (await readOrcadActivationRecord(slot)).active
+  const active = (await readLanydActivationRecord(slot)).active
   if (!active) {
     return {
       status: 'unsupported',
@@ -166,28 +166,28 @@ async function runOnActiveSlot(
       )
     }
   }
-  const slotDir = orcadSlotDir(slot, active)
+  const slotDir = lanydSlotDir(slot, active)
   const standalone = joinRemotePath(slot.host, slotDir, 'lanyd')
-  const entry = joinRemotePath(slot.host, slotDir, ORCAD_LAUNCHER_FILENAME)
-  const bundle = joinRemotePath(slot.host, slotDir, ORCAD_SERVER_ENTRY_FILENAME)
+  const entry = joinRemotePath(slot.host, slotDir, LANYD_LAUNCHER_FILENAME)
+  const bundle = joinRemotePath(slot.host, slotDir, LANYD_SERVER_ENTRY_FILENAME)
   const confirm = request.yes
-    ? ` ${ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG} ${quotePosixShell(request.expectNonce)} --yes`
+    ? ` ${LANYD_STALE_LOCK_EXPECT_NONCE_FLAG} ${quotePosixShell(request.expectNonce)} --yes`
     : ''
   // Check support first: old slots might start serving or reclaim an unapproved replacement lock.
   const command =
     `if [ -x ${quotePosixShell(standalone)} ]; then ` +
     `unset BUN_BE_BUN BUN_OPTIONS; ` +
-    `${quotePosixShell(standalone)} ${ORCAD_RECLAIM_STALE_LOCK_FLAG} ` +
-    `${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} ${quotePosixShell(slot.userDataDir)} --json${confirm}; ` +
-    `elif grep -qF -- ${quotePosixShell(ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG)} ${quotePosixShell(bundle)} 2>/dev/null; then ` +
-    `${selectOrcadSlotRuntimeCommand(slot.host, slotDir, '')} && ` +
-    `"$orcad_runtime" ${quotePosixShell(entry)} ${ORCAD_RECLAIM_STALE_LOCK_FLAG} ` +
-    `${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} ${quotePosixShell(slot.userDataDir)} --json${confirm}; ` +
-    `elif grep -qF -- ${quotePosixShell(ORCAD_RECLAIM_STALE_LOCK_FLAG)} ${quotePosixShell(bundle)} 2>/dev/null; then ` +
+    `${quotePosixShell(standalone)} ${LANYD_RECLAIM_STALE_LOCK_FLAG} ` +
+    `${LANYD_STALE_LOCK_DATA_ROOT_FLAG} ${quotePosixShell(slot.userDataDir)} --json${confirm}; ` +
+    `elif grep -qF -- ${quotePosixShell(LANYD_STALE_LOCK_EXPECT_NONCE_FLAG)} ${quotePosixShell(bundle)} 2>/dev/null; then ` +
+    `${selectLanydSlotRuntimeCommand(slot.host, slotDir, '')} && ` +
+    `"$lanyd_runtime" ${quotePosixShell(entry)} ${LANYD_RECLAIM_STALE_LOCK_FLAG} ` +
+    `${LANYD_STALE_LOCK_DATA_ROOT_FLAG} ${quotePosixShell(slot.userDataDir)} --json${confirm}; ` +
+    `elif grep -qF -- ${quotePosixShell(LANYD_RECLAIM_STALE_LOCK_FLAG)} ${quotePosixShell(bundle)} 2>/dev/null; then ` +
     `echo ${RECLAIM_UNPINNED_SENTINEL}; else echo ${RECLAIM_UNSUPPORTED_SENTINEL}; fi`
   let output: string
   try {
-    output = await execOrcadRemote(slot, command)
+    output = await execLanydRemote(slot, command)
   } catch (error) {
     // Non-reclaimed outcomes exit nonzero but still print structured replies.
     if (!isSshCommandExitError(error)) {

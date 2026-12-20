@@ -4,7 +4,7 @@ import {
   BOT_REQUEST_UNREAD_NOTE_PAIRED,
   sentRequestAwaitsWord
 } from '../../../../../bots/bot-request-pending-view'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import { prepareGroupPeerMailBinding } from '../../../../../bots/bot-group-peer-mail-binding'
 import {
   sessionCallerOf,
@@ -49,7 +49,7 @@ const NOTHING_SENT = { effectsApplied: false } as const
  *  while it is connected and decides there whether its agent takes it. Its replies come back here. */
 export async function sendClientAsk(args: {
   params: z.infer<typeof SendParams> & { onClient: string }
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   orchestrationCaller: OrchestrationEntryCaller | undefined
   attestedCaller: OrchestrationCompatibilityCallerAuthority | undefined
   orchestrationMutation: { callerFingerprint: string; requestId: string } | undefined

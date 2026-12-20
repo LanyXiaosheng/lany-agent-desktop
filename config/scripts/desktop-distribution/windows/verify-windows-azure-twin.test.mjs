@@ -27,8 +27,8 @@ afterEach(() => {
 describe('verify-windows-azure-twin', () => {
   it('requires dual bridge publisherName list in packaged app-update.yml', () => {
     const dualYaml = [
-      'owner: stablyai',
-      'repo: orca',
+      'owner: LanyXiaosheng',
+      'repo: lany-multi-agent-desktop',
       'provider: github',
       'releaseType: draft',
       'publisherName:',
@@ -46,16 +46,16 @@ describe('verify-windows-azure-twin', () => {
 
   it('computes isolated R2 paths and rejects non-stable release tags', () => {
     expect(buildTwinR2Keys({ mode: 'release', tag: 'v1.4.311' })).toEqual({
-      exeName: 'orca-windows-setup.exe',
-      versionedExeKey: 'releases/v1.4.311/azure/orca-windows-setup.exe',
-      latestExeKey: 'latest/azure/orca-windows-setup.exe',
+      exeName: 'lany-windows-setup.exe',
+      versionedExeKey: 'releases/v1.4.311/azure/lany-windows-setup.exe',
+      latestExeKey: 'latest/azure/lany-windows-setup.exe',
       versionedMetaKey: 'releases/v1.4.311/azure/release.json',
       latestMetaKey: 'latest/azure/release.json'
     })
 
     expect(buildTwinR2Keys({ mode: 'test', runId: '49252973114' })).toEqual({
-      exeName: 'orca-windows-setup.exe',
-      versionedExeKey: 'test/azure-twin/49252973114/orca-windows-setup.exe',
+      exeName: 'lany-windows-setup.exe',
+      versionedExeKey: 'test/azure-twin/49252973114/lany-windows-setup.exe',
       latestExeKey: null,
       versionedMetaKey: 'test/azure-twin/49252973114/metadata.json',
       latestMetaKey: null
@@ -66,18 +66,18 @@ describe('verify-windows-azure-twin', () => {
     )
   })
 
-  it('round-trips build-time orcaSigningProvider metadata and strips spoofed caller values off Windows', async () => {
+  it('round-trips build-time lanySigningProvider metadata and strips spoofed caller values off Windows', async () => {
     const azureMeta = buildElectronBuilderExtraMetadata({
       packageVersion: '1.4.311',
       isWindowsBuild: true,
       windowsSigningProvider: 'azure'
     })
-    expect(azureMeta.orcaSigningProvider).toBe('azure')
+    expect(azureMeta.lanySigningProvider).toBe('azure')
     expect(
       verifyAsarPackageJson(
         { version: '1.4.311', ...azureMeta },
         { expectedVersion: '1.4.311', expectedSigningProvider: 'azure' }
-      ).orcaSigningProvider
+      ).lanySigningProvider
     ).toBe('azure')
 
     expect(
@@ -85,14 +85,14 @@ describe('verify-windows-azure-twin', () => {
         packageVersion: '1.4.311',
         isWindowsBuild: true,
         windowsSigningProvider: 'signpath'
-      }).orcaSigningProvider
+      }).lanySigningProvider
     ).toBe('signpath')
 
     expect(
       buildElectronBuilderExtraMetadata({
         packageVersion: '1.4.311',
         isWindowsBuild: true
-      }).orcaSigningProvider
+      }).lanySigningProvider
     ).toBe('unsigned')
 
     expect(
@@ -100,7 +100,7 @@ describe('verify-windows-azure-twin', () => {
         packageVersion: '1.4.311',
         isWindowsBuild: false,
         windowsSigningProvider: 'azure'
-      }).orcaSigningProvider
+      }).lanySigningProvider
     ).toBeUndefined()
 
     expect(() =>
@@ -109,12 +109,12 @@ describe('verify-windows-azure-twin', () => {
         isWindowsBuild: true,
         windowsSigningProvider: 'bogus'
       })
-    ).toThrow(/Invalid ORCA_WINDOWS_SIGNING_PROVIDER/)
+    ).toThrow(/Invalid LANY_WINDOWS_SIGNING_PROVIDER/)
 
-    const dir = mkdtempSync(join(tmpdir(), 'orca-signing-provider-'))
+    const dir = mkdtempSync(join(tmpdir(), 'lany-signing-provider-'))
     tempDirs.push(dir)
     mkdirSync(dir, { recursive: true })
-    writeFileSync(join(dir, 'package.json'), JSON.stringify({ orcaSigningProvider: 'azure' }))
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ lanySigningProvider: 'azure' }))
 
     expect(await readWindowsSigningProvider({ platform: 'win32', appPath: dir })).toBe('azure')
     expect(await readWindowsSigningProvider({ platform: 'darwin', appPath: dir })).toBeUndefined()

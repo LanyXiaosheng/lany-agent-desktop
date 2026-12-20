@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import {
   orchestrationMutationRecoveryError,
   renderCommand
@@ -49,7 +49,7 @@ describe('orchestration mutation recovery', () => {
           ...values
         ],
         'win32',
-        { ORCA_TERMINAL_WINDOWS_SHELL: 'powershell.exe' }
+        { LANY_TERMINAL_WINDOWS_SHELL: 'powershell.exe' }
       )
       const expectedUnpiped = { argv: values, stdin: '' }
       const expectedPiped = { argv: values, stdin: 'from stdin' }
@@ -210,7 +210,7 @@ describe('orchestration mutation recovery', () => {
     expect(renderCommand(command, 'win32', comSpec)).toBe(powerShell)
     expect(renderCommand(command, 'win32', { ...comSpec, ...globalShell })).toBe(powerShell)
     expect(renderCommand(command, 'win32', { ...comSpec, MSYSTEM: 'MINGW64' })).toBe(posix)
-    expect(renderCommand(command, 'win32', { ...comSpec, ORCA_CLI_WSL_DISTRO: 'Ubuntu' })).toBe(
+    expect(renderCommand(command, 'win32', { ...comSpec, LANY_CLI_WSL_DISTRO: 'Ubuntu' })).toBe(
       posix
     )
     expect(renderCommand(command, 'win32', { ...comSpec, PROMPT: '$P$G' })).toBe(

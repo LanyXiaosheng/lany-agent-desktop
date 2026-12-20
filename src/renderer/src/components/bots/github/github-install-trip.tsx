@@ -113,7 +113,7 @@ export function useGitHubInstallTrip(record: GitHubInstallRecord): GitHubInstall
       )
       tripToGitHubInstall(
         record.bot.hostId,
-        destination === 'regular' ? 'system-browser' : 'orca-browser',
+        destination === 'regular' ? 'system-browser' : 'lany-browser',
         wait,
         before
       )

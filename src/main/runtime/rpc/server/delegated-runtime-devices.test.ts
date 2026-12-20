@@ -6,18 +6,18 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import { callerScopeOf } from './pairing/device-principal'
 import { droppedDelegatedPhones } from './pairing/delegated-mobile-devices'
 import { EPHEMERAL_DEVICE_IDLE_MS } from './pairing/ephemeral-device-rows'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LanyRuntimeRpcServer } from './runtime-rpc'
 
-const wslOrcad = vi.hoisted(() => ({ is: true }))
+const wslLanyd = vi.hoisted(() => ({ is: true }))
 vi.mock('./pairing/wsl-lanyd-runtime-children', () => ({
-  hostsRuntimeChildren: () => wslOrcad.is
+  hostsRuntimeChildren: () => wslLanyd.is
 }))
 beforeEach(() => {
-  wslOrcad.is = true
+  wslLanyd.is = true
 })
 
 const client = {
@@ -28,8 +28,8 @@ const client = {
 const phone = { phoneKey: 'phone-on-windows', name: 'Pixel via Windows' }
 
 function wslHost() {
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const server = new LanyRuntimeRpcServer({
+    runtime: new LanyRuntimeService(),
     methods: [],
     userDataPath: mkdtempSync(join(tmpdir(), 'delegated-runtime-devices-'))
   })
@@ -113,7 +113,7 @@ describe('a relayed desktop/web client on the WSL host', () => {
   it('is minted only by an lanyd deployed in WSL; any other host drops it', () => {
     const { registry, windows, sync } = wslHost()
     const [child] = sync(windows.deviceId, [client]).devices
-    wslOrcad.is = false
+    wslLanyd.is = false
     const { devices } = sync(windows.deviceId, [phone, client])
     expect(devices.map((device) => device.phoneKey)).toEqual([phone.phoneKey])
     expect(registry.getDevice(child!.deviceId)).toBeNull()

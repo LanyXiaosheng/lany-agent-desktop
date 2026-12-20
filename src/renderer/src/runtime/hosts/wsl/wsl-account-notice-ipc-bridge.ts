@@ -1,8 +1,8 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { WslOrcadAccountNotAppliedEvent } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-lanyd-account-notice'
+import type { WslLanydAccountNotAppliedEvent } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-lanyd-account-notice'
 
-export function showWslAccountNotAppliedNotice({ distro }: WslOrcadAccountNotAppliedEvent): void {
+export function showWslAccountNotAppliedNotice({ distro }: WslLanydAccountNotAppliedEvent): void {
   toast.info(
     translate(
       'accounts.wslAccountNotApplied.title',

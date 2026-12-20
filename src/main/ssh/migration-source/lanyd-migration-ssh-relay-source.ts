@@ -1,76 +1,76 @@
-import { ORCAD_MIGRATION_SSH_RELAY_SOURCE_KIND } from '../../../shared/lanyd-migration/lanyd-migration-source-kind'
+import { LANYD_MIGRATION_SSH_RELAY_SOURCE_KIND } from '../../../shared/lanyd-migration/lanyd-migration-source-kind'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { collectOrcadMigrationSourceCatalog } from '../../persistence/migrating-lanyd-catalog/source/catalog/lanyd-source-catalog'
+import { collectLanydMigrationSourceCatalog } from '../../persistence/migrating-lanyd-catalog/source/catalog/lanyd-source-catalog'
 import type { Store } from '../../persistence/loading-store/store'
-import { createOrcadMigrationManifest } from '../../persistence/migrating-lanyd-catalog/source/catalog/lanyd-migration-manifest-export'
-import { IDENTITY_ORCAD_MIGRATION_PATH_REWRITER } from '../../persistence/migrating-lanyd-catalog/path-rewrite/lanyd-migration-path-rewrite'
+import { createLanydMigrationManifest } from '../../persistence/migrating-lanyd-catalog/source/catalog/lanyd-migration-manifest-export'
+import { IDENTITY_LANYD_MIGRATION_PATH_REWRITER } from '../../persistence/migrating-lanyd-catalog/path-rewrite/lanyd-migration-path-rewrite'
 import type {
-  OrcadMigrationSource,
-  OrcadMigrationSourceCutoverPort
+  LanydMigrationSource,
+  LanydMigrationSourceCutoverPort
 } from '../../managed-server/migration/cutover/lanyd-migration-source'
-import { assertOrcadMigrationSourceUnchanged } from './lanyd-migration-source-assertions'
+import { assertLanydMigrationSourceUnchanged } from './lanyd-migration-source-assertions'
 import {
-  fenceOrcadMigrationSource,
-  releaseOrcadMigrationFence,
-  resolveOrcadMigrationFence
+  fenceLanydMigrationSource,
+  releaseLanydMigrationFence,
+  resolveLanydMigrationFence
 } from './lanyd-migration-source-fence'
 import {
-  assessOrcadMigrationTerminals,
+  assessLanydMigrationTerminals,
   retireProvenExitedLeases,
   type CensusHostRelayTerminals
 } from './lanyd-migration-terminal-gate'
-import type { SshTargetOrcadClaims } from '../targets/ssh-target-lanyd-claims'
-import type { OrcadMigrationPreflightStore } from '../targets/ssh-target-lanyd-preflight'
-import type { OrcadMigrationPaneLeasePredicate } from './lanyd-migration-bridged-panes'
+import type { SshTargetLanydClaims } from '../targets/ssh-target-lanyd-claims'
+import type { LanydMigrationPreflightStore } from '../targets/ssh-target-lanyd-preflight'
+import type { LanydMigrationPaneLeasePredicate } from './lanyd-migration-bridged-panes'
 
 type SshRelayCutoverDeps = {
   userDataPath: string
-  store: OrcadMigrationPreflightStore
-  claims: SshTargetOrcadClaims
+  store: LanydMigrationPreflightStore
+  claims: SshTargetLanydClaims
   /** Rebuild copied stores for every check so later edits remain visible. */
-  freshSource?: () => OrcadMigrationPreflightStore
+  freshSource?: () => LanydMigrationPreflightStore
   signal?: AbortSignal
 }
 
 export function sshRelayMigrationCutoverPort(
   deps: SshRelayCutoverDeps
-): OrcadMigrationSourceCutoverPort {
+): LanydMigrationSourceCutoverPort {
   return {
     verifyFence: (cutover) =>
-      assertOrcadMigrationSourceUnchanged(
+      assertLanydMigrationSourceUnchanged(
         { userDataPath: deps.userDataPath, store: deps.freshSource?.() ?? deps.store },
         cutover
       ),
-    releaseFence: (cutover) => releaseOrcadMigrationFence(deps, cutover)
+    releaseFence: (cutover) => releaseLanydMigrationFence(deps, cutover)
   }
 }
 
 export function createSshRelayMigrationSource(
   deps: SshRelayCutoverDeps & {
-    store: OrcadMigrationPreflightStore &
+    store: LanydMigrationPreflightStore &
       Pick<Store, 'getSshRemotePtyLeases' | 'markSshRemotePtyLease'>
     target: SshTarget
     /** Every relay endpoint on the host's account; without it exit can never be proven. */
     censusHost?: CensusHostRelayTerminals | null
-    isBridgedPaneLease?: OrcadMigrationPaneLeasePredicate
+    isBridgedPaneLease?: LanydMigrationPaneLeasePredicate
   }
-): OrcadMigrationSource {
+): LanydMigrationSource {
   const { userDataPath, store, target } = deps
   return {
     ...sshRelayMigrationCutoverPort(deps),
-    kind: ORCAD_MIGRATION_SSH_RELAY_SOURCE_KIND,
+    kind: LANYD_MIGRATION_SSH_RELAY_SOURCE_KIND,
     journalKey: target.id,
-    collectCatalog: () => collectOrcadMigrationSourceCatalog(store, target),
+    collectCatalog: () => collectLanydMigrationSourceCatalog(store, target),
     exportManifest: (options = {}) =>
-      createOrcadMigrationManifest(store, target, {
+      createLanydMigrationManifest(store, target, {
         ...options,
-        rewrite: IDENTITY_ORCAD_MIGRATION_PATH_REWRITER
+        rewrite: IDENTITY_LANYD_MIGRATION_PATH_REWRITER
       }),
-    assessTerminals: () => assessOrcadMigrationTerminals(store, target.id, deps.censusHost),
+    assessTerminals: () => assessLanydMigrationTerminals(store, target.id, deps.censusHost),
     retireProvenExitedTerminals: (proof) => retireProvenExitedLeases(store, target.id, proof),
-    resolveFence: () => resolveOrcadMigrationFence(userDataPath, target),
+    resolveFence: () => resolveLanydMigrationFence(userDataPath, target),
     acquireFence: (args) =>
-      fenceOrcadMigrationSource({
+      fenceLanydMigrationSource({
         userDataPath,
         store,
         claims: deps.claims,

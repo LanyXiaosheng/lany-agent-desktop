@@ -31,7 +31,7 @@ let workerPath: string
 const roots: string[] = []
 
 beforeAll(async () => {
-  bundleRoot = mkdtempSync(join(tmpdir(), 'orca-live-store-bundle-'))
+  bundleRoot = mkdtempSync(join(tmpdir(), 'lany-live-store-bundle-'))
   workerPath = join(bundleRoot, 'profile-state-writer-worker-entry.js')
   await build({
     entryPoints: [
@@ -59,7 +59,7 @@ function profileFixture(
     schemaVersion?: number
   } = {}
 ) {
-  const root = mkdtempSync(join(tmpdir(), 'orca-live-corrupt-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-live-corrupt-'))
   roots.push(root)
   const databaseFile = join(root, 'profile-state.db')
   const dataFile = join(root, 'lany-data.json')

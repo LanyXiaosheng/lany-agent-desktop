@@ -18,11 +18,11 @@ vi.mock('../../sessions/profiles/browser-session-registry', () => ({
 }))
 
 beforeEach(async () => {
-  directory.path = mkdtempSync(join(tmpdir(), 'orca-ssh-jar-'))
-  const { configureBrowserRoutePartitionBindingsForOrcaProfile } =
+  directory.path = mkdtempSync(join(tmpdir(), 'lany-ssh-jar-'))
+  const { configureBrowserRoutePartitionBindingsForLanyProfile } =
     await import('../partitions/browser-route-partition-binding-runtime')
-  configureBrowserRoutePartitionBindingsForOrcaProfile({
-    orcaProfileId: 'local',
+  configureBrowserRoutePartitionBindingsForLanyProfile({
+    lanyProfileId: 'local',
     profileDirectory: directory.path
   })
 })

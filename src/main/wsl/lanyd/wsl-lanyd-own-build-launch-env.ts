@@ -1,15 +1,15 @@
 import { hostMallocTunablesLaunchEnv } from '../../memory/host-malloc-tunables'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 
 /** An older slot would leak GLIBC_TUNABLES to user shells, so only this build's own slot gets it. */
-export function withOwnBuildLaunchEnv<T extends OrcadHostTransport>(
+export function withOwnBuildLaunchEnv<T extends LanydHostTransport>(
   conn: T,
   ownBuildVersion: () => string | null
 ): T {
-  const orcadLaunchEnv: OrcadHostTransport['orcadLaunchEnv'] = async (launch) => [
-    ...((await conn.orcadLaunchEnv?.(launch)) ?? []),
+  const lanydLaunchEnv: LanydHostTransport['lanydLaunchEnv'] = async (launch) => [
+    ...((await conn.lanydLaunchEnv?.(launch)) ?? []),
     ...(launch.fullVersion === ownBuildVersion() ? hostMallocTunablesLaunchEnv() : [])
   ]
   // Delegate rather than spread so prototype methods survive; #private fields would still need explicit forwarding.
-  return Object.create(conn, { orcadLaunchEnv: { value: orcadLaunchEnv } })
+  return Object.create(conn, { lanydLaunchEnv: { value: lanydLaunchEnv } })
 }

@@ -6,8 +6,8 @@ import { hostCopyCodeText, hostCopyMessageText } from './host-copy-text'
 
 const zhHant: Record<string, string> = {
   'hostCopy.mcpServerRemoved': 'Lany Agent 已移除此伺服器。',
-  'hostCopy.orcaAccountOrgPolicyInvalid': '此裝置的組織原則無效（{{error}}）。',
-  'hostCopy.orcaAccountOrgNotApproved': '此裝置由你的組織管理。'
+  'hostCopy.lanyAccountOrgPolicyInvalid': '此裝置的組織原則無效（{{error}}）。',
+  'hostCopy.lanyAccountOrgNotApproved': '此裝置由你的組織管理。'
 }
 const t: Translate = (key, fallback, options) =>
   (zhHant[key] ?? fallback).replace(/\{\{(\w+)\}\}/g, (_slot, name: string) =>
@@ -28,16 +28,16 @@ describe('hostCopyMessageText', () => {
 
 describe('hostCopyCodeText for Lany Agent account refusals', () => {
   it('translates both refusals by code, carrying the policy error as sent', () => {
-    expect(hostCopyCodeText('orcaAccountOrgPolicyInvalid', t, { error: 'bad policy' })).toBe(
+    expect(hostCopyCodeText('lanyAccountOrgPolicyInvalid', t, { error: 'bad policy' })).toBe(
       '此裝置的組織原則無效（bad policy）。'
     )
-    expect(hostCopyCodeText('orcaAccountOrgNotApproved', t)).toBe('此裝置由你的組織管理。')
+    expect(hostCopyCodeText('lanyAccountOrgNotApproved', t)).toBe('此裝置由你的組織管理。')
   })
 
   it("returns null so the host's English shows for a missing param or an unknown code", () => {
-    expect(hostCopyCodeText('orcaAccountOrgPolicyInvalid', t)).toBeNull()
+    expect(hostCopyCodeText('lanyAccountOrgPolicyInvalid', t)).toBeNull()
     expect(hostCopyCodeText('newerHostCode', t)).toBeNull()
-    expect(HOST_COPY.orcaAccountOrgNotApproved).toBe(
+    expect(HOST_COPY.lanyAccountOrgNotApproved).toBe(
       'This device is managed by your organization. Sign in with an account belonging to an approved organization.'
     )
   })

@@ -1,7 +1,7 @@
 import { session } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { isManagedBrowserProfileOf } from '../../../../shared/browser/profiles/browser-profile-scope'
-import { getOrcaProfileBrowserSessionPartition } from '../../../../shared/lany-profiles/lany-profiles'
+import { getLanyProfileBrowserSessionPartition } from '../../../../shared/lany-profiles/lany-profiles'
 import type {
   BrowserSessionProfile,
   BrowserSessionProfileScope
@@ -24,7 +24,7 @@ export type BrowserSessionProfileLifecycleContext = {
   defaultPartition: string
   clearPendingCookieImport: (partition: string) => Promise<void>
   onProfilesChanged: () => void
-  activeOrcaProfileId: string
+  activeLanyProfileId: string
 }
 
 export async function createBrowserSessionProfile(
@@ -46,7 +46,7 @@ export async function createBrowserSessionProfile(
     }
   }
   const id = randomUUID()
-  const partition = getOrcaProfileBrowserSessionPartition(ctx.activeOrcaProfileId, id)
+  const partition = getLanyProfileBrowserSessionPartition(ctx.activeLanyProfileId, id)
   const profile: BrowserSessionProfile = { id, scope, partition, label, source: null, owner }
   try {
     await installBrowserSessionPartitionPolicies(profile)

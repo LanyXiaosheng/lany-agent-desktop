@@ -23,7 +23,7 @@ import { RelayedPhoneServers } from './relayed-phone-servers'
 const dirs: string[] = []
 afterEach(() => dirs.splice(0).forEach((dir) => removeTreeSync(dir)))
 const tempDir = () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-relayed-runtime-clients-'))
+  const dir = mkdtempSync(join(tmpdir(), 'lany-relayed-runtime-clients-'))
   dirs.push(dir)
   return dir
 }

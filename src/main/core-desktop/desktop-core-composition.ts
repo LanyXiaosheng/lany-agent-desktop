@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { getOwnedAgentBrowserSocketDirectory } from '../browser/agent-browser/helper-process/agent-browser-process-environment'
 import type { DesktopCore } from './desktop-core'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
 import type { RpcDispatcher } from '../runtime/rpc/dispatcher'
 import {
@@ -103,7 +103,7 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
   feedPRRefreshStats(core.stats, () => store.getRepos())
   const usageWorktrees = new UsageWorktreeHistory(
     store,
-    join(getCanonicalUserDataPath(), 'orca-usage-worktree-history.json')
+    join(getCanonicalUserDataPath(), 'lany-usage-worktree-history.json')
   )
   core.usageWorktreeHistory = usageWorktrees
   const usage = native.startUsageBackend(usageWorktrees)
@@ -115,7 +115,7 @@ async function sweepOrphanedAgentBrowserSessionsIfPresent(
   userDataPath: string,
   ensureBridge: () => Promise<AgentBrowserBridge | null>
 ): Promise<void> {
-  if (process.env.ORCA_DISABLE_AGENT_BROWSER_SWEEP === '1') {
+  if (process.env.LANY_DISABLE_AGENT_BROWSER_SWEEP === '1') {
     return
   }
   const socketDir = getOwnedAgentBrowserSocketDirectory({
@@ -138,7 +138,7 @@ async function sweepOrphanedAgentBrowserSessionsIfPresent(
 
 function startBrowserAutomation(
   core: DesktopCore,
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   native: DesktopCoreNative,
   userDataPath: string
 ): void {
@@ -238,7 +238,7 @@ export async function composeDesktopCore(
     stats: core.stats!,
     userDataPath: paths.userData,
     isPackaged: paths.isPackaged,
-    servedOrcaProfileId: native.servedOrcaProfileId(),
+    servedLanyProfileId: native.servedLanyProfileId(),
     desktopHost: native.desktopHost,
     awaitLocalPtyProviderStartup: deps.awaitLocalPtyProviderStartup,
     registerCleanup: deps.registerCleanup

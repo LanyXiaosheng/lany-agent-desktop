@@ -1,22 +1,22 @@
-import type { OrcadActivationRecord } from './lanyd-activation-record'
+import type { LanydActivationRecord } from './lanyd-activation-record'
 import {
-  ORCAD_UPDATE_CHATS_RUNNING_CODE,
-  ORCAD_UPDATE_CHATS_UNCOUNTED_CODE
+  LANYD_UPDATE_CHATS_RUNNING_CODE,
+  LANYD_UPDATE_CHATS_UNCOUNTED_CODE
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import {
-  describeOrcadLiveWork,
-  isAnsweredOrcadTerminalCensus,
-  type OrcadTerminalCensus
+  describeLanydLiveWork,
+  isAnsweredLanydTerminalCensus,
+  type LanydTerminalCensus
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import {
-  assessOrcadLiveDaemonCrossing,
+  assessLanydLiveDaemonCrossing,
   describeDaemonProtocols
 } from './lanyd-daemon-protocol-crossing'
 
-import type { OrcadDaemonProtocolFacts } from './lanyd-daemon-protocol-crossing'
+import type { LanydDaemonProtocolFacts } from './lanyd-daemon-protocol-crossing'
 import { planPastStoppedIncumbent } from './lanyd-stopped-incumbent-plan'
 
-export type OrcadUpdateDecision =
+export type LanydUpdateDecision =
   | { action: 'noop'; reason: string }
   | {
       action: 'proceed'
@@ -25,7 +25,7 @@ export type OrcadUpdateDecision =
     }
   | {
       action: 'defer'
-      code: OrcadUpdateDeferCode
+      code: LanydUpdateDeferCode
       reason: string
       /** Full force may pass this: an answered, uncounted census, once the candidate proves no daemon. */
       forceable?: true
@@ -35,14 +35,14 @@ export type OrcadUpdateDecision =
 
 /** A recount that lost the first census's in-process count cannot show no in-process terminal is starting. */
 export function recountLostInProcessCount(
-  first: OrcadTerminalCensus,
-  recounted: OrcadTerminalCensus
-): OrcadUpdateDecision | null {
+  first: LanydTerminalCensus,
+  recounted: LanydTerminalCensus
+): LanydUpdateDecision | null {
   return typeof first.inProcessSessions === 'number' &&
     typeof recounted.inProcessSessions !== 'number'
     ? {
         action: 'defer',
-        code: 'orcad_update_terminal_census_unavailable',
+        code: 'lanyd_update_terminal_census_unavailable',
         reason:
           'The server could not count the terminals it runs itself right before the stop, so ' +
           'nothing was stopped. Lany Agent will try the update again.'
@@ -51,27 +51,27 @@ export function recountLostInProcessCount(
 }
 
 /** `live-terminals` passes only a counted live-terminal deferral, never an uncounted census. */
-export type OrcadUpdateForce = boolean | 'live-terminals'
+export type LanydUpdateForce = boolean | 'live-terminals'
 
-export type OrcadUpdateDeferCode =
-  | 'orcad_update_terminals_running'
-  | 'orcad_update_terminal_census_unavailable'
-  | 'orcad_update_strands_live_terminals'
-  | 'orcad_update_daemon_protocol_unverifiable'
-  | 'orcad_update_ends_in_process_terminals'
-  | typeof ORCAD_UPDATE_CHATS_RUNNING_CODE
-  | typeof ORCAD_UPDATE_CHATS_UNCOUNTED_CODE
+export type LanydUpdateDeferCode =
+  | 'lanyd_update_terminals_running'
+  | 'lanyd_update_terminal_census_unavailable'
+  | 'lanyd_update_strands_live_terminals'
+  | 'lanyd_update_daemon_protocol_unverifiable'
+  | 'lanyd_update_ends_in_process_terminals'
+  | typeof LANYD_UPDATE_CHATS_RUNNING_CODE
+  | typeof LANYD_UPDATE_CHATS_UNCOUNTED_CODE
 
 /** Defer live-session mixed-build pairs unless the operator chooses force; force cannot authorize an unsupported daemon protocol. */
-export function planOrcadUpdate(input: {
-  record: OrcadActivationRecord
+export function planLanydUpdate(input: {
+  record: LanydActivationRecord
   candidateVersion: string
-  census: OrcadTerminalCensus
-  candidateDaemonProtocol: OrcadDaemonProtocolFacts
+  census: LanydTerminalCensus
+  candidateDaemonProtocol: LanydDaemonProtocolFacts
   /** Daemon generations the candidate found alive on the host; consulted when the census cannot name them, or under force when it is uncounted. */
   hostDaemonProtocols?: readonly number[]
-  force?: OrcadUpdateForce
-}): OrcadUpdateDecision {
+  force?: LanydUpdateForce
+}): LanydUpdateDecision {
   if (input.record.active === input.candidateVersion) {
     return {
       action: 'noop',
@@ -84,7 +84,7 @@ export function planOrcadUpdate(input: {
   if (inProcess > 0) {
     return {
       action: 'defer',
-      code: 'orcad_update_ends_in_process_terminals',
+      code: 'lanyd_update_ends_in_process_terminals',
       reason:
         `${inProcess} terminal${inProcess === 1 ? ' runs' : 's run'} inside the lanyd process ` +
         'itself because its terminal daemon is degraded or not running. Any restart ends ' +
@@ -93,7 +93,7 @@ export function planOrcadUpdate(input: {
         'then update.'
     }
   }
-  const crossing = assessOrcadLiveDaemonCrossing(
+  const crossing = assessLanydLiveDaemonCrossing(
     input.census,
     input.candidateDaemonProtocol,
     input.hostDaemonProtocols
@@ -102,7 +102,7 @@ export function planOrcadUpdate(input: {
   if (crossing.state === 'strands-live-terminals') {
     return {
       action: 'defer',
-      code: 'orcad_update_strands_live_terminals',
+      code: 'lanyd_update_strands_live_terminals',
       reason:
         `A terminal daemon on this host speaks ${describeDaemonProtocols(crossing.unattachable)}, ` +
         `which lanyd ${input.candidateVersion} cannot attach to. Restarting now would leave ` +
@@ -120,7 +120,7 @@ export function planOrcadUpdate(input: {
     input.census.liveRelays !== null &&
     input.force === true &&
     input.hostDaemonProtocols?.length === 0 &&
-    isAnsweredOrcadTerminalCensus(input.census)
+    isAnsweredLanydTerminalCensus(input.census)
   ) {
     return {
       action: 'proceed',
@@ -137,12 +137,12 @@ export function planOrcadUpdate(input: {
   const forceable =
     liveSessions === null &&
     input.census.liveRelays !== null &&
-    isAnsweredOrcadTerminalCensus(input.census)
+    isAnsweredLanydTerminalCensus(input.census)
   // A census that never reached a daemon names the check that blocked it, not a silent daemon (#51014).
   if (liveSessions === null && input.census.unansweredBecause && input.force !== true) {
     return {
       action: 'defer',
-      code: 'orcad_update_terminal_census_unavailable',
+      code: 'lanyd_update_terminal_census_unavailable',
       reason:
         `${input.census.unansweredBecause} So this update cannot tell whether work is running ` +
         'on the host, and it waits. Retry once that clears.'
@@ -151,7 +151,7 @@ export function planOrcadUpdate(input: {
   if (input.force && crossing.state === 'unverifiable') {
     return {
       action: 'defer',
-      code: 'orcad_update_daemon_protocol_unverifiable',
+      code: 'lanyd_update_daemon_protocol_unverifiable',
       ...(forceable ? { forceable: true } : {}),
       // Under full force an unwoken incumbent still names its check, not a silent daemon (#51014).
       reason: input.census.unansweredBecause
@@ -167,7 +167,7 @@ export function planOrcadUpdate(input: {
     if (input.force !== true) {
       return {
         action: 'defer',
-        code: 'orcad_update_terminal_census_unavailable',
+        code: 'lanyd_update_terminal_census_unavailable',
         ...(forceable ? { forceable: true } : {}),
         reason:
           'The terminal daemon did not answer a session count, so this update cannot tell ' +
@@ -192,7 +192,7 @@ export function planOrcadUpdate(input: {
   if (liveSessions > 0 && typeof chats === 'number' && chats > 0 && input.force !== true) {
     return {
       action: 'defer',
-      code: ORCAD_UPDATE_CHATS_RUNNING_CODE,
+      code: LANYD_UPDATE_CHATS_RUNNING_CODE,
       reason:
         `${chats} chat${chats === 1 ? ' runs' : 's run'} on this host, and restarting its server ` +
         'would end their current turns. Update when they finish.'
@@ -203,7 +203,7 @@ export function planOrcadUpdate(input: {
   if (liveSessions > 0 && typeof chats !== 'number' && input.force !== true) {
     return {
       action: 'defer',
-      code: ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
+      code: LANYD_UPDATE_CHATS_UNCOUNTED_CODE,
       reason:
         'This host’s server did not report whether chats run on it, and restarting it would ' +
         'end their current turns. Update when the host is idle.'
@@ -212,10 +212,10 @@ export function planOrcadUpdate(input: {
   if (liveSessions > 0 && !input.force) {
     return {
       action: 'defer',
-      code: 'orcad_update_terminals_running',
+      code: 'lanyd_update_terminals_running',
       liveTerminals: liveSessions,
       reason:
-        `This host has ${describeOrcadLiveWork(liveSessions, input.census.liveRelays)}. ` +
+        `This host has ${describeLanydLiveWork(liveSessions, input.census.liveRelays)}. ` +
         'The restart would not kill them — the daemon is preserved — but the host would run ' +
         `lanyd ${input.candidateVersion} against a daemon forked from ` +
         `${input.record.active ?? 'the previous build'} until they all exit. Update when the ` +
@@ -227,7 +227,7 @@ export function planOrcadUpdate(input: {
       action: 'proceed',
       preservesLiveDaemon: true,
       notes: [
-        `Forced with ${describeOrcadLiveWork(liveSessions, input.census.liveRelays)}. They survive ` +
+        `Forced with ${describeLanydLiveWork(liveSessions, input.census.liveRelays)}. They survive ` +
           'the restart on the existing daemon; the outgoing version directory stays pinned ' +
           'against GC because that daemon was forked from it.'
       ]

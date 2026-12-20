@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AiVaultScanIssue } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { setActiveSink } from '../../observability/tracer'
 import { inProcessWorker } from '../../worker-threads/in-process-worker.test-fixture'
-import type { OrcaJournalSqliteRequest } from '../../ai-vault/scanners/lany-journal/lany-journal-sqlite-protocol'
-import { OrcaJournalSqliteWorkerClient } from '../../ai-vault/scanners/lany-journal/session-scanner-lany-journal-worker'
+import type { LanyJournalSqliteRequest } from '../../ai-vault/scanners/lany-journal/lany-journal-sqlite-protocol'
+import { LanyJournalSqliteWorkerClient } from '../../ai-vault/scanners/lany-journal/session-scanner-lany-journal-worker'
 import { measureJournalReaderReply } from './journal-sql-reader-reply-limit'
 import {
   JOURNAL_READ_SNAPSHOT_SLOW_MS,
@@ -51,7 +51,7 @@ describe('journal read snapshot slow span', () => {
       'domain-history'
     )
     recordLongJournalReadSnapshot('fork-capture', JOURNAL_READ_SNAPSHOT_SLOW_MS, 'fork-next')
-    recordLongJournalReadSnapshot('ai-vault-discover', 7_432.6, 'orcaJournalDiscover')
+    recordLongJournalReadSnapshot('ai-vault-discover', 7_432.6, 'lanyJournalDiscover')
 
     expect(spans).toHaveLength(2)
     expect(spans[0]).toMatchObject({
@@ -69,7 +69,7 @@ describe('journal read snapshot slow span', () => {
         kind: 'agent-session',
         'journal_read.owner': 'ai-vault-discover',
         'journal_read.duration_ms': 7_433,
-        'journal_read.operation': 'orcaJournalDiscover'
+        'journal_read.operation': 'lanyJournalDiscover'
       }
     })
   })
@@ -77,15 +77,15 @@ describe('journal read snapshot slow span', () => {
   it('emits the slow-snapshot span from AI Vault worker responses and recovers after worker death', async () => {
     const spans = collectSpans()
     let calls = 0
-    const worker = inProcessWorker((request: OrcaJournalSqliteRequest) => ({
+    const worker = inProcessWorker((request: LanyJournalSqliteRequest) => ({
       id: request.id,
       ok: true,
-      kind: 'orcaJournalDiscover',
+      kind: 'lanyJournalDiscover',
       value: { rows: [], issues: [] },
       maxSnapshotMs: 6_250
     }))
     worker.controls.crashesOn = () => ++calls === 1
-    const client = new OrcaJournalSqliteWorkerClient({
+    const client = new LanyJournalSqliteWorkerClient({
       log: () => {},
       workerFactory: worker.factory
     })
@@ -105,7 +105,7 @@ describe('journal read snapshot slow span', () => {
         attributes: {
           'journal_read.owner': 'ai-vault-discover',
           'journal_read.duration_ms': 6_250,
-          'journal_read.operation': 'orcaJournalDiscover'
+          'journal_read.operation': 'lanyJournalDiscover'
         }
       })
     } finally {

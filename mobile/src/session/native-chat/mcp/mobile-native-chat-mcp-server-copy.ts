@@ -5,13 +5,13 @@ import type {
 import {
   agentSessionMcpServerDisplayName,
   agentSessionMcpShownStatus,
-  ORCA_MCP_SOURCE
+  LANY_MCP_SOURCE
 } from '../../../../../src/shared/agent-session/view/agent-session-mcp-server-presentation'
 import type { Translate } from '../../../i18n/mobile-i18n'
 
 export function mobileMcpSourceLabel(source: string, t: Translate): string {
   switch (source) {
-    case 'orca':
+    case 'lany':
       return 'Lany Agent'
     case 'claudeai':
       return 'claude.ai'
@@ -32,11 +32,11 @@ export function mobileMcpSourceLabel(source: string, t: Translate): string {
 
 export function mobileMcpServerStatusLine(server: AgentSessionMcpServer, t: Translate): string {
   // The chat keeps its launch copy of a server Lany Agent changed until the next message restarts it.
-  if (server.orcaChange === 'removed') {
-    return t('chat.mcp.status.orcaRemoved', 'Removed: restarts on next message')
+  if (server.lanyChange === 'removed') {
+    return t('chat.mcp.status.lanyRemoved', 'Removed: restarts on next message')
   }
-  if (server.orcaChange === 'changed' && server.status !== 'connected') {
-    return t('chat.mcp.status.orcaChanged', 'Changed: restarts on next message')
+  if (server.lanyChange === 'changed' && server.status !== 'connected') {
+    return t('chat.mcp.status.lanyChanged', 'Changed: restarts on next message')
   }
   switch (server.status) {
     case 'connected':
@@ -50,16 +50,16 @@ export function mobileMcpServerStatusLine(server: AgentSessionMcpServer, t: Tran
       return t('chat.mcp.status.pending', 'Connecting…')
     case 'needs-auth':
       // Lany Agent signs in to its own servers, from its MCP servers page.
-      return server.canSignIn || server.source === ORCA_MCP_SOURCE
+      return server.canSignIn || server.source === LANY_MCP_SOURCE
         ? t('chat.mcp.status.needsAuth', 'Needs sign-in')
         : t('chat.mcp.status.needsAuthAfterSend', 'Needs sign-in. Send a message to sign in here.')
     case 'failed':
       // Lany Agent's own check found it before the agent started, with the reason desktop gives.
-      if (server.orca && !server.error) {
-        return server.orca.url === null
+      if (server.lany && !server.error) {
+        return server.lany.url === null
           ? t('chat.mcp.status.commandNotFound', 'Command not found')
           : t('chat.mcp.status.unreachable', 'Can’t reach {{host}}', {
-              host: urlHost(server.orca.url)
+              host: urlHost(server.lany.url)
             })
       }
       return server.error

@@ -4,11 +4,11 @@ import { join } from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./session-scanner-lany-journal-worker', async (importOriginal) =>
-  (await import('./session-scanner-lany-journal-worker.test-fixture')).realOrcaJournalWorker(
+  (await import('./session-scanner-lany-journal-worker.test-fixture')).realLanyJournalWorker(
     await importOriginal()
   )
 )
-import { disposeRealOrcaJournalWorker } from './session-scanner-lany-journal-worker.test-fixture'
+import { disposeRealLanyJournalWorker } from './session-scanner-lany-journal-worker.test-fixture'
 
 import { agentSessionRecordFixture } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
@@ -22,7 +22,7 @@ import { runSessionSearchPass } from '../../../ai-vault-search/indexing/session-
 import { SessionSearchEngine } from '../../../ai-vault-search/query/session-search-engine'
 import { SessionSearchStore } from '../../../ai-vault-search/storage/session-search-store'
 import { isolatedScanRoots } from '../../scanner-fixtures/session-scanner-test-fixtures'
-import { orcaJournalDiscoveries } from './session-scanner-lany-journal-sources'
+import { lanyJournalDiscoveries } from './session-scanner-lany-journal-sources'
 
 function seedSingleDevinSession(dbPath: string, workspaceDir: string): void {
   const db = new Database(dbPath)
@@ -33,7 +33,7 @@ function seedSingleDevinSession(dbPath: string, workspaceDir: string): void {
     const workspaceId = `repo-preserve::${workspaceDir}`
     const record = {
       ...base,
-      sessionId: 'orca-preserve-fts-1',
+      sessionId: 'lany-preserve-fts-1',
       provider: 'devin' as const,
       location: {
         ...base.location,
@@ -44,7 +44,7 @@ function seedSingleDevinSession(dbPath: string, workspaceDir: string): void {
       providerHandleChain: [
         {
           ...base.providerHandleChain[0]!,
-          linkId: 'link-orca-preserve-fts-1',
+          linkId: 'link-lany-preserve-fts-1',
           handle: {
             kind: 'acp' as const,
             provider: 'devin' as const,
@@ -95,21 +95,21 @@ describe('Lany Agent journal FTS preservation on skipped or non-ENOENT discovery
   let root = ''
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-journal-fts-preserve-'))
+    root = await mkdtemp(join(tmpdir(), 'lany-journal-fts-preserve-'))
   })
 
   afterEach(async () => {
     await rm(root, { recursive: true, force: true })
   })
 
-  afterAll(disposeRealOrcaJournalWorker)
+  afterAll(disposeRealLanyJournalWorker)
 
   it('preserves indexed journal FTS rows when journal discovery is skipped or hits a non-ENOENT probe error', async () => {
     const roots = isolatedScanRoots(root)
-    seedSingleDevinSession(roots.orcaJournalDbPath, join(root, 'ws-preserve'))
+    seedSingleDevinSession(roots.lanyJournalDbPath, join(root, 'ws-preserve'))
 
     // Skipped or unenumerated journal discovery must not seed an empty enumerated container.
-    expect(sessionSearchEnumeratedContainers([], [], []).has(roots.orcaJournalDbPath)).toBe(false)
+    expect(sessionSearchEnumeratedContainers([], [], []).has(roots.lanyJournalDbPath)).toBe(false)
     expect(
       sessionSearchEnumeratedContainers(
         [],
@@ -118,12 +118,12 @@ describe('Lany Agent journal FTS preservation on skipped or non-ENOENT discovery
           {
             agent: 'devin',
             rootDir: root,
-            orcaJournal: true,
-            sqliteContainer: { path: roots.orcaJournalDbPath, fullyEnumerated: false },
+            lanyJournal: true,
+            sqliteContainer: { path: roots.lanyJournalDbPath, fullyEnumerated: false },
             files: []
           }
         ]
-      ).has(roots.orcaJournalDbPath)
+      ).has(roots.lanyJournalDbPath)
     ).toBe(false)
 
     if (process.platform === 'win32' || process.getuid?.() === 0) {
@@ -142,10 +142,10 @@ describe('Lany Agent journal FTS preservation on skipped or non-ENOENT discovery
         listings: new SessionSearchDirectoryListings()
       })
 
-      await chmod(roots.orcaJournalDbPath, 0o000)
+      await chmod(roots.lanyJournalDbPath, 0o000)
       try {
         const probeIssues: AiVaultScanIssue[] = []
-        const probed = await orcaJournalDiscoveries(
+        const probed = await lanyJournalDiscoveries(
           roots,
           Number.POSITIVE_INFINITY,
           probeIssues,
@@ -153,7 +153,7 @@ describe('Lany Agent journal FTS preservation on skipped or non-ENOENT discovery
         )
         expect(
           probeIssues.some(
-            (issue) => issue.path === roots.orcaJournalDbPath && issue.kind !== 'notice'
+            (issue) => issue.path === roots.lanyJournalDbPath && issue.kind !== 'notice'
           )
         ).toBe(true)
         expect(probed[0]?.sqliteContainer?.fullyEnumerated).toBe(false)
@@ -167,7 +167,7 @@ describe('Lany Agent journal FTS preservation on skipped or non-ENOENT discovery
         })
         expect(pass.degradedRoots.length).toBeGreaterThan(0)
       } finally {
-        await chmod(roots.orcaJournalDbPath, 0o600)
+        await chmod(roots.lanyJournalDbPath, 0o600)
       }
 
       const db = new Database(indexDbPath, { readonly: true })

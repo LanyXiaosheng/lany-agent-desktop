@@ -67,7 +67,7 @@ describe('writeFileAtomically', () => {
   let dir: string
 
   function setup(): string {
-    dir = mkdtempSync(join(tmpdir(), 'orca-fs-utils-'))
+    dir = mkdtempSync(join(tmpdir(), 'lany-fs-utils-'))
     return dir
   }
 
@@ -216,7 +216,7 @@ describe('writeFileAtomically', () => {
 
         expect(() => recoverInterruptedGuardedFileOperation(target)).toThrow()
         expect(() => recoverInterruptedGuardedFileOperation(target)).toThrow()
-        expect(readdirSync(dir).sort()).toEqual(['config.toml', 'config.toml.orca-guarded'])
+        expect(readdirSync(dir).sort()).toEqual(['config.toml', 'config.toml.lany-guarded'])
       } finally {
         cleanup()
       }

@@ -1,16 +1,16 @@
 import { parseDocument } from 'yaml'
-import { isOrcaYamlConversionWithinLimit } from './lany-yaml-merge-expansion'
-import type { OrcaHooks, OrcaVmRecipe, OrcaVmRecipeDiagnostic } from './lany-yaml-hook-types'
+import { isLanyYamlConversionWithinLimit } from './lany-yaml-merge-expansion'
+import type { LanyHooks, LanyVmRecipe, LanyVmRecipeDiagnostic } from './lany-yaml-hook-types'
 import {
   normalizeDefaultTabs,
   normalizeProjectCommands,
   normalizeSecretDeclarations
 } from './lany-yaml-project-fields'
 import {
-  isOrcaYamlFieldWithinLimit,
-  isOrcaYamlTextWithinLimit,
-  MAX_ORCA_YAML_ALIAS_COUNT,
-  MAX_ORCA_YAML_COLLECTION_ENTRIES
+  isLanyYamlFieldWithinLimit,
+  isLanyYamlTextWithinLimit,
+  MAX_LANY_YAML_ALIAS_COUNT,
+  MAX_LANY_YAML_COLLECTION_ENTRIES
 } from './lany-yaml-file-limit'
 import { parseEphemeralVmRecipeTimeoutSeconds } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-timeouts'
 import { parseRecipePassEnv } from '../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-env'
@@ -22,15 +22,15 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function asTrimmedString(value: unknown): string | undefined {
-  if (typeof value !== 'string' || !isOrcaYamlFieldWithinLimit(value)) {
+  if (typeof value !== 'string' || !isLanyYamlFieldWithinLimit(value)) {
     return undefined
   }
   const trimmed = value.trim()
   return trimmed || undefined
 }
 
-export const ORCA_VM_RECIPE_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/
-export const ORCA_VM_RECIPE_ID_RULE =
+export const LANY_VM_RECIPE_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/
+export const LANY_VM_RECIPE_ID_RULE =
   'Use 1-64 lowercase letters, numbers, dots, underscores, or hyphens, starting with a letter or number.'
 
 // Bound work requested by one repository file.
@@ -68,22 +68,22 @@ function normalizeSharedDirectories(value: unknown): string[] {
 }
 
 type VmRecipeParseResult = {
-  recipes: OrcaVmRecipe[]
-  diagnostics: OrcaVmRecipeDiagnostic[]
+  recipes: LanyVmRecipe[]
+  diagnostics: LanyVmRecipeDiagnostic[]
 }
 
 function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
-  const diagnostics: OrcaVmRecipeDiagnostic[] = []
+  const diagnostics: LanyVmRecipeDiagnostic[] = []
   if (!Array.isArray(value)) {
     return { recipes: [], diagnostics }
   }
-  if (value.length > MAX_ORCA_YAML_COLLECTION_ENTRIES) {
+  if (value.length > MAX_LANY_YAML_COLLECTION_ENTRIES) {
     return {
       recipes: [],
       diagnostics: [
         {
-          index: MAX_ORCA_YAML_COLLECTION_ENTRIES,
-          message: `At most ${MAX_ORCA_YAML_COLLECTION_ENTRIES} environment recipes are supported.`
+          index: MAX_LANY_YAML_COLLECTION_ENTRIES,
+          message: `At most ${MAX_LANY_YAML_COLLECTION_ENTRIES} environment recipes are supported.`
         }
       ]
     }
@@ -107,11 +107,11 @@ function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
         diagnostics.push({ index, field: 'id', message: 'Recipe id is required.' })
         return null
       }
-      if (!ORCA_VM_RECIPE_ID_PATTERN.test(id)) {
+      if (!LANY_VM_RECIPE_ID_PATTERN.test(id)) {
         diagnostics.push({
           index,
           field: 'id',
-          message: `Invalid recipe id "${id}". ${ORCA_VM_RECIPE_ID_RULE}`
+          message: `Invalid recipe id "${id}". ${LANY_VM_RECIPE_ID_RULE}`
         })
         return null
       }
@@ -183,12 +183,12 @@ function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
         ...(passEnv ? { passEnv } : {})
       }
     })
-    .filter((entry): entry is OrcaVmRecipe => entry !== null)
+    .filter((entry): entry is LanyVmRecipe => entry !== null)
   return { recipes, diagnostics }
 }
 
-export function parseOrcaYaml(content: string): OrcaHooks | null {
-  if (!isOrcaYamlTextWithinLimit(content)) {
+export function parseLanyYaml(content: string): LanyHooks | null {
+  if (!isLanyYamlTextWithinLimit(content)) {
     return null
   }
 
@@ -201,10 +201,10 @@ export function parseOrcaYaml(content: string): OrcaHooks | null {
       prettyErrors: false,
       uniqueKeys: true
     })
-    if (document.errors.length > 0 || !isOrcaYamlConversionWithinLimit(document)) {
+    if (document.errors.length > 0 || !isLanyYamlConversionWithinLimit(document)) {
       return null
     }
-    root = document.toJS({ maxAliasCount: MAX_ORCA_YAML_ALIAS_COUNT })
+    root = document.toJS({ maxAliasCount: MAX_LANY_YAML_ALIAS_COUNT })
   } catch {
     return null
   }

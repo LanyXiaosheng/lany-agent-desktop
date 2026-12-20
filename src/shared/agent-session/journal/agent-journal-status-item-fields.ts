@@ -28,8 +28,8 @@ export type AgentJournalStatusItemFields = {
   /** Present on thread-goal transitions; absent on rows from older hosts. */
   threadGoal?: AgentJournalThreadGoalState
   /** On the row about a reply Lany Agent's own stop cut off: why Lany Agent stopped. Its cause is open (a newer
-   *  host may name one this build does not know), so read it with `readAgentSessionOrcaStop`. */
-  orcaStop?: { cause: string }
+   *  host may name one this build does not know), so read it with `readAgentSessionLanyStop`. */
+  lanyStop?: { cause: string }
   /** On the derived "Forked from" row: the chat this one was forked from. */
   forkedFrom?: AgentSessionForkedFromMark
   /** On a harness-switched divider row: which harnesses the chat switched between. */

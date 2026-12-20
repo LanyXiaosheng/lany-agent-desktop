@@ -1,4 +1,4 @@
-export type OrcadSshProvisioningIntent = Readonly<{
+export type LanydSshProvisioningIntent = Readonly<{
   requestId: string
   name: string
 }>

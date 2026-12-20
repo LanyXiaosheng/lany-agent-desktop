@@ -1,24 +1,24 @@
 // Stop waking a managed lanyd that keeps dying; an explicit Connect re-arms automatic starts.
-import { OrcadUnexpectedExitSchema } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-unexpected-exit'
+import { LanydUnexpectedExitSchema } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-unexpected-exit'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
-import type { OrcadHealth } from '../../lanyd/diagnostics/lanyd-health'
+import type { LanydHealth } from '../../lanyd/diagnostics/lanyd-health'
 import {
-  isOrcadLaunchFailure,
-  orcadLaunchFailureRanProcess
+  isLanydLaunchFailure,
+  lanydLaunchFailureRanProcess
 } from '../activation/lanyd-launch-failure'
-import type { OrcadSlotOptions } from '../activation/lanyd-recovery-slot'
+import type { LanydSlotOptions } from '../activation/lanyd-recovery-slot'
 import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
-import { ORCAD_LOG_FILENAME } from '../install/lanyd-remote-host-support'
-import { ManagedOrcadEventWindow } from './lanyd-managed-event-window'
-import { onForgetManagedOrcadAutomaticFailures } from './lanyd-managed-loaded-state'
-import type { wakeStoppedManagedOrcad } from './lanyd-managed-wake'
+import { LANYD_LOG_FILENAME } from '../install/lanyd-remote-host-support'
+import { ManagedLanydEventWindow } from './lanyd-managed-event-window'
+import { onForgetManagedLanydAutomaticFailures } from './lanyd-managed-loaded-state'
+import type { wakeStoppedManagedLanyd } from './lanyd-managed-wake'
 
 export const MAX_FAILED_RUNS_PER_WINDOW = 3
 export const FAILED_RUN_WINDOW_MS = 10 * 60_000
 
 /** Counts starts that failed and runs the next lanyd proved ended uncleanly; holds until reconnect. */
-export class ManagedOrcadCrashLoopBrake {
-  private readonly failures: ManagedOrcadEventWindow
+export class ManagedLanydCrashLoopBrake {
+  private readonly failures: ManagedLanydEventWindow
   /** Engaged hosts, with the reason once read from the host. */
   private readonly engagedHosts = new Map<string, string | null>()
   /** A failed start already counted; the next lanyd's report of it must not count twice. */
@@ -32,7 +32,7 @@ export class ManagedOrcadCrashLoopBrake {
   private readonly engagedAt = new Map<string, number>()
 
   constructor(private readonly now: () => number = () => Date.now()) {
-    this.failures = new ManagedOrcadEventWindow(FAILED_RUN_WINDOW_MS, now)
+    this.failures = new ManagedLanydEventWindow(FAILED_RUN_WINDOW_MS, now)
   }
 
   resetEpoch(environmentId: string): number {
@@ -40,14 +40,14 @@ export class ManagedOrcadCrashLoopBrake {
   }
 
   /** Older lanyd builds omit the report, so they are never braked. */
-  noteStarted(environmentId: string, epoch: number, health: OrcadHealth | undefined): void {
+  noteStarted(environmentId: string, epoch: number, health: LanydHealth | undefined): void {
     if (epoch !== this.resetEpoch(environmentId)) {
       return
     }
     const alreadyCounted = this.countedFailedStarts.delete(environmentId)
     if (
       !alreadyCounted &&
-      OrcadUnexpectedExitSchema.safeParse(health?.previousUnexpectedExit).success
+      LanydUnexpectedExitSchema.safeParse(health?.previousUnexpectedExit).success
     ) {
       this.record(environmentId)
       if (this.engaged(environmentId)) {
@@ -60,7 +60,7 @@ export class ManagedOrcadCrashLoopBrake {
     if (epoch !== this.resetEpoch(environmentId)) {
       return
     }
-    if (orcadLaunchFailureRanProcess(failure)) {
+    if (lanydLaunchFailureRanProcess(failure)) {
       this.countedFailedStarts.add(environmentId)
     }
     const reason = failure.message
@@ -136,35 +136,35 @@ export class ManagedOrcadCrashLoopBrake {
 /** Seconds come from the host's own clock, so desktop clock skew never enters the comparison. */
 type MachineBoot = { bootId: string; machine: string; bootedAt: number; readAt: number }
 
-const brake = new ManagedOrcadCrashLoopBrake()
+const brake = new ManagedLanydCrashLoopBrake()
 
 /** A braked host's refusal; it reports the server, never a failed update or action. */
-export class OrcadCrashLoopError extends RemoteRuntimeClientError {
+export class LanydCrashLoopError extends RemoteRuntimeClientError {
   constructor(detail: string) {
     super('runtime_unavailable', detail)
-    this.name = 'OrcadCrashLoopError'
+    this.name = 'LanydCrashLoopError'
   }
 }
 
-export function getManagedOrcadCrashLoopBrake(): ManagedOrcadCrashLoopBrake {
+export function getManagedLanydCrashLoopBrake(): ManagedLanydCrashLoopBrake {
   return brake
 }
 
-onForgetManagedOrcadAutomaticFailures((_userDataPath, environmentId) => brake.forget(environmentId))
+onForgetManagedLanydAutomaticFailures((_userDataPath, environmentId) => brake.forget(environmentId))
 
-type ManagedOrcadSlot = OrcadSlotOptions
+type ManagedLanydSlot = LanydSlotOptions
 
 type BrakedWake =
-  | Exclude<Awaited<ReturnType<typeof wakeStoppedManagedOrcad>>, { outcome: 'launch-refused' }>
+  | Exclude<Awaited<ReturnType<typeof wakeStoppedManagedLanyd>>, { outcome: 'launch-refused' }>
   | { outcome: 'crash-loop'; detail: string }
 
 const wakes = new Map<string, Promise<unknown>>()
 
 /** Every automatic wake of a managed lanyd goes through here so the brake sees each start. */
-export function wakeManagedOrcadUnlessCrashLooping(
+export function wakeManagedLanydUnlessCrashLooping(
   environmentId: string,
   hostLabel: string,
-  slot: ManagedOrcadSlot,
+  slot: ManagedLanydSlot,
   onStarting?: () => void
 ): Promise<BrakedWake> {
   // Queued wakes must see the failure an earlier wake just recorded; the epoch is the caller's.
@@ -189,7 +189,7 @@ async function wakeUnlessEngaged(
   environmentId: string,
   epoch: number,
   hostLabel: string,
-  slot: ManagedOrcadSlot,
+  slot: ManagedLanydSlot,
   onStarting?: () => void
 ): Promise<BrakedWake> {
   if (brake.engaged(environmentId) && (await latchedRunEndedWithoutCrash(environmentId, slot))) {
@@ -199,8 +199,8 @@ async function wakeUnlessEngaged(
   }
   try {
     // The brake refuses only a new launch, at the decision itself; live servers are reported as they are.
-    const { wakeStoppedManagedOrcad } = await import('./lanyd-managed-wake')
-    const wake = await wakeStoppedManagedOrcad(
+    const { wakeStoppedManagedLanyd } = await import('./lanyd-managed-wake')
+    const wake = await wakeStoppedManagedLanyd(
       slot,
       onStarting,
       () => !brake.engaged(environmentId)
@@ -221,7 +221,7 @@ async function wakeUnlessEngaged(
     return wake
   } catch (error) {
     // A host-policy refusal is not counted: nothing ran, and its own message says what to change.
-    if (isOrcadLaunchFailure(error)) {
+    if (isLanydLaunchFailure(error)) {
       brake.noteFailedStart(environmentId, epoch, error)
       await recordLatchedBoot(environmentId, slot)
     }
@@ -230,20 +230,20 @@ async function wakeUnlessEngaged(
 }
 
 /** Taken as the brake engages, so a later boot of the same machine proves the loop's runs ended. */
-async function recordLatchedBoot(environmentId: string, slot: ManagedOrcadSlot): Promise<void> {
+async function recordLatchedBoot(environmentId: string, slot: ManagedLanydSlot): Promise<void> {
   if (brake.engaged(environmentId) && brake.latchedBootOf(environmentId) === undefined) {
     brake.setLatchedBoot(environmentId, await readMachineBoot(slot))
   }
 }
 
 /** Linux only; null elsewhere or when any part is missing. */
-async function readMachineBoot(slot: ManagedOrcadSlot): Promise<MachineBoot | null> {
+async function readMachineBoot(slot: ManagedLanydSlot): Promise<MachineBoot | null> {
   if (isWindowsRemoteHost(slot.host)) {
     return null
   }
   try {
-    const { execOrcadRemote } = await import('../install/lanyd-remote-runtime-control')
-    const lines = (await execOrcadRemote(slot, ORCAD_MACHINE_BOOT_COMMAND)).trim().split('\n')
+    const { execLanydRemote } = await import('../install/lanyd-remote-runtime-control')
+    const lines = (await execLanydRemote(slot, LANYD_MACHINE_BOOT_COMMAND)).trim().split('\n')
     const [bootId, hostname, machineId, bootedAt, readAt] = lines.map((line) => line.trim())
     const seconds = (value: string | undefined): number | null =>
       value && /^\d+$/.test(value) ? Number(value) : null
@@ -258,11 +258,11 @@ async function readMachineBoot(slot: ManagedOrcadSlot): Promise<MachineBoot | nu
 }
 
 /** Exported for its shell test. */
-export const ORCAD_MACHINE_BOOT_COMMAND =
+export const LANYD_MACHINE_BOOT_COMMAND =
   '{ cat /proc/sys/kernel/random/boot_id && uname -n && cat /etc/machine-id && ' +
   // Builtins: minimal distros ship no awk (#65477).
-  'while read -r orcad_key orcad_value; do if [ "$orcad_key" = btime ]; then ' +
-  'printf "%s\\n" "$orcad_value"; break; fi; done < /proc/stat && date +%s; } 2>/dev/null || :'
+  'while read -r lanyd_key lanyd_value; do if [ "$lanyd_key" = btime ]; then ' +
+  'printf "%s\\n" "$lanyd_value"; break; fi; done < /proc/stat && date +%s; } 2>/dev/null || :'
 
 /**
  * A served run releases lanyd.lock on a clean exit. A reboot ends every run, but only a new boot of
@@ -270,7 +270,7 @@ export const ORCAD_MACHINE_BOOT_COMMAND =
  */
 async function latchedRunEndedWithoutCrash(
   environmentId: string,
-  slot: ManagedOrcadSlot
+  slot: ManagedLanydSlot
 ): Promise<boolean> {
   const latched = brake.latchedBootOf(environmentId)
   if (latched) {
@@ -289,16 +289,16 @@ async function latchedRunEndedWithoutCrash(
     return false
   }
   try {
-    const [{ readBoundedOrcadRemoteRecord }, { ORCAD_LOCK_FILE_NAME }, { MAX_ORCAD_LOCK_BYTES }] =
+    const [{ readBoundedLanydRemoteRecord }, { LANYD_LOCK_FILE_NAME }, { MAX_LANYD_LOCK_BYTES }] =
       await Promise.all([
         import('../install/lanyd-remote-record-file'),
         import('../../lanyd/instance-lock/lanyd-instance-lock'),
         import('../../lanyd/instance-lock/lanyd-instance-lock-reclaim')
       ])
-    const lock = await readBoundedOrcadRemoteRecord(
+    const lock = await readBoundedLanydRemoteRecord(
       slot,
-      joinRemotePath(slot.host, slot.userDataDir, ORCAD_LOCK_FILE_NAME),
-      MAX_ORCAD_LOCK_BYTES
+      joinRemotePath(slot.host, slot.userDataDir, LANYD_LOCK_FILE_NAME),
+      MAX_LANYD_LOCK_BYTES
     )
     return lock.state === 'absent'
   } catch {
@@ -310,7 +310,7 @@ async function latchedRunEndedWithoutCrash(
 async function crashLoopDetail(
   environmentId: string,
   hostLabel: string,
-  slot: ManagedOrcadSlot
+  slot: ManagedLanydSlot
 ): Promise<string> {
   const known = brake.detail(environmentId)
   if (known) {
@@ -320,24 +320,24 @@ async function crashLoopDetail(
   const withLastFailure = (message: string): string =>
     lastFailure ? `${message}\nLast failed start: ${lastFailure}` : message
   let detail = withLastFailure(
-    crashLoopMessage(hostLabel, `the active server's ${ORCAD_LOG_FILENAME}`)
+    crashLoopMessage(hostLabel, `the active server's ${LANYD_LOG_FILENAME}`)
   )
   try {
-    const [{ readOrcadActivationRecord }, { orcadSlotDir }, { withOrcadLogTail }] =
+    const [{ readLanydActivationRecord }, { lanydSlotDir }, { withLanydLogTail }] =
       await Promise.all([
         import('../activation/lanyd-activation-record-store'),
         import('../activation/lanyd-recovery-slot'),
         import('../install/lanyd-remote-log-tail')
       ])
-    const active = (await readOrcadActivationRecord(slot)).active
+    const active = (await readLanydActivationRecord(slot)).active
     if (active) {
-      const slotDir = orcadSlotDir(slot, active)
+      const slotDir = lanydSlotDir(slot, active)
       const message = crashLoopMessage(
         hostLabel,
-        joinRemotePath(slot.host, slotDir, ORCAD_LOG_FILENAME)
+        joinRemotePath(slot.host, slotDir, LANYD_LOG_FILENAME)
       )
       // The log is appended across launches, so its tail still holds the last run's error.
-      detail = await withOrcadLogTail(slot, slotDir, withLastFailure(message))
+      detail = await withLanydLogTail(slot, slotDir, withLastFailure(message))
     }
   } catch (error) {
     console.warn(`[ssh] Could not read the managed Lany Agent server's log on ${hostLabel}:`, error)

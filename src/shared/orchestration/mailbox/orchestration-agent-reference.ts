@@ -1,4 +1,4 @@
-import { parseOrcaSessionAddress } from '../../agent-session/identity/lany-session-address'
+import { parseLanySessionAddress } from '../../agent-session/identity/lany-session-address'
 
 export type OrchestrationAgentReference = {
   label: string
@@ -11,7 +11,7 @@ export type OrchestrationAgentReference = {
 export function isPublicOrchestrationAddress(address: string): boolean {
   return (
     /^(?:term_[a-zA-Z0-9_-]+|(?:dispatch|run):[a-zA-Z0-9_-]+)$/.test(address) ||
-    parseOrcaSessionAddress(address) !== null
+    parseLanySessionAddress(address) !== null
   )
 }
 
@@ -37,7 +37,7 @@ export function agentReferenceToken(reference: OrchestrationAgentReference): str
 
 /** The routing line a sent message ends with, one per mentioned agent. */
 export function agentReferenceNote(label: string, address: string): string {
-  return `[Orca agent "${label}": ${address} — message it with lany orchestration send --to ${address} --subject '<topic>' --body '<message>']`
+  return `[Lany agent "${label}": ${address} — message it with lany orchestration send --to ${address} --subject '<topic>' --body '<message>']`
 }
 
 export function terminalAgentReference(reference: OrchestrationAgentReference): string | null {

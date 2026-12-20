@@ -1,5 +1,5 @@
 import { useAutomationSetupConsent } from './use-automation-setup-consent'
-import { OrcaHookTrustDrawer } from '../components/hook-trust/LanyHookTrustDrawer'
+import { LanyHookTrustDrawer } from '../components/hook-trust/LanyHookTrustDrawer'
 import { useAutomationRuns, type AutomationRunScope } from './use-automation-runs'
 import { useState, type ReactNode } from 'react'
 import { useAutomationCreateAttempt } from './use-automation-create-attempt'
@@ -404,7 +404,7 @@ export function AutomationManager(props: {
           closeOn(saved)
         }}
       >
-        <OrcaHookTrustDrawer {...setupConsent.drawer} />
+        <LanyHookTrustDrawer {...setupConsent.drawer} />
       </AutomationEditorSheet>
     </>
   )

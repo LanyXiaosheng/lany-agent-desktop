@@ -22,8 +22,8 @@ export type AcpStructuredSession = {
   cwd: string
   /** This chat's own inline visuals scratch folder on the agent's host, when visuals are enabled. */
   visualsScratchFolder?: string
-  /** This host's sealed `ORCA_CLI_COMMAND` path for the child process, when resolved. */
-  orcaCliCommand?: string
+  /** This host's sealed `LANY_CLI_COMMAND` path for the child process, when resolved. */
+  lanyCliCommand?: string
   /** The child process's `PATHEXT` value on Windows, when present. */
   windowsPathext?: string
   /** Whether this chat currently holds an active orchestration worker dispatch. */

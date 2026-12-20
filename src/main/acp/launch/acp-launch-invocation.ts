@@ -53,7 +53,7 @@ export type AcpStructuredLaunch = StructuredAgentCommand &
     /** The bot's own tools and `spec.ownMcpServers`, opened with each session; absent: none. */
     mcpServers?: McpServer[]
     /** Names of Lany Agent-delivered servers in `mcpServers` (excluding `spec.ownMcpServers`). */
-    orcaMcpServerNames?: readonly string[]
+    lanyMcpServerNames?: readonly string[]
     /** Whether this launch runs in a bot home (tracks Antigravity MCP scope even when empty). */
     botScopedMcp?: true
     /** True only when the non-bot host MCP config file and `.lany` directory are absent (`ENOENT`). */

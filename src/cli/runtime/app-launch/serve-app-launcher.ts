@@ -5,23 +5,23 @@ import { appImageEphemeralRootOf } from '../../../shared/desktop-distribution/ap
 import { isRunnableCommand } from '../../../shared/shell/command-resolution/cli-fs-reads'
 
 /** A remote server’s Node-based CLI cannot start a local app server. */
-export function canStartOrcaServer(env: NodeJS.ProcessEnv): boolean {
-  const override = env.ORCA_APP_EXECUTABLE
+export function canStartLanyServer(env: NodeJS.ProcessEnv): boolean {
+  const override = env.LANY_APP_EXECUTABLE
   return (
     (typeof override === 'string' && override.trim().length > 0) || env.ELECTRON_RUN_AS_NODE === '1'
   )
 }
 
-/** Linux installs the app's CLI as `lany-ide`: a bare `orca` there is often the screen reader. */
+/** Linux installs the app's CLI as `lany-ide`: a bare `lany` there is often the screen reader. */
 export function appCliName(platform: NodeJS.Platform): string {
   return platform === 'linux' ? 'lany-ide' : 'lany'
 }
 
 const NOT_AN_APP_CLI =
-  "This `orca` command isn't running from an installed Lany Agent app. On a host Lany Agent reaches over SSH, it belongs to that connection's server and can't start one of its own."
+  "This `lany` command isn't running from an installed Lany Agent app. On a host Lany Agent reaches over SSH, it belongs to that connection's server and can't start one of its own."
 
 export function serverOnlyServeMessage(platform: NodeJS.Platform): string {
-  return `${NOT_AN_APP_CLI} Install the Lany Agent app on this machine and run \`${appCliName(platform)} serve\` from a plain login shell, or set ORCA_APP_EXECUTABLE to the Lany Agent app executable.`
+  return `${NOT_AN_APP_CLI} Install the Lany Agent app on this machine and run \`${appCliName(platform)} serve\` from a plain login shell, or set LANY_APP_EXECUTABLE to the Lany Agent app executable.`
 }
 
 function serverOnlyServiceInstallMessage(platform: NodeJS.Platform): string {
@@ -79,7 +79,7 @@ export function resolveServiceCommand(
   }
   throw new RuntimeClientError(
     'cli_not_found',
-    canStartOrcaServer(deps.env)
+    canStartLanyServer(deps.env)
       ? `Could not find the \`${name}\` command on PATH. Install it from Lany Agent Settings, or pass --command <absolute path>.`
       : serverOnlyServiceInstallMessage(deps.platform)
   )

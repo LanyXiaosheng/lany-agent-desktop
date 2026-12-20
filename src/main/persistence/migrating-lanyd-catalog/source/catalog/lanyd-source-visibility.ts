@@ -7,18 +7,18 @@ import {
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
 import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
-import type { OrcadMigrationSourceCutover } from '../../../../../shared/lanyd-migration/lanyd-migration-source-cutover'
+import type { LanydMigrationSourceCutover } from '../../../../../shared/lanyd-migration/lanyd-migration-source-cutover'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { SshTarget } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../loading-store/store'
 import {
-  orcadSourceFolderWorkspaceIds,
-  orcadSourceTargetIdsForFolder,
-  projectGroupBelongsToAnyOrcadSource,
-  repoBelongsToAnyOrcadSource
+  lanydSourceFolderWorkspaceIds,
+  lanydSourceTargetIdsForFolder,
+  projectGroupBelongsToAnyLanydSource,
+  repoBelongsToAnyLanydSource
 } from './lanyd-source-ownership'
 
-import { listOrcadMigrationSourceCutovers } from '../../cutover-journals/lanyd-migration-cutover-journal'
+import { listLanydMigrationSourceCutovers } from '../../cutover-journals/lanyd-migration-cutover-journal'
 import { orderMigrationJournalChain } from '../../cutover-journals/migration-journal-directory'
 import {
   withoutWslMovedFolderWorkspaces,
@@ -35,17 +35,17 @@ export function hiddenRetainedSourceTargetIds(
   targets: readonly SshTarget[],
   options?: { readonly hideJournalLessFenced?: boolean }
 ): string[] {
-  const fenced = targets.filter((target) => target.orcadFence && !target.orcadFence.sourceChangedAt)
+  const fenced = targets.filter((target) => target.lanydFence && !target.lanydFence.sourceChangedAt)
   if (fenced.length === 0) {
     return []
   }
-  let cutovers: OrcadMigrationSourceCutover[]
+  let cutovers: LanydMigrationSourceCutover[]
   try {
-    cutovers = listOrcadMigrationSourceCutovers(getUserDataPath())
+    cutovers = listLanydMigrationSourceCutovers(getUserDataPath())
   } catch {
     return fenced.map((target) => target.id) // An unreadable journal keeps every fenced host hidden.
   }
-  const cutoversByTargetId = new Map<string, OrcadMigrationSourceCutover[]>()
+  const cutoversByTargetId = new Map<string, LanydMigrationSourceCutover[]>()
   for (const cutover of cutovers) {
     const list = cutoversByTargetId.get(cutover.sshTargetId)
     if (list) {
@@ -56,7 +56,7 @@ export function hiddenRetainedSourceTargetIds(
   }
   const hidden: string[] = []
   for (const target of fenced) {
-    let head: OrcadMigrationSourceCutover | null
+    let head: LanydMigrationSourceCutover | null
     try {
       const chain = orderMigrationJournalChain(
         cutoversByTargetId.get(target.id) ?? [],
@@ -72,8 +72,8 @@ export function hiddenRetainedSourceTargetIds(
       (head !== null &&
         (head.phase === 'destination-committed' ||
           head.phase === 'source-retired' ||
-          head.destinationEnvironmentId !== target.orcadFence!.environmentId)) ||
-      (options?.hideJournalLessFenced === true && head === null && !target.orcadProvisioning)
+          head.destinationEnvironmentId !== target.lanydFence!.environmentId)) ||
+      (options?.hideJournalLessFenced === true && head === null && !target.lanydProvisioning)
     ) {
       hidden.push(target.id)
     }
@@ -82,12 +82,12 @@ export function hiddenRetainedSourceTargetIds(
 }
 
 /** Freeze fenced ssh: partitions: renderer saves could mutate in-flight source or strip retained rows after commit. */
-export function isFrozenOrcadSourceSessionPartition(
+export function isFrozenLanydSourceSessionPartition(
   store: Pick<Store, 'getSshTarget'>,
   hostId: string | null | undefined
 ): boolean {
   const parsed = parseExecutionHostId(hostId)
-  const fence = parsed?.kind === 'ssh' ? store.getSshTarget(parsed.targetId)?.orcadFence : undefined
+  const fence = parsed?.kind === 'ssh' ? store.getSshTarget(parsed.targetId)?.lanydFence : undefined
   return fence !== undefined && !fence.sourceChangedAt
 }
 
@@ -106,7 +106,7 @@ function reposShownWith(allRepos: Repo[], hiddenTargets: ReadonlySet<string>): R
   if (hiddenTargets.size === 0) {
     return repos
   }
-  return repos.filter((repo) => !repoBelongsToAnyOrcadSource(repo, hiddenTargets))
+  return repos.filter((repo) => !repoBelongsToAnyLanydSource(repo, hiddenTargets))
 }
 
 function projectGroupsShownWith(
@@ -116,7 +116,7 @@ function projectGroupsShownWith(
   if (hiddenTargets.size === 0) {
     return groups
   }
-  return groups.filter((group) => !projectGroupBelongsToAnyOrcadSource(group, hiddenTargets))
+  return groups.filter((group) => !projectGroupBelongsToAnyLanydSource(group, hiddenTargets))
 }
 
 /** Keep local groups that merely contain host-owned projects. */
@@ -143,7 +143,7 @@ export function visibleFolderWorkspaces(
     folderWorkspaces
   }
   const hiddenIds = new Set(
-    hidden.flatMap((targetId) => [...orcadSourceFolderWorkspaceIds(state, targetId)])
+    hidden.flatMap((targetId) => [...lanydSourceFolderWorkspaceIds(state, targetId)])
   )
   return folderWorkspaces.filter((workspace) => !hiddenIds.has(workspace.id))
 }
@@ -158,14 +158,14 @@ export function visibleFolderWorkspace(
   if (!row || withoutWslMovedFolderWorkspaces([row]).length === 0) {
     return null
   }
-  const fenced = store.getSshTargets().filter((target) => target.orcadFence)
+  const fenced = store.getSshTargets().filter((target) => target.lanydFence)
   if (fenced.length === 0) {
     return row
   }
   const group = store.getProjectGroup(row.projectGroupId)
   // Why: only legacy rows without a stamped host infer it from the whole group tree and repos.
   const legacy = !parseExecutionHostId(row.executionHostId)
-  const owners = orcadSourceTargetIdsForFolder(
+  const owners = lanydSourceTargetIdsForFolder(
     {
       repos: legacy ? store.getRepos() : [],
       projectGroups: legacy ? store.getProjectGroups() : group ? [group] : [],

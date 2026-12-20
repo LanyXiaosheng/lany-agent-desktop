@@ -5,7 +5,7 @@ import {
 import { assertProviderSpawnAllowed } from '../startup/quit/host-shutdown-state'
 import { connectedRelayClient } from './provider-relay-connected-client'
 import type { DaemonClient } from '../daemon/transport/client/daemon-client'
-import { orcadProviderSpawnAdmission } from '../lanyd/host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
+import { lanydProviderSpawnAdmission } from '../lanyd/host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
 import type { ManagedProviderProcess } from '../provider-process/managed-provider-process'
 import { awaitProviderChildSpawn } from '../provider-process/provider-child'
 import { listKeptProviderRelays, providerRelayMayKeep } from './provider-relay-launch-inventory'
@@ -21,7 +21,7 @@ export type ProviderRelayRoute = {
   /** The user's native-chat idle stop, read at each attach and detach. */
   idleStopMs: () => number | null
   /** The daemon start is a newer Lany Agent's that this app couldn't connect to (it only relays chats). */
-  heldByNewerOrca?: (daemonInstance: string) => boolean
+  heldByNewerLany?: (daemonInstance: string) => boolean
   /** Host compositions opt in when they install their route. */
   admitSpawn?: () => Promise<() => void>
 }
@@ -50,7 +50,7 @@ export function providerRelayMayKeepChat(provider: string, ownerOnLocalHost: boo
 }
 
 export function directProviderSpawnAdmission(): (() => Promise<() => void>) | undefined {
-  return route?.admitSpawn ?? orcadProviderSpawnAdmission()
+  return route?.admitSpawn ?? lanydProviderSpawnAdmission()
 }
 
 export async function currentRelaySpawnClient(

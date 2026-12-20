@@ -10,7 +10,7 @@ import { createManagedCommandMatcher } from '../../../agent-hooks/installation/c
 import type { HookDefinition } from '../../../agent-hooks/installation/configuration/hook-config-schema'
 import { readHooksJson } from '../../../agent-hooks/installation/configuration/hooks-json-read'
 import {
-  getOrcaManagedCodexHomePath,
+  getLanyManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
 import {
@@ -51,7 +51,7 @@ type HookTrustProvenance = { version: number; entries: Map<string, HookTrustProv
 const EVENTS_UNRECORDED_BY_PROVENANCE_V1: ReadonlySet<CodexEventLabel> = new Set(['session_end'])
 
 export function getProvenancePath(runtimeHomePath: string): string {
-  return join(runtimeHomePath, '.orca-hook-trust-provenance.json')
+  return join(runtimeHomePath, '.lany-hook-trust-provenance.json')
 }
 
 /** Missing, unreadable or malformed provenance cannot establish an approval's origin. */
@@ -100,7 +100,7 @@ export function invalidateCodexRuntimeHookTrustProvenance(runtimeHomePath: strin
 
 /** Snapshot after all trust writes to distinguish Lany Agent changes from later user approvals. */
 export function snapshotCodexRuntimeHookTrustProvenance(
-  runtimeHomePath: string = getOrcaManagedCodexHomePath()
+  runtimeHomePath: string = getLanyManagedCodexHomePath()
 ): boolean {
   try {
     // Why: a snapshot of another writer's edit would later pass for Lany Agent's own output.
@@ -135,7 +135,7 @@ export function snapshotCodexRuntimeHookTrustProvenance(
 
 /** Promote user approvals into canonical config before the mirror replaces runtime trust. */
 export function promoteCodexRuntimeHookApprovalsToSystem(
-  runtimeHomePath: string = getOrcaManagedCodexHomePath()
+  runtimeHomePath: string = getLanyManagedCodexHomePath()
 ): boolean {
   try {
     promoteCodexRuntimeHookApprovalsToSystemUnsafe(runtimeHomePath)

@@ -69,7 +69,7 @@ vi.mock('../telemetry/cohort-classifier', () => ({
 
 describe('Store', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-test-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-test-'))
     trackMock.mockReset()
     getCohortAtEmitMock.mockReset()
     getCohortAtEmitMock.mockReturnValue({ nth_repo_added: 2 })
@@ -85,7 +85,7 @@ describe('Store', () => {
   it('keeps Lany Agent cleanup off after a failed opt-in, another save and a restart', async () => {
     writeDataFile({
       settings: {
-        deleteOrcaChatsWithWorkspace: false,
+        deleteLanyChatsWithWorkspace: false,
         deleteAgentTranscriptsWithWorkspace: true,
         deleteChatHistoryWithWorkspace: false
       }
@@ -99,7 +99,7 @@ describe('Store', () => {
       })
     try {
       await expect(
-        store.updateSettingsAndFlush({ deleteOrcaChatsWithWorkspace: true })
+        store.updateSettingsAndFlush({ deleteLanyChatsWithWorkspace: true })
       ).rejects.toThrow('settings write failed')
     } finally {
       write.mockRestore()
@@ -110,7 +110,7 @@ describe('Store', () => {
 
     expect(createStore().getSettings()).toMatchObject({
       theme: 'light',
-      deleteOrcaChatsWithWorkspace: false,
+      deleteLanyChatsWithWorkspace: false,
       deleteAgentTranscriptsWithWorkspace: true,
       deleteChatHistoryWithWorkspace: false
     })
@@ -136,7 +136,7 @@ describe('Store', () => {
     await store.flushPendingOrThrowAsync()
     await closeTestStores()
     expect(createStore().getSettings()).toMatchObject({
-      deleteOrcaChatsWithWorkspace: true,
+      deleteLanyChatsWithWorkspace: true,
       deleteAgentTranscriptsWithWorkspace: false,
       deleteChatHistoryWithWorkspace: false
     })

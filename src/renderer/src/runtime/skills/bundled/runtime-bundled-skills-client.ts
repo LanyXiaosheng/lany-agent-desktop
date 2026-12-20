@@ -5,9 +5,9 @@ import type {
   LocalBundledSkillPlanRequest
 } from '../../../../../shared/skills/bundled/bundled-skill-plan'
 import {
-  BUNDLED_ORCA_SKILL_AUTO_UPDATE_CAPABILITY,
-  BUNDLED_ORCA_SKILL_CAPABILITY,
-  BUNDLED_ORCA_SKILL_RENAMES_CAPABILITY
+  BUNDLED_LANY_SKILL_AUTO_UPDATE_CAPABILITY,
+  BUNDLED_LANY_SKILL_CAPABILITY,
+  BUNDLED_LANY_SKILL_RENAMES_CAPABILITY
 } from '../../../../../shared/skills/capabilities/skill-install-capability'
 import { bundledSkillNames } from '../../../../../shared/skills/bundled/bundled-skill-names'
 import type { BundledSkillTarget } from '@/lib/skills/runtime/bundled-skill-target'
@@ -26,7 +26,7 @@ async function supportsSelectedNames(
 ): Promise<boolean> {
   return (
     !names?.some((name) => bundledSkillNames(name).length > 1) ||
-    runtimeEnvironmentSupportsCapability(environmentId, BUNDLED_ORCA_SKILL_RENAMES_CAPABILITY)
+    runtimeEnvironmentSupportsCapability(environmentId, BUNDLED_LANY_SKILL_RENAMES_CAPABILITY)
   )
 }
 
@@ -65,7 +65,7 @@ export async function planBundledSkillsOnTarget(
   if (
     !(await runtimeEnvironmentSupportsCapability(
       target.environmentId,
-      BUNDLED_ORCA_SKILL_CAPABILITY
+      BUNDLED_LANY_SKILL_CAPABILITY
     )) ||
     !(await supportsSelectedNames(target.environmentId, request.names))
   ) {
@@ -73,7 +73,7 @@ export async function planBundledSkillsOnTarget(
   }
   const plan = await callRuntimeRpc<BundledSkillPlan>(
     { kind: 'environment', environmentId: target.environmentId },
-    'skills.planBundledOrca',
+    'skills.planBundledLany',
     request,
     { timeoutMs: BUNDLED_SKILL_PLAN_TIMEOUT_MS }
   )
@@ -100,7 +100,7 @@ export async function executeBundledSkillsOnTarget(
   }
   return callRuntimeRpc<BundledSkillInstallResult>(
     { kind: 'environment', environmentId: target.environmentId },
-    'skills.executeBundledOrca',
+    'skills.executeBundledLany',
     { planDigest, request },
     { timeoutMs: BUNDLED_SKILL_EXECUTE_TIMEOUT_MS }
   )
@@ -125,14 +125,14 @@ export async function autoUpdateBundledSkillsOnTarget(
   // Why pinned: a re-pair while these probes await must not send this write to a different host.
   const proof = await runtimeEnvironmentCapabilityProof(
     target.environmentId,
-    BUNDLED_ORCA_SKILL_AUTO_UPDATE_CAPABILITY
+    BUNDLED_LANY_SKILL_AUTO_UPDATE_CAPABILITY
   )
   if (!proof.supported || !(await supportsSelectedNames(target.environmentId, names))) {
     return null
   }
   return callRuntimeRpc<BundledSkillInstallResult>(
     { kind: 'environment', environmentId: target.environmentId },
-    'skills.autoUpdateBundledOrca',
+    'skills.autoUpdateBundledLany',
     request,
     {
       timeoutMs: BUNDLED_SKILL_EXECUTE_TIMEOUT_MS,

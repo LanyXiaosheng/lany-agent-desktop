@@ -1,19 +1,19 @@
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../agent-session/identity/lany-session-address-prefix'
 import { isTerminalHandle } from '../terminal/terminal-handle-prefix'
 
 const TERMINAL_PREFIX = 'terminal:'
 const HANDLE_BODY = /^[A-Za-z0-9_-]+$/
 
 /** The `--terminal <handle>` value if `ref` matches a terminal handle (`term_…`, `terminal:…`) or
- *  an agent session id (`orca_session_id:…`); null otherwise. */
+ *  an agent session id (`lany_session_id:…`); null otherwise. */
 export function terminalWorkerTargetOfRef(ref: string): string | null {
   const value = ref.trim()
   if (value.startsWith(TERMINAL_PREFIX)) {
     const body = value.slice(TERMINAL_PREFIX.length)
     return body && HANDLE_BODY.test(body) ? body : null
   }
-  if (value.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) {
-    const body = value.slice(ORCA_SESSION_ADDRESS_PREFIX.length)
+  if (value.startsWith(LANY_SESSION_ADDRESS_PREFIX)) {
+    const body = value.slice(LANY_SESSION_ADDRESS_PREFIX.length)
     return body && HANDLE_BODY.test(body) ? value : null
   }
   if (isTerminalHandle(value)) {

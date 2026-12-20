@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Packs one target's qualified template slot, its pinned Node and a launcher into the server-only
 // tarball `lany serve` runs from on hosts without the desktop app.
-//   node pack-lanyd-server-artifact.mjs --template out/lanyd-template --target linux-x64-glibc [--out-dir out/orca-server]
+//   node pack-lanyd-server-artifact.mjs --template out/lanyd-template --target linux-x64-glibc [--out-dir out/lany-server]
 import { createHash } from 'node:crypto'
 import {
   chmodSync,
@@ -15,23 +15,23 @@ import {
 import { dirname, join, relative, resolve } from 'node:path'
 import { c as createTar } from 'tar'
 import {
-  ORCAD_NODE_RUNTIME_DIR_PREFIX,
-  ORCAD_RUNTIMES_DIRNAME,
-  ORCAD_SERVER_ENTRY_FILENAME,
-  ORCAD_TEMPLATE_MANIFEST_FILENAME,
-  ORCAD_TEMPLATE_TARGETS_DIR,
-  ORCAD_VERSION_FILENAME,
-  ORCAD_CLI_ENTRY_FILENAME,
-  isOrcadExecutableArtifact,
-  orcadNodeRuntimeExecutable,
-  orcadTemplateCommonFilenames,
-  orcadTemplateTargetFilenames
+  LANYD_NODE_RUNTIME_DIR_PREFIX,
+  LANYD_RUNTIMES_DIRNAME,
+  LANYD_SERVER_ENTRY_FILENAME,
+  LANYD_TEMPLATE_MANIFEST_FILENAME,
+  LANYD_TEMPLATE_TARGETS_DIR,
+  LANYD_VERSION_FILENAME,
+  LANYD_CLI_ENTRY_FILENAME,
+  isLanydExecutableArtifact,
+  lanydNodeRuntimeExecutable,
+  lanydTemplateCommonFilenames,
+  lanydTemplateTargetFilenames
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
 import {
-  orcadStandaloneTemplateCommonFilenames,
-  orcadStandaloneTemplateTargetFilenames
+  lanydStandaloneTemplateCommonFilenames,
+  lanydStandaloneTemplateTargetFilenames
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts.ts'
-import { ORCAD_LOCAL_SERVE_SELECTION_ENTRY } from '../../../../src/shared/remote-runtime/serve-supervisor/lanyd-local-serve-selection.ts'
+import { LANYD_LOCAL_SERVE_SELECTION_ENTRY } from '../../../../src/shared/remote-runtime/serve-supervisor/lanyd-local-serve-selection.ts'
 import {
   NODE_RUNTIME_PIN,
   nodeRuntimeExecutablePath,
@@ -44,7 +44,7 @@ import {
   pinnedNodeCacheDir
 } from '../prebuilds/pinned-node-downloads.mjs'
 import { extract } from '../../node-runtime/archive-identity/update-node-runtime-pin.mjs'
-import { computeOrcadFullVersion } from '../server-bundle/lanyd-artifact-version.mjs'
+import { computeLanydFullVersion } from '../server-bundle/lanyd-artifact-version.mjs'
 import { assertNotDarkBuild } from '../../../dark-build-switches.cjs'
 import { isDirectInvocation } from '../../tool-invocation/script-entry-detection.mjs'
 
@@ -53,14 +53,14 @@ const SLOT_DIR = 'lanyd'
 const LAUNCHER = 'bin/lany-ide'
 
 /** Published name without the libc suffix: only glibc slots are published. */
-export function orcaServerArtifactName(target) {
+export function lanyServerArtifactName(target) {
   const match = /^(linux|darwin)-(x64|arm64)(?:-glibc)?$/.exec(target)
   if (!match) {
     throw new Error(
       `No server-only artifact for ${target}; use linux-x64-glibc or linux-arm64-glibc`
     )
   }
-  return `orca-server-${match[1]}-${match[2]}`
+  return `lany-server-${match[1]}-${match[2]}`
 }
 
 function sha256(path) {
@@ -82,7 +82,7 @@ function copyVerified(source, destination, expectedSha256, executable) {
 /** Copies exactly the slot files the desktop deploys over SSH, each checked against the manifest. */
 function stageSlot(templateDir, target, slotDir, expectedRuntime = null) {
   const manifest = JSON.parse(
-    readFileSync(join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME), 'utf8')
+    readFileSync(join(templateDir, LANYD_TEMPLATE_MANIFEST_FILENAME), 'utf8')
   )
   const validNodeSchemas = new Set([3, 4, 5])
   if (manifest.schemaVersion === 6) {
@@ -119,8 +119,8 @@ function stageSlot(templateDir, target, slotDir, expectedRuntime = null) {
     name.startsWith('out/mobile-web/')
   )
   const common = standalone
-    ? orcadStandaloneTemplateCommonFilenames([])
-    : orcadTemplateCommonFilenames([])
+    ? lanydStandaloneTemplateCommonFilenames([])
+    : lanydTemplateCommonFilenames([])
   const commonFiles = [...new Set([...common, ...mobileWebAssets])]
   for (const filename of commonFiles) {
     const expected = manifest.commonSha256[filename]
@@ -131,31 +131,31 @@ function stageSlot(templateDir, target, slotDir, expectedRuntime = null) {
       join(templateDir, ...filename.split('/')),
       join(slotDir, ...filename.split('/')),
       expected,
-      isOrcadExecutableArtifact(filename)
+      isLanydExecutableArtifact(filename)
     )
   }
   const targetFilenames = standalone
-    ? orcadStandaloneTemplateTargetFilenames(target)
-    : orcadTemplateTargetFilenames(target)
+    ? lanydStandaloneTemplateTargetFilenames(target)
+    : lanydTemplateTargetFilenames(target)
   for (const filename of targetFilenames) {
     const expected = targetManifest.files?.[filename]
     if (!expected) {
       throw new Error(`Template manifest omits ${target} ${filename}`)
     }
     copyVerified(
-      join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR, target, ...filename.split('/')),
+      join(templateDir, LANYD_TEMPLATE_TARGETS_DIR, target, ...filename.split('/')),
       join(slotDir, ...filename.split('/')),
       expected,
-      isOrcadExecutableArtifact(filename)
+      isLanydExecutableArtifact(filename)
     )
   }
   // Hashed like a desktop slot without the optional browser, which this tarball omits.
-  const version = computeOrcadFullVersion(slotDir, {
+  const version = computeLanydFullVersion(slotDir, {
     target,
     agentBrowserFilename: null,
     standalone
   })
-  writeFileSync(join(slotDir, ORCAD_VERSION_FILENAME), `${version}\n`)
+  writeFileSync(join(slotDir, LANYD_VERSION_FILENAME), `${version}\n`)
   return { version, standalone }
 }
 
@@ -172,10 +172,10 @@ if command -v readlink >/dev/null 2>&1 && resolved=$(readlink -f -- "$self" 2>/d
 fi
 root=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd -P)
 node="$root/${nodeRelativePath}"
-unset ORCA_APP_EXECUTABLE ORCA_SERVE_RUNTIME
+unset LANY_APP_EXECUTABLE LANY_SERVE_RUNTIME
 ELECTRON_RUN_AS_NODE=1
 export ELECTRON_RUN_AS_NODE
-exec "$node" "$root/${SLOT_DIR}/${ORCAD_CLI_ENTRY_FILENAME}" "$@"
+exec "$node" "$root/${SLOT_DIR}/${LANYD_CLI_ENTRY_FILENAME}" "$@"
 `
 }
 
@@ -189,16 +189,16 @@ if command -v readlink >/dev/null 2>&1 && resolved=$(readlink -f -- "$self" 2>/d
 fi
 root=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd -P)
 if [ -n "\${NODE_OPTIONS:-}" ] || [ -n "\${BUN_OPTIONS:-}" ]; then
-  ORCA_OS_CA_POLICY_SET=1
-  export ORCA_OS_CA_POLICY_SET
+  LANY_OS_CA_POLICY_SET=1
+  export LANY_OS_CA_POLICY_SET
 fi
-unset ORCA_APP_EXECUTABLE ORCA_SERVE_RUNTIME BUN_OPTIONS BUN_BE_BUN NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
+unset LANY_APP_EXECUTABLE LANY_SERVE_RUNTIME BUN_OPTIONS BUN_BE_BUN NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
 if [ -f "$root/${SLOT_DIR}/.aot" ] && [ "$(cat "$root/${SLOT_DIR}/.aot" 2>/dev/null)" = "1" ]; then
-  exec "$root/${SLOT_DIR}/lanyd" --orca-internal-child cli "$@"
+  exec "$root/${SLOT_DIR}/lanyd" --lany-internal-child cli "$@"
 fi
 BUN_BE_BUN=1
 export BUN_BE_BUN
-exec "$root/${SLOT_DIR}/lanyd" --config=/dev/null --no-env-file "$root/${SLOT_DIR}/${ORCAD_CLI_ENTRY_FILENAME}" "$@"
+exec "$root/${SLOT_DIR}/lanyd" --config=/dev/null --no-env-file "$root/${SLOT_DIR}/${LANYD_CLI_ENTRY_FILENAME}" "$@"
 `
 }
 
@@ -206,7 +206,7 @@ exec "$root/${SLOT_DIR}/lanyd" --config=/dev/null --no-env-file "$root/${SLOT_DI
 function selectionEntryScript(standalone = false) {
   const selectionExpr = standalone
     ? `{ kind: 'lanyd', runtime: join(slot, 'lanyd'), entry: '', version }`
-    : `{ kind: 'lanyd', runtime: process.execPath, entry: join(slot, ${JSON.stringify(ORCAD_SERVER_ENTRY_FILENAME)}), version }`
+    : `{ kind: 'lanyd', runtime: process.execPath, entry: join(slot, ${JSON.stringify(LANYD_SERVER_ENTRY_FILENAME)}), version }`
   return `'use strict'
 // Answers \`lany serve\`'s runtime question for the server-only artifact (src/shared/lanyd-local-serve-selection.ts).
 const { readFileSync } = require('node:fs')
@@ -216,13 +216,13 @@ const root = flag === -1 ? join(__dirname, '..', '..', '..') : process.argv[flag
 const slot = join(root, ${JSON.stringify(SLOT_DIR)})
 let selection
 try {
-  const version = readFileSync(join(slot, ${JSON.stringify(ORCAD_VERSION_FILENAME)}), 'utf8').trim()
+  const version = readFileSync(join(slot, ${JSON.stringify(LANYD_VERSION_FILENAME)}), 'utf8').trim()
   selection = ${selectionExpr}
 } catch (error) {
   process.stderr.write('This Lany Agent server install is incomplete; extract the release archive again.\\n')
   process.exit(1)
 }
-process.stdout.write('ORCA_SERVE_RUNTIME ' + JSON.stringify(selection) + '\\n')
+process.stdout.write('LANY_SERVE_RUNTIME ' + JSON.stringify(selection) + '\\n')
 `
 }
 
@@ -255,7 +255,7 @@ function listEntries(dir, base = dir) {
   return entries
 }
 
-export async function packOrcaServerArtifact({
+export async function packLanyServerArtifact({
   templateDir,
   target,
   outDir,
@@ -263,15 +263,15 @@ export async function packOrcaServerArtifact({
 }) {
   // A dark build's template must never ship as a server either.
   assertNotDarkBuild([templateDir])
-  const name = orcaServerArtifactName(target)
+  const name = lanyServerArtifactName(target)
   const { version: appVersion } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-  const topDir = `orca-server-${appVersion}-${name.slice('orca-server-'.length)}`
+  const topDir = `lany-server-${appVersion}-${name.slice('lany-server-'.length)}`
   const stagingRoot = join(outDir, '.staging')
   const staging = join(stagingRoot, topDir)
   rmSync(stagingRoot, { recursive: true, force: true })
   mkdirSync(staging, { recursive: true })
 
-  const { version: orcadVersion, standalone } = stageSlot(
+  const { version: lanydVersion, standalone } = stageSlot(
     templateDir,
     target,
     join(staging, SLOT_DIR),
@@ -284,9 +284,9 @@ export async function packOrcaServerArtifact({
   } else {
     const runtimeAsset = pinnedNodeRuntimeAsset(target)
     const nodeRelativePath = [
-      ORCAD_RUNTIMES_DIRNAME,
-      `${ORCAD_NODE_RUNTIME_DIR_PREFIX}${runtimeAsset.executableSha256}`,
-      orcadNodeRuntimeExecutable(target)
+      LANYD_RUNTIMES_DIRNAME,
+      `${LANYD_NODE_RUNTIME_DIR_PREFIX}${runtimeAsset.executableSha256}`,
+      lanydNodeRuntimeExecutable(target)
     ].join('/')
     copyVerified(
       await ensurePinnedNodeExecutable({ target }),
@@ -297,17 +297,17 @@ export async function packOrcaServerArtifact({
     writeFileSync(launcher, launcherScript(nodeRelativePath), { mode: 0o755 })
   }
   chmodSync(launcher, 0o755)
-  const selectionEntry = join(staging, 'out', 'main', `${ORCAD_LOCAL_SERVE_SELECTION_ENTRY}.js`)
+  const selectionEntry = join(staging, 'out', 'main', `${LANYD_LOCAL_SERVE_SELECTION_ENTRY}.js`)
   mkdirSync(dirname(selectionEntry), { recursive: true })
   writeFileSync(selectionEntry, selectionEntryScript(standalone))
   const runtimeLine = standalone ? 'runtime standalone-bun' : `node ${NODE_RUNTIME_PIN.version}`
   writeFileSync(
     join(staging, 'VERSION'),
-    `lany ${appVersion}\nlanyd ${orcadVersion}\n${runtimeLine}\ntarget ${target}\n`
+    `lany ${appVersion}\nlanyd ${lanydVersion}\n${runtimeLine}\ntarget ${target}\n`
   )
   copyFileSync(join(root, 'LICENSE'), join(staging, 'LICENSE'))
   if (!standalone) {
-    await copyNodeLicense(target, join(staging, ORCAD_RUNTIMES_DIRNAME, 'NODE-LICENSE'))
+    await copyNodeLicense(target, join(staging, LANYD_RUNTIMES_DIRNAME, 'NODE-LICENSE'))
   }
 
   const archive = join(outDir, `${name}.tar.gz`)
@@ -327,7 +327,7 @@ export async function packOrcaServerArtifact({
   rmSync(stagingRoot, { recursive: true, force: true })
   const digest = sha256(archive)
   writeFileSync(`${archive}.sha256`, `${digest}  ${name}.tar.gz\n`)
-  return { archive, sha256: digest, topDir, orcadVersion }
+  return { archive, sha256: digest, topDir, lanydVersion }
 }
 
 function argument(argv, name) {
@@ -347,10 +347,10 @@ if (isDirectInvocation(import.meta.url, process.argv[1])) {
   if (expectedRuntime && expectedRuntime !== 'standalone-bun' && expectedRuntime !== 'node') {
     throw new Error(`--expected-runtime must be "standalone-bun" or "node", got ${expectedRuntime}`)
   }
-  const result = await packOrcaServerArtifact({
+  const result = await packLanyServerArtifact({
     templateDir: resolve(templateDir),
     target,
-    outDir: resolve(argument(process.argv, '--out-dir') ?? join(root, 'out', 'orca-server')),
+    outDir: resolve(argument(process.argv, '--out-dir') ?? join(root, 'out', 'lany-server')),
     expectedRuntime
   })
   process.stdout.write(`${JSON.stringify(result)}\n`)

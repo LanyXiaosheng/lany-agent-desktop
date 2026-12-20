@@ -1,12 +1,12 @@
 import { assert, expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import { HeadlessEmulator } from '../../../daemon/emulation/headless-emulator'
 
 const grid = { cols: 80, rows: 24 }
 const partial = 'prompt\r\n> \x1b[?'
 
 function createRuntime() {
-  const runtime = new OrcaRuntimeService()
+  const runtime = new LanyRuntimeService()
   runtime.setPtyController({
     write: () => true,
     kill: () => true,

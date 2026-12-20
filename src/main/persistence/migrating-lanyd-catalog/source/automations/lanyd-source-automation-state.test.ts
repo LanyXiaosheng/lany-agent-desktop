@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
-import type { OrcadMigrationCatalogPayload } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationCatalogPayload } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/lany-profiles/persisted-state-types'
 import { getDefaultPersistedState } from '../../../../../shared/lany-profiles/constants'
-import { collectOrcadMigrationSourceAutomationState } from './lanyd-source-automation-state'
+import { collectLanydMigrationSourceAutomationState } from './lanyd-source-automation-state'
 
 const automation: Automation = {
   id: 'a-1',
@@ -54,7 +54,7 @@ const run = (id: string, status: AutomationRun['status']): AutomationRun => ({
   createdAt: 10
 })
 
-const catalog: OrcadMigrationCatalogPayload = {
+const catalog: LanydMigrationCatalogPayload = {
   repositories: [
     {
       id: 'repo-1',
@@ -74,7 +74,7 @@ function inspect(runs: AutomationRun[]) {
     automations: [automation],
     automationRuns: runs
   }
-  return collectOrcadMigrationSourceAutomationState(
+  return collectLanydMigrationSourceAutomationState(
     state,
     {
       kind: 'local-wsl',

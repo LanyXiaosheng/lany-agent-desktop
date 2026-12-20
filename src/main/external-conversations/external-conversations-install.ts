@@ -34,13 +34,13 @@ import { liveEmptyTurnRetry } from './external-conversation-reply-empty-retry'
 import { ConnectorReplyRecovery } from './external-conversation-reply-recovery'
 import { endRestartCutTurns, heldTurnEnds } from './external-conversation-restart-cuts'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
+import { canonicalLanySessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
 import { threadActsFor } from '../../shared/bots/bot-acts-for'
 import {
   readBotConversationActsFor,
   type BotConversationActsForSources
 } from '../bots/bot-conversation-acts-for'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address'
+import { isLanySessionId } from '../../shared/agent-session/identity/lany-session-address'
 import {
   CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE,
   type ConnectorCloudFeature
@@ -76,7 +76,7 @@ export function installExternalConversations(
     getConnectorCloud?: () =>
       | (SlackMirrorCloud & {
           refResolver(): ConnectorRefResolver | null
-          orcaAccountName(): string
+          lanyAccountName(): string
           repliesFilled(): void
           reply: LeaveLinesCloud['reply']
         })
@@ -107,7 +107,7 @@ export function installExternalConversations(
       new SlackMirror({
         store,
         cloud: () => runtime.getConnectorCloud?.() ?? null,
-        orcaName: () => runtime.getConnectorCloud?.()?.orcaAccountName() ?? '',
+        lanyName: () => runtime.getConnectorCloud?.()?.lanyAccountName() ?? '',
         botSetting: (botId) => store.getBots?.().find((bot) => bot.id === botId)?.slackMirror,
         readMessage: async (sessionId, itemId) => {
           const reads = await getStructuredAgentSessionHost()?.journalReads(sessionId)
@@ -185,7 +185,7 @@ export function installExternalConversations(
       actsForOf: (sessionId) => {
         const recorded = readBotConversationActsFor(
           runtime,
-          isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
+          isLanySessionId(sessionId) ? canonicalLanySessionId(sessionId) : sessionId
         )
         return recorded && threadActsFor(recorded.actsFor)
       },

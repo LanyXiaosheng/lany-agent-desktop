@@ -30,28 +30,28 @@ const BOT: Bot = {
   updatedAt: 1
 }
 
-const OWNER: TeamShareOwner = { name: 'Jinwoo Hong', email: 'jinwoo@stably.ai' }
+const OWNER: TeamShareOwner = { name: 'Jinwoo Hong', email: 'jinwoo@lanyxiaosheng.com' }
 
 const PEOPLE = {
-  alice: { kind: 'account', key: 'alice', name: 'Alice Chen', email: 'alice@stably.ai' },
-  bo: { kind: 'account', key: 'bo', name: 'Bo Park', email: 'bo@stably.ai' },
+  alice: { kind: 'account', key: 'alice', name: 'Alice Chen', email: 'alice@lanyxiaosheng.com' },
+  bo: { kind: 'account', key: 'bo', name: 'Bo Park', email: 'bo@lanyxiaosheng.com' },
   dana: { kind: 'invite', key: 'dana', email: 'dana@acme.co' },
   danaJoined: { kind: 'account', key: 'dana', name: 'Dana Wu', email: 'dana@acme.co' },
-  mei: { kind: 'account', key: 'mei', name: 'Mei Tanaka', email: 'mei@stably.ai' },
-  raj: { kind: 'account', key: 'raj', name: 'Raj Patel', email: 'raj@stably.ai' },
-  lena: { kind: 'account', key: 'lena', name: 'Lena Fischer', email: 'lena@stably.ai' },
+  mei: { kind: 'account', key: 'mei', name: 'Mei Tanaka', email: 'mei@lanyxiaosheng.com' },
+  raj: { kind: 'account', key: 'raj', name: 'Raj Patel', email: 'raj@lanyxiaosheng.com' },
+  lena: { kind: 'account', key: 'lena', name: 'Lena Fischer', email: 'lena@lanyxiaosheng.com' },
   boWaiting: {
     kind: 'account',
     key: 'bo',
     name: 'Bo Park',
-    email: 'bo@stably.ai',
+    email: 'bo@lanyxiaosheng.com',
     answer: 'pending'
   },
   eli: {
     kind: 'account',
     key: 'eli',
     name: 'Eli Ross',
-    email: 'eli@stably.ai',
+    email: 'eli@lanyxiaosheng.com',
     answer: 'declined'
   }
 } satisfies Record<string, TeamSharePerson>
@@ -61,9 +61,9 @@ type PersonKey = keyof typeof PEOPLE
 const invite = (email: string): TeamShareSuggestion => ({ kind: 'invite', key: email, email })
 
 const STAGED = {
-  priya: invite('priya@stably.ai'),
+  priya: invite('priya@lanyxiaosheng.com'),
   dana: invite('dana@acme.co'),
-  sam: invite('sam@stably.ai')
+  sam: invite('sam@lanyxiaosheng.com')
 } satisfies Record<string, TeamShareSuggestion>
 
 type StagedKey = keyof typeof STAGED
@@ -177,7 +177,7 @@ function scene(
 export const people = scene(['alice', 'bo', 'dana'])
 
 /** A typed email offers an invite. */
-export const inviteEmail = scene(['alice', 'bo'], { query: 'priya@stably.ai' })
+export const inviteEmail = scene(['alice', 'bo'], { query: 'priya@lanyxiaosheng.com' })
 
 /** Picked people wait in the field as chips; nothing is saved until Share. */
 export const staged = scene(['alice', 'bo'], { staged: ['priya'] })

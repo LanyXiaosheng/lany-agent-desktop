@@ -3,16 +3,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setSecretStore, type SecretSealing } from '../../../shared/secure-storage/secret-store'
-import type { OrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
-import type { OrcaCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
-import type { ActiveOrcaProfileState } from '../profile-index-store'
-import { refreshOrcaCloudCapabilities } from '../cloud-auth/profile-cloud-client'
+import type { LanyCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import type { LanyCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
+import type { ActiveLanyProfileState } from '../profile-index-store'
+import { refreshLanyCloudCapabilities } from '../cloud-auth/profile-cloud-client'
 import type * as ProfileCloudClient from '../cloud-auth/profile-cloud-client'
 import type * as ArtifactCloudCleanup from '../cloud-auth/profile-artifact-cloud-cleanup'
 
 const { client, cleanup } = vi.hoisted(() => ({
   client: {
-    revokeOrcaCloudSession: vi.fn(
+    revokeLanyCloudSession: vi.fn(
       async (_config: unknown, _session: { refreshToken: string }) => {}
     )
   },
@@ -22,7 +22,7 @@ const { client, cleanup } = vi.hoisted(() => ({
 
 vi.mock('../cloud-auth/profile-cloud-client', async (importOriginal) => ({
   ...(await importOriginal<typeof ProfileCloudClient>()),
-  revokeOrcaCloudSession: client.revokeOrcaCloudSession
+  revokeLanyCloudSession: client.revokeLanyCloudSession
 }))
 vi.mock('../cloud-auth/profile-artifact-cloud-cleanup', async (importOriginal) => {
   const real = await importOriginal<typeof ArtifactCloudCleanup>()
@@ -49,9 +49,9 @@ import {
   beginCloudConnectAttempt,
   supersedeCloudConnectAttempts
 } from '../cloud-auth/profile-cloud-connect-attempts'
-import { linkOrcaProfileToCloud } from '../cloud-auth/profile-cloud-index'
+import { linkLanyProfileToCloud } from '../cloud-auth/profile-cloud-index'
 import { agentCliPolicy } from '../../../shared/updater/agent-cli-update-mode'
-import { decodeStoredOrcaCloudSession } from './profile-cloud-session-codec'
+import { decodeStoredLanyCloudSession } from './profile-cloud-session-codec'
 import {
   readCloudSession,
   signInCloudSession,
@@ -61,20 +61,20 @@ import {
   signOutRevokedCloudSession,
   sessionFromExchange
 } from './profile-cloud-session-owner'
-import { readFreshOrcaCloudSession } from './profile-cloud-session-refresh'
-import { onOrcaCloudSessionInvalidated } from './profile-cloud-session-invalidation'
-import { saveOrcaCloudSession } from './profile-cloud-session-store'
-import { getOrcaProfileIndexPath } from '../profile-storage-paths'
-import { ensureActiveOrcaProfile, readProfileIndex } from '../profile-index-store'
+import { readFreshLanyCloudSession } from './profile-cloud-session-refresh'
+import { onLanyCloudSessionInvalidated } from './profile-cloud-session-invalidation'
+import { saveLanyCloudSession } from './profile-cloud-session-store'
+import { getLanyProfileIndexPath } from '../profile-storage-paths'
+import { ensureActiveLanyProfile, readProfileIndex } from '../profile-index-store'
 import {
-  getCurrentOrcaProfileAuthStatus,
-  signOutCurrentOrcaProfile
+  getCurrentLanyProfileAuthStatus,
+  signOutCurrentLanyProfile
 } from '../cloud-auth/profile-cloud-service'
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: revoke is mocked; nothing reads an endpoint.
-const config = {} as OrcaCloudAuthConfig
+const config = {} as LanyCloudAuthConfig
 
-function exchangeFor(userId: string, refreshToken: string): OrcaCloudSessionExchangeResponse {
+function exchangeFor(userId: string, refreshToken: string): LanyCloudSessionExchangeResponse {
   return {
     accessToken: `access-${refreshToken}`,
     refreshToken,
@@ -100,7 +100,7 @@ let userDataPath = ''
 let profileId = ''
 
 function commit(
-  exchange: OrcaCloudSessionExchangeResponse,
+  exchange: LanyCloudSessionExchangeResponse,
   guards: Parameters<typeof commitExchangedCloudSession>[0]['guards'] = {},
   attempt = beginCloudConnectAttempt()
 ) {
@@ -121,27 +121,27 @@ function storedRefreshToken(): string | null {
 
 async function revokedTokens(): Promise<string[]> {
   await new Promise((resolve) => setImmediate(resolve))
-  return client.revokeOrcaCloudSession.mock.calls.map(([, session]) => session.refreshToken)
+  return client.revokeLanyCloudSession.mock.calls.map(([, session]) => session.refreshToken)
 }
 
-function signInAs(exchange: OrcaCloudSessionExchangeResponse): void {
+function signInAs(exchange: LanyCloudSessionExchangeResponse): void {
   signInCloudSession(profileId, userDataPath, exchange)
-  linkOrcaProfileToCloud(profileId, exchange.cloud, userDataPath)
+  linkLanyProfileToCloud(profileId, exchange.cloud, userDataPath)
 }
 
 function linkedUserId(): string | undefined {
-  return ensureActiveOrcaProfile(userDataPath).profile.cloud?.userId
+  return ensureActiveLanyProfile(userDataPath).profile.cloud?.userId
 }
 
 describe('commitExchangedCloudSession', () => {
   beforeEach(() => {
-    userDataPath = mkdtempSync(join(tmpdir(), 'orca-session-commit-'))
+    userDataPath = mkdtempSync(join(tmpdir(), 'lany-session-commit-'))
     installSealing({ kind: 'os-keychain' })
-    client.revokeOrcaCloudSession.mockReset()
-    client.revokeOrcaCloudSession.mockResolvedValue(undefined)
+    client.revokeLanyCloudSession.mockReset()
+    client.revokeLanyCloudSession.mockResolvedValue(undefined)
     cleanup.failBeforeIndex = false
     cleanup.failAfterIndex = false
-    profileId = ensureActiveOrcaProfile(userDataPath).profile.id
+    profileId = ensureActiveLanyProfile(userDataPath).profile.id
     signInAs(exchangeFor('user-a', 'a-token'))
   })
 
@@ -170,7 +170,7 @@ describe('commitExchangedCloudSession', () => {
           }
         )
       apply('member')
-      const tmp = `${getOrcaProfileIndexPath(userDataPath)}.tmp`
+      const tmp = `${getLanyProfileIndexPath(userDataPath)}.tmp`
       mkdirSync(tmp)
       expect(() => apply('off')).toThrow()
       if (restored) {
@@ -182,7 +182,7 @@ describe('commitExchangedCloudSession', () => {
         sessionFromExchange(exchangeFor('user-a', 'a-token'))
       )
       expect(storedRefreshToken()).toBeNull()
-      expect(ensureActiveOrcaProfile(userDataPath).profile.cloud?.lastAgentCliLock?.mode).toBe(
+      expect(ensureActiveLanyProfile(userDataPath).profile.cloud?.lastAgentCliLock?.mode).toBe(
         'off'
       )
     }
@@ -210,7 +210,7 @@ describe('commitExchangedCloudSession', () => {
         userDataPath,
         sessionFromExchange(exchangeFor('user-a', 'a-token'))
       )
-      const cloud = ensureActiveOrcaProfile(userDataPath).profile.cloud
+      const cloud = ensureActiveLanyProfile(userDataPath).profile.cloud
       expect(cloud?.lastAgentCliLock?.mode).toBe(mode)
       expect(agentCliPolicy({ state: 'reconnect-required', cloud })).toBe(
         mode === 'member' || mode === 'not_governed' ? 'member' : 'pending'
@@ -236,7 +236,7 @@ describe('commitExchangedCloudSession', () => {
       }
     })
     vi.stubGlobal('fetch', async () => Response.json(body))
-    const reply = await refreshOrcaCloudCapabilities(
+    const reply = await refreshLanyCloudCapabilities(
       { ...config, capabilitiesEndpoint: 'https://auth.example.test/capabilities' },
       session
     )
@@ -248,7 +248,7 @@ describe('commitExchangedCloudSession', () => {
       capabilities: reply.capabilities
     })
     expect(next?.refreshToken).toBe('replacement')
-    const cloud = ensureActiveOrcaProfile(userDataPath).profile.cloud
+    const cloud = ensureActiveLanyProfile(userDataPath).profile.cloud
     expect(cloud?.lastAgentCliLock?.mode).toBe('off')
     expect(agentCliPolicy({ state: 'connected', cloud, capabilities: next?.capabilities })).toBe(
       'pending'
@@ -260,7 +260,7 @@ describe('commitExchangedCloudSession', () => {
     expect(
       agentCliPolicy({
         state: 'reconnect-required',
-        cloud: ensureActiveOrcaProfile(userDataPath).profile.cloud
+        cloud: ensureActiveLanyProfile(userDataPath).profile.cloud
       })
     ).toBe('pending')
   })
@@ -290,7 +290,7 @@ describe('commitExchangedCloudSession', () => {
       { ...exchange, refreshToken: 'new', capabilities: caps('auto') }
     )
     expect(next).toMatchObject({ refreshToken: 'new', capabilities: off })
-    expect(ensureActiveOrcaProfile(userDataPath).profile.cloud?.lastAgentCliLock?.mode).toBe('off')
+    expect(ensureActiveLanyProfile(userDataPath).profile.cloud?.lastAgentCliLock?.mode).toBe('off')
   })
 
   it('decodes legacy and malformed receipts without trusting the numeric timestamp', () => {
@@ -303,7 +303,7 @@ describe('commitExchangedCloudSession', () => {
       const session = sessionFromExchange(exchangeFor('user-a', 'a-token'))
       Object.assign(session.capabilities, metadata)
       const ciphertext = Buffer.from(`sealed:${JSON.stringify(session)}`).toString('base64')
-      const decoded = decodeStoredOrcaCloudSession(
+      const decoded = decodeStoredLanyCloudSession(
         JSON.stringify({ version: 1, format: 'electron-safe-storage-v1', ciphertext })
       )
       expect(decoded).toMatchObject({
@@ -364,8 +364,8 @@ describe('commitExchangedCloudSession', () => {
     expect(linkedUserId()).toBe('user-b')
     expect(storedRefreshToken()).toBe('b-token')
     expect(await revokedTokens()).toEqual(['a-token'])
-    const active = ensureActiveOrcaProfile(userDataPath)
-    await expect(readFreshOrcaCloudSession(config, active, userDataPath)).resolves.toMatchObject({
+    const active = ensureActiveLanyProfile(userDataPath)
+    await expect(readFreshLanyCloudSession(config, active, userDataPath)).resolves.toMatchObject({
       status: 'found',
       session: { refreshToken: 'b-token' }
     })
@@ -374,7 +374,7 @@ describe('commitExchangedCloudSession', () => {
   it('restores a pre-upgrade session under its own account, never as the new one', async () => {
     // Saved before sessions carried an identity.
     const legacy = exchangeFor('user-a', 'legacy-a')
-    saveOrcaCloudSession(profileId, userDataPath, {
+    saveLanyCloudSession(profileId, userDataPath, {
       accessToken: legacy.accessToken,
       refreshToken: legacy.refreshToken,
       expiresAt: legacy.expiresAt,
@@ -414,9 +414,9 @@ describe('commitExchangedCloudSession', () => {
         id: profileId,
         cloud: { userId: 'user-b', cloudProfileId: 'cp-user-b', email: 'b@x', linkedAt: 1 }
       }
-    } as unknown as ActiveOrcaProfileState
+    } as unknown as ActiveLanyProfileState
 
-    await expect(readFreshOrcaCloudSession(config, active, userDataPath)).resolves.toEqual({
+    await expect(readFreshLanyCloudSession(config, active, userDataPath)).resolves.toEqual({
       status: 'reconnect-required'
     })
   })
@@ -469,14 +469,14 @@ describe('commitExchangedCloudSession', () => {
   it('drops an exchange a sign-out superseded, and survives a failing revoke', async () => {
     const attempt = beginCloudConnectAttempt()
     supersedeCloudConnectAttempts()
-    client.revokeOrcaCloudSession.mockRejectedValue(new Error('offline'))
+    client.revokeLanyCloudSession.mockRejectedValue(new Error('offline'))
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 
     await expect(commit(exchangeFor('user-b', 'b-token'), {}, attempt)).resolves.toEqual({
       status: 'cancelled'
     })
     expect(await revokedTokens()).toEqual(['b-token'])
-    expect(warn).toHaveBeenCalledWith('[orca-account] Could not revoke an unused sign-in')
+    expect(warn).toHaveBeenCalledWith('[lany-account] Could not revoke an unused sign-in')
   })
 
   it('lets the ownership guard refuse a different account before anything is saved', async () => {
@@ -500,8 +500,8 @@ describe('commitExchangedCloudSession', () => {
   })
 
   it('persists one unexpectedSignoutEventId per revocation, clears it on sign-in, and skips it on explicit sign-out', async () => {
-    vi.stubEnv('ORCA_CLOUD_API_URL', 'https://auth.example.test')
-    vi.stubEnv('ORCA_CLOUD_CLIENT_ID', 'client-sample')
+    vi.stubEnv('LANY_CLOUD_API_URL', 'https://auth.example.test')
+    vi.stubEnv('LANY_CLOUD_CLIENT_ID', 'client-sample')
 
     const expiredExchange = { ...exchangeFor('user-a', 'a-expired'), expiresAt: 1 }
     signInAs(expiredExchange)
@@ -514,15 +514,15 @@ describe('commitExchangedCloudSession', () => {
         })
     )
     const observedEvents: (string | undefined)[] = []
-    const unsubscribe = onOrcaCloudSessionInvalidated(() => {
+    const unsubscribe = onLanyCloudSessionInvalidated(() => {
       observedEvents.push(
-        getCurrentOrcaProfileAuthStatus(userDataPath).cloud?.unexpectedSignoutEventId
+        getCurrentLanyProfileAuthStatus(userDataPath).cloud?.unexpectedSignoutEventId
       )
     })
     try {
-      const refreshResult = await readFreshOrcaCloudSession(
+      const refreshResult = await readFreshLanyCloudSession(
         { ...config, refreshEndpoint: 'https://auth.example.test/refresh' },
-        ensureActiveOrcaProfile(userDataPath),
+        ensureActiveLanyProfile(userDataPath),
         userDataPath
       )
       expect(refreshResult).toEqual({ status: 'reconnect-required' })
@@ -530,7 +530,7 @@ describe('commitExchangedCloudSession', () => {
       unsubscribe()
     }
 
-    const firstStatus = getCurrentOrcaProfileAuthStatus(userDataPath)
+    const firstStatus = getCurrentLanyProfileAuthStatus(userDataPath)
     const firstEventId = firstStatus.cloud?.unexpectedSignoutEventId
     expect(firstStatus.state).toBe('reconnect-required')
     expect(firstEventId).toMatch(/\S+/)
@@ -541,7 +541,7 @@ describe('commitExchangedCloudSession', () => {
       signOutRevokedCloudSession(profileId, userDataPath, sessionFromExchange(expiredExchange))
     ).toBe(false)
     expect(
-      readProfileIndex(getOrcaProfileIndexPath(userDataPath))?.profiles.find(
+      readProfileIndex(getLanyProfileIndexPath(userDataPath))?.profiles.find(
         (p) => p.id === profileId
       )?.cloud?.unexpectedSignoutEventId
     ).toBe(firstEventId)
@@ -552,7 +552,7 @@ describe('commitExchangedCloudSession', () => {
     expect(
       signOutRevokedCloudSession(profileId, userDataPath, sessionFromExchange(expiredExchange))
     ).toBe(true)
-    expect(getCurrentOrcaProfileAuthStatus(userDataPath).cloud?.unexpectedSignoutEventId).toBe(
+    expect(getCurrentLanyProfileAuthStatus(userDataPath).cloud?.unexpectedSignoutEventId).toBe(
       firstEventId
     )
 
@@ -560,7 +560,7 @@ describe('commitExchangedCloudSession', () => {
     await expect(commit(exchangeFor('user-a', 'a-token-2'))).resolves.toMatchObject({
       status: 'committed'
     })
-    const reconnectedStatus = getCurrentOrcaProfileAuthStatus(userDataPath)
+    const reconnectedStatus = getCurrentLanyProfileAuthStatus(userDataPath)
     expect(reconnectedStatus.state).toBe('connected')
     expect(reconnectedStatus.cloud?.unexpectedSignoutEventId).toBeUndefined()
 
@@ -571,7 +571,7 @@ describe('commitExchangedCloudSession', () => {
         sessionFromExchange(exchangeFor('user-a', 'a-token-2'))
       )
     ).toBe(true)
-    const secondStatus = getCurrentOrcaProfileAuthStatus(userDataPath)
+    const secondStatus = getCurrentLanyProfileAuthStatus(userDataPath)
     const secondEventId = secondStatus.cloud?.unexpectedSignoutEventId
     expect(secondStatus.state).toBe('reconnect-required')
     expect(secondEventId).toMatch(/\S+/)
@@ -581,7 +581,7 @@ describe('commitExchangedCloudSession', () => {
     await expect(commit(exchangeFor('user-a', 'a-token-3'))).resolves.toMatchObject({
       status: 'committed'
     })
-    const signedOut = await signOutCurrentOrcaProfile(userDataPath)
+    const signedOut = await signOutCurrentLanyProfile(userDataPath)
     expect(signedOut.status).toBe('signed-out')
     expect(signedOut.auth.state).toBe('local')
     expect(signedOut.auth.cloud).toBeUndefined()

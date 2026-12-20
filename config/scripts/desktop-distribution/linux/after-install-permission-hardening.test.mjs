@@ -23,7 +23,7 @@ const roots = []
 // The postinst hardcodes /opt and /usr/bin; relocating them into a temp root lets the
 // real script run unprivileged while keeping every guard and chmod under test.
 function runRelocated(setup) {
-  const root = mkdtempSync(join(tmpdir(), 'orca-after-install-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-after-install-'))
   roots.push(root)
   mkdirSync(join(root, 'opt'), { recursive: true })
   mkdirSync(join(root, 'usr/bin'), { recursive: true })
@@ -51,7 +51,7 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
       mkdirSync(join(r, 'victim'))
       // chmod via execFileSync after mkdir: umask would otherwise clear the write bits under test.
       execFileSync('chmod', ['777', join(r, 'victim')])
-      symlinkSync(join(r, 'victim'), join(r, 'opt/Orca'))
+      symlinkSync(join(r, 'victim'), join(r, 'opt/Lany'))
     })
     expect(mode(join(root, 'victim'))).toBe(0o777)
   })
@@ -67,18 +67,18 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
 
   it('still strips group/world write bits and registers the CLI shim on a real tree', () => {
     const root = runRelocated((r) => {
-      mkdirSync(join(r, 'opt/orca/resources/bin'), { recursive: true })
-      writeFileSync(join(r, 'opt/orca/resources/bin/lany-ide'), '#!/bin/sh\n')
-      execFileSync('chmod', ['755', join(r, 'opt/orca/resources/bin/lany-ide')])
-      writeFileSync(join(r, 'opt/orca/resources/loose-file'), 'x')
-      execFileSync('chmod', ['777', join(r, 'opt/orca/resources')])
-      execFileSync('chmod', ['666', join(r, 'opt/orca/resources/loose-file')])
+      mkdirSync(join(r, 'opt/lany/resources/bin'), { recursive: true })
+      writeFileSync(join(r, 'opt/lany/resources/bin/lany-ide'), '#!/bin/sh\n')
+      execFileSync('chmod', ['755', join(r, 'opt/lany/resources/bin/lany-ide')])
+      writeFileSync(join(r, 'opt/lany/resources/loose-file'), 'x')
+      execFileSync('chmod', ['777', join(r, 'opt/lany/resources')])
+      execFileSync('chmod', ['666', join(r, 'opt/lany/resources/loose-file')])
     })
-    expect(mode(join(root, 'opt/orca/resources')) & 0o022).toBe(0)
-    expect(mode(join(root, 'opt/orca/resources/loose-file')) & 0o022).toBe(0)
-    // Case-insensitive: on macOS dev machines the /opt/Orca candidate matches this opt/orca tree first.
+    expect(mode(join(root, 'opt/lany/resources')) & 0o022).toBe(0)
+    expect(mode(join(root, 'opt/lany/resources/loose-file')) & 0o022).toBe(0)
+    // Case-insensitive: on macOS dev machines the /opt/Lany candidate matches this opt/lany tree first.
     expect(readlinkSync(join(root, 'usr/bin/lany-ide')).toLowerCase()).toBe(
-      join(root, 'opt/orca/resources/bin/lany-ide').toLowerCase()
+      join(root, 'opt/lany/resources/bin/lany-ide').toLowerCase()
     )
   })
 

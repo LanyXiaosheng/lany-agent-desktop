@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'yaml'
 
-import { ORCA_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
+import { LANY_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
 import {
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  ORCA_SCRUB_SAFE_PANE_ENV
+  LANY_SCRUB_SAFE_LAUNCH_ENV,
+  LANY_SCRUB_SAFE_PANE_ENV
 } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import {
   RUNTIME_SOURCE_ID_ENV,
@@ -19,22 +19,22 @@ export type HermesConfig = Record<string, unknown>
 // Hermes' shared gateway binds only these client env names to a session; KEY/TOKEN names never travel.
 // Names missing here fall back to the gateway's copy, which belongs to whichever process started it.
 export const HERMES_CLIENT_ENV_PASSTHROUGH: readonly string[] = [
-  ORCA_SCRUB_SAFE_PANE_ENV,
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  'ORCA_TERMINAL_HANDLE',
+  LANY_SCRUB_SAFE_PANE_ENV,
+  LANY_SCRUB_SAFE_LAUNCH_ENV,
+  'LANY_TERMINAL_HANDLE',
   RUNTIME_SOURCE_ID_ENV,
   RUNTIME_SOURCE_INCARNATION_ENV,
   RUNTIME_SOURCE_PROFILE_PATH_ENV,
-  ORCA_STRUCTURED_SESSION_ENV,
-  'ORCA_CLI_COMMAND',
-  'ORCA_CLI_BIN_DIR',
-  'ORCA_USER_DATA_PATH',
-  'ORCA_TAB_ID',
-  'ORCA_WORKSPACE_ID',
-  'ORCA_WORKTREE_ID',
-  'ORCA_AGENT_HOOK_ENDPOINT',
-  'ORCA_AGENT_HOOK_ENV',
-  'ORCA_AGENT_HOOK_VERSION'
+  LANY_STRUCTURED_SESSION_ENV,
+  'LANY_CLI_COMMAND',
+  'LANY_CLI_BIN_DIR',
+  'LANY_USER_DATA_PATH',
+  'LANY_TAB_ID',
+  'LANY_WORKSPACE_ID',
+  'LANY_WORKTREE_ID',
+  'LANY_AGENT_HOOK_ENDPOINT',
+  'LANY_AGENT_HOOK_ENV',
+  'LANY_AGENT_HOOK_VERSION'
 ]
 
 export type ConfigParseResult = { ok: true; config: HermesConfig } | { ok: false; detail: string }
@@ -124,18 +124,18 @@ function updatePassthrough(
     : { ...config, terminal: { ...terminal, client_env_passthrough: next } }
 }
 
-function addOrcaPassthrough(config: HermesConfig): HermesConfig {
+function addLanyPassthrough(config: HermesConfig): HermesConfig {
   return updatePassthrough(config, (names) => [
     ...names,
     ...HERMES_CLIENT_ENV_PASSTHROUGH.filter((name) => !names.includes(name))
   ])
 }
 
-export function installOrcaStatusConfig(config: HermesConfig): HermesConfig {
-  return addOrcaPassthrough(enablePlugin(config))
+export function installLanyStatusConfig(config: HermesConfig): HermesConfig {
+  return addLanyPassthrough(enablePlugin(config))
 }
 
-export function removeOrcaStatusConfig(config: HermesConfig): HermesConfig {
+export function removeLanyStatusConfig(config: HermesConfig): HermesConfig {
   return updatePassthrough(disablePlugin(config), (names) =>
     names.filter((name) => !HERMES_CLIENT_ENV_PASSTHROUGH.includes(name))
   )
@@ -166,12 +166,12 @@ function updateWithPluginFallback(
   return next.content === null ? updateConfigContent(content, pluginOnly) : next
 }
 
-export function installOrcaStatusContent(content: string | null) {
-  return updateWithPluginFallback(content, installOrcaStatusConfig, enablePlugin)
+export function installLanyStatusContent(content: string | null) {
+  return updateWithPluginFallback(content, installLanyStatusConfig, enablePlugin)
 }
 
-export function removeOrcaStatusContent(content: string | null) {
-  return updateWithPluginFallback(content, removeOrcaStatusConfig, disablePlugin)
+export function removeLanyStatusContent(content: string | null) {
+  return updateWithPluginFallback(content, removeLanyStatusConfig, disablePlugin)
 }
 
 export function getConfigEnablement(config: HermesConfig): {
@@ -197,9 +197,9 @@ export function getConfigEnablement(config: HermesConfig): {
   }
 }
 
-/** A named profile's passthrough, refreshed only while the user keeps orca-status enabled there; a
+/** A named profile's passthrough, refreshed only while the user keeps lany-status enabled there; a
  *  profile Hermes runs (`wanted`) also gets it enabled unless the user disabled it. Null skips the profile. */
-export function refreshProfileOrcaStatusContent(
+export function refreshProfileLanyStatusContent(
   content: string | null,
   wanted: boolean
 ): { content: string | null } {
@@ -212,6 +212,6 @@ export function refreshProfileOrcaStatusContent(
     return { content: null }
   }
   return wanted
-    ? installOrcaStatusContent(content)
-    : updateConfigContent(content, addOrcaPassthrough)
+    ? installLanyStatusContent(content)
+    : updateConfigContent(content, addLanyPassthrough)
 }

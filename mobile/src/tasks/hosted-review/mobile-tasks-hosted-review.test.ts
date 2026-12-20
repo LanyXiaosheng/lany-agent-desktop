@@ -87,7 +87,7 @@ describe('phone task formatters', () => {
           updatedAt: '',
           author: null,
           repoId: 'r1',
-          repoName: 'orca',
+          repoName: 'lany',
           additions: 10,
           deletions: 2,
           changedFiles: 1
@@ -100,7 +100,7 @@ describe('phone task formatters', () => {
       key: 'gh:1',
       provider: 'github' as const,
       title: 'PR',
-      subtitle: 'orca #7',
+      subtitle: 'lany #7',
       status: 'Open',
       updatedAt: '',
       source: {
@@ -114,7 +114,7 @@ describe('phone task formatters', () => {
         updatedAt: '',
         author: null,
         repoId: 'r1',
-        repoName: 'orca'
+        repoName: 'lany'
       }
     }
     expect(hostedBranchSummary(githubPr, enT)).toEqual({ head: 'unknown head', base: 'base' })
@@ -155,10 +155,10 @@ describe('phone task formatters', () => {
       GITHUB_CONNECTION_CHANGED
     )
     expect(localizeGitHubTargetError(GITHUB_TARGET_CHECK_TIMED_OUT, zhT)).toBe(
-      '確認執行中的 Orca 伺服器時逾時。'
+      '確認執行中的 Lany Agent 伺服器時逾時。'
     )
     expect(localizeGitHubTargetError(GITHUB_DESKTOP_UPDATE_REQUIRED, zhT)).toBe(
-      '請更新電腦版 Orca，才能編輯此項目或載入其存放庫選項。'
+      '請更新電腦版 Lany Agent，才能編輯此項目或載入其存放庫選項。'
     )
     expect(localizeGitHubTargetError('Other error', zhT)).toBeNull()
 
@@ -181,7 +181,7 @@ describe('phone task formatters', () => {
     })
     expect(failed).toEqual({
       kind: 'error',
-      message: 'Orca 伺服器連線已變更。請重試。'
+      message: 'Lany Agent 伺服器連線已變更。請重試。'
     })
   })
 })

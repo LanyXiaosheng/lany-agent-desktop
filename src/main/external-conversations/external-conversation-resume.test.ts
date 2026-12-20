@@ -38,7 +38,7 @@ async function failedTurn(chat: QueuedMessageTestRig): Promise<void> {
     .providerEvents()
     .appendItem(
       { provider: 'codex', threadId: THREAD, turnId, ordinal: 1 },
-      { kind: 'turn', turnId, state: 'completed', outcome: 'failure', userItemId: `orca:${id}` },
+      { kind: 'turn', turnId, state: 'completed', outcome: 'failure', userItemId: `lany:${id}` },
       { turnScope: { kind: 'thread' } }
     )
   chat.providerEvents().publish()
@@ -78,7 +78,7 @@ describe('resumeRefusal', () => {
       .providerEvents()
       .appendItem(
         { provider: 'codex', threadId: THREAD, turnId, ordinal: 1 },
-        { kind: 'turn', turnId, state: 'running', userItemId: `orca:${id}` },
+        { kind: 'turn', turnId, state: 'running', userItemId: `lany:${id}` },
         { turnScope: { kind: 'thread' } }
       )
     rig.providerEvents().publish()

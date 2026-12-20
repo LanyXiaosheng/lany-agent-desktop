@@ -1,6 +1,6 @@
 import { homedir } from 'node:os'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { OrcaWorkspaceLayout } from '../../../shared/worktree/paths/lany-workspace-layout'
+import type { LanyWorkspaceLayout } from '../../../shared/worktree/paths/lany-workspace-layout'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
 import { parseAgentCommand } from '../../../shared/agent-launch/startup/agent-command-plan'
 import {
@@ -50,7 +50,7 @@ export function normalizeLoadedWorkspaceDirSetting(
 export function buildWorkspaceDirHistoryForUpdate(
   current: GlobalSettings,
   updates: Partial<GlobalSettings>
-): OrcaWorkspaceLayout[] | null {
+): LanyWorkspaceLayout[] | null {
   if (!('workspaceDir' in updates) && !('nestWorkspaces' in updates)) {
     return null
   }
@@ -277,7 +277,7 @@ export function migrateTerminalTuiScrollSensitivityDefault(settings: GlobalSetti
   }
 }
 
-export function getWorkspaceLayoutHistoryKey(layout: OrcaWorkspaceLayout): string {
+export function getWorkspaceLayoutHistoryKey(layout: LanyWorkspaceLayout): string {
   return `${normalizeRuntimePathForComparison(layout.path)}:${layout.nestWorkspaces}`
 }
 

@@ -1,6 +1,6 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { WorkerTerminalResourceRow } from '../../terminal-authority/release/worker-terminal-ownership'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import type { OrchestrationCompatibilityEvidence } from '../../../../../shared/orchestration/orchestration-compatibility-evidence'
 import type { RpcCallerIdentity } from '../../../rpc/callers/rpc-caller-identity'
 import {
@@ -17,7 +17,7 @@ import { resolveStructuredWorkerIdentityForSession } from '../../terminal-author
  *  worker, so their terminals get no owner; nor does one created with --keep-open. */
 export function bindTerminalToCallingWorker(
   runtime: Pick<
-    OrcaRuntimeService,
+    LanyRuntimeService,
     'getExistingOrchestrationDb' | 'getTerminalPaneKey' | 'getTerminalHandleForPaneKey'
   >,
   caller: {

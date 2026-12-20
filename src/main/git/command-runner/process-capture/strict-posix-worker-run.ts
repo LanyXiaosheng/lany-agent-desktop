@@ -1,9 +1,9 @@
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import {
   DEFAULT_PROCESS_TIMEOUT_MS,
   type ProcessResult,
   type ProcessSpec
-} from '@orca/process-host/process-spec'
+} from '@lany/process-host/process-spec'
 import {
   spawnWorkerReadyNow,
   whenSpawnWorkerReady

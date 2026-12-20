@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { ORCA_PROFILE_INDEX_SCHEMA_VERSION } from '../../../shared/lany-profiles/lany-profiles'
-import type { OrcaProfileSummary } from '../../../shared/lany-profiles/lany-profiles'
+import { LANY_PROFILE_INDEX_SCHEMA_VERSION } from '../../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileSummary } from '../../../shared/lany-profiles/lany-profiles'
 import {
   closeTestStores,
   createSqliteTestStore,
@@ -14,9 +14,9 @@ import {
 import { Store } from '../../persistence/loading-store/store'
 import { initDataPath } from '../../persistence/loading-store/user-data-path'
 import { installFakeAppEnvironment } from '../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
-import { getOrcaProfileDataFile, getOrcaProfileIndexPath } from '../profile-storage-paths'
+import { getLanyProfileDataFile, getLanyProfileIndexPath } from '../profile-storage-paths'
 import { writeProfileIndex } from '../profile-index-store'
-import { transferOrcaProfileProject } from './profile-project-transfer'
+import { transferLanyProfileProject } from './profile-project-transfer'
 
 vi.mock('electron', () => ({
   app: { getPath: () => testState.dir },
@@ -26,9 +26,9 @@ vi.mock('electron', () => ({
 // The test Store opens profile state as 'persistence-test', so the target uses that id.
 const SOURCE = 'source'
 const TARGET = 'persistence-test'
-const REPO = makeRepo({ id: 'repo-1', path: '/tmp/orca-transfer-repo' })
+const REPO = makeRepo({ id: 'repo-1', path: '/tmp/lany-transfer-repo' })
 
-function profile(id: string): OrcaProfileSummary {
+function profile(id: string): LanyProfileSummary {
   return {
     id,
     name: id,
@@ -41,7 +41,7 @@ function profile(id: string): OrcaProfileSummary {
 }
 
 function writeProfileJson(profileId: string, root: unknown): void {
-  const path = getOrcaProfileDataFile(profileId, testState.dir)
+  const path = getLanyProfileDataFile(profileId, testState.dir)
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, JSON.stringify(root))
 }
@@ -57,19 +57,19 @@ const existingTarget = (settings: Record<string, unknown>) => ({
 })
 
 async function transferThenLoad(targetRoot: unknown) {
-  writeProfileIndex(getOrcaProfileIndexPath(testState.dir), {
-    schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+  writeProfileIndex(getLanyProfileIndexPath(testState.dir), {
+    schemaVersion: LANY_PROFILE_INDEX_SCHEMA_VERSION,
     activeProfileId: SOURCE,
     profiles: [profile(SOURCE), profile(TARGET)]
   })
   writeProfileJson(SOURCE, { schemaVersion: 1, repos: [REPO], settings: {}, ui: {} })
   writeProfileJson(TARGET, targetRoot)
-  const result = transferOrcaProfileProject(
+  const result = transferLanyProfileProject(
     { sourceProfileId: SOURCE, targetProfileId: TARGET, repoId: REPO.id, mode: 'copy' },
     testState.dir
   )
   expect(result.status).not.toBe('duplicate-target')
-  const dataFile = getOrcaProfileDataFile(TARGET, testState.dir)
+  const dataFile = getLanyProfileDataFile(TARGET, testState.dir)
   const persisted = readPersistedState(dataFile, TARGET).settings
   installFakeAppEnvironment({ getPath: () => testState.dir })
   initDataPath()
@@ -82,7 +82,7 @@ async function transferThenLoad(targetRoot: unknown) {
 
 describe('project transfer into a profile keeps its floating workspace choice', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-floating-transfer-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-floating-transfer-'))
   })
 
   afterEach(async () => {
@@ -124,7 +124,7 @@ describe('project transfer into a profile keeps its floating workspace choice', 
       true
     ])
     rmSync(testState.dir, { recursive: true, force: true })
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-floating-transfer-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-floating-transfer-'))
     const off = await transferThenLoad(existingTarget({ floatingTerminalEnabled: false }))
     expect([off.loaded.floatingWorkspaceInSettings, off.loaded.floatingTerminalEnabled]).toEqual([
       true,

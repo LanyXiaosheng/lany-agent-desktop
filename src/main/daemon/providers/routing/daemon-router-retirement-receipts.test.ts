@@ -19,11 +19,11 @@ import {
 import { DaemonPtyRouter } from './daemon-pty-router'
 import { DrainedLegacyRetirementMonitor } from './daemon-legacy-idle-retirement'
 import { createRelayCensusDaemon } from '../../../lanyd/daemon/lanyd-relay-census.test-fixture'
-import { retireOrcadDaemonIfIdle } from '../../../lanyd/daemon/lanyd-daemon-retirement'
+import { retireLanydDaemonIfIdle } from '../../../lanyd/daemon/lanyd-daemon-retirement'
 import {
-  countOrcadTerminals,
-  describeOrcadLiveWork,
-  OrcadTerminalCensusSchema
+  countLanydTerminals,
+  describeLanydLiveWork,
+  LanydTerminalCensusSchema
 } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 
 const cleanups: (() => Promise<void>)[] = []
@@ -80,7 +80,7 @@ describe.skipIf(process.platform === 'win32')('daemon retirement receipts and re
       expect(router.getLegacyAdapters()).toEqual([legacy.adapter])
       await (stop === 'Lany Agent quit'
         ? router.disconnectOnly()
-        : expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'retired' }))
+        : expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'retired' }))
       await expect(legacy.idled).resolves.toBeUndefined()
       await expect(current.idled).resolves.toBeUndefined()
       platform.mockRestore()
@@ -430,30 +430,30 @@ describe.skipIf(process.platform === 'win32')('daemon retirement receipts and re
   })
 
   it('computes compatible terminal counts and descriptions when liveRelays is absent or present', () => {
-    const legacyCensus = OrcadTerminalCensusSchema.parse({
+    const legacyCensus = LanydTerminalCensusSchema.parse({
       liveSessions: 3,
       startedSinceActivation: 0,
       daemonProtocolVersion: PROTOCOL_VERSION
     })
-    expect(countOrcadTerminals(legacyCensus)).toBe(3)
-    expect(describeOrcadLiveWork(3)).toBe('3 live terminals')
+    expect(countLanydTerminals(legacyCensus)).toBe(3)
+    expect(describeLanydLiveWork(3)).toBe('3 live terminals')
 
-    const relayCensus = OrcadTerminalCensusSchema.parse({
+    const relayCensus = LanydTerminalCensusSchema.parse({
       liveSessions: 3,
       liveRelays: 2,
       startedSinceActivation: 0,
       daemonProtocolVersion: PROTOCOL_VERSION
     })
-    expect(countOrcadTerminals(relayCensus)).toBe(1)
-    expect(describeOrcadLiveWork(3, 2)).toBe('1 live terminal and 2 kept chats')
-    expect(describeOrcadLiveWork(1, 1)).toBe('1 kept chat')
+    expect(countLanydTerminals(relayCensus)).toBe(1)
+    expect(describeLanydLiveWork(3, 2)).toBe('1 live terminal and 2 kept chats')
+    expect(describeLanydLiveWork(1, 1)).toBe('1 kept chat')
 
-    const unknownCensus = OrcadTerminalCensusSchema.parse({
+    const unknownCensus = LanydTerminalCensusSchema.parse({
       liveSessions: null,
       liveRelays: null,
       startedSinceActivation: null,
       daemonProtocolVersion: null
     })
-    expect(countOrcadTerminals(unknownCensus)).toBeNull()
+    expect(countLanydTerminals(unknownCensus)).toBeNull()
   })
 })

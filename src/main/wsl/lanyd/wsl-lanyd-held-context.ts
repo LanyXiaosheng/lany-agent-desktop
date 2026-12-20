@@ -1,5 +1,5 @@
-import { resolveOrcadRemoteContext } from '../../managed-server/install/lanyd-remote-context'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import { resolveLanydRemoteContext } from '../../managed-server/install/lanyd-remote-context'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {
   remoteHostPlatformFromUnameProbe,
@@ -10,9 +10,9 @@ import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platfo
 import { LINUX_LIBC_FIRST_PROBE } from '../../node-runtime/linux-libc-probe'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { refuseMissingWslDistro, WslDistroVersion1Error } from '../discovery/wsl-distro-unsupported'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
-import { createWslOrcadConnectStateReader } from './wsl-lanyd-connect-state-snapshot'
-import type { WslOrcadDeployOptions } from './wsl-lanyd-launch-contract'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
+import { createWslLanydConnectStateReader } from './wsl-lanyd-connect-state-snapshot'
+import type { WslLanydDeployOptions } from './wsl-lanyd-launch-contract'
 import { pinnedWslHostLinuxUser } from './wsl-lanyd-host-user'
 import {
   readWslAccountFacts,
@@ -23,9 +23,9 @@ import {
   type WslAccountFacts
 } from './wsl-lanyd-account-facts'
 
-const KERNEL_MARKER = '__ORCA_WSL_KERNEL__ '
-const HOME_MARKER = '__ORCA_WSL_HOME__ '
-const LIBC_MARKER = '__ORCA_WSL_LIBC__'
+const KERNEL_MARKER = '__LANY_WSL_KERNEL__ '
+const HOME_MARKER = '__LANY_WSL_HOME__ '
+const LIBC_MARKER = '__LANY_WSL_LIBC__'
 // The libc probe goes last: its output may span lines, so it takes everything after its marker.
 export const WSL_HOST_FACTS_COMMAND = `printf '${KERNEL_MARKER}%s\\n${HOME_MARKER}%s\\n' "$(uname -r)" "$HOME"; ${WSL_ACCOUNT_FACTS_COMMAND}; ${UNAME_PLATFORM_PROBE_COMMAND}; printf '\\n%s\\n' '${LIBC_MARKER}'; ${LINUX_LIBC_FIRST_PROBE}`
 
@@ -109,10 +109,10 @@ export function isWsl1KernelRelease(release: string): boolean {
  */
 export async function holdWslDistroWithContext(
   name: string,
-  target: WslOrcadHostTarget,
-  conn: OrcadHostTransport,
+  target: WslLanydHostTarget,
+  conn: LanydHostTransport,
   holder: WslDistroHolder,
-  { signal, pairedOffer }: Pick<WslOrcadDeployOptions, 'signal' | 'pairedOffer'>
+  { signal, pairedOffer }: Pick<WslLanydDeployOptions, 'signal' | 'pairedOffer'>
 ) {
   // One exec for the kernel, the login home and the platform the context would probe one by one.
   const facts: WslHostFacts = readWslHostFacts(
@@ -135,14 +135,14 @@ export async function holdWslDistroWithContext(
   }
   const stopProbes = (): void => probes.abort(signal?.reason)
   signal?.addEventListener('abort', stopProbes, { once: true })
-  const connectState = createWslOrcadConnectStateReader()
+  const connectState = createWslLanydConnectStateReader()
   try {
     const [held, context, defaultLinuxUser] = await Promise.all([
       holder.ensureHeld(name).catch((error: unknown) => {
         probes.abort(error)
         throw error
       }),
-      resolveOrcadRemoteContext(target, conn, probes.signal, facts.platform, {
+      resolveLanydRemoteContext(target, conn, probes.signal, facts.platform, {
         loginHome: facts.loginHome,
         readActivationRecord: connectState.readActivationRecord,
         // Only with a proven platform: the libc answer belongs to the same host shape.

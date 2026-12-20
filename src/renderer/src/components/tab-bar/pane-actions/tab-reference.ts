@@ -15,10 +15,10 @@ export type TabReference = {
   /** Terminal entity id (`parentTabId` in `session.tabs.listAll`) when it differs from `unifiedTabId`. */
   terminalTabId?: string | null
   /** Lany Agent session id for native chat tabs, needed when reopened tab ids do not embed it. */
-  orcaSessionId?: string | null
+  lanySessionId?: string | null
 }
 
-/** Resolve the `browserPageId` an agent can pass to `orca` CLI commands for this browser tab. */
+/** Resolve the `browserPageId` an agent can pass to `lany` CLI commands for this browser tab. */
 export function resolveBrowserTabReferencePageId(
   tab: Pick<BrowserWorkspace, 'id' | 'activePageId' | 'pageIds'>,
   browserPagesByWorkspace: Record<string, BrowserPage[]>,
@@ -36,18 +36,18 @@ export function resolveBrowserTabReferencePageId(
   return tab.activePageId ?? tab.pageIds?.[0] ?? null
 }
 
-// Keep `orcaTabId: <id>` on line 1 for backwards compatibility, then add the tab kind and
+// Keep `lanyTabId: <id>` on line 1 for backwards compatibility, then add the tab kind and
 // CLI-usable identifier so agents can act on the tab without guessing by title or URL.
 export function formatTabReference(reference: TabReference): string {
-  const lines = [`orcaTabId: ${reference.unifiedTabId}`, `tabKind: ${reference.kind}`]
+  const lines = [`lanyTabId: ${reference.unifiedTabId}`, `tabKind: ${reference.kind}`]
   if (reference.kind === 'browser' && reference.browserPageId) {
     lines.push(`browserPageId: ${reference.browserPageId}`)
   }
   if (reference.kind === 'editor' && reference.filePath) {
     lines.push(`filePath: ${reference.filePath}`)
   }
-  if (reference.kind === 'chat' && reference.orcaSessionId) {
-    lines.push(`orcaSessionId: ${reference.orcaSessionId}`)
+  if (reference.kind === 'chat' && reference.lanySessionId) {
+    lines.push(`lanySessionId: ${reference.lanySessionId}`)
   }
   if (
     reference.kind === 'terminal' &&

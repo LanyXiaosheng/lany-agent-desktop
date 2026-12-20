@@ -5,7 +5,7 @@ import { publishBots } from '@/lib/bot-catalog-snapshot'
 import { cancelConnectorConnect } from '@/lib/connector-connect-state'
 import type { Bot } from '../../../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { ORCA_CONNECTED, ORCA_SIGNED_OUT, orcaSignIn } from './lany-sign-in.test-fixture'
+import { LANY_CONNECTED, LANY_SIGNED_OUT, lanySignIn } from './lany-sign-in.test-fixture'
 import { webhookSummaryFixture } from './webhooks/webhook-summary.test-fixture'
 
 export const cos: Bot = {
@@ -29,25 +29,25 @@ export const cos: Bot = {
 // In Slack, with a webhook: what a signed-out owner finds paused.
 export const inSlack: Bot = { ...cos, slack: { appId: 'A1', teamId: 'T1' } }
 
-export const connected = ORCA_CONNECTED
-export const signedOut = ORCA_SIGNED_OUT
+export const connected = LANY_CONNECTED
+export const signedOut = LANY_SIGNED_OUT
 
 export const settle = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms))
 const isSignedOut = (): boolean =>
-  useAppStore.getState().orcaProfileAuthStatus?.state !== 'connected'
+  useAppStore.getState().lanyProfileAuthStatus?.state !== 'connected'
 
 /** Signed out; Sign in waits on the browser, then signs in (or, `waits`, keeps waiting). */
 export function signedOutStore(waits = false): Partial<AppState> {
   return {
-    orcaProfileAuthStatus: signedOut,
-    orcaProfileSignInProgress: null,
-    connectCurrentOrcaProfile: orcaSignIn(async () => {
+    lanyProfileAuthStatus: signedOut,
+    lanyProfileSignInProgress: null,
+    connectCurrentLanyProfile: lanySignIn(async () => {
       useAppStore.setState({
-        orcaProfileSignInProgress: { link: 'https://orca.example/sign-in?code=fixture' }
+        lanyProfileSignInProgress: { link: 'https://lany.example/sign-in?code=fixture' }
       })
       await (waits ? new Promise(() => {}) : settle(300))
-      useAppStore.setState({ orcaProfileSignInProgress: null })
+      useAppStore.setState({ lanyProfileSignInProgress: null })
     })
   }
 }
@@ -78,7 +78,7 @@ const neverReturns = (): Promise<never> => new Promise(() => {})
 const cloud = (value: unknown) => async (): Promise<unknown> =>
   isSignedOut() ? { ok: false, error: 'signed_out' } : { ok: true, value }
 
-export const stablyInstalled = {
+export const lanyInstalled = {
   state: 'installed',
   teamId: 'T1',
   teamName: 'Globex',

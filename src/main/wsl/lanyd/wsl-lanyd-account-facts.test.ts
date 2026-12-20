@@ -17,7 +17,7 @@ import {
 import { withWslHostLinuxUser } from './wsl-lanyd-host-user'
 
 // A managed lanyd's argv as `ps -eo uid=,args=` prints it; it listens on 6800 or the next free port.
-const ROOT_ORCAD =
+const ROOT_LANYD =
   '    0 /root/.lany-remote/1.4.274/node /root/.lany-remote/1.4.274/lanyd.js --json --bind 127.0.0.1 --port 6768'
 
 function run(command: string): ReturnType<typeof readWslAccountFacts> {
@@ -46,9 +46,9 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
   })
 
   it("names another account's managed lanyd", () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-wsl-facts-'))
+    const dir = mkdtempSync(join(tmpdir(), 'lany-wsl-facts-'))
     dirs.push(dir)
-    writeFileSync(join(dir, 'ps'), `${ROOT_ORCAD}\n`)
+    writeFileSync(join(dir, 'ps'), `${ROOT_LANYD}\n`)
     const facts = run(wslAccountFactsCommand({ processes: `cat '${join(dir, 'ps')}'` }))
     expect(facts?.otherServerAccount?.uid).toBe('0')
   })
@@ -58,7 +58,7 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
     ['with awk and ps', ''],
     ['without awk or ps', 'awk() { return 127; }; ps() { return 127; };']
   ])("names another account's managed lanyd %s", (_label, shadow) => {
-    const proc = mkdtempSync(join(tmpdir(), 'orca-wsl-proc-'))
+    const proc = mkdtempSync(join(tmpdir(), 'lany-wsl-proc-'))
     dirs.push(proc)
     const me = String(process.getuid?.())
     const lanyd = (home: string): string[] => [
@@ -97,13 +97,13 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
 describe('WSL account facts parsing', () => {
   it("refuses output that isn't the probe's, and reads a missing key as none", () => {
     expect(
-      readWslAccountFacts('Welcome to Ubuntu', '__ORCA_WSL_KEY__ ', '__ORCA_WSL_PEER__  ')
+      readWslAccountFacts('Welcome to Ubuntu', '__LANY_WSL_KEY__ ', '__LANY_WSL_PEER__  ')
     ).toBeNull()
     expect(
       readWslAccountFacts(
-        '__ORCA_WSL_USER__ 1001 qauser',
-        '__ORCA_WSL_KEY__ ',
-        '__ORCA_WSL_PEER__  '
+        '__LANY_WSL_USER__ 1001 qauser',
+        '__LANY_WSL_KEY__ ',
+        '__LANY_WSL_PEER__  '
       )
     ).toEqual({ account: { uid: '1001', name: 'qauser' }, ownKey: null })
   })

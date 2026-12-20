@@ -25,13 +25,13 @@ export type AgentSessionMcpServer = {
   canToggle: boolean
   /** A server from the host's own list while its chat is at rest, which Lany Agent checks and (when
    *  `signsIn`) signs in to itself; `url` is null for a command. Older hosts send none. */
-  orca?: AgentSessionMcpOrcaServer
+  lany?: AgentSessionMcpLanyServer
   /** A Lany Agent server this running chat got that Lany Agent has since removed or changed: the chat keeps
    *  its launch copy until the next message restarts it. Absent from older hosts. */
-  orcaChange?: 'removed' | 'changed'
+  lanyChange?: 'removed' | 'changed'
 }
 
-export type AgentSessionMcpOrcaServer = { id: string; url: string | null; signsIn: boolean }
+export type AgentSessionMcpLanyServer = { id: string; url: string | null; signsIn: boolean }
 
 export type AgentSessionMcpOperation =
   | { action: 'status' }

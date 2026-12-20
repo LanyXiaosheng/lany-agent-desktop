@@ -1,10 +1,10 @@
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path'
-import { ORCAD_WINDOWS_REGISTRY_FILENAME } from '../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { LANYD_WINDOWS_REGISTRY_FILENAME } from '../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import { isBunCompiledExecutable } from '../../shared/runtime/bun-compiled-executable'
 import {
   installSiblingDir,
   installSiblingRequire,
-  ORCA_APP_RESOURCES_PATH_ENV
+  LANY_APP_RESOURCES_PATH_ENV
 } from '../../shared/runtime/install-sibling-require'
 
 export type WindowsNativeRegistryValue = {
@@ -44,8 +44,8 @@ export function wrapStagedWindowsRegistry(
   const getKey = raw.getKey
   if (typeof getKey !== 'function' || raw.contractVersion !== WINDOWS_REGISTRY_CONTRACT_VERSION) {
     // A stale binding returns null for unreadable keys, which readers would take as absent.
-    throw Object.assign(new Error(`Stale staged ${ORCAD_WINDOWS_REGISTRY_FILENAME}: rebuild it`), {
-      code: 'ERR_ORCA_STALE_NATIVE_ADDON'
+    throw Object.assign(new Error(`Stale staged ${LANYD_WINDOWS_REGISTRY_FILENAME}: rebuild it`), {
+      code: 'ERR_LANY_STALE_NATIVE_ADDON'
     })
   }
   return {
@@ -74,8 +74,8 @@ function isModuleNotFound(error: unknown): boolean {
 function loadStagedWindowsRegistry(): WindowsNativeRegistryModule | null {
   if (staged === undefined) {
     try {
-      // An lanyd slot ships the binding beside its entry, and no node_modules/@orca package.
-      const path = join(installSiblingDir(__dirname), ORCAD_WINDOWS_REGISTRY_FILENAME)
+      // An lanyd slot ships the binding beside its entry, and no node_modules/@lany package.
+      const path = join(installSiblingDir(__dirname), LANYD_WINDOWS_REGISTRY_FILENAME)
       staged = { registry: wrapStagedWindowsRegistry(requireFromMain(path)) }
     } catch (error) {
       staged = isModuleNotFound(error) ? { registry: null } : { error }
@@ -109,12 +109,12 @@ export function windowsRegistryAppRoots(
 }
 
 function appResourcesPathFromEnv(): string | undefined {
-  const resources = process.env[ORCA_APP_RESOURCES_PATH_ENV]?.trim()
+  const resources = process.env[LANY_APP_RESOURCES_PATH_ENV]?.trim()
   return resources && isAbsolute(resources) ? resources : undefined
 }
 
 function appRoots(): string[] {
-  // Electron only, so not on Node's Process type; desktop Bun AOT passes ORCA_APP_RESOURCES_PATH.
+  // Electron only, so not on Node's Process type; desktop Bun AOT passes LANY_APP_RESOURCES_PATH.
   const resources =
     'resourcesPath' in process && typeof process.resourcesPath === 'string'
       ? process.resourcesPath
@@ -136,7 +136,7 @@ export function trustedWindowsRegistryPackagePath(
       return resolved
     }
   }
-  throw new Error(`refusing @orca/windows-registry outside the app: ${resolved}`)
+  throw new Error(`refusing @lany/windows-registry outside the app: ${resolved}`)
 }
 
 let packaged: WindowsNativeRegistryModule | undefined
@@ -146,18 +146,18 @@ export function loadWindowsNativeRegistry(): WindowsNativeRegistryModule {
   if (registry) {
     return registry
   }
-  // Orcad slots always ship the raw binding beside the binary; desktop Bun AOT passes
-  // ORCA_APP_RESOURCES_PATH so packaged @orca/windows-registry stays pinned inside the app.
+  // Lanyd slots always ship the raw binding beside the binary; desktop Bun AOT passes
+  // LANY_APP_RESOURCES_PATH so packaged @lany/windows-registry stays pinned inside the app.
   if (
-    process.env.ORCA_ORCAD_SLOT_BUNDLE === '1' ||
+    process.env.LANY_LANYD_SLOT_BUNDLE === '1' ||
     (isBunCompiledExecutable() && !appResourcesPathFromEnv())
   ) {
-    throw new Error(`This lanyd slot is missing ${ORCAD_WINDOWS_REGISTRY_FILENAME}; reinstall it`)
+    throw new Error(`This lanyd slot is missing ${LANYD_WINDOWS_REGISTRY_FILENAME}; reinstall it`)
   }
   // Non-Windows installs omit this optional dependency; resolve it only when called.
   if (!packaged) {
     const path = trustedWindowsRegistryPackagePath(
-      requireFromMain.resolve('@orca/windows-registry'),
+      requireFromMain.resolve('@lany/windows-registry'),
       appRoots()
     )
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the package's index.d.ts is this shape.

@@ -1,8 +1,8 @@
-import type { OrcaDefaultTabTemplate, OrcaProjectCommand } from './lany-yaml-hook-types'
+import type { LanyDefaultTabTemplate, LanyProjectCommand } from './lany-yaml-hook-types'
 import type { ProjectSecretDeclaration, ProjectSecretStage } from '../project/project-config-types'
 import {
-  isOrcaYamlFieldWithinLimit,
-  MAX_ORCA_YAML_COLLECTION_ENTRIES
+  isLanyYamlFieldWithinLimit,
+  MAX_LANY_YAML_COLLECTION_ENTRIES
 } from './lany-yaml-file-limit'
 
 const MAX_SECRET_DECLARATIONS = 100
@@ -18,15 +18,15 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function asTrimmedString(value: unknown): string | undefined {
-  if (typeof value !== 'string' || !isOrcaYamlFieldWithinLimit(value)) {
+  if (typeof value !== 'string' || !isLanyYamlFieldWithinLimit(value)) {
     return undefined
   }
   const trimmed = value.trim()
   return trimmed || undefined
 }
 
-export function normalizeDefaultTabs(value: unknown): OrcaDefaultTabTemplate[] {
-  if (!Array.isArray(value) || value.length > MAX_ORCA_YAML_COLLECTION_ENTRIES) {
+export function normalizeDefaultTabs(value: unknown): LanyDefaultTabTemplate[] {
+  if (!Array.isArray(value) || value.length > MAX_LANY_YAML_COLLECTION_ENTRIES) {
     return []
   }
   return value
@@ -48,15 +48,15 @@ export function normalizeDefaultTabs(value: unknown): OrcaDefaultTabTemplate[] {
         ...(command ? { command } : {})
       }
     })
-    .filter((entry): entry is OrcaDefaultTabTemplate => entry !== null)
+    .filter((entry): entry is LanyDefaultTabTemplate => entry !== null)
 }
 
-export function normalizeProjectCommands(value: unknown): OrcaProjectCommand[] {
-  if (!Array.isArray(value) || value.length > MAX_ORCA_YAML_COLLECTION_ENTRIES) {
+export function normalizeProjectCommands(value: unknown): LanyProjectCommand[] {
+  if (!Array.isArray(value) || value.length > MAX_LANY_YAML_COLLECTION_ENTRIES) {
     return []
   }
   const seenNames = new Set<string>()
-  const commands: OrcaProjectCommand[] = []
+  const commands: LanyProjectCommand[] = []
   for (const entry of value) {
     const record = asRecord(entry)
     if (!record) {

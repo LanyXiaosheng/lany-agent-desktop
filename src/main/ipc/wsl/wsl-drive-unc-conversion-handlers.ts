@@ -12,13 +12,13 @@ import type {
 import { relaunchAppIfPossible } from '../../startup/quit/app-relaunch'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { readProfileProjectTransferState } from '../../lany-profiles/project-transfer/profile-project-domain-state'
-import { getOrcaProfileListState } from '../../lany-profiles/profile-index-store'
+import { getLanyProfileListState } from '../../lany-profiles/profile-index-store'
 import { getProfileUserDataPath } from '../../lany-profiles/profile-storage-paths'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { WSL_DRIVE_UNC_CONVERSION_CHANNELS } from './lazy-wsl-drive-project-handlers'
 import type { Store } from '../../persistence/loading-store/store'
 import { pauseWslMoveScope } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-pause'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import { quitProcess } from '../../startup/quit/process-quit-request'
 import { startWslDriveUncConversion } from '../../wsl/filesystem/wsl-drive-unc-conversion-run'
 import { wslHostsGateOpen, wslHostsOptedIn } from '../../wsl/host-lifecycle/wsl-host-gate'
@@ -38,7 +38,7 @@ export { WSL_DRIVE_UNC_CONVERSION_CHANNELS }
 
 export function registerWslDriveUncConversionHandlers(
   store: Store,
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   if (ipc === ipcMain) {
@@ -55,7 +55,7 @@ export function registerWslDriveUncConversionHandlers(
       }
       const request = parseRequest(args)
       const userDataPath = app.getPath('userData')
-      const { activeProfileId } = getOrcaProfileListState()
+      const { activeProfileId } = getLanyProfileListState()
       return startWslDriveUncConversion(
         {
           userDataPath,

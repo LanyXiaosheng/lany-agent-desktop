@@ -1,13 +1,13 @@
 /** Desktop main publishes managed-server actions for runtime RPC; headless hosts without a registry advertise none. */
 import type {
-  OrcadManagedPastLiveTerminals,
-  OrcadManagedCancelStopResult,
-  OrcadManagedDeployResult,
-  OrcadManagedForgetResult,
-  OrcadManagedRecoveryResult,
-  OrcadManagedRollbackResult,
-  OrcadManagedRuntimeStatus,
-  OrcadManagedStopResult
+  LanydManagedPastLiveTerminals,
+  LanydManagedCancelStopResult,
+  LanydManagedDeployResult,
+  LanydManagedForgetResult,
+  LanydManagedRecoveryResult,
+  LanydManagedRollbackResult,
+  LanydManagedRuntimeStatus,
+  LanydManagedStopResult
 } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 
 export type ManagedServerActions = {
@@ -15,22 +15,22 @@ export type ManagedServerActions = {
   status: (
     selector: string,
     options?: { terminalCensus?: boolean }
-  ) => Promise<OrcadManagedRuntimeStatus>
+  ) => Promise<LanydManagedRuntimeStatus>
   update: (
     selector: string,
     force: boolean,
-    pastLiveTerminals?: OrcadManagedPastLiveTerminals,
+    pastLiveTerminals?: LanydManagedPastLiveTerminals,
     /** With force, accepts that terminals lanyd runs itself end when the census cannot count them. */
     endInProcessTerminals?: boolean
-  ) => Promise<OrcadManagedDeployResult>
-  rollback: (selector: string) => Promise<OrcadManagedRollbackResult>
+  ) => Promise<LanydManagedDeployResult>
+  rollback: (selector: string) => Promise<LanydManagedRollbackResult>
   /** `acceptChangedState` restores the snapshot over state a rejected build changed. */
-  recover: (selector: string, acceptChangedState?: boolean) => Promise<OrcadManagedRecoveryResult>
-  stop: (selector: string) => Promise<OrcadManagedStopResult>
-  cancelStop: (selector: string) => Promise<OrcadManagedCancelStopResult>
-  forget: (selector: string) => Promise<OrcadManagedForgetResult>
+  recover: (selector: string, acceptChangedState?: boolean) => Promise<LanydManagedRecoveryResult>
+  stop: (selector: string) => Promise<LanydManagedStopResult>
+  cancelStop: (selector: string) => Promise<LanydManagedCancelStopResult>
+  forget: (selector: string) => Promise<LanydManagedForgetResult>
   /** Forget only while another saved entry still manages the same server. */
-  forgetRedundant: (selector: string) => Promise<OrcadManagedForgetResult>
+  forgetRedundant: (selector: string) => Promise<LanydManagedForgetResult>
 }
 
 let registered: ManagedServerActions | null = null

@@ -4,7 +4,7 @@
  * another namespace". Elsewhere that means a holder this machine cannot see, and it still does.
  *
  * This judges such a lock dead only when every one of these checked conditions holds:
- * - this process is the WSL host lanyd the launch guard started (ORCA_WSL_ORCAD_HOST=1 on a WSL
+ * - this process is the WSL host lanyd the launch guard started (LANY_WSL_LANYD_HOST=1 on a WSL
  *   guest), not a manual `lany serve` that may run nested in a sandbox;
  * - the lock and this process both record a machine identity, and they match;
  * - the data root is on local disk, and on the same device as `/` (the distro's own disk, not a
@@ -24,17 +24,17 @@ import { readdirSync, readFileSync, readlinkSync, statSync } from 'node:fs'
 import process from 'node:process'
 import {
   isWslGuestProcess,
-  isWslHostOrcadProcess
+  isWslHostLanydProcess
 } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   isSameBootForeignLinuxPidNamespace,
-  type OrcadPeerMachine
+  type LanydPeerMachine
 } from './lanyd-lock-holder-locality'
 
-export type OrcadEndedPidNamespaceHooks = {
-  /** Test seam; production requires the guard-launched WSL host lanyd (ORCA_WSL_ORCAD_HOST=1). */
-  wslHostOrcad?: () => boolean
+export type LanydEndedPidNamespaceHooks = {
+  /** Test seam; production requires the guard-launched WSL host lanyd (LANY_WSL_LANYD_HOST=1). */
+  wslHostLanyd?: () => boolean
   /** Whether the data root is on the same device as `/`; absent, the rule never applies. */
   dataRootOnRootDevice?: () => boolean
   /** Test seam over `readLinuxPidNamespaceView`. */
@@ -149,12 +149,12 @@ export function pathIsOnRootDevice(path: string): boolean {
 }
 
 /** See the file comment for every condition; any one missing keeps the lock. */
-export function orcadLockHolderPidNamespaceEnded(
-  holder: OrcadPeerMachine,
-  self: OrcadPeerMachine,
+export function lanydLockHolderPidNamespaceEnded(
+  holder: LanydPeerMachine,
+  self: LanydPeerMachine,
   dataRootIsOnLocalDisk: () => boolean,
   platform: NodeJS.Platform = process.platform,
-  hooks: OrcadEndedPidNamespaceHooks = {}
+  hooks: LanydEndedPidNamespaceHooks = {}
 ): boolean {
   if (
     !holder.linuxPidNs ||
@@ -166,7 +166,7 @@ export function orcadLockHolderPidNamespaceEnded(
     return false
   }
   if (
-    !(hooks.wslHostOrcad ?? (() => isWslHostOrcadProcess()))() ||
+    !(hooks.wslHostLanyd ?? (() => isWslHostLanydProcess()))() ||
     !dataRootIsOnLocalDisk() ||
     !hooks.dataRootOnRootDevice?.()
   ) {
@@ -178,15 +178,15 @@ export function orcadLockHolderPidNamespaceEnded(
   )
 }
 
-export type OrcadEndedNamespaceReclaimHooks = Pick<
-  OrcadEndedPidNamespaceHooks,
+export type LanydEndedNamespaceReclaimHooks = Pick<
+  LanydEndedPidNamespaceHooks,
   'dataRootOnRootDevice'
 > & {
   /** Test seam; production judges with this process's platform. */
   platform?: NodeJS.Platform
   /** Test seam; production asks whether this is a WSL guest. */
   wslGuest?: () => boolean
-  pidNamespaceView?: OrcadEndedPidNamespaceHooks['pidNamespaceView']
+  pidNamespaceView?: LanydEndedPidNamespaceHooks['pidNamespaceView']
 }
 
 /**
@@ -195,15 +195,15 @@ export type OrcadEndedNamespaceReclaimHooks = Pick<
  * runs as that lanyd, so it asks only whether this is a WSL guest; every other condition is the same.
  */
 export function sameBootForeignNamespaceRefusal(
-  holder: OrcadPeerMachine,
-  self: OrcadPeerMachine,
+  holder: LanydPeerMachine,
+  self: LanydPeerMachine,
   dataRoot: string,
   dataRootIsOnLocalDisk: () => boolean,
-  hooks: OrcadEndedNamespaceReclaimHooks
+  hooks: LanydEndedNamespaceReclaimHooks
 ): { refusal: string } | null {
   const platform = hooks.platform ?? process.platform
-  const ended = orcadLockHolderPidNamespaceEnded(holder, self, dataRootIsOnLocalDisk, platform, {
-    wslHostOrcad: hooks.wslGuest ?? (() => isWslGuestProcess()),
+  const ended = lanydLockHolderPidNamespaceEnded(holder, self, dataRootIsOnLocalDisk, platform, {
+    wslHostLanyd: hooks.wslGuest ?? (() => isWslGuestProcess()),
     dataRootOnRootDevice: hooks.dataRootOnRootDevice ?? (() => pathIsOnRootDevice(dataRoot)),
     ...(hooks.pidNamespaceView ? { pidNamespaceView: hooks.pidNamespaceView } : {})
   })

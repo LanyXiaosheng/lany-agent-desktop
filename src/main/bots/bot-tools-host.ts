@@ -2,7 +2,7 @@
 // agent's own CLI, under the account its next turn uses.
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { setTimeout as delay } from 'node:timers/promises'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import type {
   BotInheritedTool,
   BotToolProblem,

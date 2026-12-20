@@ -14,7 +14,7 @@ const SIGNPATH = 'CN=SignPath Foundation, O=SignPath Foundation, L=Lewes, S=Dela
 const MICROSOFT = 'CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US'
 
 function makePayload(files) {
-  const root = mkdtempSync(join(tmpdir(), 'orca-payload-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-payload-'))
   for (const file of files) {
     mkdirSync(dirname(join(root, file)), { recursive: true })
     writeFileSync(join(root, file), '')
@@ -25,7 +25,7 @@ function makePayload(files) {
 // Answers like the PowerShell script, reading the file list it was handed.
 function fakePowerShell(signerFor) {
   return vi.fn((_command, _args, options) => {
-    const paths = readFileSync(options.env.ORCA_WINDOWS_SIGNATURE_LIST, 'utf8').split('\n')
+    const paths = readFileSync(options.env.LANY_WINDOWS_SIGNATURE_LIST, 'utf8').split('\n')
     const rows = paths.map((path) => {
       const subject = signerFor(path)
       return { path, status: subject ? 'Valid' : 'NotSigned', signerSubject: subject }
@@ -220,7 +220,7 @@ describe('main', () => {
   })
 
   it('exits 2 when a required check cannot run', () => {
-    const result = run([join(tmpdir(), 'orca-payload-does-not-exist')], () => SIGNPATH)
+    const result = run([join(tmpdir(), 'lany-payload-does-not-exist')], () => SIGNPATH)
     expect(result.code).toBe(2)
   })
 })

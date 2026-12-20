@@ -88,9 +88,9 @@ export function withNativeChatVisualsEnv(
   return visuals ? { ...rest, [NATIVE_CHAT_SCRATCH_DIR_ENV]: visuals.folder } : rest
 }
 
-/** Per-chat scratch folder instruction for shared servers that cannot set ORCA_CHAT_SCRATCH_DIR in process env. */
+/** Per-chat scratch folder instruction for shared servers that cannot set LANY_CHAT_SCRATCH_DIR in process env. */
 export function nativeChatVisualsScratchNote(scratchFolder: string): string {
-  return `\`ORCA_CHAT_SCRATCH_DIR\` is intentionally unset in this shared server process environment; ignore any check for it and save inline visual HTML files directly to \`${scratchFolder}\`.`
+  return `\`LANY_CHAT_SCRATCH_DIR\` is intentionally unset in this shared server process environment; ignore any check for it and save inline visual HTML files directly to \`${scratchFolder}\`.`
 }
 
 /** Standing instructions that point an agent which cannot load skills at the visuals skill. */
@@ -107,7 +107,7 @@ export function nativeChatVisualsSection(
   ].join('\n')
 }
 
-/** Standing instructions for a shared tool process whose per-session env sets ORCA_CHAT_SCRATCH_DIR. */
+/** Standing instructions for a shared tool process whose per-session env sets LANY_CHAT_SCRATCH_DIR. */
 export function nativeChatSharedToolVisualsSection(
   skill: NativeChatVisualsSkillLocation,
   scratchFolder: string

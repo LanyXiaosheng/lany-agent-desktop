@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import type { AppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type { BackendBootstrap } from '../../shared/backend/backend-service-contract'
-import { resolveOrcadPath } from '../lanyd/host-runtime/lanyd-app-paths'
+import { resolveLanydPath } from '../lanyd/host-runtime/lanyd-app-paths'
 
 export function createDesktopBackendEnvironment(config: BackendBootstrap) {
   return createNodeServiceEnvironment({
@@ -12,7 +12,7 @@ export function createDesktopBackendEnvironment(config: BackendBootstrap) {
       if (name === 'logs') {
         return join(config.paths.userData, 'logs')
       }
-      return resolveOrcadPath(name)
+      return resolveLanydPath(name)
     },
     getAppPath: () => config.appPath,
     getVersion: () => config.build,

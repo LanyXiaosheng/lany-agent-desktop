@@ -25,7 +25,7 @@ export function getDataFile(): string {
 
 // Cache polls use a disposable sidecar to avoid full-profile rewrites; snapshots accelerate next-launch badges.
 export function getGithubCacheFile(dataFile = getDataFile()): string {
-  return join(dirname(dataFile), 'orca-github-cache.json')
+  return join(dirname(dataFile), 'lany-github-cache.json')
 }
 
 /** Reuse the path captured before app.setName; late resolution can change casing and strand paired devices. */

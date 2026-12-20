@@ -57,7 +57,7 @@ const POSIX_HOOK_JSON_STDIN_PYTHON = [
 ].join('\n')
 
 // Embed the script once to avoid oversized command lines flagged by EDR.
-const POSIX_HOOK_JSON_STDIN_PYTHON_VAR = 'orca_hook_json_stdin_py'
+const POSIX_HOOK_JSON_STDIN_PYTHON_VAR = 'lany_hook_json_stdin_py'
 export const POSIX_HOOK_JSON_STDIN_PRELUDE: readonly string[] = [
   `${POSIX_HOOK_JSON_STDIN_PYTHON_VAR}='${POSIX_HOOK_JSON_STDIN_PYTHON}'`
 ]
@@ -91,19 +91,19 @@ export const POSIX_HOOK_STDIN_EXEC: PosixHookStdinReader = {
 /** Fast cat with a POSIX watchdog killed on normal EOF; bounds stdin if a host leaves it open. */
 const POSIX_HOOK_BOUNDED_STDIN_READER = [
   'exec 2>/dev/null 3<&0',
-  'orca_cat_bin=/bin/cat',
-  '[ -x "$orca_cat_bin" ] || orca_cat_bin=$(command -p -v cat || command -v cat || printf cat)',
-  'if [ -x /bin/sleep ]; then orca_sleep_bin=/bin/sleep; elif [ -x /usr/bin/sleep ]; then orca_sleep_bin=/usr/bin/sleep; else orca_sleep_bin=$(command -p -v sleep || command -v sleep || printf sleep); fi',
-  '"$orca_cat_bin" <&3 3<&- &',
-  'orca_cat_pid=$!',
+  'lany_cat_bin=/bin/cat',
+  '[ -x "$lany_cat_bin" ] || lany_cat_bin=$(command -p -v cat || command -v cat || printf cat)',
+  'if [ -x /bin/sleep ]; then lany_sleep_bin=/bin/sleep; elif [ -x /usr/bin/sleep ]; then lany_sleep_bin=/usr/bin/sleep; else lany_sleep_bin=$(command -p -v sleep || command -v sleep || printf sleep); fi',
+  '"$lany_cat_bin" <&3 3<&- &',
+  'lany_cat_pid=$!',
   '(',
-  '  trap \'orca_sleep_pid=$!; [ -z "$orca_sleep_pid" ] || [ "$orca_sleep_pid" = "$orca_cat_pid" ] || kill "$orca_sleep_pid"; exit 0\' TERM INT',
-  `  "$orca_sleep_bin" ${POSIX_HOOK_BOUNDED_STDIN_TIMEOUT_SECONDS} </dev/null >/dev/null 3<&- &`,
-  '  wait "$!" && kill "$orca_cat_pid"',
+  '  trap \'lany_sleep_pid=$!; [ -z "$lany_sleep_pid" ] || [ "$lany_sleep_pid" = "$lany_cat_pid" ] || kill "$lany_sleep_pid"; exit 0\' TERM INT',
+  `  "$lany_sleep_bin" ${POSIX_HOOK_BOUNDED_STDIN_TIMEOUT_SECONDS} </dev/null >/dev/null 3<&- &`,
+  '  wait "$!" && kill "$lany_cat_pid"',
   ') </dev/null >/dev/null 3<&- &',
-  'orca_wd_pid=$!',
-  'wait "$orca_cat_pid"',
-  'kill "$orca_wd_pid"',
+  'lany_wd_pid=$!',
+  'wait "$lany_cat_pid"',
+  'kill "$lany_wd_pid"',
   'exec 3<&-'
 ].join('\n  ')
 
@@ -146,9 +146,9 @@ export function buildPosixHookSpoolLines(
     eventFormat,
     '"paneKey":"%s","tabId":"%s","worktreeId":"%s","env":"%s","version":"%s","launchToken":"%s","source":"%s","receivedAt":%s,"agentProcess":"%s","tmuxPane":"%s","payload":%s}\\n\'',
     eventArg,
-    ' "$(spool_json_escape "${ORCA_PANE_KEY:-}")" "$(spool_json_escape "${ORCA_TAB_ID:-}")" "$(spool_json_escape "${ORCA_WORKTREE_ID:-}")" "$(spool_json_escape "${ORCA_AGENT_HOOK_ENV:-}")" "$(spool_json_escape "${ORCA_AGENT_HOOK_VERSION:-}")" "$(spool_json_escape "${ORCA_AGENT_LAUNCH_TOKEN:-}")" "$(spool_json_escape "',
+    ' "$(spool_json_escape "${LANY_PANE_KEY:-}")" "$(spool_json_escape "${LANY_TAB_ID:-}")" "$(spool_json_escape "${LANY_WORKTREE_ID:-}")" "$(spool_json_escape "${LANY_AGENT_HOOK_ENV:-}")" "$(spool_json_escape "${LANY_AGENT_HOOK_VERSION:-}")" "$(spool_json_escape "${LANY_AGENT_LAUNCH_TOKEN:-}")" "$(spool_json_escape "',
     source,
-    '")" "$spool_now" "$(spool_json_escape "${orca_agent_process:-}")" "$(spool_json_escape "${orca_tmux_pane:-}")" "$spool_payload"; } >> "$spool_file" 2>/dev/null || :'
+    '")" "$spool_now" "$(spool_json_escape "${lany_agent_process:-}")" "$(spool_json_escape "${lany_tmux_pane:-}")" "$spool_payload"; } >> "$spool_file" 2>/dev/null || :'
   )
   const spoolClaudeToolEvents = source === 'claude' && options?.spoolToolEvents === true
   const skipToolEventLine = eventNameVar
@@ -162,16 +162,16 @@ export function buildPosixHookSpoolLines(
   return [
     'spool_hook_event() {',
     ...(spoolClaudeToolEvents ? [] : [skipToolEventLine]),
-    '  [ -n "${ORCA_AGENT_HOOK_ENDPOINT:-}" ] || return 0',
+    '  [ -n "${LANY_AGENT_HOOK_ENDPOINT:-}" ] || return 0',
     // Stale endpoint variables outside Lany Agent must not accumulate unattributed spool records.
-    '  [ -n "${ORCA_PANE_KEY:-}" ] || return 0',
+    '  [ -n "${LANY_PANE_KEY:-}" ] || return 0',
     // A stale variable must not create spool state for an absent Lany Agent installation.
-    '  [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ] || return 0',
-    '  spool_base=${ORCA_AGENT_HOOK_ENDPOINT%/*}',
+    '  [ -r "$LANY_AGENT_HOOK_ENDPOINT" ] || return 0',
+    '  spool_base=${LANY_AGENT_HOOK_ENDPOINT%/*}',
     '  spool_dir="$spool_base/spool"',
     '  mkdir -p "$spool_dir" 2>/dev/null || return 0',
     '  chmod 700 "$spool_dir" 2>/dev/null || :',
-    "  spool_id=$(printf %s \"${ORCA_PANE_KEY:-unknown}\" | tail -c 36 | tr '/:' '__')",
+    "  spool_id=$(printf %s \"${LANY_PANE_KEY:-unknown}\" | tail -c 36 | tr '/:' '__')",
     '  spool_file="$spool_dir/pane-$spool_id.jsonl"',
     '  if [ -f "$spool_file" ] && find "$spool_file" -mtime +7 -print -quit 2>/dev/null | grep -q .; then : > "$spool_file"; fi',
     '  [ -f "$spool_file" ] || : > "$spool_file"',
@@ -198,12 +198,12 @@ export const WINDOWS_HOOK_STDIN_DRAIN_COMMAND = `${WINDOWS_HOOK_STDIN_READER} >n
 // Expand the endpoint path on CALL's second pass so percent signs in the path stay literal.
 // Clear any inherited curl config path so a fallback without endpoint.cmd never uses a stale token file.
 export const WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND =
-  'set "ORCA_AGENT_HOOK_CURL_CONFIG="\r\nif defined ORCA_AGENT_HOOK_ENDPOINT if exist "%ORCA_AGENT_HOOK_ENDPOINT%" call "%%ORCA_AGENT_HOOK_ENDPOINT%%" 2>nul'
+  'set "LANY_AGENT_HOOK_CURL_CONFIG="\r\nif defined LANY_AGENT_HOOK_ENDPOINT if exist "%LANY_AGENT_HOOK_ENDPOINT%" call "%%LANY_AGENT_HOOK_ENDPOINT%%" 2>nul'
 
 const WINDOWS_HOOK_ENVIRONMENT_VARS = [
-  'ORCA_AGENT_HOOK_PORT',
-  'ORCA_AGENT_HOOK_TOKEN',
-  'ORCA_PANE_KEY'
+  'LANY_AGENT_HOOK_PORT',
+  'LANY_AGENT_HOOK_TOKEN',
+  'LANY_PANE_KEY'
 ] as const
 
 // Windows callers may leave stdin open outside Lany Agent: guard first; POSIX must capture first to avoid EPIPE.

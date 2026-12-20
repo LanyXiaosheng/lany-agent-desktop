@@ -1,35 +1,35 @@
 import { useEffect } from 'react'
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
 import type { SourceControlWorktreeOperationState } from '../panel/use-worktree-operation-state'
-import type { OrcaRebaseMarker } from '../panel/worktree-operation-store'
-import { orcaRebaseMarkerIsRetired, orcaRebaseMarkerMatches } from './lany-rebase-marker'
+import type { LanyRebaseMarker } from '../panel/worktree-operation-store'
+import { lanyRebaseMarkerIsRetired, lanyRebaseMarkerMatches } from './lany-rebase-marker'
 
 /** After Lany Agent's own rebase, hide Pull/Sync/FF/Push while the branch still diverges from the same tip. */
-export function useOrcaRebaseMarker({
+export function useLanyRebaseMarker({
   branchName,
   operationStore,
-  orcaRebase,
+  lanyRebase,
   remoteStatus
 }: {
   branchName: string
   operationStore: SourceControlWorktreeOperationState['operationStore']
-  orcaRebase: OrcaRebaseMarker | null
+  lanyRebase: LanyRebaseMarker | null
   remoteStatus: GitUpstreamStatus | undefined
 }): boolean {
   const applies =
-    orcaRebase !== null && orcaRebaseMarkerMatches(orcaRebase, branchName, remoteStatus)
+    lanyRebase !== null && lanyRebaseMarkerMatches(lanyRebase, branchName, remoteStatus)
   const retired =
-    orcaRebase !== null && orcaRebaseMarkerIsRetired(orcaRebase, branchName, remoteStatus)
+    lanyRebase !== null && lanyRebaseMarkerIsRetired(lanyRebase, branchName, remoteStatus)
   // Readings right after the rebase are still pre-rebase ones; only a seen match arms mismatch retirement.
-  const promote = applies && orcaRebase?.state === 'done'
+  const promote = applies && lanyRebase?.state === 'done'
   const matchedBehind = remoteStatus?.behind
   useEffect(() => {
-    const current = operationStore.getState().orcaRebase
+    const current = operationStore.getState().lanyRebase
     if (retired) {
-      operationStore.setState({ orcaRebase: null })
+      operationStore.setState({ lanyRebase: null })
     } else if (promote && current) {
       operationStore.setState({
-        orcaRebase: { ...current, state: 'active', behind: matchedBehind }
+        lanyRebase: { ...current, state: 'active', behind: matchedBehind }
       })
     }
   }, [matchedBehind, operationStore, promote, retired])

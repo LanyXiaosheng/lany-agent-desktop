@@ -7,7 +7,7 @@ import {
   parseWorktreePreparationOwnerPid,
   parseWorktreePreparationPathOwnerPid
 } from '../../../../shared/worktree/creation/create-preparation'
-import { orcadDataRootIsOnLocalDisk } from '../../../lanyd/instance-lock/lanyd-data-root-locality'
+import { lanydDataRootIsOnLocalDisk } from '../../../lanyd/instance-lock/lanyd-data-root-locality'
 import { profileStateAccessMachineIdentity } from '../../../persistence/profile-state/access/profile-state-access-identity'
 import type { AddWorktreeOptions } from '../../../git/worktrees/worktree-operation-options'
 import { listWorktreeGraph } from '../../../git/worktrees/catalog/worktree-scan-cache'
@@ -29,7 +29,7 @@ import { reclaimOrphanedPreparationDirectories } from './worktree-create-prepara
 const STALE_PREPARATION_CLEANUP_CONCURRENCY = 4
 // Matches machine-tagged, untagged, and legacy Linux nested CoW staging directories.
 const COW_STAGE_DIR_PATTERN =
-  /^\.orca-cow-stage\.(\d+)(?:\.([0-9a-f]{16}))?\.[0-9a-f]+(?:\.orca-cow-stage\.\d+\.[0-9a-f]+)?$/i
+  /^\.lany-cow-stage\.(\d+)(?:\.([0-9a-f]{16}))?\.[0-9a-f]+(?:\.lany-cow-stage\.\d+\.[0-9a-f]+)?$/i
 
 type StaleCleanupEntry = {
   scanned: Promise<void>
@@ -57,7 +57,7 @@ export type PreparationOwnerProbe = {
 
 const defaultOwnerProbe: PreparationOwnerProbe = {
   machineIdentity: profileStateAccessMachineIdentity,
-  repoIsOnLocalDisk: orcadDataRootIsOnLocalDisk,
+  repoIsOnLocalDisk: lanydDataRootIsOnLocalDisk,
   isProcessAlive
 }
 

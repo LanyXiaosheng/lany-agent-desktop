@@ -1,22 +1,22 @@
-import { MAX_ORCAD_MIGRATION_STAGED_CATALOGS } from '../../../shared/lanyd-migration/lanyd-migration-staged-catalog-validation'
-import { ORCAD_CATALOG_COMMIT_DOMAINS } from './catalog-commit/lanyd-catalog-commit-domains'
-import { ORCAD_MIGRATION_MANIFEST_VERSION } from '../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
+import { MAX_LANYD_MIGRATION_STAGED_CATALOGS } from '../../../shared/lanyd-migration/lanyd-migration-staged-catalog-validation'
+import { LANYD_CATALOG_COMMIT_DOMAINS } from './catalog-commit/lanyd-catalog-commit-domains'
+import { LANYD_MIGRATION_MANIFEST_VERSION } from '../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationCatalogState,
-  OrcadMigrationImportReceipt,
-  OrcadMigrationManifest
+  LanydMigrationCatalogAbortResult,
+  LanydMigrationCatalogReference,
+  LanydMigrationCatalogReferenceAbortResult,
+  LanydMigrationCatalogState,
+  LanydMigrationImportReceipt,
+  LanydMigrationManifest
 } from '../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type {
-  OrcadMigrationSnapshotChunkRequest,
-  OrcadMigrationSnapshotChunkResult
+  LanydMigrationSnapshotChunkRequest,
+  LanydMigrationSnapshotChunkResult
 } from '../../../shared/lanyd-migration/lanyd-migration-scrollback'
 import type {
-  OrcadMigrationBlobChunkRequest,
-  OrcadMigrationBlobChunkResult,
-  OrcadMigrationBlobDescriptor
+  LanydMigrationBlobChunkRequest,
+  LanydMigrationBlobChunkResult,
+  LanydMigrationBlobDescriptor
 } from '../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
 import type { RepoLifecycleOperations } from '../loading-store/project-catalog/repo-lifecycle-operations'
 import type { StoreRuntimeState } from '../loading-store/store-runtime-state'
@@ -24,116 +24,116 @@ import type { StoreRuntimeState } from '../loading-store/store-runtime-state'
 import { scheduleSave } from '../loading-store/profile-writing/write-scheduling'
 import type { WriteSchedulingOperations } from '../loading-store/profile-writing/write-scheduling'
 import {
-  applyPreparedOrcadMigrationCatalog,
-  assertOrcadMigrationReceiptMatchesManifest,
-  assertSameOrcadMigrationManifest,
-  prepareOrcadMigrationCatalog,
-  type PreparedOrcadMigrationCatalog
+  applyPreparedLanydMigrationCatalog,
+  assertLanydMigrationReceiptMatchesManifest,
+  assertSameLanydMigrationManifest,
+  prepareLanydMigrationCatalog,
+  type PreparedLanydMigrationCatalog
 } from './catalog-commit/lanyd-catalog-records'
 import {
-  expireOrcadMigrationStages,
-  findOrcadMigrationImportReceipt,
-  isLiveOrcadMigrationStage,
-  recordOrcadMigrationCommitWriteGeneration,
-  recordOrcadMigrationImportReceipt,
-  type OrcadMigrationCommitGenerationRuntime
+  expireLanydMigrationStages,
+  findLanydMigrationImportReceipt,
+  isLiveLanydMigrationStage,
+  recordLanydMigrationCommitWriteGeneration,
+  recordLanydMigrationImportReceipt,
+  type LanydMigrationCommitGenerationRuntime
 } from './catalog-commit/lanyd-catalog-receipt-ledger'
 import {
-  abortOrcadMigrationSnapshots,
-  assertOrcadMigrationSnapshotsReady,
-  commitOrcadMigrationSnapshots,
-  inspectOrcadMigrationSnapshotUploads,
-  pruneOrcadMigrationSnapshotStaging,
-  stageOrcadMigrationSnapshotChunk
+  abortLanydMigrationSnapshots,
+  assertLanydMigrationSnapshotsReady,
+  commitLanydMigrationSnapshots,
+  inspectLanydMigrationSnapshotUploads,
+  pruneLanydMigrationSnapshotStaging,
+  stageLanydMigrationSnapshotChunk
 } from './terminal-history/lanyd-scrollback-snapshot-transfer'
 import {
-  abortOrcadMigrationBlobs,
-  assertOrcadMigrationBlobSetMatches,
-  assertOrcadMigrationBlobsReady,
-  commitOrcadMigrationBlobs,
-  inspectOrcadMigrationBlobUploads,
-  pruneOrcadMigrationBlobStaging,
-  stageOrcadMigrationBlobChunk
+  abortLanydMigrationBlobs,
+  assertLanydMigrationBlobSetMatches,
+  assertLanydMigrationBlobsReady,
+  commitLanydMigrationBlobs,
+  inspectLanydMigrationBlobUploads,
+  pruneLanydMigrationBlobStaging,
+  stageLanydMigrationBlobChunk
 } from './blob-transfer/lanyd-migration-blob-staging'
 import { withStagedAutomationRunHistory } from './catalog-commit/lanyd-staged-automation-run-history'
-import { assertOrcadMigrationBlobContentsValid } from './blob-transfer/lanyd-migration-blob-installers'
+import { assertLanydMigrationBlobContentsValid } from './blob-transfer/lanyd-migration-blob-installers'
 import {
-  abortOrcadMigrationCatalogByReference,
+  abortLanydMigrationCatalogByReference,
   committedMigrations,
   stagedManifests
 } from './catalog-commit/lanyd-catalog-reference-abort'
 
-type OrcadCatalogImportRuntime = OrcadMigrationCommitGenerationRuntime &
-  Pick<StoreRuntimeState, 'state' | 'terminalScrollbackSnapshotStorage' | 'orcadMigrationBlobRoot'>
+type LanydCatalogImportRuntime = LanydMigrationCommitGenerationRuntime &
+  Pick<StoreRuntimeState, 'state' | 'terminalScrollbackSnapshotStorage' | 'lanydMigrationBlobRoot'>
 
-const orcadCatalogImportContext = Symbol('OrcadCatalogImportPersistence')
-type OrcadCatalogImportContext = {
-  runtime: OrcadCatalogImportRuntime
+const lanydCatalogImportContext = Symbol('LanydCatalogImportPersistence')
+type LanydCatalogImportContext = {
+  runtime: LanydCatalogImportRuntime
   repos: RepoLifecycleOperations
   scheduling: WriteSchedulingOperations
 }
 
 // Manifests arrive parsed; the RPC boundary verified the digest over the bytes as sent.
 
-export class OrcadCatalogImportPersistence {
-  readonly [orcadCatalogImportContext]: OrcadCatalogImportContext
+export class LanydCatalogImportPersistence {
+  readonly [lanydCatalogImportContext]: LanydCatalogImportContext
 
   constructor(
-    runtime: OrcadCatalogImportRuntime,
+    runtime: LanydCatalogImportRuntime,
     repos: RepoLifecycleOperations,
     scheduling: WriteSchedulingOperations
   ) {
-    this[orcadCatalogImportContext] = { runtime, repos, scheduling }
+    this[lanydCatalogImportContext] = { runtime, repos, scheduling }
   }
 
-  stageOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+  stageLanydMigrationCatalog(
+    manifest: LanydMigrationManifest,
     options: { now?: () => Date } = {}
-  ): OrcadMigrationCatalogState {
-    const context = this[orcadCatalogImportContext]
+  ): LanydMigrationCatalogState {
+    const context = this[lanydCatalogImportContext]
     const now = options.now ?? (() => new Date())
-    if (expireOrcadMigrationStages(context.runtime.state, now().getTime())) {
-      scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
+    if (expireLanydMigrationStages(context.runtime.state, now().getTime())) {
+      scheduleSave(context.scheduling, ['lanydMigrationStagedCatalogs'])
     }
-    pruneOrcadMigrationSnapshotStaging(
+    pruneLanydMigrationSnapshotStaging(
       stagedManifests(context.runtime.state),
       context.runtime.terminalScrollbackSnapshotStorage
     )
-    pruneOrcadMigrationBlobStaging(
+    pruneLanydMigrationBlobStaging(
       stagedManifests(context.runtime.state),
       committedMigrations(context.runtime.state),
-      context.runtime.orcadMigrationBlobRoot
+      context.runtime.lanydMigrationBlobRoot
     )
     const current = migrationCatalogState(context.runtime, manifest)
     if (current.state === 'committed') {
       return current
     }
-    prepareOrcadMigrationCatalog(manifest, context.runtime.state)
+    prepareLanydMigrationCatalog(manifest, context.runtime.state)
     if (current.state === 'staged') {
       return current
     }
-    const staged = context.runtime.state.orcadMigrationStagedCatalogs ?? []
-    if (staged.length >= MAX_ORCAD_MIGRATION_STAGED_CATALOGS) {
-      throw new Error('orcad_migration_staging_capacity_exceeded')
+    const staged = context.runtime.state.lanydMigrationStagedCatalogs ?? []
+    if (staged.length >= MAX_LANYD_MIGRATION_STAGED_CATALOGS) {
+      throw new Error('lanyd_migration_staging_capacity_exceeded')
     }
     const stagedAt = now().toISOString()
-    context.runtime.state.orcadMigrationStagedCatalogs = [
+    context.runtime.state.lanydMigrationStagedCatalogs = [
       ...staged,
       {
-        version: ORCAD_MIGRATION_MANIFEST_VERSION,
+        version: LANYD_MIGRATION_MANIFEST_VERSION,
         manifest: structuredClone(manifest),
         stagedAt
       }
     ]
-    scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
+    scheduleSave(context.scheduling, ['lanydMigrationStagedCatalogs'])
     return stagedCatalogState(manifest, stagedAt, context.runtime)
   }
 
-  stageOrcadMigrationSnapshotChunk(
-    request: OrcadMigrationSnapshotChunkRequest
-  ): OrcadMigrationSnapshotChunkResult {
-    const context = this[orcadCatalogImportContext]
-    return stageOrcadMigrationSnapshotChunk({
+  stageLanydMigrationSnapshotChunk(
+    request: LanydMigrationSnapshotChunkRequest
+  ): LanydMigrationSnapshotChunkResult {
+    const context = this[lanydCatalogImportContext]
+    return stageLanydMigrationSnapshotChunk({
       stagedManifest:
         stagedManifests(context.runtime.state).find(
           (manifest) => manifest.migrationId === request.migrationId
@@ -143,103 +143,103 @@ export class OrcadCatalogImportPersistence {
     })
   }
 
-  stageOrcadMigrationBlobChunk(
-    request: OrcadMigrationBlobChunkRequest
-  ): OrcadMigrationBlobChunkResult {
-    const context = this[orcadCatalogImportContext]
-    return stageOrcadMigrationBlobChunk({
+  stageLanydMigrationBlobChunk(
+    request: LanydMigrationBlobChunkRequest
+  ): LanydMigrationBlobChunkResult {
+    const context = this[lanydCatalogImportContext]
+    return stageLanydMigrationBlobChunk({
       stagedManifest:
         stagedManifests(context.runtime.state).find(
           (manifest) => manifest.migrationId === request.migrationId
         ) ?? null,
-      root: context.runtime.orcadMigrationBlobRoot,
+      root: context.runtime.lanydMigrationBlobRoot,
       request
     })
   }
 
   /** Omitted expectedBlobs preserves older senders' commit behavior. */
-  commitStagedOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
-    options: { now?: () => Date; expectedBlobs?: readonly OrcadMigrationBlobDescriptor[] } = {}
-  ): OrcadMigrationCatalogState {
-    const context = this[orcadCatalogImportContext]
+  commitStagedLanydMigrationCatalog(
+    manifest: LanydMigrationManifest,
+    options: { now?: () => Date; expectedBlobs?: readonly LanydMigrationBlobDescriptor[] } = {}
+  ): LanydMigrationCatalogState {
+    const context = this[lanydCatalogImportContext]
     const current = migrationCatalogState(context.runtime, manifest)
     if (current.state === 'committed') {
       return current
     }
     if (current.state !== 'staged') {
-      throw new Error('orcad_migration_catalog_not_staged')
+      throw new Error('lanyd_migration_catalog_not_staged')
     }
-    const blobRoot = context.runtime.orcadMigrationBlobRoot
-    assertOrcadMigrationSnapshotsReady(manifest, context.runtime.terminalScrollbackSnapshotStorage)
+    const blobRoot = context.runtime.lanydMigrationBlobRoot
+    assertLanydMigrationSnapshotsReady(manifest, context.runtime.terminalScrollbackSnapshotStorage)
     if (options.expectedBlobs) {
-      assertOrcadMigrationBlobSetMatches(manifest, blobRoot, options.expectedBlobs)
+      assertLanydMigrationBlobSetMatches(manifest, blobRoot, options.expectedBlobs)
     }
-    assertOrcadMigrationBlobsReady(manifest, blobRoot)
-    assertOrcadMigrationBlobContentsValid(manifest, blobRoot)
-    const prepared = prepareOrcadMigrationCatalog(
+    assertLanydMigrationBlobsReady(manifest, blobRoot)
+    assertLanydMigrationBlobContentsValid(manifest, blobRoot)
+    const prepared = prepareLanydMigrationCatalog(
       withStagedAutomationRunHistory(manifest, blobRoot),
       context.runtime.state
     )
-    commitOrcadMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
-    commitOrcadMigrationBlobs(manifest, blobRoot)
+    commitLanydMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
+    commitLanydMigrationBlobs(manifest, blobRoot)
     const receipt = commitPreparedCatalog(context, manifest, prepared, options.now)
     const generationBefore = context.runtime.writeGeneration
-    scheduleSave(context.scheduling, ORCAD_CATALOG_COMMIT_DOMAINS)
-    recordOrcadMigrationCommitWriteGeneration(context.runtime, manifest, generationBefore)
+    scheduleSave(context.scheduling, LANYD_CATALOG_COMMIT_DOMAINS)
+    recordLanydMigrationCommitWriteGeneration(context.runtime, manifest, generationBefore)
     return committedCatalogState(receipt)
   }
 
-  abortStagedOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest
-  ): OrcadMigrationCatalogAbortResult {
-    const context = this[orcadCatalogImportContext]
+  abortStagedLanydMigrationCatalog(
+    manifest: LanydMigrationManifest
+  ): LanydMigrationCatalogAbortResult {
+    const context = this[lanydCatalogImportContext]
     const current = migrationCatalogState(context.runtime, manifest)
     if (current.state === 'committed' || current.state === 'absent') {
       return { ...current, aborted: false }
     }
     // Staged rows are dormant and unreferenced outside this stage.
-    context.runtime.state.orcadMigrationStagedCatalogs = (
-      context.runtime.state.orcadMigrationStagedCatalogs ?? []
+    context.runtime.state.lanydMigrationStagedCatalogs = (
+      context.runtime.state.lanydMigrationStagedCatalogs ?? []
     ).filter((entry) => entry.manifest.migrationId !== manifest.migrationId)
-    abortOrcadMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
-    abortOrcadMigrationBlobs(manifest, context.runtime.orcadMigrationBlobRoot)
-    scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
+    abortLanydMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
+    abortLanydMigrationBlobs(manifest, context.runtime.lanydMigrationBlobRoot)
+    scheduleSave(context.scheduling, ['lanydMigrationStagedCatalogs'])
     return { ...absentCatalogState(manifest), aborted: true }
   }
 
   /** Use the stored manifest when the source cannot send one. */
-  abortStagedOrcadMigrationCatalogByReference(
-    reference: OrcadMigrationCatalogReference
-  ): OrcadMigrationCatalogReferenceAbortResult {
-    return abortOrcadMigrationCatalogByReference(
-      this[orcadCatalogImportContext].runtime.state,
+  abortStagedLanydMigrationCatalogByReference(
+    reference: LanydMigrationCatalogReference
+  ): LanydMigrationCatalogReferenceAbortResult {
+    return abortLanydMigrationCatalogByReference(
+      this[lanydCatalogImportContext].runtime.state,
       reference,
-      (manifest) => this.abortStagedOrcadMigrationCatalog(manifest)
+      (manifest) => this.abortStagedLanydMigrationCatalog(manifest)
     )
   }
 
-  getOrcadMigrationCatalogState(manifest: OrcadMigrationManifest): OrcadMigrationCatalogState {
-    const context = this[orcadCatalogImportContext]
+  getLanydMigrationCatalogState(manifest: LanydMigrationManifest): LanydMigrationCatalogState {
+    const context = this[lanydCatalogImportContext]
     return migrationCatalogState(context.runtime, manifest)
   }
 
-  hasStagedOrcadMigrationCatalog(now: number = Date.now()): boolean {
-    return (this[orcadCatalogImportContext].runtime.state.orcadMigrationStagedCatalogs ?? []).some(
-      (entry) => isLiveOrcadMigrationStage(entry.stagedAt, now)
+  hasStagedLanydMigrationCatalog(now: number = Date.now()): boolean {
+    return (this[lanydCatalogImportContext].runtime.state.lanydMigrationStagedCatalogs ?? []).some(
+      (entry) => isLiveLanydMigrationStage(entry.stagedAt, now)
     )
   }
 }
 
 function commitPreparedCatalog(
-  context: OrcadCatalogImportContext,
-  manifest: OrcadMigrationManifest,
-  prepared: PreparedOrcadMigrationCatalog,
+  context: LanydCatalogImportContext,
+  manifest: LanydMigrationManifest,
+  prepared: PreparedLanydMigrationCatalog,
   now?: () => Date
-): OrcadMigrationImportReceipt {
-  applyPreparedOrcadMigrationCatalog(prepared, context.runtime.state, context.repos)
-  const receipt: OrcadMigrationImportReceipt = {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
+): LanydMigrationImportReceipt {
+  applyPreparedLanydMigrationCatalog(prepared, context.runtime.state, context.repos)
+  const receipt: LanydMigrationImportReceipt = {
+    version: LANYD_MIGRATION_MANIFEST_VERSION,
     migrationId: manifest.migrationId,
     manifestSha256: manifest.manifestSha256,
     source: structuredClone(manifest.source),
@@ -248,45 +248,45 @@ function commitPreparedCatalog(
     projectGroupIds: prepared.projectGroups.map((group) => group.id),
     folderWorkspaceIds: prepared.folderWorkspaces.map((workspace) => workspace.id)
   }
-  context.runtime.state.orcadMigrationStagedCatalogs = (
-    context.runtime.state.orcadMigrationStagedCatalogs ?? []
+  context.runtime.state.lanydMigrationStagedCatalogs = (
+    context.runtime.state.lanydMigrationStagedCatalogs ?? []
   ).filter((entry) => entry.manifest.migrationId !== manifest.migrationId)
-  recordOrcadMigrationImportReceipt(context.runtime.state, receipt)
+  recordLanydMigrationImportReceipt(context.runtime.state, receipt)
   return receipt
 }
 
 function migrationCatalogState(
-  runtime: OrcadCatalogImportRuntime,
-  manifest: OrcadMigrationManifest
-): OrcadMigrationCatalogState {
+  runtime: LanydCatalogImportRuntime,
+  manifest: LanydMigrationManifest
+): LanydMigrationCatalogState {
   const { state } = runtime
-  const receipt = findOrcadMigrationImportReceipt(state, manifest)
+  const receipt = findLanydMigrationImportReceipt(state, manifest)
   if (receipt) {
     assertCommittedReceipt(receipt, manifest)
     return committedCatalogState(receipt)
   }
-  const staged = state.orcadMigrationStagedCatalogs?.find(
+  const staged = state.lanydMigrationStagedCatalogs?.find(
     (entry) => entry.manifest.migrationId === manifest.migrationId
   )
   if (!staged) {
     return absentCatalogState(manifest)
   }
-  assertSameOrcadMigrationManifest(staged.manifest, manifest)
+  assertSameLanydMigrationManifest(staged.manifest, manifest)
   return stagedCatalogState(manifest, staged.stagedAt, runtime)
 }
 
 // A committed receipt stays authoritative even after live rows and snapshots change.
 function assertCommittedReceipt(
-  receipt: OrcadMigrationImportReceipt,
-  manifest: OrcadMigrationManifest
+  receipt: LanydMigrationImportReceipt,
+  manifest: LanydMigrationManifest
 ): void {
   if (receipt.manifestSha256 !== manifest.manifestSha256) {
-    throw new Error('orcad_migration_id_reused_with_different_manifest')
+    throw new Error('lanyd_migration_id_reused_with_different_manifest')
   }
-  assertOrcadMigrationReceiptMatchesManifest(receipt, manifest)
+  assertLanydMigrationReceiptMatchesManifest(receipt, manifest)
 }
 
-function absentCatalogState(manifest: OrcadMigrationManifest): OrcadMigrationCatalogState {
+function absentCatalogState(manifest: LanydMigrationManifest): LanydMigrationCatalogState {
   return {
     state: 'absent',
     migrationId: manifest.migrationId,
@@ -295,16 +295,16 @@ function absentCatalogState(manifest: OrcadMigrationManifest): OrcadMigrationCat
 }
 
 function stagedCatalogState(
-  manifest: OrcadMigrationManifest,
+  manifest: LanydMigrationManifest,
   stagedAt: string,
-  runtime: OrcadCatalogImportRuntime
-): OrcadMigrationCatalogState {
-  const snapshotUploads = inspectOrcadMigrationSnapshotUploads(
+  runtime: LanydCatalogImportRuntime
+): LanydMigrationCatalogState {
+  const snapshotUploads = inspectLanydMigrationSnapshotUploads(
     manifest,
     runtime.terminalScrollbackSnapshotStorage
   )
   // Omit absent uploads to preserve older hosts' response shape.
-  const blobUploads = inspectOrcadMigrationBlobUploads(manifest, runtime.orcadMigrationBlobRoot)
+  const blobUploads = inspectLanydMigrationBlobUploads(manifest, runtime.lanydMigrationBlobRoot)
   return {
     state: 'staged',
     migrationId: manifest.migrationId,
@@ -315,7 +315,7 @@ function stagedCatalogState(
   }
 }
 
-function committedCatalogState(receipt: OrcadMigrationImportReceipt): OrcadMigrationCatalogState {
+function committedCatalogState(receipt: LanydMigrationImportReceipt): LanydMigrationCatalogState {
   return {
     state: 'committed',
     migrationId: receipt.migrationId,

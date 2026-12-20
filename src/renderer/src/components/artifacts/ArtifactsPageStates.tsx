@@ -1,7 +1,7 @@
 import { ArrowRight, Files, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../lany-profiles/LanySignInProgress'
+import { LanySignInButton, LanySignInWaitNotice } from '../lany-profiles/LanySignInProgress'
 
 export function ArtifactsPageErrorBanner({
   error,
@@ -65,12 +65,12 @@ export function ArtifactsPageAuthState({
       </div>
       {configured ? (
         <>
-          <OrcaSignInButton size="sm">
+          <LanySignInButton size="sm">
             {needsReconnect
               ? t('auto.components.artifacts.ArtifactsPage.signInAgainAction', 'Sign in again')
               : t('auto.components.artifacts.ArtifactsPage.signIn', 'Sign in to Lany Agent')}
-          </OrcaSignInButton>
-          <OrcaSignInWaitNotice className="justify-center" />
+          </LanySignInButton>
+          <LanySignInWaitNotice className="justify-center" />
         </>
       ) : (
         <div className="flex flex-col items-center gap-2">

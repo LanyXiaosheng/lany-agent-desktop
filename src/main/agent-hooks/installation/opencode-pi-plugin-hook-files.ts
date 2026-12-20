@@ -22,10 +22,10 @@ import {
   findActiveJsonNode,
   removeJsonNode
 } from '../../mcp-servers/agent-configs/json-property-removal'
-import { ORCA_OPENCODE_PLUGIN_FILE } from '../../opencode/status-hooks/overlay-dir-names'
-import { ORCA_PI_AGENT_STATUS_EXTENSION_FILE } from '../../pi/managed-extensions/agent-status/agent-status-extension-source'
-import { ORCA_PI_PREFILL_EXTENSION_FILE } from '../../pi/managed-extensions/prefill-extension-source'
-import { ORCA_PI_EXTENSION_FILE } from '../../pi/managed-extensions/titlebar-extension-source'
+import { LANY_OPENCODE_PLUGIN_FILE } from '../../opencode/status-hooks/overlay-dir-names'
+import { LANY_PI_AGENT_STATUS_EXTENSION_FILE } from '../../pi/managed-extensions/agent-status/agent-status-extension-source'
+import { LANY_PI_PREFILL_EXTENSION_FILE } from '../../pi/managed-extensions/prefill-extension-source'
+import { LANY_PI_EXTENSION_FILE } from '../../pi/managed-extensions/titlebar-extension-source'
 
 /** OpenCode and Pi load Lany Agent's status code as plugin files, outside the hook registry. */
 export type PluginHookAgent = 'opencode' | 'pi' | 'omp' | 'prime-agent'
@@ -37,13 +37,13 @@ export type PluginHookRemoval = PluginHookFiles & { error: string | null }
 type Locations = { homeDir?: string; openCodeConfigDir?: string }
 
 // Every generated OpenCode plugin reads Lany Agent's hook endpoint variables.
-const OPENCODE_MARKER = 'ORCA_AGENT_HOOK_'
-const PI_MARKER = '@orca-managed-pi-extension'
-const OPENCODE_PLUGIN_FILES = [ORCA_OPENCODE_PLUGIN_FILE, 'orca-opencode2-status.js']
+const OPENCODE_MARKER = 'LANY_AGENT_HOOK_'
+const PI_MARKER = '@lany-managed-pi-extension'
+const OPENCODE_PLUGIN_FILES = [LANY_OPENCODE_PLUGIN_FILE, 'lany-opencode2-status.js']
 const PI_EXTENSION_FILES = [
-  ORCA_PI_EXTENSION_FILE,
-  ORCA_PI_PREFILL_EXTENSION_FILE,
-  ORCA_PI_AGENT_STATUS_EXTENSION_FILE
+  LANY_PI_EXTENSION_FILE,
+  LANY_PI_PREFILL_EXTENSION_FILE,
+  LANY_PI_AGENT_STATUS_EXTENSION_FILE
 ]
 const PI_HOMES: readonly { agent: PluginHookAgent; dir: string }[] = [
   { agent: 'pi', dir: '.pi' },

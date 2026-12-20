@@ -1,7 +1,7 @@
-import type { OrcaHooks } from '../../../../shared/workspace-setup/lany-yaml-hook-types'
+import type { LanyHooks } from '../../../../shared/workspace-setup/lany-yaml-hook-types'
 
 /** The environment recipe commands a vmRecipe trust approval covers. */
-export function getVmRecipeTrustContent(yamlHooks: OrcaHooks | null): string {
+export function getVmRecipeTrustContent(yamlHooks: LanyHooks | null): string {
   return (yamlHooks?.environmentRecipes ?? [])
     .map((recipe) =>
       [

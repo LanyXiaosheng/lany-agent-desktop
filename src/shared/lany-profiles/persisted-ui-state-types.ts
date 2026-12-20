@@ -13,7 +13,7 @@ import type { UsagePercentageDisplay } from '../agent-usage/display/usage-percen
 import type { StatusBarUsageMode } from '../status-bar/status-bar-usage-mode'
 import type { UsageMachine } from '../agent-usage/display/usage-machine'
 import type { StatusBarUsageFormat } from '../status-bar/status-bar-usage-format'
-import type { PersistedTrustedOrcaHooks } from '../workspace-setup/lany-yaml-hook-types'
+import type { PersistedTrustedLanyHooks } from '../workspace-setup/lany-yaml-hook-types'
 import type { CustomPet } from '../pets/pet-types'
 import type {
   AgentActivityDisplayMode,
@@ -330,7 +330,7 @@ export type PersistedUIState = {
   starNagAgentValueMomentAppVersion?: string | null
   /** Clean agent completions counted toward the value-moment star ask; capped once it qualifies. */
   starNagCleanAgentRuns?: number
-  trustedOrcaHooks?: PersistedTrustedOrcaHooks
+  trustedLanyHooks?: PersistedTrustedLanyHooks
   setupScriptPromptDismissedRepoIds?: string[]
   /** Collapses the sidebar's "Moved to WSL host" list to its header. Desktop-only. */
   wslMovedSectionCollapsed?: boolean

@@ -2,33 +2,33 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { reviewOrcaYamlApproval } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
+import { reviewLanyYamlApproval } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
 import {
   isDesktopHookRepoTrusted,
-  showOrcaYamlReviewInspectionError
+  showLanyYamlReviewInspectionError
 } from '@/runtime/repo-hooks/hook-script-confirmation'
 import {
   isPairedRuntimeHostId,
-  readPairedHostOrcaHookTrust,
+  readPairedHostLanyHookTrust,
   reposForPairedHookTrustHost,
-  subscribePairedHostOrcaHookTrust
+  subscribePairedHostLanyHookTrust
 } from '@/runtime/repo-hooks/remote-lany-hook-trust'
 import { useAppStore } from '@/store/index'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { PersistedTrustedOrcaHooks } from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
+import type { PersistedTrustedLanyHooks } from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { searchKeywords } from '../../search/settings-search-keywords'
 import { appStoreActions } from '@/store/actions'
 
-type OrcaYamlApprovalRowProps = {
+type LanyYamlApprovalRowProps = {
   repoId: string
   hostId: ExecutionHostId
   hasSharedSetup: boolean
   forceVisible?: boolean
 }
 
-export async function requestSettingsOrcaYamlApproval(
+export async function requestSettingsLanyYamlApproval(
   repoId: string,
   scriptKind: 'setup' | 'archive',
   hostId: ExecutionHostId,
@@ -37,7 +37,7 @@ export async function requestSettingsOrcaYamlApproval(
   getState: () => ReturnType<typeof useAppStore.getState> = useAppStore.getState
 ): Promise<void> {
   try {
-    const result = await reviewOrcaYamlApproval(
+    const result = await reviewLanyYamlApproval(
       getState,
       repoId,
       scriptKind,
@@ -51,12 +51,12 @@ export async function requestSettingsOrcaYamlApproval(
       result.decision === 'skip' &&
       result.skipReason === 'inspection-failed'
     ) {
-      showOrcaYamlReviewInspectionError()
+      showLanyYamlReviewInspectionError()
     }
   } catch (error) {
     if (!signal.aborted) {
       console.error('Failed to review lany.yaml approval:', error)
-      showOrcaYamlReviewInspectionError()
+      showLanyYamlReviewInspectionError()
     }
   } finally {
     if (!signal.aborted) {
@@ -65,18 +65,18 @@ export async function requestSettingsOrcaYamlApproval(
   }
 }
 
-export function OrcaYamlApprovalRow({
+export function LanyYamlApprovalRow({
   repoId,
   hostId,
   hasSharedSetup,
   forceVisible = false
-}: OrcaYamlApprovalRowProps): React.JSX.Element {
+}: LanyYamlApprovalRowProps): React.JSX.Element {
   const t = useTranslate()
   const isPairedHost = isPairedRuntimeHostId(hostId)
   const [pending, setPending] = useState(false)
   const [pairedTrustState, setPairedTrustState] = useState<{
     hostId: ExecutionHostId
-    trust: PersistedTrustedOrcaHooks | null
+    trust: PersistedTrustedLanyHooks | null
     status: 'loading' | 'ready' | 'error'
   }>({ hostId, trust: null, status: isPairedHost ? 'loading' : 'ready' })
   const abortRef = useRef<AbortController | null>(null)
@@ -94,12 +94,12 @@ export function OrcaYamlApprovalRow({
     const controller = new AbortController()
     let revision = 0
     let status: 'loading' | 'ready' | 'error' = 'loading'
-    const applyTrust = (trust: PersistedTrustedOrcaHooks): void => {
+    const applyTrust = (trust: PersistedTrustedLanyHooks): void => {
       revision += 1
       status = 'ready'
       setPairedTrustState({ hostId, trust, status: 'ready' })
     }
-    const unsubscribe = subscribePairedHostOrcaHookTrust(hostId, (trust) => {
+    const unsubscribe = subscribePairedHostLanyHookTrust(hostId, (trust) => {
       if (!controller.signal.aborted) {
         applyTrust(trust)
       }
@@ -107,7 +107,7 @@ export function OrcaYamlApprovalRow({
     const loadTrust = (): void => {
       const readRevision = revision
       status = 'loading'
-      void readPairedHostOrcaHookTrust(hostId, {
+      void readPairedHostLanyHookTrust(hostId, {
         signal: controller.signal,
         background: true
       }).then(
@@ -139,14 +139,14 @@ export function OrcaYamlApprovalRow({
   }, [hostId, isPairedHost])
   const repos = useAppStoreKey('repos')
   const projectGroups = useAppStoreKey('projectGroups')
-  const repoTrust = useAppStoreEntry('trustedOrcaHooks', repoId)
+  const repoTrust = useAppStoreEntry('trustedLanyHooks', repoId)
   const pairedTrustLoading =
     isPairedHost && (pairedTrustState.hostId !== hostId || pairedTrustState.status === 'loading')
   const pairedTrustError =
     isPairedHost && pairedTrustState.hostId === hostId && pairedTrustState.status === 'error'
   // Why 'archive': folders require repo-wide trust for archive scripts, matching delete checks.
   const isApproved = useMemo(() => {
-    const trustedOrcaHooks: PersistedTrustedOrcaHooks = isPairedHost
+    const trustedLanyHooks: PersistedTrustedLanyHooks = isPairedHost
       ? pairedTrustState.hostId === hostId && pairedTrustState.trust
         ? pairedTrustState.trust
         : {}
@@ -155,21 +155,21 @@ export function OrcaYamlApprovalRow({
         : {}
     const trustRepos = isPairedHost ? [...reposForPairedHookTrustHost(repos, hostId)] : repos
     return isDesktopHookRepoTrusted(
-      { repos: trustRepos, projectGroups, trustedOrcaHooks },
+      { repos: trustRepos, projectGroups, trustedLanyHooks },
       repoId,
       'workspace',
       'archive',
       hostId
     )
   }, [repos, projectGroups, isPairedHost, pairedTrustState, repoTrust, repoId, hostId])
-  const clearOrcaHookTrustForRepo = appStoreActions.clearOrcaHookTrustForRepo
+  const clearLanyHookTrustForRepo = appStoreActions.clearLanyHookTrustForRepo
 
   const title = t(
-    'components.settings.RepositoryHooksSection.orcaYamlApprovalTitle',
+    'components.settings.RepositoryHooksSection.lanyYamlApprovalTitle',
     'lany.yaml scripts'
   )
   const description = t(
-    'components.settings.RepositoryHooksSection.orcaYamlApprovalDescription',
+    'components.settings.RepositoryHooksSection.lanyYamlApprovalDescription',
     'Approve shared repository scripts to run without prompting.'
   )
 
@@ -178,7 +178,7 @@ export function OrcaYamlApprovalRow({
     const controller = new AbortController()
     abortRef.current = controller
     setPending(true)
-    void requestSettingsOrcaYamlApproval(
+    void requestSettingsLanyYamlApproval(
       repoId,
       hasSharedSetup ? 'setup' : 'archive',
       hostId,
@@ -230,12 +230,12 @@ export function OrcaYamlApprovalRow({
               </Badge>
             ) : pairedTrustError ? null : isApproved ? (
               <Badge variant="success">
-                {t('components.settings.RepositoryHooksSection.orcaYamlApproved', 'Approved')}
+                {t('components.settings.RepositoryHooksSection.lanyYamlApproved', 'Approved')}
               </Badge>
             ) : (
               <Badge variant="warning">
                 {t(
-                  'components.settings.RepositoryHooksSection.orcaYamlNeedsApproval',
+                  'components.settings.RepositoryHooksSection.lanyYamlNeedsApproval',
                   'Needs approval'
                 )}
               </Badge>
@@ -248,13 +248,13 @@ export function OrcaYamlApprovalRow({
             type="button"
             variant="ghost"
             size="xs"
-            onClick={() => clearOrcaHookTrustForRepo(repoId, hostId)}
+            onClick={() => clearLanyHookTrustForRepo(repoId, hostId)}
             aria-label={t(
-              'components.settings.RepositoryHooksSection.revokeOrcaYamlApprovalAria',
+              'components.settings.RepositoryHooksSection.revokeLanyYamlApprovalAria',
               'Revoke approval of lany.yaml scripts'
             )}
           >
-            {t('components.settings.RepositoryHooksSection.revokeOrcaYamlApproval', 'Revoke')}
+            {t('components.settings.RepositoryHooksSection.revokeLanyYamlApproval', 'Revoke')}
           </Button>
         ) : (
           <Button
@@ -264,11 +264,11 @@ export function OrcaYamlApprovalRow({
             disabled={pending || pairedTrustLoading}
             onClick={handleApprove}
             aria-label={t(
-              'components.settings.RepositoryHooksSection.approveOrcaYamlAria',
+              'components.settings.RepositoryHooksSection.approveLanyYamlAria',
               'Approve lany.yaml scripts'
             )}
           >
-            {t('components.settings.RepositoryHooksSection.approveOrcaYaml', 'Approve')}
+            {t('components.settings.RepositoryHooksSection.approveLanyYaml', 'Approve')}
           </Button>
         )}
       </div>

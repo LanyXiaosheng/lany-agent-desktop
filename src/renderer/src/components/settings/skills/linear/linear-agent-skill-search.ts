@@ -27,9 +27,9 @@ export const getLinearAgentSkillPaneSearchEntries = createLocalizedCatalog(() =>
         'skill'
       ),
       ...translateSearchKeyword(
-        'auto.components.settings.linear.agent.skill.search.orcaLinear',
+        'auto.components.settings.linear.agent.skill.search.lanyLinear',
         'lany-linear',
-        { aliases: ['orca-linear'] }
+        { aliases: ['lany-linear'] }
       )
     ]
   }

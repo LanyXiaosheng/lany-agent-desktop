@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import {
   recordPeerQuestionOut,
   settlePeerQuestionsOut,
@@ -19,7 +19,7 @@ describe('questions asked of an agent on a paired computer', () => {
     getTerminalHandleForPaneKey: () => null,
     notifyMessageArrived: (handle: string) => void notified.push(handle),
     notifyPeerMailReturned: () => {}
-  } as unknown as OrcaRuntimeService
+  } as unknown as LanyRuntimeService
 
   beforeEach(() => {
     db = new OrchestrationDb(':memory:')

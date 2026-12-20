@@ -1,4 +1,4 @@
-// Ported word for word from orca-cloud's connector-copy.ts (failed, botPaused) for the connectors
+// Ported word for word from lany-cloud's connector-copy.ts (failed, botPaused) for the connectors
 // Lany Agent runs itself. They can't mention people, so the owner reads as the cloud's fallback.
 import type { ConnectorFailure } from './connector-failure-contract'
 

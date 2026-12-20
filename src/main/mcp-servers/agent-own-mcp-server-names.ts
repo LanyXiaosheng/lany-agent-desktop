@@ -30,10 +30,10 @@ export type AgentOwnMcpConfig = {
   disabledBridged: string[]
   /** Bridged host servers whose file entry restricts tools (and is not disabled). */
   restrictedBridged: string[]
-  /** Each entry here, Lany Agent's own bridges among them (`orcaOwned`). */
+  /** Each entry here, Lany Agent's own bridges among them (`lanyOwned`). */
   entries: AgentMcpConfigName[]
   /** Names of Lany Agent's own bridge entries here. */
-  orcaOwned: ReadonlySet<string>
+  lanyOwned: ReadonlySet<string>
   /** Names switched off in this folder whatever file defines them. */
   folderDisabled: ReadonlySet<string>
 }
@@ -44,7 +44,7 @@ const NO_CONFIG: AgentOwnMcpConfig = {
   disabledBridged: [],
   restrictedBridged: [],
   entries: [],
-  orcaOwned: new Set(),
+  lanyOwned: new Set(),
   folderDisabled: new Set()
 }
 
@@ -86,12 +86,12 @@ export async function agentOwnMcpConfig(
   const bridged: string[] = []
   const disabledBridged: string[] = []
   const restrictedBridged: string[] = []
-  const orcaOwned = new Set<string>()
+  const lanyOwned = new Set<string>()
   for (const bridge of bridges) {
     if (!inFolder(bridge)) {
       continue
     }
-    orcaOwned.add(bridge.configName)
+    lanyOwned.add(bridge.configName)
     const hostName = userDataPath
       ? mcpHostServerNameOfEntry(bridge.configName, bridge.env, userDataPath)
       : null
@@ -111,7 +111,7 @@ export async function agentOwnMcpConfig(
     disabledBridged,
     restrictedBridged,
     entries,
-    orcaOwned,
+    lanyOwned,
     folderDisabled
   }
 }

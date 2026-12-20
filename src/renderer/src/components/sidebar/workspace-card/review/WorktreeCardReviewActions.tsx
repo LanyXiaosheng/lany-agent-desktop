@@ -14,7 +14,7 @@ export function WorktreeCardReviewActions({
   provider,
   open,
   onOpenChange,
-  onOpenInOrca,
+  onOpenInLany,
   onUnlink,
   closeHover
 }: {
@@ -23,12 +23,12 @@ export function WorktreeCardReviewActions({
   provider: string
   open?: boolean
   onOpenChange: (open: boolean) => void
-  onOpenInOrca?: (event: MouseEvent) => void
+  onOpenInLany?: (event: MouseEvent) => void
   onUnlink?: () => void
   closeHover: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  if (!onOpenInOrca && !onUnlink) {
+  if (!onOpenInLany && !onUnlink) {
     return null
   }
   return (
@@ -39,11 +39,11 @@ export function WorktreeCardReviewActions({
       open={open}
       onOpenChange={onOpenChange}
     >
-      {onOpenInOrca ? (
+      {onOpenInLany ? (
         <DropdownMenuItem
           onClick={(event) => {
             closeHover()
-            onOpenInOrca(event)
+            onOpenInLany(event)
           }}
         >
           <MonitorUp className="size-3.5" />
@@ -69,14 +69,14 @@ export function WorktreeCardLinkedReviewActions({
   item,
   review,
   onOpenChange,
-  onOpenInOrca,
+  onOpenInLany,
   onUnlink,
   closeHover
 }: {
   item: WorkspaceAttachment
   review: WorktreeCardPrDisplay | null
   onOpenChange: (open: boolean) => void
-  onOpenInOrca?: (event: MouseEvent, review?: WorktreeCardPrDisplay) => void
+  onOpenInLany?: (event: MouseEvent, review?: WorktreeCardPrDisplay) => void
   onUnlink?: () => void
   closeHover: () => void
 }): React.JSX.Element {
@@ -88,10 +88,10 @@ export function WorktreeCardLinkedReviewActions({
       number={item.number}
       provider={workspaceAttachmentProviderLabel(item)}
       onOpenChange={onOpenChange}
-      onOpenInOrca={
-        url && item.provider === 'github' && onOpenInOrca
+      onOpenInLany={
+        url && item.provider === 'github' && onOpenInLany
           ? (event) =>
-              onOpenInOrca(
+              onOpenInLany(
                 event,
                 review ?? {
                   provider: 'github',

@@ -31,7 +31,7 @@ function writeProfileSettings(settings: Record<string, unknown>): void {
 
 describe('app icon default flip', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-app-icon-default-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-app-icon-default-'))
   })
 
   afterEach(async () => {

@@ -1,12 +1,12 @@
 {
-  "name": "Orca Official Plugins",
-  "owner": "stablyai",
+  "name": "Lany Official Plugins",
+  "owner": "lanyxiaosheng",
   "plugins": [
     {
-      "id": "stablyai.lany-multipass-recipes",
+      "id": "lanyxiaosheng.lany-multipass-recipes",
       "source": {
         "kind": "git",
-        "url": "https://github.com/stablyai/orca-multipass-recipes.git",
+        "url": "https://github.com/LanyXiaosheng/lany-multipass-recipes.git",
         "ref": "v1.0.0"
       },
       "description": "A reviewed starter lifecycle for disposable Multipass workspaces.",

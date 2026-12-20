@@ -2,9 +2,9 @@ import type {
   SkillCloudOperation,
   SkillCloudOptions
 } from '../../../shared/skills/sharing/skill-cloud-contract'
-import { ensureActiveOrcaProfile } from '../../lany-profiles/profile-index-store'
-import { getOrcaCloudAuthConfig } from '../../lany-profiles/cloud-auth/profile-cloud-auth-config'
-import { runWithFreshOrcaCloudSession } from '../../lany-profiles/cloud-session/profile-cloud-session-refresh'
+import { ensureActiveLanyProfile } from '../../lany-profiles/profile-index-store'
+import { getLanyCloudAuthConfig } from '../../lany-profiles/cloud-auth/profile-cloud-auth-config'
+import { runWithFreshLanyCloudSession } from '../../lany-profiles/cloud-session/profile-cloud-session-refresh'
 import {
   allowsArtifactCloudAuthOverride,
   resolveArtifactCloudApiUrl
@@ -16,7 +16,7 @@ export async function runSkillCloudOperation<T>(input: {
   operation(token: string, apiUrl: string): Promise<T>
 }): Promise<SkillCloudOperation<T>> {
   const apiUrl = resolveArtifactCloudApiUrl(input.options.apiUrl)
-  const active = ensureActiveOrcaProfile(input.userDataPath)
+  const active = ensureActiveLanyProfile(input.userDataPath)
   const stamp = {
     profileId: active.profile.id,
     userId: active.profile.cloud?.userId,
@@ -24,7 +24,7 @@ export async function runSkillCloudOperation<T>(input: {
     organizationId: active.profile.cloud?.activeOrgId ?? ''
   }
   const assertCurrent = () => {
-    const current = ensureActiveOrcaProfile(input.userDataPath)
+    const current = ensureActiveLanyProfile(input.userDataPath)
     if (
       current.profile.id !== stamp.profileId ||
       current.profile.cloud?.userId !== stamp.userId ||
@@ -34,7 +34,7 @@ export async function runSkillCloudOperation<T>(input: {
       throw new Error('The signed-in Lany Agent account changed during the skill request.')
     }
   }
-  const override = input.options.authToken?.trim() || process.env.ORCA_CLOUD_AUTH_TOKEN?.trim()
+  const override = input.options.authToken?.trim() || process.env.LANY_CLOUD_AUTH_TOKEN?.trim()
   if (override) {
     if (!allowsArtifactCloudAuthOverride()) {
       throw new Error('Skill authentication overrides are available only in development builds.')
@@ -43,11 +43,11 @@ export async function runSkillCloudOperation<T>(input: {
     assertCurrent()
     return { status: 'ok', value }
   }
-  const config = getOrcaCloudAuthConfig()
+  const config = getLanyCloudAuthConfig()
   if (!config.configured) {
     return { status: 'unconfigured', message: config.setupMessage }
   }
-  const result = await runWithFreshOrcaCloudSession(
+  const result = await runWithFreshLanyCloudSession(
     config.config,
     active,
     input.userDataPath,

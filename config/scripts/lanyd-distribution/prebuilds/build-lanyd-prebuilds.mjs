@@ -18,10 +18,10 @@ import { dirname, join } from 'node:path'
 import process from 'node:process'
 import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
 import {
-  ORCAD_PROVIDER_EXEC_SLOT_FILE,
-  ORCAD_TERMINAL_HOST_SLOT_FILE
+  LANYD_PROVIDER_EXEC_SLOT_FILE,
+  LANYD_TERMINAL_HOST_SLOT_FILE
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
-import { buildOrcaTerminalHost } from '../../native-build/build-lany-terminal-host.mjs'
+import { buildLanyTerminalHost } from '../../native-build/build-lany-terminal-host.mjs'
 import { buildProviderExec } from '../../native-build/posix/build-provider-exec.mjs'
 import {
   assertCompatSlotHost,
@@ -46,8 +46,8 @@ import { ensurePinnedNodeExecutable, preparePinnedNodeDir } from './pinned-node-
 const require = createRequire(import.meta.url)
 const ROOT = join(import.meta.dirname, '../../..', '..')
 // Why outside out/lanyd: build:lanyd wipes that directory and copies its target's slot from here.
-export const ORCAD_PREBUILDS_DIR = join(ROOT, 'out', 'lanyd-prebuilds')
-const PREBUILDS_DIR = ORCAD_PREBUILDS_DIR
+export const LANYD_PREBUILDS_DIR = join(ROOT, 'out', 'lanyd-prebuilds')
+const PREBUILDS_DIR = LANYD_PREBUILDS_DIR
 const WORK_DIR = join(ROOT, 'out', 'lanyd-prebuild-work')
 
 /** Every slot a shipped matrix must fill. The single source of truth for the matrix. */
@@ -141,7 +141,7 @@ export function bindingGypForLibc(bindingGyp, libc) {
 }
 
 const GLIBC_SYMVER_GUARD =
-  '#if defined(__linux__)\n#  if defined(__x86_64__)\n#    define ORCA_GLIBC_COMPAT_VERSION'
+  '#if defined(__linux__)\n#  if defined(__x86_64__)\n#    define LANY_GLIBC_COMPAT_VERSION'
 
 // Guard GLIBC symbol pins: musl has no versioned GLIBC symbols and never defines __GLIBC__.
 export function ptySourceForLibc(ptySource, libc) {
@@ -272,13 +272,13 @@ async function build() {
     : []
   // Compiled here, with the slot's own toolchain, so it meets the same libc floor as its addons.
   const providerExec = slotNeedsProviderExec(slot)
-    ? [[ORCAD_PROVIDER_EXEC_SLOT_FILE, buildProviderExec({ target: slot })]]
+    ? [[LANYD_PROVIDER_EXEC_SLOT_FILE, buildProviderExec({ target: slot })]]
     : []
   const terminalHost = slotNeedsTerminalHost(slot)
     ? [
         [
-          ORCAD_TERMINAL_HOST_SLOT_FILE,
-          buildOrcaTerminalHost(
+          LANYD_TERMINAL_HOST_SLOT_FILE,
+          buildLanyTerminalHost(
             join(ROOT, 'native', 'lany-terminal-host', '.build', slot, 'lany-terminal-host'),
             process.arch,
             { glibcFloor: 'server' }
@@ -363,8 +363,8 @@ async function main() {
     return
   }
   if (process.argv.includes('--smoke')) {
-    const { runOrcadPrebuildSmoke } = await import('./lanyd-prebuild-smoke.mjs')
-    await runOrcadPrebuildSmoke({ slot: slotName(), prebuildsDir: PREBUILDS_DIR })
+    const { runLanydPrebuildSmoke } = await import('./lanyd-prebuild-smoke.mjs')
+    await runLanydPrebuildSmoke({ slot: slotName(), prebuildsDir: PREBUILDS_DIR })
     return
   }
   await build()

@@ -9,13 +9,13 @@ import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { listRunningWslDistrosAsync } from '../discovery/distro-catalog'
 import { readWslHostRecordsQuietly } from './wsl-host-connection-record'
 import {
-  decommissionWslHostOrcad,
+  decommissionWslHostLanyd,
   stopWslHostServer,
   type WslHostTerminalLeftover
 } from './wsl-host-server-stop'
-import { defaultWslOrcadEnvironmentId } from '../lanyd/wsl-lanyd-deploy'
-import { createWslOrcadHostTransport } from '../lanyd/wsl-lanyd-host-transport'
-import type { WslOrcadHostTarget } from '../lanyd/wsl-lanyd-host-target'
+import { defaultWslLanydEnvironmentId } from '../lanyd/wsl-lanyd-deploy'
+import { createWslLanydHostTransport } from '../lanyd/wsl-lanyd-host-transport'
+import type { WslLanydHostTarget } from '../lanyd/wsl-lanyd-host-target'
 
 /** Per distro; the uninstaller waits on the whole preflight. The guest steps below are a fixed
  * handful of wsl.exe calls whatever the terminal count, leaving most of this for decommission. */
@@ -105,14 +105,14 @@ export async function stopWslHostServerFromGuest(
   distro: string,
   signal: AbortSignal
 ): Promise<WslHostServerStop> {
-  const target: WslOrcadHostTarget = {
+  const target: WslLanydHostTarget = {
     kind: 'wsl',
-    id: defaultWslOrcadEnvironmentId(distro),
+    id: defaultWslLanydEnvironmentId(distro),
     distro,
     label: distro
   }
   // The signal also ends decommission's own wsl.exe calls once the budget runs out.
-  const transport = createWslOrcadHostTransport({ target, commandLoops: false, signal })
+  const transport = createWslLanydHostTransport({ target, commandLoops: false, signal })
   const run = (command: string): Promise<string> => execCommand(transport, command, { signal })
   const cli = async (args: string): Promise<unknown> =>
     parseCliJson(await run(`${GUEST_CLI} ${args} --json`))
@@ -138,7 +138,7 @@ export async function stopWslHostServerFromGuest(
       servingRuntimeId: async () =>
         StatusSchema.parse(await cli('status')).result.runtime.runtimeId ?? null,
       closeBridge: async () => {},
-      decommission: decommissionWslHostOrcad(target, transport)
+      decommission: decommissionWslHostLanyd(target, transport)
     })
   } finally {
     transport.dispose()

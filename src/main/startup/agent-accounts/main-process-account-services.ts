@@ -17,8 +17,8 @@ import { whenBrowserHubLoaded } from '../../browser/hub/browser-hub-loader'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
 import { areFloatingWorkspaceShortcutsActive } from '../../../shared/settings/floating-workspace-cohort'
-import { createDesktopOrcaAccountService } from '../desktop-lany-account-service'
-import { installOrcaServerSignIn } from '../../lany-profiles/lany-server-sign-in-slot'
+import { createDesktopLanyAccountService } from '../desktop-lany-account-service'
+import { installLanyServerSignIn } from '../../lany-profiles/lany-server-sign-in-slot'
 import { installGoogleConnect } from '../../google/google-connect-slot'
 import { setBotToolSignInBrowser } from '../../bots/tool-oauth/bot-tool-sign-in-browser-slot'
 import { createDesktopStatusBarVisibilitySource } from '../../window/window-list/window-status-bar-visibility'
@@ -47,7 +47,7 @@ export async function initializeMainProcessAccountServices(
     setClaudeStatusLineListener: (listener) =>
       agentHookServer.setClaudeStatusLineListener(listener),
     statusBarVisibility: createDesktopStatusBarVisibilitySource(),
-    readingsFilePath: join(getCanonicalUserDataPath(), 'orca-usage-readings.json')
+    readingsFilePath: join(getCanonicalUserDataPath(), 'lany-usage-readings.json')
   })
   core.rateLimits = services.rateLimits
   core.codexRuntimeHome = services.codexRuntimeHome
@@ -65,12 +65,12 @@ export async function initializeMainProcessAccountServices(
   core.codexAccounts = services.codexAccounts
   core.claudeRuntimeAuth = services.claudeRuntimeAuth
   core.claudeAccounts = services.claudeAccounts
-  core.orcaAccount = createDesktopOrcaAccountService(openExternal)
-  const orcaAccount = core.orcaAccount
+  core.lanyAccount = createDesktopLanyAccountService(openExternal)
+  const lanyAccount = core.lanyAccount
   // A paired client may sign this host in too (D3); the desktop keeps its own window sign-in.
-  installOrcaServerSignIn(async () => {
-    const { OrcaServerSignIn } = await import('../../lany-profiles/lany-server-sign-in')
-    return new OrcaServerSignIn({ account: orcaAccount })
+  installLanyServerSignIn(async () => {
+    const { LanyServerSignIn } = await import('../../lany-profiles/lany-server-sign-in')
+    return new LanyServerSignIn({ account: lanyAccount })
   })
   installGoogleConnect(async () => {
     const { GoogleConnect } = await import('../../google/google-connect')

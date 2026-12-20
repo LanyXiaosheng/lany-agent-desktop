@@ -5,7 +5,7 @@ import {
 } from '../../../../../../../shared/terminal/pty/lifecycle/terminal-host-cap-refusal'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type { WorkerDispatchRow } from '../../../../../orchestration/db/orchestration-records'
-import type { OrcaRuntimeService } from '../../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../../lany-runtime'
 import { tearDownFailedWorkerStart } from './readiness/failed-worker-start-teardown'
 import { reportFailedWorkerStart } from '../../../../../orchestration/workers/turn-stops/failed-worker-start-report'
 import {
@@ -27,7 +27,7 @@ import { stripAnsiEscapeSequences } from '../../../../../../../shared/terminal/p
 import { toSafeDisplayLine } from '../../../../../../../shared/text/display-text-safety'
 
 type WorkerStartFailureArgs = {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   structuredSession: Awaited<ReturnType<typeof createStructuredWorkerSessionForWorktree>> | null
   db: OrchestrationDb
   runId: string

@@ -273,7 +273,7 @@
 1 src/main/codex/configuration/shared-server/codex-shared-server-fix.ts
 3 src/main/codex/configuration/shared-server/codex-shared-server-pane.ts
 2 src/main/codex/configuration/shared-server/codex-shared-server-probe.ts
-8 src/main/codex/configuration/toml/config-toml-atomic-write.ts # compare-before-publish re-read of config.toml so a save made after Orca read it is never overwritten (moved here from the worker-only trust transaction); +1 resolvesIntoWslShare only with refuseWslTarget (promotion write-back), realpath.native only for a Windows drive-letter target (#45247)
+8 src/main/codex/configuration/toml/config-toml-atomic-write.ts # compare-before-publish re-read of config.toml so a save made after Lany read it is never overwritten (moved here from the worker-only trust transaction); +1 resolvesIntoWslShare only with refuseWslTarget (promotion write-back), realpath.native only for a Windows drive-letter target (#45247)
 7 src/main/codex/history/backfill/codex-session-backfill-marker.ts
 1 src/main/codex/history/backfill/codex-session-backfill-paths.ts # moved managed-home creation from codex-session-backfill.ts for launch and resume only
 3 src/main/codex/history/backfill/codex-session-backfill.ts
@@ -673,13 +673,13 @@
 3 src/main/managed-server/activation/lanyd-exited-own-lock.ts
 5 src/main/managed-server/activation/lanyd-held-fence-tokens.ts
 1 src/main/managed-server/activation/lanyd-installed-activation.ts
-1 src/main/managed-server/activation/lanyd-unchanged-state-rollback.ts # one-shot supervisor boot rollback takes the activation fence through withOrcadActivationLock
+1 src/main/managed-server/activation/lanyd-unchanged-state-rollback.ts # one-shot supervisor boot rollback takes the activation fence through withLanydActivationLock
 1 src/main/managed-server/install/lanyd-local-build-hash.ts
 1 src/main/managed-server/install/lanyd-remote-decommission.ts
 6 src/main/managed-server/install/lanyd-remote-deploy.ts
 3 src/main/managed-server/install/lanyd-remote-install.ts
 1 src/main/managed-server/install/lanyd-remote-rollback.ts
-1 src/main/managed-server/lifecycle/lanyd-idle-restart-stop.ts # moved from lanyd-managed-launch-session.ts with the idle-restart stop (withOrcadActivationLock), now shared with the WSL host relaunch
+1 src/main/managed-server/lifecycle/lanyd-idle-restart-stop.ts # moved from lanyd-managed-launch-session.ts with the idle-restart stop (withLanydActivationLock), now shared with the WSL host relaunch
 4 src/main/managed-server/lifecycle/lanyd-managed-auto-update.ts
 1 src/main/managed-server/lifecycle/lanyd-managed-runtime-context.ts
 1 src/main/managed-server/lifecycle/lanyd-managed-stale-lock-reclaim.ts
@@ -691,8 +691,8 @@
 3 src/main/managed-server/lifecycle/lanyd-runtime-maintenance.ts
 1 src/main/managed-server/lifecycle/lanyd-runtime-status.ts
 1 src/main/managed-server/migration/cutover/lanyd-unreachable-setup-release.ts
-2 src/main/managed-server/lanyd-serve-update-runtime.ts # plain-Node CLI supervisor entrypoint only: re-exports withOrcadActivationLock and the profile maintenance admission a supervisor holds while it restores a snapshot
-3 src/main/mcp-servers/mcp-host-list-launch.ts # mcpServersForLaunch moved from mcp-host-list.ts: reads the host list per chat launch and per lany mcp connect; +2 the saved-values digests, read at launch and after Orca writes the list
+2 src/main/managed-server/lanyd-serve-update-runtime.ts # plain-Node CLI supervisor entrypoint only: re-exports withLanydActivationLock and the profile maintenance admission a supervisor holds while it restores a snapshot
+3 src/main/mcp-servers/mcp-host-list-launch.ts # mcpServersForLaunch moved from mcp-host-list.ts: reads the host list per chat launch and per lany mcp connect; +2 the saved-values digests, read at launch and after Lany writes the list
 1 src/main/mcp-servers/mcp-host-list-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does; +1 commitBotToolOAuth: Sign in replaces a saved entry that doesn't open on this computer, once per press
 8 src/main/mcp-servers/mcp-host-list.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 1 src/main/mcp-servers/mcp-shared-process-servers.ts # a shared server's relay request reads the host list as a launch does; only its one-time inline-header migration is synchronous
@@ -700,7 +700,7 @@
 2 src/main/mcp-servers/session-mcp-launch.ts # per chat launch and turn: the bot launch read of its tools file and its revision check (moved from bot-structured-session-wiring.ts)
 1 src/main/mcp-servers/terminal/terminal-mcp-cli-support.ts # runWslProcess for a WSL CLI's --help/--version probe, once per CLI and distro per 10 minutes
 1 src/main/mcp-servers/terminal/terminal-mcp-launch.ts # the stale-terminal count reads the host list once per count (after an MCP edit or a host start), in place of one read per terminal
-1 src/main/mcp-servers/terminal/terminal-mcp-servers.ts # wslGuestOrcaLauncher: the managed WSL CLI launcher, resolved once per data folder per run
+1 src/main/mcp-servers/terminal/terminal-mcp-servers.ts # wslGuestLanyLauncher: the managed WSL CLI launcher, resolved once per data folder per run
 3 src/main/mcp-servers/terminal/terminal-mcp-wsl-servers.ts # resolves the managed WSL CLI launcher (getManagedWslCliDir) once per data folder per run; settleWslAutomountRoot reads a distro mount root once per distro start (cached after)
 1 src/main/media/local-preview-grant-file.ts
 1 src/main/media/media-preview-protocol.ts
@@ -850,7 +850,7 @@
 3 src/main/lanyd/migration/lanyd-migration-wsl-destination.ts
 2 src/main/lanyd/native-runtime/node-pty-prebuilt-slot.ts
 2 src/main/lanyd/native-runtime/node-pty-precondition.ts
-4 src/main/lanyd/native-runtime/lanyd-native-preflight.ts # +1 one-shot: evaluateOrcadNativePreflightReport is the `--lanyd-native-preflight` probe process's node-pty fallback, moved here from main.ts
+4 src/main/lanyd/native-runtime/lanyd-native-preflight.ts # +1 one-shot: evaluateLanydNativePreflightReport is the `--lanyd-native-preflight` probe process's node-pty fallback, moved here from main.ts
 9 src/main/lanyd/native-runtime/lanyd-runtime-native-preflight.ts
 2 src/main/lanyd/profile-state/lanyd-host-identity-reset.ts
 3 src/main/lanyd/profile-state/lanyd-profile-state-startup.ts
@@ -861,7 +861,7 @@
 6 src/main/lanyd/serve-startup/lanyd-cli-launcher.ts
 3 src/main/lanyd/serve-startup/lanyd-command-startup.ts
 2 src/main/lanyd/serve-startup/lanyd-ws-port-policy.ts
-4 src/main/lanyd/updates/lanyd-remote-updater-staging.ts # user-started update staging and its collector only, never startup or a poll: charged for installOrcadBundle (held-fence token file) and the per-generation daemon probes
+4 src/main/lanyd/updates/lanyd-remote-updater-staging.ts # user-started update staging and its collector only, never startup or a poll: charged for installLanydBundle (held-fence token file) and the per-generation daemon probes
 1 src/main/lanyd/updates/lanyd-terminal-restart-safety.ts # user-started update install only, never startup or a poll: the per-generation daemon probe before the server stops
 1 src/main/persistence/atomic-snapshot-writer.ts # quit-time writeSync: renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 5)
 7 src/main/persistence/loading-store/profile-loading/loaded-state-parsing.ts

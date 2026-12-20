@@ -5,15 +5,15 @@ import {
   collectNodeServerInputs
 } from '../../node-server/qualification/node-server-change-scope.mjs'
 import {
-  ORCAD_CHILD_ENTRY_POINTS,
-  ORCAD_ENTRY_POINT,
-  ORCAD_LAUNCHER_ENTRY_POINT
+  LANYD_CHILD_ENTRY_POINTS,
+  LANYD_ENTRY_POINT,
+  LANYD_LAUNCHER_ENTRY_POINT
 } from '../server-bundle/lanyd-entry-build.mjs'
 
 const ENTRY_POINTS = [
-  ORCAD_ENTRY_POINT,
-  ORCAD_LAUNCHER_ENTRY_POINT,
-  ...Object.values(ORCAD_CHILD_ENTRY_POINTS),
+  LANYD_ENTRY_POINT,
+  LANYD_LAUNCHER_ENTRY_POINT,
+  ...Object.values(LANYD_CHILD_ENTRY_POINTS),
   'src/cli/index.ts',
   'config/scripts/lanyd-distribution/prebuilds/build-lanyd-node.mjs',
   'config/scripts/lanyd-distribution/prebuilds/build-lanyd-prebuilds.mjs',
@@ -27,13 +27,13 @@ const ENTRY_POINTS = [
   'config/scripts/lanyd-distribution/qualification/lanyd-terminal-smoke-change-scope.mjs'
 ]
 
-export function collectOrcadTerminalSmokeInputs() {
+export function collectLanydTerminalSmokeInputs() {
   return collectNodeServerInputs({ entryPoints: ENTRY_POINTS })
 }
 
-export async function classifyOrcadTerminalSmokeChanges(
+export async function classifyLanydTerminalSmokeChanges(
   changedFiles,
-  collect = collectOrcadTerminalSmokeInputs
+  collect = collectLanydTerminalSmokeInputs
 ) {
   const forced = changedFiles.find(
     (file) =>
@@ -61,7 +61,7 @@ export async function classifyOrcadTerminalSmokeChanges(
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const changedFiles = readFileSync(process.argv[2], 'utf8').split('\0').filter(Boolean)
-  const result = await classifyOrcadTerminalSmokeChanges(changedFiles)
+  const result = await classifyLanydTerminalSmokeChanges(changedFiles)
   console.error(result.reason)
   process.stdout.write(`${result.shouldRun}\n`)
 }

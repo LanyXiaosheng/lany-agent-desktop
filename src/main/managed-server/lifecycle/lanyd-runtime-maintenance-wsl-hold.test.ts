@@ -1,17 +1,17 @@
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { OrcadRemoteContext } from '../install/lanyd-remote-context'
+import type { LanydRemoteContext } from '../install/lanyd-remote-context'
 
 const mocks = vi.hoisted(() => ({
-  deployOrcad: vi.fn(),
+  deployLanyd: vi.fn(),
   execCommand: vi.fn(),
   spawnProcess: vi.fn(),
   listConfirmedRunningWslDistros: vi.fn(),
   readWslDistroRunningState: vi.fn()
 }))
 
-vi.mock('@orca/process-host', () => ({ spawnProcess: mocks.spawnProcess }))
+vi.mock('@lany/process-host', () => ({ spawnProcess: mocks.spawnProcess }))
 vi.mock('../../ssh/remote-exec/remote-exec-command', () => ({ execCommand: mocks.execCommand }))
 vi.mock('../../wsl/discovery/wsl-background-distro-gate', () => ({
   listConfirmedRunningWslDistros: mocks.listConfirmedRunningWslDistros,
@@ -21,7 +21,7 @@ vi.mock('../../wsl/discovery/wsl-background-distro-gate', () => ({
 vi.mock('../../../shared/shell/launch/posix-stdout-fence', () => ({
   buildPosixStdoutFence: (command: string) => ({ command, readStdout: (out: string) => out })
 }))
-vi.mock('../install/lanyd-remote-deploy', () => ({ deployOrcad: mocks.deployOrcad }))
+vi.mock('../install/lanyd-remote-deploy', () => ({ deployLanyd: mocks.deployLanyd }))
 vi.mock('../../../shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ getVersion: () => '1.0.0' })
 }))
@@ -29,39 +29,39 @@ vi.mock('../../../shared/remote-runtime/host-catalog/runtime-environments', () =
   redactRuntimeEnvironment: (environment: unknown) => environment
 }))
 vi.mock('../../lanyd/artifact-slots/lanyd-artifact-materializer', () => ({
-  materializeOrcadArtifact: vi.fn()
+  materializeLanydArtifact: vi.fn()
 }))
-vi.mock('./lanyd-already-active-wake', () => ({ wakeAlreadyActiveOrcad: async () => false }))
+vi.mock('./lanyd-already-active-wake', () => ({ wakeAlreadyActiveLanyd: async () => false }))
 vi.mock('./lanyd-managed-update-deferrals', () => ({
-  clearManagedOrcadUpdateDeferral: vi.fn(),
-  recordManagedOrcadUpdateDeferral: vi.fn()
+  clearManagedLanydUpdateDeferral: vi.fn(),
+  recordManagedLanydUpdateDeferral: vi.fn()
 }))
 vi.mock('./lanyd-managed-runtime-context', () => ({
-  isForceableOrcadDeferral: () => false,
-  managedOrcadSlot: () => ({}),
-  probeManagedOrcadReadiness: async () => ({ ready: true }),
-  resolveLinkedOrcadContext: vi.fn()
+  isForceableLanydDeferral: () => false,
+  managedLanydSlot: () => ({}),
+  probeManagedLanydReadiness: async () => ({ ready: true }),
+  resolveLinkedLanydContext: vi.fn()
 }))
 vi.mock('./lanyd-managed-version-gc', () => ({
-  pruneManagedOrcadVersions: vi.fn(),
-  pruneSupersededOrcadCandidates: vi.fn()
+  pruneManagedLanydVersions: vi.fn(),
+  pruneSupersededLanydCandidates: vi.fn()
 }))
 vi.mock('./lanyd-managed-update-failure-memory', () => ({
-  clearOrcadUpdateFailedThisLaunch: vi.fn()
+  clearLanydUpdateFailedThisLaunch: vi.fn()
 }))
 vi.mock('./lanyd-terminal-census-client', () => ({ collectManagedTerminalCensus: vi.fn() }))
 vi.mock('../activation/lanyd-fenced-stop', () => ({
   updateTerminalCounts: () => ({ countFirst: async () => ({}) })
 }))
 vi.mock('./lanyd-maintenance-pairing-refresh', () => ({
-  refreshMaintainedOrcadPairing: async () => ({ id: 'env-1' })
+  refreshMaintainedLanydPairing: async () => ({ id: 'env-1' })
 }))
 vi.mock('./lanyd-managed-lifecycle', () => ({
-  withManagedOrcadLifecycle: vi.fn(),
+  withManagedLanydLifecycle: vi.fn(),
   followLaunchedServerPort: vi.fn()
 }))
 
-import { runManagedOrcadUpdate } from './lanyd-runtime-maintenance'
+import { runManagedLanydUpdate } from './lanyd-runtime-maintenance'
 
 const WSL_PROBE =
   '5.15.0-microsoft-standard-WSL2\n0d9a2c84-3a1f-4f0e-9b7e-2c5d6e7f8a9b\npid:[4026531836]\n'
@@ -79,14 +79,14 @@ function fakeHoldChild() {
     child.emit('close', 0, null)
   })
   child.stdin.resume()
-  setImmediate(() => child.stdout.write('ORCA_WSL_SSH_UPGRADE_READY\n'))
+  setImmediate(() => child.stdout.write('LANY_WSL_SSH_UPGRADE_READY\n'))
   return child
 }
 
 type TargetOverrides = { jumpHost?: string; proxyCommand?: string }
 
-function contextFor(host: string, overrides: TargetOverrides): OrcadRemoteContext {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runManagedOrcadUpdate reads only these fields once its collaborators are mocked.
+function contextFor(host: string, overrides: TargetOverrides): LanydRemoteContext {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runManagedLanydUpdate reads only these fields once its collaborators are mocked.
   return {
     activationRecord: {},
     serverTarget: {},
@@ -95,21 +95,21 @@ function contextFor(host: string, overrides: TargetOverrides): OrcadRemoteContex
     remoteHome: '/home/u',
     target: { id: 't1', label: 'WSL', host, port: 22, username: 'u', ...overrides },
     userDataDir: '/home/u/.lany'
-  } as unknown as OrcadRemoteContext
+  } as unknown as LanydRemoteContext
 }
 
 function runUpdate(host: string, overrides: TargetOverrides = {}, signal?: AbortSignal) {
   const managed = { environment: { id: 'env-1' }, deployment: { remotePort: 1 } }
-  return runManagedOrcadUpdate(
+  return runManagedLanydUpdate(
     '/tmp/user-data',
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only environment.id and deployment.remotePort are read.
-    managed as unknown as Parameters<typeof runManagedOrcadUpdate>[1],
+    managed as unknown as Parameters<typeof runManagedLanydUpdate>[1],
     contextFor(host, overrides),
-    { localOrcadDir: '/tmp/lanyd', signal }
+    { localLanydDir: '/tmp/lanyd', signal }
   )
 }
 
-describe('runManagedOrcadUpdate WSL keep-alive', () => {
+describe('runManagedLanydUpdate WSL keep-alive', () => {
   const platform = process.platform
   let child: ReturnType<typeof fakeHoldChild> | undefined
 
@@ -129,7 +129,7 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
 
   it('holds a loopback WSL distro for the deploy and releases it afterwards', async () => {
     let heldDuringDeploy = false
-    mocks.deployOrcad.mockImplementation(async () => {
+    mocks.deployLanyd.mockImplementation(async () => {
       heldDuringDeploy = child !== undefined && !child.stdin.writableEnded
       return { outcome: 'already-active', fullVersion: 'v2' }
     })
@@ -142,7 +142,7 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
   })
 
   it('releases the hold when the deploy fails', async () => {
-    mocks.deployOrcad.mockRejectedValue(new Error('connection closed'))
+    mocks.deployLanyd.mockRejectedValue(new Error('connection closed'))
 
     await expect(runUpdate('127.0.0.1')).rejects.toThrow('connection closed')
 
@@ -150,7 +150,7 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
   })
 
   it('does not probe or hold WSL for a non-loopback host', async () => {
-    mocks.deployOrcad.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
+    mocks.deployLanyd.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
 
     await expect(runUpdate('build-box.example.com')).resolves.toMatchObject({
       outcome: 'already-current'
@@ -166,7 +166,7 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
     ['a proxy command', 'win32', { proxyCommand: 'nc %h %p' }]
   ] as const)('does not probe or hold WSL through %s', async (_name, os, overrides) => {
     Object.defineProperty(process, 'platform', { value: os })
-    mocks.deployOrcad.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
+    mocks.deployLanyd.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
 
     await expect(runUpdate('localhost', overrides)).resolves.toMatchObject({
       outcome: 'already-current'
@@ -181,7 +181,7 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
     mocks.spawnProcess.mockImplementation(() => {
       throw new Error('spawn EPERM')
     })
-    mocks.deployOrcad.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
+    mocks.deployLanyd.mockResolvedValue({ outcome: 'already-active', fullVersion: 'v2' })
 
     await expect(runUpdate('localhost')).resolves.toMatchObject({ outcome: 'already-current' })
 
@@ -201,6 +201,6 @@ describe('runManagedOrcadUpdate WSL keep-alive', () => {
 
     await expect(runUpdate('localhost', {}, cancel.signal)).rejects.toThrow('canceled')
 
-    expect(mocks.deployOrcad).not.toHaveBeenCalled()
+    expect(mocks.deployLanyd).not.toHaveBeenCalled()
   })
 })

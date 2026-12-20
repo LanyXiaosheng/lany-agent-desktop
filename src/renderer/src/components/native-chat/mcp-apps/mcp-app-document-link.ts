@@ -54,8 +54,8 @@ export function attachMcpAppDocumentLink(
       const handshake =
         typeof data === 'object' &&
         data !== null &&
-        'orca' in data &&
-        data.orca === MCP_APP_DOCUMENT_HANDSHAKE &&
+        'lany' in data &&
+        data.lany === MCP_APP_DOCUMENT_HANDSHAKE &&
         'proof' in data &&
         data.proof === proof
       if (!handshake || event.ports.length !== 1 || !candidate) {

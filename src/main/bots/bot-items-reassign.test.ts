@@ -8,7 +8,7 @@ import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { agentSessionRecordFixture } from '../native-chat/testing/agent-session-record-test-fixture'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import { botItemMailId, sendBotItemMail } from '../runtime/rpc/methods/bots-items-mail'
 import { BOT_ITEMS_METHODS } from '../runtime/rpc/methods/bots-items'
 import { botItemEventsForClient } from '../runtime/rpc/methods/bots-items-waiting-compat'
@@ -51,7 +51,7 @@ describe('bot item reassignment', () => {
   })
 
   function openStore(): { store: BotItemsStore; dir: string } {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-item-reassign-'))
+    const dir = mkdtempSync(join(tmpdir(), 'lany-item-reassign-'))
     dirs.push(dir)
     const store = BotItemsStore.open(join(dir, 'bot-items.sqlite'))
     closers.push(() => store.dispose())
@@ -75,7 +75,7 @@ describe('bot item reassignment', () => {
         doneMeans: 'Green across 3 runs.',
         status: 'working',
         links: [
-          { kind: 'pr', ref: 'stablyai/orca#12345' },
+          { kind: 'pr', ref: 'LanyXiaosheng/lany-multi-agent-desktop#12345' },
           { kind: 'dispatch', ref: 'ctx_worker_1' },
           { kind: 'file', ref: 'report.md' }
         ]
@@ -156,8 +156,8 @@ describe('bot item reassignment', () => {
     expect(updated.doneMeans).toBe('Green across 3 runs.')
     expect(store.links(uid).map((l) => `${l.kind}:${l.ref}`)).toEqual([
       `file:${resolve('/bots/a', 'report.md')}`,
-      'dispatch:ctx_worker_1',
-      'pr:stablyai/orca#12345'
+      'pr:LanyXiaosheng/lany-multi-agent-desktop#12345',
+      'dispatch:ctx_worker_1'
     ])
 
     const events = store.events(uid, 0, 20)
@@ -338,7 +338,7 @@ describe('bot item reassignment', () => {
         }),
         views: async () => []
       }
-    } as unknown as OrcaRuntimeService
+    } as unknown as LanyRuntimeService
 
     store.reassign(
       uid,
@@ -359,8 +359,8 @@ describe('bot item reassignment', () => {
     store.markMailSent(wakeMail!.changes.map(({ event }) => event.id))
 
     const stored = orchDb.getMessageById(botItemMailId(wakeMail!.id))
-    expect(stored?.to_handle).toBe(`orca_session_id:${BOT_B.chatSessionId}`)
-    expect(woke).toEqual([`orca_session_id:${BOT_B.chatSessionId}`])
+    expect(stored?.to_handle).toBe(`lany_session_id:${BOT_B.chatSessionId}`)
+    expect(woke).toEqual([`lany_session_id:${BOT_B.chatSessionId}`])
 
     // Subsequent owner comment also falls back to BOT_B's Home Chat, never BOT_A.
     store.ownerComment(uid, 'Checking in on the fix.', OWNER, [], 4_000)
@@ -368,8 +368,8 @@ describe('bot item reassignment', () => {
     expect(await sendBotItemMail(runtime, commentMail!)).toBe(true)
     store.markMailSent(commentMail!.changes.map(({ event }) => event.id))
     expect(woke).toEqual([
-      `orca_session_id:${BOT_B.chatSessionId}`,
-      `orca_session_id:${BOT_B.chatSessionId}`
+      `lany_session_id:${BOT_B.chatSessionId}`,
+      `lany_session_id:${BOT_B.chatSessionId}`
     ])
 
     // Same-bot chat handoff wakes the destination chat (not suppressed as a sibling-chat self-echo).
@@ -400,9 +400,9 @@ describe('bot item reassignment', () => {
     const [handoffMail] = store.owedMail(0).mails
     expect(await sendBotItemMail(runtime, handoffMail!)).toBe(true)
     expect(woke).toEqual([
-      `orca_session_id:${BOT_B.chatSessionId}`,
-      `orca_session_id:${BOT_B.chatSessionId}`,
-      `orca_session_id:${sideChat2}`
+      `lany_session_id:${BOT_B.chatSessionId}`,
+      `lany_session_id:${BOT_B.chatSessionId}`,
+      `lany_session_id:${sideChat2}`
     ])
   })
 
@@ -529,7 +529,7 @@ describe('bot item reassignment', () => {
           orchestrationCaller: {
             kind: 'session',
             sessionId: BOT_A.chatSessionId,
-            address: `orca_session_id:${BOT_A.chatSessionId}`
+            address: `lany_session_id:${BOT_A.chatSessionId}`
           }
         } as never
       )
@@ -544,7 +544,7 @@ describe('bot item reassignment', () => {
           orchestrationCaller: {
             kind: 'session',
             sessionId: BOT_A.chatSessionId,
-            address: `orca_session_id:${BOT_A.chatSessionId}`
+            address: `lany_session_id:${BOT_A.chatSessionId}`
           }
         } as never
       )

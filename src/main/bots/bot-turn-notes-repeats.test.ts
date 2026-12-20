@@ -24,7 +24,7 @@ import {
   type QueuedMessageTestRig
 } from '../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig.test-fixture'
 import { eventually } from '../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig-provider.test-fixture'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
+import { writeStructuredAgentSessionLanyNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
 import { subscribeTurnContextFeeds } from '../runtime/agent-session/installation/structured-agent-session-turn-context-feeds'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { readBotActiveWork } from './bot-active-work-read'
@@ -73,7 +73,7 @@ const workerReportMsg = (text: string): AgentJournalMessageItem => ({
     kind: 'agent',
     senders: [
       {
-        party: { address: 'worker-1', terminalHandle: null, orcaSessionId: null },
+        party: { address: 'worker-1', terminalHandle: null, lanySessionId: null },
         name: 'Worker'
       }
     ],
@@ -202,7 +202,7 @@ async function setupWiredChat() {
       rig!.host,
       wiredTurnContext,
       (sessionId, clientMessageId, body) =>
-        writeStructuredAgentSessionOrcaNote(rig!.host, sessionId, clientMessageId, body),
+        writeStructuredAgentSessionLanyNote(rig!.host, sessionId, clientMessageId, body),
       (sessionId, keys) =>
         void rig!.store.updateRecord(sessionId, { kind: 'bot-context-keys', keys }).catch(() => {})
     )
@@ -262,7 +262,7 @@ async function setupWiredChat() {
       .providerEvents()
       .appendItem(
         { provider: 'claude', sessionId: THREAD, uuid: `${turnId}-open` },
-        { kind: 'turn', turnId, state: 'running', userItemId: `orca:${sendId}` },
+        { kind: 'turn', turnId, state: 'running', userItemId: `lany:${sendId}` },
         { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
     rig!
@@ -279,7 +279,7 @@ async function setupWiredChat() {
         turnId,
         state: 'completed',
         outcome: 'success',
-        userItemId: `orca:${sendId}`
+        userItemId: `lany:${sendId}`
       },
       { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
@@ -288,13 +288,13 @@ async function setupWiredChat() {
     return dispatched ? sentText(dispatched.body) : ''
   }
 
-  const restartOrca = async () => {
+  const restartLany = async () => {
     await rig!.crashRestartHostFromDisk()
     turnContext = makeTurnContext()
     wireFeeds()
   }
 
-  return { sendAndComplete, restartOrca, now: () => now }
+  return { sendAndComplete, restartLany, now: () => now }
 }
 
 it('does not advance the unanswered-question counter on worker-report turns, and fires on the 5th person turn', async () => {
@@ -339,7 +339,7 @@ it('persists the idle-item note across a simulated Lany Agent restart without re
     await chat.sendAndComplete(workerReportMsg('Unrelated report'), { internal: true })
   ).not.toContain('Item 1 is In progress')
 
-  await chat.restartOrca()
+  await chat.restartLany()
   expect(
     await chat.sendAndComplete(workerReportMsg('After restart report'), { internal: true })
   ).not.toContain('Item 1 is In progress')

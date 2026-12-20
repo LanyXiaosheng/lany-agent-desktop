@@ -1,13 +1,13 @@
 // Pre-stop census can go stale; only fenced idle-daemon retirement proves snapshot replacement safe.
 import {
-  readRemoteOrcadManagedStopTarget,
-  type OrcadManagedStopTarget
+  readRemoteLanydManagedStopTarget,
+  type LanydManagedStopTarget
 } from './lanyd-managed-remote-stop'
-import { settleOrcadDecommissionStop } from './lanyd-decommission-stop'
-import type { OrcadSlotOptions } from '../activation/lanyd-recovery-slot'
-import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import { settleLanydDecommissionStop } from './lanyd-decommission-stop'
+import type { LanydSlotOptions } from '../activation/lanyd-recovery-slot'
+import type { LanydManagedStopRequest } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 
-type OrcadRollbackBarrier =
+type LanydRollbackBarrier =
   | { state: 'retired' }
   | { state: 'withdrawn'; reason: string }
   /** Stop underway or unconfirmed; retain the fence. */
@@ -15,16 +15,16 @@ type OrcadRollbackBarrier =
   /** Exit without proof of idle terminals requires restarting the incumbent. */
   | { state: 'unproven'; reason: string }
 
-export async function readOrcadRollbackBarrierTarget(
-  options: OrcadSlotOptions,
+export async function readLanydRollbackBarrierTarget(
+  options: LanydSlotOptions,
   version: string
-): Promise<OrcadManagedStopTarget> {
-  const target = await readRemoteOrcadManagedStopTarget(options, version)
+): Promise<LanydManagedStopTarget> {
+  const target = await readRemoteLanydManagedStopTarget(options, version)
   return target.state === 'ready'
     ? target
     : {
         ...target,
-        code: 'orcad_rollback_terminal_barrier_unavailable',
+        code: 'lanyd_rollback_terminal_barrier_unavailable',
         reason:
           `${target.reason} A rollback needs lanyd to prove no terminal runs at its stop; ` +
           'nothing was changed.'
@@ -32,11 +32,11 @@ export async function readOrcadRollbackBarrierTarget(
 }
 
 export async function stopIncumbentBehindTerminalBarrier(
-  options: OrcadSlotOptions,
-  request: OrcadManagedStopRequest,
+  options: LanydSlotOptions,
+  request: LanydManagedStopRequest,
   stillFenced: () => boolean
-): Promise<OrcadRollbackBarrier> {
-  const settlement = await settleOrcadDecommissionStop(options, request, stillFenced)
+): Promise<LanydRollbackBarrier> {
+  const settlement = await settleLanydDecommissionStop(options, request, stillFenced)
   if (settlement.state === 'withdrawn' || settlement.state === 'unsettled') {
     return { state: settlement.state, reason: settlement.reason }
   }
@@ -51,7 +51,7 @@ export async function stopIncumbentBehindTerminalBarrier(
   }
 }
 
-type OrcadRollbackBarrierRefusal = {
+type LanydRollbackBarrierRefusal = {
   outcome: 'refused' | 'failed'
   code: string
   reason: string
@@ -61,15 +61,15 @@ type OrcadRollbackBarrierRefusal = {
 
 /** Only retired daemons permit replacing current state with an older snapshot. */
 export function rollbackBarrierRefusal(
-  barrier: OrcadRollbackBarrier
-): OrcadRollbackBarrierRefusal | null {
+  barrier: LanydRollbackBarrier
+): LanydRollbackBarrierRefusal | null {
   switch (barrier.state) {
     case 'retired':
       return null
     case 'withdrawn':
       return {
         outcome: 'failed',
-        code: 'orcad_rollback_stop_withdrawn',
+        code: 'lanyd_rollback_stop_withdrawn',
         reason: barrier.reason,
         retainFence: false,
         restartIncumbent: false
@@ -77,7 +77,7 @@ export function rollbackBarrierRefusal(
     case 'unsettled':
       return {
         outcome: 'failed',
-        code: 'orcad_rollback_stop_incomplete',
+        code: 'lanyd_rollback_stop_incomplete',
         reason: `${barrier.reason} Nothing was restored.`,
         retainFence: true,
         restartIncumbent: false
@@ -85,7 +85,7 @@ export function rollbackBarrierRefusal(
     case 'unproven':
       return {
         outcome: 'refused',
-        code: 'orcad_rollback_terminals_at_stop',
+        code: 'lanyd_rollback_terminals_at_stop',
         reason: barrier.reason,
         retainFence: false,
         restartIncumbent: true

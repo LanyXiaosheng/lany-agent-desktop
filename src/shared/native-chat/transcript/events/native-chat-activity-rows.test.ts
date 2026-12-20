@@ -29,7 +29,7 @@ const update = (): NativeChatMessage =>
       kind: 'agent',
       senders: [
         {
-          party: { address: 'term_a', terminalHandle: 'term_a', orcaSessionId: null },
+          party: { address: 'term_a', terminalHandle: 'term_a', lanySessionId: null },
           name: 'Reviewer',
           relation: 'worker'
         }

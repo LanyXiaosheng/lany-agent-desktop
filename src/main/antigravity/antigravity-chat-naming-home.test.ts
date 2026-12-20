@@ -20,7 +20,7 @@ import { sweepAcpTextTaskHomes } from '../acp/text-task/acp-text-task-launch'
 import { ANTIGRAVITY_ACP_HOME } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import { agyCredentialPresence } from './agy-credential-presence'
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
-import { antigravityAgyOrcaAccountHome } from './antigravity-agy-lany-home'
+import { antigravityAgyLanyAccountHome } from './antigravity-agy-lany-home'
 import { antigravityHostAccountHome } from './antigravity-host-acp'
 
 vi.mock('./agy-credential-presence', () => ({ agyCredentialPresence: vi.fn() }))
@@ -40,8 +40,8 @@ async function nameChat(
   inheritedEnv: NodeJS.ProcessEnv = {}
 ) {
   vi.mocked(agyCredentialPresence).mockResolvedValue(presence)
-  const dataDirectory = await mkdtemp(join(tmpdir(), 'orca-agy-naming-data-'))
-  const user = await mkdtemp(join(tmpdir(), 'orca-agy-naming-user-'))
+  const dataDirectory = await mkdtemp(join(tmpdir(), 'lany-agy-naming-data-'))
+  const user = await mkdtemp(join(tmpdir(), 'lany-agy-naming-user-'))
   folders.push(dataDirectory, user)
   if (agySettings) {
     await mkdir(join(user, '.gemini', 'antigravity-cli'), { recursive: true })
@@ -183,8 +183,8 @@ describe('Antigravity chat naming', () => {
   )
 
   it('sweeps only run homes, and never through a link', async () => {
-    const data = await mkdtemp(join(tmpdir(), 'orca-agy-naming-data-'))
-    const outside = await mkdtemp(join(tmpdir(), 'orca-agy-naming-outside-'))
+    const data = await mkdtemp(join(tmpdir(), 'lany-agy-naming-data-'))
+    const outside = await mkdtemp(join(tmpdir(), 'lany-agy-naming-outside-'))
     folders.push(data, outside)
     const run = (n: number): string => `run-0f0e0d0c-0b0a-4909-8807-06050403020${n}`
     await mkdir(join(outside, run(1)))
@@ -225,8 +225,8 @@ describe('Antigravity chat naming', () => {
 
   it('starts no agy for chat naming when ~/.gemini/config/config.json configures a gateway', async () => {
     vi.mocked(agyCredentialPresence).mockResolvedValue('present')
-    const dataDirectory = await mkdtemp(join(tmpdir(), 'orca-agy-naming-gw-data-'))
-    const user = await mkdtemp(join(tmpdir(), 'orca-agy-naming-gw-user-'))
+    const dataDirectory = await mkdtemp(join(tmpdir(), 'lany-agy-naming-gw-data-'))
+    const user = await mkdtemp(join(tmpdir(), 'lany-agy-naming-gw-user-'))
     folders.push(dataDirectory, user)
     await mkdir(join(user, '.gemini', 'config'), { recursive: true })
     await writeFile(
@@ -254,12 +254,12 @@ describe('Antigravity chat naming', () => {
     expect(title).toBeNull()
     expect(connect).not.toHaveBeenCalled()
 
-    const orcaTitle = await tasks.generate({
+    const lanyTitle = await tasks.generate({
       agent: 'antigravity',
-      accountHome: antigravityAgyOrcaAccountHome(dataDirectory),
+      accountHome: antigravityAgyLanyAccountHome(dataDirectory),
       prompt: 'Name this chat'
     })
-    expect(orcaTitle).toBeNull()
+    expect(lanyTitle).toBeNull()
     expect(connect).not.toHaveBeenCalled()
   })
 })

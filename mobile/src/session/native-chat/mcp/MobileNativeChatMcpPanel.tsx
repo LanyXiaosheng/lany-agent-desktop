@@ -10,7 +10,7 @@ import {
   agentSessionMcpShownStatus,
   agentSessionMcpServerDisplayName,
   groupAgentSessionMcpServers,
-  ORCA_MCP_SOURCE
+  LANY_MCP_SOURCE
 } from '../../../../../src/shared/agent-session/view/agent-session-mcp-server-presentation'
 import { MobileSwitch } from '../../../components/controls/MobileSwitch'
 import type { Translate } from '../../../i18n/mobile-i18n'
@@ -46,7 +46,7 @@ export type MobileNativeChatMcpPanelProps = AgentSessionMcpPanelState & {
   /** The chat's agent, as the header names it. */
   agentLabel: string
   /** Opens Lany Agent's own sign-in to a server it signs in to itself. */
-  signInWithOrca?: (server: AgentSessionMcpServer) => void
+  signInWithLany?: (server: AgentSessionMcpServer) => void
   /** The server list's cap, so the tray and composer stay on screen above the keyboard. */
   listMaxHeight: number
 }
@@ -145,7 +145,7 @@ function McpServerList(props: MobileNativeChatMcpPanelProps & { t: Translate }) 
   const styles = useThemedStyles(stylesSheet)
   const { servers, t } = props
   const groups = groupAgentSessionMcpServers(servers)
-  const withOrca = groups.some((group) => group.source === ORCA_MCP_SOURCE)
+  const withLany = groups.some((group) => group.source === LANY_MCP_SOURCE)
   return (
     <ScrollView
       style={[styles.list, { maxHeight: props.listMaxHeight }]}
@@ -156,7 +156,7 @@ function McpServerList(props: MobileNativeChatMcpPanelProps & { t: Translate }) 
       {groups.map((group) => (
         <View key={group.source ?? ''}>
           {/* Servers the agent reports no source for are its own; under Lany Agent's, say whose. */}
-          {group.source === null && !withOrca ? null : (
+          {group.source === null && !withLany ? null : (
             <Text style={[trayStripStyles.groupLabel, styles.groupLabel]}>
               {group.source === null ? props.agentLabel : mobileMcpSourceLabel(group.source, t)}
             </Text>
@@ -176,7 +176,7 @@ function McpHostUpdateNotice({ t }: { t: Translate }) {
   return (
     <Notice
       text={t(
-        'chat.mcp.needsNewerOrca',
+        'chat.mcp.needsNewerLany',
         'Update Lany Agent on {{host}} to manage MCP servers here.',
         {
           host: target.name
@@ -210,16 +210,16 @@ function McpServerRow({
   dismissSignIn,
   openUrl,
   result,
-  signInWithOrca,
+  signInWithLany,
   t
 }: MobileNativeChatMcpPanelProps & { server: AgentSessionMcpServer; t: Translate }) {
   const styles = useThemedStyles(stylesSheet)
   const mine = pending !== null && pending.server === server.name ? pending : null
   const signingIn = signIn?.server === server.name ? signIn : null
   const busy = pending !== null
-  const withOrca = server.orca?.signsIn ? signInWithOrca : undefined
+  const withLany = server.lany?.signsIn ? signInWithLany : undefined
   const action =
-    signingIn === null && (server.canSignIn || withOrca) && server.status === 'needs-auth'
+    signingIn === null && (server.canSignIn || withLany) && server.status === 'needs-auth'
       ? ({ action: 'signIn', server: server.name } as const)
       : server.canReconnect && agentSessionMcpShownStatus(server) === 'failed'
         ? ({ action: 'reconnect', server: server.name } as const)
@@ -297,11 +297,11 @@ function McpServerRow({
                 busy={mine?.action === action.action}
                 disabled={busy}
                 onPress={() =>
-                  withOrca && action.action === 'signIn' ? withOrca(server) : run(action)
+                  withLany && action.action === 'signIn' ? withLany(server) : run(action)
                 }
               />
             ) : null}
-            {server.canToggle && server.orcaChange !== 'removed' ? (
+            {server.canToggle && server.lanyChange !== 'removed' ? (
               <MobileSwitch
                 value={enabled}
                 disabled={busy}

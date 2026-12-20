@@ -2,64 +2,64 @@
 import { servesWslMovedPaneHistory } from '../../../lanyd/migration/lanyd-migration-wsl-destination'
 import { readFileSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
-import type { OrcadMigrationBlobKind } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
-import type { OrcadMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationBlobKind } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
+import type { LanydMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import {
-  ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY,
-  parseOrcadMigrationTerminalRestoreHintsText,
-  type OrcadMigrationTerminalRestoreHint
+  LANYD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY,
+  parseLanydMigrationTerminalRestoreHintsText,
+  type LanydMigrationTerminalRestoreHint
 } from '../../../../shared/lanyd-migration/lanyd-migration-terminal-restore-hints'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 import {
-  getOrcadMigrationReceivedBlobPath,
-  stagedOrcadMigrationBlobFiles
+  getLanydMigrationReceivedBlobPath,
+  stagedLanydMigrationBlobFiles
 } from './lanyd-migration-blob-staging'
 import {
-  orcadMigrationStagingKey,
-  type OrcadMigrationRequestIdentity
+  lanydMigrationStagingKey,
+  type LanydMigrationRequestIdentity
 } from './lanyd-migration-staged-file'
 import {
-  assertOrcadMigrationShellHistoryValid,
-  installOrcadMigrationShellHistory
+  assertLanydMigrationShellHistoryValid,
+  installLanydMigrationShellHistory
 } from '../terminal-history/lanyd-shell-history-installer'
 import {
-  assertOrcadMigrationTerminalHistoryValid,
-  installOrcadMigrationTerminalHistory
+  assertLanydMigrationTerminalHistoryValid,
+  installLanydMigrationTerminalHistory
 } from '../terminal-history/lanyd-terminal-history-installer'
 import type {
-  OrcadTerminalRestoreHintPlacement,
-  OrcadTerminalRestoreHintStore
+  LanydTerminalRestoreHintPlacement,
+  LanydTerminalRestoreHintStore
 } from '../terminal-history/lanyd-terminal-restore-hint-store'
 
-type OrcadMigrationStagedBlobFile = {
+type LanydMigrationStagedBlobFile = {
   key: string
   path: string
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
 }
 
-type OrcadMigrationBlobContentCheck = (file: OrcadMigrationStagedBlobFile) => void
+type LanydMigrationBlobContentCheck = (file: LanydMigrationStagedBlobFile) => void
 
 const UTF8 = new TextDecoder('utf-8', { fatal: true })
 
-const BLOB_CONTENT_CHECKS: Partial<Record<OrcadMigrationBlobKind, OrcadMigrationBlobContentCheck>> =
+const BLOB_CONTENT_CHECKS: Partial<Record<LanydMigrationBlobKind, LanydMigrationBlobContentCheck>> =
   {
     'terminal-restore-hints': ({ path }) => {
-      parseOrcadMigrationTerminalRestoreHintsText(decodeUtf8(readFileSync(path)))
+      parseLanydMigrationTerminalRestoreHintsText(decodeUtf8(readFileSync(path)))
     },
     'shell-history': ({ key, path, manifest }) => {
-      assertOrcadMigrationShellHistoryValid(key, path, manifest.payload)
+      assertLanydMigrationShellHistoryValid(key, path, manifest.payload)
     },
     'terminal-history': ({ key, path, manifest }) => {
-      assertOrcadMigrationTerminalHistoryValid(key, path, manifest)
+      assertLanydMigrationTerminalHistoryValid(key, path, manifest)
     }
   }
 
 /** Reject malformed content before commit while the source still owns everything. */
-export function assertOrcadMigrationBlobContentsValid(
-  manifest: OrcadMigrationManifest,
+export function assertLanydMigrationBlobContentsValid(
+  manifest: LanydMigrationManifest,
   root: string
 ): void {
-  for (const { descriptor, path } of stagedOrcadMigrationBlobFiles(manifest, root)) {
+  for (const { descriptor, path } of stagedLanydMigrationBlobFiles(manifest, root)) {
     const check = BLOB_CONTENT_CHECKS[descriptor.blobKind]
     if (!check) {
       continue
@@ -68,15 +68,15 @@ export function assertOrcadMigrationBlobContentsValid(
       check({ key: descriptor.key, path, manifest })
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error)
-      throw new Error(`orcad_migration_blob_content_invalid:${descriptor.blobKind}:${reason}`)
+      throw new Error(`lanyd_migration_blob_content_invalid:${descriptor.blobKind}:${reason}`)
     }
   }
 }
 
-export type OrcadMigrationBlobInstall = {
-  migration: OrcadMigrationRequestIdentity
+export type LanydMigrationBlobInstall = {
+  migration: LanydMigrationRequestIdentity
   root: string
-  terminalRestoreHints: OrcadTerminalRestoreHintStore
+  terminalRestoreHints: LanydTerminalRestoreHintStore
   /** This host's getHistoryRoot(). */
   shellHistoryRoot: string
   /** This host's `getDaemonHistoryDir()`, where its terminals' checkpoints live. */
@@ -93,7 +93,7 @@ export type OrcadMigrationBlobInstall = {
 }
 
 /** Retain failed blobs for retry; installed-migration markers prevent consumed hints from reviving. */
-export function installOrcadMigrationReceivedBlobs(install: OrcadMigrationBlobInstall): void {
+export function installLanydMigrationReceivedBlobs(install: LanydMigrationBlobInstall): void {
   let firstError: unknown = null
   // Keep failures independent so other blob kinds can still install.
   for (const installKind of [
@@ -113,9 +113,9 @@ export function installOrcadMigrationReceivedBlobs(install: OrcadMigrationBlobIn
 }
 
 // The durable commit already holds these runs; the blob only served that commit.
-function removeImportedAutomationRunHistory(install: OrcadMigrationBlobInstall): void {
+function removeImportedAutomationRunHistory(install: LanydMigrationBlobInstall): void {
   rmSync(
-    getOrcadMigrationReceivedBlobPath(install.root, install.migration, {
+    getLanydMigrationReceivedBlobPath(install.root, install.migration, {
       blobKind: 'automation-run-history',
       key: 'migration'
     }),
@@ -124,14 +124,14 @@ function removeImportedAutomationRunHistory(install: OrcadMigrationBlobInstall):
 }
 
 /** A failure keeps the blob for the next install; callers serialize these so two never race on one blob. */
-export async function installOrcadMigrationReceivedTerminalHistory(
-  install: OrcadMigrationBlobInstall
+export async function installLanydMigrationReceivedTerminalHistory(
+  install: LanydMigrationBlobInstall
 ): Promise<void> {
   // Only a WSL host advertises terminal history, so no other destination should hold any.
   if (!servesWslMovedPaneHistory()) {
     return
   }
-  await installOrcadMigrationTerminalHistory({
+  await installLanydMigrationTerminalHistory({
     migration: install.migration,
     root: install.root,
     historyRoot: install.terminalHistoryRoot,
@@ -141,11 +141,11 @@ export async function installOrcadMigrationReceivedTerminalHistory(
   })
 }
 
-function installShellHistory(install: OrcadMigrationBlobInstall): void {
+function installShellHistory(install: LanydMigrationBlobInstall): void {
   if (!install.worktreeHasLiveShells) {
     return
   }
-  installOrcadMigrationShellHistory({
+  installLanydMigrationShellHistory({
     migration: install.migration,
     root: install.root,
     historyRoot: install.shellHistoryRoot,
@@ -156,10 +156,10 @@ function installShellHistory(install: OrcadMigrationBlobInstall): void {
   })
 }
 
-function installTerminalRestoreHints(install: OrcadMigrationBlobInstall): void {
-  const path = getOrcadMigrationReceivedBlobPath(install.root, install.migration, {
+function installTerminalRestoreHints(install: LanydMigrationBlobInstall): void {
+  const path = getLanydMigrationReceivedBlobPath(install.root, install.migration, {
     blobKind: 'terminal-restore-hints',
-    key: ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY
+    key: LANYD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY
   })
   let bytes: Buffer
   try {
@@ -167,10 +167,10 @@ function installTerminalRestoreHints(install: OrcadMigrationBlobInstall): void {
   } catch {
     return
   }
-  const migrationKey = orcadMigrationStagingKey(install.migration)
+  const migrationKey = lanydMigrationStagingKey(install.migration)
   if (!install.terminalRestoreHints.hasInstalledMigration(migrationKey)) {
     try {
-      const document = parseOrcadMigrationTerminalRestoreHintsText(decodeUtf8(bytes))
+      const document = parseLanydMigrationTerminalRestoreHintsText(decodeUtf8(bytes))
       install.terminalRestoreHints.install(
         { migrationKey, migrationId: install.migration.migrationId },
         placeHints(document.hints, install.paneWorktreeId),
@@ -193,9 +193,9 @@ function installTerminalRestoreHints(install: OrcadMigrationBlobInstall): void {
 
 // Drop hints whose panes have no worktree on this host.
 function placeHints(
-  hints: readonly OrcadMigrationTerminalRestoreHint[],
+  hints: readonly LanydMigrationTerminalRestoreHint[],
   paneWorktreeId: (paneKey: string) => string | null
-): OrcadTerminalRestoreHintPlacement[] {
+): LanydTerminalRestoreHintPlacement[] {
   return hints.flatMap((hint) => {
     const worktreeId = paneWorktreeId(hint.paneKey)
     return worktreeId ? [{ ...hint, worktreeId }] : []
@@ -206,10 +206,10 @@ function decodeUtf8(bytes: Buffer): string {
   try {
     return UTF8.decode(bytes)
   } catch {
-    throw new Error('orcad_migration_terminal_restore_hints_not_utf8')
+    throw new Error('lanyd_migration_terminal_restore_hints_not_utf8')
   }
 }
 
 function isHintFormatError(error: unknown): boolean {
-  return error instanceof Error && error.message.startsWith('orcad_migration_terminal_restore_')
+  return error instanceof Error && error.message.startsWith('lanyd_migration_terminal_restore_')
 }

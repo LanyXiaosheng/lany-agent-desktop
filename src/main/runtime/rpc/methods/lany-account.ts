@@ -1,21 +1,21 @@
 import { defineMethod, defineStreamingMethod, type RpcContext } from '../core'
 import { rpcCallerOperationKey } from '../callers/rpc-caller-identity'
-import type { OrcaServerSignIn } from '../../../lany-profiles/lany-server-sign-in'
-import { resolveOrcaServerSignIn } from '../../../lany-profiles/lany-server-sign-in-slot'
+import type { LanyServerSignIn } from '../../../lany-profiles/lany-server-sign-in'
+import { resolveLanyServerSignIn } from '../../../lany-profiles/lany-server-sign-in-slot'
 import {
-  OrcaAccountSelectOrgParams,
-  OrcaAccountSignInCompleteParams,
-  OrcaAccountSignInFlowParams,
-  OrcaAccountSignInStartParams,
-  OrcaAccountSignInWaitParams,
-  OrcaAccountUnsubscribeParams
+  LanyAccountSelectOrgParams,
+  LanyAccountSignInCompleteParams,
+  LanyAccountSignInFlowParams,
+  LanyAccountSignInStartParams,
+  LanyAccountSignInWaitParams,
+  LanyAccountUnsubscribeParams
 } from '../../../../shared/rpc-contract/lany-account-params'
 
 // Per-process counter: same-millisecond subscriptions must not evict each other's cleanup.
 let subscriptionSeq = 0
 
-async function server(): Promise<OrcaServerSignIn> {
-  const installed = await resolveOrcaServerSignIn()
+async function server(): Promise<LanyServerSignIn> {
+  const installed = await resolveLanyServerSignIn()
   if (!installed) {
     throw new Error(
       'Signing in to Lany Agent is not available on this host. Update Lany Agent on it.'
@@ -32,63 +32,63 @@ function flowOwner({ caller }: Pick<RpcContext, 'caller'>): string {
 }
 
 // `workspace`: anyone who can run commands here could run the sign-in in a terminal anyway.
-export const ORCA_ACCOUNT_METHODS = [
+export const LANY_ACCOUNT_METHODS = [
   defineMethod({
-    name: 'orcaAccount.status',
+    name: 'lanyAccount.status',
     permission: 'workspace',
     share: 'not-shared',
     params: null,
     handler: async () => (await server()).status()
   }),
   defineMethod({
-    name: 'orcaAccount.signIn.start',
+    name: 'lanyAccount.signIn.start',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountSignInStartParams,
+    params: LanyAccountSignInStartParams,
     handler: async ({ switchAccount, approveInBrowser }, ctx) =>
       (await server()).startSignIn(flowOwner(ctx), switchAccount ? 'switch-account' : 'sign-in', {
         approveInBrowser
       })
   }),
   defineMethod({
-    name: 'orcaAccount.signIn.wait',
+    name: 'lanyAccount.signIn.wait',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountSignInWaitParams,
+    params: LanyAccountSignInWaitParams,
     handler: async ({ flowId, afterRevision }, ctx) =>
       (await server()).waitSignIn(flowOwner(ctx), flowId, afterRevision, ctx.signal)
   }),
   defineMethod({
-    name: 'orcaAccount.signIn.complete',
+    name: 'lanyAccount.signIn.complete',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountSignInCompleteParams,
+    params: LanyAccountSignInCompleteParams,
     handler: async ({ flowId, code, state, redirectUri }, ctx) =>
       (await server()).completeSignIn(flowOwner(ctx), flowId, { code, state, redirectUri })
   }),
   defineMethod({
-    name: 'orcaAccount.signIn.cancel',
+    name: 'lanyAccount.signIn.cancel',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountSignInFlowParams,
+    params: LanyAccountSignInFlowParams,
     handler: async ({ flowId }, ctx) => (await server()).cancelSignIn(flowOwner(ctx), flowId)
   }),
   defineMethod({
-    name: 'orcaAccount.selectOrg',
+    name: 'lanyAccount.selectOrg',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountSelectOrgParams,
+    params: LanyAccountSelectOrgParams,
     handler: async ({ orgId }) => (await server()).selectOrg(orgId)
   }),
   defineMethod({
-    name: 'orcaAccount.signOut',
+    name: 'lanyAccount.signOut',
     permission: 'workspace',
     share: 'not-shared',
     params: null,
     handler: async () => (await server()).signOut()
   }),
   defineStreamingMethod({
-    name: 'orcaAccount.subscribe',
+    name: 'lanyAccount.subscribe',
     permission: 'workspace',
     share: 'not-shared',
     params: null,
@@ -96,7 +96,7 @@ export const ORCA_ACCOUNT_METHODS = [
       const account = await server()
       await new Promise<void>((resolve) => {
         const unsubscribe = account.onChanged((status) => emit({ type: 'status', status }))
-        const subscriptionId = `orca-account-${connectionId ?? 'inproc'}-${++subscriptionSeq}`
+        const subscriptionId = `lany-account-${connectionId ?? 'inproc'}-${++subscriptionSeq}`
         runtime.registerSubscriptionCleanup(
           subscriptionId,
           () => {
@@ -111,10 +111,10 @@ export const ORCA_ACCOUNT_METHODS = [
     }
   }),
   defineMethod({
-    name: 'orcaAccount.unsubscribe',
+    name: 'lanyAccount.unsubscribe',
     permission: 'workspace',
     share: 'not-shared',
-    params: OrcaAccountUnsubscribeParams,
+    params: LanyAccountUnsubscribeParams,
     handler: async ({ subscriptionId }, { runtime }) => {
       runtime.cleanupSubscription(subscriptionId)
       return { unsubscribed: true }

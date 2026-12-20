@@ -32,7 +32,7 @@ export async function resolveTargetClientPage(
 }
 
 // lanyd lacks a registry to describe non-default profiles to the desktop.
-export function orcadBrowserProfileId(profileId: string | undefined): string {
+export function lanydBrowserProfileId(profileId: string | undefined): string {
   if (profileId !== undefined && profileId !== DEFAULT_BROWSER_PROFILE_ID) {
     throw new BrowserError(
       'invalid_argument',
@@ -42,7 +42,7 @@ export function orcadBrowserProfileId(profileId: string | undefined): string {
   return DEFAULT_BROWSER_PROFILE_ID
 }
 
-export function orcadProfileLabel(browserProfileId: string): { id: string; label: string } {
+export function lanydProfileLabel(browserProfileId: string): { id: string; label: string } {
   return {
     id: browserProfileId,
     label: browserProfileId === DEFAULT_BROWSER_PROFILE_ID ? 'Default' : browserProfileId

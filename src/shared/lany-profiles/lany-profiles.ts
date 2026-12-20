@@ -1,28 +1,28 @@
 import './constants'
-import { ORCA_BROWSER_PARTITION } from '../browser/browser-session-partition'
+import { LANY_BROWSER_PARTITION } from '../browser/browser-session-partition'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { HostCopyCode } from '../host-copy/host-copy'
-import type { OrcaCloudCapabilities } from './lany-cloud-capabilities'
-import type { OrcaManagedAuthGateState } from './lany-managed-policy'
+import type { LanyCloudCapabilities } from './lany-cloud-capabilities'
+import type { LanyManagedAuthGateState } from './lany-managed-policy'
 
-export const ORCA_PROFILE_INDEX_SCHEMA_VERSION = 1
-export const DEFAULT_LOCAL_ORCA_PROFILE_ID = 'local-default'
-export const DEFAULT_LOCAL_ORCA_PROFILE_NAME = 'Personal'
+export const LANY_PROFILE_INDEX_SCHEMA_VERSION = 1
+export const DEFAULT_LOCAL_LANY_PROFILE_ID = 'local-default'
+export const DEFAULT_LOCAL_LANY_PROFILE_NAME = 'Personal'
 export {
-  ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
-  ORCA_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL
+  LANY_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
+  LANY_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL
 } from './lany-profile-channels'
-const LEGACY_ORCA_BROWSER_SESSION_PARTITION_PREFIX = 'persist:orca-browser-session-'
+const LEGACY_LANY_BROWSER_SESSION_PARTITION_PREFIX = 'persist:lany-browser-session-'
 
-export type OrcaProfileAvatar = {
+export type LanyProfileAvatar = {
   kind: 'initials'
   initials: string
   color: 'neutral'
 }
 
-export type OrcaProfileKind = 'local' | 'cloud-linked'
+export type LanyProfileKind = 'local' | 'cloud-linked'
 
-export type OrcaProfileCloudSummary = {
+export type LanyProfileCloudSummary = {
   cloudProfileId: string
   userId: string
   email: string
@@ -40,122 +40,122 @@ export type OrcaProfileCloudSummary = {
   unexpectedSignoutEventId?: string
 }
 
-export type OrcaCloudOrgSummary = {
+export type LanyCloudOrgSummary = {
   orgId: string
   name: string
   role?: string
 }
 
-export type { OrcaCloudCapabilities, OrcaCloudCapabilityFlags } from './lany-cloud-capabilities'
+export type { LanyCloudCapabilities, LanyCloudCapabilityFlags } from './lany-cloud-capabilities'
 
-export type OrcaCloudSessionPersistence = 'none' | 'encrypted' | 'memory-only' | 'dev-plaintext'
+export type LanyCloudSessionPersistence = 'none' | 'encrypted' | 'memory-only' | 'dev-plaintext'
 
-export type OrcaProfileAuthState = 'local' | 'unconfigured' | 'connected' | 'reconnect-required'
+export type LanyProfileAuthState = 'local' | 'unconfigured' | 'connected' | 'reconnect-required'
 
-export type OrcaProfileAuthStatus = {
+export type LanyProfileAuthStatus = {
   activeProfileId: string
   configured: boolean
   /** Configured Lany Agent Cloud sign-in origin (e.g. production or staging), when cloud auth is configured. */
   signInOrigin?: string
-  state: OrcaProfileAuthState
-  persistence: OrcaCloudSessionPersistence
-  cloud?: OrcaProfileCloudSummary
-  organizations?: OrcaCloudOrgSummary[]
-  capabilities?: OrcaCloudCapabilities
-  managedGate?: OrcaManagedAuthGateState
+  state: LanyProfileAuthState
+  persistence: LanyCloudSessionPersistence
+  cloud?: LanyProfileCloudSummary
+  organizations?: LanyCloudOrgSummary[]
+  capabilities?: LanyCloudCapabilities
+  managedGate?: LanyManagedAuthGateState
   credentialError?: string
   setupMessage?: string
 }
 
-export type OrcaProfileSummary = {
+export type LanyProfileSummary = {
   id: string
   name: string
-  avatar: OrcaProfileAvatar
-  kind: OrcaProfileKind
+  avatar: LanyProfileAvatar
+  kind: LanyProfileKind
   createdAt: number
   updatedAt: number
   lastOpenedAt: number
-  cloud?: OrcaProfileCloudSummary
+  cloud?: LanyProfileCloudSummary
 }
 
-export type OrcaProfileIndex = {
+export type LanyProfileIndex = {
   schemaVersion: number
   activeProfileId: string
-  profiles: OrcaProfileSummary[]
+  profiles: LanyProfileSummary[]
 }
 
-export type OrcaProfileListState = {
+export type LanyProfileListState = {
   activeProfileId: string
-  profiles: OrcaProfileSummary[]
+  profiles: LanyProfileSummary[]
 }
 
-export type OrcaProfileListResult = OrcaProfileListState & {
+export type LanyProfileListResult = LanyProfileListState & {
   // Gate the multi-profile switcher; default builds use one-profile account menus.
   multiProfileUi: boolean
 }
 
-export type CreateLocalOrcaProfileArgs = {
+export type CreateLocalLanyProfileArgs = {
   name?: string
 }
 
-export type CreateLocalOrcaProfileResult = OrcaProfileListState & {
-  profile: OrcaProfileSummary
+export type CreateLocalLanyProfileResult = LanyProfileListState & {
+  profile: LanyProfileSummary
 }
 
-export type CreateCloudLinkedOrcaProfileArgs = {
+export type CreateCloudLinkedLanyProfileArgs = {
   orgId?: string
   name?: string
 }
 
-export type SwitchOrcaProfileArgs = {
+export type SwitchLanyProfileArgs = {
   profileId: string
 }
 
 /** A committed switch or move always quits; relaunch-failed means the user must reopen Lany Agent. */
-export type OrcaProfileAppExit = 'relaunching' | 'relaunch-failed'
+export type LanyProfileAppExit = 'relaunching' | 'relaunch-failed'
 
-export type SwitchOrcaProfileResult = {
-  status: 'already-active' | OrcaProfileAppExit
+export type SwitchLanyProfileResult = {
+  status: 'already-active' | LanyProfileAppExit
 }
 
-export type TransferOrcaProfileProjectMode = 'move' | 'copy'
+export type TransferLanyProfileProjectMode = 'move' | 'copy'
 
-export type TransferOrcaProfileProjectArgs = {
+export type TransferLanyProfileProjectArgs = {
   sourceProfileId: string
   targetProfileId: string
   repoId: string
-  mode: TransferOrcaProfileProjectMode
+  mode: TransferLanyProfileProjectMode
 }
 
-export type FindOrcaProfileProjectsByPathArgs = {
+export type FindLanyProfileProjectsByPathArgs = {
   path: string
   connectionId?: string | null
   executionHostId?: ExecutionHostId | null
   excludeProfileId?: string | null
 }
 
-export type OrcaProfileProjectPresence = {
+export type LanyProfileProjectPresence = {
   profileId: string
   profileName: string
-  profileKind: OrcaProfileKind
+  profileKind: LanyProfileKind
   repoId: string
   repoName: string
 }
 
-export type FindOrcaProfileProjectsByPathResult = {
-  projects: OrcaProfileProjectPresence[]
+export type FindLanyProfileProjectsByPathResult = {
+  projects: LanyProfileProjectPresence[]
 }
 
-export type TransferOrcaProfileProjectResult =
+export type TransferLanyProfileProjectResult =
   | {
       status: 'transferred'
-      mode: TransferOrcaProfileProjectMode
+      mode: TransferLanyProfileProjectMode
       sourceProfileId: string
       targetProfileId: string
       sourceRepoId: string
       targetRepoId: string
       targetProjectId: string | null
-      appExit?: OrcaProfileAppExit
+      appExit?: LanyProfileAppExit
     }
   | {
       status: 'duplicate-target'
@@ -166,103 +166,103 @@ export type TransferOrcaProfileProjectResult =
     }
 
 /** A sign-in in flight; `link` is set only while the browser has not answered yet. */
-export type OrcaCloudSignInProgress = { link: string | null }
+export type LanyCloudSignInProgress = { link: string | null }
 
-export type ConnectCurrentOrcaProfileResult =
+export type ConnectCurrentLanyProfileResult =
   | {
       status: 'connected'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
       activeProfileId: string
-      profiles: OrcaProfileSummary[]
+      profiles: LanyProfileSummary[]
     }
   | {
       status: 'unconfigured'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
     }
   | {
       status: 'cancelled'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
     }
   | {
       status: 'timed-out'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
     }
   | {
       status: 'failed'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
       error: string
       /** A HOST_COPY code for `error`, so a client can show it in its own language. */
       errorCode?: HostCopyCode
       errorParams?: Record<string, string>
     }
 
-export type CreateCloudLinkedOrcaProfileResult =
+export type CreateCloudLinkedLanyProfileResult =
   | {
       status: 'created'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
       activeProfileId: string
-      profiles: OrcaProfileSummary[]
-      profile: OrcaProfileSummary
+      profiles: LanyProfileSummary[]
+      profile: LanyProfileSummary
     }
   | {
       status: 'unconfigured' | 'reconnect-required'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
     }
   | {
       status: 'failed'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
       error: string
     }
 
-export type SignOutCurrentOrcaProfileResult = {
+export type SignOutCurrentLanyProfileResult = {
   status: 'signed-out'
-  auth: OrcaProfileAuthStatus
+  auth: LanyProfileAuthStatus
   activeProfileId: string
-  profiles: OrcaProfileSummary[]
+  profiles: LanyProfileSummary[]
 }
 
-export type SelectOrcaProfileOrgArgs = {
+export type SelectLanyProfileOrgArgs = {
   orgId: string
 }
 
-export type SelectOrcaProfileOrgResult =
+export type SelectLanyProfileOrgResult =
   | {
       status: 'selected'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
       activeProfileId: string
-      profiles: OrcaProfileSummary[]
+      profiles: LanyProfileSummary[]
     }
   | {
       status: 'unconfigured' | 'reconnect-required'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
     }
   | {
       status: 'failed'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
       error: string
     }
 
-export type RefreshCurrentOrcaProfileAuthResult =
+export type RefreshCurrentLanyProfileAuthResult =
   | {
       status: 'refreshed'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
       activeProfileId: string
-      profiles: OrcaProfileSummary[]
+      profiles: LanyProfileSummary[]
     }
   | {
       status: 'local' | 'unconfigured' | 'reconnect-required'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
     }
   | {
       status: 'failed'
-      auth: OrcaProfileAuthStatus
+      auth: LanyProfileAuthStatus
       error: string
     }
 
-export function createDefaultLocalOrcaProfile(now: number): OrcaProfileSummary {
+export function createDefaultLocalLanyProfile(now: number): LanyProfileSummary {
   return {
-    id: DEFAULT_LOCAL_ORCA_PROFILE_ID,
-    name: DEFAULT_LOCAL_ORCA_PROFILE_NAME,
+    id: DEFAULT_LOCAL_LANY_PROFILE_ID,
+    name: DEFAULT_LOCAL_LANY_PROFILE_NAME,
     avatar: { kind: 'initials', initials: 'P', color: 'neutral' },
     kind: 'local',
     createdAt: now,
@@ -280,26 +280,26 @@ function profilePartitionHash(value: string): string {
   return (hash >>> 0).toString(16).padStart(8, '0')
 }
 
-export function getOrcaProfileBrowserPartitionSegment(profileId: string): string {
+export function getLanyProfileBrowserPartitionSegment(profileId: string): string {
   const safe = profileId.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 48) || 'profile'
   return `${safe}-${profilePartitionHash(profileId)}`
 }
 
-export function getOrcaProfileBrowserDefaultPartition(profileId: string): string {
-  if (profileId === DEFAULT_LOCAL_ORCA_PROFILE_ID) {
-    return ORCA_BROWSER_PARTITION
+export function getLanyProfileBrowserDefaultPartition(profileId: string): string {
+  if (profileId === DEFAULT_LOCAL_LANY_PROFILE_ID) {
+    return LANY_BROWSER_PARTITION
   }
-  return `persist:orca-profile-${getOrcaProfileBrowserPartitionSegment(profileId)}-browser-default`
+  return `persist:lany-profile-${getLanyProfileBrowserPartitionSegment(profileId)}-browser-default`
 }
 
-export function getOrcaProfileBrowserSessionPartition(
+export function getLanyProfileBrowserSessionPartition(
   profileId: string,
   browserSessionProfileId: string
 ): string {
-  if (profileId === DEFAULT_LOCAL_ORCA_PROFILE_ID) {
-    return `${LEGACY_ORCA_BROWSER_SESSION_PARTITION_PREFIX}${browserSessionProfileId}`
+  if (profileId === DEFAULT_LOCAL_LANY_PROFILE_ID) {
+    return `${LEGACY_LANY_BROWSER_SESSION_PARTITION_PREFIX}${browserSessionProfileId}`
   }
-  return `persist:orca-profile-${getOrcaProfileBrowserPartitionSegment(
+  return `persist:lany-profile-${getLanyProfileBrowserPartitionSegment(
     profileId
   )}-browser-session-${browserSessionProfileId}`
 }

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { BackendServiceCleanup } from '../backend/service-composition'
 import { runHostedPRRead } from '../github/pull-requests/refresh/pr-refresh-coordinator'
-import { startOrcadStats } from '../lanyd/host-runtime/lanyd-stats'
+import { startLanydStats } from '../lanyd/host-runtime/lanyd-stats'
 
 describe('headless PR refresh stats feed', () => {
   const dirs: string[] = []
@@ -20,7 +20,7 @@ describe('headless PR refresh stats feed', () => {
   })
 
   it('counts registered background PR discoveries once per URL on headless hosts and unsubscribes on cleanup', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-lanyd-stats-'))
+    const dir = mkdtempSync(join(tmpdir(), 'lany-lanyd-stats-'))
     dirs.push(dir)
     const repos = [
       {
@@ -31,7 +31,7 @@ describe('headless PR refresh stats feed', () => {
         addedAt: 1
       }
     ]
-    const stats = startOrcadStats(
+    const stats = startLanydStats(
       dir,
       {
         subscribeEnrichedStatus: () => () => {},
@@ -45,7 +45,7 @@ describe('headless PR refresh stats feed', () => {
       number: 42,
       title: 'Fix stats',
       state: 'open' as const,
-      url: 'https://github.com/stablyai/orca/pull/42',
+      url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/42',
       checksStatus: 'pending' as const,
       headBranch: 'fix-stats',
       baseBranch: 'main',
@@ -70,7 +70,11 @@ describe('headless PR refresh stats feed', () => {
       { ...candidate, repoId: 'other', repoPath: join(dir, 'unregistered') },
       async () => ({
         kind: 'found',
-        pr: { ...pr, number: 43, url: 'https://github.com/stablyai/orca/pull/43' },
+        pr: {
+          ...pr,
+          number: 43,
+          url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/43'
+        },
         fetchedAt: 3
       })
     )
@@ -81,7 +85,11 @@ describe('headless PR refresh stats feed', () => {
     }
     await runHostedPRRead(candidate, async () => ({
       kind: 'found',
-      pr: { ...pr, number: 44, url: 'https://github.com/stablyai/orca/pull/44' },
+      pr: {
+        ...pr,
+        number: 44,
+        url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/44'
+      },
       fetchedAt: 4
     }))
     expect(stats.getSummary().totalPRsCreated).toBe(1)

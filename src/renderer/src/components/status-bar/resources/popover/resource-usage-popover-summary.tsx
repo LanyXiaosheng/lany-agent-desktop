@@ -177,7 +177,7 @@ export function renderDaemonUnreachableBanner(
 }
 
 const OWNER_SWATCH_CLS = {
-  orca: 'bg-blue-500 dark:bg-blue-400',
+  lany: 'bg-blue-500 dark:bg-blue-400',
   browsers: 'bg-violet-500 dark:bg-violet-400',
   agents: 'bg-teal-500 dark:bg-teal-400',
   yourProcesses: 'bg-foreground/45',
@@ -185,7 +185,7 @@ const OWNER_SWATCH_CLS = {
 } as const
 
 function visibleOwners(split: ResourceOwnerSplit): readonly ResourceOwnerKey[] {
-  const owners: ResourceOwnerKey[] = ['orca']
+  const owners: ResourceOwnerKey[] = ['lany']
   if (split.browsers) {
     owners.push('browsers')
   }
@@ -210,31 +210,31 @@ function safeBytes(value: number | undefined): number {
 }
 
 function getResourceMemoryBar(split: ResourceOwnerSplit, hostTotalMemory?: number) {
-  const orca = safeBytes(split.orca.memory)
+  const lany = safeBytes(split.lany.memory)
   const browsers = safeBytes(split.browsers?.memory)
   const agents = safeBytes(split.agents.memory)
   const yourProcesses = safeBytes(split.yourProcesses.memory)
   const teammates = safeBytes(split.teammates?.memory)
-  const trackedBytes = orca + browsers + agents + yourProcesses + teammates
+  const trackedBytes = lany + browsers + agents + yourProcesses + teammates
   const hostBytes = safeBytes(hostTotalMemory)
   // Shared pages can make the tracked sum exceed physical RAM.
   const scale = Math.max(hostBytes, trackedBytes) || 1
-  const orcaPct = (orca / scale) * 100
-  const browsersPct = Math.min(100 - orcaPct, (browsers / scale) * 100)
-  const agentsPct = Math.min(100 - (orcaPct + browsersPct), (agents / scale) * 100)
+  const lanyPct = (lany / scale) * 100
+  const browsersPct = Math.min(100 - lanyPct, (browsers / scale) * 100)
+  const agentsPct = Math.min(100 - (lanyPct + browsersPct), (agents / scale) * 100)
   const otherPct = Math.min(
-    100 - (orcaPct + browsersPct + agentsPct),
+    100 - (lanyPct + browsersPct + agentsPct),
     (yourProcesses / scale) * 100
   )
   const teammatesPct = Math.min(
-    100 - (orcaPct + browsersPct + agentsPct + otherPct),
+    100 - (lanyPct + browsersPct + agentsPct + otherPct),
     (teammates / scale) * 100
   )
   return {
     trackedBytes,
     hostBytes,
     widths: {
-      orca: orcaPct,
+      lany: lanyPct,
       browsers: browsersPct,
       agents: agentsPct,
       yourProcesses: otherPct,
@@ -244,7 +244,7 @@ function getResourceMemoryBar(split: ResourceOwnerSplit, hostTotalMemory?: numbe
 }
 
 const UNKNOWN_SPLIT: ResourceOwnerSplit = {
-  orca: { memory: 0 },
+  lany: { memory: 0 },
   agents: { memory: 0 },
   yourProcesses: { memory: 0 }
 }

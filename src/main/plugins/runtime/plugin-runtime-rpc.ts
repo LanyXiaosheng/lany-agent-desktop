@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { RpcDispatcher, type DispatcherOptions } from '../../runtime/rpc/dispatcher'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import type { PluginRuntimeRpc } from '../workers/host-api/plugin-host-runtime-call'
 
 /** An error the runtime answered, with its code (`selector_not_found`, ...); `cause` is what the
@@ -20,7 +20,7 @@ export class PluginRuntimeRpcError extends Error {
  * plugin's workspace actions run the same code on the host that owns the workspace.
  */
 export function pluginRuntimeRpc(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   methods: DispatcherOptions['methods'],
   lazyGroups?: DispatcherOptions['lazyGroups']
 ): PluginRuntimeRpc {

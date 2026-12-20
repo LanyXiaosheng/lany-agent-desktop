@@ -11,7 +11,7 @@ import { WatcherProcessSupervisor } from '../../ipc/filesystem/watcher-process/s
 import { awaitRustSidecarProbe } from '../../ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-child-launch'
 import { isWatcherProcessFailure } from '../../ipc/filesystem/watcher-process/parcel-watcher-process-failure'
 import { resolveWatcherProcessEntryPath } from '../../ipc/filesystem/watcher-process/parcel-watcher-entry-path'
-import { resolveOrcadInstallRoot } from '../host-runtime/lanyd-app-paths'
+import { resolveLanydInstallRoot } from '../host-runtime/lanyd-app-paths'
 import {
   isWindowsProcessTableAvailable,
   isWindowsProcessStartTimeAvailable,
@@ -23,7 +23,7 @@ import { WindowsProcessTableTimeoutError } from '../../windows/windows-process-t
 // Antivirus and cold arm64 conpty startup can exceed the steady-state budget.
 const WINDOWS_FIRST_PTY_PROBE_TIMEOUT_MS = 15_000
 
-export async function preflightOrcadNativeRuntime(
+export async function preflightLanydNativeRuntime(
   options: { nativeFeatures?: boolean } = {}
 ): Promise<void> {
   if (process.platform === 'win32') {
@@ -41,11 +41,11 @@ export async function preflightOrcadNativeRuntime(
   }
   // Ensure the async Rust sidecar probe settles before the first watcher subscribe.
   const rustSidecar = await awaitRustSidecarProbe()
-  const directory = await mkdtemp(join(tmpdir(), 'orca-native-ready-'))
+  const directory = await mkdtemp(join(tmpdir(), 'lany-native-ready-'))
   const supervisor = new WatcherProcessSupervisor({
     ...(rustSidecar
       ? {}
-      : { entryPath: resolveWatcherProcessEntryPath(resolveOrcadInstallRoot(), false) }),
+      : { entryPath: resolveWatcherProcessEntryPath(resolveLanydInstallRoot(), false) }),
     useInProcessVitestFallback: false
   })
   const cancellation = new AbortController()

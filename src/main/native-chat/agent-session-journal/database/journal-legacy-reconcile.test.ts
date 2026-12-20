@@ -47,7 +47,7 @@ function turn(itemId: string, seq: number): ItemRow {
 }
 
 /** An older Lany Agent's writable open, adding a chat with its record, tab and saved history. */
-function olderOrcaChat(original: Database.Database, sessionId: string, history: JournalRow[]) {
+function olderLanyChat(original: Database.Database, sessionId: string, history: JournalRow[]) {
   runJournalTransaction(original, () => {
     publishJournalSessionEpoch(original, { sessionId, workspaceId: 'workspace' }, 'epoch')
     history.forEach((row) => insertJournalRow(original, sessionId, row))
@@ -101,13 +101,13 @@ function items(db: Database.Database, sessionId: string): string[] {
 }
 
 it('keeps every chat and turn an older Lany Agent saved after a downgrade, without changing either side', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'converted', rows)
-  olderOrcaChat(original, 'unopened', rows)
-  olderOrcaChat(original, 'closed', rows)
+  olderLanyChat(original, 'converted', rows)
+  olderLanyChat(original, 'unopened', rows)
+  olderLanyChat(original, 'closed', rows)
   original
     .prepare('INSERT INTO agent_session_records VALUES(?,?)')
     .run('empty', JSON.stringify({ sessionId: 'empty', lease: { sessionId: 'empty' } }))
@@ -132,7 +132,7 @@ it('keeps every chat and turn an older Lany Agent saved after a downgrade, witho
       .prepare('INSERT INTO agent_session_attachment_claims VALUES(?,?,?)')
       .run('older-upload', 'converted', 100)
   })
-  olderOrcaChat(original, 'started-older', [rows[0], turn('started-turn', 2)])
+  olderLanyChat(original, 'started-older', [rows[0], turn('started-turn', 2)])
   original.pragma('wal_checkpoint(TRUNCATE)')
   const originalBytes = createHash('sha256')
     .update(readFileSync(journalDatabasePath(root)))
@@ -197,11 +197,11 @@ it('keeps every chat and turn an older Lany Agent saved after a downgrade, witho
 })
 
 it('fills in revisions for chats converted before they were kept, then still keeps later turns', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'converted', rows)
+  olderLanyChat(original, 'converted', rows)
   original.pragma('wal_checkpoint(TRUNCATE)')
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
@@ -265,12 +265,12 @@ function tabbedChats(db: Database.Database): string[] {
 }
 
 it('keeps closed chats closed and adds no copies when a file from before revisions were kept upgrades', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
   for (let index = 0; index < 100; index += 1) {
-    olderOrcaChat(original, `chat-${index}`, rows)
+    olderLanyChat(original, `chat-${index}`, rows)
   }
   original.prepare("DELETE FROM agent_session_tabs WHERE session_id!='chat-0'").run()
   const first = await upgrade(root)
@@ -296,14 +296,14 @@ it('keeps closed chats closed and adds no copies when a file from before revisio
 })
 
 it('keeps only what an older Lany Agent wrote after a file from before revisions were kept copied it', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'open', rows)
-  olderOrcaChat(original, 'closed', rows)
-  olderOrcaChat(original, 'idle', rows)
-  olderOrcaChat(original, 'converted', rows)
+  olderLanyChat(original, 'open', rows)
+  olderLanyChat(original, 'closed', rows)
+  olderLanyChat(original, 'idle', rows)
+  olderLanyChat(original, 'converted', rows)
   original
     .prepare('INSERT INTO agent_session_records VALUES(?,?)')
     .run('empty', JSON.stringify({ sessionId: 'empty', lease: { sessionId: 'empty' } }))
@@ -320,7 +320,7 @@ it('keeps only what an older Lany Agent wrote after a file from before revisions
 
   // The older Lany Agent continues one converted chat and starts another.
   insertJournalRow(original, 'converted', turn('older-turn', tip + 1))
-  olderOrcaChat(original, 'started-older', [rows[0], turn('started-turn', 2)])
+  olderLanyChat(original, 'started-older', [rows[0], turn('started-turn', 2)])
   const known = ['closed', 'converted', 'idle', 'open', 'started-older']
   const compared = await upgrade(root)
   // With no revision to compare, the open reads no history; a background pass compares it.
@@ -359,11 +359,11 @@ it('keeps only what an older Lany Agent wrote after a file from before revisions
 })
 
 it('keeps a message an older Lany Agent queued in a chat from before revisions were kept', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'queued', rows)
+  olderLanyChat(original, 'queued', rows)
   const first = await upgrade(root)
   expect(await first.convert('queued')).toBe('epoch')
   asOlderChatStore(first.db)
@@ -401,13 +401,13 @@ it('keeps a message an older Lany Agent queued in a chat from before revisions w
 })
 
 it('records a chat it cannot keep and does not retry it until the older Lany Agent writes it again', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'kept', rows)
+  olderLanyChat(original, 'kept', rows)
   await (await upgrade(root)).close()
-  olderOrcaChat(original, 'refused', [rows[0], turn('refused-turn', 2)])
+  olderLanyChat(original, 'refused', [rows[0], turn('refused-turn', 2)])
   original.pragma('wal_checkpoint(TRUNCATE)')
 
   const blocked = openJournalDomainDatabase(journalDomainDatabasePath(root)).db
@@ -438,11 +438,11 @@ it('records a chat it cannot keep and does not retry it until the older Lany Age
 })
 
 it('keeps a fresh copy when another build readied a copy before its history converted here', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'converted', rows)
+  olderLanyChat(original, 'converted', rows)
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   await first.close()
@@ -473,11 +473,11 @@ it('keeps a fresh copy when another build readied a copy before its history conv
 })
 
 it('leaves a copy whose history failed to convert to an open, not to every idle pass', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'converted', rows)
+  olderLanyChat(original, 'converted', rows)
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   await first.close()
@@ -516,14 +516,14 @@ it('leaves a copy whose history failed to convert to an open, not to every idle 
 it.each(['ABORT', 'ROLLBACK'] as const)(
   'isolates a %s claim refusal and retains recovery across launches',
   async (mode) => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+    const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
     cleanup.push(() => rmSync(root, { recursive: true, force: true }))
     const { db: original } = openJournalDatabase(journalDatabasePath(root))
     cleanup.push(() => original.close())
-    olderOrcaChat(original, 'existing', rows)
+    olderLanyChat(original, 'existing', rows)
     await (await upgrade(root)).close()
     for (const id of ['before', 'rejected', 'after']) {
-      olderOrcaChat(original, id, [rows[0], turn(`${id}-turn`, 2)])
+      olderLanyChat(original, id, [rows[0], turn(`${id}-turn`, 2)])
       original
         .prepare('INSERT INTO agent_session_attachment_claims VALUES(?,?,?)')
         .run(`upload-${id}`, id, 100)
@@ -563,7 +563,7 @@ it.each(['ABORT', 'ROLLBACK'] as const)(
     ).toMatchObject({ error: 'upload unavailable' })
     kept.db.exec('DROP TRIGGER refuse_claim')
     await kept.close()
-    olderOrcaChat(original, 'later', [rows[0], turn('later-turn', 2)])
+    olderLanyChat(original, 'later', [rows[0], turn('later-turn', 2)])
     original.pragma('wal_checkpoint(TRUNCATE)')
 
     const again = await upgrade(root)
@@ -620,11 +620,11 @@ it.each(['ABORT', 'ROLLBACK'] as const)(
 )
 
 it('keeps attachment-only claims even when the original history is unchanged', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'existing', rows)
+  olderLanyChat(original, 'existing', rows)
   await (await upgrade(root)).close()
   original
     .prepare('INSERT INTO agent_session_attachment_claims VALUES(?,?,?)')
@@ -644,11 +644,11 @@ it('keeps attachment-only claims even when the original history is unchanged', a
 })
 
 it('keeps the original upload custody when a forced copy cannot be adopted', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'converted', rows)
+  olderLanyChat(original, 'converted', rows)
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   first.db
@@ -695,11 +695,11 @@ it('keeps the original upload custody when a forced copy cannot be adopted', asy
 })
 
 it('queues a history compare even when the chat has a refused claim', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'converted', rows)
+  olderLanyChat(original, 'converted', rows)
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   asOlderChatStore(first.db)
@@ -720,14 +720,14 @@ it('queues a history compare even when the chat has a refused claim', async () =
 })
 
 it('records a failed chat even when the original changes during reconciliation', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'existing', rows)
+  olderLanyChat(original, 'existing', rows)
   await (await upgrade(root)).close()
-  olderOrcaChat(original, 'rejected', [rows[0], turn('rejected-turn', 2)])
-  olderOrcaChat(original, 'after', [rows[0], turn('after-turn', 2)])
+  olderLanyChat(original, 'rejected', [rows[0], turn('rejected-turn', 2)])
+  olderLanyChat(original, 'after', [rows[0], turn('after-turn', 2)])
   original.pragma('wal_checkpoint(TRUNCATE)')
   const { db } = openJournalDomainDatabase(journalDomainDatabasePath(root))
   cleanup.push(() => db.close())
@@ -757,13 +757,13 @@ it('records a failed chat even when the original changes during reconciliation',
 })
 
 it('releases failed custody holds after the older store removes the chat', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'existing', rows)
+  olderLanyChat(original, 'existing', rows)
   await (await upgrade(root)).close()
-  olderOrcaChat(original, 'rejected', [rows[0], turn('rejected-turn', 2)])
+  olderLanyChat(original, 'rejected', [rows[0], turn('rejected-turn', 2)])
   original
     .prepare('INSERT INTO agent_session_attachment_claims VALUES(?,?,?)')
     .run('held-upload', 'rejected', 100)
@@ -789,11 +789,11 @@ it('releases failed custody holds after the older store removes the chat', async
 })
 
 it('clears a failure an earlier build saved when a damaged original could not read the chat', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
-  olderOrcaChat(original, 'kept', rows)
+  olderLanyChat(original, 'kept', rows)
   const first = await upgrade(root)
   // What a build before the damage check saved for each chat of a file missing journal_sessions.
   first.db
@@ -804,7 +804,7 @@ it('clears a failure an earlier build saved when a damaged original could not re
     )
   await first.close()
   // The repaired original is written again, and the chat reads at the revision shown here.
-  olderOrcaChat(original, 'later', rows)
+  olderLanyChat(original, 'later', rows)
   original.pragma('wal_checkpoint(TRUNCATE)')
   const repaired = await upgrade(root)
   cleanup.push(repaired.close)

@@ -3,8 +3,8 @@
 // item mail carrying the owner's answer to a question the chat asked during such a turn.
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { MessageRow } from '../../db/orchestration-records'
-import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-lany-session-id'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address'
+import { canonicalLanySessionId } from '../../addressing/session-lineage/canonical-lany-session-id'
+import { isLanySessionId } from '../../../../../shared/agent-session/identity/lany-session-address'
 import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
 
 /** The request a reply answers: its answer payload names it, else its thread is it. */
@@ -32,9 +32,9 @@ function answeredRequestId(
 
 const sameSession = (a: string, b: string): boolean =>
   a === b ||
-  (isOrcaSessionId(a) &&
-    isOrcaSessionId(b) &&
-    canonicalOrcaSessionId(a) === canonicalOrcaSessionId(b))
+  (isLanySessionId(a) &&
+    isLanySessionId(b) &&
+    canonicalLanySessionId(a) === canonicalLanySessionId(b))
 
 /** Whether Lany Agent's item mail carries the owner's answer to a question the reading chat asked; item
  *  mail answers no request, so this is its whole check. */

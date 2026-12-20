@@ -39,7 +39,7 @@ afterEach(async () => {
 })
 
 describe('plugin install trust', () => {
-  const official = 'https://github.com/stablyai/orca-plugins.git'
+  const official = 'https://github.com/LanyXiaosheng/lany-plugins.git'
   const marketplace = (url: string, plugin: string): PluginInstallSource => ({
     kind: 'marketplace',
     marketplace: { url, ref: 'main', resolvedCommit: 'a'.repeat(40) },
@@ -50,23 +50,27 @@ describe('plugin install trust', () => {
 
   it.each<[string, PluginInstallSource, boolean]>([
     [
-      'stablyai.lany-secrets',
-      marketplace(official, 'git@github.com:stablyai/orca-secrets.git'),
+      'lanyxiaosheng.lany-secrets',
+      marketplace(official, 'git@github.com:LanyXiaosheng/lany-secrets.git'),
       true
     ],
-    ['openai.tools', marketplace(official, 'https://github.com/stablyai/tools.git'), true],
-    ['stablyai.lany-secrets', marketplace(official, 'https://github.com/attacker/x.git'), false],
+    ['openai.tools', marketplace(official, 'https://github.com/LanyXiaosheng/tools.git'), true],
     [
-      'stablyai.lany-secrets',
+      'lanyxiaosheng.lany-secrets',
+      marketplace(official, 'https://github.com/attacker/x.git'),
+      false
+    ],
+    [
+      'lanyxiaosheng.lany-secrets',
       marketplace(
         'https://github.com/acme/plugins.git',
-        'https://github.com/stablyai/orca-secrets.git'
+        'https://github.com/LanyXiaosheng/lany-secrets.git'
       ),
       false
     ],
     [
-      'stablyai.tools',
-      { kind: 'git', url: 'https://github.com/stablyai/tools.git', ref: '' },
+      'lanyxiaosheng.tools',
+      { kind: 'git', url: 'https://github.com/LanyXiaosheng/tools.git', ref: '' },
       false
     ],
     [
@@ -83,13 +87,13 @@ describe('plugin install trust', () => {
   it('rejects locally installed reserved identities before publication', async () => {
     const sourcePath = await tempRoot('lany-reserved-plugin-')
     const pluginsDir = await tempRoot('lany-plugin-installs-')
-    await writePlugin(sourcePath, 'stablyai', 'lany-skills')
+    await writePlugin(sourcePath, 'lanyxiaosheng', 'lany-skills')
 
     await expect(
       installPluginFromLocalPath({ pluginsDir, sourcePath, hostVersion: '1.4.0' })
     ).resolves.toEqual({
       ok: false,
-      error: refused('stablyai.lany-skills')
+      error: refused('lanyxiaosheng.lany-skills')
     })
     await expect(readPluginLockfile(pluginsDir)).resolves.toEqual({ version: 1, plugins: {} })
   })
@@ -97,20 +101,20 @@ describe('plugin install trust', () => {
   it('allows the app-bundled path only for the complete official identity', async () => {
     const sourcePath = await tempRoot('lany-bundled-plugin-')
     const pluginsDir = await tempRoot('lany-plugin-installs-')
-    await writePlugin(sourcePath, 'stablyai', 'lany-skills')
+    await writePlugin(sourcePath, 'lanyxiaosheng', 'lany-skills')
 
     const result = await installBundledPlugin({
       pluginsDir,
       sourcePath,
       hostVersion: '1.4.0',
-      expectedPluginKey: 'stablyai.lany-skills'
+      expectedPluginKey: 'lanyxiaosheng.lany-skills'
     })
 
-    expect(result).toMatchObject({ ok: true, pluginKey: 'stablyai.lany-skills' })
+    expect(result).toMatchObject({ ok: true, pluginKey: 'lanyxiaosheng.lany-skills' })
     const lock = await readPluginLockfile(pluginsDir)
-    expect(lock.plugins['stablyai.lany-skills']?.source).toEqual({
+    expect(lock.plugins['lanyxiaosheng.lany-skills']?.source).toEqual({
       kind: 'bundled',
-      bundleId: 'stablyai.lany-skills'
+      bundleId: 'lanyxiaosheng.lany-skills'
     })
   })
 

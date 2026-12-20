@@ -2,10 +2,10 @@ import { afterEach, expect, it } from 'vitest'
 import type { ExternalConversationLink } from '../../../../../shared/connectors/external-conversation-link'
 import type { AgentJournalMessageItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import {
-  formatOrcaSessionAddress,
-  type OrcaSessionId
+  formatLanySessionAddress,
+  type LanySessionId
 } from '../../../../../shared/agent-session/identity/lany-session-address'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { testLanySessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { ChatTurns } from '../../../../external-conversations/external-conversation-chat-turns'
 import type { ConversationEvent } from '../../../../external-conversations/external-conversation-events'
 import { chatMailPlace } from '../../../../external-conversations/external-conversation-links'
@@ -19,9 +19,9 @@ import { escalateChatWorkerError } from './chat-worker-error-escalation'
 
 // A request-linked worker errors without reporting: the bot's reopened turn answers where it was asked.
 
-const BOT = testOrcaSessionId('8d2e4f60-1a3b-4c5d-9e7f-0a1b2c3d4e5f')
-const OTHER_BOT = testOrcaSessionId('5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e')
-const WORKER = testOrcaSessionId('3c1f7a2e-9b4d-4e6a-8f20-6d5b1c9e7a41')
+const BOT = testLanySessionId('8d2e4f60-1a3b-4c5d-9e7f-0a1b2c3d4e5f')
+const OTHER_BOT = testLanySessionId('5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e')
+const WORKER = testLanySessionId('3c1f7a2e-9b4d-4e6a-8f20-6d5b1c9e7a41')
 const THREAD: ExternalConversationLink = {
   source: 'slack',
   externalId: 'T0TEAM:C0CHANNEL:1.0:U0BOT',
@@ -60,7 +60,7 @@ afterEach(() => {
 /** The one escalation Lany Agent sends when the worker's turn errors, as the bot chat bound to `link` reads it. */
 async function workerErrorMail(
   link: ExternalConversationLink,
-  creator: OrcaSessionId,
+  creator: LanySessionId,
   turnSource?: 'connector',
   settledBeforeDelivery = false
 ): Promise<{ opener: AgentJournalMessageItem; answersThere: boolean | undefined }> {
@@ -71,13 +71,13 @@ async function workerErrorMail(
     objective: 'answer the thread',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: BOT
+    coordinatorLanySessionId: BOT
   })
   const task = database.createTask({ runId: run.id, spec: 'fix the build' })
   const dispatch = database.createDispatchContext({
     taskId: task.id,
-    assigneeHandle: formatOrcaSessionAddress(WORKER),
-    creator: { kind: 'session', orcaSessionId: creator, ...(turnSource ? { turnSource } : {}) },
+    assigneeHandle: formatLanySessionAddress(WORKER),
+    creator: { kind: 'session', lanySessionId: creator, ...(turnSource ? { turnSource } : {}) },
     maxDepth: Number.MAX_SAFE_INTEGER
   })
   const deps = { getDb: () => database, notify: () => {}, isWaitingForMail: () => false }

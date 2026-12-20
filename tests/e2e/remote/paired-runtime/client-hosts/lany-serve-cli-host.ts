@@ -1,7 +1,7 @@
 // Launch the real CLI so runtime selection exercises its lanyd default and Electron override/fallback.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 import { createElectronHomeIsolation } from '../../../desktop/electron-fixtures/electron-home-isolation'
 import { getE2ECompletedOnboardingProfile } from '../../../desktop/electron-fixtures/e2e-completed-onboarding-profile'
 import { resolveElectronExecutable } from '../../../desktop/daemon-lifecycle/daemon-generation-runtime-fixture'
@@ -39,17 +39,17 @@ export function cliServeProfile(parent: string): { userDataDir: string; env: Nod
   // The lock flag makes e2e builds take the profile lock this test reads, as the host helper does.
   const isolation = isolatedServeProfile(userDataDir, {
     NODE_ENV: 'development',
-    ORCA_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1',
-    ORCA_E2E_HEADLESS: '1'
+    LANY_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1',
+    LANY_E2E_HEADLESS: '1'
   })
   return {
     userDataDir,
     env: {
       ...isolation.env,
       // How `lany serve` from a dev checkout finds its app (config/scripts/lany-dev.mjs).
-      ORCA_APP_EXECUTABLE: resolveElectronExecutable(process.cwd()),
-      ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT: '1',
-      ORCA_USER_DATA_PATH: userDataDir
+      LANY_APP_EXECUTABLE: resolveElectronExecutable(process.cwd()),
+      LANY_APP_EXECUTABLE_NEEDS_APP_ROOT: '1',
+      LANY_USER_DATA_PATH: userDataDir
     }
   }
 }

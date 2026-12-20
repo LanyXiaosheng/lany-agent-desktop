@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { OrcaRuntimeService } from '../../../lany-runtime'
+import { LanyRuntimeService } from '../../../lany-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
 import { getDefaultWorkspaceSession } from '../../../../../shared/lany-profiles/constants'
 import type { RuntimeNotifier } from '../../../client/events/runtime-notifier-contract'
@@ -93,7 +93,7 @@ it.each([100, 1_000])(
       })
     }
     const session = { ...getDefaultWorkspaceSession(), sleepingAgentSessionsByPaneKey }
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LanyRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: () => session,
         getWorkspaceSessionHostIds: () => ['local'],
@@ -155,7 +155,7 @@ it.each([1_000, 10_000])(
       ...getDefaultWorkspaceSession(),
       sleepingAgentSessionsByPaneKey: { [record.paneKey]: record }
     }
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LanyRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: () => session,
         getWorkspaceSessionHostIds: () => ['local'],
@@ -203,7 +203,7 @@ it.each([100, 1_000])(
   'with nobody asleep, %i mail reads do no sleeping-mail lookups',
   async (reads) => {
     const db = new OrchestrationDb(':memory:')
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LanyRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: () => getDefaultWorkspaceSession(),
         getWorkspaceSessionHostIds: () => ['local'],
@@ -226,7 +226,7 @@ it.each([100, 1_000])(
       const prepare = vi.spyOn(db.db, 'prepare')
 
       for (const id of ids) {
-        db.markAsRead([id], { kind: 'orca' })
+        db.markAsRead([id], { kind: 'lany' })
       }
 
       expect(
@@ -249,7 +249,7 @@ it.each([100, 1_000])(
       sleepingAgentSessionsByPaneKey[record.paneKey] = { ...record, restoreOnTabOpenOnly: false }
     }
     const session = { ...getDefaultWorkspaceSession(), sleepingAgentSessionsByPaneKey }
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LanyRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: () => session,
         getWorkspaceSessionHostIds: () => ['local'],
@@ -293,7 +293,7 @@ it.each([50, 500])(
       db.insertMessage({ runId: run.id, from: 'worker', to: `run:${run.id}`, subject: 'x' })
     }
     const session = { ...getDefaultWorkspaceSession(), sleepingAgentSessionsByPaneKey }
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LanyRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: () => session,
         getWorkspaceSessionHostIds: () => ['local'],
@@ -385,7 +385,7 @@ it.each([100, 1_000])(
       db.insertMessage({ runId: run.id, from: 'worker', to: `run:${run.id}`, subject: 'owed' })
     }
     const session = { ...getDefaultWorkspaceSession(), sleepingAgentSessionsByPaneKey }
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LanyRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: () => session,
         getWorkspaceSessionHostIds: () => ['local'],
@@ -436,7 +436,7 @@ it.each([100, 1_000])(
       db.insertMessage({ runId: run.id, from: 'worker', to: `run:${run.id}`, subject: 'owed' })
     }
     const session = { ...getDefaultWorkspaceSession(), sleepingAgentSessionsByPaneKey }
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LanyRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: () => session,
         getWorkspaceSessionHostIds: () => ['local'],
@@ -502,7 +502,7 @@ it.each([100, 500])(
       ],
       [hostA, { ...getDefaultWorkspaceSession(), sleepingAgentSessionsByPaneKey: onA }]
     ])
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LanyRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: (host) =>
           sessions.get(host === hostA ? hostA : 'local') ?? getDefaultWorkspaceSession(),

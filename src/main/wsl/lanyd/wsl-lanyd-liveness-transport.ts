@@ -3,7 +3,7 @@
  * re-proves it runs past any stop heard since the supervisor's running read, then makes its one
  * wsl.exe under a stop fence, so a terminate heard meanwhile cannot have it boot the distro (E9).
  */
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import {
   readSettledConfirmedRunningWslDistros,
   wasWslDistroLastSeenRunningSettled,
@@ -13,11 +13,11 @@ import { isWslUserActFor } from '../discovery/wsl-user-act-scope'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { fenceTransportOnStop, openWslConnectStopFence } from './wsl-lanyd-connect-stop-fence'
 import {
-  createWslOrcadHostTransport,
-  type WslOrcadHostTransport,
-  type WslOrcadHostTransportOptions
+  createWslLanydHostTransport,
+  type WslLanydHostTransport,
+  type WslLanydHostTransportOptions
 } from './wsl-lanyd-host-transport'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
 import { confirmsRunning } from './wsl-lanyd-liveness-evidence'
 
 /**
@@ -37,12 +37,12 @@ async function provenRunningPastStops(distro: string): Promise<boolean> {
 
 /** `refused` answers for a read the fence or the running re-check turned away. */
 export async function withStopFencedWslLivenessTransport<T>(
-  target: WslOrcadHostTarget,
-  read: (transport: OrcadHostTransport) => Promise<T>,
+  target: WslLanydHostTarget,
+  read: (transport: LanydHostTransport) => Promise<T>,
   refused: () => T,
   createTransport: (
-    options: WslOrcadHostTransportOptions
-  ) => WslOrcadHostTransport = createWslOrcadHostTransport
+    options: WslLanydHostTransportOptions
+  ) => WslLanydHostTransport = createWslLanydHostTransport
 ): Promise<T> {
   const fence = openWslConnectStopFence(target.distro)
   try {

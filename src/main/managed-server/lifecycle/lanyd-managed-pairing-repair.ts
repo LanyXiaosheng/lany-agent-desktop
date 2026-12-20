@@ -1,27 +1,27 @@
 // Repair over trusted host access, but accept only offers matching the desktop's pinned server key.
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { getManagedOrcadFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-lanyd-ssh-owner'
-import { refreshManagedOrcadPairing } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-lanyd-store'
+import { getManagedLanydFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-lanyd-ssh-owner'
+import { refreshManagedLanydPairing } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-lanyd-store'
 import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
-  getOrcadSshDeployment,
+  getLanydSshDeployment,
   getPreferredPairingOffer,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { OrcadHostTarget, OrcadHostTransport } from '../install/lanyd-host-transport'
-import { tunneledOrcadPairingCode } from './lanyd-tunneled-pairing'
+import type { LanydHostTarget, LanydHostTransport } from '../install/lanyd-host-transport'
+import { tunneledLanydPairingCode } from './lanyd-tunneled-pairing'
 import {
   getSshConnectionManager,
   getSshTargetRegistryStore
 } from '../../ssh/targets/ssh-target-registry'
-import { readActiveManagedOrcadReadiness } from './lanyd-managed-bound-port'
-import { OrcadManagedIdentityError } from './lanyd-managed-tunnel-identity'
-import { OrcadManagedPairingRepairFailedError } from './lanyd-managed-pairing-repair-failure'
-import { notifyManagedOrcadPairingRepaired } from './lanyd-managed-pairing-repaired-listener'
-import { ManagedOrcadEventWindow } from './lanyd-managed-event-window'
+import { readActiveManagedLanydReadiness } from './lanyd-managed-bound-port'
+import { LanydManagedIdentityError } from './lanyd-managed-tunnel-identity'
+import { LanydManagedPairingRepairFailedError } from './lanyd-managed-pairing-repair-failure'
+import { notifyManagedLanydPairingRepaired } from './lanyd-managed-pairing-repaired-listener'
+import { ManagedLanydEventWindow } from './lanyd-managed-event-window'
 
 // Cap servers that keep refusing fresh pairing offers to avoid endless repair.
 export const MAX_PAIRING_REPAIRS_PER_WINDOW = 3
@@ -29,10 +29,10 @@ export const PAIRING_REPAIR_WINDOW_MS = 10 * 60_000
 // Briefly cache failures so reconnecting panes do not each reread the host.
 export const PAIRING_REPAIR_FAILURE_HOLD_MS = 15_000
 
-type ManagedOrcadHostAccess = { target: OrcadHostTarget; connection: OrcadHostTransport }
+type ManagedLanydHostAccess = { target: LanydHostTarget; connection: LanydHostTransport }
 
-export type ManagedOrcadPairingRepairDeps<
-  Access extends ManagedOrcadHostAccess = ManagedOrcadHostAccess
+export type ManagedLanydPairingRepairDeps<
+  Access extends ManagedLanydHostAccess = ManagedLanydHostAccess
 > = {
   resolve: (environmentId: string) => KnownRuntimeEnvironment | Promise<KnownRuntimeEnvironment>
   connect: (environment: KnownRuntimeEnvironment) => Promise<Access>
@@ -53,22 +53,22 @@ export type ManagedOrcadPairingRepairDeps<
   now: () => number
 }
 
-export function liveManagedOrcadPairingRepairDeps(
+export function liveManagedLanydPairingRepairDeps(
   userDataPath: string
-): ManagedOrcadPairingRepairDeps {
+): ManagedLanydPairingRepairDeps {
   return {
     resolve: async (environmentId) => await resolveEnvironment(userDataPath, environmentId),
-    connect: connectManagedOrcadHost,
-    readReadiness: readActiveManagedOrcadReadiness,
+    connect: connectManagedLanydHost,
+    readReadiness: readActiveManagedLanydReadiness,
     refresh: async (environmentId, pairingCode) =>
-      await refreshManagedOrcadPairing(userDataPath, environmentId, pairingCode),
-    repaired: notifyManagedOrcadPairingRepaired,
+      await refreshManagedLanydPairing(userDataPath, environmentId, pairingCode),
+    repaired: notifyManagedLanydPairingRepaired,
     now: Date.now
   }
 }
 
-async function connectManagedOrcadHost(environment: KnownRuntimeEnvironment) {
-  const deployment = getOrcadSshDeployment(environment)
+async function connectManagedLanydHost(environment: KnownRuntimeEnvironment) {
+  const deployment = getLanydSshDeployment(environment)
   const store = getSshTargetRegistryStore()
   const connections = getSshConnectionManager()
   if (!deployment || !store || !connections) {
@@ -78,7 +78,7 @@ async function connectManagedOrcadHost(environment: KnownRuntimeEnvironment) {
   if (
     !target ||
     target.generation !== deployment.sshTargetGeneration ||
-    getManagedOrcadFenceEnvironmentId(target) !== environment.id
+    getManagedLanydFenceEnvironmentId(target) !== environment.id
   ) {
     throw new Error('the SSH registration for this server was removed or re-created')
   }
@@ -93,17 +93,17 @@ export function pairingRevisionOf(environment: KnownRuntimeEnvironment): number 
 type StandingFailure = { error: Error; revision: number; until: number }
 
 /** Coalesce and cap repairs per environment; refusals of older revisions reuse the stored pairing. */
-export class ManagedOrcadPairingRepairs<
-  Access extends ManagedOrcadHostAccess = ManagedOrcadHostAccess
+export class ManagedLanydPairingRepairs<
+  Access extends ManagedLanydHostAccess = ManagedLanydHostAccess
 > {
   private readonly inFlight = new Map<string, Promise<KnownRuntimeEnvironment>>()
-  private readonly attempts: ManagedOrcadEventWindow
+  private readonly attempts: ManagedLanydEventWindow
   private readonly standing = new Map<string, StandingFailure>()
   // In-flight repairs must not undo an explicit user reset.
   private readonly resets = new Map<string, number>()
 
-  constructor(private readonly deps: ManagedOrcadPairingRepairDeps<Access>) {
-    this.attempts = new ManagedOrcadEventWindow(PAIRING_REPAIR_WINDOW_MS, () => deps.now())
+  constructor(private readonly deps: ManagedLanydPairingRepairDeps<Access>) {
+    this.attempts = new ManagedLanydEventWindow(PAIRING_REPAIR_WINDOW_MS, () => deps.now())
   }
 
   /** Check before building to avoid SSH, forwarding and handshake work for a known refusal. */
@@ -132,7 +132,7 @@ export class ManagedOrcadPairingRepairs<
       environmentId,
       repairedRevision,
       epoch,
-      new OrcadManagedPairingRepairFailedError('the server refused the new pairing too')
+      new LanydManagedPairingRepairFailedError('the server refused the new pairing too')
     )
   }
 
@@ -172,9 +172,9 @@ export class ManagedOrcadPairingRepairs<
       throw fail(capSpentError(recent.length))
     }
     assertRuntimeEnvironmentNotReconciling(environment)
-    const deployment = await (this.deps.ports ?? getOrcadSshDeployment)(environment)
+    const deployment = await (this.deps.ports ?? getLanydSshDeployment)(environment)
     if (!deployment) {
-      throw new OrcadManagedPairingRepairFailedError('this server has no managed deployment')
+      throw new LanydManagedPairingRepairFailedError('this server has no managed deployment')
     }
     // Losing host contact proves nothing about pairing; count only completed reads.
     const readiness = await this.deps.readReadiness(await this.deps.connect(environment))
@@ -193,7 +193,7 @@ export class ManagedOrcadPairingRepairs<
     // the refusal that led here was sealed by the pinned key, so a server holding it just answered.
     if (!offer || offer.publicKeyB64 !== pinned.publicKeyB64) {
       throw fail(
-        OrcadManagedIdentityError.foreignPort(
+        LanydManagedIdentityError.foreignPort(
           deployment.remotePort,
           "the host's server now publishes a different host key than the one this desktop pinned",
           // Only a readable, different key is proof; an unparseable offer may be half written.
@@ -203,7 +203,7 @@ export class ManagedOrcadPairingRepairs<
     }
     if (offer.deviceToken === pinned.deviceToken) {
       throw fail(
-        new OrcadManagedPairingRepairFailedError(
+        new LanydManagedPairingRepairFailedError(
           'the server still offers the pairing it refused; restarting it on the host issues a new one'
         )
       )
@@ -212,7 +212,7 @@ export class ManagedOrcadPairingRepairs<
     try {
       repaired = await this.deps.refresh(environmentId, pairingCode)
     } catch (error) {
-      throw fail(new OrcadManagedPairingRepairFailedError(errorMessage(error)))
+      throw fail(new LanydManagedPairingRepairFailedError(errorMessage(error)))
     }
     this.standing.delete(environmentId)
     await this.deps.repaired(environmentId)
@@ -238,7 +238,7 @@ export class ManagedOrcadPairingRepairs<
     this.standing.set(environmentId, {
       // Later callers need the cap reason until repair becomes possible again.
       error:
-        capSpent && error instanceof OrcadManagedPairingRepairFailedError
+        capSpent && error instanceof LanydManagedPairingRepairFailedError
           ? capSpentError(recent.length)
           : error,
       revision,
@@ -250,8 +250,8 @@ export class ManagedOrcadPairingRepairs<
   }
 }
 
-export type ManagedOrcadPairingGate = Pick<
-  ManagedOrcadPairingRepairs,
+export type ManagedLanydPairingGate = Pick<
+  ManagedLanydPairingRepairs,
   | 'standingFailure'
   | 'repair'
   | 'recordRefusedAfterRepair'
@@ -261,7 +261,7 @@ export type ManagedOrcadPairingGate = Pick<
 >
 
 function capSpentError(attempts: number): Error {
-  return new OrcadManagedPairingRepairFailedError(
+  return new LanydManagedPairingRepairFailedError(
     `it tried ${attempts} times in ${PAIRING_REPAIR_WINDOW_MS / 60_000} minutes ` +
       'without the server accepting a pairing'
   )
@@ -274,21 +274,21 @@ function publishedPairingCode(
 ): string {
   if (!readiness) {
     throw fail(
-      new OrcadManagedPairingRepairFailedError(
+      new LanydManagedPairingRepairFailedError(
         "the server hasn't published a pairing Lany Agent can read"
       )
     )
   }
   if (!readiness.pairing.available) {
     throw fail(
-      new OrcadManagedPairingRepairFailedError(
+      new LanydManagedPairingRepairFailedError(
         `the server isn't offering a pairing (${readiness.pairing.guidance})`
       )
     )
   }
   try {
-    return tunneledOrcadPairingCode(readiness, localPort)
+    return tunneledLanydPairingCode(readiness, localPort)
   } catch (error) {
-    throw fail(new OrcadManagedPairingRepairFailedError(errorMessage(error)))
+    throw fail(new LanydManagedPairingRepairFailedError(errorMessage(error)))
   }
 }

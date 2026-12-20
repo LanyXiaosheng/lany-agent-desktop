@@ -4,7 +4,7 @@ import type {
   AgentJournalSubmission
 } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionLatestTurn } from '../../../../../../src/shared/agent-session/agent-session-wire'
-import { latestNativeChatOrcaStopCut } from '../../../../../../src/shared/native-chat/transcript/continuation/native-chat-lany-stop-cut'
+import { latestNativeChatLanyStopCut } from '../../../../../../src/shared/native-chat/transcript/continuation/native-chat-lany-stop-cut'
 import {
   failNativeChatInterruptedContinue,
   nativeChatInterruptedContinueState,
@@ -53,7 +53,7 @@ export function useMobileStructuredInterruptedContinue(
     AGENT_SESSION_PHONE_CONTINUE_INTERRUPTED_RUNTIME_CAPABILITY
   )
   const cut = useMemo(
-    () => latestNativeChatOrcaStopCut(items, submissions, undefined, latestTurn),
+    () => latestNativeChatLanyStopCut(items, submissions, undefined, latestTurn),
     [items, submissions, latestTurn]
   )
   const { continueAvailable, offeredTurnItemId, failed } = nativeChatInterruptedContinueState({

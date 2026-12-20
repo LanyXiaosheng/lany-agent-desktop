@@ -1,17 +1,17 @@
-/** ORCA_E2E_FAKE_WSL_HOSTS maps fake distros directly to a headless server pairing so any CI OS can test WSL host UI without wsl.exe. */
+/** LANY_E2E_FAKE_WSL_HOSTS maps fake distros directly to a headless server pairing so any CI OS can test WSL host UI without wsl.exe. */
 import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { z } from 'zod'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import type { WslHostConnector } from './wsl-host-connector-contract'
 import type {
-  WslOrcadConnection,
-  WslOrcadConnectionDependencies
+  WslLanydConnection,
+  WslLanydConnectionDependencies
 } from '../lanyd/wsl-lanyd-connection-types'
 import type {
-  WslOrcadConnectIntent,
-  WslOrcadConnectionStatus
+  WslLanydConnectIntent,
+  WslLanydConnectionStatus
 } from '../lanyd/wsl-lanyd-connection-status'
-import { defaultWslOrcadEnvironmentId } from '../lanyd/wsl-lanyd-environment-id'
+import { defaultWslLanydEnvironmentId } from '../lanyd/wsl-lanyd-environment-id'
 import {
   stopWslHostServer,
   wslHostRuntimeStopSteps,
@@ -46,7 +46,7 @@ const fakeWslHostsSchema = () =>
 type FakeWslHostsConfig = z.infer<ReturnType<typeof fakeWslHostsSchema>>
 
 export function readFakeWslHostsConfig(
-  raw = process.env.ORCA_E2E_FAKE_WSL_HOSTS
+  raw = process.env.LANY_E2E_FAKE_WSL_HOSTS
 ): FakeWslHostsConfig | null {
   if (!raw) {
     return null
@@ -56,7 +56,7 @@ export function readFakeWslHostsConfig(
 
 export function createFakeWslHostConnector(
   config: FakeWslHostsConfig,
-  onChange: NonNullable<WslOrcadConnectionDependencies['onChange']>,
+  onChange: NonNullable<WslLanydConnectionDependencies['onChange']>,
   options: {
     isKnownDistro: (distro: string) => boolean | Promise<boolean>
     runtime: WslHostRuntimeAccess
@@ -64,7 +64,7 @@ export function createFakeWslHostConnector(
 ): WslHostConnector {
   const offer = parsePairingCode(config.pairingCode)
   const port = offer ? Number(new URL(offer.endpoint).port) : 0
-  const active = new Map<string, WslOrcadConnection>()
+  const active = new Map<string, WslLanydConnection>()
   const key = (distro: string): string => distro.toLowerCase()
   const readDistros = (): z.infer<ReturnType<typeof fakeDistrosSchema>> =>
     config.distrosFile
@@ -74,15 +74,15 @@ export function createFakeWslHostConnector(
   const isStopped = (distro: string): boolean =>
     Boolean(config.distrosFile) &&
     readDistros().some((entry) => key(entry.name) === key(distro) && entry.state === 'stopped')
-  const dropBridge = (distro: string, status: WslOrcadConnectionStatus): void => {
+  const dropBridge = (distro: string, status: WslLanydConnectionStatus): void => {
     if (active.delete(key(distro))) {
       onChange(distro, null, status)
     }
   }
   const connect = async (
     distro: string,
-    intent?: WslOrcadConnectIntent
-  ): Promise<WslOrcadConnection> => {
+    intent?: WslLanydConnectIntent
+  ): Promise<WslLanydConnection> => {
     // Same guard as the real connector: nothing starts for a host that is gone.
     if (!(await options.isKnownDistro(distro))) {
       throw new Error(
@@ -110,9 +110,9 @@ export function createFakeWslHostConnector(
       appendFileSync(config.connectLogFile, `${distro}\n`)
     }
     onChange(distro, null, { state: 'connecting' })
-    const connection: WslOrcadConnection = {
+    const connection: WslLanydConnection = {
       distro,
-      environmentId: defaultWslOrcadEnvironmentId(distro),
+      environmentId: defaultWslLanydEnvironmentId(distro),
       localPort: port,
       remotePort: port,
       fullVersion: 'e2e',
@@ -136,7 +136,7 @@ export function createFakeWslHostConnector(
         id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
       })),
     startForAdd: async () => {},
-    readOrcadPublicKey: async () => null,
+    readLanydPublicKey: async () => null,
     connect,
     get: (distro) => active.get(key(distro)) ?? null,
     isReachable: async (distro) => !isStopped(distro) && active.has(key(distro)),

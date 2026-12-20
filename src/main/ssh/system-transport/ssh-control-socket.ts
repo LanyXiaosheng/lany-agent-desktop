@@ -91,7 +91,7 @@ function getControlSocketDirectoryCandidates(uid: number): string[] {
   if (xdgRuntimeDir && isAbsolute(xdgRuntimeDir)) {
     candidates.push(pathJoin(xdgRuntimeDir, 'lany-ssh'))
   }
-  candidates.push(pathJoin(tmpdir(), `orca-ssh-${uid}`))
+  candidates.push(pathJoin(tmpdir(), `lany-ssh-${uid}`))
   return candidates
 }
 

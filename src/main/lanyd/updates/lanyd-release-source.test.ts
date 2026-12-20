@@ -21,33 +21,33 @@ import { gunzipSync, gzipSync, zstdCompressSync } from 'node:zlib'
 import { create as createTar, Header, Pax } from 'tar'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  cleanupStaleOrcadStagingDirs,
-  downloadAndExtractOrcadRelease
+  cleanupStaleLanydStagingDirs,
+  downloadAndExtractLanydRelease
 } from './lanyd-release-archive'
 import {
   fetchWithVerifiedRedirects,
-  ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV,
-  parseOrcadSha256Sums,
-  resolveOrcadReleaseBaseUrl,
-  resolveOrcadReleaseTarget
+  LANYD_UPDATE_RELEASE_BASE_URL_TEST_ENV,
+  parseLanydSha256Sums,
+  resolveLanydReleaseBaseUrl,
+  resolveLanydReleaseTarget
 } from './lanyd-release-source'
 import { streamAndHashDownload } from './lanyd-release-stream'
 
 const digest = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
-const asset = 'orca-server-linux-x64.tar.gz'
-const manifest = 'orca-server-sha256sums.txt'
-const publishedReleaseUrl = 'https://github.com/stablyai/orca/releases'
+const asset = 'lany-server-linux-x64.tar.gz'
+const manifest = 'lany-server-sha256sums.txt'
+const publishedReleaseUrl = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases'
 const servers: Server[] = []
 const tempDirs: string[] = []
 
 async function makeTempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-release-'))
+  const dir = await mkdtemp(join(tmpdir(), 'lany-release-'))
   tempDirs.push(dir)
   return dir
 }
 
 async function startServer(handler: RequestListener): Promise<string> {
-  vi.stubEnv('ORCA_E2E_USER_DATA_DIR', await makeTempDir())
+  vi.stubEnv('LANY_E2E_USER_DATA_DIR', await makeTempDir())
   const server = createServer(handler)
   servers.push(server)
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
@@ -63,7 +63,7 @@ async function buildSampleTarball(
   options: { runtimeLine?: string; payload?: Buffer } = {}
 ): Promise<Buffer> {
   const dir = await makeTempDir()
-  const topName = `orca-server-1.4.300-linux-${arch}`
+  const topName = `lany-server-1.4.300-linux-${arch}`
   const topDir = join(dir, topName)
   const nodeDir = join(topDir, 'runtimes', `node-${digest}`, 'bin')
   await mkdir(join(topDir, 'lanyd'), { recursive: true })
@@ -90,7 +90,7 @@ async function stageFixture(bytes: Buffer, arch: 'x64' | 'arm64' = 'x64') {
   const remoteRoot = join(userDataPath, '.lany-remote')
   await mkdir(remoteRoot)
   const baseUrlOverride = await startServer((_req, res) => res.end(bytes))
-  const assetName = `orca-server-linux-${arch}.tar.gz`
+  const assetName = `lany-server-linux-${arch}.tar.gz`
   const release = {
     version: '1.4.300',
     tag: 'v1.4.300',
@@ -101,7 +101,7 @@ async function stageFixture(bytes: Buffer, arch: 'x64' | 'arm64' = 'x64') {
   return {
     remoteRoot,
     stage: (options: { sha256?: string; version?: string; signal?: AbortSignal } = {}) =>
-      downloadAndExtractOrcadRelease({
+      downloadAndExtractLanydRelease({
         userDataPath,
         baseUrlOverride,
         release: {
@@ -138,7 +138,7 @@ describe.skipIf(process.platform === 'win32')('lanyd release archive', () => {
       if (extracted.runtime !== 'node') {
         throw new Error('expected node release')
       }
-      expect(await readFile(join(extracted.orcadDir, 'p'.repeat(120)), 'utf8')).toBe('pax')
+      expect(await readFile(join(extracted.lanydDir, 'p'.repeat(120)), 'utf8')).toBe('pax')
       expect(await readFile(extracted.bundledNodeExecutablePath, 'utf8')).toBe('hello')
       expect((await stat(extracted.bundledNodeExecutablePath)).mode & 0o111).toBe(0o111)
       expect((await stat(extracted.stagingDir)).mode & 0o777).toBe(0o700)
@@ -172,7 +172,7 @@ describe.skipIf(process.platform === 'win32')('lanyd release archive', () => {
     })
     try {
       const extracted = await fixture.stage()
-      const path = join(extracted.orcadDir, 'large.bin')
+      const path = join(extracted.lanydDir, 'large.bin')
       expect((await stat(path)).size).toBe(payload.length)
       expect((await readFile(path)).equals(payload)).toBe(true)
     } finally {
@@ -228,7 +228,7 @@ describe.skipIf(process.platform === 'win32')('lanyd release archive', () => {
   it.each([
     ['../escaped', 'File', /unsafe release archive path/],
     ['/escaped', 'File', /unsafe release archive path/],
-    ['orca-server-1.4.300-linux-x64/VERSION', 'File', /duplicate release archive path/],
+    ['lany-server-1.4.300-linux-x64/VERSION', 'File', /duplicate release archive path/],
     ['pkg/link', 'SymbolicLink', /non-regular entry/],
     ['pkg/link', 'Link', /non-regular entry/],
     ['pkg/fifo', 'FIFO', /non-regular entry/],
@@ -319,7 +319,7 @@ describe.skipIf(process.platform === 'win32')('lanyd release archive', () => {
     const remoteRoot = join(userDataPath, '.lany-remote')
     await mkdir(join(remoteRoot, '.staging-orphan-old'), { recursive: true })
     await mkdir(join(remoteRoot, 'lanyd-0.1.0+abcdef123456'))
-    await cleanupStaleOrcadStagingDirs(userDataPath)
+    await cleanupStaleLanydStagingDirs(userDataPath)
     expect(await readdir(remoteRoot)).toEqual(['lanyd-0.1.0+abcdef123456'])
   })
 })
@@ -341,10 +341,10 @@ afterEach(async () => {
 describe('lanyd release source', () => {
   it('requires the isolated profile even in test mode before honoring a fixture URL', async () => {
     vi.stubEnv('NODE_ENV', 'test')
-    vi.stubEnv('ORCA_E2E_USER_DATA_DIR', undefined)
-    vi.stubEnv(ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV, 'http://127.0.0.1:8080/')
-    expect(resolveOrcadReleaseBaseUrl().baseUrl).toBe(publishedReleaseUrl)
-    expect(resolveOrcadReleaseBaseUrl('http://127.0.0.1:8081').baseUrl).toBe(publishedReleaseUrl)
+    vi.stubEnv('LANY_E2E_USER_DATA_DIR', undefined)
+    vi.stubEnv(LANYD_UPDATE_RELEASE_BASE_URL_TEST_ENV, 'http://127.0.0.1:8080/')
+    expect(resolveLanydReleaseBaseUrl().baseUrl).toBe(publishedReleaseUrl)
+    expect(resolveLanydReleaseBaseUrl('http://127.0.0.1:8081').baseUrl).toBe(publishedReleaseUrl)
     await expect(
       fetchWithVerifiedRedirects('http://127.0.0.1:8080/asset', {
         fixtureOrigin: 'http://127.0.0.1:8080',
@@ -352,12 +352,12 @@ describe('lanyd release source', () => {
       })
     ).rejects.toThrow(/isolated loopback fixture origin/)
 
-    vi.stubEnv('ORCA_E2E_USER_DATA_DIR', await makeTempDir())
-    expect(resolveOrcadReleaseBaseUrl()).toEqual({
+    vi.stubEnv('LANY_E2E_USER_DATA_DIR', await makeTempDir())
+    expect(resolveLanydReleaseBaseUrl()).toEqual({
       baseUrl: 'http://127.0.0.1:8080',
       fixtureOrigin: 'http://127.0.0.1:8080'
     })
-    expect(() => resolveOrcadReleaseBaseUrl('https://example.com/releases')).toThrow(/loopback/)
+    expect(() => resolveLanydReleaseBaseUrl('https://example.com/releases')).toThrow(/loopback/)
   })
 
   it.each([
@@ -399,7 +399,7 @@ describe('lanyd release source', () => {
   it.each(['http://127.0.0.1:8081/private', 'https://github.com/asset'])(
     'refuses fixture redirects outside the configured origin to %s',
     async (location) => {
-      vi.stubEnv('ORCA_E2E_USER_DATA_DIR', await makeTempDir())
+      vi.stubEnv('LANY_E2E_USER_DATA_DIR', await makeTempDir())
       await expect(
         fetchWithVerifiedRedirects('http://127.0.0.1:8080/asset', {
           fixtureOrigin: 'http://127.0.0.1:8080',
@@ -414,7 +414,7 @@ describe('lanyd release source', () => {
 
   it('selects the latest tag only from the configured release page', async () => {
     await expect(
-      resolveOrcadReleaseTarget({
+      resolveLanydReleaseTarget({
         arch: 'x64',
         fetcher: async (url) =>
           String(url) === `${publishedReleaseUrl}/latest`
@@ -449,10 +449,10 @@ describe('lanyd release source', () => {
   })
 
   it('parses GNU checksum records and refuses conflicting digests for the selected asset', () => {
-    expect(parseOrcadSha256Sums(`${digest.toUpperCase()} *./${asset}\n`, asset)).toBe(digest)
-    expect(parseOrcadSha256Sums(`${digest}  other.tar.gz\n`, asset)).toBeNull()
+    expect(parseLanydSha256Sums(`${digest.toUpperCase()} *./${asset}\n`, asset)).toBe(digest)
+    expect(parseLanydSha256Sums(`${digest}  other.tar.gz\n`, asset)).toBeNull()
     expect(() =>
-      parseOrcadSha256Sums(`${digest}  ${asset}\n${'b'.repeat(64)}  ${asset}\n`, asset)
+      parseLanydSha256Sums(`${digest}  ${asset}\n${'b'.repeat(64)}  ${asset}\n`, asset)
     ).toThrow(/Conflicting SHA-256/)
   })
 
@@ -472,7 +472,7 @@ describe('lanyd release source', () => {
       }
     })
     await expect(
-      resolveOrcadReleaseTarget({
+      resolveLanydReleaseTarget({
         arch: 'x64',
         targetTag: 'v1.4.300',
         fetcher: async () => new Response(body)
@@ -497,7 +497,7 @@ describe('lanyd release source', () => {
           res.writeHead(302, { location: '/checksums' }).end()
           break
         case '/checksums':
-          res.end(`${'d'.repeat(64)}  orca-server-linux-arm64.tar.gz\n${digest}  ${asset}\n`)
+          res.end(`${'d'.repeat(64)}  lany-server-linux-arm64.tar.gz\n${digest}  ${asset}\n`)
           break
         case `/download/v1.4.300-rc.1/${asset}`:
           res.end('hello')
@@ -507,7 +507,7 @@ describe('lanyd release source', () => {
       }
     })
     const options = { arch: 'x64' as const, baseUrlOverride: baseUrl }
-    const pinned = await resolveOrcadReleaseTarget({ ...options, targetTag: 'v1.4.300-rc.1' })
+    const pinned = await resolveLanydReleaseTarget({ ...options, targetTag: 'v1.4.300-rc.1' })
     expect(pinned).toEqual({
       available: true,
       release: {
@@ -530,20 +530,20 @@ describe('lanyd release source', () => {
     expect(await readFile(archivePath, 'utf8')).toBe('hello')
 
     await expect(
-      resolveOrcadReleaseTarget({ ...options, arch: 'arm64', targetTag: 'v1.4.300-rc.1' })
+      resolveLanydReleaseTarget({ ...options, arch: 'arm64', targetTag: 'v1.4.300-rc.1' })
     ).resolves.toMatchObject({
       available: true,
-      release: { assetName: 'orca-server-linux-arm64.tar.gz', expectedSha256: 'd'.repeat(64) }
+      release: { assetName: 'lany-server-linux-arm64.tar.gz', expectedSha256: 'd'.repeat(64) }
     })
 
-    await expect(resolveOrcadReleaseTarget(options)).resolves.toMatchObject({
+    await expect(resolveLanydReleaseTarget(options)).resolves.toMatchObject({
       available: true,
       release: { tag: 'v1.4.299', expectedSha256: 'c'.repeat(64) }
     })
-    await expect(resolveOrcadReleaseTarget({ ...options, targetTag: 'v1.4.301' })).resolves.toEqual(
+    await expect(resolveLanydReleaseTarget({ ...options, targetTag: 'v1.4.301' })).resolves.toEqual(
       { available: false, reason: 'not-published' }
     )
-    await expect(resolveOrcadReleaseTarget({ ...options, targetTag: '../evil' })).rejects.toThrow(
+    await expect(resolveLanydReleaseTarget({ ...options, targetTag: '../evil' })).rejects.toThrow(
       /Invalid release tag/
     )
   })
@@ -561,7 +561,7 @@ describe('lanyd release source', () => {
         blocked.resolve()
       })
       const host = new AbortController()
-      const resolution = resolveOrcadReleaseTarget({
+      const resolution = resolveLanydReleaseTarget({
         arch: 'x64',
         baseUrlOverride: baseUrl,
         targetTag: phase === 'checksum body' ? 'v1.4.300' : undefined,

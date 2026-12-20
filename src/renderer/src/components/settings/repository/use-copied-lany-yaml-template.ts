@@ -1,12 +1,12 @@
 import { useCallback, useRef, useState } from 'react'
 
-const ORCA_YAML_TEMPLATE = `scripts:
+const LANY_YAML_TEMPLATE = `scripts:
   setup: |
     pnpm worktree:setup
   archive: |
     echo "Cleaning up before archive"`
 
-export function useCopiedOrcaYamlTemplate(): {
+export function useCopiedLanyYamlTemplate(): {
   copiedTemplate: boolean
   setRootRef: (node: HTMLDivElement | null) => void
   handleCopyTemplate: () => Promise<void>
@@ -33,7 +33,7 @@ export function useCopiedOrcaYamlTemplate(): {
   )
 
   const handleCopyTemplate = useCallback(async (): Promise<void> => {
-    await window.api.ui.writeClipboardText(ORCA_YAML_TEMPLATE)
+    await window.api.ui.writeClipboardText(LANY_YAML_TEMPLATE)
     if (!isMountedRef.current) {
       return
     }

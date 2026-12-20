@@ -1,36 +1,36 @@
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { spawnWorkerThread } from '../../../worker-threads/worker-thread-spawn'
-import type * as OrcaJournalWorker from './session-scanner-lany-journal-worker'
+import type * as LanyJournalWorker from './session-scanner-lany-journal-worker'
 
-let client: OrcaJournalWorker.OrcaJournalSqliteWorkerClient | null = null
+let client: LanyJournalWorker.LanyJournalSqliteWorkerClient | null = null
 
 /** Mock factory body: route the journal worker API to a real reader thread running the source entry. */
-export function realOrcaJournalWorker(actual: typeof OrcaJournalWorker): typeof OrcaJournalWorker {
+export function realLanyJournalWorker(actual: typeof LanyJournalWorker): typeof LanyJournalWorker {
   const require = createRequire(import.meta.url)
   const loader = require.resolve('tsx/cjs')
   const entry = resolve('src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry.ts')
   const current = () => {
-    client ??= new actual.OrcaJournalSqliteWorkerClient({
+    client ??= new actual.LanyJournalSqliteWorkerClient({
       workerFactory: () =>
         spawnWorkerThread(`require(${JSON.stringify(loader)}); require(${JSON.stringify(entry)})`, {
-          name: 'orca-foreign-sqlite-reader',
+          name: 'lany-foreign-sqlite-reader',
           eval: true,
-          execArgv: ['--conditions=orca-source']
+          execArgv: ['--conditions=lany-source']
         })
     })
     return client
   }
   return {
     ...actual,
-    getOrcaJournalSqliteClient: async () => current(),
-    discoverOrcaJournalRowsViaWorker: (args) => current().discover(args),
-    parseOrcaJournalSessionViaWorker: (args) => current().parse(args),
-    captureOrcaJournalSessionViaWorker: (args) => current().capture(args)
+    getLanyJournalSqliteClient: async () => current(),
+    discoverLanyJournalRowsViaWorker: (args) => current().discover(args),
+    parseLanyJournalSessionViaWorker: (args) => current().parse(args),
+    captureLanyJournalSessionViaWorker: (args) => current().capture(args)
   }
 }
 
-export function disposeRealOrcaJournalWorker(): void {
+export function disposeRealLanyJournalWorker(): void {
   client?.dispose()
   client = null
 }

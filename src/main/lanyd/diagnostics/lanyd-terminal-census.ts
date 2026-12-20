@@ -1,4 +1,4 @@
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import type { DaemonPtyAdapter } from '../../daemon/providers/adapter/daemon-pty-adapter'
 import { PROVIDER_RELAY_PROTOCOL_VERSION } from '../../daemon/protocol/daemon-provider-relay-protocol'
 import {
@@ -18,14 +18,14 @@ import {
 } from '../../provider-relay/provider-relay-ownership'
 import { remainingDaemonRequestTimeoutMs } from '../../daemon/launch/daemon-request-deadline'
 import {
-  countOutstandingOrcadRelays,
+  countOutstandingLanydRelays,
   isSameRelayStart,
-  listOrcadRelays
+  listLanydRelays
 } from '../daemon/lanyd-finished-relays'
 
-export const ORCAD_DAEMON_CENSUS_BUDGET_MS = 5_000
+export const LANYD_DAEMON_CENSUS_BUDGET_MS = 5_000
 
-const UNVERIFIABLE: OrcadTerminalCensus = {
+const UNVERIFIABLE: LanydTerminalCensus = {
   liveSessions: null,
   startedSinceActivation: null,
   daemonProtocolVersion: null,
@@ -53,9 +53,9 @@ async function readInstalledGeneration(
     if (!client || !instance) {
       throw new Error('Relay inventory unavailable')
     }
-    const listing = await listOrcadRelays(client, instance, deadlineMs, signal)
+    const listing = await listLanydRelays(client, instance, deadlineMs, signal)
     recorded = listing.relays.length
-    outstanding = countOutstandingOrcadRelays(listing)
+    outstanding = countOutstandingLanydRelays(listing)
     // A changed relay count can hide a PTY that started after the first read.
     if (
       (inventory.relayCountReported && recorded !== inventory.liveRelays) ||
@@ -68,10 +68,10 @@ async function readInstalledGeneration(
 }
 
 /** Read every installed generation and the relay-only clients for held newer generations. */
-export async function listOrcadDaemonWork(
+export async function listLanydDaemonWork(
   provider: DaemonProvider,
-  deadlineMs = Date.now() + ORCAD_DAEMON_CENSUS_BUDGET_MS,
-  signal = AbortSignal.timeout(ORCAD_DAEMON_CENSUS_BUDGET_MS)
+  deadlineMs = Date.now() + LANYD_DAEMON_CENSUS_BUDGET_MS,
+  signal = AbortSignal.timeout(LANYD_DAEMON_CENSUS_BUDGET_MS)
 ) {
   if (signal.aborted || Date.now() >= deadlineMs) {
     return null
@@ -104,7 +104,7 @@ export async function listOrcadDaemonWork(
           }
           signal.throwIfAborted()
           await client.ensureConnectedWithin(remainingDaemonRequestTimeoutMs(deadlineMs)!)
-          const listing = await listOrcadRelays(client, instance, deadlineMs, signal)
+          const listing = await listLanydRelays(client, instance, deadlineMs, signal)
           // This client cannot retire the held generation. Keep even its finished records counted.
           return {
             client,
@@ -172,16 +172,16 @@ export async function listOrcadDaemonWork(
   }
 }
 
-export async function collectOrcadTerminalCensus(
+export async function collectLanydTerminalCensus(
   activatedAt: number,
   /** A caller that stops drops its daemon inventory at once instead of holding it for the budget. */
   stopped?: AbortSignal
-): Promise<OrcadTerminalCensus> {
+): Promise<LanydTerminalCensus> {
   const provider = getDaemonProvider()
   const signal =
-    stopped && AbortSignal.any([stopped, AbortSignal.timeout(ORCAD_DAEMON_CENSUS_BUDGET_MS)])
+    stopped && AbortSignal.any([stopped, AbortSignal.timeout(LANYD_DAEMON_CENSUS_BUDGET_MS)])
   const [work, inProcess] = await Promise.all([
-    provider ? listOrcadDaemonWork(provider, undefined, signal) : null,
+    provider ? listLanydDaemonWork(provider, undefined, signal) : null,
     countInProcessTerminals().catch(() => null)
   ])
   try {
@@ -202,10 +202,10 @@ export async function collectOrcadTerminalCensus(
 }
 
 function summarizeWork(
-  work: NonNullable<Awaited<ReturnType<typeof listOrcadDaemonWork>>>,
+  work: NonNullable<Awaited<ReturnType<typeof listLanydDaemonWork>>>,
   inProcess: number,
   activatedAt: number
-): OrcadTerminalCensus {
+): LanydTerminalCensus {
   const { installed, retained, liveRelays, terminalCount } = work
   const protocols = new Set<number>()
   let startedSinceActivation: number | null = inProcess === 0 ? 0 : null

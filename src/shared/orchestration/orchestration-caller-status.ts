@@ -1,7 +1,7 @@
 /** Host-resolved Lany Agent session identity comes from the injected environment, never flags. Terminal agents lack it;
  * lany status --json publishes it as caller. */
 export type OrchestrationCallerSession = {
-  orcaSessionId: string
+  lanySessionId: string
   live: boolean
 }
 
@@ -22,7 +22,7 @@ export type OrchestrationCallerShowResult = {
 }
 
 /** `orchestration.sessionAddress`: a session's Lany Agent session ID, its `/clear` root's. */
-export type OrchestrationSessionAddressResult = { orcaSessionId: string }
+export type OrchestrationSessionAddressResult = { lanySessionId: string }
 
 /** Where a party is now: a chat at its `/clear` lineage's live session, or a terminal. */
 export type OrchestrationPartyLocation =

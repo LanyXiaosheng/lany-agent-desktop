@@ -35,7 +35,7 @@ function areaOfCommand(command: string): FirstLookArea | null {
     if ((first === 'claude' || first === 'codex') && second === 'mcp') {
       return 'tools'
     }
-    if (first && /orca/i.test(first)) {
+    if (first && /lany/i.test(first)) {
       if (second === 'repo' && third === 'list') {
         return 'projects'
       }
@@ -73,7 +73,7 @@ function parsed(output: string): unknown {
 const RepoList = lazyZodSchema(() =>
   z.object({ repos: z.array(z.object({ displayName: z.string() })) })
 )
-// `orca … --json` prints an RPC envelope, its payload under `result`.
+// `lany … --json` prints an RPC envelope, its payload under `result`.
 const Repos = lazyZodSchema(() =>
   z.union([z.object({ result: RepoList }).transform((value) => value.result), RepoList])
 )

@@ -7,7 +7,7 @@ import { extractString } from '../../../../shared/text/trimmed-string'
 import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
 import type { TranscriptMessage } from '../../transcripts/session-transcript-consumers'
 
-export type OrcaJournalDiscoveryRow = {
+export type LanyJournalDiscoveryRow = {
   sessionId: string
   nativeId: string | null
   agent: AiVaultAgent
@@ -16,17 +16,17 @@ export type OrcaJournalDiscoveryRow = {
   lastSequence: number
 }
 
-export type OrcaJournalDiscoverValue = {
-  rows: OrcaJournalDiscoveryRow[]
+export type LanyJournalDiscoverValue = {
+  rows: LanyJournalDiscoveryRow[]
   issues: AiVaultScanIssue[]
 }
 
-export type OrcaJournalCaptureResume = {
+export type LanyJournalCaptureResume = {
   afterSequence: number
   prefixHash: string
 }
 
-export type OrcaJournalCaptureValue = {
+export type LanyJournalCaptureValue = {
   session: AiVaultSession | null
   messages: TranscriptMessage[]
   mode: 'append' | 'replace'
@@ -34,73 +34,73 @@ export type OrcaJournalCaptureValue = {
   prefixHash?: string
 }
 
-export type OrcaJournalDiscoverRequest = {
+export type LanyJournalDiscoverRequest = {
   id: number
-  kind: 'orcaJournalDiscover'
+  kind: 'lanyJournalDiscover'
   dbPath: string
   folderWorkspacePathsById?: Readonly<Record<string, string>>
 }
 
-export type OrcaJournalParseRequest = {
+export type LanyJournalParseRequest = {
   id: number
-  kind: 'orcaJournalParse'
+  kind: 'lanyJournalParse'
   dbPath: string
-  orcaSessionId: string
+  lanySessionId: string
   platform: NodeJS.Platform
   fullFirstUserPrompt?: boolean
   folderWorkspacePathsById?: Readonly<Record<string, string>>
 }
 
-export type OrcaJournalCaptureRequest = {
+export type LanyJournalCaptureRequest = {
   id: number
-  kind: 'orcaJournalCapture'
+  kind: 'lanyJournalCapture'
   dbPath: string
-  orcaSessionId: string
+  lanySessionId: string
   platform: NodeJS.Platform
   folderWorkspacePathsById?: Readonly<Record<string, string>>
-  resume?: OrcaJournalCaptureResume
+  resume?: LanyJournalCaptureResume
 }
 
-export type OrcaJournalSqliteRequest =
-  | OrcaJournalDiscoverRequest
-  | OrcaJournalParseRequest
-  | OrcaJournalCaptureRequest
+export type LanyJournalSqliteRequest =
+  | LanyJournalDiscoverRequest
+  | LanyJournalParseRequest
+  | LanyJournalCaptureRequest
 
-export type OrcaJournalSqliteResponse =
+export type LanyJournalSqliteResponse =
   | {
       id: number
       ok: true
-      kind: 'orcaJournalDiscover'
-      value: OrcaJournalDiscoverValue
+      kind: 'lanyJournalDiscover'
+      value: LanyJournalDiscoverValue
       maxSnapshotMs?: number
     }
   | {
       id: number
       ok: true
-      kind: 'orcaJournalParse'
+      kind: 'lanyJournalParse'
       value: AiVaultSession | null
       maxSnapshotMs?: number
     }
   | {
       id: number
       ok: true
-      kind: 'orcaJournalCapture'
-      value: OrcaJournalCaptureValue
+      kind: 'lanyJournalCapture'
+      value: LanyJournalCaptureValue
       maxSnapshotMs?: number
     }
   | { id: number; ok: false; error: string; maxSnapshotMs?: number }
 
-export function isOrcaJournalSqliteRequest(request: {
+export function isLanyJournalSqliteRequest(request: {
   kind: string
-}): request is OrcaJournalSqliteRequest {
+}): request is LanyJournalSqliteRequest {
   return (
-    request.kind === 'orcaJournalDiscover' ||
-    request.kind === 'orcaJournalParse' ||
-    request.kind === 'orcaJournalCapture'
+    request.kind === 'lanyJournalDiscover' ||
+    request.kind === 'lanyJournalParse' ||
+    request.kind === 'lanyJournalCapture'
   )
 }
 
-export function resolveOrcaJournalRecordCwd(
+export function resolveLanyJournalRecordCwd(
   launchDirectory: string | null,
   workspaceId: string | null,
   workspaceKind: string | null,

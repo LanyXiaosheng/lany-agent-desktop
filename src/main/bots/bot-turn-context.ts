@@ -103,16 +103,16 @@ export function createBotTurnContext(
     return given.get(sessionId) ?? entry
   }
   /** Lany Agent's Tools and Rules, under the bot's current name, go first, where they outrank memory. */
-  const withOrcaRules = (sessionId: string, entry: Given, held: Held, plan: TurnPlan | null) => {
+  const withLanyRules = (sessionId: string, entry: Given, held: Held, plan: TurnPlan | null) => {
     const known = {
-      ...entry.orcaRules,
-      ...(entry.orcaRules.agent ? { block: botRulesBlock(entry.orcaRules.agent) } : {}),
-      name: currentBotName(entry.botId) ?? entry.orcaRules.name
+      ...entry.lanyRules,
+      ...(entry.lanyRules.agent ? { block: botRulesBlock(entry.lanyRules.agent) } : {}),
+      name: currentBotName(entry.botId) ?? entry.lanyRules.name
     }
-    return withBotRulesUpdate(known, held, plan, (orcaRules) => update(sessionId, { orcaRules }))
+    return withBotRulesUpdate(known, held, plan, (lanyRules) => update(sessionId, { lanyRules }))
   }
   return {
-    launched: (sessionId, botId, folder, files, delivered, orcaRules, resumed, recordedKeys) => {
+    launched: (sessionId, botId, folder, files, delivered, lanyRules, resumed, recordedKeys) => {
       if (!resumed) {
         turnEnd.clear(sessionId)
         firstRunEnd.clear(sessionId)
@@ -130,7 +130,7 @@ export function createBotTurnContext(
             linkedSkills.launchScanned(sessionId),
             linkedSkills.launchDisabledSkills?.(sessionId)
           ),
-          orcaRules,
+          lanyRules,
           prior: given.get(sessionId),
           resumed,
           recordedKeys
@@ -155,7 +155,7 @@ export function createBotTurnContext(
     launchedInstructions: (sessionId) => {
       const entry = given.get(sessionId)
       return entry
-        ? { ...botLaunchedInstructions(entry.orcaRules), botContextKeys: entry.launchedHomeKeys }
+        ? { ...botLaunchedInstructions(entry.lanyRules), botContextKeys: entry.launchedHomeKeys }
         : null
     },
     compacted: (sessionId) => {
@@ -219,7 +219,7 @@ export function createBotTurnContext(
               ...(botContextKeys ? { botContextKeys } : {}),
               given: taken
             }
-      return withOrcaRules(sessionId, entry, held, plan)
+      return withLanyRules(sessionId, entry, held, plan)
     },
     plan: async (sessionId, message, held, clientMessageId) => {
       const stored = await storedAfterTurn(sessionId)
@@ -267,9 +267,9 @@ export function createBotTurnContext(
       const workNotes = [work, unanswered?.text].filter(Boolean)
       const updates = [...home.updates, skillsNow?.text, others].filter(Boolean)
       if (updates.length === 0 && !rules && workNotes.length === 0 && !unanswered) {
-        return withOrcaRules(sessionId, entry, held, null)
+        return withLanyRules(sessionId, entry, held, null)
       }
-      return withOrcaRules(sessionId, entry, held, {
+      return withLanyRules(sessionId, entry, held, {
         text: [...(rules ? [rules] : []), ...updates, ...workNotes].join('\n\n'),
         ...(home.note ? { note: home.note } : {}),
         ...(botContextKeys ? { botContextKeys } : {}),

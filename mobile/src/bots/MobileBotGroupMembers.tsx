@@ -252,7 +252,7 @@ export function MobileBotGroupMembers({
             variant="row"
             serverName={outdatedPeer}
             feature={t(
-              'bots.groups.peerNeedsNewerOrca',
+              'bots.groups.peerNeedsNewerLany',
               'Adding its bots to a group needs a newer version.'
             )}
           />

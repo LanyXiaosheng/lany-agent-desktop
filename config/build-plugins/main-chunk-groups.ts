@@ -88,7 +88,7 @@ export function createMainChunkGrouping(): MainChunkGrouping {
   const chunkNameByModuleId = new Map<string, string>()
 
   const plugin: Plugin = {
-    name: 'orca-main-chunk-groups',
+    name: 'lany-main-chunk-groups',
     buildEnd() {
       chunkNameByModuleId.clear()
       const getModuleInfo: ModuleInfoLookup = (id) => this.getModuleInfo(id)
@@ -173,7 +173,7 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         rawMainStaticIds,
         // Tiny pre-whenReady leaf helpers stay isolated from controller/menu backend-ready chunks.
         mainPreReadyLeafStaticIds: staticClosureForSuffixes(PRE_READY_LEAF_ROOT_SUFFIXES),
-        // Backend-owned desktop boot (`ORCA_DESKTOP_CORE_OWNER=backend`) stays separate from main's desktop core.
+        // Backend-owned desktop boot (`LANY_DESKTOP_CORE_OWNER=backend`) stays separate from main's desktop core.
         mainBackendReadyStaticIds: staticClosureForSuffixes(BACKEND_READY_BOOT_ROOT_SUFFIXES),
         // Normal desktop post-whenReady boot static closure; dynamic imports stay in lazy domain chunks.
         mainBootStaticIds: staticClosureForSuffixes(DESKTOP_BOOT_ROOT_SUFFIXES),

@@ -211,13 +211,13 @@ export class LoadedCohortMigrationOperations {
   }
 
   /** Lany Agent chats follow a deleted workspace on new profiles; saved ones keep the older combined switch's choice. */
-  seedDeleteOrcaChatsWithWorkspace(state: PersistedState, savedProfile: unknown): PersistedState {
+  seedDeleteLanyChatsWithWorkspace(state: PersistedState, savedProfile: unknown): PersistedState {
     const saved =
       isRecord(savedProfile) && isRecord(savedProfile.settings) ? savedProfile.settings : undefined
     const combined = saved?.deleteChatHistoryWithWorkspace === true
-    if (typeof saved?.deleteOrcaChatsWithWorkspace === 'boolean') {
+    if (typeof saved?.deleteLanyChatsWithWorkspace === 'boolean') {
       const both =
-        saved.deleteOrcaChatsWithWorkspace && saved.deleteAgentTranscriptsWithWorkspace === true
+        saved.deleteLanyChatsWithWorkspace && saved.deleteAgentTranscriptsWithWorkspace === true
       // A combined switch that no longer says "both on" was changed by an older build since.
       if (combined === both) {
         return state
@@ -227,7 +227,7 @@ export class LoadedCohortMigrationOperations {
         ...state,
         settings: {
           ...state.settings,
-          deleteOrcaChatsWithWorkspace: combined,
+          deleteLanyChatsWithWorkspace: combined,
           deleteAgentTranscriptsWithWorkspace: combined
         }
       }
@@ -238,7 +238,7 @@ export class LoadedCohortMigrationOperations {
       ...state,
       settings: {
         ...state.settings,
-        deleteOrcaChatsWithWorkspace: fresh || combined,
+        deleteLanyChatsWithWorkspace: fresh || combined,
         deleteAgentTranscriptsWithWorkspace: combined,
         deleteChatHistoryWithWorkspace: combined
       }

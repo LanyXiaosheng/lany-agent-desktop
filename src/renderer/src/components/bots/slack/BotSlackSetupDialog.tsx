@@ -51,7 +51,7 @@ import {
   slackReconnectOffer,
   slackReconnectTitle
 } from './SlackReconnectStep'
-import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../lany-cloud-sign-in'
+import { LanyCloudSignInDialogBody, lanyCloudSignInReason } from '../lany-cloud-sign-in'
 
 const SLACK = { id: 'slack', Icon: SlackIcon } as const
 
@@ -135,7 +135,7 @@ function BotSlackSetupFlow({
       comeBack()
     }
   }, [away, settled, comeBack])
-  const ownEmail = useAppStoreKey('orcaProfileAuthStatus', (auth) => auth?.cloud?.email) ?? null
+  const ownEmail = useAppStoreKey('lanyProfileAuthStatus', (auth) => auth?.cloud?.email) ?? null
   const [checkedSlack, setCheckedSlack] = useState(false)
   // The token form instead of this computer's offered sign-in: chosen, or already in use when the
   // offer arrives, so a late offer never takes away a token being typed (it shows above the form).
@@ -148,9 +148,9 @@ function BotSlackSetupFlow({
   // step signs in that server instead.
   if (step.kind === 'failed' && signedOutHere(step, hostName)) {
     return (
-      <OrcaCloudSignInDialogBody
+      <LanyCloudSignInDialogBody
         title={title}
-        reason={orcaCloudSignInReason('slack')}
+        reason={lanyCloudSignInReason('slack')}
         onCancel={onClose}
         onSignedIn={retry}
       />

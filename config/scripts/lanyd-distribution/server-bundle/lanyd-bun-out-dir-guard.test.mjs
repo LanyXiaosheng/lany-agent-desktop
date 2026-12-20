@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { assertSafeOrcadBunOutDir } from './lanyd-bun-out-dir-guard.mjs'
+import { assertSafeLanydBunOutDir } from './lanyd-bun-out-dir-guard.mjs'
 
 const dirs = []
 
@@ -12,7 +12,7 @@ afterEach(() => {
   }
 })
 
-describe('assertSafeOrcadBunOutDir', () => {
+describe('assertSafeLanydBunOutDir', () => {
   it('allows subdirectories under repo out/, tmpdir, and RUNNER_TEMP', () => {
     const sandbox = mkdtempSync(join(tmpdir(), 'lanyd-out-guard-'))
     dirs.push(sandbox)
@@ -24,21 +24,21 @@ describe('assertSafeOrcadBunOutDir', () => {
     mkdirSync(runnerTemp, { recursive: true })
 
     expect(() =>
-      assertSafeOrcadBunOutDir(join(root, 'out', 'lanyd-bun'), {
+      assertSafeLanydBunOutDir(join(root, 'out', 'lanyd-bun'), {
         root,
         tmpDir: tmp,
         homeDir: sandbox
       })
     ).not.toThrow()
     expect(() =>
-      assertSafeOrcadBunOutDir(join(tmp, 'lanyd-bun-smoke'), {
+      assertSafeLanydBunOutDir(join(tmp, 'lanyd-bun-smoke'), {
         root,
         tmpDir: tmp,
         homeDir: sandbox
       })
     ).not.toThrow()
     expect(() =>
-      assertSafeOrcadBunOutDir(join(runnerTemp, 'bun-lanyd'), {
+      assertSafeLanydBunOutDir(join(runnerTemp, 'bun-lanyd'), {
         root,
         tmpDir: tmp,
         homeDir: sandbox,
@@ -60,15 +60,15 @@ describe('assertSafeOrcadBunOutDir', () => {
     mkdirSync(unrelated, { recursive: true })
 
     const opts = { root, tmpDir: tmp, homeDir: home }
-    expect(() => assertSafeOrcadBunOutDir('/', opts)).toThrow(/filesystem root/i)
-    expect(() => assertSafeOrcadBunOutDir(root, opts)).toThrow(/repository root/i)
-    expect(() => assertSafeOrcadBunOutDir(home, opts)).toThrow(/home directory/i)
-    expect(() => assertSafeOrcadBunOutDir(join(root, 'out'), opts)).toThrow(/base directory/i)
-    expect(() => assertSafeOrcadBunOutDir(tmp, opts)).toThrow(/base directory/i)
-    expect(() => assertSafeOrcadBunOutDir(unrelated, opts)).toThrow(
+    expect(() => assertSafeLanydBunOutDir('/', opts)).toThrow(/filesystem root/i)
+    expect(() => assertSafeLanydBunOutDir(root, opts)).toThrow(/repository root/i)
+    expect(() => assertSafeLanydBunOutDir(home, opts)).toThrow(/home directory/i)
+    expect(() => assertSafeLanydBunOutDir(join(root, 'out'), opts)).toThrow(/base directory/i)
+    expect(() => assertSafeLanydBunOutDir(tmp, opts)).toThrow(/base directory/i)
+    expect(() => assertSafeLanydBunOutDir(unrelated, opts)).toThrow(
       /Refusing to recursively delete/i
     )
-    expect(() => assertSafeOrcadBunOutDir(join(root, 'out', '..', 'unrelated'), opts)).toThrow(
+    expect(() => assertSafeLanydBunOutDir(join(root, 'out', '..', 'unrelated'), opts)).toThrow(
       /Refusing to recursively delete/i
     )
   })
@@ -85,8 +85,8 @@ describe('assertSafeOrcadBunOutDir', () => {
 
     // tmpDir is the sandbox, so `work` would otherwise pass as a tmp subdirectory.
     const opts = { root, tmpDir: sandbox, homeDir: home, allowUnsafe: true }
-    expect(() => assertSafeOrcadBunOutDir(work, opts)).toThrow(/contains/i)
-    expect(() => assertSafeOrcadBunOutDir(join(root, 'out', 'lanyd-bun'), opts)).not.toThrow()
+    expect(() => assertSafeLanydBunOutDir(work, opts)).toThrow(/contains/i)
+    expect(() => assertSafeLanydBunOutDir(join(root, 'out', 'lanyd-bun'), opts)).not.toThrow()
   })
 
   it('allows an existing directory outside out/ only with a build marker or explicit opt-in', () => {
@@ -100,11 +100,11 @@ describe('assertSafeOrcadBunOutDir', () => {
     mkdirSync(custom, { recursive: true })
 
     const opts = { root, tmpDir: tmp, homeDir: join(sandbox, 'home') }
-    expect(() => assertSafeOrcadBunOutDir(custom, opts)).toThrow(/Refusing to recursively delete/i)
-    expect(() => assertSafeOrcadBunOutDir(custom, { ...opts, allowUnsafe: true })).not.toThrow()
+    expect(() => assertSafeLanydBunOutDir(custom, opts)).toThrow(/Refusing to recursively delete/i)
+    expect(() => assertSafeLanydBunOutDir(custom, { ...opts, allowUnsafe: true })).not.toThrow()
 
     writeFileSync(join(custom, '.build-hash'), 'abc123\n')
-    expect(() => assertSafeOrcadBunOutDir(custom, opts)).not.toThrow()
+    expect(() => assertSafeLanydBunOutDir(custom, opts)).not.toThrow()
   })
 
   it('canonicalizes multi-level nonexistent --out-dir paths under symlinked roots', () => {
@@ -121,7 +121,7 @@ describe('assertSafeOrcadBunOutDir', () => {
 
     // Neither `stage/` nor `stage/lanyd-bun` exists yet under the symlinked tmp root.
     expect(() =>
-      assertSafeOrcadBunOutDir(join(linkTmp, 'stage', 'nested', 'lanyd-bun'), {
+      assertSafeLanydBunOutDir(join(linkTmp, 'stage', 'nested', 'lanyd-bun'), {
         root: realRoot,
         tmpDir: realTmp,
         homeDir: join(sandbox, 'home')
@@ -130,7 +130,7 @@ describe('assertSafeOrcadBunOutDir', () => {
 
     // `out/` does not exist yet in a fresh checkout under a symlinked repo path.
     expect(() =>
-      assertSafeOrcadBunOutDir(join(linkRoot, 'out', 'lanyd-bun'), {
+      assertSafeLanydBunOutDir(join(linkRoot, 'out', 'lanyd-bun'), {
         root: realRoot,
         tmpDir: realTmp,
         homeDir: join(sandbox, 'home')

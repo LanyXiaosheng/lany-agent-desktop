@@ -18,7 +18,7 @@ const hasAclTools = process.platform === 'linux' && spawnSync('setfacl', ['--ver
 it.skipIf(!hasAclTools)(
   'WSL repair inherits a restrictive destination ACL throughout a new subtree',
   () => {
-    const slot = mkdtempSync(join(tmpdir(), "orca 'acl-"))
+    const slot = mkdtempSync(join(tmpdir(), "lany 'acl-"))
     try {
       const owner = { fileName: '.lany-fence-owner', token: 'repair' }
       const stageName = '.stage-repair'
@@ -55,7 +55,7 @@ it.skipIf(!hasAclTools)(
 it.skipIf(process.platform === 'win32')(
   'rollback removes partial directory copies before restoring the old marker',
   () => {
-    const slot = mkdtempSync(join(tmpdir(), 'orca-partial-'))
+    const slot = mkdtempSync(join(tmpdir(), 'lany-partial-'))
     try {
       const owner = { fileName: '.lany-fence-owner', token: 'repair' }
       const stage = '.stage-repair'

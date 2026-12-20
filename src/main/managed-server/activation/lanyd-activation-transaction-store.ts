@@ -1,30 +1,30 @@
 import {
-  orcadActivationTransactionPath,
-  parseOrcadActivationTransaction,
-  serializeOrcadActivationTransaction,
-  type OrcadActivationTransaction
+  lanydActivationTransactionPath,
+  parseLanydActivationTransaction,
+  serializeLanydActivationTransaction,
+  type LanydActivationTransaction
 } from './lanyd-activation-transaction'
 import {
-  readBoundedOrcadRemoteRecord,
-  writeAtomicOrcadRemoteRecord
+  readBoundedLanydRemoteRecord,
+  writeAtomicLanydRemoteRecord
 } from '../install/lanyd-remote-record-file'
-import type { OrcadRemoteExecTarget } from '../install/lanyd-remote-runtime-control'
-import { currentOrcadFence } from './lanyd-activation-fence-scope'
+import type { LanydRemoteExecTarget } from '../install/lanyd-remote-runtime-control'
+import { currentLanydFence } from './lanyd-activation-fence-scope'
 
-const ORCAD_ACTIVATION_TRANSACTION_MAX_BYTES = 64 * 1024
+const LANYD_ACTIVATION_TRANSACTION_MAX_BYTES = 64 * 1024
 
-type OrcadActivationTransactionStoreOptions = OrcadRemoteExecTarget & { remoteHome: string }
+type LanydActivationTransactionStoreOptions = LanydRemoteExecTarget & { remoteHome: string }
 
 /** Only verified absence returns null; unreadable journals retain the fence. */
-export async function readOrcadActivationTransaction(
-  options: OrcadActivationTransactionStoreOptions
-): Promise<OrcadActivationTransaction | null> {
-  const read = await readBoundedOrcadRemoteRecord(
+export async function readLanydActivationTransaction(
+  options: LanydActivationTransactionStoreOptions
+): Promise<LanydActivationTransaction | null> {
+  const read = await readBoundedLanydRemoteRecord(
     options,
-    orcadActivationTransactionPath(options.host, options.remoteHome),
-    ORCAD_ACTIVATION_TRANSACTION_MAX_BYTES
+    lanydActivationTransactionPath(options.host, options.remoteHome),
+    LANYD_ACTIVATION_TRANSACTION_MAX_BYTES
   )
-  const parsed = parseOrcadActivationTransaction(read.state === 'present' ? read.raw : null)
+  const parsed = parseLanydActivationTransaction(read.state === 'present' ? read.raw : null)
   if (parsed.state === 'unreadable') {
     throw new Error(`Cannot read this host's lanyd activation transaction: ${parsed.reason}`)
   }
@@ -32,14 +32,14 @@ export async function readOrcadActivationTransaction(
 }
 
 /** Stamp each write with its fence generation so release cannot delete another holder's journal. */
-export function writeOrcadActivationTransaction(
-  options: OrcadActivationTransactionStoreOptions,
-  transaction: OrcadActivationTransaction
+export function writeLanydActivationTransaction(
+  options: LanydActivationTransactionStoreOptions,
+  transaction: LanydActivationTransaction
 ): Promise<void> {
-  const fenceToken = currentOrcadFence()?.token
-  return writeAtomicOrcadRemoteRecord(
+  const fenceToken = currentLanydFence()?.token
+  return writeAtomicLanydRemoteRecord(
     options,
-    orcadActivationTransactionPath(options.host, options.remoteHome),
-    serializeOrcadActivationTransaction(fenceToken ? { ...transaction, fenceToken } : transaction)
+    lanydActivationTransactionPath(options.host, options.remoteHome),
+    serializeLanydActivationTransaction(fenceToken ? { ...transaction, fenceToken } : transaction)
   )
 }

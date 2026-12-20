@@ -19,10 +19,10 @@ const ServerRepositoriesSchema = lazyZodSchema(() =>
   })
 )
 
-export async function listRemoteOrcadRepositories(
+export async function listRemoteLanydRepositories(
   pairingCode: string,
   options: CatalogRequestOptions = {}
-): Promise<OrcadServerRepository[]> {
+): Promise<LanydServerRepository[]> {
   const result = await listServerRows(pairingCode, 'repo.list', 'repositories', options)
   return ServerRepositoriesSchema.parse(result).repos.map(
     ({ id, path, connectionId, executionHostId, projectGroupId }) => ({
@@ -35,7 +35,7 @@ export async function listRemoteOrcadRepositories(
   )
 }
 
-export type OrcadServerRepository = Pick<Repo, 'id' | 'path'> & {
+export type LanydServerRepository = Pick<Repo, 'id' | 'path'> & {
   connectionId?: string | null
   executionHostId?: string | null
   /** Proves the server holds this group: its record, not this desktop's copy, wins on relink. */

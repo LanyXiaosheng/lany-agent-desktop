@@ -18,7 +18,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempBrain(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-agy-children-'))
+  const dir = mkdtempSync(join(tmpdir(), 'lany-agy-children-'))
   tempDirs.push(dir)
   return dir
 }
@@ -604,7 +604,7 @@ describe('createAntigravityChildSessionObserver', () => {
           return { accepted: true as const }
         }
       },
-      sessionId: 'orca-session-1',
+      sessionId: 'lany-session-1',
       agent: 'antigravity',
       agentName: 'Antigravity',
       generation: 'gen-1',
@@ -666,7 +666,7 @@ describe('createAntigravityChildSessionObserver', () => {
           return { accepted: true as const }
         }
       },
-      sessionId: 'orca-session-1',
+      sessionId: 'lany-session-1',
       agent: 'antigravity',
       agentName: 'Antigravity',
       generation: 'gen-1',

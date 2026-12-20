@@ -8,7 +8,7 @@ import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
-import { getOrcaCloudTeamCapabilities } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
+import { getLanyCloudTeamCapabilities } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
 import {
   normalizeUpdateDelayDays,
   UPDATE_DELAY_DAY_OPTIONS
@@ -52,9 +52,9 @@ export function UpdateDelaySetting({
     normalizeUpdateDelayDays(settings?.updateDelayDays)
   )
   const teamDelayDays = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) =>
-      getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy?.updateDelayDays
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) =>
+      getLanyCloudTeamCapabilities(lanyProfileAuthStatus)?.teamPolicy?.updateDelayDays
   )
   const updateSettings = appStoreActions.updateSettings
   const updateStatus = useAppStoreKey('updateStatus')

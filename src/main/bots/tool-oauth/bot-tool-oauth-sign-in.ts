@@ -72,7 +72,7 @@ function clientMetadata(redirectUri: string, metadata: AuthorizationServerMetada
       ? 'client_secret_post'
       : undefined
   return {
-    client_name: 'Orca',
+    client_name: 'Lany',
     redirect_uris: [redirectUri],
     grant_types: ['authorization_code', 'refresh_token'],
     response_types: ['code'],
@@ -93,7 +93,7 @@ function requestedScope(server: BotToolAuthServer): string | undefined {
  * Registers Lany Agent for `scope`. A server that answers a scoped registration with an OAuth error
  * (e.g. `invalid_client_metadata`) is registered without one, as before scopes were sent.
  */
-async function registerOrcaClient(
+async function registerLanyClient(
   server: BotToolAuthServer,
   redirectUri: string,
   scope: string | undefined,
@@ -170,7 +170,7 @@ export async function beginBotToolSignIn(
       ? stored.client
       : undefined
   const { startAuthorization } = await import('@modelcontextprotocol/sdk/client/auth.js')
-  client ??= await registerOrcaClient(need, redirectUri, wanted, fetchFn)
+  client ??= await registerLanyClient(need, redirectUri, wanted, fetchFn)
   const scope = authorizableScope(client, wanted)
   const state = randomBytes(32).toString('base64url')
   let started: Awaited<ReturnType<typeof StartAuthorizationFn>>

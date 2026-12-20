@@ -7,9 +7,9 @@ import { getIntegrationsPaneSearchEntries } from '@/components/settings/integrat
 import { getLinearAgentSkillPaneSearchEntries } from '@/components/settings/skills/linear/linear-agent-skill-search'
 import { getMcpServersPaneSearchEntries } from '@/components/settings/mcp-servers/mcp-servers-search'
 import { getMobileSettingsPaneSearchEntries } from '@/components/settings/mobile/mobile-settings-search'
-import { getOrcaAccountSettingsSearchEntries } from '@/components/settings/accounts/lany/lany-account-settings-search'
+import { getLanyAccountSettingsSearchEntries } from '@/components/settings/accounts/lany/lany-account-settings-search'
 import { GeneralHomeIcon } from '@/components/settings/page/general-home-icon'
-import { OrcaLogoSettingsIcon } from '@/components/settings/page/lany-logo-settings-icon'
+import { LanyLogoSettingsIcon } from '@/components/settings/page/lany-logo-settings-icon'
 import { getOrchestrationPaneSearchEntries } from '@/components/settings/orchestration/orchestration-search'
 import { getVoicePaneSearchEntries } from '@/components/settings/voice/voice-pane-search'
 import { getWorkspaceCleanupSettingsSearchEntries } from '@/components/settings/workspace-cleanup/workspace-cleanup-settings-search'
@@ -161,14 +161,14 @@ export function buildSetupSettingsSections(
     ...(showDesktopOnlySettings
       ? [
           {
-            id: 'orca-account',
-            title: t('auto.components.settings.orcaAccount.title', 'Lany Agent Account'),
+            id: 'lany-account',
+            title: t('auto.components.settings.lanyAccount.title', 'Lany Agent Account'),
             description: t(
-              'auto.components.settings.orcaAccount.description',
+              'auto.components.settings.lanyAccount.description',
               'Share work instantly and reach your desktop from Lany Agent Mobile wherever you are.'
             ),
             icon: CircleUserRound,
-            searchEntries: getOrcaAccountSettingsSearchEntries(),
+            searchEntries: getLanyAccountSettingsSearchEntries(),
             group: 'setup'
           }
         ]
@@ -180,7 +180,7 @@ export function buildSetupSettingsSections(
         'auto.hooks.useSettingsNavigationMetadata.5f32ac08f3',
         'Finish the onboarding checklist for core Lany Agent workflows.'
       ),
-      icon: OrcaLogoSettingsIcon,
+      icon: LanyLogoSettingsIcon,
       searchEntries: [
         {
           title: t('auto.hooks.useSettingsNavigationMetadata.ded9e9032f', 'Onboarding checklist'),

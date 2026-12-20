@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { existsSync } from 'node:fs'
 import { realpath, readdir, stat } from 'node:fs/promises'
 import {
-  getOrcaManagedCodexHomePath,
+  getLanyManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../codex/configuration/homes/codex-home-paths'
 import {
@@ -72,7 +72,7 @@ export function getCodexSessionDirectories(): string[] {
   // Archiving moves a rollout to archived_sessions, so both roots count toward usage.
   // The primary runtime uses a Lany Agent-owned home regardless of ambient CODEX_HOME.
   return [
-    ...[getOrcaManagedCodexHomePath(), getSystemCodexHomePath()].flatMap((home) =>
+    ...[getLanyManagedCodexHomePath(), getSystemCodexHomePath()].flatMap((home) =>
       [...HISTORY_DIRECTORIES].map((name) => join(home, name))
     ),
     ...getCodexAccountHomeRolloutRoots(),
@@ -82,7 +82,7 @@ export function getCodexSessionDirectories(): string[] {
 }
 
 function hasLegacyCopiedSessionBridgeMarkers(): boolean {
-  return existsSync(join(getOrcaManagedCodexHomePath(), '.lany-session-copies'))
+  return existsSync(join(getLanyManagedCodexHomePath(), '.lany-session-copies'))
 }
 
 export async function listCodexSessionFiles(): Promise<string[]> {

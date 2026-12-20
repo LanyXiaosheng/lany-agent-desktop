@@ -108,7 +108,7 @@ function instance(folder: string, homeDir: string, userDataPath: string): McpAge
 
 /** The keys of Lany Agent's entries for `server` (named `<server>-<folder>-<hash>`). */
 const serverKeys = (file: { mcpServers: Record<string, unknown> }, server: string): string[] =>
-  Object.keys(file.mcpServers).filter((name) => name.startsWith(`${server}-orca-`))
+  Object.keys(file.mcpServers).filter((name) => name.startsWith(`${server}-lany-`))
 
 async function setUp() {
   const homeDir = tempDir('mcp-agent-files-home-')
@@ -132,7 +132,7 @@ async function setUp() {
 describe("Lany Agent's servers in agents' own MCP files", () => {
   it('withdrawing consent leaves each file as it was plus only the user’s own edits', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'one', 'orca'))
+    const app = instance(folder, homeDir, join(homeDir, 'one', 'lany'))
     for (const agent of ['grok', 'cursor', 'droid'] as const) {
       await setMcpAgentFileAllowed(agent, true, folder)
     }
@@ -148,10 +148,10 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     ])
     const droid = JSON.parse(read(paths.droid))
     expect(droid.mcpServers[serverKeys(droid, 'postgres')[0]!].type).toBe('stdio')
-    expect(read(paths.grok)).toMatch(/\[mcp_servers\.postgres-orca-[0-9a-f]+\]\r\n/)
+    expect(read(paths.grok)).toMatch(/\[mcp_servers\.postgres-lany-[0-9a-f]+\]\r\n/)
 
-    // Another profile, whose folder is also called `orca`, keeps its own same-named server beside.
-    const other = instance(tempDir('mcp-agent-files-other-'), homeDir, join(homeDir, 'two', 'orca'))
+    // Another profile, whose folder is also called `lany`, keeps its own same-named server beside.
+    const other = instance(tempDir('mcp-agent-files-other-'), homeDir, join(homeDir, 'two', 'lany'))
     await addMcpServers(
       [{ name: 'postgres', command: 'npx', args: ['-y', 'postgres'] }],
       { nameGiven: true },
@@ -178,7 +178,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     const after = parse(read(paths.cursor))
     const left = serverKeys(after, 'postgres')
     expect(left).toHaveLength(1)
-    expect(after.mcpServers[left[0]!].env.ORCA_USER_DATA_PATH).toBe(join(homeDir, 'two', 'orca'))
+    expect(after.mcpServers[left[0]!].env.LANY_USER_DATA_PATH).toBe(join(homeDir, 'two', 'lany'))
     expect(after.editor).toBe('vim')
 
     await setMcpAgentFileAllowed('cursor', false, other.folder)
@@ -190,7 +190,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
 
   it('recovers the latest user text while a retired Grok block awaits repair', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'orca'))
+    const app = instance(folder, homeDir, join(homeDir, 'lany'))
     await setMcpAgentFileAllowed('grok', true, folder)
     await syncMcpAgentFiles(app)
     const managed = read(paths.grok)
@@ -229,7 +229,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     await setMcpAgentFileAllowed('droid', true, folder)
     diskFull.on = true
 
-    await syncMcpAgentFiles(instance(folder, homeDir, join(homeDir, 'orca')))
+    await syncMcpAgentFiles(instance(folder, homeDir, join(homeDir, 'lany')))
 
     expect(existsSync(paths.droid)).toBe(false)
     expect(readdirSync(dirname(paths.droid))).toEqual([])
@@ -240,7 +240,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     await setMcpAgentFileAllowed('droid', true, folder)
     noHardLinks.on = true
 
-    await syncMcpAgentFiles(instance(folder, homeDir, join(homeDir, 'orca')))
+    await syncMcpAgentFiles(instance(folder, homeDir, join(homeDir, 'lany')))
 
     const droid = JSON.parse(read(paths.droid))
     expect(serverKeys(droid, 'postgres')).toHaveLength(1)
@@ -253,7 +253,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     noHardLinks.on = true
     createFailsAfterPeer.path = paths.droid
 
-    await syncMcpAgentFiles(instance(folder, homeDir, join(homeDir, 'orca')))
+    await syncMcpAgentFiles(instance(folder, homeDir, join(homeDir, 'lany')))
 
     expect(read(paths.droid)).toBe('{"agent": true}')
   })
@@ -273,7 +273,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     mkdirSync(join(chatHome, 'config'), { recursive: true })
     writeFileSync(join(chatHome, 'config', 'mcp_config.json'), chatFile)
     const app = {
-      ...instance(folder, homeDir, join(homeDir, 'orca')),
+      ...instance(folder, homeDir, join(homeDir, 'lany')),
       context: { homeDir, env: { GEMINI_HOME: chatHome }, platform: 'darwin' as const }
     }
     await setMcpAgentFileAllowed('antigravity', true, folder)
@@ -294,9 +294,9 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     const agy = JSON.parse(read(path))
     const [name] = serverKeys(agy, 'postgres')
     expect(agy.mcpServers[name!]).toEqual({
-      command: join(homeDir, 'orca', 'bin', 'lany'),
+      command: join(homeDir, 'lany', 'bin', 'lany'),
       args: ['mcp', 'connect', expect.any(String), '--agent', 'antigravity'],
-      env: { ORCA_USER_DATA_PATH: join(homeDir, 'orca') }
+      env: { LANY_USER_DATA_PATH: join(homeDir, 'lany') }
     })
 
     await setMcpAgentFileAllowed('antigravity', false, folder)
@@ -306,7 +306,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
 
   it('renames entries an earlier Lany Agent wrote under the plain server name on the next sync', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'orca'))
+    const app = instance(folder, homeDir, join(homeDir, 'lany'))
     await setMcpAgentFileAllowed('cursor', true, folder)
     await syncMcpAgentFiles(app)
     // What the earlier naming left: the same entry, and the ledger's record of it, as `postgres`.
@@ -342,7 +342,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     'keeps a file Lany Agent made once the user writes a comment after %s',
     async (at, noted, left) => {
       const { homeDir, folder, paths } = await setUp()
-      const app = instance(folder, homeDir, join(homeDir, 'orca'))
+      const app = instance(folder, homeDir, join(homeDir, 'lany'))
       await setMcpAgentFileAllowed('droid', true, folder)
       await syncMcpAgentFiles(app)
       writeFileSync(paths.droid, read(paths.droid).replace(at, noted))
@@ -358,7 +358,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     'never deletes a save that lands after read %i of the last entry’s removal',
     async (at) => {
       const { homeDir, folder, paths } = await setUp()
-      const app = instance(folder, homeDir, join(homeDir, 'orca'))
+      const app = instance(folder, homeDir, join(homeDir, 'lany'))
       await setMcpAgentFileAllowed('droid', true, folder)
       await syncMcpAgentFiles(app)
       await setMcpAgentFileAllowed('droid', false, folder)
@@ -384,7 +384,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
 
   it('puts back a file that a removal stopped by a quit left held', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'orca'))
+    const app = instance(folder, homeDir, join(homeDir, 'lany'))
     await setMcpAgentFileAllowed('droid', true, folder)
     await syncMcpAgentFiles(app)
     await setMcpAgentFileAllowed('droid', false, folder)
@@ -399,7 +399,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
   })
   it('cleans up orphaned JSON entries identifiable as this Lany Agent even without a ledger record', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'one', 'orca'))
+    const app = instance(folder, homeDir, join(homeDir, 'one', 'lany'))
     await setMcpAgentFileAllowed('cursor', true, folder)
     await syncMcpAgentFiles(app)
     expect(serverKeys(parse(read(paths.cursor)), 'postgres')).toHaveLength(1)
@@ -418,12 +418,12 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     writeFileSync(paths.cursor, '\0\0\0\0')
     mkdirSync(join(homeDir, '.factory'))
     writeFileSync(paths.droid, ' \r\n')
-    const app = instance(folder, homeDir, join(homeDir, 'orca'))
+    const app = instance(folder, homeDir, join(homeDir, 'lany'))
     for (const agent of ['grok', 'cursor', 'droid'] as const) {
       await setMcpAgentFileAllowed(agent, true, folder)
     }
     await syncMcpAgentFiles(app)
-    expect(read(paths.grok)).toMatch(/\[mcp_servers\.postgres-orca-[0-9a-f]+\]/)
+    expect(read(paths.grok)).toMatch(/\[mcp_servers\.postgres-lany-[0-9a-f]+\]/)
     expect(serverKeys(parse(read(paths.cursor)), 'postgres')).toHaveLength(1)
     expect(serverKeys(JSON.parse(read(paths.droid)), 'postgres')).toHaveLength(1)
 
@@ -443,7 +443,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
   })
   it('rebuilds a file Lany Agent wrote that a crash left blank from the user’s text, keeping the backup', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'orca'))
+    const app = instance(folder, homeDir, join(homeDir, 'lany'))
     for (const agent of ['grok', 'cursor'] as const) {
       await setMcpAgentFileAllowed(agent, true, folder)
     }
@@ -470,7 +470,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
   })
   it('recovers a NUL-filled file from the rolling backup when the ledger record is gone', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'orca'))
+    const app = instance(folder, homeDir, join(homeDir, 'lany'))
     await setMcpAgentFileAllowed('cursor', true, folder)
     await syncMcpAgentFiles(app)
     expect(read(`${paths.cursor}.bak`)).toBe(CURSOR_BEFORE)
@@ -498,7 +498,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
   })
   it('treats an emptied JSON file Lany Agent wrote as none, so servers the user removed stay removed', async () => {
     const { homeDir, folder, paths } = await setUp()
-    const app = instance(folder, homeDir, join(homeDir, 'orca'))
+    const app = instance(folder, homeDir, join(homeDir, 'lany'))
     await setMcpAgentFileAllowed('cursor', true, folder)
     await syncMcpAgentFiles(app)
     expect(parse(read(paths.cursor)).mcpServers.context7).toBeDefined()

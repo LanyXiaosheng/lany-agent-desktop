@@ -1,62 +1,62 @@
 // Resume journaled migrations after lost contact; source rows stay authoritative until proven commit.
 // Retain source rows afterwards for downgrade compatibility.
 import { randomUUID } from 'node:crypto'
-import type { OrcadManagedConversionResult } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
-import type { OrcadMigrationSourceCutover } from '../../../shared/lanyd-migration/lanyd-migration-source-cutover'
-import { recordManagedOrcadMigration } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-lanyd-store'
+import type { LanydManagedConversionResult } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import type { LanydMigrationSourceCutover } from '../../../shared/lanyd-migration/lanyd-migration-source-cutover'
+import { recordManagedLanydMigration } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-lanyd-store'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
-  getOrcadSshDeployment,
+  getLanydSshDeployment,
   redactRuntimeEnvironment,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
-import { environmentMatchesManagedOrcadCutover } from './lanyd-managed-migration-status'
-import { requireManagedOrcadInfrastructure } from './lanyd-managed-runtime-context'
-import { ensureOrcadManagedTunnel } from './lanyd-managed-tunnel'
+import { environmentMatchesManagedLanydCutover } from './lanyd-managed-migration-status'
+import { requireManagedLanydInfrastructure } from './lanyd-managed-runtime-context'
+import { ensureLanydManagedTunnel } from './lanyd-managed-tunnel'
 import {
-  commitOrcadMigrationDestination,
-  type OrcadMigrationDestinationCatalog
+  commitLanydMigrationDestination,
+  type LanydMigrationDestinationCatalog
 } from '../migration/cutover/lanyd-migration-cutover-coordinator'
 import {
-  findOrcadMigrationSourceCutoverForTarget,
-  removeOrcadMigrationJournalsForDestination
+  findLanydMigrationSourceCutoverForTarget,
+  removeLanydMigrationJournalsForDestination
 } from '../../persistence/migrating-lanyd-catalog/cutover-journals/lanyd-migration-cutover-journal'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { CensusHostRelayTerminals } from '../../ssh/migration-source/lanyd-migration-terminal-gate'
-import { createManagedOrcadEnvironment } from './lanyd-runtime-deployment'
+import { createManagedLanydEnvironment } from './lanyd-runtime-deployment'
 import { createSshRelayMigrationSource } from '../../ssh/migration-source/lanyd-migration-ssh-relay-source'
 import {
-  leaveBehindClearsOrcadMigrationBlockers,
-  onlyLeavableOrcadMigrationBlockers
+  leaveBehindClearsLanydMigrationBlockers,
+  onlyLeavableLanydMigrationBlockers
 } from '../../ssh/targets/ssh-target-lanyd-preflight'
-import { ORCAD_MIGRATION_LEAVE_BEHIND_TERMINALS_REASON } from '../../ssh/migration-source/lanyd-migration-source-fence'
-import type { OrcadMigrationPaneLeasePredicate } from '../../ssh/migration-source/lanyd-migration-bridged-panes'
-import { retainOrcadMigrationSource } from '../../persistence/migrating-lanyd-catalog/retained-source/lanyd-migration-source-retention'
+import { LANYD_MIGRATION_LEAVE_BEHIND_TERMINALS_REASON } from '../../ssh/migration-source/lanyd-migration-source-fence'
+import type { LanydMigrationPaneLeasePredicate } from '../../ssh/migration-source/lanyd-migration-bridged-panes'
+import { retainLanydMigrationSource } from '../../persistence/migrating-lanyd-catalog/retained-source/lanyd-migration-source-retention'
 import {
-  enableMovedOrcadAutomations,
+  enableMovedLanydAutomations,
   type EnableServerAutomation
 } from '../../persistence/migrating-lanyd-catalog/retained-source/lanyd-migration-moved-automations'
 import {
-  linkedOrcadMigrationCutoverPort,
-  linkedOrcadMigrationProjects,
+  linkedLanydMigrationCutoverPort,
+  linkedLanydMigrationProjects,
   linkServerHeldRepositories
 } from '../migration/linking/lanyd-migration-repository-link'
-import type { OrcadServerRepository } from '../migration/linking/lanyd-server-repositories'
-import type { OrcadServerFolderCatalog } from '../migration/linking/lanyd-server-folder-workspaces'
+import type { LanydServerRepository } from '../migration/linking/lanyd-server-repositories'
+import type { LanydServerFolderCatalog } from '../migration/linking/lanyd-server-folder-workspaces'
 
-export type OrcadManagedConversionArgs = {
+export type LanydManagedConversionArgs = {
   sshTargetId: string
   name: string
   censusHost?: ((target: SshTarget) => ReturnType<CensusHostRelayTerminals>) | null
-  isBridgedPaneLease?: OrcadMigrationPaneLeasePredicate
-  destinationFor: (environment: KnownRuntimeEnvironment) => OrcadMigrationDestinationCatalog
+  isBridgedPaneLease?: LanydMigrationPaneLeasePredicate
+  destinationFor: (environment: KnownRuntimeEnvironment) => LanydMigrationDestinationCatalog
   /** Link matching host paths to existing server projects. */
-  serverRepositoriesFor?: (environment: KnownRuntimeEnvironment) => Promise<OrcadServerRepository[]>
+  serverRepositoriesFor?: (environment: KnownRuntimeEnvironment) => Promise<LanydServerRepository[]>
   /** Link folder workspaces already present from earlier moves. */
   serverFolderCatalogFor?: (
     environment: KnownRuntimeEnvironment
-  ) => Promise<OrcadServerFolderCatalog>
+  ) => Promise<LanydServerFolderCatalog>
   releaseDirectSession?: (sshTargetId: string) => Promise<void>
   /** Re-enables moved automations that ran on this desktop. */
   serverAutomationEnablerFor?: (environment: KnownRuntimeEnvironment) => EnableServerAutomation
@@ -64,15 +64,15 @@ export type OrcadManagedConversionArgs = {
   signal?: AbortSignal
 }
 
-export async function convertSshTargetToManagedOrcad(
+export async function convertSshTargetToManagedLanyd(
   userDataPath: string,
-  args: OrcadManagedConversionArgs
-): Promise<OrcadManagedConversionResult> {
+  args: LanydManagedConversionArgs
+): Promise<LanydManagedConversionResult> {
   const fenced = await fenceOrResume(userDataPath, args)
   if ('outcome' in fenced) {
     return fenced
   }
-  const deployed = await createManagedOrcadEnvironment(userDataPath, {
+  const deployed = await createManagedLanydEnvironment(userDataPath, {
     name: fenced.destinationName,
     sshTargetId: fenced.sshTargetId,
     migration: true,
@@ -84,24 +84,24 @@ export async function convertSshTargetToManagedOrcad(
   const environment = (await listEnvironments(userDataPath)).find(
     (entry) => entry.id === fenced.destinationEnvironmentId
   )
-  if (!environment || !environmentMatchesManagedOrcadCutover(environment, fenced)) {
-    throw new Error('orcad_migration_destination_environment_mismatch')
+  if (!environment || !environmentMatchesManagedLanydCutover(environment, fenced)) {
+    throw new Error('lanyd_migration_destination_environment_mismatch')
   }
   // Record before commit so crashes cannot allow rollback across migrated state.
-  await recordManagedOrcadMigration(
+  await recordManagedLanydMigration(
     userDataPath,
     environment.id,
     (args.now ?? (() => new Date()))().toISOString()
   )
   // Tunnel repair may replace pairing credentials; use its returned environment for every request.
-  const marked = await ensureOrcadManagedTunnel(userDataPath, environment.id)
-  const { claims, targetStore } = requireManagedOrcadInfrastructure()
-  const store = targetStore.getOrcadMigrationSource()
+  const marked = await ensureLanydManagedTunnel(userDataPath, environment.id)
+  const { claims, targetStore } = requireManagedLanydInfrastructure()
+  const store = targetStore.getLanydMigrationSource()
   const destination = args.destinationFor(marked)
   const serverRepositoriesFor = args.serverRepositoriesFor
   const serverFolderCatalogFor = args.serverFolderCatalogFor
   let linked: Pick<
-    OrcadMigrationSourceCutover,
+    LanydMigrationSourceCutover,
     'linkedRepositoryIds' | 'linkedFolderWorkspaceIds'
   > = {}
   const committed = await runTargetLifecycle(fenced.sshTargetId, async () => {
@@ -121,12 +121,12 @@ export async function convertSshTargetToManagedOrcad(
         })
       : journaled
     linked = cutover
-    return commitOrcadMigrationDestination(
+    return commitLanydMigrationDestination(
       {
         userDataPath,
         store,
         claims,
-        source: linkedOrcadMigrationCutoverPort({ userDataPath, store, claims, cutover }),
+        source: linkedLanydMigrationCutoverPort({ userDataPath, store, claims, cutover }),
         destination,
         now: args.now
       },
@@ -134,13 +134,13 @@ export async function convertSshTargetToManagedOrcad(
     )
   })
   if (committed.phase !== 'destination-committed' && committed.phase !== 'source-retired') {
-    throw new Error(`orcad_migration_commit_not_proven:${committed.phase}`)
+    throw new Error(`lanyd_migration_commit_not_proven:${committed.phase}`)
   }
   let automationsLeftDisabled = 0
   if (committed.phase === 'destination-committed') {
-    await retainOrcadMigrationSource(userDataPath, committed.migrationId, store, args.now)
+    await retainLanydMigrationSource(userDataPath, committed.migrationId, store, args.now)
     if (args.serverAutomationEnablerFor) {
-      automationsLeftDisabled = await enableMovedOrcadAutomations(
+      automationsLeftDisabled = await enableMovedLanydAutomations(
         userDataPath,
         committed.migrationId,
         args.serverAutomationEnablerFor(marked)
@@ -150,7 +150,7 @@ export async function convertSshTargetToManagedOrcad(
       })
     }
   }
-  const linkedProjects = linkedOrcadMigrationProjects(store, linked)
+  const linkedProjects = linkedLanydMigrationProjects(store, linked)
   return {
     outcome: 'converted',
     environment: redactRuntimeEnvironment(marked),
@@ -162,16 +162,16 @@ export async function convertSshTargetToManagedOrcad(
 
 async function fenceOrResume(
   userDataPath: string,
-  args: OrcadManagedConversionArgs
+  args: LanydManagedConversionArgs
 ): Promise<
-  OrcadMigrationSourceCutover | Extract<OrcadManagedConversionResult, { outcome: 'refused' }>
+  LanydMigrationSourceCutover | Extract<LanydManagedConversionResult, { outcome: 'refused' }>
 > {
-  const { claims, targetStore } = requireManagedOrcadInfrastructure()
+  const { claims, targetStore } = requireManagedLanydInfrastructure()
   const target = targetStore.getTarget(args.sshTargetId)
   if (!target) {
-    return refuse('unverifiable', 'orcad_migration_target_not_found', 'The SSH host is gone.')
+    return refuse('unverifiable', 'lanyd_migration_target_not_found', 'The SSH host is gone.')
   }
-  const store = targetStore.getOrcadMigrationSource()
+  const store = targetStore.getLanydMigrationSource()
   const censusHost = args.censusHost
   const source = createSshRelayMigrationSource({
     userDataPath,
@@ -187,26 +187,26 @@ async function fenceOrResume(
   }
   const stale = existing.state === 'stale-journal' ? existing.cutover : null
   if (stale && !(await isRegistered(userDataPath, stale.destinationEnvironmentId))) {
-    removeOrcadMigrationJournalsForDestination(
+    removeLanydMigrationJournalsForDestination(
       userDataPath,
       target.id,
       stale.destinationEnvironmentId
     )
   }
   const converted = (await listEnvironments(userDataPath)).some(
-    (environment) => getOrcadSshDeployment(environment)?.sshTargetId === target.id
+    (environment) => getLanydSshDeployment(environment)?.sshTargetId === target.id
   )
   if (converted) {
     return refuse(
       'live',
-      'orcad_migration_already_managed',
+      'lanyd_migration_already_managed',
       'Lany Agent already runs on this SSH host.'
     )
   }
   // Source fencing rechecks leases after acquisition.
   const terminalProof = await source.assessTerminals()
   if (terminalProof.verdict === 'live' || terminalProof.verdict === 'unverifiable') {
-    return refuse(terminalProof.verdict, 'orcad_migration_terminals', terminalProof.reason)
+    return refuse(terminalProof.verdict, 'lanyd_migration_terminals', terminalProof.reason)
   }
   source.retireProvenExitedTerminals(terminalProof)
   await args.releaseDirectSession?.(target.id)
@@ -237,11 +237,11 @@ async function fenceOrResume(
   }
   const leavable =
     result.blockers &&
-    onlyLeavableOrcadMigrationBlockers(result.blockers) &&
+    onlyLeavableLanydMigrationBlockers(result.blockers) &&
     !target.managedServerLeaveBehind
   const canLeaveBehind =
     leavable &&
-    leaveBehindClearsOrcadMigrationBlockers(
+    leaveBehindClearsLanydMigrationBlockers(
       store,
       target.id,
       terminalProof.verdict === 'bridged' ? terminalProof.bridgedPtyIds : [],
@@ -252,7 +252,7 @@ async function fenceOrResume(
     return refuse(
       result.verdict,
       result.code,
-      `${result.reason} ${ORCAD_MIGRATION_LEAVE_BEHIND_TERMINALS_REASON}`
+      `${result.reason} ${LANYD_MIGRATION_LEAVE_BEHIND_TERMINALS_REASON}`
     )
   }
   return {
@@ -264,11 +264,11 @@ async function fenceOrResume(
 
 function requireJournaledCutover(
   userDataPath: string,
-  fenced: OrcadMigrationSourceCutover
-): OrcadMigrationSourceCutover {
-  const journaled = findOrcadMigrationSourceCutoverForTarget(userDataPath, fenced.sshTargetId)
+  fenced: LanydMigrationSourceCutover
+): LanydMigrationSourceCutover {
+  const journaled = findLanydMigrationSourceCutoverForTarget(userDataPath, fenced.sshTargetId)
   if (journaled?.migrationId !== fenced.migrationId) {
-    throw new Error('orcad_migration_source_fence_lost')
+    throw new Error('lanyd_migration_source_fence_lost')
   }
   return journaled
 }
@@ -283,6 +283,6 @@ function refuse(
   verdict: 'live' | 'unverifiable',
   code: string,
   reason: string
-): Extract<OrcadManagedConversionResult, { outcome: 'refused' }> {
+): Extract<LanydManagedConversionResult, { outcome: 'refused' }> {
   return { outcome: 'refused', verdict, code, reason }
 }

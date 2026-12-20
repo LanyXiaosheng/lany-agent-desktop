@@ -11,11 +11,11 @@ import { PLUGIN_TYPES_DIR } from './plugin-type-files'
 
 const WORKER_TS = `// A guard: Lany Agent asks this worker before it types text into a terminal (terminal.send).
 // Lany Agent transpiles this file when it loads: no build step.
-import type { OrcaWorkerApi } from 'lany/worker'
+import type { LanyWorkerApi } from 'lany/worker'
 
 const BLOCKED = [/\\brm\\s+-rf\\s+\\/(?:\\s|$)/, /\\bmkfs\\b/]
 
-export default function activate(lany: OrcaWorkerApi): void {
+export default function activate(lany: LanyWorkerApi): void {
   lany.hooks.on('terminal.send', (event) => {
     // Decide first: an awaited call before returning could fail or time out and let it through.
     if (BLOCKED.some((pattern) => pattern.test(event.text))) {

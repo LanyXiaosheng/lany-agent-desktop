@@ -15,7 +15,7 @@ import {
   getDraftExtraAgentArgsError,
   parseDraftTime
 } from './automation-draft-model'
-import { saveOrcaAutomation } from './automation-lany-save'
+import { saveLanyAutomation } from './automation-lany-save'
 import { botTargetError, saveBotAutomation } from './automation-bot-save'
 import type { AutomationSaveContext } from './automation-save-context'
 
@@ -171,7 +171,7 @@ export function createAutomationSaveAction(context: AutomationSaveContext) {
         )
         return
       }
-      await saveOrcaAutomation(context, { hour, minute, now, surface })
+      await saveLanyAutomation(context, { hour, minute, now, surface })
     } catch (error) {
       toast.error(
         error instanceof Error

@@ -342,7 +342,7 @@ export function botShareAskerOf(bot: Pick<Bot, 'shares'>, accountId: string): Bo
 function memberAsker(accountId: string, name: string | null): BotRequestPerson {
   return {
     kind: 'person',
-    source: 'orca',
+    source: 'lany',
     userId: accountId,
     ...(name ? { name } : {}),
     workspaceId: null,

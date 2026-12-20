@@ -152,23 +152,23 @@ async function admitTarget(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Lany Agent host can't send to terminal agents by ID yet; message it with \`lany orchestration send\` to its terminal handle, which \`lany agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.lanySessionId} is a terminal agent. This Lany Agent host can't send to terminal agents by ID yet; message it with \`lany orchestration send\` to its terminal handle, which \`lany agent show\` lists. Nothing was sent.`
     )
   }
-  const { record, store, orcaSessionId } = resolved
+  const { record, store, lanySessionId } = resolved
   requireStructuredAgentAudience(ctx, record.provider)
   // The session that continues the conversation now; the receipt names it, never a later one.
   const running = resolveLineageRunningSession(store, record.sessionId)
   if (running.kind === 'other-host') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} runs on another host. Send to it there, or add \`--environment <host>\`. Nothing was sent.`
+      `Agent ${lanySessionId} runs on another host. Send to it there, or add \`--environment <host>\`. Nothing was sent.`
     )
   }
   if (running.kind === 'unverifiable') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Lany Agent can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Lany Agent and try again. Nothing was sent.`
+      `Lany Agent can't verify agent ${lanySessionId}'s current conversation after /clear. Open the agent in Lany Agent and try again. Nothing was sent.`
     )
   }
   const { sessionId } = running
@@ -176,7 +176,7 @@ async function admitTarget(
     // As the chat's own send refuses: a group member speaks through its room, for its audience.
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Agent ${orcaSessionId} belongs to a bot group. Send through the group's conversation instead. Nothing was sent.`
+      `Agent ${lanySessionId} belongs to a bot group. Send through the group's conversation instead. Nothing was sent.`
     )
   }
   const host = await requireInstalledStructuredHost(ctx, sessionId)
@@ -199,7 +199,7 @@ async function admitTarget(
     target: {
       v: 1,
       kind: 'chat',
-      orcaSessionId,
+      lanySessionId,
       chat: {
         sessionId,
         operationId,
@@ -221,7 +221,7 @@ function receiptOf(
   return {
     v: 1,
     kind: 'chat',
-    orcaSessionId: target.orcaSessionId,
+    lanySessionId: target.lanySessionId,
     requestId,
     delivery,
     chat: { ...target.chat, commandFingerprint }

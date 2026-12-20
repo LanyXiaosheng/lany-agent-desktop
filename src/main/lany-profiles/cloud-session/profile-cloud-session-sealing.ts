@@ -4,10 +4,10 @@ import {
   type SecretStore
 } from '../../../shared/secure-storage/secret-store'
 
-export class OrcaCloudSessionStorageRefusedError extends Error {
+export class LanyCloudSessionStorageRefusedError extends Error {
   constructor(reason: string) {
     super(`Lany Agent can't save your sign-in on this host: ${reason}`)
-    this.name = 'OrcaCloudSessionStorageRefusedError'
+    this.name = 'LanyCloudSessionStorageRefusedError'
   }
 }
 

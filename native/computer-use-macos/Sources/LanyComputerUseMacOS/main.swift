@@ -100,7 +100,7 @@ struct AppDescriptor {
         // Chromium/Electron apps often need this private AX mode, but applying it
         // broadly can corrupt native Cocoa app trees into app-root-only nodes. Not every
         // Electron app either: it turns on screen-reader mode, which VS Code and its forks react to.
-        if let bundleId, TrustedOrcaApplication.isTrusted(bundleId: bundleId) {
+        if let bundleId, TrustedLanyApplication.isTrusted(bundleId: bundleId) {
             return true
         }
         // Why: Gecko ships its engine as Contents/MacOS/XUL, which covers Firefox, its forks, Thunderbird and Zotero.
@@ -3933,7 +3933,7 @@ private struct WindowCapture {
     }
 
     private static func captureImage(windowId: CGWindowID, bounds: CGRect) -> CapturedImage? {
-        if ProcessInfo.processInfo.environment["ORCA_COMPUTER_USE_SCK_SCREENSHOTS"] == "1",
+        if ProcessInfo.processInfo.environment["LANY_COMPUTER_USE_SCK_SCREENSHOTS"] == "1",
            #available(macOS 14, *),
            let image = captureImageWithScreenCaptureKit(windowId: windowId, bounds: bounds) {
             return CapturedImage(image: image, engine: "screenCaptureKit")
@@ -4796,7 +4796,7 @@ private final class PermissionView: NSView {
         let target = ButtonTarget(action)
         button.target = target
         button.action = #selector(ButtonTarget.run)
-        objc_setAssociatedObject(button, "orca-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(button, "lany-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         button.translatesAutoresizingMaskIntoConstraints = false
 
         row.addSubview(iconView)
@@ -4835,7 +4835,7 @@ private final class PermissionView: NSView {
         let target = ButtonTarget(close)
         button.target = target
         button.action = #selector(ButtonTarget.run)
-        objc_setAssociatedObject(button, "orca-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(button, "lany-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         button.translatesAutoresizingMaskIntoConstraints = false
         button.widthAnchor.constraint(greaterThanOrEqualToConstant: 82).isActive = true
         button.heightAnchor.constraint(equalToConstant: 32).isActive = true
@@ -5220,7 +5220,7 @@ private final class PermissionDragAssistantView: NSView {
         let target = ButtonTarget(close)
         closeButton.target = target
         closeButton.action = #selector(ButtonTarget.run)
-        objc_setAssociatedObject(closeButton, "orca-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(closeButton, "lany-action", target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
 
         let instruction = label(permission.dragInstruction(copy: copy), size: 12, weight: .semibold)
         instruction.textColor = PermissionPalette.primaryText
@@ -5664,20 +5664,20 @@ private func isAuthorizedAgentPeer(fd: Int32) -> Bool {
         return isSignedBySameTeam(auditToken: auditToken, expectedTeamId: expectedTeamId)
     }
     // Dev helpers (ad-hoc or locally signed) are driven by an ad-hoc Electron, so they match bundle ids.
-    if isTrustedOrcaApplication(pid) {
+    if isTrustedLanyApplication(pid) {
         return true
     }
     guard let parentPid = parentProcessId(pid) else { return false }
-    return isTrustedOrcaApplication(parentPid)
+    return isTrustedLanyApplication(parentPid)
 }
 
-private func isTrustedOrcaApplication(_ pid: pid_t) -> Bool {
+private func isTrustedLanyApplication(_ pid: pid_t) -> Bool {
     guard let app = NSRunningApplication(processIdentifier: pid),
           let bundleId = app.bundleIdentifier
     else {
         return false
     }
-    return TrustedOrcaApplication.isTrusted(bundleId: bundleId)
+    return TrustedLanyApplication.isTrusted(bundleId: bundleId)
 }
 
 private func parentProcessId(_ pid: pid_t) -> pid_t? {
@@ -5719,7 +5719,7 @@ private func runAgent(socketPath: String, token: String?) {
     let delegate = AgentRuntime(socketPath: socketPath, token: token)
     app.delegate = delegate
     // Why: SCK is reliable once this code runs as a signed app with a real TCC identity.
-    setenv("ORCA_COMPUTER_USE_SCK_SCREENSHOTS", "1", 1)
+    setenv("LANY_COMPUTER_USE_SCK_SCREENSHOTS", "1", 1)
     app.run()
 }
 
@@ -5756,7 +5756,7 @@ private func printPermissionStatus() {
     print(permissionStatusJSON())
 }
 
-private let selfResponsibleMarker = "ORCA_COMPUTER_USE_SELF_RESPONSIBLE"
+private let selfResponsibleMarker = "LANY_COMPUTER_USE_SELF_RESPONSIBLE"
 
 private struct ResponsibilityDisclaimAPI {
     typealias ResponsiblePid = @convention(c) (pid_t) -> pid_t
@@ -5835,7 +5835,7 @@ private func becomeSelfResponsible(required: Bool) {
 }
 
 private func runStdio() {
-    fputs("Lany Computer Use provider must be launched by Orca in app-agent mode.\n", stderr)
+    fputs("Lany Computer Use provider must be launched by Lany in app-agent mode.\n", stderr)
     exit(13)
 }
 

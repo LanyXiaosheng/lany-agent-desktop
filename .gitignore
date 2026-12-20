@@ -113,12 +113,12 @@ docs/**
 !docs/connectors/
 !docs/connectors/**
 
-.stably/*
-!.stably/docs/
+.lany/*
+!.lany/docs/
 .playwright-cli
 .validate-ui-screenshots/
 validation-screenshots/
-.stably-browser
+.lany-browser
 
 # Local scratch notes and PR evidence screenshots (not part of the product).
 /notes/

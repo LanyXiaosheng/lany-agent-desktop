@@ -4,37 +4,37 @@ import { join } from 'node:path'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../../shared/remote-runtime/relay/relay-install-lock-name'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import type { RuntimeRpcClientActivity } from '../../../runtime/rpc/server/runtime-rpc'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-managed-launch-env'
+import { LANYD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-managed-launch-env'
 import {
-  ORCAD_IDLE_EXIT_TIMEOUT_MS,
-  readOrcadE2EIdleTimeoutMs,
-  readOrcadIdleTimeoutMs
+  LANYD_IDLE_EXIT_TIMEOUT_MS,
+  readLanydE2EIdleTimeoutMs,
+  readLanydIdleTimeoutMs
 } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
 import {
-  OrcadIdleExitMonitor,
-  type OrcadIdleExitEvidence,
-  type OrcadIdleProbe,
-  type OrcadIdleVerdict
+  LanydIdleExitMonitor,
+  type LanydIdleExitEvidence,
+  type LanydIdleProbe,
+  type LanydIdleVerdict
 } from './lanyd-idle-exit-monitor'
 
-export type OrcadManagedIdleExitConfig = { timeoutMs: number; activationRoot: string }
+export type LanydManagedIdleExitConfig = { timeoutMs: number; activationRoot: string }
 
 /** User-started/paired servers never idle out; only client-managed launches opt in. */
-export function resolveOrcadManagedIdleExit(
+export function resolveLanydManagedIdleExit(
   env: NodeJS.ProcessEnv
-): OrcadManagedIdleExitConfig | null {
-  const activationRoot = env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]
+): LanydManagedIdleExitConfig | null {
+  const activationRoot = env[LANYD_MANAGED_ACTIVATION_ROOT_ENV]
   if (!activationRoot) {
     return null
   }
   return {
     timeoutMs:
-      readOrcadE2EIdleTimeoutMs(env) ?? readOrcadIdleTimeoutMs(env) ?? ORCAD_IDLE_EXIT_TIMEOUT_MS,
+      readLanydE2EIdleTimeoutMs(env) ?? readLanydIdleTimeoutMs(env) ?? LANYD_IDLE_EXIT_TIMEOUT_MS,
     activationRoot
   }
 }
 
-export type OrcadManagedIdleExitPorts = {
+export type LanydManagedIdleExitPorts = {
   readClientActivity: () => RuntimeRpcClientActivity
   listTerminals: () => Promise<readonly unknown[]>
   /** Null means some daemon generation did not answer. */
@@ -50,11 +50,11 @@ export type OrcadManagedIdleExitPorts = {
   activationFenceExists: (root: string) => Promise<boolean>
 }
 
-export function createOrcadIdleProbes(
-  config: OrcadManagedIdleExitConfig,
-  ports: OrcadManagedIdleExitPorts
-): OrcadIdleProbe[] {
-  const verdict = (busy: boolean): OrcadIdleVerdict => (busy ? 'busy' : 'idle')
+export function createLanydIdleProbes(
+  config: LanydManagedIdleExitConfig,
+  ports: LanydManagedIdleExitPorts
+): LanydIdleProbe[] {
+  const verdict = (busy: boolean): LanydIdleVerdict => (busy ? 'busy' : 'idle')
   return [
     {
       name: 'clients',
@@ -105,14 +105,14 @@ export async function activationFenceExists(root: string): Promise<boolean> {
   }
 }
 
-export function installOrcadManagedIdleExit(input: {
-  config: OrcadManagedIdleExitConfig
-  ports: OrcadManagedIdleExitPorts
-  stop: (evidence: OrcadIdleExitEvidence) => void | boolean | Promise<void | boolean>
+export function installLanydManagedIdleExit(input: {
+  config: LanydManagedIdleExitConfig
+  ports: LanydManagedIdleExitPorts
+  stop: (evidence: LanydIdleExitEvidence) => void | boolean | Promise<void | boolean>
 }): () => void {
-  const monitor = new OrcadIdleExitMonitor({
+  const monitor = new LanydIdleExitMonitor({
     timeoutMs: input.config.timeoutMs,
-    probes: createOrcadIdleProbes(input.config, input.ports),
+    probes: createLanydIdleProbes(input.config, input.ports),
     lastClientActivityAt: () => input.ports.readClientActivity().lastRequestAt,
     onIdle: input.stop
   })

@@ -1,13 +1,13 @@
 /** Read hourly-build keyring keys for one-time file migration without modifying the keyring. */
-import { runProcess } from '@orca/process-host'
-import type { ProcessResult, ProcessSpec } from '@orca/process-host/process-spec'
+import { runProcess } from '@lany/process-host'
+import type { ProcessResult, ProcessSpec } from '@lany/process-host/process-spec'
 
-const SERVICE = 'orca-headless-secret-store'
+const SERVICE = 'lany-headless-secret-store'
 // Locked keychains must not hang startup.
 const KEYRING_TIMEOUT_MS = 5_000
 
-export type OrcadLegacyKeyLookup = { key: string } | { failure: string }
-export type OrcadLegacyKeyringReader = (account: string) => Promise<OrcadLegacyKeyLookup>
+export type LanydLegacyKeyLookup = { key: string } | { failure: string }
+export type LanydLegacyKeyringReader = (account: string) => Promise<LanydLegacyKeyLookup>
 
 function lookupArgv(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): [string, string[]] | null {
   if (platform === 'darwin') {
@@ -19,11 +19,11 @@ function lookupArgv(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): [string,
     : null
 }
 
-export function resolveOrcadLegacyKeyringReader(
+export function resolveLanydLegacyKeyringReader(
   platform: NodeJS.Platform = process.platform,
   env: NodeJS.ProcessEnv = process.env,
   runner: (spec: ProcessSpec) => Promise<ProcessResult> = runProcess
-): OrcadLegacyKeyringReader | null {
+): LanydLegacyKeyringReader | null {
   const argv = lookupArgv(platform, env)
   if (!argv) {
     return null

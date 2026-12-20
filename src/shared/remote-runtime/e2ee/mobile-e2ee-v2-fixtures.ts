@@ -10,7 +10,7 @@ export function createMobileE2EEV2Fixture(): {
   sharedSecret: Uint8Array
 } {
   const context = {
-    protocol: 'orca-mobile-e2ee' as const,
+    protocol: 'lany-mobile-e2ee' as const,
     initiator: 'mobile' as const,
     responder: 'desktop' as const,
     transport: 'relay' as const,
@@ -40,8 +40,8 @@ export function createMobileE2EEV2Fixture(): {
 
 export const MOBILE_E2EE_V2_VECTOR = {
   transcriptLength: 1347,
-  transcriptHashHex: 'ca6385f8bbf64a223fdd59587bfb67e2373891ce9e6d85ab41df8b7a20a168e3',
-  mobileToDesktopKeyHex: 'df17ff534df77fd3a30999f4e6200c8fcedefbb15d369301ca62c3cdfea9559a',
-  desktopToMobileKeyHex: '71365fcf8212a6d63caf909ee28de3c8f689682ef298a374136055e0ab1cde4a',
-  sessionIdHex: '339ae1f2bdff63481857d2813c2f19dd1f5aa4824705d5e5daeb25dae7b9196e'
+  transcriptHashHex: '89cf6c3ea4ba2fba63bcb44c3cdce023a208aaa88c9efc90ad05474da770a19d',
+  mobileToDesktopKeyHex: 'b76b30db626d040d1f69bf308fd6c8bd39f399242273660483eadc48ddd838f4',
+  desktopToMobileKeyHex: '7c307dfa185b223b23f835ef2f870fda97a837ff2e2930ed85f24dd7b2c75043',
+  sessionIdHex: 'f28b975fe045d5a5b09fa7b290b0ec26663a3846fad2dccf30f0c3d5bca1136d'
 } as const

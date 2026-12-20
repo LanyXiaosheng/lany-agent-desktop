@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { RUNTIME_CAPABILITIES } from '../../../shared/remote-runtime/protocol/protocol-version'
-import { pushWslOrcadHostChatAutoName } from './wsl-lanyd-host-chat-naming-push'
+import { pushWslLanydHostChatAutoName } from './wsl-lanyd-host-chat-naming-push'
 
 const advertised: readonly string[] = RUNTIME_CAPABILITIES
 
-describe('pushWslOrcadHostChatAutoName', () => {
+describe('pushWslLanydHostChatAutoName', () => {
   it('copies the desktop auto-name switch to a current WSL host', async () => {
     const call = vi.fn(async () => ({
       id: 'push',
@@ -13,7 +13,7 @@ describe('pushWslOrcadHostChatAutoName', () => {
       _meta: { runtimeId: 'wsl-ubuntu' }
     }))
 
-    await pushWslOrcadHostChatAutoName(
+    await pushWslLanydHostChatAutoName(
       {
         environmentId: 'wsl-ubuntu',
         call,

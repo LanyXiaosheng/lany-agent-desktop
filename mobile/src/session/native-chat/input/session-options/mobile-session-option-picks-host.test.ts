@@ -26,11 +26,11 @@ import type { GlobalSettings } from '@lany/test-host/shared/settings/global-sett
 import type { StructuredAgentSessionHost } from '@lany/test-host/main/native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '@lany/test-host/main/native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { RuntimeStore } from '@lany/test-host/main/runtime/construction/runtime-store-contract'
-import { OrcaRuntimeService } from '@lany/test-host/main/runtime/lany-runtime'
+import { LanyRuntimeService } from '@lany/test-host/main/runtime/lany-runtime'
 import { CLIENT_UI_METHODS } from '@lany/test-host/main/runtime/rpc/methods/client-state/client-ui'
 import { RUNTIME_CLIENT_CAPABILITY_METHODS } from '@lany/test-host/main/runtime/rpc/methods/client-events/runtime-client-capabilities'
 import { STATUS_METHODS } from '@lany/test-host/main/runtime/rpc/methods/host-management/status'
-import { OrcaRuntimeRpcServer } from '@lany/test-host/main/runtime/rpc/server/runtime-rpc'
+import { LanyRuntimeRpcServer } from '@lany/test-host/main/runtime/rpc/server/runtime-rpc'
 import {
   createBridgePortPair,
   disposeBridgePortPair
@@ -74,10 +74,10 @@ function makeBot(model: string): Bot {
 }
 
 async function startDesktop(initial: { globalModel: string; botModel: string }) {
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orca-phone-option-picks-'))
-  const previousUserDataDir = process.env.ORCA_USER_DATA_DIR
+  const userDataPath = mkdtempSync(join(tmpdir(), 'lany-phone-option-picks-'))
+  const previousUserDataDir = process.env.LANY_USER_DATA_DIR
   const previousAppEnv = hasAppEnvironment() ? getAppEnvironment() : null
-  process.env.ORCA_USER_DATA_DIR = userDataPath
+  process.env.LANY_USER_DATA_DIR = userDataPath
   setAppEnvironment({
     getPath: (name) => (name === 'userData' ? userDataPath : join(userDataPath, name)),
     getAppPath: () => userDataPath,
@@ -129,9 +129,9 @@ async function startDesktop(initial: { globalModel: string; botModel: string }) 
     }
   } as unknown as StructuredAgentSessionHost)
 
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: OrcaRuntimeService only reads settings and bots from store during settings.mutateNativeChatSessionOptions.
-  const runtime = new OrcaRuntimeService(store as RuntimeStore)
-  const server = new OrcaRuntimeRpcServer({
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: LanyRuntimeService only reads settings and bots from store during settings.mutateNativeChatSessionOptions.
+  const runtime = new LanyRuntimeService(store as RuntimeStore)
+  const server = new LanyRuntimeRpcServer({
     runtime,
     userDataPath,
     enableWebSocket: true,
@@ -146,9 +146,9 @@ async function startDesktop(initial: { globalModel: string; botModel: string }) 
       setAppEnvironment(previousAppEnv)
     }
     if (previousUserDataDir === undefined) {
-      delete process.env.ORCA_USER_DATA_DIR
+      delete process.env.LANY_USER_DATA_DIR
     } else {
-      process.env.ORCA_USER_DATA_DIR = previousUserDataDir
+      process.env.LANY_USER_DATA_DIR = previousUserDataDir
     }
     rmSync(userDataPath, { recursive: true, force: true })
   })

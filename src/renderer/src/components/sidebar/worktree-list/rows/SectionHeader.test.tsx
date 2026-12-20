@@ -228,13 +228,13 @@ describe('renderWorktreeSectionHeaderRow', () => {
     const row: GroupHeaderRow = {
       type: 'header',
       key: 'repo:r1',
-      label: 'orca',
+      label: 'lany',
       count: 1,
       icon: { kind: 'project' },
       repo: {
         id: 'r1',
-        path: '/repos/orca',
-        displayName: 'orca',
+        path: '/repos/lany',
+        displayName: 'lany',
         badgeColor: '#6366f1',
         addedAt: 0
       }

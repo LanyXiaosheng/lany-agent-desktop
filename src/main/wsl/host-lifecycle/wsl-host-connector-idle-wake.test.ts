@@ -1,7 +1,7 @@
 // #69749: a plain connect made while another waits out an idle-stopped lanyd's exit must share
 // that connect's replacement, not get the fenced incumbent the manager still names.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { WslOrcadConnection } from '../lanyd/wsl-lanyd-connection-types'
+import type { WslLanydConnection } from '../lanyd/wsl-lanyd-connection-types'
 import { noteWslHostIdleStop, withWslHostIdleStop } from './wsl-host-idle-stop'
 
 const manager = vi.hoisted(() => ({
@@ -10,7 +10,7 @@ const manager = vi.hoisted(() => ({
   isConnecting: vi.fn(() => false)
 }))
 vi.mock('../lanyd/wsl-lanyd-connection', () => ({
-  WslOrcadConnectionManager: class {
+  WslLanydConnectionManager: class {
     get = manager.get
     ensure = manager.ensure
     isConnecting = manager.isConnecting
@@ -24,7 +24,7 @@ const liveness = vi.hoisted(() => ({
   isSettling: () => false
 }))
 vi.mock('../lanyd/wsl-lanyd-liveness-wiring', () => ({
-  createWslOrcadLivenessSupervisor: () => liveness
+  createWslLanydLivenessSupervisor: () => liveness
 }))
 vi.mock('../discovery/wsl-distro-holder', () => ({
   createWslDistroHolder: () => ({ ensureHeld: async () => {} })
@@ -34,9 +34,9 @@ const { createWslHostConnector } = await import('./wsl-host-connector')
 
 const DISTRO = 'Ubuntu'
 
-function connection(pid: number): WslOrcadConnection {
+function connection(pid: number): WslLanydConnection {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the connector reads only pid here
-  return { distro: DISTRO, environmentId: 'wsl:ubuntu', pid } as unknown as WslOrcadConnection
+  return { distro: DISTRO, environmentId: 'wsl:ubuntu', pid } as unknown as WslLanydConnection
 }
 
 const connector = () =>
@@ -125,7 +125,7 @@ describe('concurrent connects to an idle-stopped WSL host', () => {
   it('outside an idle stop keeps returning the live connection', async () => {
     const live = connection(1)
     manager.get.mockReturnValue(live)
-    const pending = Promise.withResolvers<WslOrcadConnection>()
+    const pending = Promise.withResolvers<WslLanydConnection>()
     liveness.connect.mockReturnValue(pending.promise)
     const hosts = connector()
 

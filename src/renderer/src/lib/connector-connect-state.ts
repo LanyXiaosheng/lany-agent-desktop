@@ -1,6 +1,6 @@
 // One "Connect Linear" / "Connect GitHub" / Sign in with Slack trip per host and source, as every setup surface sees it.
 // The host runs the trip as its own Lany Agent account; this window opens its page in this computer's
-// regular browser (returning via an `orca://` deep link) or in the server's own Lany Agent browser tab.
+// regular browser (returning via an `lany://` deep link) or in the server's own Lany Agent browser tab.
 import { refreshAfterConnectorConnect } from './connector-connect-refresh'
 import {
   CONNECTOR_TRIP_CANCELLED as CANCELLED,
@@ -190,7 +190,7 @@ export async function startConnectorConnect(
     if (request !== trip.latest) {
       return
     }
-    opened = didOpen ? (destination === 'regular' ? 'system-browser' : 'orca-browser') : 'unrouted'
+    opened = didOpen ? (destination === 'regular' ? 'system-browser' : 'lany-browser') : 'unrouted'
   } else {
     activeLoopback?.cancel()
     opened = openBotHostPage(hostId, started.value.authorizeUrl, { bot, local: 'system' })

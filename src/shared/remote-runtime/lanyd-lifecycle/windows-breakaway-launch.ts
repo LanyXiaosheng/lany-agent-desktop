@@ -17,9 +17,9 @@ export type WindowsBreakawayLaunchContract = {
   reportMarker: string
 }
 
-export const ORCAD_WINDOWS_BREAKAWAY_CONTRACT: WindowsBreakawayLaunchContract = {
+export const LANYD_WINDOWS_BREAKAWAY_CONTRACT: WindowsBreakawayLaunchContract = {
   argsFlag: '--lanyd-args',
-  reportMarker: 'ORCA_ORCAD_LAUNCH'
+  reportMarker: 'LANY_LANYD_LAUNCH'
 }
 
 /** Unavailable means missing/old addon or denied breakaway; legacy relay scripts may fall back to WMI, while lanyd refuses. */

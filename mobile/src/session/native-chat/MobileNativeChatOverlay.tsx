@@ -75,7 +75,7 @@ export type MobileNativeChatOverlayProps = {
   accountSignIn?: ChatAccountSignIn
   onToast?: (message: string, durationMs?: number) => void
   /** Opens tapped links in Lany Agent's browser; absent where the host can't open a browser tab. */
-  onOpenUrlInOrca?: (url: string) => void
+  onOpenUrlInLany?: (url: string) => void
   linkOpenMode: MobileLinkOpenMode
   /** Opens a host terminal tab in this chat's workspace running `command`. */
   onRunInTerminal: (command: string) => void
@@ -109,7 +109,7 @@ export function MobileNativeChatOverlayContent({
   getSendCompletionGeneration,
   keyboardInset,
   hostName,
-  onOpenUrlInOrca,
+  onOpenUrlInLany,
   linkOpenMode,
   onRunInTerminal,
   hostOutage = null,
@@ -248,7 +248,7 @@ export function MobileNativeChatOverlayContent({
     <MobileNativeChatRowOverlaysHost
       conversation={{ surfaceId: sendSurfaceId, sessionId }}
       imageSource={imageSource}
-      onOpenUrlInOrca={onOpenUrlInOrca}
+      onOpenUrlInLany={onOpenUrlInLany}
       linkOpenMode={linkOpenMode}
       rewind={controller.nativeChatRewind}
       rewindUnavailable={controller.nativeChatRewindUnavailable}

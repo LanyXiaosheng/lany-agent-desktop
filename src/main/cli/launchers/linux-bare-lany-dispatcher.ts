@@ -20,9 +20,9 @@ import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/lau
 
 // Only marked dispatchers may be replaced; user-owned commands must survive repeat starts.
 const DISPATCHER_MARKER = '# lany-serve-bare-lany-dispatcher'
-const LEGACY_DISPATCHER_MARKER = '# orca-serve-bare-orca-dispatcher'
+const LEGACY_DISPATCHER_MARKER = '# lany-serve-bare-lany-dispatcher'
 
-export type LinuxBareOrcaDispatcherOptions = {
+export type LinuxBareLanyDispatcherOptions = {
   /** Packaged app resources root; the bundled `lany-ide` launcher lives under it. */
   resourcesPath: string
   homePath?: string
@@ -36,22 +36,22 @@ export type LinuxBareOrcaDispatcherOptions = {
   appImageDeadlineAt?: number
 }
 
-export type LinuxBareOrcaDispatcherState =
+export type LinuxBareLanyDispatcherState =
   | 'installed'
   | 'skipped-foreign'
   | 'skipped-launcher-missing'
 
-export type LinuxBareOrcaDispatcherResult = {
-  state: LinuxBareOrcaDispatcherState
+export type LinuxBareLanyDispatcherResult = {
+  state: LinuxBareLanyDispatcherState
   dispatcherPath: string
   target: string | null
 }
 
 // Team launchers invoke bare `lany`, and a login shell can drop Lany Agent's PATH entry ahead of it.
 // A regular file avoids the installer's legacy-symlink cleanup.
-export async function installLinuxBareOrcaDispatcher(
-  options: LinuxBareOrcaDispatcherOptions
-): Promise<LinuxBareOrcaDispatcherResult> {
+export async function installLinuxBareLanyDispatcher(
+  options: LinuxBareLanyDispatcherOptions
+): Promise<LinuxBareLanyDispatcherResult> {
   const dispatcherPath = join(options.homePath ?? homedir(), '.local', 'bin', 'lany')
   if (existsSync(dispatcherPath) && !(await isOwnedDispatcher(dispatcherPath))) {
     return { state: 'skipped-foreign', dispatcherPath, target: null }
@@ -64,14 +64,14 @@ export async function installLinuxBareOrcaDispatcher(
 
   const installed = await publishDispatcher(
     dispatcherPath,
-    insertDispatcherMarker(buildBareOrcaDispatcherScript(launcher))
+    insertDispatcherMarker(buildBareLanyDispatcherScript(launcher))
   )
   return installed
     ? { state: 'installed', dispatcherPath, target: launcher }
     : { state: 'skipped-foreign', dispatcherPath, target: null }
 }
 
-export function buildBareOrcaCliScript(launcherPath: string): string {
+export function buildBareLanyCliScript(launcherPath: string): string {
   return `#!/usr/bin/env bash\nexec ${quotePosixShellDoubleQuotedApostrophe(launcherPath)} "$@"\n`
 }
 
@@ -79,7 +79,7 @@ export function buildBareOrcaCliScript(launcherPath: string): string {
  * Lany Agent's own children reach this app's CLI, or a clear error once it is gone, never another `lany`.
  * Anyone else gets the next real `lany` on PATH first.
  */
-export function buildBareOrcaDispatcherScript(launcherPath: string): string {
+export function buildBareLanyDispatcherScript(launcherPath: string): string {
   return [
     '#!/usr/bin/env bash',
     `launcher=${quotePosixShellDoubleQuotedApostrophe(launcherPath)}`,
@@ -87,7 +87,7 @@ export function buildBareOrcaDispatcherScript(launcherPath: string): string {
     `  printf 'lany: Lany Agent is no longer installed at %s. Remove %s to stop this message.\\n' "$launcher" "\${BASH_SOURCE[0]}" >&2`,
     '  exit 127',
     '}',
-    'if [ -n "${ORCA_CLI_BIN_DIR-}${ORCA_PANE_KEY-}${ORCA_USER_DATA_PATH-}" ]; then',
+    'if [ -n "${LANY_CLI_BIN_DIR-}${LANY_PANE_KEY-}${LANY_USER_DATA_PATH-}" ]; then',
     '  [ -x "$launcher" ] && exec "$launcher" "$@"',
     '  gone',
     'fi',
@@ -113,7 +113,7 @@ export function buildBareOrcaDispatcherScript(launcherPath: string): string {
 }
 
 /** Removes only Lany Agent's own dispatcher; a user's `lany` at that path is left alone. */
-export async function removeLinuxBareOrcaDispatcher(homePath = homedir()): Promise<boolean> {
+export async function removeLinuxBareLanyDispatcher(homePath = homedir()): Promise<boolean> {
   const dispatcherPath = join(homePath, '.local', 'bin', 'lany')
   if (!(await isOwnedDispatcher(dispatcherPath))) {
     return false
@@ -141,7 +141,7 @@ export async function removeLinuxBareOrcaDispatcher(homePath = homedir()): Promi
 
 // AppImage resources live on an ephemeral FUSE mount; dispatch through a persistent copy.
 async function resolveStableLauncherPath(
-  options: LinuxBareOrcaDispatcherOptions
+  options: LinuxBareLanyDispatcherOptions
 ): Promise<string | null> {
   const hasExplicitAppImagePath = Object.hasOwn(options, 'appImagePath')
   const runtimeIdentity = hasExplicitAppImagePath

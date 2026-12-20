@@ -212,7 +212,7 @@ export async function withTerminalMcpServers(
       shell: input.shell
     }),
     ...(input.codexHome ? { CODEX_HOME: input.codexHome } : {}),
-    ORCA_CODEX_HOME: undefined,
+    LANY_CODEX_HOME: undefined,
     [CLAUDE_INJECTED_CONFIG_DIR_ENV]: undefined,
     [CLAUDE_USER_CONFIG_DIR_ENV]: undefined
   }
@@ -308,7 +308,7 @@ export async function withTerminalMcpServers(
 
 /**
  * What the relay needs in the CLI's env: loopback past any proxy (both spellings, the user's own
- * entries kept), and the token for a CLI that reads it from `ORCA_MCP_TOKEN`.
+ * entries kept), and the token for a CLI that reads it from `LANY_MCP_TOKEN`.
  */
 function relayEnv(
   env: Readonly<Record<string, string>>,

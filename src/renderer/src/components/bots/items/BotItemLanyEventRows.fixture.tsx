@@ -12,7 +12,7 @@ const item = makeTestBotItem(941, {
   status: 'working'
 })
 const minutes = (n: number): number => AT + n * 60_000
-const orca = { kind: 'orca' as const, why: 'usage-limit' }
+const lany = { kind: 'lany' as const, why: 'usage-limit' }
 
 // Lany Agent's own moves to and from Waiting between a bot comment and an owner comment.
 const events: BotItemEvent[] = [
@@ -26,7 +26,7 @@ const events: BotItemEvent[] = [
   {
     id: 'o2',
     kind: 'status',
-    actor: orca,
+    actor: lany,
     data: { from: 'working', to: 'waiting', note: 'Claude usage limit reached' },
     at: minutes(5)
   },
@@ -40,7 +40,7 @@ const events: BotItemEvent[] = [
   {
     id: 'o4',
     kind: 'status',
-    actor: orca,
+    actor: lany,
     data: { from: 'waiting', to: 'working' },
     at: minutes(60)
   }

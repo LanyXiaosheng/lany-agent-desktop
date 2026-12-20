@@ -1,13 +1,13 @@
-export type OrcaWorkspaceLayout = {
+export type LanyWorkspaceLayout = {
   path: string
   nestWorkspaces: boolean
 }
 
-export function normalizeWorkspaceDirHistory(value: unknown): OrcaWorkspaceLayout[] {
-  return Array.isArray(value) ? value.filter(isOrcaWorkspaceLayout) : []
+export function normalizeWorkspaceDirHistory(value: unknown): LanyWorkspaceLayout[] {
+  return Array.isArray(value) ? value.filter(isLanyWorkspaceLayout) : []
 }
 
-function isOrcaWorkspaceLayout(value: unknown): value is OrcaWorkspaceLayout {
+function isLanyWorkspaceLayout(value: unknown): value is LanyWorkspaceLayout {
   return (
     typeof value === 'object' &&
     value !== null &&

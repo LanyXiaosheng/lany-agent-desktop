@@ -112,7 +112,7 @@ async function initRepo(path: string): Promise<void> {
 }
 
 beforeEach(async () => {
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-removal-identity-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'lany-removal-identity-')))
 })
 
 afterEach(async () => {
@@ -422,7 +422,7 @@ it('preserves a folder restored at the original path when retrying a trashed wor
 it('preserves unrecorded sibling .lany-trash-* folders during startup sweep', async () => {
   const workspaceRoot = join(scratchDir, 'workspaces')
   const liveWorktree = join(workspaceRoot, 'live-wt')
-  const unrecordedTrash = join(workspaceRoot, '.orca-trash-11111111-2222-3333-4444-555555555555')
+  const unrecordedTrash = join(workspaceRoot, '.lany-trash-11111111-2222-3333-4444-555555555555')
   await mkdir(liveWorktree, { recursive: true })
   await writeFile(join(liveWorktree, 'keep.txt'), 'live\n')
   await mkdir(join(unrecordedTrash, 'nested'), { recursive: true })
@@ -456,7 +456,7 @@ it('deletes a recorded pending trashPath only via startup recovery after restart
   const worktreePath = join(workspaceRoot, 'checkout')
   const recordsDir = join(scratchDir, 'records')
   await initRepo(repoPath)
-  const trashPath = join(workspaceRoot, '.orca-trash-22222222-3333-4444-8555-666666666666')
+  const trashPath = join(workspaceRoot, '.lany-trash-22222222-3333-4444-8555-666666666666')
   await mkdir(trashPath, { recursive: true })
   await writeFile(join(trashPath, 'old.txt'), 'old\n')
 
@@ -610,7 +610,7 @@ it('never has both startup sweep and recovery delete the same recorded trashPath
   const worktreePath = join(workspaceRoot, 'checkout')
   const recordsDir = join(scratchDir, 'records')
   await initRepo(repoPath)
-  const trashPath = join(workspaceRoot, '.orca-trash-33333333-4444-4555-8666-777777777777')
+  const trashPath = join(workspaceRoot, '.lany-trash-33333333-4444-4555-8666-777777777777')
   await mkdir(trashPath, { recursive: true })
   await writeFile(join(trashPath, 'old.txt'), 'old\n')
 
@@ -695,7 +695,7 @@ it('does not purge metadata or emit removed when a live checkout occupies the or
   const worktreePath = join(scratchDir, 'checkout')
   await initRepo(repoPath)
   await git(['worktree', 'add', '-q', worktreePath, '-b', 'replacement'], repoPath)
-  const trashPath = join(scratchDir, '.orca-trash-aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
+  const trashPath = join(scratchDir, '.lany-trash-aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
   await mkdir(trashPath, { recursive: true })
   await writeFile(join(trashPath, 'old.txt'), 'old\n')
 

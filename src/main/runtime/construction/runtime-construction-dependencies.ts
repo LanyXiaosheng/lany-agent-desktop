@@ -124,7 +124,7 @@ export type RuntimeConstructionDependencies = {
   orchestrationEnvironmentTransport?: OrchestrationEnvironmentTransport
   workspaceSleepPlatform?: WorkspaceSleepPlatform
   /** The Lany Agent profile whose store this runtime serves; fixed for the process, unlike the active one. */
-  servedOrcaProfileId?: string
+  servedLanyProfileId?: string
 }
 
 export type RuntimeConstructionBindings = Required<RuntimeConstructionDependencies>

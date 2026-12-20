@@ -2,8 +2,8 @@
 declare module 'lany/testing' {
   import type {
     JsonValue,
-    OrcaEvents,
-    OrcaNode,
+    LanyEvents,
+    LanyNode,
     PanelContext,
     PluginPanelEvents,
     PluginRequestInput,
@@ -12,13 +12,13 @@ declare module 'lany/testing' {
     Undeclared
   } from 'lany'
   import type {
-    OrcaWorkerApi,
+    LanyWorkerApi,
     PluginEventName,
     PluginEvents,
     PluginHookName,
     PluginHooks
   } from 'lany/worker'
-  import type { EditorContent, OrcaFrameApi } from 'lany/frame'
+  import type { EditorContent, LanyFrameApi } from 'lany/frame'
 
   /** One element of the drawn panel. Actions take it, or a query that finds it. */
   export type TestElement = {
@@ -117,7 +117,7 @@ declare module 'lany/testing' {
   }
   export type MockEditorHost = {
     /** The frame API, also installed as `globalThis.lany`. */
-    readonly lany: OrcaFrameApi
+    readonly lany: LanyFrameApi
     /** The file as Lany Agent holds it now; undefined for a bytes file. */
     readonly text: string | undefined
     readonly bytes: Uint8Array | undefined
@@ -158,7 +158,7 @@ declare module 'lany/testing' {
     persisted?: { plugin?: Record<string, unknown>; workspace?: Record<string, unknown> }
   }
   export type PanelModule = {
-    default?: () => OrcaNode
+    default?: () => LanyNode
     setup?: (ctx: PanelContext) => void | (() => void)
   }
   type Target = TestElement | TestQuery
@@ -220,7 +220,7 @@ declare module 'lany/testing' {
     /** What Lany Agent shows in a value control: text, a flag, a number, a tab, or selected keys. */
     valueOf(target: Target): unknown
     /** A Lany Agent event: `theme`, or a workspace or agent event the panel subscribed to. */
-    emit<E extends keyof OrcaEvents>(event: E, payload: OrcaEvents[E]): Promise<void>
+    emit<E extends keyof LanyEvents>(event: E, payload: LanyEvents[E]): Promise<void>
     /** What the plugin's worker posts with `lany.panels.post`; `plugin.on` handlers hear it. */
     post<K extends keyof PluginPanelEvents>(event: K, payload: PluginPanelEvents[K]): Promise<void>
     post<N extends string>(
@@ -239,13 +239,13 @@ declare module 'lany/testing' {
    * every atom goes back to its initial value.
    */
   export function mount(
-    target: PanelModule | (() => OrcaNode),
+    target: PanelModule | (() => LanyNode),
     options?: MountOptions
   ): Promise<TestPanel>
 
   /** A worker `main` module: `import * as worker from './worker'`. */
   export type WorkerModule = {
-    default?: (lany: OrcaWorkerApi) => unknown
+    default?: (lany: LanyWorkerApi) => unknown
     deactivate?: () => unknown
     [name: string]: unknown
   }
@@ -313,8 +313,8 @@ declare module 'lany/testing' {
     persisted?: MountOptions['persisted']
     theme?: 'light' | 'dark'
     events?: readonly {
-      [E in keyof OrcaEvents]: { event: E; payload: OrcaEvents[E] }
-    }[keyof OrcaEvents][]
+      [E in keyof LanyEvents]: { event: E; payload: LanyEvents[E] }
+    }[keyof LanyEvents][]
   }
   /**
    * Named scenarios for `lany plugin check`, as the default export of `<entry>.check.ts` beside the

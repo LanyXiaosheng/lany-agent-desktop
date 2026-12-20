@@ -1,10 +1,10 @@
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/lany-session-address'
+import { parseLanySessionAddress } from '../../../../../../shared/agent-session/identity/lany-session-address'
 import type {
   MessagePriority,
   MessageType
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import {
   isFederatedRelaySender,
   reconcileLifecycleMessage
@@ -41,7 +41,7 @@ type SendReceipt = <T extends object>(receipt: T) => T & { warnings?: SendRecipi
 
 export function sendPointToPointMessage(args: {
   params: SendParamsInput
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   db: OrchestrationDb
   from: string
   to: string
@@ -115,7 +115,7 @@ export function sendPointToPointMessage(args: {
       from,
       to,
       // Keep the chat the sender addressed before routing to the Run or Dispatch mailbox.
-      addressedSession: parseOrcaSessionAddress(params.to) ?? undefined,
+      addressedSession: parseLanySessionAddress(params.to) ?? undefined,
       subject: params.subject,
       body: params.body,
       type: messageType,
@@ -157,7 +157,7 @@ export function sendPointToPointMessage(args: {
         // No Dispatch means no coordinator can act on it; mark it read and record the receipt
         // directly, since recordReceiptForPostCommitNudge would default a replay nudge.
         if (!dispatch) {
-          db.markAsRead([msg.id], { kind: 'orca' })
+          db.markAsRead([msg.id], { kind: 'lany' })
           recordMutationReceipt?.(receipt)
           return { receipt, nudge: () => undefined }
         }

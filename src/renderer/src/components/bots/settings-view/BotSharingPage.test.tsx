@@ -22,14 +22,14 @@ vi.mock('../team-share/bot-team-share-rpc', () => ({
   resendBotTeamShare
 }))
 vi.mock('@/lib/bot-host-lany-account', () => ({
-  useBotHostOrcaAccount: () => ({ state: 'signed-in', email: 'jo@acme.co', displayName: 'Jo' })
+  useBotHostLanyAccount: () => ({ state: 'signed-in', email: 'jo@acme.co', displayName: 'Jo' })
 }))
 vi.mock('@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog', () => ({
   useTeamSharingOffered: () => true
 }))
 vi.mock('../bot-connector-entries', () => ({ useBotConnectorEntries: () => [] }))
 vi.mock('../use-bot-host-label', () => ({ useBotHostLabel: () => null }))
-vi.mock('../lany-cloud-signed-out', () => ({ useOrcaCloudSignedOut: () => false }))
+vi.mock('../lany-cloud-signed-out', () => ({ useLanyCloudSignedOut: () => false }))
 const linkRead = vi.hoisted(() => {
   const read: { current: LinkRead } = { current: { kind: 'read', link: null } }
   return read

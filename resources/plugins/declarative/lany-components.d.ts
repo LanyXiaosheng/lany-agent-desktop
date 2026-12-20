@@ -3,7 +3,7 @@
 // plugin-declarative-typings.test.ts.
 
 declare module 'lany' {
-  import type { OrcaComponent, OrcaNode } from 'lany'
+  import type { LanyComponent, LanyNode } from 'lany'
 
   export type Gap = 'none' | 'xs' | 'sm' | 'md' | 'lg'
   export type Align = 'start' | 'center' | 'end' | 'stretch'
@@ -70,7 +70,7 @@ declare module 'lany' {
     | 'agent'
     | 'link'
 
-  export type WithChildren = { children?: OrcaNode }
+  export type WithChildren = { children?: LanyNode }
   export type Leaf = { children?: never }
   /** A fixed-height scroll area, so long content does not push the rest of the panel away. */
   export type MaxHeight = 'sm' | 'md' | 'lg' | 'none'
@@ -231,30 +231,30 @@ declare module 'lany' {
     error?: string
     required?: boolean
   }
-  export const Stack: OrcaComponent<StackProps>
-  export const Row: OrcaComponent<RowProps>
-  export const Text: OrcaComponent<TextProps>
-  export const Heading: OrcaComponent<HeadingProps>
-  export const Button: OrcaComponent<ButtonProps>
-  export const IconButton: OrcaComponent<IconButtonProps>
-  export const Badge: OrcaComponent<BadgeProps>
-  export const Card: OrcaComponent<CardProps>
-  export const List: OrcaComponent<ListProps>
-  export const ListItem: OrcaComponent<ListItemProps>
-  export const Input: OrcaComponent<InputProps>
-  export const Switch: OrcaComponent<SwitchProps>
-  export const Select: OrcaComponent<SelectProps>
-  export const Separator: OrcaComponent<SeparatorProps>
-  export const Progress: OrcaComponent<ProgressProps>
-  export const Spinner: OrcaComponent<SpinnerProps>
-  export const EmptyState: OrcaComponent<EmptyStateProps>
-  export const Link: OrcaComponent<LinkProps>
-  export const Code: OrcaComponent<CodeProps>
-  export const Textarea: OrcaComponent<TextareaProps>
-  export const Checkbox: OrcaComponent<CheckboxProps>
-  export const RadioGroup: OrcaComponent<RadioGroupProps>
-  export const Slider: OrcaComponent<SliderProps>
-  export const Field: OrcaComponent<FieldProps>
+  export const Stack: LanyComponent<StackProps>
+  export const Row: LanyComponent<RowProps>
+  export const Text: LanyComponent<TextProps>
+  export const Heading: LanyComponent<HeadingProps>
+  export const Button: LanyComponent<ButtonProps>
+  export const IconButton: LanyComponent<IconButtonProps>
+  export const Badge: LanyComponent<BadgeProps>
+  export const Card: LanyComponent<CardProps>
+  export const List: LanyComponent<ListProps>
+  export const ListItem: LanyComponent<ListItemProps>
+  export const Input: LanyComponent<InputProps>
+  export const Switch: LanyComponent<SwitchProps>
+  export const Select: LanyComponent<SelectProps>
+  export const Separator: LanyComponent<SeparatorProps>
+  export const Progress: LanyComponent<ProgressProps>
+  export const Spinner: LanyComponent<SpinnerProps>
+  export const EmptyState: LanyComponent<EmptyStateProps>
+  export const Link: LanyComponent<LinkProps>
+  export const Code: LanyComponent<CodeProps>
+  export const Textarea: LanyComponent<TextareaProps>
+  export const Checkbox: LanyComponent<CheckboxProps>
+  export const RadioGroup: LanyComponent<RadioGroupProps>
+  export const Slider: LanyComponent<SliderProps>
+  export const Field: LanyComponent<FieldProps>
 
   export type ComponentName =
     | 'Stack'

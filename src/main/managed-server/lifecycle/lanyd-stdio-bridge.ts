@@ -1,62 +1,62 @@
 import { StringDecoder } from 'node:string_decoder'
 import {
-  OrcadHostUnsupportedError,
-  OrcadStdioBridgeUnavailableError
+  LanydHostUnsupportedError,
+  LanydStdioBridgeUnavailableError
 } from '../../lanyd/diagnostics/lanyd-host-unavailable'
-import { resolveOrcadRemoteContext } from '../install/lanyd-remote-context'
-import { orcadWindowsHomeOpCommand } from '../install/lanyd-remote-windows-node'
+import { resolveLanydRemoteContext } from '../install/lanyd-remote-context'
+import { lanydWindowsHomeOpCommand } from '../install/lanyd-remote-windows-node'
 import {
-  orcadBashStdioBridgeCommand,
-  orcadPosixStdioBridgeCommand,
-  type OrcadStdioBridgeMode
+  lanydBashStdioBridgeCommand,
+  lanydPosixStdioBridgeCommand,
+  type LanydStdioBridgeMode
 } from './lanyd-stdio-bridge-script'
-import { OrcadStdioBridgeDecoder, type OrcadStdioBridgeSignal } from './lanyd-stdio-bridge-stream'
-import { isWslOrcadHostTarget, type OrcadHostTransport } from '../install/lanyd-host-transport'
+import { LanydStdioBridgeDecoder, type LanydStdioBridgeSignal } from './lanyd-stdio-bridge-stream'
+import { isWslLanydHostTarget, type LanydHostTransport } from '../install/lanyd-host-transport'
 import type { RemoteCommandChannel } from '../install/remote-install-transport'
 import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
 import { detectRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform-detection'
 
-export type OrcadStdioBridge = {
+export type LanydStdioBridge = {
   command: string
-  mode: OrcadStdioBridgeMode
+  mode: LanydStdioBridgeMode
   wrapCommand: boolean
 }
 
-const ORCAD_STDIO_BRIDGE_CHECK_TIMEOUT_MS = 20_000
+const LANYD_STDIO_BRIDGE_CHECK_TIMEOUT_MS = 20_000
 const MAX_STDERR_TAIL_CHARS = 2_000
 // POSIX shells and cmd.exe report a command they cannot find with these.
 const COMMAND_NOT_FOUND_EXITS: ReadonlySet<number | null> = new Set([127, 9009])
 
-export async function resolveOrcadStdioBridge(
-  conn: OrcadHostTransport,
+export async function resolveLanydStdioBridge(
+  conn: LanydHostTransport,
   port: number
-): Promise<OrcadStdioBridge> {
+): Promise<LanydStdioBridge> {
   // WSL deploy already proved a POSIX Linux host; avoid redundant probing.
-  if (isWslOrcadHostTarget(conn.getTarget())) {
-    return { command: orcadBashStdioBridgeCommand(port), mode: 'raw', wrapCommand: true }
+  if (isWslLanydHostTarget(conn.getTarget())) {
+    return { command: lanydBashStdioBridgeCommand(port), mode: 'raw', wrapCommand: true }
   }
   const host = await detectRemoteHostPlatform(conn)
   if (!host) {
-    throw new OrcadHostUnsupportedError(
+    throw new LanydHostUnsupportedError(
       'Lany Agent’s server doesn’t support this SSH host’s platform.'
     )
   }
   if (!isWindowsRemoteHost(host)) {
-    return { command: orcadPosixStdioBridgeCommand(port), mode: 'raw', wrapCommand: true }
+    return { command: lanydPosixStdioBridgeCommand(port), mode: 'raw', wrapCommand: true }
   }
   const target = conn.getTarget()
   // Stage this client's pinned node.exe/script because app updates may change them.
-  const context = await resolveOrcadRemoteContext(target, conn, undefined, host)
+  const context = await resolveLanydRemoteContext(target, conn, undefined, host)
   return {
-    command: orcadWindowsHomeOpCommand(host, context.remoteHome, 'stdio-bridge', [String(port)]),
+    command: lanydWindowsHomeOpCommand(host, context.remoteHome, 'stdio-bridge', [String(port)]),
     mode: 'base64',
     wrapCommand: host.commandDialect !== 'powershell'
   }
 }
 
-export function openOrcadStdioBridgeChannel(
-  conn: OrcadHostTransport,
-  bridge: OrcadStdioBridge
+export function openLanydStdioBridgeChannel(
+  conn: LanydHostTransport,
+  bridge: LanydStdioBridge
 ): Promise<RemoteCommandChannel> {
   return conn.exec(bridge.command, { wrapCommand: bridge.wrapCommand })
 }
@@ -68,18 +68,18 @@ function closeQuietly(channel: RemoteCommandChannel): void {
 }
 
 /** Any sentinel proves the bridge executable, even if lanyd refuses connection. Only reported command-not-found proves permanent unsupported status; other failures stay unverifiable. */
-export async function checkOrcadStdioBridge(
-  conn: OrcadHostTransport,
-  bridge: OrcadStdioBridge,
-  timeoutMs = ORCAD_STDIO_BRIDGE_CHECK_TIMEOUT_MS
+export async function checkLanydStdioBridge(
+  conn: LanydHostTransport,
+  bridge: LanydStdioBridge,
+  timeoutMs = LANYD_STDIO_BRIDGE_CHECK_TIMEOUT_MS
 ): Promise<'running' | 'unverifiable'> {
   let channel: RemoteCommandChannel
   try {
-    channel = await openOrcadStdioBridgeChannel(conn, bridge)
+    channel = await openLanydStdioBridgeChannel(conn, bridge)
   } catch {
     return 'unverifiable'
   }
-  const decoder = new OrcadStdioBridgeDecoder(bridge.mode)
+  const decoder = new LanydStdioBridgeDecoder(bridge.mode)
   let stderr = ''
   const stderrDecoder = new StringDecoder('utf8')
   let exitCode: number | null = null
@@ -101,10 +101,10 @@ export async function checkOrcadStdioBridge(
       }
     }
     const unavailable = (detail: string): Error =>
-      new OrcadStdioBridgeUnavailableError(
+      new LanydStdioBridgeUnavailableError(
         `The SSH host could not run the stdio bridge for this host’s Lany Agent server: ${detail}`
       )
-    decoder.on('signal', (signal: OrcadStdioBridgeSignal) => {
+    decoder.on('signal', (signal: LanydStdioBridgeSignal) => {
       settle(signal === 'no-node' ? unavailable('no pinned Node runtime') : 'running')
     })
     decoder.on('error', () => settle('unverifiable'))

@@ -5,7 +5,7 @@ import {
   resolveAgentMessageSenderName
 } from '../../shared/agent-session/view/messages/agent-message-presentation'
 
-const FROM = 'orca_session_id:8fb529d4-a014-4a87-aa26-5a119c07a2c1'
+const FROM = 'lany_session_id:8fb529d4-a014-4a87-aa26-5a119c07a2c1'
 
 const longSender = {
   fromBotId: null,
@@ -96,7 +96,7 @@ describe('paired senders saved before one field named them', () => {
   it('marks a sender that named itself, never a Lany Agent agent, with a command icon', () => {
     const marked = (address: string) =>
       agentMessageSenderIsSelfNamed({
-        party: { address, terminalHandle: null, orcaSessionId: null }
+        party: { address, terminalHandle: null, lanySessionId: null }
       })
     expect(marked('qa-gate')).toBe(true)
     expect(marked('qa-gate on Build Box')).toBe(true)

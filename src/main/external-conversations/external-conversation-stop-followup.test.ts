@@ -60,7 +60,7 @@ let dir = ''
 let db: Database
 let now = NOW
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-stop-followup-'))
+  dir = mkdtempSync(join(tmpdir(), 'lany-stop-followup-'))
   db = new Database(join(dir, 'journal.db'))
   migrateJournalDomainSchema(db)
   ensureAgentSessionAttachmentClaimTables(db)

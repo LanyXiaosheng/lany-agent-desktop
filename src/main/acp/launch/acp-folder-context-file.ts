@@ -20,27 +20,27 @@ import { realFolderUnderRoot } from '../../filesystem/real-folder-under-root'
 const header = (agentName: string) =>
   `<!-- Lany Agent writes this file for ${agentName} chats in this folder; edits are replaced. -->`
 
-const BLOCK_START = '<!-- orca:begin -->'
-const BLOCK_END = '<!-- orca:end -->'
+const BLOCK_START = '<!-- lany:begin -->'
+const BLOCK_END = '<!-- lany:end -->'
 
 /** Lany Agent's own file is replaced whole; a file the user wrote keeps their text and gets Lany Agent's block. */
-function withOrcaText(existing: string | null, rawText: string, agentName: string): string {
-  const text = rawText.replace(/<!--\s*orca:(begin|end)\s*-->/g, '')
+function withLanyText(existing: string | null, rawText: string, agentName: string): string {
+  const text = rawText.replace(/<!--\s*lany:(begin|end)\s*-->/g, '')
   if (existing === null || existing.startsWith(header(agentName))) {
     return `${header(agentName)}\n\n${text}\n`
   }
   const block = `${BLOCK_START}\n${text}\n${BLOCK_END}`
-  const range = orcaBlockRange(existing)
+  const range = lanyBlockRange(existing)
   if (range) {
     return existing.slice(0, range.start) + block + existing.slice(range.end)
   }
   return `${existing.trimEnd()}\n\n${block}\n`
 }
 
-function orcaBlockRange(existing: string): { start: number; end: number } | null {
+function lanyBlockRange(existing: string): { start: number; end: number } | null {
   // Only markers alone on their lines count, so text that quotes them is left alone; the last
   // pair wins, so a stray one the user wrote earlier cannot swallow their text.
-  const marks = [...existing.matchAll(/^<!-- orca:(begin|end) -->\r?$/gm)]
+  const marks = [...existing.matchAll(/^<!-- lany:(begin|end) -->\r?$/gm)]
   // Take the last begin that is followed by an end with no other begin between them.
   const start = marks.findLast((mark, i) => mark[1] === 'begin' && marks[i + 1]?.[1] === 'end')
   const end = start && marks[marks.indexOf(start) + 1]
@@ -77,7 +77,7 @@ export async function writeFolderContextFile(
       // A link may point outside the folder or into a tracked file, so it is left as the user's.
       return info.isSymbolicLink() ? undefined : readUtf8(target).catch(() => undefined)
     },
-    (existing) => withOrcaText(existing, text, agentName)
+    (existing) => withLanyText(existing, text, agentName)
   )
 }
 
@@ -96,18 +96,18 @@ export async function removeFolderContextFile(
       const info = await lstat(target).catch(() => null)
       return info?.isFile() ? readUtf8(target).catch(() => undefined) : undefined
     },
-    (existing) => (existing === null ? undefined : withoutOrcaText(existing, agentName))
+    (existing) => (existing === null ? undefined : withoutLanyText(existing, agentName))
   )
 }
 
 /** Lany Agent's own file goes whole (null). From a file the user wrote only Lany Agent's block goes, with the
  *  line break after it and the one blank line Lany Agent put before it, so the user's bytes stay; with no
  *  block there is nothing to do (undefined). */
-function withoutOrcaText(existing: string, agentName: string): string | null | undefined {
+function withoutLanyText(existing: string, agentName: string): string | null | undefined {
   if (existing.startsWith(header(agentName))) {
     return null
   }
-  const range = orcaBlockRange(existing)
+  const range = lanyBlockRange(existing)
   if (!range) {
     return undefined
   }

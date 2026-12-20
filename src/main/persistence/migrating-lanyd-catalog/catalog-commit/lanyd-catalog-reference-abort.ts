@@ -1,30 +1,30 @@
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationManifest
+  LanydMigrationCatalogAbortResult,
+  LanydMigrationCatalogReference,
+  LanydMigrationCatalogReferenceAbortResult,
+  LanydMigrationManifest
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
 
-export function stagedManifests(state: StoreRuntimeState['state']): OrcadMigrationManifest[] {
-  return (state.orcadMigrationStagedCatalogs ?? []).map((entry) => entry.manifest)
+export function stagedManifests(state: StoreRuntimeState['state']): LanydMigrationManifest[] {
+  return (state.lanydMigrationStagedCatalogs ?? []).map((entry) => entry.manifest)
 }
 
 export function committedMigrations(
   state: StoreRuntimeState['state']
 ): { migrationId: string; manifestSha256: string }[] {
   return [
-    ...(state.orcadMigrationImportReceipts ?? []),
-    ...(state.orcadMigrationEvictedReceipts ?? [])
+    ...(state.lanydMigrationImportReceipts ?? []),
+    ...(state.lanydMigrationEvictedReceipts ?? [])
   ]
 }
 
 /** Use the stored manifest; an existing commit takes precedence over abort. */
-export function abortOrcadMigrationCatalogByReference(
+export function abortLanydMigrationCatalogByReference(
   state: StoreRuntimeState['state'],
-  reference: OrcadMigrationCatalogReference,
-  abortStaged: (manifest: OrcadMigrationManifest) => OrcadMigrationCatalogAbortResult
-): OrcadMigrationCatalogReferenceAbortResult {
+  reference: LanydMigrationCatalogReference,
+  abortStaged: (manifest: LanydMigrationManifest) => LanydMigrationCatalogAbortResult
+): LanydMigrationCatalogReferenceAbortResult {
   const identity = { migrationId: reference.migrationId, manifestSha256: reference.manifestSha256 }
   const committed = committedMigrations(state).find(
     (entry) => entry.migrationId === reference.migrationId
@@ -34,7 +34,7 @@ export function abortOrcadMigrationCatalogByReference(
   )
   const held = committed ?? staged
   if (held && held.manifestSha256 !== reference.manifestSha256) {
-    throw new Error('orcad_migration_id_reused_with_different_manifest')
+    throw new Error('lanyd_migration_id_reused_with_different_manifest')
   }
   if (committed) {
     return { ...identity, state: 'committed', aborted: false }

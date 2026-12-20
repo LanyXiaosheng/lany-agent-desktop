@@ -40,7 +40,7 @@ export type BotConnectorsView = {
   workspacesNote?: string
 }
 
-/** The GitHub line while gh is signed out: on a headless Lany Agent server, by its name (orcaSignInServer). */
+/** The GitHub line while gh is signed out: on a headless Lany Agent server, by its name (lanySignInServer). */
 export function ghSignedOutGap(server: string | null): string {
   return server
     ? `gh is signed out on ${server}. Ask your owner to run \`gh auth login\` on ${server}.`

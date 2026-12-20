@@ -20,7 +20,7 @@ import {
   signIn,
   signedOut,
   signedOutStore,
-  stablyInstalled,
+  lanyInstalled,
   stubCloud
 } from './lany-cloud-sign-in-host-fixture'
 
@@ -37,25 +37,25 @@ const Panel = ({ open = false }: { open?: boolean }): React.JSX.Element => (
 /** Signed out mid-session: what was set up reads as paused, once, with the reason on top. */
 async function signOut(): Promise<void> {
   await settle(600)
-  useAppStore.setState({ orcaProfileAuthStatus: signedOut })
+  useAppStore.setState({ lanyProfileAuthStatus: signedOut })
   await refreshBotCloudReads(inSlack)
   emitBotsChangedWindowEvent('local')
   await settle(900)
 }
-const signedInThenOut: Partial<AppState> = { ...signedOutStore(), orcaProfileAuthStatus: connected }
+const signedInThenOut: Partial<AppState> = { ...signedOutStore(), lanyProfileAuthStatus: connected }
 
 /** The Connectors tab: one quiet line, and each cloud row reads Needs sign-in. */
 export const connectorsSignedOut = defineFixture({
   width: 380,
   store: signedInThenOut,
-  setup: () => stubCloud(stablyInstalled),
+  setup: () => stubCloud(lanyInstalled),
   render: () => <Panel />,
   interact: signOut
 })
 export const connectorsResumed = defineFixture({
   width: 380,
   store: signedInThenOut,
-  setup: () => stubCloud(stablyInstalled),
+  setup: () => stubCloud(lanyInstalled),
   render: () => <Panel />,
   interact: async () => {
     await signOut()
@@ -67,7 +67,7 @@ export const connectorsResumed = defineFixture({
 export const whoCanAskSignedOut = defineFixture({
   width: 380,
   store: signedOutStore(),
-  setup: () => stubCloud(stablyInstalled),
+  setup: () => stubCloud(lanyInstalled),
   render: () => (
     <ConfirmationDialogProvider>
       <div className="bg-sidebar px-2 py-3 text-sidebar-foreground">
@@ -79,7 +79,7 @@ export const whoCanAskSignedOut = defineFixture({
 export const whoCanAskResumed = defineFixture({
   width: 380,
   store: signedOutStore(),
-  setup: () => stubCloud(stablyInstalled),
+  setup: () => stubCloud(lanyInstalled),
   render: () => (
     <ConfirmationDialogProvider>
       <div className="bg-sidebar px-2 py-3 text-sidebar-foreground">
@@ -116,7 +116,7 @@ async function answeredInChat(): Promise<void> {
   await settle(600)
 }
 const setUpChat = (): void => {
-  stubCloud(stablyInstalled)
+  stubCloud(lanyInstalled)
 }
 
 /** The bot asked for a Slack event rule: one line with Sign in, before anything is saved. */

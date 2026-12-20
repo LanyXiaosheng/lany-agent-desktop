@@ -7,7 +7,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execu
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { reuseSavedCloneTarget } from './saved-clone-target'
 
-const url = 'https://github.com/stablyai/orca.git'
+const url = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git'
 const roots: string[] = []
 
 function git(cwd: string, ...args: string[]): void {
@@ -16,9 +16,9 @@ function git(cwd: string, ...args: string[]): void {
 
 // finished=false models interrupted checkout; commits=false models a finished empty clone.
 function checkout(originUrl: string, { finished = true, commits = true } = {}): string {
-  const root = mkdtempSync(join(tmpdir(), 'orca-saved-clone-target-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-saved-clone-target-'))
   roots.push(root)
-  const path = join(root, 'orca')
+  const path = join(root, 'lany')
   if (finished && !commits) {
     const source = join(root, 'empty-source')
     execFileSync('git', ['init', '-q', source])
@@ -40,7 +40,7 @@ function saved(path: string, extra: Partial<Repo> = {}): Repo {
   return {
     id: 'saved',
     path,
-    displayName: 'orca',
+    displayName: 'lany',
     badgeColor: '#fff',
     addedAt: 1,
     kind: 'git',
@@ -59,8 +59,10 @@ afterEach(() => {
 
 describe('reuseSavedCloneTarget', () => {
   it('reuses a finished clone of the same repo spelled differently', async () => {
-    const project = saved(checkout('git@github.com:stablyai/orca.git'))
-    await expect(decide(project, 'https://github.com/stablyai/orca')).resolves.toBe(project)
+    const project = saved(checkout('git@github.com:LanyXiaosheng/lany-multi-agent-desktop.git'))
+    await expect(
+      decide(project, 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop')
+    ).resolves.toBe(project)
   })
 
   it('reuses a finished clone of an empty repository, whose HEAD is unborn', async () => {
@@ -106,22 +108,22 @@ describe('reuseSavedCloneTarget', () => {
   })
 
   it('does not reuse a folder nested inside a clone of an empty repository', async () => {
-    const nested = join(checkout(url, { commits: false }), 'orca')
+    const nested = join(checkout(url, { commits: false }), 'lany')
     mkdirSync(nested)
     await expect(decide(saved(nested))).rejects.toThrow('already a Lany Agent project')
   })
 
   it('refuses a finished clone of a different URL with the same folder name', async () => {
-    const project = saved(checkout('https://github.com/me/orca.git'))
-    await expect(decide(project)).rejects.toThrow('"orca" is already a Lany Agent project')
+    const project = saved(checkout('https://github.com/me/lany.git'))
+    await expect(decide(project)).rejects.toThrow('"lany" is already a Lany Agent project')
   })
 
   it('says the recorded repository differs without disclosing its credential-bearing URL', async () => {
-    const project = saved(join(tmpdir(), 'orca-saved-clone-target-absent'), {
+    const project = saved(join(tmpdir(), 'lany-saved-clone-target-absent'), {
       gitRemoteIdentity: {
-        canonicalKey: 'github.com/someone/orca',
+        canonicalKey: 'github.com/someone/lany',
         remoteName: 'origin',
-        remoteUrl: 'https://synthetic-user:synthetic-secret@github.com/someone/orca.git'
+        remoteUrl: 'https://synthetic-user:synthetic-secret@github.com/someone/lany.git'
       }
     })
     const result = decide(project)
@@ -131,13 +133,13 @@ describe('reuseSavedCloneTarget', () => {
   })
 
   it('refuses a finished clone of a different local path, which does not normalize', async () => {
-    const project = saved(checkout('/srv/other/orca'))
-    await expect(decide(project, '/srv/mine/orca')).rejects.toThrow('already a Lany Agent project')
+    const project = saved(checkout('/srv/other/lany'))
+    await expect(decide(project, '/srv/mine/lany')).rejects.toThrow('already a Lany Agent project')
   })
 
   it('does not reuse a clone that was killed before it finished', async () => {
     const identity = {
-      canonicalKey: 'github.com/stablyai/orca',
+      canonicalKey: 'github.com/LanyXiaosheng/lany-multi-agent-desktop',
       remoteName: 'origin',
       remoteUrl: url
     }
@@ -147,15 +149,15 @@ describe('reuseSavedCloneTarget', () => {
   })
 
   it('does not reuse a clone whose origin also lists another URL', async () => {
-    const path = checkout('https://github.com/me/orca.git')
+    const path = checkout('https://github.com/me/lany.git')
     git(path, 'remote', 'set-url', '--add', 'origin', url)
     await expect(decide(saved(path))).rejects.toThrow('already a Lany Agent project')
   })
 
   it('refuses to re-clone into a fork project whose stored identity is its upstream', async () => {
-    const path = join(tmpdir(), 'orca-saved-clone-target-deleted-fork')
+    const path = join(tmpdir(), 'lany-saved-clone-target-deleted-fork')
     const upstream = {
-      canonicalKey: 'github.com/stablyai/orca',
+      canonicalKey: 'github.com/LanyXiaosheng/lany-multi-agent-desktop',
       remoteName: 'upstream',
       remoteUrl: url
     }
@@ -165,7 +167,7 @@ describe('reuseSavedCloneTarget', () => {
   })
 
   it('does not reuse a folder that only sits inside a clone of the URL', async () => {
-    const nested = join(checkout(url), 'orca')
+    const nested = join(checkout(url), 'lany')
     mkdirSync(nested)
     await expect(decide(saved(nested))).rejects.toThrow('already a Lany Agent project')
   })

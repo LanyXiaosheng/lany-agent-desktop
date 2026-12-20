@@ -1,20 +1,20 @@
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationManifestSource
+  LanydMigrationCatalogPayload,
+  LanydMigrationManifestSource
 } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/lany-profiles/persisted-state-types'
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
-import type { OrcadMigrationTerminalScrollbackSnapshot } from '../../../../../shared/lanyd-migration/lanyd-migration-scrollback'
+import type { LanydMigrationTerminalScrollbackSnapshot } from '../../../../../shared/lanyd-migration/lanyd-migration-scrollback'
 import {
   extractSessionOwnersForTransfer,
   hasTransferredSessionState
 } from '../../../../lany-profiles/project-transfer/profile-session-owner-transfer'
 import type { TerminalScrollbackSnapshotStorage } from '../../../../pty/scrollback/terminal-scrollback-snapshots'
 import {
-  createOrcadMigrationExportScope,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationPartitionScope,
-  unqualifyOrcadMigrationOwnerKey
+  createLanydMigrationExportScope,
+  lanydMigrationOwnerMatchesScope,
+  lanydMigrationPartitionScope,
+  unqualifyLanydMigrationOwnerKey
 } from '../catalog/lanyd-source-scope'
 import {
   collectUnsupportedSessionItems,
@@ -28,7 +28,7 @@ import {
 import { withoutLeftBehindSessionRows } from './lanyd-source-left-behind-session-rows'
 import {
   collectOwnedTerminalTabIds,
-  dropOrcadMigrationTerminalBindings
+  dropLanydMigrationTerminalBindings
 } from './lanyd-source-workspace-session-layout'
 import { mergeSessionFragments } from './lanyd-source-workspace-session-fragments'
 import {
@@ -36,20 +36,20 @@ import {
   resolveCopiesForHost,
   type SessionFragment
 } from './lanyd-source-session-copy-resolution'
-import { withoutOrcadMigrationDrafts } from '../worktrees/lanyd-source-draft-rename'
+import { withoutLanydMigrationDrafts } from '../worktrees/lanyd-source-draft-rename'
 import { hasClosedTerminalTabRecord } from '../../../../../shared/workspace-layout/terminal-surfaces/closed-terminal-tab-tombstones'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { normalizeWorkspaceSessionKeyToWorkspaceId } from '../../../../../shared/workspace/identity/workspace-scope'
-import { orcadMigrationSessionPartitions } from './lanyd-source-session-partitions'
-import { collectDuplicateOrcadMigrationSessionIdentities } from './lanyd-source-duplicate-session-identities'
+import { lanydMigrationSessionPartitions } from './lanyd-source-session-partitions'
+import { collectDuplicateLanydMigrationSessionIdentities } from './lanyd-source-duplicate-session-identities'
 import {
-  hasDuplicateOrcadMigrationScrollbackDescriptors,
-  projectOrcadMigrationSessionScrollback
+  hasDuplicateLanydMigrationScrollbackDescriptors,
+  projectLanydMigrationSessionScrollback
 } from '../scrollback/lanyd-source-scrollback-state'
 
-export type OrcadMigrationSourceWorkspaceSessionInspection = {
+export type LanydMigrationSourceWorkspaceSessionInspection = {
   payload: WorkspaceSessionState | undefined
-  snapshots: OrcadMigrationTerminalScrollbackSnapshot[]
+  snapshots: LanydMigrationTerminalScrollbackSnapshot[]
   /** Blocker names and remedies. */
   blockedItems: string[]
   /** Retained on this desktop after confirmed "Move anyway". */
@@ -59,15 +59,15 @@ export type OrcadMigrationSourceWorkspaceSessionInspection = {
 const UNREADABLE_SESSION = 'saved tabs Lany Agent could not read'
 
 /** Unrecognized session shapes block the move rather than failing connection. */
-export function collectOrcadMigrationSourceWorkspaceSession(
+export function collectLanydMigrationSourceWorkspaceSession(
   state: PersistedState,
-  source: OrcadMigrationManifestSource,
-  catalog: OrcadMigrationCatalogPayload,
+  source: LanydMigrationManifestSource,
+  catalog: LanydMigrationCatalogPayload,
   storage?: TerminalScrollbackSnapshotStorage,
   leaveBehind = false,
   daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
-): OrcadMigrationSourceWorkspaceSessionInspection {
-  let collected: OrcadMigrationSourceWorkspaceSessionInspection
+): LanydMigrationSourceWorkspaceSessionInspection {
+  let collected: LanydMigrationSourceWorkspaceSessionInspection
   try {
     collected = collectWorkspaceSession(
       state,
@@ -103,19 +103,19 @@ export function collectOrcadMigrationSourceWorkspaceSession(
 
 function collectWorkspaceSession(
   state: PersistedState,
-  source: OrcadMigrationManifestSource,
-  catalog: OrcadMigrationCatalogPayload,
+  source: LanydMigrationManifestSource,
+  catalog: LanydMigrationCatalogPayload,
   storage: TerminalScrollbackSnapshotStorage | undefined,
   leaveBehind: boolean,
   daemonHistoryLeaf: ((tabId: string, leafId: string) => boolean) | undefined
-): OrcadMigrationSourceWorkspaceSessionInspection {
-  const sourceScope = createOrcadMigrationExportScope({ source, catalog, repos: state.repos })
+): LanydMigrationSourceWorkspaceSessionInspection {
+  const sourceScope = createLanydMigrationExportScope({ source, catalog, repos: state.repos })
   const fragments: SessionFragment[] = []
   const blockedItems: string[] = []
   const leftBehindItems: string[] = []
-  const partitions = orcadMigrationSessionPartitions(state, sourceScope).map(
+  const partitions = lanydMigrationSessionPartitions(state, sourceScope).map(
     ([partitionId, saved]) => {
-      const scope = orcadMigrationPartitionScope(sourceScope, partitionId)
+      const scope = lanydMigrationPartitionScope(sourceScope, partitionId)
       // Only host-partition rows retain a copy after the move; desktop drafts cannot stay behind.
       const session = withoutLeftBehindSessionRows(saved, scope, leaveBehind, {
         leaveDrafts: partitionId !== LOCAL_EXECUTION_HOST_ID
@@ -161,10 +161,10 @@ function collectWorkspaceSession(
     }
     const fragment = extractSessionOwnersForTransfer(session, {
       mapOwnerKey: (ownerKey) =>
-        orcadMigrationOwnerMatchesScope(ownerKey, scope)
-          ? unqualifyOrcadMigrationOwnerKey(ownerKey)
+        lanydMigrationOwnerMatchesScope(ownerKey, scope)
+          ? unqualifyLanydMigrationOwnerKey(ownerKey)
           : null,
-      mapWorktreeId: unqualifyOrcadMigrationOwnerKey,
+      mapWorktreeId: unqualifyLanydMigrationOwnerKey,
       projectSessionFocus:
         sourceHostPartition && scope.partitionHostId === LOCAL_EXECUTION_HOST_ID
           ? ({ source, transferred, terminalTabIds }) =>
@@ -174,7 +174,7 @@ function collectWorkspaceSession(
         transferableSleepingAgentSession(record, session, scope, terminalTabIds)
           ? {
               ...structuredClone(record),
-              worktreeId: unqualifyOrcadMigrationOwnerKey(record.worktreeId),
+              worktreeId: unqualifyLanydMigrationOwnerKey(record.worktreeId),
               connectionId: null
             }
           : null
@@ -195,14 +195,14 @@ function collectWorkspaceSession(
         projectMainOwnedSshMigrationFocus(
           state.workspaceSession,
           fragment,
-          orcadMigrationPartitionScope(sourceScope, sourceScope.hostId),
+          lanydMigrationPartitionScope(sourceScope, sourceScope.hostId),
           sourceTerminalTabIds
         )
       }
     }
-    dropOrcadMigrationTerminalBindings(fragment)
+    dropLanydMigrationTerminalBindings(fragment)
     if (hasTransferredSessionState(fragment)) {
-      const projected = projectOrcadMigrationSessionScrollback(
+      const projected = projectLanydMigrationSessionScrollback(
         projectSessionToDestination(fragment, scope),
         storage,
         leaveBehind,
@@ -257,7 +257,7 @@ function collectWorkspaceSession(
     )
   }
   const snapshots = moving.flatMap((fragment) => fragment.snapshots)
-  if (merged.session && hasDuplicateOrcadMigrationScrollbackDescriptors(snapshots)) {
+  if (merged.session && hasDuplicateLanydMigrationScrollbackDescriptors(snapshots)) {
     return {
       payload: undefined,
       snapshots: [],
@@ -266,7 +266,7 @@ function collectWorkspaceSession(
     }
   }
   const duplicates = merged.session
-    ? collectDuplicateOrcadMigrationSessionIdentities(merged.session)
+    ? collectDuplicateLanydMigrationSessionIdentities(merged.session)
     : []
   if (duplicates.length > 0) {
     return { payload: undefined, snapshots: [], blockedItems: duplicates, leftBehindItems }
@@ -274,7 +274,7 @@ function collectWorkspaceSession(
   // Keep draft contents desktop-side; commit retargets their records to the server.
   return merged.session
     ? {
-        payload: withoutOrcadMigrationDrafts(merged.session),
+        payload: withoutLanydMigrationDrafts(merged.session),
         snapshots,
         blockedItems: [],
         leftBehindItems

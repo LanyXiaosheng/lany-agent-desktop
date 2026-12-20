@@ -49,6 +49,6 @@ describe('lany pair mobile CLI path', () => {
     ])
     const combined = writes.join('\n')
     expect(combined).toContain('prod-box')
-    expect(combined).not.toMatch(/orca:\/\/|pairingUrl|deviceToken|inviteToken|data:image\/png/i)
+    expect(combined).not.toMatch(/lany:\/\/|pairingUrl|deviceToken|inviteToken|data:image\/png/i)
   })
 })

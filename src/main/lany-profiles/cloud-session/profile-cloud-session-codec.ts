@@ -2,9 +2,9 @@ import { agentCliPolicyModeSchema } from '../../../shared/lany-profiles/lany-clo
 import { getSecretStore, type SecretStore } from '../../../shared/secure-storage/secret-store'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
-import { allowsPlaintextOrcaCloudSession } from '../cloud-auth/profile-cloud-auth-config'
-import type { OrcaCloudSession, OrcaCloudSessionReadResult } from './profile-cloud-session-store'
-import type { OrcaCloudOrgSummary } from '../../../shared/lany-profiles/lany-profiles'
+import { allowsPlaintextLanyCloudSession } from '../cloud-auth/profile-cloud-auth-config'
+import type { LanyCloudSession, LanyCloudSessionReadResult } from './profile-cloud-session-store'
+import type { LanyCloudOrgSummary } from '../../../shared/lany-profiles/lany-profiles'
 
 // lanyd's host-key seal gets its own tag so a data folder shared with a desktop fails clearly, not as a decrypt error.
 type SealedSessionFormat = 'electron-safe-storage-v1' | 'lanyd-host-key-v1'
@@ -26,18 +26,18 @@ export type PersistedPlaintextSession = {
   version: 1
   format: 'dev-plaintext-v1'
   savedAt: number
-  session: OrcaCloudSession
+  session: LanyCloudSession
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isOrcaCloudSession(value: unknown): value is OrcaCloudSession {
+function isLanyCloudSession(value: unknown): value is LanyCloudSession {
   if (!isObject(value) || !isObject(value.capabilities) || !isObject(value.capabilities.flags)) {
     return false
   }
-  if (value.organizations !== undefined && !isOrcaCloudOrganizations(value.organizations)) {
+  if (value.organizations !== undefined && !isLanyCloudOrganizations(value.organizations)) {
     return false
   }
   if (
@@ -83,7 +83,7 @@ function isOrcaCloudSession(value: unknown): value is OrcaCloudSession {
   )
 }
 
-function isOrcaCloudOrganizations(value: unknown): value is OrcaCloudOrgSummary[] {
+function isLanyCloudOrganizations(value: unknown): value is LanyCloudOrgSummary[] {
   if (!Array.isArray(value)) {
     return false
   }
@@ -101,7 +101,7 @@ function isOrcaCloudOrganizations(value: unknown): value is OrcaCloudOrgSummary[
   })
 }
 
-export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSessionReadResult {
+export function decodeStoredLanyCloudSession(contents: string): LanyCloudSessionReadResult {
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   const parsed: unknown = JSON.parse(contents)
   if (!isObject(parsed) || parsed.version !== 1) {
@@ -109,7 +109,7 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
       status: 'decrypt-failed',
       persistence: 'none',
       error: translate(
-        'orcaProfiles.session.errors.unsupportedFormat',
+        'lanyProfiles.session.errors.unsupportedFormat',
         'Unsupported session format.'
       )
     }
@@ -123,11 +123,11 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
         error:
           parsed.format === 'lanyd-host-key-v1'
             ? translate(
-                'orcaProfiles.session.errors.savedByHeadlessServer',
+                'lanyProfiles.session.errors.savedByHeadlessServer',
                 "This Lany Agent account sign-in was saved by Lany Agent's headless server. Sign in again here."
               )
             : translate(
-                'orcaProfiles.session.errors.savedByDesktopApp',
+                'lanyProfiles.session.errors.savedByDesktopApp',
                 'This Lany Agent account sign-in was saved by the Lany Agent app. Sign in again on this server.'
               )
       }
@@ -137,7 +137,7 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.osEncryptionUnavailable',
+          'lanyProfiles.session.errors.osEncryptionUnavailable',
           'OS-backed encryption is unavailable.'
         )
       }
@@ -147,32 +147,32 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.invalidSavedSession',
+          'lanyProfiles.session.errors.invalidSavedSession',
           'Invalid saved session.'
         )
       }
     }
     const decrypted = secrets.decryptString(Buffer.from(parsed.ciphertext, 'base64'))
     const session: unknown = JSON.parse(decrypted)
-    if (!isOrcaCloudSession(session)) {
+    if (!isLanyCloudSession(session)) {
       return {
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.invalidSavedSession',
+          'lanyProfiles.session.errors.invalidSavedSession',
           'Invalid saved session.'
         )
       }
     }
     return { status: 'found', session, persistence: 'encrypted' }
   }
-  if (parsed.format === 'dev-plaintext-v1' && allowsPlaintextOrcaCloudSession()) {
-    if (!isOrcaCloudSession(parsed.session)) {
+  if (parsed.format === 'dev-plaintext-v1' && allowsPlaintextLanyCloudSession()) {
+    if (!isLanyCloudSession(parsed.session)) {
       return {
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.invalidSavedSession',
+          'lanyProfiles.session.errors.invalidSavedSession',
           'Invalid saved session.'
         )
       }
@@ -182,6 +182,6 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
   return {
     status: 'decrypt-failed',
     persistence: 'none',
-    error: translate('orcaProfiles.session.errors.unsafeFormat', 'Unsafe session format.')
+    error: translate('lanyProfiles.session.errors.unsafeFormat', 'Unsafe session format.')
   }
 }

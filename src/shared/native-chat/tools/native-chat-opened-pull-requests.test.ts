@@ -4,13 +4,13 @@ import {
   pullRequestsOpenedBy
 } from './native-chat-opened-pull-requests'
 
-const PR_URL = 'https://github.com/stablyai/orca/pull/42'
-const EXISTING_PR_URL = 'https://github.com/stablyai/orca/pull/12'
+const PR_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/42'
+const EXISTING_PR_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/12'
 const OPENED_PR = [
   {
     provider: 'github',
     url: PR_URL,
-    slug: { owner: 'stablyai', repo: 'orca', host: 'github.com' },
+    slug: { owner: 'LanyXiaosheng', repo: 'lany-multi-agent-desktop', host: 'github.com' },
     number: 42
   }
 ]

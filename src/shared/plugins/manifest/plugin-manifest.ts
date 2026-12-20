@@ -5,7 +5,7 @@ import {
   unsafePluginDisplayTextPaths
 } from './plugin-display-text'
 import { pluginCapabilitySchema } from '../capabilities/plugin-capabilities'
-import { orcaEngineRangeSchema } from './plugin-manifest-engine-range'
+import { lanyEngineRangeSchema } from './plugin-manifest-engine-range'
 import {
   pluginContributesFields,
   pluginReservedContributesFields
@@ -53,7 +53,7 @@ import {
 const SEMVER_RE =
   /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/
 
-export { orcaEngineRangeSchema, satisfiesOrcaEngineRange } from './plugin-manifest-engine-range'
+export { lanyEngineRangeSchema, satisfiesLanyEngineRange } from './plugin-manifest-engine-range'
 
 const V1 = PLUGIN_SCHEMA_SINCE_V1
 const NEXT = PLUGIN_MANIFEST_V2_SINCE
@@ -70,7 +70,7 @@ const authorFields = {
 }
 const authorDoc = pluginFieldDoc('Who maintains the plugin.', V1)
 const enginesFields = {
-  lany: orcaEngineRangeSchema.meta(
+  lany: lanyEngineRangeSchema.meta(
     pluginFieldDoc(
       `Oldest Lany Agent release this plugin runs on, as \`>=x.y.z\`. Raise it to the newest "Since" of any field you use; a format 2 manifest needs at least \`>=${NEXT}\`, because older Lany Agent cannot read format 2.`,
       V1,
@@ -95,7 +95,7 @@ const pluginManifestFields = {
   // Why both ids: bare-id global uniqueness is unverifiable without a registry.
   publisher: pluginIdSchema.meta(
     pluginFieldDoc(
-      "Publisher slug, kebab-case. Must be the GitHub or GitLab user or organization that owns the repository (`acme` for `github.com/acme/gleam-syntax`), or the official and community catalogs reject the listing. The reserved names `constructor` and `prototype` are refused. The publishers `stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `lany` (any case), and ids starting `lany-`, install only from Lany Agent's official catalog.",
+      "Publisher slug, kebab-case. Must be the GitHub or GitLab user or organization that owns the repository (`acme` for `github.com/acme/gleam-syntax`), or the official and community catalogs reject the listing. The reserved names `constructor` and `prototype` are refused. The publishers `LanyXiaosheng`, `official`, `anthropic`, `openai`, `github` and any starting `lany` (any case), and ids starting `lany-`, install only from Lany Agent's official catalog.",
       V1,
       ['acme']
     )
@@ -182,7 +182,7 @@ export const pluginManifestV2Object = z
     publisher: pluginIdSchema.optional().meta({
       deprecated: true,
       ...pluginFieldDoc(
-        `Deprecated: leave it out. Lany Agent derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines.lany\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Lany Agent requires it; if you keep it for older Lany Agent, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`lany\`) and ids starting \`lany-\` install only from Lany Agent's official catalog.`,
+        `Deprecated: leave it out. Lany Agent derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines.lany\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Lany Agent requires it; if you keep it for older Lany Agent, it must equal the repository owner. Reserved owners (\`LanyXiaosheng\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`lany\`) and ids starting \`lany-\` install only from Lany Agent's official catalog.`,
         V1,
         ['acme']
       )

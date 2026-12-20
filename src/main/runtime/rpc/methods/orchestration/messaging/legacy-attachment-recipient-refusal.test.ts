@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RpcContext } from '../../../core'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import { createOrchestrationRpcHarness } from '../rpc-test-harness'
 import { createRootDispatch } from '../../../../orchestration/db/root-dispatch-test-fixture'
 
@@ -19,7 +19,7 @@ const REFUSED = { effectsApplied: false }
 describe('mail to a terminal working another Lany Agent Task', () => {
   const harness = createOrchestrationRpcHarness()
   let db: OrchestrationDb
-  let runtime: OrcaRuntimeService
+  let runtime: LanyRuntimeService
   let ctx: RpcContext
   let livePanes: Record<string, string>
 
@@ -105,7 +105,7 @@ describe('mail to a terminal working another Lany Agent Task', () => {
   it('keeps other group deliveries, reports the refused member, and refuses an all-refused group', async () => {
     setup()
     attachLegacy()
-    type TerminalList = Awaited<ReturnType<OrcaRuntimeService['listTerminals']>>
+    type TerminalList = Awaited<ReturnType<LanyRuntimeService['listTerminals']>>
     const listed = (handles: string[]) => {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: group addressing reads only handle and worktreeId.
       const list = {

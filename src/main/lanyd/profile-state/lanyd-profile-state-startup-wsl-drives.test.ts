@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as DistroGate from '../../wsl/discovery/wsl-background-distro-gate'
 
-// A backend or lanyd core (ORCA_DESKTOP_CORE_OWNER=backend) loads its store here, not in main.
+// A backend or lanyd core (LANY_DESKTOP_CORE_OWNER=backend) loads its store here, not in main.
 const { runProcess, storeLoad } = vi.hoisted(() => ({
   runProcess: vi.fn(async (_request: { args: string[] }) => ({
     code: 0,
@@ -18,8 +18,8 @@ vi.mock('../../wsl/discovery/wsl-background-distro-gate', async (importOriginal)
   ...(await importOriginal<typeof DistroGate>()),
   readWslDistroRunningState: async () => 'stopped'
 }))
-vi.mock('@orca/process-host', () => ({ runProcess }))
-vi.mock('@orca/process-host/windows-system-binary', () => ({ windowsPowerShellPath: () => 'ps' }))
+vi.mock('@lany/process-host', () => ({ runProcess }))
+vi.mock('@lany/process-host/windows-system-binary', () => ({ windowsPowerShellPath: () => 'ps' }))
 vi.mock('../../wsl/discovery/wsl-installation', () => ({
   peekWslInstallation: () => 'present',
   readWslInstallation: async () => 'present',
@@ -30,23 +30,23 @@ vi.mock('../../persistence/profile-state/startup/profile-state-startup-authority
   createProfileStateStoreForStartup: storeLoad
 }))
 vi.mock('../../lany-profiles/profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({ profile: { id: 'p1' }, dataFile: 'd', stateDatabaseFile: 's' })
+  ensureActiveLanyProfile: () => ({ profile: { id: 'p1' }, dataFile: 'd', stateDatabaseFile: 's' })
 }))
 vi.mock('../../lany-profiles/cloud-auth/initialize-team-capabilities', () => ({
   initializeTeamCapabilities: async () => undefined
 }))
-vi.mock('../../lany-profiles/profile-storage-paths', () => ({ initOrcaProfilePaths: () => {} }))
+vi.mock('../../lany-profiles/profile-storage-paths', () => ({ initLanyProfilePaths: () => {} }))
 vi.mock('../../ssh/host-keys/ssh-host-key-store', () => ({ initSshHostKeyStoreFile: () => {} }))
 vi.mock('../../managed-server/activation/lanyd-held-fence-tokens', () => ({
-  initOrcadHeldFenceTokenFile: () => {}
+  initLanydHeldFenceTokenFile: () => {}
 }))
 vi.mock('./lanyd-profile-state-telemetry', () => ({
-  emitOrcadProfileStateAuthoritySelected: () => {}
+  emitLanydProfileStateAuthoritySelected: () => {}
 }))
-vi.mock('../lanyd-served-profile', () => ({ recordOrcadServedProfile: () => {} }))
+vi.mock('../lanyd-served-profile', () => ({ recordLanydServedProfile: () => {} }))
 
 const platform = process.platform
-const SHARE = '\\\\wsl.localhost\\orca-qa-own'
+const SHARE = '\\\\wsl.localhost\\lany-qa-own'
 let userData = ''
 
 beforeEach(async () => {
@@ -88,14 +88,14 @@ describe("a backend or lanyd core's store startup, on Windows", () => {
       return { store, backend: 'sqlite', classification: 'established', migrated: false }
     })
     runProcess.mockResolvedValue({ code: 0, timedOut: false, stdout: `M||${SHARE}\nD||${SHARE}` })
-    const { createOrcadProfileStateStartup } = await import('./lanyd-profile-state-startup')
-    await createOrcadProfileStateStartup(userData)
-    expect(seededBeforeStore).toBe('orca-qa-own')
+    const { createLanydProfileStateStartup } = await import('./lanyd-profile-state-startup')
+    await createLanydProfileStateStartup(userData)
+    expect(seededBeforeStore).toBe('lany-qa-own')
     // The store's own project drives were classified before startup returned.
-    expect(gate.wslDistroForPath('M:\\src\\app')).toBe('orca-qa-own')
+    expect(gate.wslDistroForPath('M:\\src\\app')).toBe('lany-qa-own')
     // The gate's checks are installed: a drive saved outside WSL is rechecked in the background.
     expect(gate.wslDistroForPath('D:\\src\\app')).toBeNull()
-    await vi.waitFor(() => expect(gate.wslDistroForPath('D:\\src\\app')).toBe('orca-qa-own'))
+    await vi.waitFor(() => expect(gate.wslDistroForPath('D:\\src\\app')).toBe('lany-qa-own'))
   })
 
   it('still waits on project drives when the terminal tabs cannot be read', async () => {
@@ -112,8 +112,8 @@ describe("a backend or lanyd core's store startup, on Windows", () => {
     }
     storeLoad.mockResolvedValue({ store, backend: 'sqlite', classification: 'established' })
     runProcess.mockResolvedValue({ code: 0, timedOut: false, stdout: `M||${SHARE}` })
-    const { createOrcadProfileStateStartup } = await import('./lanyd-profile-state-startup')
-    await createOrcadProfileStateStartup(userData)
+    const { createLanydProfileStateStartup } = await import('./lanyd-profile-state-startup')
+    await createLanydProfileStateStartup(userData)
     // M: had no saved answer, so only the waited classification can gate it.
     await expect(gate.assertWslUncPathRunning('M:\\src\\app')).rejects.toBeInstanceOf(
       gate.WslDistroStoppedError
@@ -131,7 +131,7 @@ describe("a backend or lanyd core's store startup, on Windows", () => {
       getWorkspaceSession: () => ({})
     }
     storeLoad.mockResolvedValue({ store, backend: 'sqlite', classification: 'established' })
-    const { createOrcadProfileStateStartup } = await import('./lanyd-profile-state-startup')
-    await expect(createOrcadProfileStateStartup(userData)).rejects.toThrow('unreadable repos')
+    const { createLanydProfileStateStartup } = await import('./lanyd-profile-state-startup')
+    await expect(createLanydProfileStateStartup(userData)).rejects.toThrow('unreadable repos')
   })
 })

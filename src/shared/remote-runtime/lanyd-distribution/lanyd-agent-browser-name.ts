@@ -1,4 +1,4 @@
-export function orcadAgentBrowserNativeName(
+export function lanydAgentBrowserNativeName(
   platformName: NodeJS.Platform,
   architecture: string,
   linuxLibc: 'glibc' | 'musl' = 'glibc'

@@ -34,7 +34,7 @@ import type {
 import type { ProfileStatePersistenceAuthority } from './profile-writing/profile-state-authority'
 import { AutomationRunsChangeTracker } from './automation-state/automation-runs-change-tracker'
 import { resolveNewPaneShellPath } from '../migrating-lanyd-catalog/terminal-history/lanyd-shell-history-installer'
-import { OrcadTerminalRestoreHintStore } from '../migrating-lanyd-catalog/terminal-history/lanyd-terminal-restore-hint-store'
+import { LanydTerminalRestoreHintStore } from '../migrating-lanyd-catalog/terminal-history/lanyd-terminal-restore-hint-store'
 
 export type DurableProfileStateMutation<T> = {
   value: T
@@ -135,8 +135,8 @@ export class StoreRuntimeState {
   automationListProjectionCache: AutomationListProjectionCache | null = null
   activeViewPreference!: ActiveViewPreference
   readonly terminalScrollbackSnapshotStorage: TerminalScrollbackSnapshotStorage
-  readonly orcadMigrationBlobRoot: string
-  readonly orcadTerminalRestoreHints: OrcadTerminalRestoreHintStore
+  readonly lanydMigrationBlobRoot: string
+  readonly lanydTerminalRestoreHints: LanydTerminalRestoreHintStore
   /** Retain exported scrollback blobs until their in-flight migrations finish reading. */
   readonly retainedScrollbackRefsByMigrationId = new Map<string, ReadonlySet<string>>()
   writeTimer: ReturnType<typeof setTimeout> | null = null
@@ -158,7 +158,7 @@ export class StoreRuntimeState {
   /** Highest writeGeneration touched by a non-layout-write-behind session edit. */
   lastNonLayoutSessionWriteGeneration = -1
   /** Required durable generation for locally committed migrations; disk-loaded receipts have no entry. */
-  readonly orcadMigrationCommitWriteGenerations = new Map<string, number>()
+  readonly lanydMigrationCommitWriteGenerations = new Map<string, number>()
   firstPendingSaveAt: number | null = null
   /** Null requests complete-document fallback. */
   dirtyProfileStateDomains: Set<string> | null = new Set()
@@ -228,7 +228,7 @@ export class StoreRuntimeState {
       snapshotRoot: profileSnapshotRoot,
       fallbackSnapshotRoot: legacySnapshotRoot === profileSnapshotRoot ? null : legacySnapshotRoot
     }
-    this.orcadMigrationBlobRoot = join(dirname(this.dataFile), 'lanyd-migration-blobs')
-    this.orcadTerminalRestoreHints = new OrcadTerminalRestoreHintStore(this.orcadMigrationBlobRoot)
+    this.lanydMigrationBlobRoot = join(dirname(this.dataFile), 'lanyd-migration-blobs')
+    this.lanydTerminalRestoreHints = new LanydTerminalRestoreHintStore(this.lanydMigrationBlobRoot)
   }
 }

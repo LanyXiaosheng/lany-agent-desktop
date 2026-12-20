@@ -34,7 +34,7 @@ export function isRustSidecarEnabled(): boolean {
   if (isBunStandaloneRuntime()) {
     return true
   }
-  return process.env.ORCA_USE_RUST_WATCHER !== '0'
+  return process.env.LANY_USE_RUST_WATCHER !== '0'
 }
 
 export function rustSidecarCandidates(
@@ -99,7 +99,7 @@ export function waitForRustSidecarBeforeLaunch<T>(
     !allowRustSidecar ||
     !isRustSidecarEnabled() ||
     rustSidecarDisabledAfterFailure ||
-    process.env.ORCA_SIDECAR_BIN ||
+    process.env.LANY_SIDECAR_BIN ||
     rustSidecarProbeSettled
   ) {
     return null
@@ -137,8 +137,8 @@ export function awaitRustSidecarProbe(): Promise<string | null> {
   if (!isRustSidecarEnabled() || rustSidecarDisabledAfterFailure) {
     return Promise.resolve(null)
   }
-  if (process.env.ORCA_SIDECAR_BIN) {
-    return Promise.resolve(process.env.ORCA_SIDECAR_BIN)
+  if (process.env.LANY_SIDECAR_BIN) {
+    return Promise.resolve(process.env.LANY_SIDECAR_BIN)
   }
   return startRustSidecarProbe()
 }
@@ -151,8 +151,8 @@ export function resolveRustSidecarPath(allowRustSidecar: boolean): string | null
   if (!allowRustSidecar || !isRustSidecarEnabled() || rustSidecarDisabledAfterFailure) {
     return null
   }
-  if (process.env.ORCA_SIDECAR_BIN) {
-    return process.env.ORCA_SIDECAR_BIN
+  if (process.env.LANY_SIDECAR_BIN) {
+    return process.env.LANY_SIDECAR_BIN
   }
   startRustSidecarProbe()
   return probedRustSidecarPath

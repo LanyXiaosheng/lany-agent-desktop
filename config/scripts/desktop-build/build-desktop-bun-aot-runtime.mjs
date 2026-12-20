@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Compile the shared Desktop multi-dispatch `lany-runtime` Bun AOT binary covering:
-// - `orca` CLI (default mode + `--orca-internal-child cli`)
+// - `lany` CLI (default mode + `--lany-internal-child cli`)
 // - `daemon-entry` & `daemon-relay-entry`
 // - `session-scanner-service-entry`
 // - `computer-sidecar`
@@ -29,7 +29,7 @@ function argValue(flag) {
   return index !== -1 && index + 1 < argv.length ? argv[index + 1] : null
 }
 
-const bunExecutable = process.env.ORCAD_BUN_EXECUTABLE || 'bun'
+const bunExecutable = process.env.LANYD_BUN_EXECUTABLE || 'bun'
 const outDir = resolve(
   argValue('--out-dir') ?? argValue('--out') ?? join(ROOT, 'out', 'desktop-bun-aot')
 )
@@ -39,7 +39,7 @@ const keepFunctionSource = argv.includes('--keep-function-source')
 const isReleaseAsset = argv.includes('--release-asset')
 const exeSuffix = process.platform === 'win32' ? '.exe' : ''
 const binaryFileName = isReleaseAsset
-  ? `orca-runtime-${process.platform}-${process.arch}${exeSuffix}`
+  ? `lany-runtime-${process.platform}-${process.arch}${exeSuffix}`
   : `lany-runtime${exeSuffix}`
 const runtimeBinPath = join(outDir, binaryFileName)
 const entryPoint = join(ROOT, 'config/scripts/desktop-build/lany-runtime-bun-entry.ts')
@@ -72,11 +72,11 @@ const bunArgs = [
   ...(disableTrim ? [] : ['--trim']),
   ...(keepFunctionSource ? [] : ['--no-compile-function-source']),
   '--define',
-  `__ORCA_CLI_VERSION__=${JSON.stringify(cliVersion)}`,
+  `__LANY_CLI_VERSION__=${JSON.stringify(cliVersion)}`,
   '--define',
-  '__ORCA_BUN_AOT__=true',
+  '__LANY_BUN_AOT__=true',
   '--define',
-  '__ORCA_BUNDLED_AOT_WORKERS__=true',
+  '__LANY_BUNDLED_AOT_WORKERS__=true',
   '--outfile',
   runtimeBinPath,
   ...externalModules.flatMap((mod) => ['--external', mod])
@@ -114,7 +114,7 @@ console.log(
 )
 
 if (shouldSmoke) {
-  const isolatedCwd = mkdtempSync(join(tmpdir(), 'orca-desktop-bun-aot-smoke-'))
+  const isolatedCwd = mkdtempSync(join(tmpdir(), 'lany-desktop-bun-aot-smoke-'))
   try {
     const runProbe = (label, args, extraEnv = {}) => {
       const start = performance.now()
@@ -139,8 +139,8 @@ if (shouldSmoke) {
         `lany-runtime --version mismatch: expected ${cliVersion}, got ${directVer.res.stdout.trim()}`
       )
     }
-    const cliVer = runProbe('lany-runtime --orca-internal-child cli --version', [
-      '--orca-internal-child',
+    const cliVer = runProbe('lany-runtime --lany-internal-child cli --version', [
+      '--lany-internal-child',
       'cli',
       '--version'
     ])
@@ -150,20 +150,20 @@ if (shouldSmoke) {
       )
     }
     const daemonCheck = runProbe(
-      'lany-runtime --orca-internal-child daemon-entry (load-check)',
-      ['--orca-internal-child', 'daemon-entry'],
-      { ORCA_DAEMON_ENTRY_LOAD_CHECK: '1' }
+      'lany-runtime --lany-internal-child daemon-entry (load-check)',
+      ['--lany-internal-child', 'daemon-entry'],
+      { LANY_DAEMON_ENTRY_LOAD_CHECK: '1' }
     )
     const relayCheck = runProbe(
-      'lany-runtime --orca-internal-child daemon-relay-entry (load-check)',
-      ['--orca-internal-child', 'daemon-relay-entry'],
-      { ORCA_DAEMON_ENTRY_LOAD_CHECK: '1' }
+      'lany-runtime --lany-internal-child daemon-relay-entry (load-check)',
+      ['--lany-internal-child', 'daemon-relay-entry'],
+      { LANY_DAEMON_ENTRY_LOAD_CHECK: '1' }
     )
     const backendStart = performance.now()
     const backendUserData = join(isolatedCwd, 'backend-user-data')
     mkdirSync(backendUserData, { recursive: true })
     await new Promise((resolveBackend, rejectBackend) => {
-      const child = spawn(runtimeBinPath, ['--orca-internal-child', 'backend-entry'], {
+      const child = spawn(runtimeBinPath, ['--lany-internal-child', 'backend-entry'], {
         cwd: isolatedCwd,
         stdio: ['ignore', 'ignore', 'pipe', 'ipc']
       })
@@ -184,7 +184,7 @@ if (shouldSmoke) {
           return
         }
         // Answer minimal usage control RPCs so usage-role bootstrap completes cleanly.
-        if (raw.__orcaBackendIpc === 'port-msg' && raw.data?.type === 'request') {
+        if (raw.__lanyBackendIpc === 'port-msg' && raw.data?.type === 'request') {
           const req = raw.data
           const result =
             req.method === 'usage.catalog'
@@ -193,18 +193,18 @@ if (shouldSmoke) {
                 ? false
                 : []
           child.send({
-            __orcaBackendIpc: 'port-msg',
+            __lanyBackendIpc: 'port-msg',
             portId: raw.portId,
             data: { type: 'response', id: req.id, result }
           })
           return
         }
-        if (raw.__orcaBackendIpc === 'child' && raw.data?.type === 'ready') {
+        if (raw.__lanyBackendIpc === 'child' && raw.data?.type === 'ready') {
           settled = true
           clearTimeout(timer)
           child.kill('SIGTERM')
           child.once('exit', () => resolveBackend())
-        } else if (raw.__orcaBackendIpc === 'child' && raw.data?.type === 'failed') {
+        } else if (raw.__lanyBackendIpc === 'child' && raw.data?.type === 'failed') {
           settled = true
           clearTimeout(timer)
           child.kill('SIGKILL')
@@ -219,7 +219,7 @@ if (shouldSmoke) {
         }
       })
       child.send({
-        __orcaBackendIpc: 'parent',
+        __lanyBackendIpc: 'parent',
         portIds: [1],
         data: {
           type: 'bootstrap',
@@ -240,7 +240,7 @@ if (shouldSmoke) {
     const backendMs = (performance.now() - backendStart).toFixed(1)
     const utilityStart = performance.now()
     await new Promise((resolveUtility, rejectUtility) => {
-      const child = spawn(runtimeBinPath, ['--orca-internal-child', 'utility-worker-host-entry'], {
+      const child = spawn(runtimeBinPath, ['--lany-internal-child', 'utility-worker-host-entry'], {
         cwd: isolatedCwd,
         stdio: ['ignore', 'ignore', 'pipe', 'ipc']
       })
@@ -260,23 +260,23 @@ if (shouldSmoke) {
         if (settled || !raw || typeof raw !== 'object') {
           return
         }
-        if (raw.__orcaBackendIpc === 'child' && raw.data?.type === 'ready') {
+        if (raw.__lanyBackendIpc === 'child' && raw.data?.type === 'ready') {
           child.send({
-            __orcaBackendIpc: 'parent',
+            __lanyBackendIpc: 'parent',
             portIds: [1],
             data: {
               type: 'spawn',
               id: 1,
-              name: 'orca-worktree-catalog',
+              name: 'lany-worktree-catalog',
               filename: '/nonexistent/worktree-catalog-worker-entry.js'
             }
           })
-        } else if (raw.__orcaBackendIpc === 'port-msg' && raw.data?.type === 'loaded') {
+        } else if (raw.__lanyBackendIpc === 'port-msg' && raw.data?.type === 'loaded') {
           settled = true
           clearTimeout(timer)
           child.kill('SIGTERM')
           child.once('exit', () => resolveUtility())
-        } else if (raw.__orcaBackendIpc === 'port-msg' && raw.data?.type === 'error') {
+        } else if (raw.__lanyBackendIpc === 'port-msg' && raw.data?.type === 'error') {
           settled = true
           clearTimeout(timer)
           child.kill('SIGKILL')

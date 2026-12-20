@@ -6,10 +6,10 @@ import type { RuntimeMetadata } from '../../../../shared/remote-runtime/bootstra
 import { BROWSER_UNAVAILABLE_ERROR_CODE } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY } from '../../../../shared/browser/runtime/browser-runtime-capabilities'
 import type { RuntimeMobileSessionBrowserTab } from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
-import type { spawnProcess } from '@orca/process-host'
+import type { spawnProcess } from '@lany/process-host'
 import { isProcessAlive } from '../../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
-import { sendOrcadSidecarRequest } from '../lanyd-sidecar-runtime-client'
+import { sendLanydSidecarRequest } from '../lanyd-sidecar-runtime-client'
 import { browserWaitRequestTimeoutMs } from '../../../../shared/browser/automation/browser-wait-timeout'
 import { launchElectronSidecarRuntime } from './electron-sidecar-launch'
 import {
@@ -55,18 +55,18 @@ export class ElectronServeBrowserProcess {
   private readonly hosts = new Set<RuntimeBrowserCommandHost>()
   private sidecarCapabilities: readonly string[] = []
   private sidecarProfile: ElectronSidecarProfile | null = null
-  private readonly request = sendOrcadSidecarRequest
+  private readonly request = sendLanydSidecarRequest
 
   constructor(
     private readonly executablePath: string,
-    private readonly orcadUserDataPath: string
+    private readonly lanydUserDataPath: string
   ) {}
 
   async start(signal?: AbortSignal): Promise<void> {
     this.sidecarCapabilities = []
     signal?.throwIfAborted()
     await launchOnElectronSidecarProfile(
-      this.orcadUserDataPath,
+      this.lanydUserDataPath,
       (profile) => this.launch(profile, signal),
       // Retry only an app that exited on its own, after this attempt is cleaned up.
       async () => (this.pid() === null && !signal?.aborted ? this.stop().then(() => true) : false)

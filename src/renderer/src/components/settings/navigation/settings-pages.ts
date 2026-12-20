@@ -180,7 +180,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     group: 'pinned',
     titleKey: 'settings.pages.usageAccounts',
     titleDefault: 'Usage & accounts',
-    members: ['orca-account', 'stats']
+    members: ['lany-account', 'stats']
   }
 ]
 

@@ -15,11 +15,11 @@ import type { WorkerThreadFactory } from '../../../worker-threads/worker-thread-
 import { asRecord } from '../../parsing/session-record-fields'
 import { parseOpenCodeSqliteCaptureValue } from '../opencode/reader-transport/session-scanner-opencode-sqlite-worker-response'
 import type {
-  OrcaJournalCaptureResume,
-  OrcaJournalCaptureValue,
-  OrcaJournalDiscoveryRow,
-  OrcaJournalSqliteRequest,
-  OrcaJournalSqliteResponse
+  LanyJournalCaptureResume,
+  LanyJournalCaptureValue,
+  LanyJournalDiscoveryRow,
+  LanyJournalSqliteRequest,
+  LanyJournalSqliteResponse
 } from './lany-journal-sqlite-protocol'
 
 const DISCOVER_TIMEOUT_MS = 30_000
@@ -28,12 +28,12 @@ const CAPTURE_TIMEOUT_MS = 30_000
 const IDLE_TEARDOWN_MS = 30_000
 const MAX_CONSECUTIVE_DEATHS = 3
 
-class OrcaJournalWorkerUnavailableError extends Error {}
+class LanyJournalWorkerUnavailableError extends Error {}
 
-export class OrcaJournalSqliteWorkerClient {
+export class LanyJournalSqliteWorkerClient {
   private readonly requests: WorkerThreadRequestQueue<
-    OrcaJournalSqliteRequest,
-    OrcaJournalSqliteResponse
+    LanyJournalSqliteRequest,
+    LanyJournalSqliteResponse
   >
 
   constructor(options: {
@@ -50,7 +50,7 @@ export class OrcaJournalSqliteWorkerClient {
         describeFull: () => 'Lany Agent journal SQLite reader queue is full.'
       },
       maxConsecutiveDeaths: MAX_CONSECUTIVE_DEATHS,
-      createUnavailableError: (message) => new OrcaJournalWorkerUnavailableError(message),
+      createUnavailableError: (message) => new LanyJournalWorkerUnavailableError(message),
       describeTimeout: (ms) => `Lany Agent journal SQLite worker timed out after ${ms}ms`,
       describeExit: (code) => `Lany Agent journal SQLite worker exited with code ${code}`,
       describeCrashLoop: (lastError) =>
@@ -67,12 +67,12 @@ export class OrcaJournalSqliteWorkerClient {
     folderWorkspacePathsById?: Readonly<Record<string, string>>
     issues: AiVaultScanIssue[]
     signal?: AbortSignal
-  }): Promise<OrcaJournalDiscoveryRow[]> {
+  }): Promise<LanyJournalDiscoveryRow[]> {
     try {
       const response = await this.dispatch(
         (id) => ({
           id,
-          kind: 'orcaJournalDiscover',
+          kind: 'lanyJournalDiscover',
           dbPath: args.dbPath,
           ...(args.folderWorkspacePathsById
             ? { folderWorkspacePathsById: args.folderWorkspacePathsById }
@@ -81,7 +81,7 @@ export class OrcaJournalSqliteWorkerClient {
         DISCOVER_TIMEOUT_MS,
         args.signal
       )
-      if (response.kind !== 'orcaJournalDiscover') {
+      if (response.kind !== 'lanyJournalDiscover') {
         throw new Error('Unexpected Lany Agent journal discover response.')
       }
       args.issues.push(...response.value.issues)
@@ -94,9 +94,9 @@ export class OrcaJournalSqliteWorkerClient {
         agent: 'devin',
         kind: 'scope',
         path: args.dbPath,
-        ...(err instanceof OrcaJournalWorkerUnavailableError
-          ? aiVaultScanIssueText('orcaJournalScannerUnavailable')
-          : aiVaultScanIssueText('orcaJournalScanIncomplete', { detail: errorMessage(err) }))
+        ...(err instanceof LanyJournalWorkerUnavailableError
+          ? aiVaultScanIssueText('lanyJournalScannerUnavailable')
+          : aiVaultScanIssueText('lanyJournalScanIncomplete', { detail: errorMessage(err) }))
       })
       return []
     }
@@ -104,7 +104,7 @@ export class OrcaJournalSqliteWorkerClient {
 
   async parse(args: {
     dbPath: string
-    orcaSessionId: string
+    lanySessionId: string
     platform: NodeJS.Platform
     fullFirstUserPrompt?: boolean
     folderWorkspacePathsById?: Readonly<Record<string, string>>
@@ -113,9 +113,9 @@ export class OrcaJournalSqliteWorkerClient {
     const response = await this.dispatch(
       (id) => ({
         id,
-        kind: 'orcaJournalParse',
+        kind: 'lanyJournalParse',
         dbPath: args.dbPath,
-        orcaSessionId: args.orcaSessionId,
+        lanySessionId: args.lanySessionId,
         platform: args.platform,
         ...(args.fullFirstUserPrompt ? { fullFirstUserPrompt: true } : {}),
         ...(args.folderWorkspacePathsById
@@ -125,7 +125,7 @@ export class OrcaJournalSqliteWorkerClient {
       PARSE_TIMEOUT_MS,
       args.signal
     )
-    if (response.kind !== 'orcaJournalParse') {
+    if (response.kind !== 'lanyJournalParse') {
       throw new Error('Unexpected Lany Agent journal parse response.')
     }
     return response.value
@@ -133,18 +133,18 @@ export class OrcaJournalSqliteWorkerClient {
 
   async capture(args: {
     dbPath: string
-    orcaSessionId: string
+    lanySessionId: string
     platform: NodeJS.Platform
     folderWorkspacePathsById?: Readonly<Record<string, string>>
-    resume?: OrcaJournalCaptureResume
+    resume?: LanyJournalCaptureResume
     signal?: AbortSignal
-  }): Promise<OrcaJournalCaptureValue> {
+  }): Promise<LanyJournalCaptureValue> {
     const response = await this.dispatch(
       (id) => ({
         id,
-        kind: 'orcaJournalCapture',
+        kind: 'lanyJournalCapture',
         dbPath: args.dbPath,
-        orcaSessionId: args.orcaSessionId,
+        lanySessionId: args.lanySessionId,
         platform: args.platform,
         ...(args.folderWorkspacePathsById
           ? { folderWorkspacePathsById: args.folderWorkspacePathsById }
@@ -154,10 +154,10 @@ export class OrcaJournalSqliteWorkerClient {
       CAPTURE_TIMEOUT_MS,
       args.signal
     )
-    if (response.kind !== 'orcaJournalCapture') {
+    if (response.kind !== 'lanyJournalCapture') {
       throw new Error('Unexpected Lany Agent journal capture response.')
     }
-    return parseOrcaJournalCaptureValue(response.value)
+    return parseLanyJournalCaptureValue(response.value)
   }
 
   dispose(): void {
@@ -165,11 +165,11 @@ export class OrcaJournalSqliteWorkerClient {
   }
 
   private async dispatch(
-    buildRequest: (id: number) => OrcaJournalSqliteRequest,
+    buildRequest: (id: number) => LanyJournalSqliteRequest,
     timeoutMs: number,
     signal?: AbortSignal
-  ): Promise<Extract<OrcaJournalSqliteResponse, { ok: true }>> {
-    let requestKind: OrcaJournalSqliteRequest['kind'] = 'orcaJournalDiscover'
+  ): Promise<Extract<LanyJournalSqliteResponse, { ok: true }>> {
+    let requestKind: LanyJournalSqliteRequest['kind'] = 'lanyJournalDiscover'
     const response = await this.requests.dispatch(
       (id) => {
         const request = buildRequest(id)
@@ -181,9 +181,9 @@ export class OrcaJournalSqliteWorkerClient {
     )
     if (response.maxSnapshotMs !== undefined) {
       const owner: JournalReadSnapshotOwner =
-        requestKind === 'orcaJournalDiscover'
+        requestKind === 'lanyJournalDiscover'
           ? 'ai-vault-discover'
-          : requestKind === 'orcaJournalParse'
+          : requestKind === 'lanyJournalParse'
             ? 'ai-vault-parse'
             : 'ai-vault-capture'
       recordLongJournalReadSnapshot(owner, response.maxSnapshotMs, requestKind)
@@ -195,10 +195,10 @@ export class OrcaJournalSqliteWorkerClient {
   }
 }
 
-let sharedClient: Promise<OrcaJournalSqliteWorkerClient> | null = null
+let sharedClient: Promise<LanyJournalSqliteWorkerClient> | null = null
 let reportedMissingBundle = false
 
-export function getOrcaJournalSqliteClient(): Promise<OrcaJournalSqliteWorkerClient> {
+export function getLanyJournalSqliteClient(): Promise<LanyJournalSqliteWorkerClient> {
   if (sharedClient) {
     return sharedClient
   }
@@ -209,13 +209,13 @@ export function getOrcaJournalSqliteClient(): Promise<OrcaJournalSqliteWorkerCli
     if (workerPath) {
       reportedMissingBundle = false
     }
-    return new OrcaJournalSqliteWorkerClient({
+    return new LanyJournalSqliteWorkerClient({
       ...(workerPath ? {} : { log: reportMissingBundleOnce }),
       workerFactory: () => {
         if (!workerPath) {
           throw new Error(`Lany Agent journal SQLite worker entry not found under ${__dirname}`)
         }
-        return spawnWorkerThread(workerPath, { name: 'orca-foreign-sqlite-reader' })
+        return spawnWorkerThread(workerPath, { name: 'lany-foreign-sqlite-reader' })
       }
     })
   })
@@ -230,38 +230,38 @@ function reportMissingBundleOnce(message: string): void {
   }
 }
 
-export async function discoverOrcaJournalRowsViaWorker(args: {
+export async function discoverLanyJournalRowsViaWorker(args: {
   dbPath: string
   folderWorkspacePathsById?: Readonly<Record<string, string>>
   issues: AiVaultScanIssue[]
   signal?: AbortSignal
-}): Promise<OrcaJournalDiscoveryRow[]> {
-  return (await getOrcaJournalSqliteClient()).discover(args)
+}): Promise<LanyJournalDiscoveryRow[]> {
+  return (await getLanyJournalSqliteClient()).discover(args)
 }
 
-export async function parseOrcaJournalSessionViaWorker(args: {
+export async function parseLanyJournalSessionViaWorker(args: {
   dbPath: string
-  orcaSessionId: string
+  lanySessionId: string
   platform: NodeJS.Platform
   fullFirstUserPrompt?: boolean
   folderWorkspacePathsById?: Readonly<Record<string, string>>
   signal?: AbortSignal
 }): Promise<AiVaultSession | null> {
-  return (await getOrcaJournalSqliteClient()).parse(args)
+  return (await getLanyJournalSqliteClient()).parse(args)
 }
 
-export async function captureOrcaJournalSessionViaWorker(args: {
+export async function captureLanyJournalSessionViaWorker(args: {
   dbPath: string
-  orcaSessionId: string
+  lanySessionId: string
   platform: NodeJS.Platform
   folderWorkspacePathsById?: Readonly<Record<string, string>>
-  resume?: OrcaJournalCaptureResume
+  resume?: LanyJournalCaptureResume
   signal?: AbortSignal
-}): Promise<OrcaJournalCaptureValue> {
-  return (await getOrcaJournalSqliteClient()).capture(args)
+}): Promise<LanyJournalCaptureValue> {
+  return (await getLanyJournalSqliteClient()).capture(args)
 }
 
-function parseOrcaJournalCaptureValue(value: unknown): OrcaJournalCaptureValue {
+function parseLanyJournalCaptureValue(value: unknown): LanyJournalCaptureValue {
   const { session, messages } = parseOpenCodeSqliteCaptureValue(value)
   const record = asRecord(value)
   return {

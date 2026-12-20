@@ -1,4 +1,4 @@
-// @orca-isolated-worker: the reclaim case sets this desktop's host id, which the identity module keeps for the process.
+// @lany-isolated-worker: the reclaim case sets this desktop's host id, which the identity module keeps for the process.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ensureBrowserClientHostOnRuntimeContact,

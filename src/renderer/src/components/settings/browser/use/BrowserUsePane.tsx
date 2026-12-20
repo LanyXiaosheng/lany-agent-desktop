@@ -11,8 +11,8 @@ import { cn } from '@/lib/class-names'
 import { useAppStore } from '../../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import '../../../../../../shared/lany-profiles/constants'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/lany-profiles/lany-cloud-team-policy'
-import { useOrcaTeamFeatureBlocked } from '@/lib/lany-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/lany-profiles/lany-cloud-team-policy'
+import { useLanyTeamFeatureBlocked } from '@/lib/lany-team-policy'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { BROWSER_FAMILY_LABELS } from '../../../../../../shared/browser/browser-family-labels'
 import { SettingsRow } from '../../form-controls/SettingsFormControls'
@@ -46,7 +46,7 @@ type BrowserUseSetupProps = {
 
 export function BrowserUseSetup(props: BrowserUseSetupProps): React.JSX.Element {
   const t = useTranslate()
-  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
+  const blocked = useLanyTeamFeatureBlocked(LANY_CLOUD_TEAM_POLICY_FLAGS.browserUse)
   if (blocked) {
     return (
       <div id={BROWSER_USE_SETTINGS_TARGET_ID}>
@@ -66,7 +66,7 @@ function BrowserUseSetupContent({
   onOpenComputerUse
 }: BrowserUseSetupProps): React.JSX.Element {
   const t = useTranslate()
-  const computerUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.computerUse)
+  const computerUseBlocked = useLanyTeamFeatureBlocked(LANY_CLOUD_TEAM_POLICY_FLAGS.computerUse)
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const browserSessionProfiles = useAppStoreKey('browserSessionProfiles')
   const fetchBrowserSessionProfiles = appStoreActions.fetchBrowserSessionProfiles

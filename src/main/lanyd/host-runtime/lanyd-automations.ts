@@ -1,18 +1,18 @@
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import type { AutomationService } from '../../automations/automation-service'
 import { requireLoadedBotSubsystems } from '../../runtime/construction/bot-subsystems-slot'
-import type { OrcadUsageClients } from './lanyd-usage-service'
+import type { LanydUsageClients } from './lanyd-usage-service'
 import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
 
 type AutomationStore = Pick<Store, 'listAutomations' | 'listAutomationRuns'>
 
 let stopScheduler: (() => void) | null = null
 
-export function startOrcadAutomations(
-  runtime: OrcaRuntimeService,
+export function startLanydAutomations(
+  runtime: LanyRuntimeService,
   store: Store,
-  usage: OrcadUsageClients,
+  usage: LanydUsageClients,
   registerCleanup: (cleanup: () => void) => void
 ): AutomationService {
   // Loaded before this host built its runtime.
@@ -29,12 +29,12 @@ export function startOrcadAutomations(
   return service
 }
 
-export function stopOrcadAutomationScheduler(): void {
+export function stopLanydAutomationScheduler(): void {
   stopScheduler?.()
 }
 
 /** Pending schedules/runs must keep the host alive. */
-export function orcadAutomationsKeepHostBusy(store: AutomationStore): boolean {
+export function lanydAutomationsKeepHostBusy(store: AutomationStore): boolean {
   return (
     store.listAutomations().some((automation) => automation.enabled) ||
     store.listAutomationRuns().some((run) => !isFinalAutomationRunStatus(run.status))

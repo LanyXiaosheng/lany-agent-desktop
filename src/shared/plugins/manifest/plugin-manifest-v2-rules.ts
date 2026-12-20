@@ -5,7 +5,7 @@ import {
   type PluginExecutionProfile
 } from '../contributions/plugin-execution-profile'
 import { pluginCapabilityReachable } from '../capabilities/plugin-capability-reach'
-import { orcaEngineRangeSchema, satisfiesOrcaEngineRange } from './plugin-manifest-engine-range'
+import { lanyEngineRangeSchema, satisfiesLanyEngineRange } from './plugin-manifest-engine-range'
 import {
   PLUGIN_DERIVED_PUBLISHER_SINCE,
   PLUGIN_SOURCE_MODULES_SINCE
@@ -52,8 +52,8 @@ export function validateOmittedPublisherFloor(
 ): void {
   if (
     manifest.publisher !== undefined ||
-    !orcaEngineRangeSchema.safeParse(manifest.engines.lany).success ||
-    satisfiesOrcaEngineRange(manifest.engines.lany.slice(2), `>=${PLUGIN_DERIVED_PUBLISHER_SINCE}`)
+    !lanyEngineRangeSchema.safeParse(manifest.engines.lany).success ||
+    satisfiesLanyEngineRange(manifest.engines.lany.slice(2), `>=${PLUGIN_DERIVED_PUBLISHER_SINCE}`)
   ) {
     return
   }
@@ -65,8 +65,8 @@ export function validateOmittedPublisherFloor(
 }
 
 const engineBelow = (range: string, version: string): boolean =>
-  orcaEngineRangeSchema.safeParse(range).success &&
-  !satisfiesOrcaEngineRange(range.slice(2), `>=${version}`)
+  lanyEngineRangeSchema.safeParse(range).success &&
+  !satisfiesLanyEngineRange(range.slice(2), `>=${version}`)
 
 /** Why authoring only: older Lany Agent serves a `.tsx` entry as raw bytes, so it must not install it. */
 export function validateSourceModuleEntryFloor(

@@ -1,55 +1,55 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { botAccountSwitchBlocker } from '../bots/bot-account-switch-blocker'
-import { OrcaAccountService } from '../lany-profiles/lany-account-service'
+import { LanyAccountService } from '../lany-profiles/lany-account-service'
 import { flushUnsavedCloudSessions } from '../lany-profiles/cloud-session/profile-cloud-session-owner'
-import { installOrcaServerSignIn, OrcaServerSignIn } from '../lany-profiles/lany-server-sign-in'
+import { installLanyServerSignIn, LanyServerSignIn } from '../lany-profiles/lany-server-sign-in'
 import { GoogleConnect, installGoogleConnect } from '../google/google-connect'
 import type { BotController } from '../bots/bot-controller'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
-import type { OrcadRelay } from './lanyd-relay'
+import type { LanydRelay } from './lanyd-relay'
 import type { BackendServiceCleanup } from '../backend/service-composition'
-import { orcadServedProfileId } from './lanyd-served-profile'
-import type * as OrcadConnector from './lanyd-connector'
+import { lanydServedProfileId } from './lanyd-served-profile'
+import type * as LanydConnector from './lanyd-connector'
 import { scheduleTeamPolicyRefresh } from '../lany-profiles/cloud-auth/team-policy-refresh'
 
 /** The daemon's relay host and its Lany Agent account, which signs the relay in and out. */
-export async function installOrcadRelayAndAccount(
-  runtime: Parameters<typeof installOrcadOrcaAccount>[0],
+export async function installLanydRelayAndAccount(
+  runtime: Parameters<typeof installLanydLanyAccount>[0],
   registerCleanup: (cleanup: BackendServiceCleanup) => void
-): Promise<OrcadRelay> {
-  const { createOrcadRelay } = await import('./lanyd-relay')
-  const relay = createOrcadRelay(registerCleanup)
-  installOrcadOrcaAccount(runtime, relay, registerCleanup)
+): Promise<LanydRelay> {
+  const { createLanydRelay } = await import('./lanyd-relay')
+  const relay = createLanydRelay(registerCleanup)
+  installLanydLanyAccount(runtime, relay, registerCleanup)
   return relay
 }
 
 /** The daemon's connector host, loaded on first use like its relay. */
-export async function installOrcadConnectorHost(
-  ...args: Parameters<typeof OrcadConnector.installOrcadConnector>
-): Promise<ReturnType<typeof OrcadConnector.installOrcadConnector>> {
-  const { installOrcadConnector } = await import('./lanyd-connector')
-  return installOrcadConnector(...args)
+export async function installLanydConnectorHost(
+  ...args: Parameters<typeof LanydConnector.installLanydConnector>
+): Promise<ReturnType<typeof LanydConnector.installLanydConnector>> {
+  const { installLanydConnector } = await import('./lanyd-connector')
+  return installLanydConnector(...args)
 }
 
 /** lanyd's Lany Agent account: signed in only through a client that relays the code, never a browser here. */
-export function installOrcadOrcaAccount(
+export function installLanydLanyAccount(
   runtime: {
     bots: Pick<BotController, 'list'>
-    serveOrcaProfile: (profileId: string) => void
+    serveLanyProfile: (profileId: string) => void
     getConnectorCloud: () => Pick<
       ConnectorCloud,
       'accountChanged' | 'signOutStarted' | 'signOutFinished' | 'signedIn'
     > | null
   },
-  relay: Pick<OrcadRelay, 'accountChanged' | 'signOutStarted'>,
+  relay: Pick<LanydRelay, 'accountChanged' | 'signOutStarted'>,
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
   /** The profile lanyd serves, chosen at startup. */
-  profileId = orcadServedProfileId()
+  profileId = lanydServedProfileId()
 ): void {
   if (profileId) {
-    runtime.serveOrcaProfile(profileId)
+    runtime.serveLanyProfile(profileId)
   }
-  const account = new OrcaAccountService({
+  const account = new LanyAccountService({
     openBrowser: async () => {
       throw new Error(
         'This server has no browser. Sign it in from a paired client or `lany auth login`.'
@@ -73,13 +73,13 @@ export function installOrcadOrcaAccount(
       onAfterSignOut: () => runtime.getConnectorCloud()?.signOutFinished()
     }
   })
-  const server = new OrcaServerSignIn({ account })
-  installOrcaServerSignIn(server)
+  const server = new LanyServerSignIn({ account })
+  installLanyServerSignIn(server)
   server.startDailyRefresh()
   registerCleanup(scheduleTeamPolicyRefresh(account))
   // A rotation saved only in memory would be replayed after restart and end the session family.
   getAppEnvironment().onWillQuit(flushUnsavedCloudSessions)
-  registerCleanup(() => installOrcaServerSignIn(null))
+  registerCleanup(() => installLanyServerSignIn(null))
   // No browser here: Google sign-in prints its link and takes the pasted address, or a paired desktop's.
   installGoogleConnect(new GoogleConnect())
   registerCleanup(() => installGoogleConnect(null))

@@ -4,11 +4,11 @@
  * keeps its claims on those projects for the stage's 7-day lifetime and refuses every retry. The
  * reset leaves this record; the next move into the distro aborts that stage by identity first.
  */
-import type { OrcadMigrationCatalogReferenceAbortResult } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationCatalogReferenceAbortResult } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import { isRecord } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-fields'
 import type { WslMoveCutover } from '../../../../shared/wsl-move/wsl-move-cutover'
 import { createMigrationJournalDirectory } from '../../migrating-lanyd-catalog/cutover-journals/migration-journal-directory'
-import type { OrcadMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/lanyd-migration-cutover-coordinator'
+import type { LanydMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/lanyd-migration-cutover-coordinator'
 
 export type WslMoveOwedHostAbort = {
   migrationId: string
@@ -64,7 +64,7 @@ export function listWslMoveOwedHostAborts(userDataPath: string): WslMoveOwedHost
 export async function settleWslMoveOwedHostAborts(
   userDataPath: string,
   journalKey: string,
-  destination: Pick<OrcadMigrationDestinationCatalog, 'abortByReference'>,
+  destination: Pick<LanydMigrationDestinationCatalog, 'abortByReference'>,
   warn: (message: string) => void = (message) => console.warn(message)
 ): Promise<void> {
   let pending: WslMoveOwedHostAbort[]
@@ -75,7 +75,7 @@ export async function settleWslMoveOwedHostAborts(
     return
   }
   for (const entry of pending) {
-    let answer: OrcadMigrationCatalogReferenceAbortResult
+    let answer: LanydMigrationCatalogReferenceAbortResult
     try {
       answer = await destination.abortByReference(entry)
     } catch (error) {

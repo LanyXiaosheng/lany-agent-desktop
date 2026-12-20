@@ -1,70 +1,70 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
-import { ORCAD_CLI_PACKAGE_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { LANYD_CLI_PACKAGE_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import {
   setAppEnvironment,
   type AppEnvironment
 } from '../../../shared/app-lifecycle/app-environment'
 import { createNodeServiceEnvironment } from '../../backend/node-service-environment'
 import { setSecretStore } from '../../../shared/secure-storage/secret-store'
-import { resolveOrcadInstallRoot, resolveOrcadPath } from './lanyd-app-paths'
-import { getOrcadCliLauncherPath } from '../serve-startup/lanyd-cli-launcher'
-import { createOrcadSecretStore, type OrcadSecretStore } from '../credentials/lanyd-secret-store'
+import { resolveLanydInstallRoot, resolveLanydPath } from './lanyd-app-paths'
+import { getLanydCliLauncherPath } from '../serve-startup/lanyd-cli-launcher'
+import { createLanydSecretStore, type LanydSecretStore } from '../credentials/lanyd-secret-store'
 import { setSpeechServiceFactories } from '../../speech/speech-runtime-service'
-import { orcadSpeechServiceFactories } from './lanyd-speech-services'
-import { enableOsTrustForOrcaRequests } from '../../network/node-system-ca'
+import { lanydSpeechServiceFactories } from './lanyd-speech-services'
+import { enableOsTrustForLanyRequests } from '../../network/node-system-ca'
 
 let quitRegisteredHandlers = (): void => {}
 
-export function runOrcadQuitHandlers(): void {
+export function runLanydQuitHandlers(): void {
   quitRegisteredHandlers()
 }
 
 function createNodeAppEnvironment(): AppEnvironment {
   const host = createNodeServiceEnvironment({
-    getPath: resolveOrcadPath,
-    getAppPath: () => resolveOrcadInstallRoot(),
-    getVersion: () => process.env.ORCA_VERSION ?? '0.0.0-lanyd',
+    getPath: resolveLanydPath,
+    getAppPath: () => resolveLanydInstallRoot(),
+    getVersion: () => process.env.LANY_VERSION ?? '0.0.0-lanyd',
     isPackaged: () => true,
-    getCliLauncherPath: getOrcadCliLauncherPath
+    getCliLauncherPath: getLanydCliLauncherPath
   })
   quitRegisteredHandlers = host.runQuitHandlers
   return host.environment
 }
 
-let orcadSecretStore: OrcadSecretStore | null = null
+let lanydSecretStore: LanydSecretStore | null = null
 
-export async function prepareOrcadSecretStore(
+export async function prepareLanydSecretStore(
   keyDir: string,
   userDataPath: string
 ): Promise<boolean> {
-  if (!orcadSecretStore) {
-    throw new Error('orcad_secret_store_not_installed — call installOrcadHostAdapters() first')
+  if (!lanydSecretStore) {
+    throw new Error('lanyd_secret_store_not_installed — call installLanydHostAdapters() first')
   }
-  return orcadSecretStore.prepare({ keyDir, userDataPath })
+  return lanydSecretStore.prepare({ keyDir, userDataPath })
 }
 
 /** Stamp the bundle’s own release so inherited desktop versions cannot misidentify this server. */
-export function stampOrcadAppVersion(installRoot: () => string = resolveOrcadInstallRoot): void {
+export function stampLanydAppVersion(installRoot: () => string = resolveLanydInstallRoot): void {
   let version: unknown
   try {
-    const path = join(installRoot(), ...ORCAD_CLI_PACKAGE_FILENAME.split('/'))
+    const path = join(installRoot(), ...LANYD_CLI_PACKAGE_FILENAME.split('/'))
     const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'))
     version = parsed && typeof parsed === 'object' && 'version' in parsed ? parsed.version : null
   } catch {
     return
   }
   if (typeof version === 'string' && version.length > 0) {
-    process.env.ORCA_APP_VERSION = version
+    process.env.LANY_APP_VERSION = version
   }
 }
 
-export function installOrcadHostAdapters(): void {
-  enableOsTrustForOrcaRequests()
-  stampOrcadAppVersion()
+export function installLanydHostAdapters(): void {
+  enableOsTrustForLanyRequests()
+  stampLanydAppVersion()
   setAppEnvironment(createNodeAppEnvironment())
-  orcadSecretStore = createOrcadSecretStore()
-  setSecretStore(orcadSecretStore)
-  setSpeechServiceFactories(orcadSpeechServiceFactories)
+  lanydSecretStore = createLanydSecretStore()
+  setSecretStore(lanydSecretStore)
+  setSpeechServiceFactories(lanydSpeechServiceFactories)
 }

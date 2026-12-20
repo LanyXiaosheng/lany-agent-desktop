@@ -1,13 +1,13 @@
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
-import type { OrcadFeatureReadiness } from '../../runtime/rpc/startup/lanyd-readiness'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
+import type { LanydFeatureReadiness } from '../../runtime/rpc/startup/lanyd-readiness'
 import { placeUnshownLiveTerminalsBestEffort } from '../../runtime/terminal/adoption/unshown-live-terminal-placement'
-import type { createOrcadStartupTiming } from '../diagnostics/lanyd-startup-timing'
+import type { createLanydStartupTiming } from '../diagnostics/lanyd-startup-timing'
 
 /** Restored orchestration authority, the legacy terminal reconcile and unshown placement, in order. */
-export async function restoreOrcadTerminalAuthority(
-  runtime: OrcaRuntimeService,
-  timed: ReturnType<typeof createOrcadStartupTiming>['time'],
-  readiness: OrcadFeatureReadiness
+export async function restoreLanydTerminalAuthority(
+  runtime: LanyRuntimeService,
+  timed: ReturnType<typeof createLanydStartupTiming>['time'],
+  readiness: LanydFeatureReadiness
 ): Promise<void> {
   await timed('orchestration', () => runtime.refreshRestoredOrchestrationAuthority())
   readiness.open('orchestration')

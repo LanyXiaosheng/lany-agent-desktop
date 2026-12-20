@@ -112,14 +112,14 @@ export function UpdateDownloadingContent({
 export function UpdateReadyToInstallContent({
   version,
   requiredByTeam,
-  requiredByOrca,
+  requiredByLany,
   automaticInstallHeld,
   onRestart,
   onClose
 }: {
   version: string
   requiredByTeam?: boolean
-  requiredByOrca?: boolean
+  requiredByLany?: boolean
   automaticInstallHeld?: boolean
   onRestart: () => void
   onClose: () => void
@@ -144,7 +144,7 @@ export function UpdateReadyToInstallContent({
         )}
       </div>
       <p className="text-sm text-muted-foreground">
-        {requiredByOrca
+        {requiredByLany
           ? t(
               'updates.emergencyRequired.summary',
               'Lany Agent {{version}} is required. Restart to update.',

@@ -1,30 +1,30 @@
-import type { ConnectCurrentOrcaProfileResult } from '../../../shared/lany-profiles/lany-profiles'
-import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
-import { exchangeOrcaCloudAuthCode } from './profile-cloud-client'
+import type { ConnectCurrentLanyProfileResult } from '../../../shared/lany-profiles/lany-profiles'
+import type { LanyCloudAuthConfig } from './profile-cloud-auth-config'
+import { exchangeLanyCloudAuthCode } from './profile-cloud-client'
 import { cloudSignInFailure } from './profile-cloud-request-error'
 import { beginCloudConnectAttempt } from './profile-cloud-connect-attempts'
-import type { OrcaCloudAuthorizationCode } from './profile-cloud-pkce'
-import { getCurrentOrcaProfileAuthStatus } from './profile-cloud-service'
+import type { LanyCloudAuthorizationCode } from './profile-cloud-pkce'
+import { getCurrentLanyProfileAuthStatus } from './profile-cloud-service'
 import {
   commitExchangedCloudSession,
   type CloudSessionCommitGuards
 } from '../cloud-session/profile-cloud-session-commit'
-import { ensureActiveOrcaProfile } from '../profile-index-store'
+import { ensureActiveLanyProfile } from '../profile-index-store'
 import { loadOrCreateHostInstallationId } from '../../runtime/hosts/platform-probe/host-descriptor'
 
 /** Redeems a code whose browser leg ran on another device; the verifier never left this host. */
-export async function signInCurrentOrcaProfileWithCode(
+export async function signInCurrentLanyProfileWithCode(
   userDataPath: string,
-  config: OrcaCloudAuthConfig,
-  code: OrcaCloudAuthorizationCode,
+  config: LanyCloudAuthConfig,
+  code: LanyCloudAuthorizationCode,
   guards: CloudSessionCommitGuards = {}
-): Promise<ConnectCurrentOrcaProfileResult> {
-  const active = ensureActiveOrcaProfile(userDataPath)
+): Promise<ConnectCurrentLanyProfileResult> {
+  const active = ensureActiveLanyProfile(userDataPath)
   const attempt = beginCloudConnectAttempt()
-  const auth = () => getCurrentOrcaProfileAuthStatus(userDataPath)
-  let exchange: Awaited<ReturnType<typeof exchangeOrcaCloudAuthCode>>
+  const auth = () => getCurrentLanyProfileAuthStatus(userDataPath)
+  let exchange: Awaited<ReturnType<typeof exchangeLanyCloudAuthCode>>
   try {
-    exchange = await exchangeOrcaCloudAuthCode(config, {
+    exchange = await exchangeLanyCloudAuthCode(config, {
       ...code,
       localProfileId: active.profile.id,
       // Created if missing: a first sign-in may come before anything else wrote it.

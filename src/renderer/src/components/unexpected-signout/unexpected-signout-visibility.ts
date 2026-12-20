@@ -1,13 +1,13 @@
-import type { OrcaProfileAuthStatus } from '../../../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileAuthStatus } from '../../../../shared/lany-profiles/lany-profiles'
 
 export type UnexpectedSignoutGate = {
-  authStatus: OrcaProfileAuthStatus | null
+  authStatus: LanyProfileAuthStatus | null
   persistedUIReady: boolean
   dismissedEventIds: readonly string[]
 }
 
 export function unexpectedSignoutEventIdOf(
-  authStatus: OrcaProfileAuthStatus | null
+  authStatus: LanyProfileAuthStatus | null
 ): string | null {
   if (
     authStatus?.configured !== true ||

@@ -1,13 +1,13 @@
-import type { OrcadMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { StoreRuntimeState } from '../../../loading-store/store-runtime-state'
 import {
   readTerminalScrollbackStoredBytesSync,
   writeTerminalScrollbackSnapshotSync
 } from '../../../../pty/scrollback/terminal-scrollback-snapshots'
-import { deleteUnreferencedOrcadMigrationScrollback } from './lanyd-source-scrollback-cleanup'
+import { deleteUnreferencedLanydMigrationScrollback } from './lanyd-source-scrollback-cleanup'
 import {
   findSnapshotBytes,
-  matchesOrcadMigrationSnapshotBytes
+  matchesLanydMigrationSnapshotBytes
 } from './lanyd-source-scrollback-state'
 
 type RetentionRuntime = Pick<
@@ -16,9 +16,9 @@ type RetentionRuntime = Pick<
 >
 
 /** Persist signed snapshots until commit/abandonment so tab closes cannot break transfer retries. */
-export function syncOrcadMigrationScrollbackRetention(
+export function syncLanydMigrationScrollbackRetention(
   runtime: RetentionRuntime,
-  pending: readonly OrcadMigrationManifest[]
+  pending: readonly LanydMigrationManifest[]
 ): void {
   const held = runtime.retainedScrollbackRefsByMigrationId
   const pendingIds = new Set(pending.map((manifest) => manifest.migrationId))
@@ -36,7 +36,7 @@ export function syncOrcadMigrationScrollbackRetention(
   for (const [migrationId] of released) {
     held.delete(migrationId)
   }
-  deleteUnreferencedOrcadMigrationScrollback(
+  deleteUnreferencedLanydMigrationScrollback(
     runtime,
     released.flatMap(([, refs]) => [...refs])
   )
@@ -45,13 +45,13 @@ export function syncOrcadMigrationScrollbackRetention(
 function persistInlineSnapshot(
   runtime: RetentionRuntime,
   descriptor: NonNullable<
-    NonNullable<OrcadMigrationManifest['payload']['dormantState']>['terminalScrollbackSnapshots']
+    NonNullable<LanydMigrationManifest['payload']['dormantState']>['terminalScrollbackSnapshots']
   >[number]
 ): void {
   const storage = runtime.terminalScrollbackSnapshotStorage
   // A newer inline copy (local-only park) can supersede a file under the same ref; keep what was signed.
   const stored = readTerminalScrollbackStoredBytesSync(descriptor.ref, storage)
-  if (matchesOrcadMigrationSnapshotBytes(stored, descriptor)) {
+  if (matchesLanydMigrationSnapshotBytes(stored, descriptor)) {
     return
   }
   const bytes = findSnapshotBytes(runtime.state, descriptor, storage)

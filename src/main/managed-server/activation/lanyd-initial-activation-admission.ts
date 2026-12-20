@@ -1,20 +1,20 @@
 /** Before first activation, rule out hand-started lanyd/headless owners of the data root. Live, unreadable or unexpected PID records defer to avoid concurrent owners. */
-import { ORCAD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
+import { LANYD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
 import { PRIMARY_RUNTIME_METADATA_FILE } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { selectOrcadSlotRuntimeCommand } from '../install/lanyd-remote-runtime'
+import { selectLanydSlotRuntimeCommand } from '../install/lanyd-remote-runtime'
 import {
   isWindowsRemoteHost,
   joinRemotePath,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import { orcadWindowsSlotOpCommand } from '../install/lanyd-remote-windows-node'
+import { lanydWindowsSlotOpCommand } from '../install/lanyd-remote-windows-node'
 
 const OWNER_RECORD_MAX_BYTES = 64 * 1024
 const LINUX_MACHINE_ID_PATH = '/etc/machine-id'
 const LINUX_BOOT_ID_PATH = '/proc/sys/kernel/random/boot_id'
 
-export type OrcadInitialActivationAdmission =
+export type LanydInitialActivationAdmission =
   | { decision: 'proceed' }
   | { decision: 'defer'; code: string; reason: string; livePid?: string; liveStartedAt?: string }
 
@@ -67,7 +67,7 @@ export function buildPosixOwnerAdmissionProbeScript(
 }
 
 /** Use the candidate's runtime so the host need not supply Node. */
-export function initialOrcadActivationAdmissionCommand(
+export function initialLanydActivationAdmissionCommand(
   host: RemoteHostPlatform,
   userDataDir: string,
   remoteInstallDir: string,
@@ -75,9 +75,9 @@ export function initialOrcadActivationAdmissionCommand(
 ): string {
   if (isWindowsRemoteHost(host)) {
     // Windows has no O_NOFOLLOW; the host script refuses links by lstat instead.
-    return orcadWindowsSlotOpCommand(host, remoteInstallDir, 'owner-admission', [userDataDir])
+    return lanydWindowsSlotOpCommand(host, remoteInstallDir, 'owner-admission', [userDataDir])
   }
-  const owners = [ORCAD_LOCK_FILE_NAME, PRIMARY_RUNTIME_METADATA_FILE].map((name) => ({
+  const owners = [LANYD_LOCK_FILE_NAME, PRIMARY_RUNTIME_METADATA_FILE].map((name) => ({
     name,
     path: joinRemotePath(host, userDataDir, name)
   }))
@@ -87,15 +87,15 @@ export function initialOrcadActivationAdmissionCommand(
   const ownersArg = quotePosixShell(JSON.stringify(owners))
   return (
     `(cd ${quotePosixShell(remoteInstallDir)} >/dev/null 2>&1 || exit 1; unset BUN_OPTIONS BUN_BE_BUN; ` +
-    `${selectOrcadSlotRuntimeCommand(host, remoteInstallDir, legacyNodePath)}; ` +
-    `if [ -f "$(dirname "$orcad_runtime")/.aot" ] && [ "$(cat "$(dirname "$orcad_runtime")/.aot" 2>/dev/null)" = "1" ]; then "$orcad_runtime" --orca-internal-child owner-admission ${ownersArg}; ` +
-    `else BUN_BE_BUN=1 "$orcad_runtime" -e ${quotePosixShell(script)} ${ownersArg}; fi)`
+    `${selectLanydSlotRuntimeCommand(host, remoteInstallDir, legacyNodePath)}; ` +
+    `if [ -f "$(dirname "$lanyd_runtime")/.aot" ] && [ "$(cat "$(dirname "$lanyd_runtime")/.aot" 2>/dev/null)" = "1" ]; then "$lanyd_runtime" --lany-internal-child owner-admission ${ownersArg}; ` +
+    `else BUN_BE_BUN=1 "$lanyd_runtime" -e ${quotePosixShell(script)} ${ownersArg}; fi)`
   )
 }
 
-export function parseInitialOrcadActivationAdmission(
+export function parseInitialLanydActivationAdmission(
   output: string
-): OrcadInitialActivationAdmission {
+): LanydInitialActivationAdmission {
   const result = output.trim().split(/\r?\n/u).pop()?.trim() ?? ''
   if (result === 'CLEAR') {
     return { decision: 'proceed' }
@@ -104,7 +104,7 @@ export function parseInitialOrcadActivationAdmission(
   if (live) {
     return {
       decision: 'defer',
-      code: 'orcad_initial_runtime_live',
+      code: 'lanyd_initial_runtime_live',
       livePid: live[2],
       ...(live[3] ? { liveStartedAt: live[3] } : {}),
       reason:
@@ -115,7 +115,7 @@ export function parseInitialOrcadActivationAdmission(
   const record = /^UNVERIFIABLE ([^ ]+)$/u.exec(result)?.[1] ?? 'owner record'
   return {
     decision: 'defer',
-    code: 'orcad_initial_runtime_unverifiable',
+    code: 'lanyd_initial_runtime_unverifiable',
     reason:
       `The host could not safely interpret ${record}, so it cannot prove the shared data root ` +
       'is quiescent. Preserve the file, verify its owner on the host, and retry after the owner exits.'

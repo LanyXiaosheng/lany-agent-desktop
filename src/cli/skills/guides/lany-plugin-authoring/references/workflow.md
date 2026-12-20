@@ -100,7 +100,7 @@ status bar items draw, and `--window` the whole window, both from the hidden win
   `no_workspace` while Lany Agent shows Settings or another full page. Without them, use `plugin check`.
 - From a Lany Agent source checkout, `LANY` is `node config/scripts/lany-dev.mjs` after
   `pnpm run build:cli` and `pnpm run build:electron-vite`; `LANY open` starts that checkout's dev
-  app (`ORCA_BACKGROUND_LAUNCH=1` keeps its window hidden). The CLI has no quit command: stop a
+  app (`LANY_BACKGROUND_LAUNCH=1` keeps its window hidden). The CLI has no quit command: stop a
   hidden dev app by ending the Electron process whose arguments name the checkout.
 
 ## Events

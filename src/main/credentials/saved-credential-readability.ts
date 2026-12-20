@@ -12,13 +12,13 @@ export type SavedCredentialFile = {
   legacyRaw?: boolean
 }
 
-// Orcad can report encryption available before its host key is loaded; probe actual use.
+// Lanyd can report encryption available before its host key is loaded; probe actual use.
 function secretStoreWorks(): boolean {
   try {
     const store = getSecretStore()
     return (
-      store.decryptString(store.encryptString('orca-secret-store-probe')) ===
-      'orca-secret-store-probe'
+      store.decryptString(store.encryptString('lany-secret-store-probe')) ===
+      'lany-secret-store-probe'
     )
   } catch {
     return false

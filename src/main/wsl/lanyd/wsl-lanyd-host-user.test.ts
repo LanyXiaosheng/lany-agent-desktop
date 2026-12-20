@@ -1,7 +1,7 @@
 import { spawn as spawnChild } from 'node:child_process'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { PipedProcessSpawner } from '@orca/process-host/process-spec'
-import { createWslOrcadHostTransport } from './wsl-lanyd-host-transport'
+import type { PipedProcessSpawner } from '@lany/process-host/process-spec'
+import { createWslLanydHostTransport } from './wsl-lanyd-host-transport'
 import { pinWslHostLinuxUsers } from './wsl-lanyd-host-user'
 
 // #49180: a pinned host's every wsl.exe call names its account, whatever the distro's default is.
@@ -11,7 +11,7 @@ function argsOfOneExec(distro: string): Promise<readonly string[]> {
     seen = spec.args ?? []
     return spawnChild(process.execPath, ['-e', ''], { stdio: 'pipe' })
   }
-  const transport = createWslOrcadHostTransport({
+  const transport = createWslLanydHostTransport({
     target: { kind: 'wsl', id: `wsl:${distro}`, distro, label: distro },
     spawn,
     commandLoops: false

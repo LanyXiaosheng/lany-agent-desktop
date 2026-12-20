@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
 
 import {
-  type OrcadMigrationTerminalScrollbackSnapshot,
-  MAX_ORCAD_MIGRATION_SCROLLBACK_SNAPSHOTS,
-  MAX_ORCAD_MIGRATION_SCROLLBACK_TOTAL_BYTES
+  type LanydMigrationTerminalScrollbackSnapshot,
+  MAX_LANYD_MIGRATION_SCROLLBACK_SNAPSHOTS,
+  MAX_LANYD_MIGRATION_SCROLLBACK_TOTAL_BYTES
 } from '../../../../../shared/lanyd-migration/lanyd-migration-scrollback'
 import type { PersistedState } from '../../../../../shared/lany-profiles/persisted-state-types'
 import { TERMINAL_SCROLLBACK_STORE_BYTE_LIMIT } from '../../../../../shared/terminal/replay/terminal-scrollback-limits'
@@ -16,15 +16,15 @@ import {
 } from '../../../../pty/scrollback/terminal-scrollback-snapshots'
 import { compareKeys } from '../catalog/lanyd-source-key-order'
 
-export type ProjectedOrcadMigrationScrollback = {
+export type ProjectedLanydMigrationScrollback = {
   session: WorkspaceSessionState
-  snapshots: OrcadMigrationTerminalScrollbackSnapshot[]
+  snapshots: LanydMigrationTerminalScrollbackSnapshot[]
   blockedItems: string[]
   leftBehindItems: string[]
 }
 
-export function hasDuplicateOrcadMigrationScrollbackDescriptors(
-  snapshots: readonly OrcadMigrationTerminalScrollbackSnapshot[]
+export function hasDuplicateLanydMigrationScrollbackDescriptors(
+  snapshots: readonly LanydMigrationTerminalScrollbackSnapshot[]
 ): boolean {
   const refs = new Set<string>()
   const leaves = new Set<string>()
@@ -39,7 +39,7 @@ export function hasDuplicateOrcadMigrationScrollbackDescriptors(
   return false
 }
 
-export function projectOrcadMigrationSessionScrollback(
+export function projectLanydMigrationSessionScrollback(
   session: WorkspaceSessionState,
   storage?: TerminalScrollbackSnapshotStorage,
   /** "Move anyway" can retain untransferable history while moving its pane. */
@@ -49,9 +49,9 @@ export function projectOrcadMigrationSessionScrollback(
    * daemon restores it, so no renderer snapshot or ref may also paint it.
    */
   daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
-): ProjectedOrcadMigrationScrollback {
+): ProjectedLanydMigrationScrollback {
   const projected = structuredClone(session)
-  const snapshots: OrcadMigrationTerminalScrollbackSnapshot[] = []
+  const snapshots: LanydMigrationTerminalScrollbackSnapshot[] = []
   const blockedItems: string[] = []
   const leftBehindItems: string[] = []
   let totalBytes = 0
@@ -89,8 +89,8 @@ export function projectOrcadMigrationSessionScrollback(
       }
       if (
         leaveBehind &&
-        (snapshots.length + 1 > MAX_ORCAD_MIGRATION_SCROLLBACK_SNAPSHOTS ||
-          totalBytes + bytes.length > MAX_ORCAD_MIGRATION_SCROLLBACK_TOTAL_BYTES)
+        (snapshots.length + 1 > MAX_LANYD_MIGRATION_SCROLLBACK_SNAPSHOTS ||
+          totalBytes + bytes.length > MAX_LANYD_MIGRATION_SCROLLBACK_TOTAL_BYTES)
       ) {
         leftBehindItems.push(`saved terminal history over the move's limit for tab ${tabId}`)
         continue
@@ -115,8 +115,8 @@ export function projectOrcadMigrationSessionScrollback(
   // Route both inline stores through snapshots; a few large panes would overflow the manifest.
   delete projected.localOnlyScrollbackByTabId
   if (
-    snapshots.length > MAX_ORCAD_MIGRATION_SCROLLBACK_SNAPSHOTS ||
-    totalBytes > MAX_ORCAD_MIGRATION_SCROLLBACK_TOTAL_BYTES
+    snapshots.length > MAX_LANYD_MIGRATION_SCROLLBACK_SNAPSHOTS ||
+    totalBytes > MAX_LANYD_MIGRATION_SCROLLBACK_TOTAL_BYTES
   ) {
     blockedItems.push('more saved terminal history than one move carries: close some terminal tabs')
   }
@@ -126,9 +126,9 @@ export function projectOrcadMigrationSessionScrollback(
   return { session: projected, snapshots, blockedItems, leftBehindItems }
 }
 
-export function readOrcadMigrationSourceScrollbackChunk(args: {
+export function readLanydMigrationSourceScrollbackChunk(args: {
   state: PersistedState
-  descriptor: OrcadMigrationTerminalScrollbackSnapshot
+  descriptor: LanydMigrationTerminalScrollbackSnapshot
   offset: number
   length: number
   storage?: TerminalScrollbackSnapshotStorage
@@ -137,10 +137,10 @@ export function readOrcadMigrationSourceScrollbackChunk(args: {
 }): { bytesBase64: string; totalBytes: number; eof: boolean } {
   const bytes = findSnapshotBytes(args.state, args.descriptor, args.storage, args.retained)
   if (!bytes) {
-    throw new Error('orcad_migration_source_snapshot_changed')
+    throw new Error('lanyd_migration_source_snapshot_changed')
   }
   if (!Number.isSafeInteger(args.offset) || args.offset < 0 || args.offset > bytes.length) {
-    throw new Error('orcad_migration_source_snapshot_offset_invalid')
+    throw new Error('lanyd_migration_source_snapshot_offset_invalid')
   }
   const end = Math.min(bytes.length, args.offset + args.length)
   return {
@@ -152,7 +152,7 @@ export function readOrcadMigrationSourceScrollbackChunk(args: {
 
 export function findSnapshotBytes(
   state: PersistedState,
-  descriptor: OrcadMigrationTerminalScrollbackSnapshot,
+  descriptor: LanydMigrationTerminalScrollbackSnapshot,
   storage?: TerminalScrollbackSnapshotStorage,
   retained = false
 ): Buffer | null {
@@ -172,12 +172,12 @@ export function findSnapshotBytes(
       : ref === descriptor.ref
         ? readTerminalScrollbackStoredBytesSync(ref, storage)
         : null
-    if (matchesOrcadMigrationSnapshotBytes(bytes, descriptor)) {
+    if (matchesLanydMigrationSnapshotBytes(bytes, descriptor)) {
       return bytes
     }
   }
   const stored = retained ? readTerminalScrollbackStoredBytesSync(descriptor.ref, storage) : null
-  return matchesOrcadMigrationSnapshotBytes(stored, descriptor) ? stored : null
+  return matchesLanydMigrationSnapshotBytes(stored, descriptor) ? stored : null
 }
 
 /** Local-only wins, as in `resolveLeafScrollbackBuffers`: the ordinary park writes it last. */
@@ -189,9 +189,9 @@ function inlineLeafBuffer(
   return localOnly?.[leafId] || shared?.[leafId] || undefined
 }
 
-export function matchesOrcadMigrationSnapshotBytes(
+export function matchesLanydMigrationSnapshotBytes(
   bytes: Buffer | null,
-  descriptor: OrcadMigrationTerminalScrollbackSnapshot
+  descriptor: LanydMigrationTerminalScrollbackSnapshot
 ): bytes is Buffer {
   return (
     bytes !== null &&

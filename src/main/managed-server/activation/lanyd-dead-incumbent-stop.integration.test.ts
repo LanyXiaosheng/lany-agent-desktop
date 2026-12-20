@@ -18,23 +18,23 @@ import {
   restoreAfterRejectedCandidate,
   stopTransactionIncumbent
 } from './lanyd-transaction-incumbent'
-import { slotProvenStopped, stopOrcadSlot, type OrcadSlotOptions } from './lanyd-recovery-slot'
-import { ORCAD_PID_FILENAME, ORCAD_READINESS_FILENAME } from '../install/lanyd-remote-host-support'
-import type { OrcadHostTransport } from '../install/lanyd-host-transport'
+import { slotProvenStopped, stopLanydSlot, type LanydSlotOptions } from './lanyd-recovery-slot'
+import { LANYD_PID_FILENAME, LANYD_READINESS_FILENAME } from '../install/lanyd-remote-host-support'
+import type { LanydHostTransport } from '../install/lanyd-host-transport'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { ORCAD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
-import { readWslOrcadIncumbent } from '../../wsl/lanyd/wsl-lanyd-incumbent'
-import { emptyOrcadActivationRecord } from './lanyd-activation-record'
-import { ORCAD_BUILD_TARGET_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { LANYD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
+import { readWslLanydIncumbent } from '../../wsl/lanyd/wsl-lanyd-incumbent'
+import { emptyLanydActivationRecord } from './lanyd-activation-record'
+import { LANYD_BUILD_TARGET_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 let root = ''
 let remoteDir = ''
 
-function options(): OrcadSlotOptions {
+function options(): LanydSlotOptions {
   return {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked execCommand never reads the transport.
-    conn: {} as OrcadHostTransport,
+    conn: {} as LanydHostTransport,
     host: getRemoteHostPlatform('linux-x64'),
     remoteHome: root,
     nodePath: process.execPath,
@@ -57,8 +57,8 @@ beforeEach(() => {
   remoteDir = join(root, '.lany-remote', 'lanyd-0.1.0+old')
   mkdirSync(remoteDir, { recursive: true })
   mkdirSync(join(root, '.lany'), { recursive: true })
-  writeFileSync(join(remoteDir, ORCAD_PID_FILENAME), `${deadPid()}\n`)
-  writeFileSync(join(remoteDir, ORCAD_READINESS_FILENAME), '')
+  writeFileSync(join(remoteDir, LANYD_PID_FILENAME), `${deadPid()}\n`)
+  writeFileSync(join(remoteDir, LANYD_READINESS_FILENAME), '')
 })
 
 afterEach(() => {
@@ -71,26 +71,26 @@ const oldSlot = () => ({ version: '0.1.0+old', remoteDir, buildHash: 'unused' })
 describeOnPosix('stopping an incumbent with a dead PID and zero-byte readiness', () => {
   // A wake that failed before exec removed the PID file first, so the stop finds none.
   it('counts an incumbent with no PID file as stopped once liveness and owners agree', async () => {
-    unlinkSync(join(remoteDir, ORCAD_PID_FILENAME))
-    expect(await stopOrcadSlot(options(), remoteDir, false)).toBe('no-pid')
+    unlinkSync(join(remoteDir, LANYD_PID_FILENAME))
+    expect(await stopLanydSlot(options(), remoteDir, false)).toBe('no-pid')
     expect(await stopTransactionIncumbent(options(), oldSlot(), lockControl())).toBeNull()
   })
 
   // SSH legacy launchers recorded a waiting shell; it can die while the runtime it started serves on.
   it('refuses a dead recorded shell whose runtime still serves and holds the lock', async () => {
     writeFileSync(
-      join(remoteDir, ORCAD_READINESS_FILENAME),
-      JSON.stringify({ type: 'orca_server_ready', health: { pid: process.pid } })
+      join(remoteDir, LANYD_READINESS_FILENAME),
+      JSON.stringify({ type: 'lany_server_ready', health: { pid: process.pid } })
     )
-    writeFileSync(join(root, '.lany', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
-    expect(await stopOrcadSlot(options(), remoteDir, false)).toBe('unknown')
+    writeFileSync(join(root, '.lany', LANYD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
+    expect(await stopLanydSlot(options(), remoteDir, false)).toBe('unknown')
     expect(await stopTransactionIncumbent(options(), oldSlot(), lockControl())).toMatchObject({
       stopMayBeUnderway: false
     })
   })
 
   it('cannot prove exit from the stop alone', async () => {
-    expect(await stopOrcadSlot(options(), remoteDir, false)).toBe('unknown')
+    expect(await stopLanydSlot(options(), remoteDir, false)).toBe('unknown')
   })
 
   it('counts as stopped once liveness proves the PID dead', async () => {
@@ -107,7 +107,7 @@ describeOnPosix('stopping an incumbent with a dead PID and zero-byte readiness',
   // An older launcher recorded a shell that died while its runtime still holds the data root.
   describe('while a live process still owns the data root', () => {
     beforeEach(() => {
-      writeFileSync(join(root, '.lany', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
+      writeFileSync(join(root, '.lany', LANYD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
     })
 
     it('does not count the incumbent as stopped', async () => {
@@ -122,15 +122,15 @@ describeOnPosix('stopping an incumbent with a dead PID and zero-byte readiness',
 
     it('leaves a failed wake uncounted rather than stopped', async () => {
       await expect(slotProvenStopped(options(), remoteDir)).resolves.toBe(false)
-      writeFileSync(join(root, '.lany', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: 1 << 22 }))
+      writeFileSync(join(root, '.lany', LANYD_LOCK_FILE_NAME), JSON.stringify({ pid: 1 << 22 }))
       await expect(slotProvenStopped(options(), remoteDir)).resolves.toBe(true)
-      writeFileSync(join(root, '.lany', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
-      const incumbent = await readWslOrcadIncumbent(
+      writeFileSync(join(root, '.lany', LANYD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
+      const incumbent = await readWslLanydIncumbent(
         {
           // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a failed wake reads only the record and slot paths.
           context: {
             activationRecord: {
-              ...emptyOrcadActivationRecord(),
+              ...emptyLanydActivationRecord(),
               active: '0.1.0+old',
               activatedAt: '2026-11-01T00:00:00.000Z'
             },
@@ -141,7 +141,7 @@ describeOnPosix('stopping an incumbent with a dead PID and zero-byte readiness',
         },
         {
           wake: async () => {
-            throw new Error('orcad_instance_lock_held')
+            throw new Error('lanyd_instance_lock_held')
           },
           probe: vi.fn(),
           readBuildHash: vi.fn(),
@@ -171,7 +171,7 @@ describeOnPosix('rolling back past an incumbent that could not start', () => {
   it('restores without relaunching the incumbent after the candidate fails', async () => {
     const candidateDir = join(root, '.lany-remote', 'lanyd-0.2.0+new')
     mkdirSync(candidateDir, { recursive: true })
-    writeFileSync(join(candidateDir, ORCAD_PID_FILENAME), `${deadPid()}\n`)
+    writeFileSync(join(candidateDir, LANYD_PID_FILENAME), `${deadPid()}\n`)
     const lock = lockControl()
     const restored = await restoreAfterRejectedCandidate(options(), lock, {
       launchedDir: candidateDir,
@@ -204,10 +204,10 @@ describeOnPosix('stopping an incumbent that is serving after all', () => {
       { stdio: 'ignore' }
     )
     try {
-      writeFileSync(join(remoteDir, ORCAD_PID_FILENAME), `${child.pid}\n`)
+      writeFileSync(join(remoteDir, LANYD_PID_FILENAME), `${child.pid}\n`)
       writeFileSync(
-        join(remoteDir, ORCAD_READINESS_FILENAME),
-        JSON.stringify({ type: 'orca_server_ready', health: { pid: child.pid } })
+        join(remoteDir, LANYD_READINESS_FILENAME),
+        JSON.stringify({ type: 'lany_server_ready', health: { pid: child.pid } })
       )
       const signalled = vi.fn()
       const stopped = await stopTransactionIncumbent(options(), oldSlot(), lockControl(), signalled)
@@ -231,7 +231,7 @@ describeOnPosix('stopping an incumbent that is serving after all', () => {
 describeOnPosix('proving a stop when the incumbent runtime cannot start', () => {
   it('reads the data-root owners through the candidate slot', async () => {
     // A slot that names a Bun build target but has no runtime exits 78 before reading anything.
-    writeFileSync(join(remoteDir, ORCAD_BUILD_TARGET_FILENAME), 'linux-x64')
+    writeFileSync(join(remoteDir, LANYD_BUILD_TARGET_FILENAME), 'linux-x64')
     const candidateDir = join(root, '.lany-remote', 'lanyd-0.2.0+new')
     mkdirSync(candidateDir, { recursive: true })
     expect(await slotProvenStopped(options(), remoteDir)).toBe(false)
@@ -240,7 +240,7 @@ describeOnPosix('proving a stop when the incumbent runtime cannot start', () => 
       await stopTransactionIncumbent(options(), oldSlot(), lockControl(), undefined, candidateDir)
     ).toBeNull()
     // A live owner read through the candidate still refuses.
-    writeFileSync(join(root, '.lany', ORCAD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
+    writeFileSync(join(root, '.lany', LANYD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
     expect(await slotProvenStopped(options(), remoteDir, [candidateDir])).toBe(false)
   })
 })

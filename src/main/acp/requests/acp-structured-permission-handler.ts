@@ -123,7 +123,7 @@ export function acpStructuredPermissionHandler(
       const parsedCommand = allow
         ? parseAllowedAntigravityWorkerOrchestrationCommand(request, {
             cwd: child.cwd,
-            orcaCliCommand: child.orcaCliCommand
+            lanyCliCommand: child.lanyCliCommand
           })
         : null
       if (allow && parsedCommand && hasActiveWorkerDispatch(child)) {

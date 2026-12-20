@@ -1,7 +1,7 @@
 import { constants as fsConstants } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
 import {
   currentWorkerEntryLayout,
@@ -28,7 +28,7 @@ export function rustPtyHostCandidates(
   const binName = binaryName()
   const execDir = dirname(process.execPath)
   const scriptDir = resolveEntryScriptDir()
-  const envBin = process.env.ORCA_TERMINAL_HOST_BIN?.trim()
+  const envBin = process.env.LANY_TERMINAL_HOST_BIN?.trim()
   // Never resolve relative to process.cwd(): a cloned repo could plant native/lany-terminal-host/...
   const checkoutRoot = resolveDevCheckoutRoot(layout)
   const devCandidates = checkoutRoot
@@ -42,7 +42,7 @@ export function rustPtyHostCandidates(
 
   const normalizedExecDir = execDir.replaceAll('\\', '/')
   const normalizedModuleDir = layout.moduleDir.replaceAll('\\', '/')
-  // Never probe relative to /tmp (e.g. AppImage /tmp/.mount_*/orca -> /tmp/Resources/...).
+  // Never probe relative to /tmp (e.g. AppImage /tmp/.mount_*/lany -> /tmp/Resources/...).
   const macHelperBundleCandidates =
     process.platform === 'darwin' && normalizedExecDir.endsWith('/Contents/MacOS')
       ? [resolve(execDir, '../Resources/daemon/bin', binName)]
@@ -87,7 +87,7 @@ export function isRustPtyHostEnabled(): boolean {
   if (isBunStandaloneRuntime()) {
     return true
   }
-  return process.env.ORCA_USE_RUST_PTY_HOST !== '0'
+  return process.env.LANY_USE_RUST_PTY_HOST !== '0'
 }
 
 export async function resolveRustPtyHostBinaryCandidates(

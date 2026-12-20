@@ -3,7 +3,7 @@ import { parseGitRepositoryIdentity } from '../catalog/plugin-marketplace'
 
 /**
  * Lany Agent names a plugin's publisher after where the plugin comes from, the way a Go module path is
- * its repository path: a catalog listing names it (Stably's catalogs use the repository owner), a
+ * its repository path: a catalog listing names it (Lany's catalogs use the repository owner), a
  * Git URL install uses the URL's owner, and a local folder uses `local`. The manifest's own
  * `publisher` is deprecated and never decides identity for a catalog or Git install.
  */

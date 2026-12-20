@@ -2,32 +2,32 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { MAX_PANE_KEY_LEN } from '../agent-hook-listener/listener-limits'
-import { ORCAD_MIGRATION_BLOB_KIND_CONTRACTS } from './lanyd-migration-blob-transfer'
+import { LANYD_MIGRATION_BLOB_KIND_CONTRACTS } from './lanyd-migration-blob-transfer'
 import { parsePaneKey } from '../workspace-layout/stable-pane-id'
 
-export const ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION = 1
-export const ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY = 'migration'
-export const MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS = 8192
+export const LANYD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION = 1
+export const LANYD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY = 'migration'
+export const MAX_LANYD_MIGRATION_TERMINAL_RESTORE_HINTS = 8192
 // Linux PATH_MAX; a longer cwd cannot be a directory a shell could have been in.
-export const MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINT_CWD_LENGTH = 4096
-export const MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES =
-  ORCAD_MIGRATION_BLOB_KIND_CONTRACTS['terminal-restore-hints'].maxBytes
+export const MAX_LANYD_MIGRATION_TERMINAL_RESTORE_HINT_CWD_LENGTH = 4096
+export const MAX_LANYD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES =
+  LANYD_MIGRATION_BLOB_KIND_CONTRACTS['terminal-restore-hints'].maxBytes
 
-export type OrcadMigrationTerminalRestoreHint = { paneKey: string; cwd: string }
+export type LanydMigrationTerminalRestoreHint = { paneKey: string; cwd: string }
 
-export type OrcadMigrationTerminalRestoreHintsDocument = {
-  version: typeof ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION
-  hints: OrcadMigrationTerminalRestoreHint[]
+export type LanydMigrationTerminalRestoreHintsDocument = {
+  version: typeof LANYD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION
+  hints: LanydMigrationTerminalRestoreHint[]
 }
 
-export function isOrcadMigrationTerminalRestoreHintPaneKey(value: string): boolean {
+export function isLanydMigrationTerminalRestoreHintPaneKey(value: string): boolean {
   return value.length <= MAX_PANE_KEY_LEN && parsePaneKey(value) !== null
 }
 
 /** Absolute POSIX; `//` is refused because a UNC-style spelling never names a distro path. */
-export function isOrcadMigrationTerminalRestoreHintCwd(value: string): boolean {
+export function isLanydMigrationTerminalRestoreHintCwd(value: string): boolean {
   return (
-    value.length <= MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINT_CWD_LENGTH &&
+    value.length <= MAX_LANYD_MIGRATION_TERMINAL_RESTORE_HINT_CWD_LENGTH &&
     /^\/(?!\/)/.test(value) &&
     !value.includes('\0')
   )
@@ -35,21 +35,21 @@ export function isOrcadMigrationTerminalRestoreHintCwd(value: string): boolean {
 
 const HintSchema = lazyZodSchema(() =>
   z.object({
-    paneKey: z.string().refine(isOrcadMigrationTerminalRestoreHintPaneKey, {
-      message: 'orcad_migration_terminal_restore_hint_pane_key_invalid'
+    paneKey: z.string().refine(isLanydMigrationTerminalRestoreHintPaneKey, {
+      message: 'lanyd_migration_terminal_restore_hint_pane_key_invalid'
     }),
-    cwd: z.string().refine(isOrcadMigrationTerminalRestoreHintCwd, {
-      message: 'orcad_migration_terminal_restore_hint_cwd_invalid'
+    cwd: z.string().refine(isLanydMigrationTerminalRestoreHintCwd, {
+      message: 'lanyd_migration_terminal_restore_hint_cwd_invalid'
     })
   })
 )
 
 // Not strict: a same-version sender may add optional fields this build ignores.
-export const OrcadMigrationTerminalRestoreHintsDocumentSchema = lazyZodSchema(() =>
+export const LanydMigrationTerminalRestoreHintsDocumentSchema = lazyZodSchema(() =>
   z
     .object({
-      version: z.literal(ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION),
-      hints: z.array(HintSchema).max(MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS)
+      version: z.literal(LANYD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION),
+      hints: z.array(HintSchema).max(MAX_LANYD_MIGRATION_TERMINAL_RESTORE_HINTS)
     })
     .superRefine((value, context) => {
       const seen = new Set<string>()
@@ -57,7 +57,7 @@ export const OrcadMigrationTerminalRestoreHintsDocumentSchema = lazyZodSchema(()
         if (seen.has(hint.paneKey)) {
           context.addIssue({
             code: 'custom',
-            message: 'orcad_migration_terminal_restore_hint_duplicate'
+            message: 'lanyd_migration_terminal_restore_hint_duplicate'
           })
           return
         }
@@ -66,17 +66,17 @@ export const OrcadMigrationTerminalRestoreHintsDocumentSchema = lazyZodSchema(()
     })
 )
 
-export function parseOrcadMigrationTerminalRestoreHintsDocument(
+export function parseLanydMigrationTerminalRestoreHintsDocument(
   value: unknown
-): OrcadMigrationTerminalRestoreHintsDocument {
-  const parsed = OrcadMigrationTerminalRestoreHintsDocumentSchema.safeParse(value)
+): LanydMigrationTerminalRestoreHintsDocument {
+  const parsed = LanydMigrationTerminalRestoreHintsDocumentSchema.safeParse(value)
   if (!parsed.success) {
     const message = parsed.error.issues[0]?.message ?? ''
     // Zod's own messages (wrong version, missing field) collapse into one stable code.
     throw new Error(
-      message.startsWith('orcad_migration_terminal_restore_')
+      message.startsWith('lanyd_migration_terminal_restore_')
         ? message
-        : 'orcad_migration_terminal_restore_hints_invalid'
+        : 'lanyd_migration_terminal_restore_hints_invalid'
     )
   }
   return {
@@ -85,17 +85,17 @@ export function parseOrcadMigrationTerminalRestoreHintsDocument(
   }
 }
 
-export function parseOrcadMigrationTerminalRestoreHintsText(
+export function parseLanydMigrationTerminalRestoreHintsText(
   text: string
-): OrcadMigrationTerminalRestoreHintsDocument {
-  if (text.length > MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES) {
-    throw new Error('orcad_migration_terminal_restore_hints_too_large')
+): LanydMigrationTerminalRestoreHintsDocument {
+  if (text.length > MAX_LANYD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES) {
+    throw new Error('lanyd_migration_terminal_restore_hints_too_large')
   }
   let value: unknown
   try {
     value = JSON.parse(text)
   } catch {
-    throw new Error('orcad_migration_terminal_restore_hints_not_json')
+    throw new Error('lanyd_migration_terminal_restore_hints_not_json')
   }
-  return parseOrcadMigrationTerminalRestoreHintsDocument(value)
+  return parseLanydMigrationTerminalRestoreHintsDocument(value)
 }

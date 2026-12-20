@@ -1,42 +1,42 @@
-import type { OrcadActivationRecord } from '../activation/lanyd-activation-record'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydActivationRecord } from '../activation/lanyd-activation-record'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import {
-  assessOrcadLiveDaemonCrossing,
+  assessLanydLiveDaemonCrossing,
   describeDaemonProtocols
 } from '../activation/lanyd-daemon-protocol-crossing'
 
-import type { OrcadDaemonProtocolFacts } from '../activation/lanyd-daemon-protocol-crossing'
+import type { LanydDaemonProtocolFacts } from '../activation/lanyd-daemon-protocol-crossing'
 
-type OrcadRollbackSafety =
+type LanydRollbackSafety =
   | { safety: 'clean'; target: string; notes: string[] }
   | { safety: 'lossy'; target: string; discards: string[] }
-  | { safety: 'unsafe'; code: OrcadRollbackUnsafeCode; reason: string }
+  | { safety: 'unsafe'; code: LanydRollbackUnsafeCode; reason: string }
 
-type OrcadRollbackUnsafeCode =
-  | 'orcad_rollback_no_target'
-  | 'orcad_rollback_snapshot_missing'
-  | 'orcad_rollback_orphans_live_terminals'
-  | 'orcad_rollback_census_unavailable'
-  | 'orcad_rollback_snapshot_unverifiable'
-  | 'orcad_rollback_strands_live_terminals'
-  | 'orcad_rollback_daemon_protocol_unverifiable'
+type LanydRollbackUnsafeCode =
+  | 'lanyd_rollback_no_target'
+  | 'lanyd_rollback_snapshot_missing'
+  | 'lanyd_rollback_orphans_live_terminals'
+  | 'lanyd_rollback_census_unavailable'
+  | 'lanyd_rollback_snapshot_unverifiable'
+  | 'lanyd_rollback_strands_live_terminals'
+  | 'lanyd_rollback_daemon_protocol_unverifiable'
 
 /** Restoring a pre-activation snapshot discards later state. Post-activation terminal creation makes rollback unsafe: the surviving daemon would own PTYs absent from restored rows. Settings/UI-only changes are merely lossy. */
-export function assessOrcadRollback(input: {
-  record: OrcadActivationRecord
+export function assessLanydRollback(input: {
+  record: LanydActivationRecord
   /** Whether the snapshot is still on the host; `null` means the probe was unverifiable. */
   snapshotPresent: boolean | null
-  census: OrcadTerminalCensus
+  census: LanydTerminalCensus
   /** The rollback target's daemon protocol facts, from the client's copy of its bytes. */
-  targetDaemonProtocol: OrcadDaemonProtocolFacts
+  targetDaemonProtocol: LanydDaemonProtocolFacts
   /** Compare shared-store mtime to activation; unknown writes are treated as present rather than claiming unproven lossless rollback. */
   stateWritesSinceActivation: boolean | null
-}): OrcadRollbackSafety {
+}): LanydRollbackSafety {
   const target = input.record.previous
   if (!target) {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_no_target',
+      code: 'lanyd_rollback_no_target',
       reason:
         'This host has no previous lanyd version recorded, so there is nothing to roll back ' +
         'to. Deploy a known-good build instead.'
@@ -45,7 +45,7 @@ export function assessOrcadRollback(input: {
   if (input.record.snapshot && input.snapshotPresent === null) {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_snapshot_unverifiable',
+      code: 'lanyd_rollback_snapshot_unverifiable',
       reason:
         'The host did not give a trustworthy answer about the pre-activation snapshot. Retry ' +
         'when the host is reachable; loss of contact is not evidence the snapshot is gone.'
@@ -54,7 +54,7 @@ export function assessOrcadRollback(input: {
   if (!input.record.snapshot || !input.snapshotPresent) {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_snapshot_missing',
+      code: 'lanyd_rollback_snapshot_missing',
       reason:
         `The pre-activation state snapshot for ${input.record.active ?? 'the active version'} ` +
         'is gone, and Lany Agent state carries no schema version that could prove the older build ' +
@@ -66,7 +66,7 @@ export function assessOrcadRollback(input: {
   if (startedSinceActivation === null) {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_census_unavailable',
+      code: 'lanyd_rollback_census_unavailable',
       reason:
         'The daemon did not answer how many of its terminals started after this version was ' +
         'activated, so a snapshot restore might orphan running work. Retry when the host is ' +
@@ -76,7 +76,7 @@ export function assessOrcadRollback(input: {
   if (startedSinceActivation > 0) {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_orphans_live_terminals',
+      code: 'lanyd_rollback_orphans_live_terminals',
       reason:
         `${startedSinceActivation} terminal${startedSinceActivation === 1 ? '' : 's'} started ` +
         'after this version was activated. The daemon survives the rollback and would keep ' +
@@ -84,11 +84,11 @@ export function assessOrcadRollback(input: {
         'reattach. Close them (or let them exit) and roll back then.'
     }
   }
-  const crossing = assessOrcadLiveDaemonCrossing(input.census, input.targetDaemonProtocol)
+  const crossing = assessLanydLiveDaemonCrossing(input.census, input.targetDaemonProtocol)
   if (crossing.state === 'unverifiable') {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_daemon_protocol_unverifiable',
+      code: 'lanyd_rollback_daemon_protocol_unverifiable',
       reason:
         'The terminal daemon did not report its protocol, so this rollback cannot show that ' +
         `${target} would reach the terminals still running. Retry when the daemon answers.`
@@ -97,7 +97,7 @@ export function assessOrcadRollback(input: {
   if (crossing.state === 'strands-live-terminals') {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_strands_live_terminals',
+      code: 'lanyd_rollback_strands_live_terminals',
       reason:
         `A terminal daemon on this host speaks ${describeDaemonProtocols(crossing.unattachable)}, ` +
         `which ${target} does not list. Rolling back now would leave any terminals it runs ` +

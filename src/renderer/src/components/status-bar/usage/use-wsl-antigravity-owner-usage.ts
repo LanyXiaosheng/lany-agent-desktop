@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
-import { isOrcaWindowForegroundFocused } from '@/attention/lany-window-foreground-focus'
+import { isLanyWindowForegroundFocused } from '@/attention/lany-window-foreground-focus'
 import {
   isWslAntigravitySwitchRetryPending,
   readWslAntigravityOwnerUsage,
@@ -114,7 +114,7 @@ export function useWslAntigravityOwnerUsage(
     }
     const billingOnly = isChatBillingOnlyPush(lastLocalRef.current, local)
     lastLocalRef.current = local
-    if (distro && key && !billingOnly && isOrcaWindowForegroundFocused()) {
+    if (distro && key && !billingOnly && isLanyWindowForegroundFocused()) {
       void requestWslAntigravityOwnerUsage(distro)
     }
   }, [distro, key, local])
@@ -128,7 +128,7 @@ export function useWslAntigravityOwnerUsage(
     }
     const delay = Math.max(0, retryAt - Date.now()) + EXPIRY_SLACK_MS
     const reread = (): void => {
-      if (isOrcaWindowForegroundFocused()) {
+      if (isLanyWindowForegroundFocused()) {
         void requestWslAntigravityOwnerUsage(distro)
       }
     }

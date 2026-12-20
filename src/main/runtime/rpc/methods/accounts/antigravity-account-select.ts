@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import type { AntigravityAccountSelectParams } from '../../../../../shared/rpc-contract/accounts/antigravity-accounts-params'
 import type { AntigravityAccountSelectResult } from '../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { getAntigravityAccountService } from '../../../../antigravity/native-account-host'
@@ -22,7 +22,7 @@ import type {
 import { dismissAutomaticAccountSwitchCuts } from '../../../../../shared/settings/host-owned-settings'
 import { HostCopyError } from '../../../../../shared/host-copy/host-copy-error'
 type SelectionRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   'getUsageRateLimits' | 'onAntigravityAccountSwitched'
 > &
   AgyLaunchSettingsRuntime
@@ -32,7 +32,7 @@ type AccountSelect = z.infer<typeof AntigravityAccountSelectParams>
  *  agy terminals per the running-sessions setting. */
 export async function selectAntigravityAccount(
   params: AccountSelect,
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
 ): Promise<AntigravityAccountSelectResult> {
   const { target, accountId, answersAsk } = params
   const service = await getAntigravityAccountService(target)

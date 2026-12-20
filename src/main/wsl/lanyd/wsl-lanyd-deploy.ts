@@ -1,75 +1,75 @@
 import type { WslHostDeferredUpdate } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadLaunch, WslOrcadDeployOptions } from './wsl-lanyd-launch-contract'
+import type { WslLanydLaunch, WslLanydDeployOptions } from './wsl-lanyd-launch-contract'
 /** D1/D2b/D8 reuse SSH installation, activation journals/fences and admission over wsl.exe. C5 pairs through the reported loopback port. */
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { ORCAD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import { LANYD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { recoverInterruptedOrcadActivation } from '../../managed-server/activation/lanyd-activation-recovery'
-import { readOrcadActivationRecord } from '../../managed-server/activation/lanyd-activation-record-store'
-import { materializeOrcadArtifact } from '../../lanyd/artifact-slots/lanyd-artifact-materializer'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
-import { orcadBoundPort } from '../../managed-server/lifecycle/lanyd-managed-bound-port'
-import { managedOrcadSlot } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
-import { isWaitingOrcadUpdateDeferral } from '../../managed-server/lifecycle/lanyd-managed-auto-update'
-import { clearOrcadUpdateFailedThisLaunch } from '../../managed-server/lifecycle/lanyd-managed-update-failure-memory'
-import type { OrcadUpdateIntent } from '../../managed-server/lifecycle/lanyd-managed-update-decision'
-import type { OrcadActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
+import { recoverInterruptedLanydActivation } from '../../managed-server/activation/lanyd-activation-recovery'
+import { readLanydActivationRecord } from '../../managed-server/activation/lanyd-activation-record-store'
+import { materializeLanydArtifact } from '../../lanyd/artifact-slots/lanyd-artifact-materializer'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import { lanydBoundPort } from '../../managed-server/lifecycle/lanyd-managed-bound-port'
+import { managedLanydSlot } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
+import { isWaitingLanydUpdateDeferral } from '../../managed-server/lifecycle/lanyd-managed-auto-update'
+import { clearLanydUpdateFailedThisLaunch } from '../../managed-server/lifecycle/lanyd-managed-update-failure-memory'
+import type { LanydUpdateIntent } from '../../managed-server/lifecycle/lanyd-managed-update-decision'
+import type { LanydActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { pruneWslOrcadVersionsUntilClean } from './wsl-lanyd-version-gc-memo'
-import { pruneSupersededOrcadCandidates } from '../../managed-server/lifecycle/lanyd-managed-version-gc'
-import { wakeAlreadyActiveOrcad } from '../../managed-server/lifecycle/lanyd-already-active-wake'
-import { OrcadActiveReadinessError } from '../../managed-server/activation/lanyd-active-readiness'
+import { pruneWslLanydVersionsUntilClean } from './wsl-lanyd-version-gc-memo'
+import { pruneSupersededLanydCandidates } from '../../managed-server/lifecycle/lanyd-managed-version-gc'
+import { wakeAlreadyActiveLanyd } from '../../managed-server/lifecycle/lanyd-already-active-wake'
+import { LanydActiveReadinessError } from '../../managed-server/activation/lanyd-active-readiness'
 import { WslDistroNotRunningError } from './wsl-lanyd-connection-errors'
 import { refuseUninstalled } from './wsl-lanyd-install-refusal'
 import {
-  deployOrcad,
-  type OrcadDeployOptions
+  deployLanyd,
+  type LanydDeployOptions
 } from '../../managed-server/install/lanyd-remote-deploy'
 import { isWslMoveUnderwayOnHost } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-running-moves'
 import { readLocalFullVersion } from '../../managed-server/install/remote-versioned-install'
 import { createWslDistroHolder } from '../discovery/wsl-distro-holder'
 
-import { defaultWslOrcadEnvironmentId, wslOrcadHostTarget } from './wsl-lanyd-environment-id'
+import { defaultWslLanydEnvironmentId, wslLanydHostTarget } from './wsl-lanyd-environment-id'
 import { readWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
-import { createWslOrcadHostTransport } from './wsl-lanyd-host-transport'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
+import { createWslLanydHostTransport } from './wsl-lanyd-host-transport'
 import { holdWslDistroWithContext } from './wsl-lanyd-held-context'
-import { deployWslOrcadWithOneFence } from './wsl-lanyd-one-fence-deploy'
-import { removeFailedFreshWslOrcadInstall } from './wsl-lanyd-failed-install-removal'
+import { deployWslLanydWithOneFence } from './wsl-lanyd-one-fence-deploy'
+import { removeFailedFreshWslLanydInstall } from './wsl-lanyd-failed-install-removal'
 import {
-  probeWslActiveOrcad,
-  readWslOrcadPid,
-  type WslOrcadLaunchMode
+  probeWslActiveLanyd,
+  readWslLanydPid,
+  type WslLanydLaunchMode
 } from './wsl-lanyd-active-probe'
 import { relaunchAsWslHost } from './wsl-lanyd-host-relaunch'
-import { wslOrcadConnectStateHints } from './wsl-lanyd-connect-state-snapshot'
-import { readWslOrcadIncumbent, type WslOrcadIncumbent } from './wsl-lanyd-incumbent'
-import { adoptUnrecordedWslOrcad } from './wsl-lanyd-instance-adoption'
+import { wslLanydConnectStateHints } from './wsl-lanyd-connect-state-snapshot'
+import { readWslLanydIncumbent, type WslLanydIncumbent } from './wsl-lanyd-incumbent'
+import { adoptUnrecordedWslLanyd } from './wsl-lanyd-instance-adoption'
 import {
-  admitWslOrcadLaunch,
-  readRestoredWslOrcadRecord,
-  recordWslOrcadUpdateFailure,
-  wslOrcadDeferredUpdate,
-  wslOrcadDeferralFailure,
-  wslOrcadDeployPolicy
+  admitWslLanydLaunch,
+  readRestoredWslLanydRecord,
+  recordWslLanydUpdateFailure,
+  wslLanydDeferredUpdate,
+  wslLanydDeferralFailure,
+  wslLanydDeployPolicy
 } from './wsl-lanyd-update-admission'
 import { withOwnBuildLaunchEnv } from './wsl-lanyd-own-build-launch-env'
 import { WSL_NODE_RUNTIME_DOWNLOAD_BUDGET } from '../execution/wsl-node-runtime-download-budget'
 
 /** Until the persisted deployment record (C7) assigns one, the environment is keyed per distro. */
-export { defaultWslOrcadEnvironmentId }
+export { defaultWslLanydEnvironmentId }
 const userDataPath = (): string => getAppEnvironment().getPath('userData')
 
-export async function deployAndLaunchWslOrcad(
+export async function deployAndLaunchWslLanyd(
   distro: string,
-  options: WslOrcadDeployOptions = {}
-): Promise<WslOrcadLaunch> {
+  options: WslLanydDeployOptions = {}
+): Promise<WslLanydLaunch> {
   const name = distro.trim()
   if (!name) {
     throw new Error('A WSL distro name is required')
   }
-  const target = wslOrcadHostTarget(name, options)
-  const conn = options.createTransport?.(target) ?? createWslOrcadHostTransport({ target })
+  const target = wslLanydHostTarget(name, options)
+  const conn = options.createTransport?.(target) ?? createWslLanydHostTransport({ target })
   try {
     return await launchOverTransport(name, target, conn, options)
   } finally {
@@ -79,10 +79,10 @@ export async function deployAndLaunchWslOrcad(
 
 async function launchOverTransport(
   name: string,
-  target: WslOrcadHostTarget,
-  transport: OrcadHostTransport,
-  options: WslOrcadDeployOptions
-): Promise<WslOrcadLaunch> {
+  target: WslLanydHostTarget,
+  transport: LanydHostTransport,
+  options: WslLanydDeployOptions
+): Promise<WslLanydLaunch> {
   const { signal } = options
   let ownBuildVersion: string | null = null
   // Set by the serving probe; readyLaunch reads the pid itself for any other version.
@@ -96,17 +96,17 @@ async function launchOverTransport(
   const first = await holdWslDistroWithContext(name, target, conn, holder, options)
   const { connectState, launchIdentity } = first
   let context = first.context
-  const hints = wslOrcadConnectStateHints(connectState, context.activationRecord)
-  const slot = managedOrcadSlot(context, ORCAD_MANAGED_REMOTE_PORT, signal)
-  const recovery = await recoverInterruptedOrcadActivation(slot, connectState ?? undefined)
+  const hints = wslLanydConnectStateHints(connectState, context.activationRecord)
+  const slot = managedLanydSlot(context, LANYD_MANAGED_REMOTE_PORT, signal)
+  const recovery = await recoverInterruptedLanydActivation(slot, connectState ?? undefined)
   if (recovery.outcome === 'pending' || recovery.outcome === 'refused') {
     throw new Error(recovery.reason)
   }
   if (recovery.outcome === 'recovered') {
-    context = { ...context, activationRecord: await readOrcadActivationRecord(slot) }
+    context = { ...context, activationRecord: await readLanydActivationRecord(slot) }
   }
   // Adopt unrecorded lanyd before deploy/wake or its instance lock blocks launch.
-  const adoption = await adoptUnrecordedWslOrcad(
+  const adoption = await adoptUnrecordedWslLanyd(
     slot,
     context.activationRecord,
     undefined,
@@ -117,18 +117,18 @@ async function launchOverTransport(
   }
   await refuseUninstalled(name, options, holder, launchIdentity, context)
   options.onStage?.('installing-server')
-  const localOrcadDir = await materializeOrcadArtifact(context.serverTarget, {
+  const localLanydDir = await materializeLanydArtifact(context.serverTarget, {
     signal,
     trustVerificationRecord: true,
     ...(options.templateDir ? { templateDir: options.templateDir } : {})
   })
   const appVersion = getAppEnvironment().getVersion()
-  const candidateVersion = readLocalFullVersion(localOrcadDir)
+  const candidateVersion = readLocalFullVersion(localLanydDir)
   ownBuildVersion = candidateVersion
   const failureHost = { kind: 'wsl', id: target.id } as const
   const intent = options.intent ?? 'connect'
-  const admit = (record: OrcadActivationRecord, admitIntent: OrcadUpdateIntent) =>
-    admitWslOrcadLaunch(
+  const admit = (record: LanydActivationRecord, admitIntent: LanydUpdateIntent) =>
+    admitWslLanydLaunch(
       {
         slot,
         record,
@@ -148,22 +148,22 @@ async function launchOverTransport(
   context = { ...context, activationRecord: admitted }
   const incumbentVersion = context.activationRecord.active
   // Only version changes need incumbent census; same-version connects deploy as no-ops.
-  const incumbent: WslOrcadIncumbent | null =
+  const incumbent: WslLanydIncumbent | null =
     incumbentVersion && incumbentVersion !== candidateVersion
-      ? await (options.readIncumbent ?? readWslOrcadIncumbent)({
+      ? await (options.readIncumbent ?? readWslLanydIncumbent)({
           context,
           slot,
           paired: options.pairedOffer ?? null,
           candidateVersion
         })
       : null
-  const deployOnce = (extra: Partial<OrcadDeployOptions>) =>
-    deployOrcad({
+  const deployOnce = (extra: Partial<LanydDeployOptions>) =>
+    deployLanyd({
       ...slot,
       conn,
-      localOrcadDir,
+      localLanydDir,
       target: context.serverTarget,
-      ...wslOrcadDeployPolicy(context, appVersion, intent, options.pastLiveTerminals),
+      ...wslLanydDeployPolicy(context, appVersion, intent, options.pastLiveTerminals),
       ...(incumbent
         ? {
             census: incumbent.census,
@@ -179,24 +179,24 @@ async function launchOverTransport(
       ...extra
     }).catch((error: unknown) => {
       if (!signal?.aborted) {
-        recordWslOrcadUpdateFailure(failureHost, incumbentVersion, {
-          code: 'orcad_update_failed',
+        recordWslLanydUpdateFailure(failureHost, incumbentVersion, {
+          code: 'lanyd_update_failed',
           reason: errorMessage(error)
         })
       }
       throw error
     })
-  const { deployed, woken } = await deployWslOrcadWithOneFence(
+  const { deployed, woken } = await deployWslLanydWithOneFence(
     slot,
     deployOnce,
     hints.deployPreRead(context.activationRecord)
   )
   if (deployed.outcome === 'installed-not-activated') {
-    await removeFailedFreshWslOrcadInstall(slot, deployed)
-    const failure = wslOrcadDeferralFailure(deployed)
-    recordWslOrcadUpdateFailure(failureHost, incumbentVersion, failure)
+    await removeFailedFreshWslLanydInstall(slot, deployed)
+    const failure = wslLanydDeferralFailure(deployed)
+    recordWslLanydUpdateFailure(failureHost, incumbentVersion, failure)
     const restored =
-      incumbentVersion && failure ? await readRestoredWslOrcadRecord(slot, incumbentVersion) : null
+      incumbentVersion && failure ? await readRestoredWslLanydRecord(slot, incumbentVersion) : null
     if (restored) {
       // After rollback proof, serve the restored incumbent on this connect too.
       const retried = await admit(restored, 'connect')
@@ -204,7 +204,7 @@ async function launchOverTransport(
         return retried
       }
     }
-    const deferredUpdate = await wslOrcadDeferredUpdate(slot, deployed, appVersion, {
+    const deferredUpdate = await wslLanydDeferredUpdate(slot, deployed, appVersion, {
       version: incumbentVersion,
       census: incumbent?.census
     })
@@ -212,25 +212,25 @@ async function launchOverTransport(
     if (
       incumbentVersion &&
       incumbent?.readiness &&
-      isWaitingOrcadUpdateDeferral(deployed.code) &&
+      isWaitingLanydUpdateDeferral(deployed.code) &&
       // Another client may have activated since census; refuse stale incumbent assumptions.
-      (await readOrcadActivationRecord(slot)).active === incumbentVersion
+      (await readLanydActivationRecord(slot)).active === incumbentVersion
     ) {
       const serving = {
         fullVersion: incumbentVersion,
         readiness: incumbent.readiness
       }
-      await pruneSupersededOrcadCandidates(slot, context.serverTarget, deployed.fullVersion)
+      await pruneSupersededLanydCandidates(slot, context.serverTarget, deployed.fullVersion)
       return { ...(await readyLaunch(serving)), deferredUpdate }
     }
     return { outcome: 'deferred', distro: name, ...deferredUpdate }
   }
-  clearOrcadUpdateFailedThisLaunch(failureHost)
+  clearLanydUpdateFailedThisLaunch(failureHost)
   options.onStage?.('connecting')
   // A holder, not a let: control flow would not see the probe closure set it.
-  const launch: { mode: WslOrcadLaunchMode } = { mode: 'unknown' }
+  const launch: { mode: WslLanydLaunchMode } = { mode: 'unknown' }
   const probe = async () => {
-    const answer = await probeWslActiveOrcad(context, localOrcadDir, deployed.fullVersion, signal)
+    const answer = await probeWslActiveLanyd(context, localLanydDir, deployed.fullVersion, signal)
     probed = { fullVersion: deployed.fullVersion, pid: answer.pid }
     launch.mode = answer.launch
     return answer.readiness
@@ -239,18 +239,18 @@ async function launchOverTransport(
   let readiness: ServeReadiness
   if (deployed.outcome === 'already-active') {
     // A stopped distro ended the active slot with it; the one-fence deploy already woke it.
-    await (woken ? null : wakeAlreadyActiveOrcad(slot))
+    await (woken ? null : wakeAlreadyActiveLanyd(slot))
     // Why once more: on a distro still booting, the lanyd the wake saw serving can exit before
     // the probe; that is a stopped slot to start, not a failed connect.
     readiness = await probe().catch(async (error: unknown) => {
-      if (!(error instanceof OrcadActiveReadinessError) || error.verdict !== 'exited') {
+      if (!(error instanceof LanydActiveReadinessError) || error.verdict !== 'exited') {
         throw error
       }
       // A `wsl --shutdown` during a no-boot connect must not be undone by this second wake.
       if (options.requireRunning && !(await options.requireRunning())) {
         throw new WslDistroNotRunningError(name)
       }
-      await wakeAlreadyActiveOrcad(slot)
+      await wakeAlreadyActiveLanyd(slot)
       return probe()
     })
     // Started without the WSL host marker (#43632): restart it as one when no terminal or chat runs.
@@ -274,7 +274,7 @@ async function launchOverTransport(
   } else {
     readiness = await probe()
   }
-  await pruneWslOrcadVersionsUntilClean(target.id, {
+  await pruneWslLanydVersionsUntilClean(target.id, {
     slot,
     serverTarget: context.serverTarget,
     activeVersion: deployed.fullVersion,
@@ -286,17 +286,17 @@ async function launchOverTransport(
   async function readyLaunch(serving: {
     fullVersion: string
     readiness: ServeReadiness
-  }): Promise<Extract<WslOrcadLaunch, { outcome: 'ready' }>> {
+  }): Promise<Extract<WslLanydLaunch, { outcome: 'ready' }>> {
     // The serving probe already read it; an admission that serves an incumbent did not.
     const pid =
       probed?.fullVersion === serving.fullVersion
         ? probed.pid
-        : await readWslOrcadPid(context, serving.fullVersion, signal)
+        : await readWslLanydPid(context, serving.fullVersion, signal)
     return {
       outcome: 'ready',
       distro: name,
       distroId: await distroId,
-      port: orcadBoundPort(serving.readiness) ?? ORCAD_MANAGED_REMOTE_PORT,
+      port: lanydBoundPort(serving.readiness) ?? LANYD_MANAGED_REMOTE_PORT,
       fullVersion: serving.fullVersion,
       pid,
       readiness: serving.readiness,

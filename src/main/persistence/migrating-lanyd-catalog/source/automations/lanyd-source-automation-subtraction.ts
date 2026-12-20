@@ -1,17 +1,17 @@
 import { getAutomationRunRepoId } from '../../../../../shared/automations/history/automation-run-identity'
-import type { OrcadMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/lany-profiles/persisted-state-types'
 import {
-  createOrcadMigrationSourceScope,
-  orcadMigrationOwnsRepoId
+  createLanydMigrationSourceScope,
+  lanydMigrationOwnsRepoId
 } from '../catalog/lanyd-source-scope'
 
 /** Include rows a downgraded build added to moved projects. */
-export function subtractOrcadMigrationSourceAutomationState(
+export function subtractLanydMigrationSourceAutomationState(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
 ): void {
-  const scope = createOrcadMigrationSourceScope({
+  const scope = createLanydMigrationSourceScope({
     source: manifest.source,
     catalog: manifest.payload,
     repos: state.repos
@@ -21,7 +21,7 @@ export function subtractOrcadMigrationSourceAutomationState(
     ...state.automations
       .filter(
         (entry) =>
-          orcadMigrationOwnsRepoId(scope, getAutomationRunRepoId(entry)) &&
+          lanydMigrationOwnsRepoId(scope, getAutomationRunRepoId(entry)) &&
           (entry.executionTargetType !== 'ssh' || entry.executionTargetId === scope.targetId)
       )
       .map((entry) => entry.id)

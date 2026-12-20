@@ -20,7 +20,7 @@ import {
 
 // An older host's bots omit the connectors it doesn't have. webhooks: whether the Lany Agent Cloud of the
 // bot's host takes webhooks; a webhook needs no account, so the cloud alone decides.
-// cloudSignedOut: the bot's host isn't signed in to Lany Agent Cloud (orcaCloudNeedsSignIn), so nothing
+// cloudSignedOut: the bot's host isn't signed in to Lany Agent Cloud (lanyCloudNeedsSignIn), so nothing
 // reaches it through Lany Agent Cloud.
 export type BotConnectors = Pick<Bot, 'name'> &
   Partial<Pick<Bot, 'slack' | 'github' | 'linear' | 'google'>> & {

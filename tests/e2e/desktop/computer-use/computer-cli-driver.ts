@@ -7,44 +7,44 @@ import { createElectronHomeIsolation } from '../electron-fixtures/electron-home-
 
 const execFileAsync = promisify(execFile)
 const RUNTIME_METADATA_FILE = 'lany-runtime.json'
-let orcaDevUserDataPath: string | null = null
-let orcaServeProcess: ChildProcess | null = null
-let orcaServeStdout = ''
-let orcaServeStderr = ''
+let lanyDevUserDataPath: string | null = null
+let lanyServeProcess: ChildProcess | null = null
+let lanyServeStdout = ''
+let lanyServeStderr = ''
 
 export type CliResult = {
   stdout: string
   stderr: string
 }
 
-type RunOrcaCliOptions = {
+type RunLanyCliOptions = {
   retryMissingRuntimeMetadata?: boolean
 }
 
-export async function runOrcaCli(
+export async function runLanyCli(
   args: string[],
-  options: RunOrcaCliOptions = {}
+  options: RunLanyCliOptions = {}
 ): Promise<CliResult> {
   try {
-    return await runOrcaCliOnce(args)
+    return await runLanyCliOnce(args)
   } catch (error) {
     if (
       options.retryMissingRuntimeMetadata !== false &&
       isMissingRuntimeMetadataError(args, error)
     ) {
       // Windows can lose the dev runtime while launching the fixture app; reopen once before the desktop action.
-      await ensureOrcaRuntimeLaunched()
-      return await runOrcaCliOnce(args)
+      await ensureLanyRuntimeLaunched()
+      return await runLanyCliOnce(args)
     }
     throw error
   }
 }
 
-async function runOrcaCliOnce(args: string[]): Promise<CliResult> {
+async function runLanyCliOnce(args: string[]): Promise<CliResult> {
   const devCli = join(process.cwd(), 'config/scripts/development/launch/lany-dev.mjs')
-  const command = process.env.ORCA_COMPUTER_CLI ?? process.execPath
-  const cliArgs = process.env.ORCA_COMPUTER_CLI ? args : [devCli, ...args]
-  const env = process.env.ORCA_COMPUTER_CLI
+  const command = process.env.LANY_COMPUTER_CLI ?? process.execPath
+  const cliArgs = process.env.LANY_COMPUTER_CLI ? args : [devCli, ...args]
+  const env = process.env.LANY_COMPUTER_CLI
     ? { ...process.env }
     : await createComputerE2ERuntimeEnv()
   try {
@@ -62,21 +62,21 @@ async function runOrcaCliOnce(args: string[]): Promise<CliResult> {
   }
 }
 
-export async function ensureOrcaRuntimeLaunched(): Promise<void> {
-  if (!process.env.ORCA_COMPUTER_CLI && process.platform === 'win32') {
-    await ensureOrcaRuntimeServed()
+export async function ensureLanyRuntimeLaunched(): Promise<void> {
+  if (!process.env.LANY_COMPUTER_CLI && process.platform === 'win32') {
+    await ensureLanyRuntimeServed()
     return
   }
-  await runOrcaCli(['open', '--json'], { retryMissingRuntimeMetadata: false })
-  await waitForOrcaRuntimeReady()
+  await runLanyCli(['open', '--json'], { retryMissingRuntimeMetadata: false })
+  await waitForLanyRuntimeReady()
 }
 
-export async function stopOrcaRuntime(): Promise<void> {
-  const processToStop = orcaServeProcess
+export async function stopLanyRuntime(): Promise<void> {
+  const processToStop = lanyServeProcess
   if (!processToStop?.pid) {
     return
   }
-  orcaServeProcess = null
+  lanyServeProcess = null
   if (process.platform === 'win32') {
     try {
       await execFileAsync('taskkill.exe', ['/PID', String(processToStop.pid), '/T', '/F'])
@@ -92,16 +92,16 @@ export function parseJsonOutput<T>(stdout: string): T {
   return JSON.parse(stdout) as T
 }
 
-async function getComputerE2eOrcaDevUserDataPath(): Promise<string> {
-  if (!orcaDevUserDataPath) {
+async function getComputerE2eLanyDevUserDataPath(): Promise<string> {
+  if (!lanyDevUserDataPath) {
     // Use a fresh profile so a retained dev runtime cannot execute stale provider code.
-    orcaDevUserDataPath = await mkdtemp(join(tmpdir(), 'orca-computer-runtime-'))
+    lanyDevUserDataPath = await mkdtemp(join(tmpdir(), 'lany-computer-runtime-'))
   }
-  return orcaDevUserDataPath
+  return lanyDevUserDataPath
 }
 
-async function waitForOrcaRuntimeReady(): Promise<void> {
-  const userDataPath = await getComputerE2eOrcaDevUserDataPath()
+async function waitForLanyRuntimeReady(): Promise<void> {
+  const userDataPath = await getComputerE2eLanyDevUserDataPath()
   const metadataPath = join(userDataPath, RUNTIME_METADATA_FILE)
   const deadline = Date.now() + 15000
   let lastError: unknown = null
@@ -111,7 +111,7 @@ async function waitForOrcaRuntimeReady(): Promise<void> {
       await access(metadataPath)
       const status = parseJsonOutput<{
         result: { runtime: { reachable: boolean } }
-      }>((await runOrcaCli(['status', '--json'], { retryMissingRuntimeMetadata: false })).stdout)
+      }>((await runLanyCli(['status', '--json'], { retryMissingRuntimeMetadata: false })).stdout)
       if (status.result.runtime.reachable) {
         return
       }
@@ -123,8 +123,8 @@ async function waitForOrcaRuntimeReady(): Promise<void> {
 
   const detail = [
     lastError instanceof Error ? `Last error: ${lastError.message}` : null,
-    orcaServeStdout.trim() ? `serve stdout: ${orcaServeStdout.trim()}` : null,
-    orcaServeStderr.trim() ? `serve stderr: ${orcaServeStderr.trim()}` : null
+    lanyServeStdout.trim() ? `serve stdout: ${lanyServeStdout.trim()}` : null,
+    lanyServeStderr.trim() ? `serve stderr: ${lanyServeStderr.trim()}` : null
   ]
     .filter(Boolean)
     .join(' ')
@@ -135,35 +135,35 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function ensureOrcaRuntimeServed(): Promise<void> {
-  if (!orcaServeProcess || orcaServeProcess.exitCode !== null) {
+async function ensureLanyRuntimeServed(): Promise<void> {
+  if (!lanyServeProcess || lanyServeProcess.exitCode !== null) {
     const devCli = join(process.cwd(), 'config/scripts/development/launch/lany-dev.mjs')
     const env = await createComputerE2ERuntimeEnv()
-    orcaServeStdout = ''
-    orcaServeStderr = ''
-    orcaServeProcess = spawn(process.execPath, [devCli, 'serve', '--no-pairing', '--json'], {
+    lanyServeStdout = ''
+    lanyServeStderr = ''
+    lanyServeProcess = spawn(process.execPath, [devCli, 'serve', '--no-pairing', '--json'], {
       env,
       windowsHide: true
     })
-    orcaServeProcess.stdout?.on('data', (chunk) => {
-      orcaServeStdout += String(chunk)
+    lanyServeProcess.stdout?.on('data', (chunk) => {
+      lanyServeStdout += String(chunk)
     })
-    orcaServeProcess.stderr?.on('data', (chunk) => {
-      orcaServeStderr += String(chunk)
+    lanyServeProcess.stderr?.on('data', (chunk) => {
+      lanyServeStderr += String(chunk)
     })
-    orcaServeProcess.once('exit', () => {
-      orcaServeProcess = null
+    lanyServeProcess.once('exit', () => {
+      lanyServeProcess = null
     })
     process.once('exit', () => {
-      orcaServeProcess?.kill()
+      lanyServeProcess?.kill()
     })
   }
-  await waitForOrcaRuntimeReady()
+  await waitForLanyRuntimeReady()
 }
 
 async function createComputerE2ERuntimeEnv(): Promise<NodeJS.ProcessEnv> {
   const userDataDir =
-    process.env.ORCA_DEV_USER_DATA_PATH ?? (await getComputerE2eOrcaDevUserDataPath())
+    process.env.LANY_DEV_USER_DATA_PATH ?? (await getComputerE2eLanyDevUserDataPath())
   // Strip ELECTRON_RUN_AS_NODE or the Electron child runs as plain Node.
   const { ELECTRON_RUN_AS_NODE: _electronRunAsNode, ...inheritedEnv } = process.env
   void _electronRunAsNode
@@ -176,7 +176,7 @@ async function createComputerE2ERuntimeEnv(): Promise<NodeJS.ProcessEnv> {
   return {
     ...isolation.env,
     // Keep CLI and Electron on the same runtime metadata while fixture HOME/Codex isolation remains in force.
-    ORCA_DEV_USER_DATA_PATH: userDataDir
+    LANY_DEV_USER_DATA_PATH: userDataDir
   }
 }
 

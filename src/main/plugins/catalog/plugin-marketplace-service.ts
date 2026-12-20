@@ -26,7 +26,7 @@ import {
 } from './plugin-marketplace-provenance'
 import { CommunityMarketplaceSeed } from './plugin-community-marketplace-seed'
 import { COMMUNITY_MARKETPLACE_GIT_SOURCE } from '../../../shared/plugins/catalog/plugin-install-link'
-import type { OrcaCloudCapabilities } from '../../../shared/lany-profiles/lany-cloud-capabilities'
+import type { LanyCloudCapabilities } from '../../../shared/lany-profiles/lany-cloud-capabilities'
 import { PluginMarketplaceTeamPolicy } from './plugin-marketplace-team-policy'
 import { pluginMarketplaceErrorMessage } from './plugin-marketplace-error-message'
 import { sharedSourceRefresh } from './plugin-marketplace-shared-refresh'
@@ -69,7 +69,7 @@ export class PluginMarketplaceService {
     /** Picks which of an entry's releases to offer; without it the newest is offered. */
     hostVersion?: string
     imageCache?: PluginImageCache
-    getTeamCapabilities?: () => OrcaCloudCapabilities | undefined
+    getTeamCapabilities?: () => LanyCloudCapabilities | undefined
   }) {
     this.hostVersion = options.hostVersion ?? null
     this.imageCache = options.imageCache ?? null

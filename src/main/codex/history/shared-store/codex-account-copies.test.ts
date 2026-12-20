@@ -77,10 +77,10 @@ function put(path: string, content: string | Buffer): string {
   return path
 }
 
-const conflictCopy = (rel = REL): string => join(home, 'sessions.orca-profile-merge', rel)
+const conflictCopy = (rel = REL): string => join(home, 'sessions.lany-profile-merge', rel)
 const storeFile = (rel = REL): string => join(store, 'sessions', rel)
 const otherThread = (n: number): string => REL.replace('0199a1b2', `0199a1b${n}`)
-const trashDir = (): string => join(home, '.orca-copies-trash.orca-profile-merge')
+const trashDir = (): string => join(home, '.lany-copies-trash.lany-profile-merge')
 const inTrash = (copy: string): string =>
   join(trashDir(), copy.slice(home.length + 1).replaceAll('\\', '/'))
 
@@ -163,7 +163,7 @@ function run(
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-codex-copies-'))
+  root = mkdtempSync(join(tmpdir(), 'lany-codex-copies-'))
   home = join(root, 'codex-accounts', 'acct-1', 'home')
   store = join(root, 'codex')
   mkdirSync(home, { recursive: true })
@@ -213,7 +213,7 @@ describe('cleanUpCodexAccountCopies', () => {
     expect(events).not.toContain('trash')
     appendFileSync(storeFile(), LINE_2)
     // That walk found nothing to delete: the home is quiet for a day.
-    rmSync(join(home, '.orca-history-copies-quiet'))
+    rmSync(join(home, '.lany-history-copies-quiet'))
     await run({ events })
 
     expect(events).toContain('trash')
@@ -415,7 +415,7 @@ describe('cleanUpCodexAccountCopies', () => {
     )
     writeKeptCopies(home, { differs: many, oversized: [] })
     const record = join(home, '.lany-history-copies-kept.json')
-    const added = join(home, '.orca-history-copies-kept.added.jsonl')
+    const added = join(home, '.lany-history-copies-kept.added.jsonl')
     const before = lstatSync(record)
     // An append torn by a crash: the next one still keeps its first note.
     writeFileSync(added, '["torn","ke')
@@ -462,7 +462,7 @@ describe('cleanUpCodexAccountCopies', () => {
 
   it('removes a notes file too large to be real, unread, so later notes are kept', () => {
     truncateSync(put(join(home, '.lany-history-copies-kept.json'), ''), 300 * 1024 ** 2)
-    truncateSync(put(join(home, '.orca-history-copies-kept.added.jsonl'), ''), 300 * 1024 ** 2)
+    truncateSync(put(join(home, '.lany-history-copies-kept.added.jsonl'), ''), 300 * 1024 ** 2)
     const read: string[] = []
     lstatHook.beforeReadFile = (path) => read.push(path)
 
@@ -473,7 +473,7 @@ describe('cleanUpCodexAccountCopies', () => {
   })
 
   it('puts back a copy whose original changed while they were compared', () => {
-    const copy = put(join(trashDir(), 'sessions.orca-profile-merge', REL), LINE_1)
+    const copy = put(join(trashDir(), 'sessions.lany-profile-merge', REL), LINE_1)
     put(storeFile(), LINE_1)
     lstatHook.beforeRead = () => {
       lstatHook.beforeRead = undefined
@@ -486,7 +486,7 @@ describe('cleanUpCodexAccountCopies', () => {
       [
         {
           trashed: copy,
-          from: `sessions.orca-profile-merge/${REL}`,
+          from: `sessions.lany-profile-merge/${REL}`,
           original: storeFile(),
           size: LINE_1.length
         }
@@ -500,7 +500,7 @@ describe('cleanUpCodexAccountCopies', () => {
   })
 
   it('puts back a copy written to since it was listed, unread', () => {
-    const copy = put(join(trashDir(), 'sessions.orca-profile-merge', REL), LINE_1 + LINE_2)
+    const copy = put(join(trashDir(), 'sessions.lany-profile-merge', REL), LINE_1 + LINE_2)
     put(storeFile(), LINE_1 + LINE_2)
     const read = { bytes: 0 }
     lstatHook.beforeRead = () => {
@@ -513,7 +513,7 @@ describe('cleanUpCodexAccountCopies', () => {
       [
         {
           trashed: copy,
-          from: `sessions.orca-profile-merge/${REL}`,
+          from: `sessions.lany-profile-merge/${REL}`,
           original: storeFile(),
           size: LINE_1.length
         }
@@ -554,11 +554,11 @@ describe('cleanUpCodexAccountCopies', () => {
       put(storeFile(), LINE_1)
       put(conflictCopy(), LINE_1)
       // A folder that can't be listed leaves the walk partial, so its old notes are kept.
-      const locked = join(home, 'sessions.orca-profile-merge', '2025')
+      const locked = join(home, 'sessions.lany-profile-merge', '2025')
       mkdirSync(locked, { recursive: true })
       chmodSync(locked, 0o000)
       writeKeptCopies(home, { differs: { 'old/a.jsonl': 'key-a' }, oversized: [] })
-      writeOversizedCopies(home, [`sessions.orca-profile-merge/${otherThread(7)}`])
+      writeOversizedCopies(home, [`sessions.lany-profile-merge/${otherThread(7)}`])
       const notes = lstatSync(join(home, '.lany-history-copies-kept.json')).ino
 
       try {
@@ -588,7 +588,7 @@ describe('cleanUpCodexAccountCopies', () => {
     walked.push((await run())?.missing_original ?? -1)
     walked.push((await run())?.missing_original ?? -1)
     // Long past a day old.
-    utimesSync(join(home, '.orca-history-copies-quiet'), new Date(0), new Date(0))
+    utimesSync(join(home, '.lany-history-copies-quiet'), new Date(0), new Date(0))
     walked.push((await run())?.missing_original ?? -1)
 
     expect(walked).toEqual([1, 0, 1])
@@ -596,7 +596,7 @@ describe('cleanUpCodexAccountCopies', () => {
 
   it('reads no notes for a quiet home', () => {
     writeKeptCopies(home, { differs: { 'old/a.jsonl': 'key-a' }, oversized: [] })
-    writeFileSync(join(home, '.orca-history-copies-quiet'), '')
+    writeFileSync(join(home, '.lany-history-copies-quiet'), '')
     const read: string[] = []
     lstatHook.beforeReadFile = (path) => read.push(path)
 
@@ -610,7 +610,7 @@ describe('cleanUpCodexAccountCopies', () => {
       deadline: Infinity
     })
 
-    expect(read.filter((path) => path.includes('.orca-history-copies'))).toEqual([])
+    expect(read.filter((path) => path.includes('.lany-history-copies'))).toEqual([])
   })
 
   it('keeps a copy on macOS when its original is open at the delete', async () => {
@@ -717,7 +717,7 @@ describe('cleanUpCodexAccountCopies', () => {
   it('prunes only the folders it moved copies out of', async () => {
     put(storeFile(), LINE_1)
     const copy = put(conflictCopy(), LINE_1)
-    const untouched = join(home, 'sessions.orca-profile-merge', '2025', '01', '01')
+    const untouched = join(home, 'sessions.lany-profile-merge', '2025', '01', '01')
     mkdirSync(untouched, { recursive: true })
 
     await run()
@@ -734,7 +734,7 @@ describe('cleanUpCodexAccountCopies', () => {
 
     await run()
 
-    const beside = readdirSync(dirname(newer)).filter((name) => name.includes('.orca-leftover-'))
+    const beside = readdirSync(dirname(newer)).filter((name) => name.includes('.lany-leftover-'))
     expect(beside).toHaveLength(1)
     expect(readFileSync(join(dirname(newer), beside[0]), 'utf8')).toBe(LINE_1)
     expect(readFileSync(newer, 'utf8')).toBe(LINE_1 + LINE_2 + LINE_2)
@@ -795,7 +795,7 @@ describe('cleanUpCodexAccountCopies', () => {
     put(storeFile(), LINE_1)
     const elsewhere = join(root, 'backup')
     const backupCopy = put(join(elsewhere, REL), LINE_1)
-    symlinkSync(elsewhere, join(home, 'sessions.orca-profile-merge'), 'junction')
+    symlinkSync(elsewhere, join(home, 'sessions.lany-profile-merge'), 'junction')
 
     await run()
 
@@ -847,7 +847,7 @@ describe('compareTrashedCopies', () => {
       }
       const copy = (trashed: string, rel: string) => ({
         trashed,
-        from: `sessions.orca-profile-merge/${rel}`,
+        from: `sessions.lany-profile-merge/${rel}`,
         original: storeFile(rel),
         size: LINE_1.length
       })

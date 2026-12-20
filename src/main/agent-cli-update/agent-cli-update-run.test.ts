@@ -30,7 +30,7 @@ const {
   runProcess: vi.fn()
 }))
 
-vi.mock('@orca/process-host', () => ({
+vi.mock('@lany/process-host', () => ({
   runProcess,
   spawnProcess: () => ({ pid: 123, once: vi.fn() })
 }))
@@ -57,7 +57,7 @@ import { checkAgentCliUpdates, runAgentCliUpdate } from './agent-cli-update-serv
 import type { AgentCliReleaseSource } from './agent-cli-latest-release'
 import { AGENT_CLI_UPDATE_FINISH_EVENT_CLIENT_CAPABILITY } from '../../shared/agent-launch/installation/agent-cli-update'
 import { closeTestStores, createStore, testState } from '../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../runtime/lany-runtime'
+import { LanyRuntimeService } from '../runtime/lany-runtime'
 import { RuntimeClientCapabilities } from '../runtime/rpc/callers/runtime-client-capabilities'
 import type { RpcContext } from '../runtime/rpc/core'
 import { AGENT_CLI_UPDATE_METHODS } from '../runtime/rpc/methods/host-management/agent-cli-update'
@@ -196,7 +196,7 @@ describe('runAgentCliUpdate', () => {
       throw new Error('agentCliUpdate.check method missing')
     }
     testState.dir = mkdtempSync(join(tmpdir(), 'cli-update-compat-'))
-    const runtime = new OrcaRuntimeService(createStore())
+    const runtime = new LanyRuntimeService(createStore())
     onTestFinished(async () => {
       announceAgentCliUpdatesFinished(() => {})
       await closeTestStores()

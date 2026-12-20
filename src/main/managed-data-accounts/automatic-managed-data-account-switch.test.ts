@@ -31,7 +31,7 @@ const RESET = NOW + 3_600_000
 let root: string
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-data-account-switch-'))
+  root = mkdtempSync(join(tmpdir(), 'lany-data-account-switch-'))
 })
 
 afterEach(() => {

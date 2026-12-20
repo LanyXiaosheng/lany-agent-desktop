@@ -76,8 +76,8 @@ import { publishShellKeyboardSource } from '../src/platform/keyboard/keyboard-oc
 import { startKeepingArrowKeysInTextFields } from '../src/platform/keyboard/text-field-arrow-keys.web'
 // Select the page-client provider explicitly; the builder aliases extensionless screen imports to this same web module.
 import { RpcClientProvider } from '../src/transport/connection/client-context.web'
-import { OrcaQueryProvider } from '../src/query/lany-query-provider.web'
-import { createOrcaQueryClient } from '../src/query/lany-query-client'
+import { LanyQueryProvider } from '../src/query/lany-query-provider.web'
+import { createLanyQueryClient } from '../src/query/lany-query-client'
 import {
   awaitFirstPaintRestore,
   startPageQueryPersistence
@@ -111,11 +111,11 @@ function createRootProviders(
     }, [])
     return (
       <RpcClientProvider client={client}>
-        <OrcaQueryProvider client={queryClient}>
+        <LanyQueryProvider client={queryClient}>
           <RouteScreenPaintProvider report={reportRouteScreenPaint}>
             {children}
           </RouteScreenPaintProvider>
-        </OrcaQueryProvider>
+        </LanyQueryProvider>
       </RpcClientProvider>
     )
   }
@@ -170,7 +170,7 @@ function renderShellTooOldPanel(container: HTMLElement): void {
 
 const container = document.getElementById('root')
 if (!container) {
-  throw new Error('[orca-mobile-web-app] #root missing')
+  throw new Error('[lany-mobile-web-app] #root missing')
 }
 const target = document.documentElement
 // Keep <html> transparent: overlay routes show the native screen through it, and the shell paints bgBase behind the rest.
@@ -277,7 +277,7 @@ bootstrapShellPage({
     )
     // An open-target boot paints the shell's target first, so that is the screen to preload and restore.
     const route = bootRoute(session.route?.params?.[BRIDGE_OPEN_ROUTE_PARAM])
-    const queryClient = createOrcaQueryClient()
+    const queryClient = createLanyQueryClient()
     // One store read for the first screen's stored data, alongside the catalog and route loads.
     const firstPaintRestore = startPageQueryPersistence(
       queryClient,

@@ -1,11 +1,11 @@
-import { signalProcessTree } from '@orca/process-host/process-tree-termination'
+import { signalProcessTree } from '@lany/process-host/process-tree-termination'
 import {
   JournalLegacyRetentionError,
   JournalLegacyIneligibleError,
   JournalLegacyFileLockError
 } from './journal-legacy-retention-error'
-import type { PipedProcessSpawner } from '@orca/process-host/process-spec'
-import { spawnProcess } from '@orca/process-host'
+import type { PipedProcessSpawner } from '@lany/process-host/process-spec'
+import { spawnProcess } from '@lany/process-host'
 import { access, constants } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { z } from 'zod'

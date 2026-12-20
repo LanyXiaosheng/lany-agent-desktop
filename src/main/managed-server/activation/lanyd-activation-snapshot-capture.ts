@@ -1,44 +1,44 @@
 /** Capture runs only after the incumbent's confirmed exit: a live SQLite WAL is not a backup boundary. */
-import { execOrcadStateMutationOr } from '../host-state/lanyd-state-mutation-exec'
-import { orcadSnapshotsRoot } from '../host-state/lanyd-snapshot-room'
+import { execLanydStateMutationOr } from '../host-state/lanyd-state-mutation-exec'
+import { lanydSnapshotsRoot } from '../host-state/lanyd-snapshot-room'
 import {
-  captureOrcadStateSnapshotCommand,
-  parseOrcadSnapshotCapture
+  captureLanydStateSnapshotCommand,
+  parseLanydSnapshotCapture
 } from '../host-state/lanyd-state-snapshot'
-import { orcadSnapshotFailureReason } from '../host-state/lanyd-state-snapshot-space'
-import { orcadRemoteBaseDir } from '../install/lanyd-remote-windows-node'
-import type { OrcadActivationRecord, OrcadStateSnapshot } from './lanyd-activation-record'
-import type { OrcadActivateTransaction } from './lanyd-activation-transaction'
-import { orcadSnapshotPath } from './lanyd-incumbent-recovery'
-import type { OrcadSlotOptions } from './lanyd-recovery-slot'
+import { lanydSnapshotFailureReason } from '../host-state/lanyd-state-snapshot-space'
+import { lanydRemoteBaseDir } from '../install/lanyd-remote-windows-node'
+import type { LanydActivationRecord, LanydStateSnapshot } from './lanyd-activation-record'
+import type { LanydActivateTransaction } from './lanyd-activation-transaction'
+import { lanydSnapshotPath } from './lanyd-incumbent-recovery'
+import type { LanydSlotOptions } from './lanyd-recovery-slot'
 
-export type OrcadActivationSnapshotCapture =
-  | { state: 'captured' | 'empty'; snapshot: OrcadStateSnapshot | null }
+export type LanydActivationSnapshotCapture =
+  | { state: 'captured' | 'empty'; snapshot: LanydStateSnapshot | null }
   | { state: 'failed'; reason: string | null }
 
-export async function captureOrcadActivationSnapshot(
-  options: OrcadSlotOptions,
-  transaction: Pick<OrcadActivateTransaction, 'snapshot' | 'candidateVersion' | 'startedAt'>,
-  recordBefore: OrcadActivationRecord
-): Promise<OrcadActivationSnapshotCapture> {
+export async function captureLanydActivationSnapshot(
+  options: LanydSlotOptions,
+  transaction: Pick<LanydActivateTransaction, 'snapshot' | 'candidateVersion' | 'startedAt'>,
+  recordBefore: LanydActivationRecord
+): Promise<LanydActivationSnapshotCapture> {
   const { dirName } = transaction.snapshot
-  const output = await execOrcadStateMutationOr(
+  const output = await execLanydStateMutationOr(
     options,
-    captureOrcadStateSnapshotCommand(
+    captureLanydStateSnapshotCommand(
       options.host,
       options.userDataDir,
-      orcadSnapshotPath(options, dirName),
-      orcadRemoteBaseDir(options.host, options.remoteHome),
+      lanydSnapshotPath(options, dirName),
+      lanydRemoteBaseDir(options.host, options.remoteHome),
       {
-        snapshotsRoot: orcadSnapshotsRoot(options),
+        snapshotsRoot: lanydSnapshotsRoot(options),
         keep: [dirName, ...(recordBefore.snapshot ? [recordBefore.snapshot.dirName] : [])]
       }
     ),
     'FAILED'
   )
-  const state = parseOrcadSnapshotCapture(output)
+  const state = parseLanydSnapshotCapture(output)
   if (state === 'failed') {
-    return { state, reason: orcadSnapshotFailureReason(output) }
+    return { state, reason: lanydSnapshotFailureReason(output) }
   }
   return {
     state,

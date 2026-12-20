@@ -14,14 +14,14 @@ import {
   isUnconfirmedSshCommandTermination
 } from '../../ssh/remote-exec/remote-exec-command'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadHostTransport } from './lanyd-host-transport'
+import type { LanydHostTransport } from './lanyd-host-transport'
 import {
   executablePermissionsCommand,
   verifyLocalInstallArtifacts
 } from './lanyd-install-artifacts'
 import {
-  OrcadInstallHolderLostError,
-  OrcadInstallTakenOverError,
+  LanydInstallHolderLostError,
+  LanydInstallTakenOverError,
   prepareRemoteStageCommand,
   promoteStagedRemoteInstallCommand,
   REMOTE_STAGE_PREFIX,
@@ -29,18 +29,18 @@ import {
 } from './lanyd-remote-stage-commands'
 import { REMOTE_INSTALL_TIMEOUT_MS } from './remote-deploy-timing'
 import type { InstallLockOwnerFile } from './remote-install-lock-commands'
-import { ORCAD_INSTALL_MODEL, type RemoteInstallModel } from './remote-install-model'
+import { LANYD_INSTALL_MODEL, type RemoteInstallModel } from './remote-install-model'
 import { uploadRemoteInstallDirectory, writeRemoteInstallFile } from './remote-install-transfers'
 import { finalizeInstall } from './remote-versioned-install'
 
-export { OrcadInstallHolderLostError, OrcadInstallTakenOverError }
+export { LanydInstallHolderLostError, LanydInstallTakenOverError }
 
 const STAGE_MUTEX_POLL_MS = 1_000
 // Exceed the 120s stale window of `.install-lock.steal.*` so a killed remote shell never blocks retries.
 const STAGE_MUTEX_WAIT_MS = 135_000
 
 async function execWithStealMutexRetry(
-  conn: OrcadHostTransport,
+  conn: LanydHostTransport,
   command: string,
   signal?: AbortSignal
 ): Promise<void> {
@@ -81,9 +81,9 @@ function waitStageMutexPoll(signal?: AbortSignal): Promise<void> {
 }
 
 type PublishOptions = {
-  conn: OrcadHostTransport
+  conn: LanydHostTransport
   host: RemoteHostPlatform
-  localOrcadDir: string
+  localLanydDir: string
   remoteDir: string
   target: NodeRuntimeTarget
   installModel: RemoteInstallModel
@@ -95,11 +95,11 @@ type PublishOptions = {
   signal?: AbortSignal
 }
 
-export async function publishRemoteOrcadInstall(options: PublishOptions): Promise<void> {
+export async function publishRemoteLanydInstall(options: PublishOptions): Promise<void> {
   if (options.host.os === 'win32') {
     await uploadRemoteInstallDirectory(
       options.conn,
-      options.localOrcadDir,
+      options.localLanydDir,
       options.remoteDir,
       options.host,
       { signal: options.signal }
@@ -107,7 +107,7 @@ export async function publishRemoteOrcadInstall(options: PublishOptions): Promis
     await writeRemoteInstallFile(
       options.conn,
       options.host,
-      joinRemotePath(options.host, options.remoteDir, ORCAD_INSTALL_MODEL.versionFilename),
+      joinRemotePath(options.host, options.remoteDir, LANYD_INSTALL_MODEL.versionFilename),
       options.fullVersion,
       { signal: options.signal }
     )
@@ -132,12 +132,12 @@ async function finalizeStagedPayload(options: PublishOptions, payload: string): 
         : [
             `( ${executablePermissionsCommand(host, '.', options.target, options.isStandaloneSlot)} ) || exit 1`
           ]),
-      makeExecStdinWriteFileCommand(ORCAD_INSTALL_MODEL.versionFilename, version.length, {
+      makeExecStdinWriteFileCommand(LANYD_INSTALL_MODEL.versionFilename, version.length, {
         token: randomUUID()
       }),
       probeRemoteInstallCompleteCommand(host, '.', [
         ...installModel.requiredArtifacts(host),
-        ORCAD_INSTALL_MODEL.versionFilename
+        LANYD_INSTALL_MODEL.versionFilename
       ])
     ].join('; ')
     const result = await execCommand(conn, command, {
@@ -162,7 +162,7 @@ async function finalizeStagedPayload(options: PublishOptions, payload: string): 
   await writeRemoteInstallFile(
     conn,
     host,
-    joinRemotePath(host, payload, ORCAD_INSTALL_MODEL.versionFilename),
+    joinRemotePath(host, payload, LANYD_INSTALL_MODEL.versionFilename),
     options.fullVersion,
     { signal }
   )
@@ -187,8 +187,8 @@ export async function publishStagedRemotePosixInstall(options: PublishOptions): 
     stageCreated = true
     const payload = conn.uploadPrivatePayload ? joinRemotePath(host, stageDir, 'payload') : stageDir
     await (conn.uploadPrivatePayload
-      ? conn.uploadPrivatePayload(options.localOrcadDir, payload, signal)
-      : uploadRemoteInstallDirectory(conn, options.localOrcadDir, payload, host, { signal }))
+      ? conn.uploadPrivatePayload(options.localLanydDir, payload, signal)
+      : uploadRemoteInstallDirectory(conn, options.localLanydDir, payload, host, { signal }))
     await finalizeStagedPayload(options, payload)
     promotionStarted = true
     options.onPromotionStart?.()

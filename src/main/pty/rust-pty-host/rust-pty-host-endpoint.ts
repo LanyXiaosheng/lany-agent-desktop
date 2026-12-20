@@ -1,4 +1,4 @@
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 import { createHash, randomBytes } from 'node:crypto'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import net from 'node:net'
@@ -76,7 +76,7 @@ export function resolveDetachedRustPtyHostEndpoint(runtimeDir: string): RustPtyH
   if (process.platform === 'win32') {
     const suffix = createHash('sha256').update(runtimeDir).digest('hex').slice(0, 12)
     return {
-      socketPath: `\\\\.\\pipe\\orca-pty-host-v1-${suffix}`,
+      socketPath: `\\\\.\\pipe\\lany-pty-host-v1-${suffix}`,
       tokenPath: join(runtimeDir, 'pty-host-v1.token'),
       pidPath: join(runtimeDir, 'pty-host-v1.pid')
     }

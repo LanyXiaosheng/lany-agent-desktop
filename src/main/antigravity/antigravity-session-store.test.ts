@@ -35,7 +35,7 @@ const dirs: string[] = []
 const makeRoot = async (prefix: string) => {
   const root = await mkdtemp(join(tmpdir(), prefix))
   dirs.push(root)
-  const [dataDir, userHome] = [join(root, 'orca-data'), join(root, 'home')]
+  const [dataDir, userHome] = [join(root, 'lany-data'), join(root, 'home')]
   const geminiDir = join(userHome, '.gemini')
   return {
     root,
@@ -56,7 +56,7 @@ const installationIdPlatforms =
 
 describe('antigravity per-chat session store', () => {
   it('copies only the login slot agy reads on a file-store host, with its flag, and never leaves the other slot behind', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-unified-slot-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('lany-agy-unified-slot-')
     await mkdir(canonical, { recursive: true })
     const prepare = () =>
       prepareAntigravitySessionStore({
@@ -64,7 +64,7 @@ describe('antigravity per-chat session store', () => {
         sessionId: 'chat-unified',
         geminiDir,
         canonicalAppDataDir: canonical,
-        isOrcaOwnedHome: false,
+        isLanyOwnedHome: false,
         userHome,
         isGoogleLogin: true,
         env: { AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1' },
@@ -118,7 +118,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('strips a closed slot holding only a unified login down to its conversations', async () => {
-    const { root } = await makeRoot('orca-agy-unified-strip-')
+    const { root } = await makeRoot('lany-agy-unified-strip-')
     const slot = join(root, 'slot')
     await mkdir(join(slot, 'conversations'), { recursive: true })
     const login = [
@@ -135,7 +135,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('isolates slots, dereferences symlinked settings, preserves keyring mtime and slot MCP tokens, and deletes safely', async () => {
-    const { root, dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-slot-')
+    const { root, dataDir, userHome, geminiDir, canonical } = await makeRoot('lany-agy-slot-')
     const slotA = resolveAntigravitySessionSlot(dataDir, 'chat-a', geminiDir)
     expect(slotA.slotDir).toBe(antigravitySessionSlotDir(dataDir, 'chat-a'))
     expect(slotA.slotDir).not.toBe(
@@ -170,7 +170,7 @@ describe('antigravity per-chat session store', () => {
       sessionId: 'chat-a',
       geminiDir,
       canonicalAppDataDir: canonical,
-      isOrcaOwnedHome: false,
+      isLanyOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -200,7 +200,7 @@ describe('antigravity per-chat session store', () => {
       sessionId: 'chat-local-mcp',
       geminiDir,
       canonicalAppDataDir: canonical,
-      isOrcaOwnedHome: false,
+      isLanyOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -213,7 +213,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('keeps the MCP tool cache per slot and unlinks one shared by an earlier build', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-mcp-cache-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('lany-agy-mcp-cache-')
     const canonicalTool = join(canonical, 'mcp', 'srv', 'tool.json')
     await mkdir(join(canonical, 'mcp', 'srv'), { recursive: true })
     await mkdir(join(canonical, 'skills'), { recursive: true })
@@ -227,7 +227,7 @@ describe('antigravity per-chat session store', () => {
         sessionId,
         geminiDir,
         canonicalAppDataDir: canonical,
-        isOrcaOwnedHome: false,
+        isLanyOwnedHome: false,
         userHome,
         isGoogleLogin: true,
         clearOverrideAuthState: false
@@ -241,14 +241,14 @@ describe('antigravity per-chat session store', () => {
   it.each(installationIdPlatforms)(
     'links every slot to the home installation_id, seeding one only in an existing home (%s)',
     async (platform) => {
-      const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-install-id-')
+      const { dataDir, userHome, geminiDir, canonical } = await makeRoot('lany-agy-install-id-')
       const prepare = (sessionId: string) =>
         prepareAntigravitySessionStore({
           dataDirectory: dataDir,
           sessionId,
           geminiDir,
           canonicalAppDataDir: canonical,
-          isOrcaOwnedHome: false,
+          isLanyOwnedHome: false,
           userHome,
           isGoogleLogin: true,
           clearOverrideAuthState: false,
@@ -293,7 +293,7 @@ describe('antigravity per-chat session store', () => {
   it.each(installationIdPlatforms)(
     'links concurrent first slots in a fresh home to one seeded installation_id (%s)',
     async (platform) => {
-      const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-install-race-')
+      const { dataDir, userHome, geminiDir, canonical } = await makeRoot('lany-agy-install-race-')
       await mkdir(canonical, { recursive: true })
       const sessionIds = Array.from({ length: 10 }, (_, i) => `chat-${i}`)
       await Promise.all(
@@ -303,7 +303,7 @@ describe('antigravity per-chat session store', () => {
             sessionId,
             geminiDir,
             canonicalAppDataDir: canonical,
-            isOrcaOwnedHome: false,
+            isLanyOwnedHome: false,
             userHome,
             isGoogleLogin: true,
             clearOverrideAuthState: false,
@@ -322,7 +322,7 @@ describe('antigravity per-chat session store', () => {
   )
 
   it('re-stages uncommitted migration on retry, copies swarm/subagent brains, guards concurrent DB/brain writes, and respects cancel', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-mig-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('lany-agy-mig-')
     const convId = 'f4a656b3-6007-4ca0-8b42-e3223c31ac7b'
     const childId = 'a1b2c3d4-6007-4ca0-8b42-e3223c31ac7b'
     const swarmId = 'c1d2e3f4-6007-4ca0-8b42-e3223c31ac7b'
@@ -352,7 +352,7 @@ describe('antigravity per-chat session store', () => {
       dataDirectory: dataDir,
       geminiDir,
       canonicalAppDataDir: canonical,
-      isOrcaOwnedHome: false,
+      isLanyOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false,
@@ -437,7 +437,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('discards uncommitted staged migrations on replacement and sweeps stale .migrating markers on next launch', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-discard-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('lany-agy-discard-')
     const convA = 'e1a656b3-6007-4ca0-8b42-e3223c31ac7b'
     const subA = 'e2a656b3-6007-4ca0-8b42-e3223c31ac7b'
     const convB = 'e3a656b3-6007-4ca0-8b42-e3223c31ac7b'
@@ -460,7 +460,7 @@ describe('antigravity per-chat session store', () => {
       sessionId: 'chat-replaced',
       geminiDir,
       canonicalAppDataDir: canonical,
-      isOrcaOwnedHome: false,
+      isLanyOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -526,7 +526,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('wires unpooled ANTIGRAVITY_LAUNCH_SPEC slots, last-flag brain dir, and isolated fork/CLI copy', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-fork-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('lany-agy-fork-')
     expect('sharedServer' in ANTIGRAVITY_LAUNCH_SPEC).toBe(false)
     expect('sharedToolProcess' in ANTIGRAVITY_LAUNCH_SPEC).toBe(false)
 
@@ -582,7 +582,7 @@ describe('antigravity per-chat session store', () => {
       targetSessionId: 'chat-child',
       providerSessionId: parentConv,
       geminiDir,
-      isOrcaOwnedHome: false,
+      isLanyOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -615,7 +615,7 @@ describe('antigravity per-chat session store', () => {
       sourceSessionId: 'chat-parent',
       providerSessionId: parentConv,
       geminiDir,
-      isOrcaOwnedHome: false,
+      isLanyOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -639,7 +639,7 @@ describe('antigravity per-chat session store', () => {
       targetSessionId: 'chat-mig-child',
       providerSessionId: migConv,
       geminiDir,
-      isOrcaOwnedHome: false,
+      isLanyOwnedHome: false,
       userHome,
       isGoogleLogin: true,
       clearOverrideAuthState: false
@@ -679,7 +679,7 @@ describe('antigravity per-chat session store', () => {
         sourceSessionId: 'chat-parent',
         providerSessionId: parentConv,
         geminiDir,
-        isOrcaOwnedHome: false,
+        isLanyOwnedHome: false,
         userHome,
         isGoogleLogin: true,
         clearOverrideAuthState: false,
@@ -695,14 +695,14 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('shares plugin_bin via Lany Agent fallback when canonical is absent, then canonical once present, replacing legacy slot copies', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-plugin-bin-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('lany-agy-plugin-bin-')
     const prepare = (sessionId: string) =>
       prepareAntigravitySessionStore({
         dataDirectory: dataDir,
         sessionId,
         geminiDir,
         canonicalAppDataDir: canonical,
-        isOrcaOwnedHome: false,
+        isLanyOwnedHome: false,
         userHome,
         isGoogleLogin: true,
         clearOverrideAuthState: false
@@ -754,7 +754,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('guards aliased canonical plugin_bin from deletion and strips only real slot copies and swap backups at rest', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-plugin-bin-guard-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('lany-agy-plugin-bin-guard-')
     await mkdir(canonical, { recursive: true })
     const prepare = (sessionId: string) =>
       prepareAntigravitySessionStore({
@@ -762,7 +762,7 @@ describe('antigravity per-chat session store', () => {
         sessionId,
         geminiDir,
         canonicalAppDataDir: canonical,
-        isOrcaOwnedHome: false,
+        isLanyOwnedHome: false,
         userHome,
         isGoogleLogin: true,
         clearOverrideAuthState: false
@@ -791,16 +791,16 @@ describe('antigravity per-chat session store', () => {
       await rm(join(canonical, 'plugin_bin'), { force: true })
 
       // Same alias protection holds for Lany Agent-owned homes during idle strip.
-      const orcaHomeCanon = join(dataDir, 'antigravity-agy-chat', 'antigravity-acp')
-      await mkdir(orcaHomeCanon, { recursive: true })
-      const orcaAliasedSlot = antigravitySessionSlotDir(dataDir, 'chat-orca-aliased')
-      const orcaNested = join(orcaAliasedSlot, 'plugin_bin', 'nested')
-      await mkdir(orcaNested, { recursive: true })
-      await writeFile(join(orcaNested, 'keep'), 'orca-precious')
-      await symlink(orcaNested, join(orcaHomeCanon, 'plugin_bin'))
-      expect(await stripAntigravitySessionSlotDir(orcaAliasedSlot, userHome)).toBe(false)
-      expect(await readFile(join(orcaNested, 'keep'), 'utf8')).toBe('orca-precious')
-      await rm(join(orcaHomeCanon, 'plugin_bin'), { force: true })
+      const lanyHomeCanon = join(dataDir, 'antigravity-agy-chat', 'antigravity-acp')
+      await mkdir(lanyHomeCanon, { recursive: true })
+      const lanyAliasedSlot = antigravitySessionSlotDir(dataDir, 'chat-lany-aliased')
+      const lanyNested = join(lanyAliasedSlot, 'plugin_bin', 'nested')
+      await mkdir(lanyNested, { recursive: true })
+      await writeFile(join(lanyNested, 'keep'), 'lany-precious')
+      await symlink(lanyNested, join(lanyHomeCanon, 'plugin_bin'))
+      expect(await stripAntigravitySessionSlotDir(lanyAliasedSlot, userHome)).toBe(false)
+      expect(await readFile(join(lanyNested, 'keep'), 'utf8')).toBe('lany-precious')
+      await rm(join(lanyHomeCanon, 'plugin_bin'), { force: true })
     }
 
     // Strip at rest keeps shared symlinks (no churn) and removes real copies plus swap backups.

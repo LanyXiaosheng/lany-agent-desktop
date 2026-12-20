@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { ORCA_CLOUD_LARK_CONNECTOR_FLAG } from '../../shared/lany-profiles/lany-cloud-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../shared/lany-profiles/lany-profiles'
+import { LANY_CLOUD_LARK_CONNECTOR_FLAG } from '../../shared/lany-profiles/lany-cloud-capabilities'
+import { createDefaultLocalLanyProfile } from '../../shared/lany-profiles/lany-profiles'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
@@ -13,12 +13,12 @@ const identity = {
   email: 'tester@example.test',
   linkedAt: 1
 }
-const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
+const profile = { ...createDefaultLocalLanyProfile(1), cloud: identity }
 
 /** `null` signs out; `undefined` signs in without the flag. */
 async function setFlag(flagValue: boolean | null | undefined): Promise<void> {
   const flags: Record<string, boolean> =
-    typeof flagValue === 'boolean' ? { [ORCA_CLOUD_LARK_CONNECTOR_FLAG]: flagValue } : {}
+    typeof flagValue === 'boolean' ? { [LANY_CLOUD_LARK_CONNECTOR_FLAG]: flagValue } : {}
   const session = {
     accessToken: 'access',
     refreshToken: 'refresh',
@@ -26,13 +26,13 @@ async function setFlag(flagValue: boolean | null | undefined): Promise<void> {
     identity,
     capabilities: { flags, refreshedAt: 1 }
   }
-  observeActiveTeamSession('/orca', profile.id, flagValue === null ? undefined : session)
+  observeActiveTeamSession('/lany', profile.id, flagValue === null ? undefined : session)
   await Promise.resolve()
 }
 
 describe('lark-switch', () => {
   beforeEach(() => {
-    initializeActiveTeamProfile('/orca', profile)
+    initializeActiveTeamProfile('/lany', profile)
   })
 
   afterEach(async () => {

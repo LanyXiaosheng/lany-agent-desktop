@@ -9,12 +9,12 @@ import { getRepoRegistrationHostIds } from '../../../shared/repository/repo-host
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import { GLOBAL_WORKSPACE_SESSION_FIELDS } from '../../../shared/workspace-session/workspace-session-host-field-ownership'
 import {
-  ORCAD_MIGRATION_DEPENDENCY_KINDS,
-  type OrcadMigrationBlocker,
-  type OrcadMigrationDependency,
-  type OrcadMigrationDependencyKind
+  LANYD_MIGRATION_DEPENDENCY_KINDS,
+  type LanydMigrationBlocker,
+  type LanydMigrationDependency,
+  type LanydMigrationDependencyKind
 } from '../../../shared/lanyd-migration/lanyd-migration-preflight'
-import type { OrcadMigrationManifest } from '../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationManifest } from '../../../shared/lanyd-migration/lanyd-migration-manifest'
 
 export type DependentStateStore = Pick<
   Store,
@@ -32,9 +32,9 @@ const MAX_NAMES = 5
 export function collectDependentStateBlockers(
   store: DependentStateStore,
   targetId: string
-): OrcadMigrationBlocker[] {
+): LanydMigrationBlocker[] {
   const hostId = toSshExecutionHostId(targetId)
-  const readers: [OrcadMigrationDependencyKind, () => string[]][] = [
+  const readers: [LanydMigrationDependencyKind, () => string[]][] = [
     ['workspace-session', () => workspaceSessionReferences(store, hostId)],
     [
       'automation',
@@ -51,8 +51,8 @@ export function collectDependentStateBlockers(
       () => store.getSshRemotePtyLeases(targetId).map((lease) => `${lease.ptyId} (${lease.state})`)
     ]
   ]
-  const dependencies: OrcadMigrationDependency[] = []
-  const unreadable: OrcadMigrationDependencyKind[] = []
+  const dependencies: LanydMigrationDependency[] = []
+  const unreadable: LanydMigrationDependencyKind[] = []
   for (const [kind, read] of readers) {
     let names: string[]
     try {
@@ -65,17 +65,17 @@ export function collectDependentStateBlockers(
       dependencies.push({ kind, count: names.length, names: names.slice(0, MAX_NAMES) })
     }
   }
-  const blockers: OrcadMigrationBlocker[] = []
+  const blockers: LanydMigrationBlocker[] = []
   if (dependencies.length > 0) {
     blockers.push({
-      code: 'orcad_migration_dependent_state',
+      code: 'lanyd_migration_dependent_state',
       category: 'client-owned-state',
       dependencies
     })
   }
   if (unreadable.length > 0) {
     blockers.push({
-      code: 'orcad_migration_dependency_unverifiable',
+      code: 'lanyd_migration_dependency_unverifiable',
       category: 'live-or-unverifiable',
       sources: unreadable
     })
@@ -84,22 +84,22 @@ export function collectDependentStateBlockers(
 }
 
 /** Kinds with their own blockers (port forwards, terminal leases) are counted elsewhere. */
-const CENSUS_DEPENDENCY_KINDS = ORCAD_MIGRATION_DEPENDENCY_KINDS.filter(
+const CENSUS_DEPENDENCY_KINDS = LANYD_MIGRATION_DEPENDENCY_KINDS.filter(
   (kind) => kind !== 'saved-port-forward' && kind !== 'terminal-lease'
 )
 
 /** Block only untransferred dependencies; an unavailable census is unverifiable, never empty. */
 export function collectUntransferredDependentBlockers(
-  store: Pick<Store, 'inspectOrcadMigrationUntransferredDependencies'>,
-  manifest: OrcadMigrationManifest
-): OrcadMigrationBlocker[] {
-  let census: ReturnType<Store['inspectOrcadMigrationUntransferredDependencies']>
+  store: Pick<Store, 'inspectLanydMigrationUntransferredDependencies'>,
+  manifest: LanydMigrationManifest
+): LanydMigrationBlocker[] {
+  let census: ReturnType<Store['inspectLanydMigrationUntransferredDependencies']>
   try {
-    census = store.inspectOrcadMigrationUntransferredDependencies(manifest)
+    census = store.inspectLanydMigrationUntransferredDependencies(manifest)
   } catch {
     return [
       {
-        code: 'orcad_migration_dependency_unverifiable',
+        code: 'lanyd_migration_dependency_unverifiable',
         category: 'live-or-unverifiable',
         sources: [...CENSUS_DEPENDENCY_KINDS]
       }
@@ -112,7 +112,7 @@ export function collectUntransferredDependentBlockers(
     }
   )
   return dependencies.length > 0
-    ? [{ code: 'orcad_migration_dependent_state', category: 'client-owned-state', dependencies }]
+    ? [{ code: 'lanyd_migration_dependent_state', category: 'client-owned-state', dependencies }]
     : []
 }
 
@@ -164,7 +164,7 @@ function isEmptyValue(value: unknown): boolean {
   return typeof value === 'object' && Object.keys(value).length === 0
 }
 
-export function dependentStateSummary(dependencies: OrcadMigrationDependency[]): string {
+export function dependentStateSummary(dependencies: LanydMigrationDependency[]): string {
   return dependencies
     .map(
       ({ kind, count, names }) =>
@@ -173,7 +173,7 @@ export function dependentStateSummary(dependencies: OrcadMigrationDependency[]):
     .join('; ')
 }
 
-export function dependentStateMessage(dependencies: OrcadMigrationDependency[]): string {
+export function dependentStateMessage(dependencies: LanydMigrationDependency[]): string {
   return (
     'This SSH target is still referenced by saved Lany Agent state that this host’s Lany Agent server cannot take ' +
     `over yet: ${dependentStateSummary(dependencies)}. Remove it, or keep this host in direct SSH mode.`

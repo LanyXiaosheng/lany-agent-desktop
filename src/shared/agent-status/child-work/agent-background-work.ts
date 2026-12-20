@@ -1,6 +1,6 @@
 import {
-  runsOrcaOrchestrationWait,
-  runsOrcaOrchestrationWorkerStart
+  runsLanyOrchestrationWait,
+  runsLanyOrchestrationWorkerStart
 } from '../../cli/lany-cli-invocations'
 import type { AgentChildWorkRecord } from './agent-status-child-work'
 import { isLiveChildWork } from './agent-status-child-work-liveness'
@@ -31,15 +31,15 @@ export function summarizeLiveBackgroundWork(
     }
     if (
       r.kind !== 'agent' &&
-      (runsOrcaOrchestrationWorkerStart(r.operation?.input) ||
-        runsOrcaOrchestrationWorkerStart(r.description))
+      (runsLanyOrchestrationWorkerStart(r.operation?.input) ||
+        runsLanyOrchestrationWorkerStart(r.description))
     ) {
       continue
     }
     blocking = true
     if (
       r.kind === 'agent' ||
-      (!runsOrcaOrchestrationWait(r.operation?.input) && !runsOrcaOrchestrationWait(r.description))
+      (!runsLanyOrchestrationWait(r.operation?.input) && !runsLanyOrchestrationWait(r.description))
     ) {
       count += 1
     }

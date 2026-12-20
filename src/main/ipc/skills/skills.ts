@@ -1,5 +1,5 @@
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import {
   SkillDiscoveryTargetSchema,
   type SkillDiscoveryResult,
@@ -20,7 +20,7 @@ import { unavailableWhileWslDistroStopped } from '../../skills/discovery/skill-d
 import { runAsWslUserAct, wslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { handleMainWindowSkillIpc } from './skill-ipc-main-window'
 
-export function createSkillDiscovery(store: Store, runtime?: OrcaRuntimeService) {
+export function createSkillDiscovery(store: Store, runtime?: LanyRuntimeService) {
   const discoverResolved = async (
     resolvedTarget: Awaited<ReturnType<typeof resolveSkillDiscoveryTarget>>,
     refresh: boolean,
@@ -65,7 +65,7 @@ export function createSkillDiscovery(store: Store, runtime?: OrcaRuntimeService)
   return { discover, discoverForUserAct }
 }
 
-export function registerSkillsHandlers(store: Store, runtime?: OrcaRuntimeService): void {
+export function registerSkillsHandlers(store: Store, runtime?: LanyRuntimeService): void {
   const { discover } = createSkillDiscovery(store, runtime)
   handleMainWindowSkillIpc(
     'skills:discover',

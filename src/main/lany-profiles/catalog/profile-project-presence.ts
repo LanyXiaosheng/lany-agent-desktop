@@ -1,8 +1,8 @@
 import type {
-  FindOrcaProfileProjectsByPathArgs,
-  FindOrcaProfileProjectsByPathResult
+  FindLanyProfileProjectsByPathArgs,
+  FindLanyProfileProjectsByPathResult
 } from '../../../shared/lany-profiles/lany-profiles'
-import { getOrcaProfileListState } from '../profile-index-store'
+import { getLanyProfileListState } from '../profile-index-store'
 import { readProfileState } from '../project-transfer/profile-project-state-file'
 import { repoPhysicalKey } from '../project-transfer/profile-project-worktree-identity'
 
@@ -11,13 +11,13 @@ function cleanOptionalString(value: string | null | undefined): string | null {
   return trimmed ? trimmed : null
 }
 
-export function findOrcaProfileProjectsByPath(
-  args: FindOrcaProfileProjectsByPathArgs,
+export function findLanyProfileProjectsByPath(
+  args: FindLanyProfileProjectsByPathArgs,
   userDataPath: string
-): FindOrcaProfileProjectsByPathResult {
+): FindLanyProfileProjectsByPathResult {
   const path = args.path.trim()
   if (!path) {
-    throw new Error('invalid_orca_profile_project_path')
+    throw new Error('invalid_lany_profile_project_path')
   }
 
   const excludeProfileId = cleanOptionalString(args.excludeProfileId)
@@ -26,9 +26,9 @@ export function findOrcaProfileProjectsByPath(
     connectionId: cleanOptionalString(args.connectionId),
     executionHostId: args.executionHostId ?? undefined
   })
-  const projects: FindOrcaProfileProjectsByPathResult['projects'] = []
+  const projects: FindLanyProfileProjectsByPathResult['projects'] = []
 
-  for (const profile of getOrcaProfileListState(userDataPath).profiles) {
+  for (const profile of getLanyProfileListState(userDataPath).profiles) {
     if (profile.id === excludeProfileId) {
       continue
     }

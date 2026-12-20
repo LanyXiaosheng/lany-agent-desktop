@@ -10,11 +10,11 @@ import { SettingsSectionStack } from '../section-layout/SettingsSectionStack'
 import { BotSkillsSection } from './BotSkillsSection'
 import { BotToolsSection } from './BotToolsSection'
 
-const ORCA_SKILLS = [
+const LANY_SKILLS = [
   ['electron', 'Launch and validate Electron apps over CDP'],
   ['perf', 'Audit slow UI, input lag, high CPU, leaks'],
   ['ref-oss', 'Look at local open-source reference repos'],
-  ['orca-rc-release-audit', 'Audit an RC against the last stable release'],
+  ['lany-rc-release-audit', 'Audit an RC against the last stable release'],
   ['readiness-checklist', 'Exhaustive pre-release readiness review'],
   ...Array.from({ length: 55 }, (_, index) => [`skill-${index}`, 'More'])
 ].map(([name, description]) => ({ name: name!, description: description! }))
@@ -31,7 +31,7 @@ function repo(id: string, extra: Partial<Repo> = {}): Repo {
 }
 
 const REPOS = [
-  repo('orca'),
+  repo('lany'),
   repo('notes-app'),
   repo('website'),
   repo('api', { connectionId: 'gpu-box' }),
@@ -60,19 +60,19 @@ const OWN: BotOwnSkillsView = {
 }
 
 const VIEWS: Record<string, BotSkillProjectView> = {
-  orca: {
-    repoId: 'orca',
-    name: 'orca',
+  lany: {
+    repoId: 'lany',
+    name: 'lany',
     status: 'local',
-    skillsDir: '/Users/owner/globex/orca/.agents/skills',
-    skills: ORCA_SKILLS
+    skillsDir: '/Users/owner/globex/lany/.agents/skills',
+    skills: LANY_SKILLS
   },
   'notes-app': {
     repoId: 'notes-app',
     name: 'notes-app',
     status: 'local',
     skillsDir: '/Users/owner/globex/notes-app/.agents/skills',
-    skills: ORCA_SKILLS.slice(0, 12)
+    skills: LANY_SKILLS.slice(0, 12)
   },
   website: { repoId: 'website', name: 'website', status: 'local', skillsDir: null, skills: [] },
   api: {
@@ -168,7 +168,7 @@ function Page({ bot, skills }: { bot: Bot; skills: boolean }): React.JSX.Element
   )
 }
 
-const linked = atlas({ skillProjects: ['orca', 'api', 'website'] })
+const linked = atlas({ skillProjects: ['lany', 'api', 'website'] })
 
 export const before = defineFixture({
   width: 720,
@@ -193,7 +193,7 @@ export const projectsLinked = defineFixture({
   interact: async (frame) => {
     await new Promise((resolve) => setTimeout(resolve, 100))
     const rows = Array.from(frame.querySelectorAll<HTMLButtonElement>('button[aria-expanded]'))
-    rows.find((button) => button.textContent === 'orca')?.click()
+    rows.find((button) => button.textContent === 'lany')?.click()
   }
 })
 
@@ -201,7 +201,7 @@ export const linkPicker = defineFixture({
   width: 720,
   store: { repos: REPOS },
   setup: () => stubRuntime(),
-  render: () => <Page bot={atlas({ skillProjects: ['orca'] })} skills />,
+  render: () => <Page bot={atlas({ skillProjects: ['lany'] })} skills />,
   interact: async (frame) => {
     const link = Array.from(frame.querySelectorAll<HTMLButtonElement>('button')).find(
       (button) => button.textContent === 'Link a project'
@@ -215,7 +215,7 @@ export const listedForGrok = defineFixture({
   width: 720,
   store: { repos: REPOS },
   setup: () => stubRuntime(),
-  render: () => <Page bot={atlas({ agent: 'grok', skillProjects: ['orca'] })} skills />
+  render: () => <Page bot={atlas({ agent: 'grok', skillProjects: ['lany'] })} skills />
 })
 
 export const noneLinked = defineFixture({

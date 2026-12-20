@@ -5,11 +5,11 @@ import path from 'node:path'
 import { loadPluginSchemaModule, REPO_ROOT } from './plugin-schema-module-loader.mjs'
 
 const TYPINGS = path.join(REPO_ROOT, 'resources', 'plugins', 'declarative', 'lany.d.ts')
-const { spliceOrcaHostTypings } = loadPluginSchemaModule(
+const { spliceLanyHostTypings } = loadPluginSchemaModule(
   'declarative/plugin-declarative-host-typings.ts'
 )
 const current = readFileSync(TYPINGS, 'utf8')
-const next = spliceOrcaHostTypings(current)
+const next = spliceLanyHostTypings(current)
 if (process.argv.includes('--check')) {
   if (next !== current) {
     console.error('lany.d.ts host methods are stale; run pnpm generate:plugin-declarative-typings')

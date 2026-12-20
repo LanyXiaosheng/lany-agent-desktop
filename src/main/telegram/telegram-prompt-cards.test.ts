@@ -143,7 +143,7 @@ async function createHarness() {
 const approval = (
   promptId: string,
   tool: string,
-  raisedBy: 'conversation' | 'orca' = 'conversation'
+  raisedBy: 'conversation' | 'lany' = 'conversation'
 ): ConnectorPrompt => ({
   promptId,
   kind: 'approval',
@@ -159,8 +159,8 @@ it('closes Telegram prompt cards when answered elsewhere, superseded, or their t
   // A repeated prompt event posts one card, and so does a repeated group note.
   h.emit(DM, { kind: 'prompt', prompt: approval('p-1', 'first') })
   h.emit(DM, { kind: 'prompt', prompt: approval('p-1', 'first') })
-  h.emit(GROUP, { kind: 'prompt', prompt: approval('p-g', 'masked', 'orca') })
-  h.emit(GROUP, { kind: 'prompt', prompt: approval('p-g', 'masked', 'orca') })
+  h.emit(GROUP, { kind: 'prompt', prompt: approval('p-g', 'masked', 'lany') })
+  h.emit(GROUP, { kind: 'prompt', prompt: approval('p-g', 'masked', 'lany') })
   await vi.waitFor(() => expect(h.sent('first summary')).toHaveLength(1))
   await vi.waitFor(() => expect(h.sent('Needs attention in Lany Agent.')).toHaveLength(1))
 

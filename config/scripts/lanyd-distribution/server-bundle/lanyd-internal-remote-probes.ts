@@ -1,10 +1,10 @@
 import { constants, closeSync, fstatSync, openSync, readFileSync, readSync } from 'node:fs'
 import { createConnection } from 'node:net'
 import process from 'node:process'
-import { ORCAD_STOP_REQUESTS_CAPABILITY } from '../../../../src/shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import { LANYD_STOP_REQUESTS_CAPABILITY } from '../../../../src/shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 import {
-  ORCAD_STDIO_BRIDGE_READY,
-  ORCAD_STDIO_BRIDGE_REFUSED
+  LANYD_STDIO_BRIDGE_READY,
+  LANYD_STDIO_BRIDGE_REFUSED
 } from '../../../../src/main/managed-server/lifecycle/lanyd-stdio-bridge-script'
 
 const OWNER_RECORD_MAX_BYTES = 64 * 1024
@@ -13,8 +13,8 @@ const HALF_CLOSE_GRACE_MS = 30_000
 const LINUX_MACHINE_ID_PATH = '/etc/machine-id'
 const LINUX_BOOT_ID_PATH = '/proc/sys/kernel/random/boot_id'
 
-/** Mirrors `orcadStdioBridge(port, 'raw')` for AOT `lanyd` binaries without `BUN_BE_BUN=1`. */
-export function runOrcadInternalStdioBridge(portArg: string | undefined): void {
+/** Mirrors `lanydStdioBridge(port, 'raw')` for AOT `lanyd` binaries without `BUN_BE_BUN=1`. */
+export function runLanydInternalStdioBridge(portArg: string | undefined): void {
   const port = Number(portArg)
   if (!Number.isInteger(port) || port <= 0 || port > 65535) {
     process.stderr.write(`Invalid stdio-bridge port: ${String(portArg)}\n`)
@@ -27,7 +27,7 @@ export function runOrcadInternalStdioBridge(portArg: string | undefined): void {
   const socket = createConnection({ host: '127.0.0.1', port, noDelay: true })
   socket.on('error', (error: NodeJS.ErrnoException) => {
     if (!connected) {
-      out.write(`${ORCAD_STDIO_BRIDGE_REFUSED} ${String(error.code || 'ERROR')}\n`, () =>
+      out.write(`${LANYD_STDIO_BRIDGE_REFUSED} ${String(error.code || 'ERROR')}\n`, () =>
         process.exit(0)
       )
     }
@@ -39,7 +39,7 @@ export function runOrcadInternalStdioBridge(portArg: string | undefined): void {
   })
   socket.on('connect', () => {
     connected = true
-    out.write(`${ORCAD_STDIO_BRIDGE_READY}\n`)
+    out.write(`${LANYD_STDIO_BRIDGE_READY}\n`)
     const input = process.stdin
     input.on('end', () => {
       socket.end()
@@ -51,7 +51,7 @@ export function runOrcadInternalStdioBridge(portArg: string | undefined): void {
 }
 
 /** Mirrors `readRuntimePid` in `lanyd-remote-process-control.ts` without `BUN_BE_BUN=1`. */
-export function runOrcadInternalReadReadinessPid(readinessPath: string | undefined): void {
+export function runLanydInternalReadReadinessPid(readinessPath: string | undefined): void {
   if (!readinessPath) {
     process.exit(1)
   }
@@ -79,7 +79,7 @@ export function runOrcadInternalReadReadinessPid(readinessPath: string | undefin
           typeof candidate === 'object' &&
           candidate !== null &&
           'type' in candidate &&
-          candidate.type === 'orca_server_ready'
+          candidate.type === 'lany_server_ready'
         ) {
           const candidateHealth = 'health' in candidate ? candidate.health : null
           if (typeof candidateHealth === 'object' && candidateHealth !== null) {
@@ -95,7 +95,7 @@ export function runOrcadInternalReadReadinessPid(readinessPath: string | undefin
     if (typeof pid !== 'number' || !Number.isSafeInteger(pid) || pid <= 1) {
       process.exit(1)
     }
-    const mode = health?.stopRequests === ORCAD_STOP_REQUESTS_CAPABILITY ? 'request' : 'signal'
+    const mode = health?.stopRequests === LANYD_STOP_REQUESTS_CAPABILITY ? 'request' : 'signal'
     process.stdout.write(`${String(pid)}:${mode}`)
   } catch {
     process.exit(1)
@@ -111,7 +111,7 @@ export function runOrcadInternalReadReadinessPid(readinessPath: string | undefin
 }
 
 /** Mirrors `buildPosixOwnerAdmissionProbeScript` without `BUN_BE_BUN=1`. */
-export function runOrcadInternalOwnerAdmission(ownersJson: string | undefined): void {
+export function runLanydInternalOwnerAdmission(ownersJson: string | undefined): void {
   let owners: { name: string; path: string }[]
   try {
     owners = JSON.parse(ownersJson ?? '[]')

@@ -13,7 +13,7 @@ import { AutomaticUpdatesSetting } from './AutomaticUpdatesSetting'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useNow } from '@/lib/window-activity/use-now'
 import {
-  getOrcaCloudTeamCapabilities,
+  getLanyCloudTeamCapabilities,
   teamDisablesUpdatesFor
 } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
 import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
@@ -55,8 +55,8 @@ export function GeneralUpdateSettingsSection({
     resolveAutomaticUpdateMode(settings)
   )
   const teamPolicy = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) => getLanyCloudTeamCapabilities(lanyProfileAuthStatus)?.teamPolicy
   )
   const teamDelayDays = teamPolicy?.updateDelayDays
   const updatesDisabledByTeam = teamDisablesUpdatesFor(teamPolicy, appVersion)

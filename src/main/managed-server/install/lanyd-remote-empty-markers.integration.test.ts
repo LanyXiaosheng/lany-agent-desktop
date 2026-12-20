@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
-  orcadLaunchCommand,
-  orcadLivenessProbeCommand,
-  parseOrcadLiveness
+  lanydLaunchCommand,
+  lanydLivenessProbeCommand,
+  parseLanydLiveness
 } from './lanyd-remote-launch'
-import { writeOrcadPidAtomicallyCommand } from './lanyd-remote-pid-marker'
-import { ORCAD_PID_FILENAME, ORCAD_READINESS_FILENAME } from './lanyd-remote-host-support'
+import { writeLanydPidAtomicallyCommand } from './lanyd-remote-pid-marker'
+import { LANYD_PID_FILENAME, LANYD_READINESS_FILENAME } from './lanyd-remote-host-support'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 const host = getRemoteHostPlatform('linux-x64')
@@ -20,13 +20,13 @@ const children: ChildProcess[] = []
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 
 function probe(prefix = ''): string {
-  const command = `${prefix} ${orcadLivenessProbeCommand(host, versionDir)}`
-  return parseOrcadLiveness(execFileSync('/bin/sh', ['-c', command], { encoding: 'utf8' }))
+  const command = `${prefix} ${lanydLivenessProbeCommand(host, versionDir)}`
+  return parseLanydLiveness(execFileSync('/bin/sh', ['-c', command], { encoding: 'utf8' }))
 }
 
 function writeMarkers(pid: string): void {
-  writeFileSync(join(versionDir, ORCAD_PID_FILENAME), pid)
-  writeFileSync(join(versionDir, ORCAD_READINESS_FILENAME), '')
+  writeFileSync(join(versionDir, LANYD_PID_FILENAME), pid)
+  writeFileSync(join(versionDir, LANYD_READINESS_FILENAME), '')
 }
 
 function runSlotEntry(entry: string): void {
@@ -60,7 +60,7 @@ describeOnPosix('liveness of a slot whose markers name no PID', () => {
   })
 
   it('is DEAD with only a zero-byte readiness file left', () => {
-    writeFileSync(join(versionDir, ORCAD_READINESS_FILENAME), '')
+    writeFileSync(join(versionDir, LANYD_READINESS_FILENAME), '')
     expect(probe()).toBe('DEAD')
   })
 
@@ -110,17 +110,17 @@ describeOnPosix('liveness of a slot whose markers name no PID', () => {
 
 describeOnPosix('PID marker writes', () => {
   it('leaves no PID file, not an empty one, when the write fails', () => {
-    const pidFile = join(versionDir, ORCAD_PID_FILENAME)
-    const write = writeOrcadPidAtomicallyCommand('4242', '$orcad_pid')
-    execFileSync('/bin/sh', ['-c', `orcad_pid='${pidFile}'; echo() { return 1; }; ${write} || :`])
+    const pidFile = join(versionDir, LANYD_PID_FILENAME)
+    const write = writeLanydPidAtomicallyCommand('4242', '$lanyd_pid')
+    execFileSync('/bin/sh', ['-c', `lanyd_pid='${pidFile}'; echo() { return 1; }; ${write} || :`])
     expect(existsSync(pidFile)).toBe(false)
-    execFileSync('/bin/sh', ['-c', `orcad_pid='${pidFile}'; ${write}`])
+    execFileSync('/bin/sh', ['-c', `lanyd_pid='${pidFile}'; ${write}`])
     expect(readFileSync(pidFile, 'utf8')).toBe('4242\n')
   })
 
   const launch = (detach: 'nohup' | 'setsid', slot: string): string => {
     writeFileSync(join(versionDir, 'lanyd.js'), slot)
-    return orcadLaunchCommand(
+    return lanydLaunchCommand(
       host,
       {
         remoteInstallDir: versionDir,
@@ -144,7 +144,7 @@ describeOnPosix('PID marker writes', () => {
   ] as const)(
     'a %s launch whose PID write fails leaves no old PID',
     (detach, prefix, failSetsid) => {
-      writeFileSync(join(versionDir, ORCAD_PID_FILENAME), '4242')
+      writeFileSync(join(versionDir, LANYD_PID_FILENAME), '4242')
       const fakeBin = join(root, 'bin')
       mkdirSync(fakeBin)
       writeFileSync(join(fakeBin, 'setsid'), '#!/bin/sh\nexit 1\n', { mode: 0o755 })
@@ -153,16 +153,16 @@ describeOnPosix('PID marker writes', () => {
         stdio: 'ignore',
         env: failSetsid ? { ...process.env, PATH: `${fakeBin}:${process.env.PATH}` } : process.env
       })
-      expect(existsSync(join(versionDir, ORCAD_PID_FILENAME))).toBe(false)
+      expect(existsSync(join(versionDir, LANYD_PID_FILENAME))).toBe(false)
     }
   )
 
   // nohup backgrounds the launch's whole && chain; a PID removal inside it raced this write.
   it('a nohup launch keeps the PID file that names its process', async () => {
-    writeFileSync(join(versionDir, ORCAD_PID_FILENAME), '1')
+    writeFileSync(join(versionDir, LANYD_PID_FILENAME), '1')
     const command = launch(
       'nohup',
-      "process.stdout.write(JSON.stringify({ type: 'orca_server_ready' }) + '\\n'); setTimeout(() => {}, 30000)"
+      "process.stdout.write(JSON.stringify({ type: 'lany_server_ready' }) + '\\n'); setTimeout(() => {}, 30000)"
     )
     const launched = Number(
       execFileSync('/bin/sh', ['-c', command], { encoding: 'utf8' }).trim().split('\n').pop()
@@ -170,11 +170,11 @@ describeOnPosix('PID marker writes', () => {
     try {
       // The slot prints readiness only after exec, so every launch step has run by then.
       await expect
-        .poll(() => readFileSync(join(versionDir, ORCAD_READINESS_FILENAME), 'utf8'), {
+        .poll(() => readFileSync(join(versionDir, LANYD_READINESS_FILENAME), 'utf8'), {
           timeout: 10_000
         })
-        .toContain('orca_server_ready')
-      expect(readFileSync(join(versionDir, ORCAD_PID_FILENAME), 'utf8').trim()).toBe(
+        .toContain('lany_server_ready')
+      expect(readFileSync(join(versionDir, LANYD_PID_FILENAME), 'utf8').trim()).toBe(
         String(launched)
       )
       expect(probe()).toBe('LIVE')
@@ -192,14 +192,14 @@ describeOnPosix('PID marker writes', () => {
   it('a duplicate launch preserves a live incumbent PID and readiness markers', async () => {
     const command = launch(
       'nohup',
-      "process.stdout.write(JSON.stringify({ type: 'orca_server_ready', boundEndpoint: 'ws://127.0.0.1:6800' }) + '\\n'); setTimeout(() => {}, 30000)"
+      "process.stdout.write(JSON.stringify({ type: 'lany_server_ready', boundEndpoint: 'ws://127.0.0.1:6800' }) + '\\n'); setTimeout(() => {}, 30000)"
     )
     const launched = Number(
       execFileSync('/bin/sh', ['-c', command], { encoding: 'utf8' }).trim().split('\n').pop()
     )
     try {
       await expect
-        .poll(() => readFileSync(join(versionDir, ORCAD_READINESS_FILENAME), 'utf8'), {
+        .poll(() => readFileSync(join(versionDir, LANYD_READINESS_FILENAME), 'utf8'), {
           timeout: 10_000
         })
         .toContain('ws://127.0.0.1:6800')
@@ -207,10 +207,10 @@ describeOnPosix('PID marker writes', () => {
         execFileSync('/bin/sh', ['-c', command], { encoding: 'utf8' }).trim().split('\n').pop()
       )
       expect(duplicate).toBe(launched)
-      expect(readFileSync(join(versionDir, ORCAD_PID_FILENAME), 'utf8').trim()).toBe(
+      expect(readFileSync(join(versionDir, LANYD_PID_FILENAME), 'utf8').trim()).toBe(
         String(launched)
       )
-      expect(readFileSync(join(versionDir, ORCAD_READINESS_FILENAME), 'utf8')).toContain(
+      expect(readFileSync(join(versionDir, LANYD_READINESS_FILENAME), 'utf8')).toContain(
         'ws://127.0.0.1:6800'
       )
       expect(probe()).toBe('LIVE')

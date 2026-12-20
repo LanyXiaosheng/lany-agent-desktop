@@ -1,6 +1,6 @@
 import { isBackgroundRefreshSuspended } from '../../../power/system-power-lifecycle'
 import { mainSessionFetch } from '../../../network/main-session-fetch'
-import { OrcaCloudRequestError } from '../../../lany-profiles/cloud-auth/profile-cloud-client'
+import { LanyCloudRequestError } from '../../../lany-profiles/cloud-auth/profile-cloud-client'
 import {
   exchangeRelayAuthorization,
   RelayHttpError,
@@ -107,7 +107,7 @@ export function relayRenewalRetryDelayMs(
 ): number | null {
   const retrySource = error instanceof RelayTokenUnansweredError ? error.cause : error
   const retryAfterMs =
-    retrySource instanceof RelayHttpError || retrySource instanceof OrcaCloudRequestError
+    retrySource instanceof RelayHttpError || retrySource instanceof LanyCloudRequestError
       ? (retrySource.retryAfterMs ?? 0)
       : 0
   if (isBackgroundRefreshSuspended()) {

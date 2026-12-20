@@ -35,7 +35,7 @@ import { BOT_CHAT_TREE_METHODS } from './bots-chat-tree'
 import { BOT_MEMORY_METHODS } from './bots-memory'
 import { BOT_KICKOFF_METHODS } from './bots-kickoff'
 import { newHomeChatOf } from './bots-caller-home'
-import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-lany-session-id'
+import { createChatLanySessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import { namedOrCallerBot } from './bots-caller-bot'
 import { deleteBotHandler } from './bots-delete-cleanup'
 import { defineMethod, type RpcContext, notShared } from '../core'
@@ -57,7 +57,7 @@ async function newHomeChat(params: BotChatResetParams, context: RpcContext) {
     bot,
     caller,
     callerBot,
-    rootOf: createChatOrcaSessionIdResolver()
+    rootOf: createChatLanySessionIdResolver()
   })
   // Its old Home's queued messages move over; requests it never read are dropped.
   const sessionId = await runtimeBotChats(runtime).reset(bot.id, of, caller)

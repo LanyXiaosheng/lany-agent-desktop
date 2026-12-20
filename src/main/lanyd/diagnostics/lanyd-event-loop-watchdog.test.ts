@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ORCAD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE } from './lanyd-event-loop-watchdog'
+import { LANYD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE } from './lanyd-event-loop-watchdog'
 
 describe('lanyd event loop watchdog', () => {
   afterEach(() => {
@@ -22,7 +22,7 @@ describe('lanyd event loop watchdog', () => {
       },
       'node:fs': { writeSync: (_fd: number, line: string) => lines.push(line) }
     }
-    new Function('require', ORCAD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE)(
+    new Function('require', LANYD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE)(
       (id: string) => workerModules[id]
     )
     vi.advanceTimersByTime(30_000)

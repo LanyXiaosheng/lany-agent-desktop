@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../../lany-runtime'
+import { LanyRuntimeService } from '../../../lany-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../../../terminal/layout/bind-first-pane.test-fixture'
 import { RpcDispatcher } from '../../dispatcher'
@@ -48,7 +48,7 @@ async function listAfterRestart(state: 'waiting' | 'working', screen: string) {
   const store = partialRuntimeStore({
     getRepos: () => [fake(REPO)],
     getRepo: () => fake(REPO),
-    getSettings: () => fake({ workspaceDir: '/home/user/orca/workspaces', nestWorkspaces: true }),
+    getSettings: () => fake({ workspaceDir: '/home/user/lany/workspaces', nestWorkspaces: true }),
     getAllWorktreeMeta: () => ({}),
     getWorktreeMeta: () => undefined,
     getFolderWorkspaces: () => []
@@ -67,7 +67,7 @@ async function listAfterRestart(state: 'waiting' | 'working', screen: string) {
     receivedAt: FIXED_NOW - 2 * 60 * 60_000,
     stateStartedAt: FIXED_NOW - 2 * 60 * 60_000
   })
-  const runtime = new OrcaRuntimeService(store, undefined, {
+  const runtime = new LanyRuntimeService(store, undefined, {
     getAgentStatusSnapshot: () => [restoredRow]
   })
   runtime.setPtyController({

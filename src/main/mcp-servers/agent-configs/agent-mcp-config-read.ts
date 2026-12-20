@@ -3,12 +3,12 @@
 import { createHash } from 'node:crypto'
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser'
 import { parse as parseToml } from 'smol-toml'
-import { rawOrcaBridgeEntry } from '../../../shared/mcp/agent-mcp-bridge-entry'
+import { rawLanyBridgeEntry } from '../../../shared/mcp/agent-mcp-bridge-entry'
 import {
   agentMcpConfigEntry,
   agentMcpConfigEntryDisabled,
   agentMcpServerMergeKey,
-  isOrcaOwnedAgentMcpServer,
+  isLanyOwnedAgentMcpServer,
   type AgentMcpConfigEntry
 } from '../../../shared/mcp/agent-mcp-config-entry'
 import type { BotToolServer } from '../../../shared/bot-tools'
@@ -102,7 +102,7 @@ export function agentMcpConfigServersIn(
   location: AgentMcpConfigLocation,
   text: string,
   skipProject: (projectPath: string) => boolean = () => false,
-  withOrcaOwned = false
+  withLanyOwned = false
 ): AgentMcpConfigServer[] | null {
   const parsed = parseAgentMcpConfigText(text, location.format)
   if (!parsed) {
@@ -112,7 +112,7 @@ export function agentMcpConfigServersIn(
     location,
     parsed,
     agentMcpServerBlocks(location, parsed, skipProject),
-    withOrcaOwned
+    withLanyOwned
   )
 }
 
@@ -120,14 +120,14 @@ function serversInBlocks(
   location: AgentMcpConfigLocation,
   parsed: Record<string, unknown>,
   blocks: readonly AgentMcpServerBlock[],
-  withOrcaOwned: boolean
+  withLanyOwned: boolean
 ): AgentMcpConfigServer[] {
   return blocks.flatMap((block) =>
     Object.entries(record(valueAtKeyPath(parsed, block.path)) ?? {}).flatMap(([name, raw]) => {
       const entry = agentMcpConfigEntry(name, raw, block.dialect)
       if (
         !entry ||
-        (!withOrcaOwned && isOrcaOwnedAgentMcpServer(entry.server)) ||
+        (!withLanyOwned && isLanyOwnedAgentMcpServer(entry.server)) ||
         block.restrictedNames?.has(name)
       ) {
         return []
@@ -159,13 +159,13 @@ const warnUnparsed = (location: AgentMcpConfigLocation): void =>
 async function readLocation(
   location: AgentMcpConfigLocation,
   skipProject?: (projectPath: string) => boolean,
-  withOrcaOwned?: boolean
+  withLanyOwned?: boolean
 ): Promise<AgentMcpConfigServer[]> {
   const text = await readLocationText(location)
   if (text === null) {
     return []
   }
-  const servers = agentMcpConfigServersIn(location, text, skipProject, withOrcaOwned)
+  const servers = agentMcpConfigServersIn(location, text, skipProject, withLanyOwned)
   if (!servers) {
     warnUnparsed(location)
   }
@@ -206,7 +206,7 @@ export async function readAgentProjectMcpServerNames(
       return blocks.flatMap((block) =>
         Object.entries(record(valueAtKeyPath(parsed, block.path)) ?? {}).flatMap(([name, raw]) => {
           const entry = agentMcpConfigEntry(name, raw, block.dialect)
-          return entry && isOrcaOwnedAgentMcpServer(entry.server) ? [] : [name]
+          return entry && isLanyOwnedAgentMcpServer(entry.server) ? [] : [name]
         })
       )
     })
@@ -216,7 +216,7 @@ export async function readAgentProjectMcpServerNames(
 
 /**
  * The servers one agent loads from its own config: its user files, and with `projectPath` that
- * repo's files too. Lany Agent's own bridge entries are left out unless `withOrcaOwned`.
+ * repo's files too. Lany Agent's own bridge entries are left out unless `withLanyOwned`.
  */
 export async function readAgentMcpServers(
   agent: McpConfigAgent,
@@ -224,12 +224,12 @@ export async function readAgentMcpServers(
   options: {
     projectPath?: string
     skipProject?: (projectPath: string) => boolean
-    withOrcaOwned?: boolean
+    withLanyOwned?: boolean
   } = {}
 ): Promise<AgentMcpConfigServer[]> {
   const locations = await agentMcpConfigLocations(agent, context, options.projectPath)
   const read = await Promise.all(
-    locations.map((location) => readLocation(location, options.skipProject, options.withOrcaOwned))
+    locations.map((location) => readLocation(location, options.skipProject, options.withLanyOwned))
   )
   return read.flat()
 }
@@ -276,7 +276,7 @@ export async function readAgentMcpServerNames(
         bridges: blocks.flatMap((block) =>
           Object.entries(record(valueAtKeyPath(parsed, block.path)) ?? {}).flatMap(
             ([name, raw]): AgentMcpBridgeEntry[] => {
-              const bridge = rawOrcaBridgeEntry(raw, block.dialect)
+              const bridge = rawLanyBridgeEntry(raw, block.dialect)
               if (!bridge) {
                 return []
               }

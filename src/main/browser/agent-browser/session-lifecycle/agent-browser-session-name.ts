@@ -1,1 +1,1 @@
-export const ORCA_TAB_SESSION_PREFIX = 'orca-tab-'
+export const LANY_TAB_SESSION_PREFIX = 'lany-tab-'

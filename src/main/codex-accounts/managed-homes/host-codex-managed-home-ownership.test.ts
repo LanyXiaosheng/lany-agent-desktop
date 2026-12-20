@@ -23,7 +23,7 @@ describe('assertOwnedHostCodexManagedHomePath', () => {
   let systemHomePath: string
 
   beforeEach(() => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-managed-home-ownership-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'lany-managed-home-ownership-'))
     userDataDir = join(rootDir, 'user-data')
     systemHomePath = join(rootDir, 'home', '.codex')
     mkdirSync(join(userDataDir, 'codex-accounts'), { recursive: true })
@@ -62,7 +62,7 @@ describe('assertOwnedHostCodexManagedHomePath', () => {
   it('owns a home whose marker was renamed when it got junctions', () => {
     const accountHome = join(userDataDir, 'codex-accounts', 'account-1', 'home')
     mkdirSync(accountHome, { recursive: true })
-    writeFileSync(join(accountHome, '.orca-managed-home-linked'), 'account-1\n', 'utf-8')
+    writeFileSync(join(accountHome, '.lany-managed-home-linked'), 'account-1\n', 'utf-8')
 
     expect(
       assertOwnedHostCodexManagedHomePath({

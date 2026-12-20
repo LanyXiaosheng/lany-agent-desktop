@@ -160,7 +160,7 @@ function renderTesting({ testing }) {
   return document(
     'Test kit (`lany/testing`)',
     [
-      '`ORCA plugin test` runs `*.test.ts(x)` files in Node with `lany` and `lany/testing` resolved to what this Lany Agent ships, and plugin sources (panels and the worker `main`) loaded as Lany Agent loads them. Every act resolves once the panel or worker has settled: `await` it and never add sleeps.',
+      '`lany plugin test` runs `*.test.ts(x)` files in Node with `lany` and `lany/testing` resolved to what this Lany Agent ships, and plugin sources (panels and the worker `main`) loaded as Lany Agent loads them. Every act resolves once the panel or worker has settled: `await` it and never add sleeps.',
       ''
     ],
     [
@@ -245,10 +245,10 @@ function renderHostApi(sources, { frame, worker }) {
         ...SURFACES.map((s) => `- ${surfaceNotes[s]}: ${methodsFor(s)}`),
         ''
       ],
-      ["## Worker API (`import type { OrcaWorkerApi } from 'lany/worker'`)", ''],
-      [...worker.literalMembers('OrcaWorkerApi').map(bullet), ''],
+      ["## Worker API (`import type { LanyWorkerApi } from 'lany/worker'`)", ''],
+      [...worker.literalMembers('LanyWorkerApi').map(bullet), ''],
       ['## Frame API (global `lany`, also `window.lany`, in HTML panels and custom editors)', ''],
-      frame.literalMembers('OrcaFrameApi').map(bullet),
+      frame.literalMembers('LanyFrameApi').map(bullet),
       [
         ...frame
           .literalMembers('EditorDocumentApi')
@@ -325,7 +325,7 @@ function renderEvents({ events, eventContribution, typeText }, { services, frame
       [
         '## Components panel events (`on(event, handler)` from `lany`)',
         '',
-        ...services.literalMembers('OrcaEvents', { flatten: false }).map(bullet),
+        ...services.literalMembers('LanyEvents', { flatten: false }).map(bullet),
         '- Every worker event above, with the same payload and capability; a panel needs no `contributes.events` entry, it subscribes while it is open. HTML panels get them on `lany.on` too.'
       ]
     ]
@@ -428,16 +428,16 @@ function renderCli({ cli, cliView }) {
     'Plugin CLI commands',
     [
       [
-        '`ORCA` is the Lany Agent executable you resolved. Every command takes `--json`; branch on `error.code`.',
+        '`lany` is the Lany Agent executable you resolved. Every command takes `--json`; branch on `error.code`.',
         exitCodes,
         ...otherExitCodes.map((note) => `Except ${note}`),
-        "Run `ORCA <command> --help` for a command's notes."
+        "Run `lany <command> --help` for a command's notes."
       ]
         .filter(Boolean)
         .join(' '),
       ''
     ],
-    [specs.map((spec) => `- ${code(spec.usage.replace(/^lany /u, 'ORCA '))}: ${spec.summary}`)]
+    [specs.map((spec) => `- ${code(spec.usage)}: ${spec.summary}`)]
   )
 }
 

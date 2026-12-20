@@ -18,7 +18,7 @@ const RECOVERABLE_UTILITY_SERVICE_NAMES = new Set([
   'proxy_resolver.mojom.ProxyResolverFactory'
 ])
 // Lany Agent's own utility processes whose exits the app already handles and reports in place.
-const RECOVERABLE_ORCA_UTILITY_NAMES = new Set([
+const RECOVERABLE_LANY_UTILITY_NAMES = new Set([
   STT_UTILITY_PROCESS_NAME,
   BACKEND_UTILITY_PROCESS_NAME,
   JOURNAL_SQL_READER_HOST_NAME,
@@ -71,7 +71,7 @@ function isRecoverableChildProcess({
   if (
     normalizedProcessType === 'utility' &&
     name !== undefined &&
-    RECOVERABLE_ORCA_UTILITY_NAMES.has(name)
+    RECOVERABLE_LANY_UTILITY_NAMES.has(name)
   ) {
     return true
   }

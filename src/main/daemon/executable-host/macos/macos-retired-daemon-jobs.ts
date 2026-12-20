@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { PassThrough, type Readable } from 'node:stream'
-import { runProcess, spawnProcess } from '@orca/process-host'
+import { runProcess, spawnProcess } from '@lany/process-host'
 import {
   mapWithConcurrency,
   mapWithConcurrencyUntilFailure

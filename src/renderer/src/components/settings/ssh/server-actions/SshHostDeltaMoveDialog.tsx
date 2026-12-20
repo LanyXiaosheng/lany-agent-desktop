@@ -1,8 +1,8 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { OrcadDeltaMovePreview } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import type { LanydDeltaMovePreview } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
-import type { ManagedOrcadPreloadApi } from '../../../../../../preload/api/runtime/managed-lanyd-api'
+import type { ManagedLanydPreloadApi } from '../../../../../../preload/api/runtime/managed-lanyd-api'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -22,7 +22,7 @@ import {
 import { deltaMoveRowLabel } from './ssh-host-delta-move-copy'
 
 type SshHostDeltaMoveDialogProps = {
-  api: ManagedOrcadPreloadApi
+  api: ManagedLanydPreloadApi
   target: SshTarget | null
   onClose: () => void
   onFinished: () => void
@@ -37,7 +37,7 @@ export function SshHostDeltaMoveDialog({
 }: SshHostDeltaMoveDialogProps): React.JSX.Element {
   const t = useTranslate()
   const mountedRef = useMountedRef()
-  const [preview, setPreview] = useState<OrcadDeltaMovePreview | null>(null)
+  const [preview, setPreview] = useState<LanydDeltaMovePreview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [running, setRunning] = useState(false)
   // Key by target ID so reloads with fresh target objects cannot reset a running move.

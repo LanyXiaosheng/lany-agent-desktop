@@ -2,20 +2,20 @@ import { registerAgentCliConsent } from '../../runtime/host-runtime-capabilities
 import { disposeAgentCliAutoUpdate } from '../../runtime/construction/runtime-agent-cli-auto-update'
 import type { AutomationService } from '../../automations/automation-service'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import { startWorkspaceCleanupRunner } from '../../workspaces/cleanup/workspace-cleanup-runner-startup'
 import { getWorkspaceCleanupRunner } from '../../workspaces/cleanup/workspace-cleanup-runner-registry'
-import { orcadAutomationsKeepHostBusy, startOrcadAutomations } from './lanyd-automations'
-import type { OrcadUsageClients } from './lanyd-usage-service'
+import { lanydAutomationsKeepHostBusy, startLanydAutomations } from './lanyd-automations'
+import type { LanydUsageClients } from './lanyd-usage-service'
 
 /** The host's own background jobs: automation schedules and workspace cleanup rules. */
-export function startOrcadSchedulers(
-  runtime: OrcaRuntimeService,
+export function startLanydSchedulers(
+  runtime: LanyRuntimeService,
   store: Store,
-  usage: OrcadUsageClients,
+  usage: LanydUsageClients,
   registerCleanup: (cleanup: () => void) => void
 ): { automations: AutomationService } {
-  const automations = startOrcadAutomations(runtime, store, usage, registerCleanup)
+  const automations = startLanydAutomations(runtime, store, usage, registerCleanup)
   const cleanupRunner = startWorkspaceCleanupRunner(runtime, store)
   registerCleanup(() => cleanupRunner?.stop())
   registerAgentCliConsent(runtime, store)
@@ -28,10 +28,10 @@ export function startOrcadSchedulers(
 }
 
 /** A cleanup run mid-removal must finish before idle exit, like a pending automation run. */
-export function orcadSchedulersKeepHostBusy(runtime: OrcaRuntimeService, store: Store): boolean {
+export function lanydSchedulersKeepHostBusy(runtime: LanyRuntimeService, store: Store): boolean {
   return (
     runtime.agentCliAutoUpdate().loaded?.installing() === true ||
-    orcadAutomationsKeepHostBusy(store) ||
+    lanydAutomationsKeepHostBusy(store) ||
     getWorkspaceCleanupRunner(runtime)?.isRunning() === true
   )
 }

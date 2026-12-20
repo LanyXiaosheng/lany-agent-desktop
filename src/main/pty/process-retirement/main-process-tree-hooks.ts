@@ -1,5 +1,5 @@
-import type { ProcessSpec } from '@orca/process-host/process-spec'
-import { setPosixProcessTableReader } from '@orca/process-host/process-tree-termination'
+import type { ProcessSpec } from '@lany/process-host/process-spec'
+import { setPosixProcessTableReader } from '@lany/process-host/process-tree-termination'
 import {
   createSettleNotifier,
   DEADLINE_PASSED,

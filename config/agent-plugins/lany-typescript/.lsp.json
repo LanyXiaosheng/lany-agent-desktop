@@ -1,5 +1,5 @@
 {
-  "orca-typescript": {
+  "lany-typescript": {
     "command": "node",
     "args": [
       "${CLAUDE_PROJECT_DIR}/config/scripts/typecheck/language-server/agent-typescript-lsp.mjs"

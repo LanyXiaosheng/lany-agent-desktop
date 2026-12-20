@@ -1,11 +1,11 @@
 /**
- * Writes the `orcadRetained` mark on local project rows (mover design, section 4.5). Only this
+ * Writes the `lanydRetained` mark on local project rows (mover design, section 4.5). Only this
  * machine's rows: the WSL host's own row carries the same id and is never marked.
  */
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import {
-  sameOrcadRetainedMarker,
-  type OrcadRetainedMarker
+  sameLanydRetainedMarker,
+  type LanydRetainedMarker
 } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-retained-marker'
 import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
@@ -15,7 +15,7 @@ import { isLocalWslMoveRow } from '../quiescence/wsl-move-scope-guard'
 export type WslMoveRetainedMark = {
   kind: 'repo' | 'folder'
   id: string
-  marker: OrcadRetainedMarker | null
+  marker: LanydRetainedMarker | null
 }
 
 /** Mutates the rows in place; returns how many changed so the caller saves only when needed. */
@@ -29,13 +29,13 @@ export function applyWslMoveRetainedMarks(
       mark.kind === 'repo' ? state.repos : (state.folderWorkspaces ?? [])
     const row = rows.find((entry) => entry.id === mark.id && isLocalWslMoveRow(entry))
     const next = mark.marker ?? undefined
-    if (!row || sameOrcadRetainedMarker(row.orcadRetained, next)) {
+    if (!row || sameLanydRetainedMarker(row.lanydRetained, next)) {
       continue
     }
     if (next) {
-      row.orcadRetained = { ...next }
+      row.lanydRetained = { ...next }
     } else {
-      delete row.orcadRetained
+      delete row.lanydRetained
     }
     changed++
   }

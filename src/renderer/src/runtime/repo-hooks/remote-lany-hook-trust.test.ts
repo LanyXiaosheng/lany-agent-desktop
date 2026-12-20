@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { PersistedTrustedOrcaHooks } from '../../../../shared/workspace-setup/lany-yaml-hook-types'
+import type { PersistedTrustedLanyHooks } from '../../../../shared/workspace-setup/lany-yaml-hook-types'
 import { RuntimeRpcCallError } from '../rpc/calls/runtime-rpc-result'
 
 const callRuntimeRpcMock = vi.fn()
@@ -9,9 +9,9 @@ vi.mock('../rpc/calls/runtime-rpc-call', () => ({
 }))
 
 import {
-  mutatePairedHostOrcaHookTrust,
-  readPairedHostOrcaHookTrust,
-  subscribePairedHostOrcaHookTrust
+  mutatePairedHostLanyHookTrust,
+  readPairedHostLanyHookTrust,
+  subscribePairedHostLanyHookTrust
 } from './remote-lany-hook-trust'
 
 describe('paired host lany.yaml hook trust concurrency invariants', () => {
@@ -20,7 +20,7 @@ describe('paired host lany.yaml hook trust concurrency invariants', () => {
   })
 
   it('serializes concurrent legacy fallback writes so neither mutation clobbers the other', async () => {
-    let serverTrust: PersistedTrustedOrcaHooks = {}
+    let serverTrust: PersistedTrustedLanyHooks = {}
     const firstGetGate = Promise.withResolvers<void>()
     let firstGetReached = false
     let getCount = 0
@@ -31,7 +31,7 @@ describe('paired host lany.yaml hook trust concurrency invariants', () => {
         method: string,
         params: unknown
       ) => {
-        if (method === 'ui.mutateOrcaHookTrust') {
+        if (method === 'ui.mutateLanyHookTrust') {
           throw new RuntimeRpcCallError(
             {
               id: 'req-1',
@@ -48,31 +48,31 @@ describe('paired host lany.yaml hook trust concurrency invariants', () => {
             firstGetReached = true
             await firstGetGate.promise
           }
-          return { ui: { trustedOrcaHooks: snapshot } }
+          return { ui: { trustedLanyHooks: snapshot } }
         }
         if (method === 'ui.set') {
           if (
             typeof params !== 'object' ||
             params === null ||
-            !('trustedOrcaHooks' in params) ||
-            typeof params.trustedOrcaHooks !== 'object' ||
-            params.trustedOrcaHooks === null
+            !('trustedLanyHooks' in params) ||
+            typeof params.trustedLanyHooks !== 'object' ||
+            params.trustedLanyHooks === null
           ) {
-            throw new Error('Missing trustedOrcaHooks payload')
+            throw new Error('Missing trustedLanyHooks payload')
           }
-          serverTrust = { ...params.trustedOrcaHooks }
-          return { ui: { trustedOrcaHooks: serverTrust } }
+          serverTrust = { ...params.trustedLanyHooks }
+          return { ui: { trustedLanyHooks: serverTrust } }
         }
         throw new Error(`Unexpected method: ${method}`)
       }
     )
 
     const hostId = 'runtime:env-serialize' as const
-    const writeA = mutatePairedHostOrcaHookTrust(hostId, {
+    const writeA = mutatePairedHostLanyHookTrust(hostId, {
       action: 'alwaysTrust',
       repoId: 'repo-a'
     })
-    const writeB = mutatePairedHostOrcaHookTrust(hostId, {
+    const writeB = mutatePairedHostLanyHookTrust(hostId, {
       action: 'alwaysTrust',
       repoId: 'repo-b'
     })
@@ -89,33 +89,33 @@ describe('paired host lany.yaml hook trust concurrency invariants', () => {
   it('prevents an in-flight read started before a write from overwriting fresh written state', async () => {
     const staleReadGate = Promise.withResolvers<unknown>()
     let staleReadStarted = false
-    const freshTrust: PersistedTrustedOrcaHooks = { 'repo-x': { all: { approvedAt: 42 } } }
+    const freshTrust: PersistedTrustedLanyHooks = { 'repo-x': { all: { approvedAt: 42 } } }
 
     callRuntimeRpcMock.mockImplementation(async (_target: unknown, method: string) => {
       if (method === 'ui.get') {
         staleReadStarted = true
         return await staleReadGate.promise
       }
-      if (method === 'ui.mutateOrcaHookTrust') {
-        return { ui: { trustedOrcaHooks: freshTrust } }
+      if (method === 'ui.mutateLanyHookTrust') {
+        return { ui: { trustedLanyHooks: freshTrust } }
       }
       throw new Error(`Unexpected method: ${method}`)
     })
 
     const hostId = 'runtime:env-stale-read' as const
-    const observed: PersistedTrustedOrcaHooks[] = []
-    const unsubscribe = subscribePairedHostOrcaHookTrust(hostId, (trust) => {
+    const observed: PersistedTrustedLanyHooks[] = []
+    const unsubscribe = subscribePairedHostLanyHookTrust(hostId, (trust) => {
       observed.push(trust)
     })
 
-    const staleReadPromise = readPairedHostOrcaHookTrust(hostId, { background: true })
+    const staleReadPromise = readPairedHostLanyHookTrust(hostId, { background: true })
     await vi.waitFor(() => {
       expect(staleReadStarted).toBe(true)
     })
 
     // Write finishes while the earlier ui.get is still in flight.
-    await mutatePairedHostOrcaHookTrust(hostId, { action: 'alwaysTrust', repoId: 'repo-x' })
-    staleReadGate.resolve({ ui: { trustedOrcaHooks: {} } })
+    await mutatePairedHostLanyHookTrust(hostId, { action: 'alwaysTrust', repoId: 'repo-x' })
+    staleReadGate.resolve({ ui: { trustedLanyHooks: {} } })
 
     const readResult = await staleReadPromise
     unsubscribe()

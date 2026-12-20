@@ -10,21 +10,21 @@ import { provideHostUsageAnalytics } from '../../usage/host-usage-analytics'
 import { UsageWorktreeHistory } from '../../usage/worktree-attribution/usage-worktree-history'
 import { readUsageWorktreeCatalog } from '../../usage/worktree-attribution/usage-worktree-metadata'
 
-export type OrcadUsageClients = {
+export type LanydUsageClients = {
   claudeUsage: AutomationUsageClient
   codexUsage: AutomationUsageClient
 }
 
 /** This host computes usage for its own transcripts; the service starts on first use, so idle hosts pay nothing. */
-export function installOrcadUsageService(
+export function installLanydUsageService(
   store: Store,
   userDataPath: string,
   registerCleanup: (cleanup: BackendServiceCleanup) => void
-): OrcadUsageClients {
+): LanydUsageClients {
   // Built now so worktrees removed before the first usage read stay in the Lany Agent scope.
   const worktrees = new UsageWorktreeHistory(
     store,
-    join(userDataPath, 'orca-usage-worktree-history.json')
+    join(userDataPath, 'lany-usage-worktree-history.json')
   )
   const abort = new AbortController()
   let service: Promise<ReturnType<typeof createUsageService>> | null = null
@@ -68,7 +68,7 @@ export function installOrcadUsageService(
     async (call) => (await start()).invoke(call.method, call.params, false),
     () => userDataPath
   )
-  const automationClient = (provider: keyof OrcadUsageClients): AutomationUsageClient => ({
+  const automationClient = (provider: keyof LanydUsageClients): AutomationUsageClient => ({
     getAutomationRunUsage: async (input) => {
       const usage = await start()
       const method = `${provider}:getAutomationRunUsage`

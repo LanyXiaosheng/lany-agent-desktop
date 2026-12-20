@@ -1,22 +1,22 @@
 /** Which census an activation may plan on, and when it asks the candidate which daemons are alive. */
-import type { OrcadDeployOptions } from '../install/lanyd-remote-deploy'
-import type { OrcadActivationRecord } from './lanyd-activation-record'
-import { planOrcadUpdate, type OrcadUpdateForce } from './lanyd-update-plan'
+import type { LanydDeployOptions } from '../install/lanyd-remote-deploy'
+import type { LanydActivationRecord } from './lanyd-activation-record'
+import { planLanydUpdate, type LanydUpdateForce } from './lanyd-update-plan'
 import {
-  isAnsweredOrcadTerminalCensus,
-  type OrcadTerminalCensus,
-  UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+  isAnsweredLanydTerminalCensus,
+  type LanydTerminalCensus,
+  UNVERIFIABLE_LANYD_TERMINAL_CENSUS
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import {
   censusNeedsHostDaemonProtocols,
-  CURRENT_ORCAD_DAEMON_PROTOCOL
+  CURRENT_LANYD_DAEMON_PROTOCOL
 } from './lanyd-daemon-protocol-crossing'
 
-export type OrcadUpdatePlan = ReturnType<typeof planOrcadUpdate>
+export type LanydUpdatePlan = ReturnType<typeof planLanydUpdate>
 
 export function countedLockedRecord(
-  options: Pick<OrcadDeployOptions, 'censusRecord'>,
-  record: OrcadActivationRecord
+  options: Pick<LanydDeployOptions, 'censusRecord'>,
+  record: LanydActivationRecord
 ): boolean {
   const counted = options.censusRecord
   return (
@@ -26,50 +26,50 @@ export function countedLockedRecord(
 
 /** A census of another incumbent cannot authorize stopping this one. */
 export function censusForLockedRecord(
-  options: Pick<OrcadDeployOptions, 'censusRecord' | 'census'>,
-  record: OrcadActivationRecord
-): OrcadTerminalCensus {
-  return countedLockedRecord(options, record) ? options.census : UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+  options: Pick<LanydDeployOptions, 'censusRecord' | 'census'>,
+  record: LanydActivationRecord
+): LanydTerminalCensus {
+  return countedLockedRecord(options, record) ? options.census : UNVERIFIABLE_LANYD_TERMINAL_CENSUS
 }
 
 /** Old hosts cannot name mixed generations, nor a dead daemon count sessions; the candidate can. */
 export function asksCandidateForLiveDaemons(
-  census: OrcadTerminalCensus,
-  force: OrcadUpdateForce | undefined
+  census: LanydTerminalCensus,
+  force: LanydUpdateForce | undefined
 ): boolean {
   // Only full force probes an uncounted census: a failed probe must not mark a deferred host incompatible.
   return (
     censusNeedsHostDaemonProtocols(census) ||
     // A stopped incumbent leaves only daemons to rule out, and only the candidate can (#52171).
     census.incumbentStopped === true ||
-    (force === true && census.liveSessions === null && isAnsweredOrcadTerminalCensus(census))
+    (force === true && census.liveSessions === null && isAnsweredLanydTerminalCensus(census))
   )
 }
 
 /** Whether a deferral may still clear once the candidate names the live daemons. */
 export function awaitsCandidateDaemonProbe(
-  census: OrcadTerminalCensus,
-  plan: OrcadUpdatePlan,
+  census: LanydTerminalCensus,
+  plan: LanydUpdatePlan,
   asksCandidate: boolean
 ): boolean {
   return (
     asksCandidate &&
     plan.action === 'defer' &&
-    (plan.code === 'orcad_update_daemon_protocol_unverifiable' || census.incumbentStopped === true)
+    (plan.code === 'lanyd_update_daemon_protocol_unverifiable' || census.incumbentStopped === true)
   )
 }
 
-export function orcadUpdatePlanner(
-  record: OrcadActivationRecord,
+export function lanydUpdatePlanner(
+  record: LanydActivationRecord,
   candidateVersion: string,
-  force: OrcadUpdateForce | undefined
-): (census: OrcadTerminalCensus, hostDaemonProtocols?: readonly number[]) => OrcadUpdatePlan {
+  force: LanydUpdateForce | undefined
+): (census: LanydTerminalCensus, hostDaemonProtocols?: readonly number[]) => LanydUpdatePlan {
   return (census, hostDaemonProtocols) =>
-    planOrcadUpdate({
+    planLanydUpdate({
       record,
       candidateVersion,
       census,
-      candidateDaemonProtocol: CURRENT_ORCAD_DAEMON_PROTOCOL,
+      candidateDaemonProtocol: CURRENT_LANYD_DAEMON_PROTOCOL,
       ...(hostDaemonProtocols ? { hostDaemonProtocols } : {}),
       ...(force !== undefined ? { force } : {})
     })

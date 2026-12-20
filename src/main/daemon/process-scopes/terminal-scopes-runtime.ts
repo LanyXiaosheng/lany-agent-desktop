@@ -246,7 +246,7 @@ export function wrapPtySpawnInTerminalScope(
       managerRuntimeDir: scopes.managerEnv.XDG_RUNTIME_DIR ?? null
     },
     [
-      `--unit=orca_pty_${scopes.launchId}_${scopeCounter}.scope`,
+      `--unit=lany_pty_${scopes.launchId}_${scopeCounter}.scope`,
       ...scopes.properties.map((property) => `--property=${property}`)
     ],
     file,
@@ -296,7 +296,7 @@ export function wrapProviderOwnerInTerminalScope(
   scopeCounter += 1
   return launchInTerminalSlice(
     scopes,
-    [`--unit=orca_provider_${scopes.launchId}_${process.pid}_${scopeCounter}.scope`],
+    [`--unit=lany_provider_${scopes.launchId}_${process.pid}_${scopeCounter}.scope`],
     file,
     args,
     env

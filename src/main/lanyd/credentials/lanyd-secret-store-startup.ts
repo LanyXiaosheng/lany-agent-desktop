@@ -1,13 +1,13 @@
 import { join } from 'node:path'
-import { prepareOrcadSecretStore } from '../host-runtime/lanyd-host-adapters'
+import { prepareLanydSecretStore } from '../host-runtime/lanyd-host-adapters'
 
-export async function prepareOrcadSecretStoreAndMigrate(userDataPath: string): Promise<void> {
+export async function prepareLanydSecretStoreAndMigrate(userDataPath: string): Promise<void> {
   const { getSecretStore } = await import('../../../shared/secure-storage/secret-store')
   const { reportSecretProtectionGap } = await import('../../host/secret-protection-report')
-  const { migratePlaintextCredentials, orcadCredentialRoot } =
+  const { migratePlaintextCredentials, lanydCredentialRoot } =
     await import('./lanyd-plaintext-credential-migration')
-  // Keep sealing keys outside disposable ORCA_USER_DATA roots.
-  if (await prepareOrcadSecretStore(orcadCredentialRoot(), userDataPath)) {
+  // Keep sealing keys outside disposable LANY_USER_DATA roots.
+  if (await prepareLanydSecretStore(lanydCredentialRoot(), userDataPath)) {
     await migratePlaintextCredentials(getSecretStore())
   }
   reportSecretProtectionGap({ dataFile: join(userDataPath, 'lany-data.json') })

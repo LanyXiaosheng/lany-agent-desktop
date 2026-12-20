@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import {
-  getManagedOrcadSshTargetId,
-  type ManagedOrcadEnvironmentSummary
+  getManagedLanydSshTargetId,
+  type ManagedLanydEnvironmentSummary
 } from '../../../../../../shared/execution-host/managed-lanyd-execution-host'
 import {
   toRuntimeExecutionHostId,
@@ -24,7 +24,7 @@ export type ServedSshRuntimeChannelState = Omit<
   WorktreeRuntimeOwnerState,
   'runtimeEnvironments' | 'repos' | 'worktreesByRepo' | 'projectGroups' | 'folderWorkspaces'
 > & {
-  runtimeEnvironments?: readonly ManagedOrcadEnvironmentSummary[]
+  runtimeEnvironments?: readonly ManagedLanydEnvironmentSummary[]
   repos: readonly Pick<Repo, 'id' | 'connectionId' | 'executionHostId'>[]
   worktreesByRepo: Record<
     string,
@@ -100,7 +100,7 @@ export function resolveServedSshRuntimeChannel(
     return null
   }
   const server = state.runtimeEnvironments?.find(
-    (environment) => getManagedOrcadSshTargetId(environment) === connectionId
+    (environment) => getManagedLanydSshTargetId(environment) === connectionId
   )
   const runtimeEnvironmentId = server?.id.trim() || null
   if (!runtimeEnvironmentId) {

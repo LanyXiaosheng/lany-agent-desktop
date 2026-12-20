@@ -2,10 +2,10 @@
 
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLanySessionAddress,
+  isLanySessionId
 } from '../../shared/agent-session/identity/lany-session-address'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import type { AutomationBotTarget } from '../../shared/automations/automation-definition'
 import { hasAutomationSchedule } from '../../shared/automation-event-triggers'
 import {
@@ -14,7 +14,7 @@ import {
   makeAutomationResultNote,
   type AutomationResultNote
 } from '../../shared/bots/bot-automation-result-note'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
+import { writeStructuredAgentSessionLanyNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
 import { requireStructuredHost, type runtimeBotChats } from './bot-chat-session'
 import type { Bot } from '../../shared/bot-types'
 import type { BotRunResult } from './bot-run-results'
@@ -28,7 +28,7 @@ import { ANSWERED_TOGETHER_NOTICE } from '../../shared/automations/history/autom
 import {
   hostNotSignedIn,
   serverSignInSteps,
-  type OrcaSignInServer
+  type LanySignInServer
 } from '../../shared/bots/host-lany-sign-in'
 import type { BotRunUnavailable } from './bot-run-turn-watch'
 import type { ConversationKey } from '../external-conversations/external-conversation-types'
@@ -40,7 +40,7 @@ export const BOT_RUN_RESULT_COPY = {
   emptyResult: "The bot's turn ended with no message to deliver.",
   chatResult: (automation: string, message: string) => `Result of "${automation}":\n\n${message}`,
   cloudOff: "Lany Agent Cloud isn't connected, so the result wasn't posted.",
-  signedOut: (place: string, server: OrcaSignInServer, botName: string) => {
+  signedOut: (place: string, server: LanySignInServer, botName: string) => {
     const steps = serverSignInSteps(server, botName, 'owner')
     return steps
       ? `Not posted to ${place}. ${hostNotSignedIn(server)}. ${steps}`
@@ -123,11 +123,11 @@ function botRunResultNote(
 }
 
 export function runtimeNoteToChat(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   chats: ReturnType<typeof runtimeBotChats>
 ): BotRunNoteDependencies['noteToChat'] {
   return async (bot, home, note) =>
-    writeStructuredAgentSessionOrcaNote(
+    writeStructuredAgentSessionLanyNote(
       await requireStructuredHost(runtime),
       await chats.ensure(bot.id, home),
       automationResultNoteClientMessageId(note.runId),
@@ -136,7 +136,7 @@ export function runtimeNoteToChat(
 }
 
 export function runtimeReplyInThread(
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
 ): (
   conversation: ConversationKey,
   replyId: string,
@@ -168,13 +168,13 @@ export function runtimeReplyInThread(
 export function runSender(sessionId: string, name: string): AgentMessageSource {
   return {
     kind: 'agent',
-    senders: isOrcaSessionId(sessionId)
+    senders: isLanySessionId(sessionId)
       ? [
           {
             party: {
-              address: formatOrcaSessionAddress(sessionId),
+              address: formatLanySessionAddress(sessionId),
               terminalHandle: null,
-              orcaSessionId: sessionId
+              lanySessionId: sessionId
             },
             name
           }

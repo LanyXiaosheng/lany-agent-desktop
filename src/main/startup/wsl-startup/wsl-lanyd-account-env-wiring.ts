@@ -3,10 +3,10 @@ import { withClaudeProfileTerminalEnv } from '../../claude-accounts/profiles/rou
 import { getSelectedClaudeAccountIdForTarget } from '../../claude-accounts/selection/runtime-selection'
 import { getSelectedCodexAccountIdForTarget } from '../../codex-accounts/account-management/runtime-selection'
 import type { Store } from '../../persistence/loading-store/store'
-import { installWslOrcadAccountEnvDependencies } from '../../wsl/lanyd/wsl-lanyd-account-env'
+import { installWslLanydAccountEnvDependencies } from '../../wsl/lanyd/wsl-lanyd-account-env'
 import {
-  WSL_ORCAD_ACCOUNT_NOT_APPLIED_CHANNEL,
-  type WslOrcadAccountNotAppliedEvent
+  WSL_LANYD_ACCOUNT_NOT_APPLIED_CHANNEL,
+  type WslLanydAccountNotAppliedEvent
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-lanyd-account-notice'
 import { mainProcessState as state } from '../main-process-state'
 
@@ -24,21 +24,21 @@ export function oncePerDistro(send: (distro: string) => void): (distro: string) 
 }
 
 function broadcastAccountNotApplied(distro: string): void {
-  const event: WslOrcadAccountNotAppliedEvent = { distro }
+  const event: WslLanydAccountNotAppliedEvent = { distro }
   for (const window of BrowserWindow.getAllWindows()) {
     if (window.isDestroyed()) {
       continue
     }
     try {
-      window.webContents.send(WSL_ORCAD_ACCOUNT_NOT_APPLIED_CHANNEL, event)
+      window.webContents.send(WSL_LANYD_ACCOUNT_NOT_APPLIED_CHANNEL, event)
     } catch {
       // A renderer can disappear between isDestroyed() and send().
     }
   }
 }
 
-export function installWslOrcadAccountShim(store: Pick<Store, 'getSettings'>): void {
-  installWslOrcadAccountEnvDependencies({
+export function installWslLanydAccountShim(store: Pick<Store, 'getSettings'>): void {
+  installWslLanydAccountEnvDependencies({
     prepareClaudeLaunch: (target) => {
       const auth = state.core.claudeRuntimeAuth
       if (!auth) {

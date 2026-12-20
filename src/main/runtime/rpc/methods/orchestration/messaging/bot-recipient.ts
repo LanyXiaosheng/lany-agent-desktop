@@ -20,14 +20,14 @@ import {
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/bot-group'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import { currentRunCoordinatorOrcaSessionId } from '../../../../orchestration/db/runs/run-coordinator-lany-session'
+import { currentRunCoordinatorLanySessionId } from '../../../../orchestration/db/runs/run-coordinator-lany-session'
 import { readAgentSessionRecordStore } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import { mayNameSession, readSessionRecipient } from './session-recipient'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId
+  isLanySessionId,
+  type LanySessionId
 } from '../../../../../../shared/agent-session/identity/lany-session-address'
 import type { PairedSender } from '../../../../../../shared/orchestration/mailbox/paired-sender-name'
 import { isOwnBackgroundWake, toOtherChat } from './bot-chat-self-mail'
@@ -40,7 +40,7 @@ export { readBotTurn, toOtherChat }
 export type ReceivingBot = {
   bot: Bot
   via: 'alias' | 'address'
-  chat: OrcaSessionId | null
+  chat: LanySessionId | null
   newChat?: boolean
 }
 
@@ -56,7 +56,7 @@ type AddressReach =
 /** What an address may reach, decided without waiting: a bot by name (an unknown name is refused), a
  *  Run a bot's chat coordinates, or a session to look up. A Run's own workers mail it as ever. */
 export function botAddressReach(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   db: OrchestrationDb,
   to: string,
   sender: OrchestrationCallerIdentity,
@@ -80,9 +80,9 @@ export function botAddressReach(
     const member =
       db.getActiveDispatchForIdentity(sender.address, sender.paneKey ?? undefined)?.run_id === runId
     const run = member ? undefined : db.getRun(runId)
-    const coordinator = run ? currentRunCoordinatorOrcaSessionId(run) : null
+    const coordinator = run ? currentRunCoordinatorLanySessionId(run) : null
     const bot = coordinator ? botOfSession(runtime.bots, coordinator) : null
-    const chat = coordinator && isOrcaSessionId(coordinator) ? coordinator : null
+    const chat = coordinator && isLanySessionId(coordinator) ? coordinator : null
     return bot ? { kind: 'bot', receiving: { bot, via: 'address', chat } } : { kind: 'none' }
   }
   return mayNameSession(to) ? { kind: 'session' } : { kind: 'none' }
@@ -90,7 +90,7 @@ export function botAddressReach(
 
 /** Whether an address could reach a bot; decided without waiting, so other mail is stored as before. */
 export function mayReachBot(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   to: string,
   sender: OrchestrationCallerIdentity
 ): boolean {
@@ -99,7 +99,7 @@ export function mayReachBot(
 
 /** The bot an address reaches, or null when it reaches no bot. */
 export async function receivingBot(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   reach: AddressReach,
   to: string
 ): Promise<ReceivingBot | null> {
@@ -158,9 +158,9 @@ export function creatorSession(
     dispatch = creator
   }
   return {
-    sessionId: dispatch.creator_orca_session_id,
+    sessionId: dispatch.creator_lany_session_id,
     dispatchId,
-    terminalCreated: dispatch.creator_orca_session_id === null && dispatch.creator_handle !== null
+    terminalCreated: dispatch.creator_lany_session_id === null && dispatch.creator_handle !== null
   }
 }
 
@@ -183,7 +183,7 @@ export type ActingMail = {
 /** Who the sender acts for; null for a bot's own worker, or its background job, mailing its own chat:
  *  that is ordinary mail. */
 export async function readActingSender(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   db: OrchestrationDb,
   callerSessionId: string | undefined,
   mail: ActingMail,
@@ -215,7 +215,7 @@ export async function readActingSender(
 }
 
 async function readOwnActingSender(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   db: OrchestrationDb,
   callerSessionId: string | undefined,
   sender: OrchestrationCallerIdentity,

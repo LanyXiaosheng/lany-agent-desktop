@@ -25,7 +25,7 @@ vi.mock('@/components/settings/host-scope/host-settings-read', () => ({
 describe('GiteaServerUrlForm (STA-21664, STA-21666)', () => {
   const originalUpdateSettingsOrThrow = useAppStore.getState().updateSettingsOrThrow
   const originalSettings = useAppStore.getState().settings
-  const baseSettings = getDefaultSettings('/home/orca')
+  const baseSettings = getDefaultSettings('/home/lany')
 
   beforeEach(() => {
     mocks.callRuntimeRpc.mockReset()
@@ -199,9 +199,9 @@ describe('GiteaServerUrlForm (STA-21664, STA-21666)', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('shows an override indicator when ORCA_GITEA_API_BASE_URL takes precedence', () => {
+  it('shows an override indicator when LANY_GITEA_API_BASE_URL takes precedence', () => {
     render(<GiteaServerUrlForm target={{ kind: 'local' }} envOverrideActive onSaved={vi.fn()} />)
-    expect(screen.getByText('ORCA_GITEA_API_BASE_URL')).toBeTruthy()
+    expect(screen.getByText('LANY_GITEA_API_BASE_URL')).toBeTruthy()
     expect(screen.getByText(/overrides the URL saved in Settings/i)).toBeTruthy()
   })
 

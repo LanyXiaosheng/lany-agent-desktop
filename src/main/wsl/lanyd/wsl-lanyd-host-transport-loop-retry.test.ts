@@ -1,9 +1,9 @@
 import { spawn as spawnChild } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
-import type { PipedProcessSpawner } from '@orca/process-host/process-spec'
+import type { PipedProcessSpawner } from '@lany/process-host/process-spec'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { WSL_COMMAND_LOOP_ARGV0 } from '../execution/wsl-command-loop'
-import { createWslOrcadHostTransport } from './wsl-lanyd-host-transport'
+import { createWslLanydHostTransport } from './wsl-lanyd-host-transport'
 import { fenceTransportOnStop, openWslConnectStopFence } from './wsl-lanyd-connect-stop-fence'
 import { WslDistroNotRunningError } from './wsl-lanyd-connection-errors'
 import type { WslDistroGateNote } from '../discovery/wsl-background-distro-gate'
@@ -33,7 +33,7 @@ function coldBootTransport(onLoopSpawn: (attempt: number) => void = () => {}) {
     const guest = args.slice(args.indexOf('--exec') + 1)
     return spawnChild(guest[0], guest.slice(1), { stdio: 'pipe' })
   }
-  const base = createWslOrcadHostTransport({
+  const base = createWslLanydHostTransport({
     target: { kind: 'wsl', id: 'wsl:Ubuntu', distro: 'Ubuntu', label: 'Ubuntu' },
     spawn,
     user: null,

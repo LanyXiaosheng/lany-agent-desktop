@@ -200,7 +200,7 @@ it('does not stamp duplicate continued-outside dividers across consecutive exter
   const live = await harness.openForWrite()
   await seedCompletedNativeTurn(live, {
     sessionId,
-    clientMessageId: 'msg-orca-2',
+    clientMessageId: 'msg-lany-2',
     prompt: 'Back in Lany Agent',
     reply: 'Handled in Lany Agent.',
     turnIndex: 2

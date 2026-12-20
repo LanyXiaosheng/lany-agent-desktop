@@ -2,11 +2,11 @@ import type React from 'react'
 import { Folder, Server, SquareTerminal, Terminal } from 'lucide-react'
 import { Trans } from 'react-i18next'
 import type {
-  OrcaUninstallAgentEntry,
-  OrcaUninstallPath,
-  OrcaUninstallPlan,
-  OrcaUninstallSimpleEntry,
-  OrcaUninstallStep
+  LanyUninstallAgentEntry,
+  LanyUninstallPath,
+  LanyUninstallPlan,
+  LanyUninstallSimpleEntry,
+  LanyUninstallStep
 } from '../../../../../../shared/uninstall/lany-uninstall-types'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
@@ -15,8 +15,8 @@ import { cn } from '@/lib/class-names'
 import { i18n } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
-import { isOrcaUninstallProblem } from './lany-uninstall-plan-state'
-import { getOrcaUninstallSlotKind } from './LanyUninstallStatus'
+import { isLanyUninstallProblem } from './lany-uninstall-plan-state'
+import { getLanyUninstallSlotKind } from './LanyUninstallStatus'
 import {
   ExpandableRow,
   isStepBusy,
@@ -28,12 +28,12 @@ import {
   useAutoExpand,
   type RowsModel
 } from './LanyUninstallRowLayout'
-import { OrcaUninstallHostSubRows } from './LanyUninstallHostRows'
-import { orcaUninstallRetryKey } from './use-lany-uninstall'
+import { LanyUninstallHostSubRows } from './LanyUninstallHostRows'
+import { lanyUninstallRetryKey } from './use-lany-uninstall'
 
 /** "8 agents and 1 SSH host": what the hooks row covers, or null when only scripts are left. */
-export function describeOrcaUninstallHookTargets(
-  plan: OrcaUninstallPlan,
+export function describeLanyUninstallHookTargets(
+  plan: LanyUninstallPlan,
   t: Translate,
   intlLocale: string
 ): string | null {
@@ -67,14 +67,14 @@ function HookRows({ model }: { model: RowsModel }): React.JSX.Element | null {
   const scripts = model.plan?.hookScripts ?? null
   const hosts = model.plan?.hosts ?? []
   const [expanded, toggle] = useAutoExpand(
-    agents.some((entry) => isOrcaUninstallProblem(entry.state)) ||
-      (scripts !== null && isOrcaUninstallProblem(scripts.state)) ||
-      hosts.some((entry) => isOrcaUninstallProblem(entry.state))
+    agents.some((entry) => isLanyUninstallProblem(entry.state)) ||
+      (scripts !== null && isLanyUninstallProblem(scripts.state)) ||
+      hosts.some((entry) => isLanyUninstallProblem(entry.state))
   )
   if (!model.plan || (agents.length === 0 && !scripts && hosts.length === 0)) {
     return null
   }
-  const targets = describeOrcaUninstallHookTargets(model.plan, t, intlLocale)
+  const targets = describeLanyUninstallHookTargets(model.plan, t, intlLocale)
   const hidden = agents.length - VISIBLE_AGENT_LOGOS
   return (
     <>
@@ -108,25 +108,25 @@ function HookRows({ model }: { model: RowsModel }): React.JSX.Element | null {
             <AgentSubRow key={entry.agent} model={model} entry={entry} />
           ))}
           {scripts ? <HookScriptsSubRow model={model} entry={scripts} /> : null}
-          <OrcaUninstallHostSubRows model={model} />
+          <LanyUninstallHostSubRows model={model} />
         </div>
       ) : null}
     </>
   )
 }
 
-function HookPath({ entry }: { entry: OrcaUninstallPath }): React.JSX.Element {
+function HookPath({ entry }: { entry: LanyUninstallPath }): React.JSX.Element {
   const t = useTranslate()
-  if (!entry.orcaData) {
+  if (!entry.lanyData) {
     return <span className="block">{entry.path}</span>
   }
   const place =
-    entry.orcaData.kind === 'codex-account'
+    entry.lanyData.kind === 'codex-account'
       ? t('settings.uninstall.path.codexAccount', 'Lany Agent-managed Codex account')
       : t('settings.uninstall.path.appData', 'Lany Agent app data')
   return (
     <span className="block" title={entry.path}>
-      <span className="font-sans">{place}</span> · {entry.orcaData.relative}
+      <span className="font-sans">{place}</span> · {entry.lanyData.relative}
     </span>
   )
 }
@@ -136,14 +136,14 @@ function AgentSubRow({
   entry
 }: {
   model: RowsModel
-  entry: OrcaUninstallAgentEntry
+  entry: LanyUninstallAgentEntry
 }): React.JSX.Element {
   const t = useTranslate()
   const agent = isTuiAgent(entry.agent) ? entry.agent : null
   const running =
     (model.runningStep === 'agent-hooks' && entry.state === 'present') ||
-    model.retrying.has(orcaUninstallRetryKey('agent-hooks', entry.agent))
-  const kind = getOrcaUninstallSlotKind([entry.state], running)
+    model.retrying.has(lanyUninstallRetryKey('agent-hooks', entry.agent))
+  const kind = getLanyUninstallSlotKind([entry.state], running)
   return (
     <div className={SUB_ROW_CLASS}>
       <AgentIcon agent={agent} size={14} />
@@ -173,17 +173,17 @@ function AgentSubRow({
 }
 
 // The scripts are what the agents' hook entries run, and a host's step only turns its hooks off.
-const HOOK_STEPS: readonly OrcaUninstallStep[] = ['agent-hooks', 'hook-scripts', 'ssh-hosts']
+const HOOK_STEPS: readonly LanyUninstallStep[] = ['agent-hooks', 'hook-scripts', 'ssh-hosts']
 
 function HookScriptsSubRow({
   model,
   entry
 }: {
   model: RowsModel
-  entry: OrcaUninstallSimpleEntry
+  entry: LanyUninstallSimpleEntry
 }): React.JSX.Element {
   const t = useTranslate()
-  const kind = getOrcaUninstallSlotKind([entry.state], isStepBusy(model, 'hook-scripts'))
+  const kind = getLanyUninstallSlotKind([entry.state], isStepBusy(model, 'hook-scripts'))
   return (
     <div className={SUB_ROW_CLASS}>
       <Folder className="size-3.5 text-muted-foreground" />
@@ -220,8 +220,8 @@ function SimpleStepRow({
   meta
 }: {
   model: RowsModel
-  step: OrcaUninstallStep
-  entry: OrcaUninstallSimpleEntry | null
+  step: LanyUninstallStep
+  entry: LanyUninstallSimpleEntry | null
   icon: React.ReactNode
   label: React.ReactNode
   mono: boolean
@@ -263,7 +263,7 @@ function SimpleStepRow({
 }
 
 /** One row per part of the plan, in run order, with the same rules and inset as the card. */
-export function OrcaUninstallRows({ model }: { model: RowsModel }): React.JSX.Element | null {
+export function LanyUninstallRows({ model }: { model: RowsModel }): React.JSX.Element | null {
   const t = useTranslate()
   const plan = model.plan
   if (!plan) {

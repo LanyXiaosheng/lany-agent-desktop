@@ -1,8 +1,8 @@
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/lany-session-address-prefix'
 
-// Copy Tab ID copies the workspace tab id (`orcaTabId`), while `--terminal`/`--to` expect a
+// Copy Tab ID copies the workspace tab id (`lanyTabId`), while `--terminal`/`--to` expect a
 // terminal handle and `agent show`/`read`/`send` expect a Lany Agent session id.
 
 type InventoryTab =
@@ -32,12 +32,12 @@ function copiedField(value: string, key: string): string | null {
   return null
 }
 
-/** The tab id of a pasted reference: its `orcaTabId` line, or the value itself when unlabeled. */
+/** The tab id of a pasted reference: its `lanyTabId` line, or the value itself when unlabeled. */
 export function copiedTabValue(value: string): string {
-  return copiedField(value, 'orcaTabId') ?? value.trim()
+  return copiedField(value, 'lanyTabId') ?? value.trim()
 }
 
-/** A pasted Copy Tab ID block, `orcaTabId: <id>` line, or padded id reads as the bare, lower-case UUID. */
+/** A pasted Copy Tab ID block, `lanyTabId: <id>` line, or padded id reads as the bare, lower-case UUID. */
 function copiedTabId(value: string): string | null {
   const id = copiedTabValue(value)
   return TAB_ID_RE.test(id) ? id.toLowerCase() : null
@@ -69,7 +69,7 @@ const CHAT_TAB_PREFIXES = ['structured-agent-session-', 'agent-session:']
 /** The chat session a copied chat tab id names, read from the id itself; null for anything else. */
 export function chatSessionForTabId(value: string): string | null {
   // Reopened chat tabs do not embed the session id, so the block's own line wins.
-  const copiedSession = copiedField(value, 'orcaSessionId')
+  const copiedSession = copiedField(value, 'lanySessionId')
   if (copiedSession) {
     return copiedSession
   }
@@ -91,7 +91,7 @@ export async function resolveRecipientReference(
 ): Promise<string> {
   const chatSession = chatSessionForTabId(to)
   if (chatSession) {
-    return `${ORCA_SESSION_ADDRESS_PREFIX}${chatSession}`
+    return `${LANY_SESSION_ADDRESS_PREFIX}${chatSession}`
   }
   return options.remote ? to : resolveTerminalReference(client, to, '--to')
 }

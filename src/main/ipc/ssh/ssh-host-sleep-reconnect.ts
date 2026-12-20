@@ -1,4 +1,4 @@
-import { loadedManagedOrcadTunnels } from '../../managed-server/lifecycle/lanyd-managed-loaded-state'
+import { loadedManagedLanydTunnels } from '../../managed-server/lifecycle/lanyd-managed-loaded-state'
 import { getSshConnectionManager } from '../../ssh/targets/ssh-target-registry'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { sshDesktopHost } from '../../ssh/application/ssh-desktop-host'
@@ -17,7 +17,7 @@ export function retrySshConnectionsAfterNetworkReturn(): void {
     console.warn(`[ssh] Retrying ${restarted.length} stalled SSH reconnect(s) after wake/network`)
   }
   const getUserDataPath = registeredGetUserDataPath
-  const tunnels = loadedManagedOrcadTunnels()
+  const tunnels = loadedManagedLanydTunnels()
   if (!getUserDataPath || !tunnels) {
     return
   }

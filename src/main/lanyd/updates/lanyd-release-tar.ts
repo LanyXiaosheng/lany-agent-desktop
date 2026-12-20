@@ -112,7 +112,7 @@ function inspectTar(): Transform {
   })
 }
 
-export async function extractVerifiedOrcadTar(
+export async function extractVerifiedLanydTar(
   archivePath: string,
   tarPath: string,
   extractDir: string,

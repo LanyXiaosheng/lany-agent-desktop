@@ -1,11 +1,11 @@
 import { dirname, isAbsolute, join } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../app-lifecycle/app-environment'
 
-export const ORCA_APP_RESOURCES_PATH_ENV = 'ORCA_APP_RESOURCES_PATH'
-export const ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV = 'ORCA_DESKTOP_BUN_AOT_RUNTIME'
-export const ORCA_DISABLE_BUN_AOT_RUNTIME_ENV = 'ORCA_DISABLE_BUN_AOT_RUNTIME'
+export const LANY_APP_RESOURCES_PATH_ENV = 'LANY_APP_RESOURCES_PATH'
+export const LANY_DESKTOP_BUN_AOT_RUNTIME_ENV = 'LANY_DESKTOP_BUN_AOT_RUNTIME'
+export const LANY_DISABLE_BUN_AOT_RUNTIME_ENV = 'LANY_DISABLE_BUN_AOT_RUNTIME'
 
-const INSTALLED_PATH_SLOT = Symbol.for('orca.runtime.installedBunAotPath')
+const INSTALLED_PATH_SLOT = Symbol.for('lany.runtime.installedBunAotPath')
 
 type InstalledSlot = { [INSTALLED_PATH_SLOT]?: string | null }
 
@@ -26,12 +26,12 @@ export function getInstalledBunAotRuntimePath(): string | null {
 /**
  * Resolves the compiled multi-dispatch `lany-runtime` Bun AOT binary for Desktop helper processes
  * (`daemon-entry`, `daemon-relay-entry`, `session-scanner-service-entry`, `computer-sidecar`,
- * `backend-entry`). Respects `ORCA_DISABLE_BUN_AOT_RUNTIME=1` as an instant kill-switch.
+ * `backend-entry`). Respects `LANY_DISABLE_BUN_AOT_RUNTIME=1` as an instant kill-switch.
  */
 export function resolveDesktopBunAotRuntimePath(
   env: NodeJS.ProcessEnv = process.env
 ): string | null {
-  if (env[ORCA_DISABLE_BUN_AOT_RUNTIME_ENV] === '1') {
+  if (env[LANY_DISABLE_BUN_AOT_RUNTIME_ENV] === '1') {
     return null
   }
   const installed = getInstalledBunAotRuntimePath()
@@ -41,7 +41,7 @@ export function resolveDesktopBunAotRuntimePath(
   if (hasAppEnvironment() && getAppEnvironment().isPackaged()) {
     return null
   }
-  const configured = env[ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV]?.trim()
+  const configured = env[LANY_DESKTOP_BUN_AOT_RUNTIME_ENV]?.trim()
   if (!configured || !isAbsolute(configured)) {
     return null
   }
@@ -56,7 +56,7 @@ export function resolveDesktopAppResourcesPath(
   relocatedExecPath?: string,
   env: NodeJS.ProcessEnv = process.env
 ): string | undefined {
-  const inherited = env[ORCA_APP_RESOURCES_PATH_ENV]?.trim()
+  const inherited = env[LANY_APP_RESOURCES_PATH_ENV]?.trim()
   if (inherited && isAbsolute(inherited)) {
     return inherited
   }
@@ -81,5 +81,5 @@ export function desktopAppResourcesPathEnv(
   env: NodeJS.ProcessEnv = process.env
 ): Record<string, string> {
   const resourcesPath = resolveDesktopAppResourcesPath(relocatedExecPath, env)
-  return resourcesPath ? { [ORCA_APP_RESOURCES_PATH_ENV]: resourcesPath } : {}
+  return resourcesPath ? { [LANY_APP_RESOURCES_PATH_ENV]: resourcesPath } : {}
 }

@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { allowBotChatRestartWake, wakeStructuredMailQueue } from './restored-mail-admission'
 
 const SESSION = 'bot-chat'
-const MAILBOX = `orca_session_id:${SESSION}`
+const MAILBOX = `lany_session_id:${SESSION}`
 
 afterEach(() => allowBotChatRestartWake(null))
 
@@ -26,7 +26,7 @@ function botChat(
       pauses: async () => pauses.map((reason) => ({ reason })),
       list: async () => cards
     },
-    reads: { pendingSubmissions: async () => pending, orcaStopCut: async () => cut },
+    reads: { pendingSubmissions: async () => pending, lanyStopCut: async () => cut },
     write: async (operation: unknown) => {
       steps.push('lift')
       writes.push(operation)

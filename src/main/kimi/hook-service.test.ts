@@ -23,7 +23,7 @@ describe('Kimi hook config ownership', () => {
   let inline: string
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), 'orca-kimi-hooks-'))
+    home = mkdtempSync(join(tmpdir(), 'lany-kimi-hooks-'))
     mkdirSync(join(home, '.kimi-code'))
     configPath = join(home, '.kimi-code', 'config.toml')
     homedirMock.mockReturnValue(home)

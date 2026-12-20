@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ORCA_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { LANY_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { dispatch } from '../dispatch/dispatch'
 import { RuntimeClient } from '../runtime/client'
 import { REPEATED_FLAG_SEPARATOR } from './args'
@@ -18,7 +18,7 @@ import { REPEATED_FLAG_SEPARATOR } from './args'
 // derived name, bot tools connect --finish started a new sign-in, and webhooks calls --call listed
 // every call instead of one.
 function clientWithSpy() {
-  const client = new RuntimeClient('/tmp/orca-unused', 1_000, null, null)
+  const client = new RuntimeClient('/tmp/lany-unused', 1_000, null, null)
   const call = vi.spyOn(client, 'call').mockImplementation(async () => ({
     id: 'req-1',
     ok: true,
@@ -33,7 +33,7 @@ const MIXED_FILES = `report.txt${REPEATED_FLAG_SEPARATOR}`
 const MIXED_LABELS = `bug${REPEATED_FLAG_SEPARATOR}`
 
 describe('empty selector flags', () => {
-  beforeEach(() => vi.stubEnv(ORCA_AGENT_SESSION_ID_ENV, undefined))
+  beforeEach(() => vi.stubEnv(LANY_AGENT_SESSION_ID_ENV, undefined))
   afterEach(() => vi.unstubAllEnvs())
 
   it.each([
@@ -509,11 +509,11 @@ describe('empty selector flags', () => {
   ] as const)('%s rejects a blank --%s', async (_name, flag, path, base, value: string = '') => {
     // Slack verbs and bot reply refuse outside a bot session before they read any flag.
     if (path[0] === 'slack' || (path[0] === 'bot' && path[1] === 'reply')) {
-      vi.stubEnv(ORCA_AGENT_SESSION_ID_ENV, 'session-1')
+      vi.stubEnv(LANY_AGENT_SESSION_ID_ENV, 'session-1')
     }
     // `lany skills share` refuses a forwarded invocation before it reads any flag.
     if (path[0] === 'skills') {
-      vi.stubEnv('ORCA_CLI_CWD', undefined)
+      vi.stubEnv('LANY_CLI_CWD', undefined)
     }
     const { client, call } = clientWithSpy()
     const flags = new Map<string, string | boolean>([...base, [flag, value]])

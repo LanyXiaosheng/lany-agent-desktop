@@ -1,10 +1,10 @@
 import type {
-  OrcadMigrationClientStatePayload,
-  OrcadMigrationUiRoutingState
+  LanydMigrationClientStatePayload,
+  LanydMigrationUiRoutingState
 } from '../../../../../shared/lanyd-migration/lanyd-migration-client-state'
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationManifestSource
+  LanydMigrationCatalogPayload,
+  LanydMigrationManifestSource
 } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type {
   PersistedMobileClientTabSelection,
@@ -14,30 +14,30 @@ import type { WorkspaceSessionState } from '../../../../../shared/workspace-sess
 import { sessionPartitions } from '../sessions/lanyd-source-workspace-session-fragments'
 import { collectCloseIntents } from './lanyd-source-client-browser-intents'
 import {
-  createOrcadMigrationExportScope,
-  orcadMigrationScopeOwnsWholeHost,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationOwnsRepoId,
-  unqualifyOrcadMigrationOwnerKey
+  createLanydMigrationExportScope,
+  lanydMigrationScopeOwnsWholeHost,
+  lanydMigrationOwnerMatchesScope,
+  lanydMigrationOwnsRepoId,
+  unqualifyLanydMigrationOwnerKey
 } from '../catalog/lanyd-source-scope'
 import { paneBelongsToTabs } from '../../../../../shared/workspace-session/workspace-session-pane-ownership'
 
-export type OrcadMigrationSourceClientStateInspection = {
-  payload: OrcadMigrationClientStatePayload | undefined
+export type LanydMigrationSourceClientStateInspection = {
+  payload: LanydMigrationClientStatePayload | undefined
   /** Duplicate closes are folded into the existing workspace-session blocker. */
   blockedCount: number
   /** Presentation state that cannot move stays behind. */
   blockedCounts: { 'saved-port-forward': number }
 }
 
-export function collectOrcadMigrationSourceClientState(
+export function collectLanydMigrationSourceClientState(
   state: PersistedState,
-  source: OrcadMigrationManifestSource,
-  catalog: OrcadMigrationCatalogPayload,
+  source: LanydMigrationManifestSource,
+  catalog: LanydMigrationCatalogPayload,
   destinationEnvironmentId: string | undefined,
   eligibleSession: WorkspaceSessionState | undefined
-): OrcadMigrationSourceClientStateInspection {
-  const scope = createOrcadMigrationExportScope({ source, catalog, repos: state.repos })
+): LanydMigrationSourceClientStateInspection {
+  const scope = createLanydMigrationExportScope({ source, catalog, repos: state.repos })
   const blockedCounts = { 'saved-port-forward': 0 }
   let blockedCount = 0
   const mobile = collectMobileSelections(state, scope, eligibleSession)
@@ -62,7 +62,7 @@ export function collectOrcadMigrationSourceClientState(
       blockedCount += 1
     }
   )
-  const clientState: OrcadMigrationClientStatePayload = {
+  const clientState: LanydMigrationClientStatePayload = {
     ...(mobile && Object.keys(mobile).length > 0
       ? { mobileClientTabSelectionsByDeviceId: mobile }
       : {}),
@@ -81,14 +81,14 @@ export function collectOrcadMigrationSourceClientState(
 
 function collectMobileSelections(
   state: PersistedState,
-  scope: ReturnType<typeof createOrcadMigrationExportScope>,
+  scope: ReturnType<typeof createLanydMigrationExportScope>,
   session: WorkspaceSessionState | undefined
 ):
-  | NonNullable<OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']>
+  | NonNullable<LanydMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']>
   | undefined {
   const eligible = session ? collectEligibleSessionIdentity(session, scope) : null
   const result: NonNullable<
-    OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
+    LanydMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
   > = {}
   const destinationKeys = new Set<string>()
   for (const [deviceId, selections] of Object.entries(
@@ -96,10 +96,10 @@ function collectMobileSelections(
   )) {
     const projected: Record<string, PersistedMobileClientTabSelection> = {}
     for (const [ownerKey, selection] of Object.entries(selections)) {
-      if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+      if (!lanydMigrationOwnerMatchesScope(ownerKey, scope)) {
         continue
       }
-      const destinationKey = unqualifyOrcadMigrationOwnerKey(ownerKey)
+      const destinationKey = unqualifyLanydMigrationOwnerKey(ownerKey)
       const representable = representableMobileSelection(selection, eligible)
       if (!representable || destinationKeys.has(`${deviceId}\0${destinationKey}`)) {
         continue
@@ -116,25 +116,25 @@ function collectMobileSelections(
 
 function collectUiRouting(
   state: PersistedState,
-  scope: ReturnType<typeof createOrcadMigrationExportScope>,
+  scope: ReturnType<typeof createLanydMigrationExportScope>,
   session: WorkspaceSessionState | undefined
-): OrcadMigrationUiRoutingState | undefined {
+): LanydMigrationUiRoutingState | undefined {
   const ui = state.ui
-  const result: OrcadMigrationUiRoutingState = {}
-  if (ui.lastActiveRepoId && orcadMigrationOwnsRepoId(scope, ui.lastActiveRepoId)) {
+  const result: LanydMigrationUiRoutingState = {}
+  if (ui.lastActiveRepoId && lanydMigrationOwnsRepoId(scope, ui.lastActiveRepoId)) {
     result.lastActiveRepoId = ui.lastActiveRepoId
   }
-  if (ui.lastActiveWorktreeId && orcadMigrationOwnerMatchesScope(ui.lastActiveWorktreeId, scope)) {
-    result.lastActiveWorktreeId = unqualifyOrcadMigrationOwnerKey(ui.lastActiveWorktreeId)
+  if (ui.lastActiveWorktreeId && lanydMigrationOwnerMatchesScope(ui.lastActiveWorktreeId, scope)) {
+    result.lastActiveWorktreeId = unqualifyLanydMigrationOwnerKey(ui.lastActiveWorktreeId)
   }
   const dotfiles = Object.entries(ui.showDotfilesByWorktree ?? {})
-    .filter(([ownerKey]) => orcadMigrationOwnerMatchesScope(ownerKey, scope))
-    .map(([ownerKey, enabled]) => [unqualifyOrcadMigrationOwnerKey(ownerKey), enabled] as const)
+    .filter(([ownerKey]) => lanydMigrationOwnerMatchesScope(ownerKey, scope))
+    .map(([ownerKey, enabled]) => [unqualifyLanydMigrationOwnerKey(ownerKey), enabled] as const)
   if (dotfiles.length > 0) {
     result.showDotfilesByWorktree = Object.fromEntries(dotfiles)
   }
   const dismissed = (ui.setupScriptPromptDismissedRepoIds ?? []).filter((repoId) =>
-    orcadMigrationOwnsRepoId(scope, repoId)
+    lanydMigrationOwnsRepoId(scope, repoId)
   )
   if (dismissed.length > 0) {
     result.setupScriptPromptDismissedRepoIds = dismissed
@@ -166,14 +166,14 @@ function collectUiRouting(
 /** Include source-owned tabs from every partition. */
 function collectSourceOwnedTabIds(
   state: PersistedState,
-  scope: ReturnType<typeof createOrcadMigrationExportScope>
+  scope: ReturnType<typeof createLanydMigrationExportScope>
 ): Set<string> {
   const tabIds = new Set<string>()
   for (const [hostId, session] of sessionPartitions(state, 'local')) {
     for (const [ownerKey, tabs] of Object.entries(session.tabsByWorktree ?? {})) {
       if (
-        (orcadMigrationScopeOwnsWholeHost(scope) && hostId === scope.hostId) ||
-        orcadMigrationOwnerMatchesScope(ownerKey, scope)
+        (lanydMigrationScopeOwnsWholeHost(scope) && hostId === scope.hostId) ||
+        lanydMigrationOwnerMatchesScope(ownerKey, scope)
       ) {
         tabs.forEach((tab) => tabIds.add(tab.id))
       }
@@ -186,23 +186,23 @@ type EligibleSessionIdentity = { tabIds: ReadonlySet<string>; groupIds: Readonly
 
 function collectEligibleSessionIdentity(
   session: WorkspaceSessionState,
-  scope: ReturnType<typeof createOrcadMigrationExportScope>
+  scope: ReturnType<typeof createLanydMigrationExportScope>
 ): EligibleSessionIdentity {
   const tabIds = new Set<string>()
   const groupIds = new Set<string>()
   for (const [ownerKey, tabs] of Object.entries(session.tabsByWorktree ?? {})) {
-    if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+    if (!lanydMigrationOwnerMatchesScope(ownerKey, scope)) {
       continue
     }
     tabs.forEach((tab) => tabIds.add(tab.id))
   }
   for (const [ownerKey, tabs] of Object.entries(session.unifiedTabs ?? {})) {
-    if (orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+    if (lanydMigrationOwnerMatchesScope(ownerKey, scope)) {
       tabs.forEach((tab) => tabIds.add(tab.id))
     }
   }
   for (const [ownerKey, groups] of Object.entries(session.tabGroups ?? {})) {
-    if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+    if (!lanydMigrationOwnerMatchesScope(ownerKey, scope)) {
       continue
     }
     groups.forEach((group) => groupIds.add(group.id))

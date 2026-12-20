@@ -11,16 +11,16 @@ import { appStoreActions } from '@/store/actions'
 async function copySignInLink(link: string): Promise<void> {
   try {
     await window.api.ui.writeClipboardText(link)
-    toast.success(translate('auto.components.OrcaSignInProgress.copied', 'Sign-in link copied'))
+    toast.success(translate('auto.components.LanySignInProgress.copied', 'Sign-in link copied'))
   } catch (error) {
     console.warn('Could not copy the Lany Agent sign-in link:', error)
     toast.error(
-      translate('auto.components.OrcaSignInProgress.copyFailed', 'Could not copy the link.')
+      translate('auto.components.LanySignInProgress.copyFailed', 'Could not copy the link.')
     )
   }
 }
 
-export function OrcaSignInButton({
+export function LanySignInButton({
   children,
   disabled,
   onConnected,
@@ -29,9 +29,9 @@ export function OrcaSignInButton({
   onConnected?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const connect = appStoreActions.connectCurrentOrcaProfile
-  const signingIn = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
-    Boolean(orcaProfileSignInProgress)
+  const connect = appStoreActions.connectCurrentLanyProfile
+  const signingIn = useAppStoreKey('lanyProfileSignInProgress', (lanyProfileSignInProgress) =>
+    Boolean(lanyProfileSignInProgress)
   )
   const mountedRef = useMountedRef()
   return (
@@ -50,7 +50,7 @@ export function OrcaSignInButton({
       {signingIn ? (
         <>
           <Loader2 className="animate-spin" />
-          {t('auto.components.OrcaSignInProgress.signingIn', 'Signing in…')}
+          {t('auto.components.LanySignInProgress.signingIn', 'Signing in…')}
         </>
       ) : (
         children
@@ -59,7 +59,7 @@ export function OrcaSignInButton({
   )
 }
 
-export function OrcaSignInWaitNotice({
+export function LanySignInWaitNotice({
   className,
   cancelLabel
 }: {
@@ -68,8 +68,8 @@ export function OrcaSignInWaitNotice({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const link = useAppStoreKey(
-    'orcaProfileSignInProgress',
-    (orcaProfileSignInProgress) => orcaProfileSignInProgress?.link
+    'lanyProfileSignInProgress',
+    (lanyProfileSignInProgress) => lanyProfileSignInProgress?.link
   )
   if (!link) {
     return null
@@ -83,20 +83,20 @@ export function OrcaSignInWaitNotice({
       )}
     >
       <span className="pr-2">
-        {t('auto.components.OrcaSignInProgress.waiting', 'Waiting for sign-in in your browser')}
+        {t('auto.components.LanySignInProgress.waiting', 'Waiting for sign-in in your browser')}
       </span>
       <span aria-hidden>·</span>
       <Button type="button" variant="link" size="xs" onClick={() => void copySignInLink(link)}>
-        {t('auto.components.OrcaSignInProgress.copyLink', 'Copy sign-in link')}
+        {t('auto.components.LanySignInProgress.copyLink', 'Copy sign-in link')}
       </Button>
       <span aria-hidden>·</span>
       <Button
         type="button"
         variant="link"
         size="xs"
-        onClick={() => void window.api.orcaProfiles.cancelSignIn().catch(() => {})}
+        onClick={() => void window.api.lanyProfiles.cancelSignIn().catch(() => {})}
       >
-        {cancelLabel ?? t('auto.components.OrcaSignInProgress.cancel', 'Cancel')}
+        {cancelLabel ?? t('auto.components.LanySignInProgress.cancel', 'Cancel')}
       </Button>
     </div>
   )

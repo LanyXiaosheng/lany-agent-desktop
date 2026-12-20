@@ -1,9 +1,9 @@
 /** POSIX shell command builders for staged remote lanyd installs serialized against install-lock takeover. */
-import { ORCAD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { LANYD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { WSL_INHERIT_DIRECTORY_COMMAND } from './lanyd-wsl-stage-directories'
-import { ORCAD_LOG_FILENAME } from './lanyd-remote-host-support'
+import { LANYD_LOG_FILENAME } from './lanyd-remote-host-support'
 import type { InstallLockOwnerFile } from './remote-install-lock-commands'
 import { INSTALL_LOCK_FENCE_EXIT_CODE } from './remote-install-lock-holder-commands'
 import { RUNTIME_REF_NODE_PREFIX } from './remote-node-runtime-store-inventory'
@@ -129,8 +129,8 @@ export function prepareRemoteStageCommand(
   const escapedSlot = quotePosixShell(slotDir)
   const escapedLock = quotePosixShell(RELAY_INSTALL_LOCK_NAME)
   const escapedComplete = quotePosixShell(installCompleteFilename)
-  const escapedRuntimeMarker = quotePosixShell(ORCAD_NODE_RUNTIME_MARKER_FILENAME)
-  const escapedLog = quotePosixShell(ORCAD_LOG_FILENAME)
+  const escapedRuntimeMarker = quotePosixShell(LANYD_NODE_RUNTIME_MARKER_FILENAME)
+  const escapedLog = quotePosixShell(LANYD_LOG_FILENAME)
   return [
     `slot=${escapedSlot}; stage="$slot"/${quotePosixShell(stageName)};`,
     acquireInstallStealMutexStatements(owner),
@@ -278,18 +278,18 @@ export function sweepLockedRemotePosixStagesCommand(
 }
 
 /** A fenced install command found another Lany Agent window now owns the install lock. */
-export class OrcadInstallTakenOverError extends Error {
+export class LanydInstallTakenOverError extends Error {
   constructor(cause: unknown) {
     super(
       'Another Lany Agent window took over installing the Lany Agent server in this distro, so this window stopped its own install. Try connecting again.',
       { cause }
     )
-    this.name = 'OrcadInstallTakenOverError'
+    this.name = 'LanydInstallTakenOverError'
   }
 }
 
 /** The guest process holding this install's lock exited mid-install. */
-export class OrcadInstallHolderLostError extends Error {
+export class LanydInstallHolderLostError extends Error {
   constructor(cause: unknown) {
     super(
       'Lany Agent lost track of its own install in this distro, so it stopped. Try connecting again.',
@@ -297,6 +297,6 @@ export class OrcadInstallHolderLostError extends Error {
         cause
       }
     )
-    this.name = 'OrcadInstallHolderLostError'
+    this.name = 'LanydInstallHolderLostError'
   }
 }

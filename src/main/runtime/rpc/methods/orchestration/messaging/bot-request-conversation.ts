@@ -3,8 +3,8 @@
 // request went nowhere.
 import type { Bot } from '../../../../../../shared/bot-types'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLanySessionAddress,
+  isLanySessionId
 } from '../../../../../../shared/agent-session/identity/lany-session-address'
 import {
   closeBotSession,
@@ -15,12 +15,12 @@ import { showBotSessionTab } from '../../../../../bots/bot-session-tab-show'
 import { botRequestChatTitle, type BotRequestRecord } from '../../../../../bots/bot-request-view'
 import { teammateTabListKey } from '../../../../../bots/team-share/teammate-rules'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 
 /** The chat `--chat new` starts in the bot's home; it acts for whom the request is for. A teammate's
  *  is theirs, in their list, whoever else their sending turn was answering. */
 async function requestConversation(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   bot: Bot,
   record: BotRequestRecord,
   from: string,
@@ -49,7 +49,7 @@ async function requestConversation(
  *  a chat opened from the tab bar, whoever it acts for: the owner's Lany Agent holds it either way, in the
  *  list of the `teammate` who sent it, else the owner's. */
 export async function admitInNewChat(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   bot: Bot,
   record: BotRequestRecord,
   from: string,
@@ -91,7 +91,7 @@ export async function admitInNewChat(
 /** The request is already delivered, so a tab that can't be shown only leaves the chat in the bot's
  *  Chats, where it was before; reopening it from there publishes the same tab. */
 async function showConversationTab(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   bot: Bot,
   sessionId: string
 ): Promise<void> {
@@ -101,8 +101,8 @@ async function showConversationTab(
 }
 
 export function sessionAddress(sessionId: string): string {
-  if (!isOrcaSessionId(sessionId)) {
+  if (!isLanySessionId(sessionId)) {
     throw new OrchestrationError('bot_not_found', 'That bot has no conversation to mail.')
   }
-  return formatOrcaSessionAddress(sessionId)
+  return formatLanySessionAddress(sessionId)
 }

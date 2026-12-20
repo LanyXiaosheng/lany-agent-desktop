@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { isPluginWorkerSourcePath } from '../../../../shared/plugins/frames/plugin-frame-source-modules'
 import { pluginModuleCandidatePaths } from '../../source-loading/plugin-module-candidate-paths'
 import { transformPluginSource } from '../../source-loading/plugin-source-sucrase-transform'
-import { isOrcaSpecifier, pluginWorkerOrcaImportMessage } from './plugin-worker-lany-import'
+import { isLanySpecifier, pluginWorkerLanyImportMessage } from './plugin-worker-lany-import'
 
 // Plain-Node entry code: runs in the plugin host process, so no Electron imports.
 
@@ -60,8 +60,8 @@ export function createPluginWorkerSourceHooks(pluginRoot: string): PluginWorkerS
     try {
       return nextResolve(specifier, context)
     } catch (error) {
-      if (isOrcaSpecifier(specifier)) {
-        throw new Error(pluginWorkerOrcaImportMessage(specifier), { cause: error })
+      if (isLanySpecifier(specifier)) {
+        throw new Error(pluginWorkerLanyImportMessage(specifier), { cause: error })
       }
       if (!isRelativeSpecifier(specifier) || !NOT_FOUND_CODES.has(errorCode(error))) {
         throw error
@@ -153,7 +153,7 @@ export function registerPluginWorkerSourceHooks(pluginRoot: string): void {
     name: 'lany-plugin-worker-source-hooks',
     setup(build) {
       build.onResolve({ filter: /^lany(\/|$)/ }, (args) => {
-        throw new Error(pluginWorkerOrcaImportMessage(args.path))
+        throw new Error(pluginWorkerLanyImportMessage(args.path))
       })
       build.onLoad({ filter: /\.tsx$/ }, (args) => {
         const error: NodeJS.ErrnoException = new Error(

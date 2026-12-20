@@ -1,5 +1,5 @@
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
 import {
   MAIN_WINDOW_KEY,
   claimedBotHomesOf,
@@ -7,22 +7,22 @@ import {
 } from '../../shared/window-ownership/window-claims'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { onTeamFeatureBlockChanged } from '../lany-profiles/cloud-auth/active-team-capabilities'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import type { WindowTitleStatusCoordinator } from './window-title-status'
 
 const BOT_NEEDS_YOU_PREFIX = 'bot-needs-you/'
 
 export type BotWindowTitleNeedsYouRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   'onBotsWritten' | 'onClientEvent'
 > & {
   readonly bots: {
     enabled(): boolean
     list(): readonly { readonly id: string; readonly folderWorkspaceId: string }[]
   }
-  readonly botItems: Pick<OrcaRuntimeService['botItems'], 'needsYouCounts'>
+  readonly botItems: Pick<LanyRuntimeService['botItems'], 'needsYouCounts'>
   readonly windowOwnership: Pick<
-    OrcaRuntimeService['windowOwnership'],
+    LanyRuntimeService['windowOwnership'],
     'claimsSnapshot' | 'ownerOf' | 'hasSecondaryClaims'
   >
 }
@@ -146,7 +146,7 @@ export function installBotWindowTitleNeedsYouSync(
   )
 
   const unsubscribeTeamPolicy = onTeamFeatureBlockChanged(
-    ORCA_CLOUD_TEAM_POLICY_FLAGS.bots,
+    LANY_CLOUD_TEAM_POLICY_FLAGS.bots,
     (blocked) => {
       if (blocked) {
         clearAll()

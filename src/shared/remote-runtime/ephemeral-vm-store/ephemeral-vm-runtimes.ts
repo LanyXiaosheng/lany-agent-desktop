@@ -30,7 +30,7 @@ export const EphemeralVmCleanupStatusSchema = lazyZodSchema(() =>
 export type EphemeralVmCleanupStatus = z.infer<typeof EphemeralVmCleanupStatusSchema>
 
 export const EphemeralVmRuntimeConnectionModeSchema = lazyZodSchema(() =>
-  z.enum(['orca-server', 'ssh'])
+  z.enum(['lany-server', 'ssh'])
 )
 
 const EphemeralVmRuntimeRecipeSchema = lazyZodSchema(() =>

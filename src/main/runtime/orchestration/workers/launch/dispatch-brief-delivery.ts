@@ -1,11 +1,11 @@
 import { workerStartOptions } from './worker-launch-observation'
 import { workerSettings } from '../../../../../shared/orchestration/workers/worker-settings'
 import type { AgentLaunchProfileSettings } from '../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
+import { formatLanySessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
 import { buildWindowsDispatchBriefPointer } from '../../../../../shared/orchestration/workers/dispatch-brief-pointer'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import type { RpcContext } from '../../../rpc/core'
-import { orcaSessionIdOrHandle } from '../../addressing/orchestration-party'
+import { lanySessionIdOrHandle } from '../../addressing/orchestration-party'
 import { parseDispatchBriefContext } from '../../db/dispatch-context/dispatch-brief'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow, TaskRow } from '../../db/orchestration-records'
@@ -67,7 +67,7 @@ export function buildWindowsDispatchBriefPointerForTarget(
 
 /** Build the exact preamble + task text for `orchestration.brief` from persisted orchestration state. */
 export function buildStoredDispatchBriefPreamble(args: {
-  runtime: Pick<OrcaRuntimeService, 'getNestedWorkerMaxDepth' | 'getTerminalOrchestrationCliTarget'>
+  runtime: Pick<LanyRuntimeService, 'getNestedWorkerMaxDepth' | 'getTerminalOrchestrationCliTarget'>
   db: OrchestrationDb
   dispatch: DispatchContextRow
   task: TaskRow
@@ -79,12 +79,12 @@ export function buildStoredDispatchBriefPreamble(args: {
   const taskSpec =
     briefContext?.taskSpecOverride ??
     (briefContext?.extraSpec ? `${task.spec}\n\n${briefContext.extraSpec}` : task.spec)
-  const workerHandle = dispatch.assignee_orca_session_id
-    ? formatOrcaSessionAddress(dispatch.assignee_orca_session_id)
-    : orcaSessionIdOrHandle(dispatch.assignee_handle ?? 'worker', db)
-  const coordinatorHandle = dispatch.creator_orca_session_id
-    ? formatOrcaSessionAddress(dispatch.creator_orca_session_id)
-    : orcaSessionIdOrHandle(
+  const workerHandle = dispatch.assignee_lany_session_id
+    ? formatLanySessionAddress(dispatch.assignee_lany_session_id)
+    : lanySessionIdOrHandle(dispatch.assignee_handle ?? 'worker', db)
+  const coordinatorHandle = dispatch.creator_lany_session_id
+    ? formatLanySessionAddress(dispatch.creator_lany_session_id)
+    : lanySessionIdOrHandle(
         briefContext?.coordinatorHandle ?? dispatch.creator_handle ?? 'coordinator',
         db
       )
@@ -124,7 +124,7 @@ export function buildStoredDispatchBriefPreamble(args: {
 export function authorizeDispatchBriefAccess(args: {
   dispatch: DispatchContextRow
   db: OrchestrationDb
-  runtime: Pick<OrcaRuntimeService, 'getTerminalPaneKey' | 'verifyOrchestrationCompatibilityCaller'>
+  runtime: Pick<LanyRuntimeService, 'getTerminalPaneKey' | 'verifyOrchestrationCompatibilityCaller'>
   ctx: Pick<
     RpcContext,
     | 'orchestrationCaller'
@@ -144,17 +144,17 @@ export function authorizeDispatchBriefAccess(args: {
     return { stampFetched: false }
   }
   if (caller) {
-    const sessionId = caller.orcaSessionId
+    const sessionId = caller.lanySessionId
     if (
-      dispatch.assignee_orca_session_id === sessionId ||
+      dispatch.assignee_lany_session_id === sessionId ||
       dispatch.assignee_handle === caller.address
     ) {
       return { stampFetched: true }
     }
     const run = db.getRun(dispatch.run_id)
     if (
-      dispatch.creator_orca_session_id === sessionId ||
-      run?.coordinator_orca_session_id === sessionId
+      dispatch.creator_lany_session_id === sessionId ||
+      run?.coordinator_lany_session_id === sessionId
     ) {
       return { stampFetched: false }
     }
@@ -199,6 +199,6 @@ export function authorizeDispatchBriefAccess(args: {
     )
   }
 
-  // Shells that stripped ORCA_* env vars (e.g. cmd.exe with core env inherit) have no caller identity.
+  // Shells that stripped LANY_* env vars (e.g. cmd.exe with core env inherit) have no caller identity.
   return { stampFetched: true }
 }

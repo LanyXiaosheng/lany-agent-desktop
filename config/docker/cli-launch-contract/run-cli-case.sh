@@ -3,13 +3,13 @@
 set -uo pipefail
 
 case_name=${1:?launch case is required}
-extracted_root=${ORCA_TEST_EXTRACTED_ROOT:-/artifacts/squashfs-root}
+extracted_root=${LANY_TEST_EXTRACTED_ROOT:-/artifacts/squashfs-root}
 launcher="$extracted_root/resources/bin/lany-ide"
-command_timeout_seconds=${ORCA_TEST_COMMAND_TIMEOUT_SECONDS:-60}
+command_timeout_seconds=${LANY_TEST_COMMAND_TIMEOUT_SECONDS:-60}
 
 if ((EUID == 0)); then
   # Reproduce extracted AppImage sandbox ownership as an unprivileged user.
-  exec runuser --user orca --preserve-environment -- "$0" "$@"
+  exec runuser --user lany --preserve-environment -- "$0" "$@"
 fi
 
 # Guard the restricted-userns precondition instead of accepting a false pass.
@@ -34,9 +34,9 @@ case "$case_name" in
   # The bundled launcher must stay in Electron's node mode.
   nofuse-userns-bundled-status)
     # The unprivileged runner inherits HOME=/root; an unreadable profile does not prove absence.
-    ORCA_USER_DATA_PATH=$(mktemp -d) || exit 91
-    export ORCA_USER_DATA_PATH
-    trap 'rmdir -- "$ORCA_USER_DATA_PATH"' EXIT
+    LANY_USER_DATA_PATH=$(mktemp -d) || exit 91
+    export LANY_USER_DATA_PATH
+    trap 'rmdir -- "$LANY_USER_DATA_PATH"' EXIT
     command=("$launcher" status)
     ;;
   # Direct binaries must hand off before Ozone initializes.

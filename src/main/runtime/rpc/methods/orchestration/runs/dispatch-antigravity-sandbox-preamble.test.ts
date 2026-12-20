@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { OrcaRuntimeService } from '../../../../lany-runtime'
+import { LanyRuntimeService } from '../../../../lany-runtime'
 import { partialRuntimeStore } from '../../../../construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../../../../terminal/layout/bind-first-pane.test-fixture'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -15,7 +15,7 @@ import { buildDispatchPreamble } from '../../../../orchestration/workers/launch/
 import { deliverWorkerDispatchPreamble } from '../worker/start/readiness/deliver-worker-dispatch-preamble'
 import type { TerminalAgent } from '../../../../../../shared/agent-status/identity/terminal-agent'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
-import { getOrcaDispatchBriefPointerDispatchId } from '../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
+import { getLanyDispatchBriefPointerDispatchId } from '../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
 import { parseDispatchBriefContext } from '../../../../orchestration/db/dispatch-context/dispatch-brief'
 
 const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')!
@@ -32,7 +32,7 @@ const WORKER_LEAF_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const WORKER_PANE_KEY = `${WORKER_TAB_ID}:${WORKER_LEAF_ID}`
 const WORKTREE_ID = 'repo_1::/tmp/wt'
 
-class TestRuntime extends OrcaRuntimeService {
+class TestRuntime extends LanyRuntimeService {
   setPtyAgents(
     ptyId: string,
     agents: { foregroundAgent?: TerminalAgent | null; launchAgent?: TuiAgent | null }
@@ -189,7 +189,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(bypassSection).toContain('with the terminal sandbox bypassed (`BypassSandbox: true`)')
     expect(bypassSection).not.toContain('such as')
     expect(bypassSection).not.toContain('Run `lany-dev` commands')
-    expect(bypassSection).not.toContain('Run `orca` commands')
+    expect(bypassSection).not.toContain('Run `lany` commands')
   })
 
   it('omits the sandbox bypass when live foreground codex overrides stale cached antigravity PTY fields, without an extra foreground read', async () => {
@@ -244,7 +244,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
         `from Lany Agent by running \`lany-dev orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
         'then follow it.'
     )
-    expect(getOrcaDispatchBriefPointerDispatchId(agy.delivered[0])).toBe(agyReceipt.dispatchId)
+    expect(getLanyDispatchBriefPointerDispatchId(agy.delivered[0])).toBe(agyReceipt.dispatchId)
     // The coordinator still gets the full preamble, bypass wording included.
     expect(agyReceipt.preamble).toContain('=== CLI COMMANDS ===')
     expect(agyReceipt.preamble).toContain('BypassSandbox: true')
@@ -268,7 +268,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     )
 
     expect(codex.delivered).toHaveLength(1)
-    expect(getOrcaDispatchBriefPointerDispatchId(codex.delivered[0])).toBe(codexReceipt.dispatchId)
+    expect(getLanyDispatchBriefPointerDispatchId(codex.delivered[0])).toBe(codexReceipt.dispatchId)
     expect(codexReceipt.preamble).not.toContain('BypassSandbox')
     expect(
       parseDispatchBriefContext(
@@ -325,7 +325,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(receiptB.preamble).toContain('BypassSandbox: true')
   })
 
-  it('does not let the shared process basename `orca` override cached antigravity', async () => {
+  it('does not let the shared process basename `lany` override cached antigravity', async () => {
     const { db, ctx, activeRunId } = setupReusedTerminal({
       foregroundProcess: 'lany',
       cachedLaunchAgent: 'antigravity'
@@ -488,7 +488,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
       'Run only these `lany orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
     )
     expect(bypassSection).not.toContain('such as')
-    expect(bypassSection).not.toContain('Run `orca` commands')
+    expect(bypassSection).not.toContain('Run `lany` commands')
     expect(bypassSection).not.toContain('worker-start')
     expect(bypassSection).not.toContain('plugin')
 

@@ -6,8 +6,8 @@ import {
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import '../../../../../shared/lany-profiles/constants'
-import { ORCA_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
-import { getOrcaProfileBrowserDefaultPartition } from '../../../../../shared/lany-profiles/lany-profiles'
+import { LANY_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
+import { getLanyProfileBrowserDefaultPartition } from '../../../../../shared/lany-profiles/lany-profiles'
 import { resolveNewBrowserTabProfile } from '@/store/slices/browser/profiles/browser-new-tab-profile'
 
 function createPartitionResolver(
@@ -20,9 +20,9 @@ function createPartitionResolver(
   const defaultPartition =
     profiles.get('default')?.partition ??
     (hostId === LOCAL_EXECUTION_HOST_ID
-      ? ((state.activeOrcaProfileId
-          ? getOrcaProfileBrowserDefaultPartition(state.activeOrcaProfileId)
-          : null) ?? ORCA_BROWSER_PARTITION)
+      ? ((state.activeLanyProfileId
+          ? getLanyProfileBrowserDefaultPartition(state.activeLanyProfileId)
+          : null) ?? LANY_BROWSER_PARTITION)
       : null)
   return (id, explicit) => {
     if (explicit) {

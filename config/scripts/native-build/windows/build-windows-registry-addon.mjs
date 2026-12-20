@@ -5,8 +5,8 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { runProcessSync } from '@orca/process-host'
-import { ORCAD_WINDOWS_REGISTRY_FILENAME } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
+import { runProcessSync } from '@lany/process-host'
+import { LANYD_WINDOWS_REGISTRY_FILENAME } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
 
 const { PE_MACHINE, describePeMachine, readPeMachine } = createRequire(import.meta.url)(
   './windows-pe-machine.cjs'
@@ -18,7 +18,7 @@ const WINDOWS_REGISTRY_CONTRACT_VERSION = 2
 const SUPPORTED_ARCHES = ['x64', 'arm64']
 
 export function windowsRegistryAddonOutput(root, arch) {
-  return join(root, '.build', 'windows-registry', arch, ORCAD_WINDOWS_REGISTRY_FILENAME)
+  return join(root, '.build', 'windows-registry', arch, LANYD_WINDOWS_REGISTRY_FILENAME)
 }
 
 /**

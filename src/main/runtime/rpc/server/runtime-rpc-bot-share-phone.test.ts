@@ -11,9 +11,9 @@ import type { Bot } from '../../../../shared/bot-types'
 import { openBotTeamShareOffer } from '../../../../shared/bots/bot-team-share-seal'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import type { ConnectorCloud } from '../../../connector-cloud/connector-cloud'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import type { BotShareDevice } from './pairing/bot-share-device-store'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LanyRuntimeRpcServer } from './runtime-rpc'
 import {
   BotShareProvisionedPhone,
   SharedBotPhoneGrant
@@ -30,7 +30,7 @@ withTeamSharingOn()
 const b64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64')
 const HASH = 'h'.repeat(43)
 
-class PhoneShareServer extends OrcaRuntimeRpcServer {
+class PhoneShareServer extends LanyRuntimeRpcServer {
   callAs(device: BotShareDevice, method: string, params: unknown): Promise<unknown> {
     return this.callAsBotShareDevice(device, method, params)
   }
@@ -70,8 +70,8 @@ async function fakeCloudCall(
 }
 
 beforeEach(async () => {
-  userDataPath = mkdtempSync(join(tmpdir(), 'orca-share-phone-'))
-  const runtime = new OrcaRuntimeService()
+  userDataPath = mkdtempSync(join(tmpdir(), 'lany-share-phone-'))
+  const runtime = new LanyRuntimeService()
   bot = {
     id: 'bot-1',
     shares: [
@@ -258,7 +258,7 @@ describe('sharing off for this account', () => {
     const computer = await teammateComputer()
     const { deviceId } = await provision(computer, phoneAsk().params)
     const devices = server.getBotShareDevices()!
-    delete process.env.ORCA_TEST_TEAM_SHARING
+    delete process.env.LANY_TEST_TEAM_SHARING
 
     expect(devices.lookupDeviceKey(computer.deviceId).kind).toBe('refused')
     expect(devices.lookupDeviceKey(deviceId).kind).toBe('refused')
@@ -275,7 +275,7 @@ describe('sharing off for this account', () => {
     expect(provisioned).toMatchObject({ ok: false, error: { message: 'shared_bot_phone_refused' } })
     expect(devices.list().map((device) => device.deviceId)).toEqual([computer.deviceId, deviceId])
 
-    process.env.ORCA_TEST_TEAM_SHARING = '1'
+    process.env.LANY_TEST_TEAM_SHARING = '1'
     expect(devices.lookupDeviceKey(computer.deviceId).kind).toBe('found')
   })
 })

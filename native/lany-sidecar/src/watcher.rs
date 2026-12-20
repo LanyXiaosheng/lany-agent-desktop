@@ -280,7 +280,7 @@ pub fn run_watch_loop() -> io::Result<()> {
     let canary = match DeliveryCanary::start(emitter.clone()) {
         CanaryStart::Started(c) => Some(c),
         CanaryStart::Disabled => {
-            // Standalone CLI/test mode without ORCA_WATCHER_CANARY_DIR reports ready immediately.
+            // Standalone CLI/test mode without LANY_WATCHER_CANARY_DIR reports ready immediately.
             emitter.set_canary_health(DeliveryHealthState::Healthy);
             None
         }
@@ -373,7 +373,7 @@ pub fn run_watch_loop() -> io::Result<()> {
                 let canary_ref = canary.clone();
                 let setup_ref = setup.clone();
                 let spawn_res = thread::Builder::new()
-                    .name(format!("orca-sub-{id}"))
+                    .name(format!("lany-sub-{id}"))
                     .spawn(move || {
                         let cancel = setup_ref.cancel.clone();
                         let res = start_subscription(
@@ -683,7 +683,7 @@ fn start_subscription(
         canary,
     };
     let coalescer_handle = match thread::Builder::new()
-        .name(format!("orca-watch-{id}"))
+        .name(format!("lany-watch-{id}"))
         .spawn(move || {
             run_coalescer(rx, coalescer_cfg);
         }) {
@@ -752,7 +752,7 @@ fn start_subscription(
         canary,
     };
     let coalescer_handle = match thread::Builder::new()
-        .name(format!("orca-watch-{id}"))
+        .name(format!("lany-watch-{id}"))
         .spawn(move || {
             run_coalescer(rx, coalescer_cfg);
         }) {
@@ -1021,7 +1021,7 @@ fn start_subscription(
         canary,
     };
     let coalescer_handle = thread::Builder::new()
-        .name(format!("orca-watch-{id}"))
+        .name(format!("lany-watch-{id}"))
         .spawn(move || {
             run_coalescer(rx, coalescer_cfg);
         })
@@ -1892,7 +1892,7 @@ mod tests {
         use std::time::{SystemTime, UNIX_EPOCH};
 
         let root = std::env::temp_dir().join(format!(
-            "orca-xattr-version-{}-{}",
+            "lany-xattr-version-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -1922,7 +1922,7 @@ mod tests {
         ));
         let before = fs::metadata(&path).unwrap().modified().unwrap();
         assert!(Command::new("/usr/bin/xattr")
-            .args(["-w", "com.orca.watcher-test", "synced"])
+            .args(["-w", "com.lany.watcher-test", "synced"])
             .arg(&path)
             .status()
             .unwrap()

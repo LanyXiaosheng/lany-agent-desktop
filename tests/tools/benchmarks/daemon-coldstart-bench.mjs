@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Orca daemon cold-start benchmark (Windows-focused).
+ * Lany daemon cold-start benchmark (Windows-focused).
  *
  * Reproduces the "daemon was force-killed / machine rebooted" launch path:
  * every daemon pid file (current protocol + all legacy versions) is planted
@@ -179,15 +179,15 @@ function runIteration({ exe, fixtureDir, timeoutMs, lingerMs }) {
     mkdirSync(isolatedHome, { recursive: true })
     const env = {
       ...process.env,
-      ORCA_STARTUP_DIAGNOSTICS: '1',
-      ORCA_E2E_USER_DATA_DIR: fixtureDir,
+      LANY_STARTUP_DIAGNOSTICS: '1',
+      LANY_E2E_USER_DATA_DIR: fixtureDir,
       HOME: isolatedHome,
       USERPROFILE: isolatedHome,
-      ORCA_E2E_HOME_DIR: isolatedHome,
-      ORCA_E2E_HEADLESS: '1'
+      LANY_E2E_HOME_DIR: isolatedHome,
+      LANY_E2E_HEADLESS: '1'
     }
     delete env.CODEX_HOME
-    delete env.ORCA_CODEX_HOME
+    delete env.LANY_CODEX_HOME
     const child = spawn(command, commandArgs, {
       env,
       stdio: ['ignore', 'ignore', 'pipe']
@@ -306,7 +306,7 @@ function formatMs(value) {
 
 async function main() {
   const args = parseArgs(process.argv)
-  const fixtureDir = resolve(join(os.tmpdir(), 'orca-daemon-bench', 'userdata'))
+  const fixtureDir = resolve(join(os.tmpdir(), 'lany-daemon-bench', 'userdata'))
   ensureFixture(fixtureDir)
 
   if (!args.exe && !existsSync(join(repoRoot, 'out', 'main', 'index.js'))) {

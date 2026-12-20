@@ -1,14 +1,14 @@
 import type {
-  OrcaUninstallEntryState,
-  OrcaUninstallPlan,
-  OrcaUninstallRunStepArgs,
-  OrcaUninstallStep
+  LanyUninstallEntryState,
+  LanyUninstallPlan,
+  LanyUninstallRunStepArgs,
+  LanyUninstallStep
 } from './lany-uninstall-types'
 
-export function getOrcaUninstallStepStates(
-  plan: OrcaUninstallPlan,
-  step: OrcaUninstallStep
-): OrcaUninstallEntryState[] {
+export function getLanyUninstallStepStates(
+  plan: LanyUninstallPlan,
+  step: LanyUninstallStep
+): LanyUninstallEntryState[] {
   switch (step) {
     case 'agent-hooks':
       return plan.agents.map((entry) => entry.state)
@@ -25,15 +25,15 @@ export function getOrcaUninstallStepStates(
   }
 }
 
-export function markOrcaUninstallStepFailed(
-  plan: OrcaUninstallPlan,
-  { step, only }: OrcaUninstallRunStepArgs,
+export function markLanyUninstallStepFailed(
+  plan: LanyUninstallPlan,
+  { step, only }: LanyUninstallRunStepArgs,
   detail: string
-): OrcaUninstallPlan {
-  const fail = <T extends { state: OrcaUninstallEntryState; detail: string | null }>(
+): LanyUninstallPlan {
+  const fail = <T extends { state: LanyUninstallEntryState; detail: string | null }>(
     entry: T
   ): T => ({ ...entry, state: 'error', detail })
-  const failListed = <T extends { state: OrcaUninstallEntryState; detail: string | null }>(
+  const failListed = <T extends { state: LanyUninstallEntryState; detail: string | null }>(
     entries: T[],
     idOf: (entry: T) => string
   ): T[] => entries.map((entry) => (only && !only.includes(idOf(entry)) ? entry : fail(entry)))

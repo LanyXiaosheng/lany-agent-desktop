@@ -1,84 +1,84 @@
 /** Keep source authority until durable destination commit. Verify the fenced export before stage/commit; resolve lost replies by catalog reads and persist journal transitions before returning. Never release a committed destination. */
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LanydMigrationCatalogAbortResult,
+  LanydMigrationCatalogReference,
+  LanydMigrationCatalogReferenceAbortResult,
+  LanydMigrationCatalogState,
+  LanydMigrationManifest
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type {
-  OrcadMigrationSnapshotChunkRequest,
-  OrcadMigrationSnapshotChunkResult
+  LanydMigrationSnapshotChunkRequest,
+  LanydMigrationSnapshotChunkResult
 } from '../../../../shared/lanyd-migration/lanyd-migration-scrollback'
 import type {
-  OrcadMigrationBlobChunkRequest,
-  OrcadMigrationBlobChunkResult
+  LanydMigrationBlobChunkRequest,
+  LanydMigrationBlobChunkResult
 } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
 import type {
-  OrcadMigrationSourceCutover,
-  OrcadMigrationSourceCutoverPhase
+  LanydMigrationSourceCutover,
+  LanydMigrationSourceCutoverPhase
 } from '../../../../shared/lanyd-migration/lanyd-migration-source-cutover'
-import { resolveDurableOrcadCatalogMutation } from './lanyd-catalog-durable-mutation'
-import { ORCAD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/lanyd-migration-request'
-import { orcadMigrationRequestFits } from '../catalog/lanyd-migration-request-budget'
-import { computeOrcadMigrationManifestSha256 } from '../../../lanyd/migration/lanyd-migration-manifest-digest'
+import { resolveDurableLanydCatalogMutation } from './lanyd-catalog-durable-mutation'
+import { LANYD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/lanyd-migration-request'
+import { lanydMigrationRequestFits } from '../catalog/lanyd-migration-request-budget'
+import { computeLanydMigrationManifestSha256 } from '../../../lanyd/migration/lanyd-migration-manifest-digest'
 import {
-  listOrcadMigrationSourceCutovers,
-  writeOrcadMigrationSourceCutover
+  listLanydMigrationSourceCutovers,
+  writeLanydMigrationSourceCutover
 } from '../../../persistence/migrating-lanyd-catalog/cutover-journals/lanyd-migration-cutover-journal'
-import type { OrcadMigrationSourceCutoverPort } from './lanyd-migration-source'
+import type { LanydMigrationSourceCutoverPort } from './lanyd-migration-source'
 import {
-  transferOrcadMigrationSnapshots,
-  type OrcadMigrationSnapshotSource
+  transferLanydMigrationSnapshots,
+  type LanydMigrationSnapshotSource
 } from '../transfers/lanyd-migration-snapshot-coordinator'
 import {
-  exportedOrcadMigrationBlobSource,
-  transferOrcadMigrationBlobs
+  exportedLanydMigrationBlobSource,
+  transferLanydMigrationBlobs
 } from '../transfers/lanyd-migration-blob-coordinator'
-import type { OrcadMigrationExportedBlob } from '../../../persistence/migrating-lanyd-catalog/source/catalog/lanyd-migration-manifest-export'
-import type { OrcadMigrationPreflightStore } from '../../../ssh/targets/ssh-target-lanyd-preflight'
+import type { LanydMigrationExportedBlob } from '../../../persistence/migrating-lanyd-catalog/source/catalog/lanyd-migration-manifest-export'
+import type { LanydMigrationPreflightStore } from '../../../ssh/targets/ssh-target-lanyd-preflight'
 import { sshRelayMigrationCutoverPort } from '../../../ssh/migration-source/lanyd-migration-ssh-relay-source'
-import type { SshTargetOrcadClaims } from '../../../ssh/targets/ssh-target-lanyd-claims'
+import type { SshTargetLanydClaims } from '../../../ssh/targets/ssh-target-lanyd-claims'
 
-export type OrcadMigrationDestinationCatalog = {
-  readState: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogState>
-  stage: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogState>
-  commit: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogState>
-  abort: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogAbortResult>
+export type LanydMigrationDestinationCatalog = {
+  readState: (manifest: LanydMigrationManifest) => Promise<LanydMigrationCatalogState>
+  stage: (manifest: LanydMigrationManifest) => Promise<LanydMigrationCatalogState>
+  commit: (manifest: LanydMigrationManifest) => Promise<LanydMigrationCatalogState>
+  abort: (manifest: LanydMigrationManifest) => Promise<LanydMigrationCatalogAbortResult>
   /** Use identity-only abort when the journal's full manifest cannot fit a request. */
   abortByReference: (
-    manifest: OrcadMigrationCatalogReference
-  ) => Promise<OrcadMigrationCatalogReferenceAbortResult>
+    manifest: LanydMigrationCatalogReference
+  ) => Promise<LanydMigrationCatalogReferenceAbortResult>
   stageChunk: (
-    request: OrcadMigrationSnapshotChunkRequest
-  ) => Promise<OrcadMigrationSnapshotChunkResult>
+    request: LanydMigrationSnapshotChunkRequest
+  ) => Promise<LanydMigrationSnapshotChunkResult>
   /** Read fresh before blobs are sent: each blob kind needs its own capability. */
   readCapabilities: () => Promise<readonly string[]>
   stageBlobChunk: (
-    request: OrcadMigrationBlobChunkRequest
-  ) => Promise<OrcadMigrationBlobChunkResult>
+    request: LanydMigrationBlobChunkRequest
+  ) => Promise<LanydMigrationBlobChunkResult>
 }
 
-export type OrcadMigrationCutoverContext = {
+export type LanydMigrationCutoverContext = {
   userDataPath: string
-  store: OrcadMigrationPreflightStore & OrcadMigrationSnapshotSource
-  claims: SshTargetOrcadClaims
-  destination: OrcadMigrationDestinationCatalog
+  store: LanydMigrationPreflightStore & LanydMigrationSnapshotSource
+  claims: SshTargetLanydClaims
+  destination: LanydMigrationDestinationCatalog
   /** Rebuild copied stores for each check so concurrent edits remain visible. */
-  freshSource?: () => OrcadMigrationPreflightStore
+  freshSource?: () => LanydMigrationPreflightStore
   /** The fenced source; defaults to the relay-era SSH target the journal names. */
-  source?: OrcadMigrationSourceCutoverPort
+  source?: LanydMigrationSourceCutoverPort
   now?: () => Date
 }
 
-function cutoverSource(context: OrcadMigrationCutoverContext): OrcadMigrationSourceCutoverPort {
+function cutoverSource(context: LanydMigrationCutoverContext): LanydMigrationSourceCutoverPort {
   return context.source ?? sshRelayMigrationCutoverPort(context)
 }
 
-export async function stageOrcadMigrationDestination(
-  context: OrcadMigrationCutoverContext,
+export async function stageLanydMigrationDestination(
+  context: LanydMigrationCutoverContext,
   migrationId: string
-): Promise<OrcadMigrationSourceCutover> {
+): Promise<LanydMigrationSourceCutover> {
   let cutover = requireCutover(context.userDataPath, migrationId)
   if (cutover.phase === 'destination-committed' || cutover.phase === 'source-retired') {
     return cutover
@@ -89,21 +89,21 @@ export async function stageOrcadMigrationDestination(
   const state =
     read.state === 'committed'
       ? await confirmDurableCommit(destination, cutover.manifest)
-      : await resolveDurableOrcadCatalogMutation(
+      : await resolveDurableLanydCatalogMutation(
           () => destination.stage(cutover.manifest),
           () => destination.readState(cutover.manifest),
           (observed) => observed.state !== 'absent'
         )
   cutover = recordObservedState(context, cutover, state)
   if (state.state === 'staged') {
-    await transferOrcadMigrationSnapshots({
+    await transferLanydMigrationSnapshots({
       source: context.store,
       manifest: cutover.manifest,
       state,
       destination: { readState: destination.readState, stageChunk: destination.stageChunk }
     })
-    await transferOrcadMigrationBlobs({
-      source: exportedOrcadMigrationBlobSource(blobs),
+    await transferLanydMigrationBlobs({
+      source: exportedLanydMigrationBlobSource(blobs),
       manifest: cutover.manifest,
       blobs: blobs.map((blob) => blob.descriptor),
       destination: {
@@ -116,39 +116,39 @@ export async function stageOrcadMigrationDestination(
   return cutover
 }
 
-export async function commitOrcadMigrationDestination(
-  context: OrcadMigrationCutoverContext,
+export async function commitLanydMigrationDestination(
+  context: LanydMigrationCutoverContext,
   migrationId: string
-): Promise<OrcadMigrationSourceCutover> {
-  const staged = await stageOrcadMigrationDestination(context, migrationId)
+): Promise<LanydMigrationSourceCutover> {
+  const staged = await stageLanydMigrationDestination(context, migrationId)
   if (staged.phase !== 'destination-staged') {
     return staged
   }
   assertSourceUnchanged(context, staged)
   const { destination } = context
   // A lost commit reply may hide success; catalog read decides the next step.
-  const state = await resolveDurableOrcadCatalogMutation(
+  const state = await resolveDurableLanydCatalogMutation(
     () => destination.commit(staged.manifest),
     () => destination.readState(staged.manifest),
     (observed) => observed.state === 'committed'
   )
   if (state.state !== 'committed') {
-    throw new Error(`orcad_migration_commit_not_committed:${state.state}`)
+    throw new Error(`lanyd_migration_commit_not_committed:${state.state}`)
   }
   return recordObservedState(context, staged, state)
 }
 
-export type OrcadMigrationAbortResult =
+export type LanydMigrationAbortResult =
   | { outcome: 'released'; evidence: 'catalog-absent' | 'destination-unsupported' }
   | { outcome: 'refused'; code: string; reason: string }
 
 /** Release only on proven destination absence; default drops journal/fence, while delta moves retain the fence. */
-export async function abortOrcadMigrationCutover(
-  context: OrcadMigrationCutoverContext,
+export async function abortLanydMigrationCutover(
+  context: LanydMigrationCutoverContext,
   migrationId: string,
-  release: (cutover: OrcadMigrationSourceCutover) => Promise<void> = (cutover) =>
+  release: (cutover: LanydMigrationSourceCutover) => Promise<void> = (cutover) =>
     cutoverSource(context).releaseFence(cutover)
-): Promise<OrcadMigrationAbortResult> {
+): Promise<LanydMigrationAbortResult> {
   const cutover = requireCutover(context.userDataPath, migrationId)
   if (cutover.phase === 'destination-committed' || cutover.phase === 'source-retired') {
     return committedRefusal()
@@ -157,7 +157,7 @@ export async function abortOrcadMigrationCutover(
   // Older journals can hold oversized manifests, and rolled-back builds drop unknown fields from newer manifests;
   // identity-only abort must still release them.
   if (
-    !orcadMigrationRequestFits({ manifest: cutover.manifest }) ||
+    !lanydMigrationRequestFits({ manifest: cutover.manifest }) ||
     !manifestDigestMatches(cutover.manifest)
   ) {
     const aborted = await destination.abortByReference(cutover.manifest)
@@ -167,7 +167,7 @@ export async function abortOrcadMigrationCutover(
     await release(cutover)
     return { outcome: 'released', evidence: 'catalog-absent' }
   }
-  let state: OrcadMigrationCatalogState
+  let state: LanydMigrationCatalogState
   try {
     state = await destination.readState(cutover.manifest)
   } catch (error) {
@@ -186,7 +186,7 @@ export async function abortOrcadMigrationCutover(
     return committedRefusal()
   }
   if (state.state !== 'absent') {
-    throw new Error(`orcad_migration_abort_not_absent:${state.state}`)
+    throw new Error(`lanyd_migration_abort_not_absent:${state.state}`)
   }
   await release(cutover)
   return { outcome: 'released', evidence: 'catalog-absent' }
@@ -194,46 +194,46 @@ export async function abortOrcadMigrationCutover(
 
 /** Committed reads may be unflushed memory; require the idempotent commit acknowledgement to prove durability. */
 export async function confirmDurableCommit(
-  destination: OrcadMigrationDestinationCatalog,
-  manifest: OrcadMigrationManifest
-): Promise<OrcadMigrationCatalogState> {
+  destination: LanydMigrationDestinationCatalog,
+  manifest: LanydMigrationManifest
+): Promise<LanydMigrationCatalogState> {
   const state = await destination.commit(manifest)
   if (state.state !== 'committed') {
-    throw new Error(`orcad_migration_commit_not_committed:${state.state}`)
+    throw new Error(`lanyd_migration_commit_not_committed:${state.state}`)
   }
   return state
 }
 
 function assertSourceUnchanged(
-  context: OrcadMigrationCutoverContext,
-  cutover: OrcadMigrationSourceCutover
-): OrcadMigrationExportedBlob[] {
+  context: LanydMigrationCutoverContext,
+  cutover: LanydMigrationSourceCutover
+): LanydMigrationExportedBlob[] {
   return cutoverSource(context).verifyFence(cutover)
 }
 
 /** Persist observed state before returning. */
 function recordObservedState(
-  context: OrcadMigrationCutoverContext,
-  cutover: OrcadMigrationSourceCutover,
-  state: OrcadMigrationCatalogState
-): OrcadMigrationSourceCutover {
+  context: LanydMigrationCutoverContext,
+  cutover: LanydMigrationSourceCutover,
+  state: LanydMigrationCatalogState
+): LanydMigrationSourceCutover {
   if (state.state === 'absent') {
-    throw new Error('orcad_migration_destination_catalog_absent')
+    throw new Error('lanyd_migration_destination_catalog_absent')
   }
   if (
     state.migrationId !== cutover.migrationId ||
     state.manifestSha256 !== cutover.manifestSha256
   ) {
-    throw new Error('orcad_migration_destination_state_mismatch')
+    throw new Error('lanyd_migration_destination_state_mismatch')
   }
   if (
     state.state === 'committed' &&
     (state.receipt.migrationId !== cutover.migrationId ||
       state.receipt.manifestSha256 !== cutover.manifestSha256)
   ) {
-    throw new Error('orcad_migration_destination_receipt_mismatch')
+    throw new Error('lanyd_migration_destination_receipt_mismatch')
   }
-  const phase: OrcadMigrationSourceCutoverPhase =
+  const phase: LanydMigrationSourceCutoverPhase =
     state.state === 'committed' ? 'destination-committed' : 'destination-staged'
   if (phase === cutover.phase) {
     return cutover
@@ -242,20 +242,20 @@ function recordObservedState(
     // Never regress a proven commit.
     return cutover
   }
-  const next: OrcadMigrationSourceCutover = {
+  const next: LanydMigrationSourceCutover = {
     ...cutover,
     phase,
     updatedAt: (context.now ?? (() => new Date()))().toISOString()
   }
-  writeOrcadMigrationSourceCutover(context.userDataPath, next)
+  writeLanydMigrationSourceCutover(context.userDataPath, next)
   return next
 }
 
 /** Aborts staging; a failed abort is decided by a re-read, never assumed. */
 export async function abortWithRecovery(
-  destination: OrcadMigrationDestinationCatalog,
-  manifest: OrcadMigrationManifest
-): Promise<OrcadMigrationCatalogState> {
+  destination: LanydMigrationDestinationCatalog,
+  manifest: LanydMigrationManifest
+): Promise<LanydMigrationCatalogState> {
   try {
     return await destination.abort(manifest)
   } catch (abortError) {
@@ -275,29 +275,29 @@ export async function abortWithRecovery(
   }
 }
 
-function requireCutover(userDataPath: string, migrationId: string): OrcadMigrationSourceCutover {
-  const cutover = listOrcadMigrationSourceCutovers(userDataPath).find(
+function requireCutover(userDataPath: string, migrationId: string): LanydMigrationSourceCutover {
+  const cutover = listLanydMigrationSourceCutovers(userDataPath).find(
     (entry) => entry.migrationId === migrationId
   )
   if (!cutover) {
-    throw new Error('orcad_migration_source_cutover_not_found')
+    throw new Error('lanyd_migration_source_cutover_not_found')
   }
   return cutover
 }
 
-function committedRefusal(): OrcadMigrationAbortResult {
+function committedRefusal(): LanydMigrationAbortResult {
   return {
     outcome: 'refused',
-    code: 'orcad_migration_committed_source_cannot_be_released',
+    code: 'lanyd_migration_committed_source_cannot_be_released',
     reason: 'This host’s Lany Agent server already holds this migration; it can only move forward.'
   }
 }
 
-function manifestDigestMatches(manifest: OrcadMigrationManifest): boolean {
+function manifestDigestMatches(manifest: LanydMigrationManifest): boolean {
   const { manifestSha256, ...unsigned } = manifest
-  return computeOrcadMigrationManifestSha256(unsigned) === manifestSha256
+  return computeLanydMigrationManifestSha256(unsigned) === manifestSha256
 }
 
 function isDestinationUnsupported(error: unknown): boolean {
-  return error instanceof Error && error.message === ORCAD_MIGRATION_DESTINATION_UNSUPPORTED
+  return error instanceof Error && error.message === LANYD_MIGRATION_DESTINATION_UNSUPPORTED
 }

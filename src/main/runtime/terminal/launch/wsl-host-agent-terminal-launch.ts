@@ -1,4 +1,4 @@
-import { isWslHostOrcadProcess } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { isWslHostLanydProcess } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { resolveGuestNativeAgentCommand } from '../../../codex-cli/command'
 import {
   isWindowsOnlyAgentCommand,
@@ -10,7 +10,7 @@ import {
   getTuiAgentLaunchCommand,
   TUI_AGENT_CONFIG
 } from '../../../../shared/agent-launch/catalog/tui-agent-config'
-import { getOrcaCliCommandNameForPlatform } from '../../../../shared/cli/lany-cli-command-name'
+import { getLanyCliCommandNameForPlatform } from '../../../../shared/cli/lany-cli-command-name'
 import { hasExplicitTuiLaunchCommand } from '../../../../shared/agent-launch/startup/tui-agent-launch-command-override'
 import {
   quoteStartupArg,
@@ -88,7 +88,7 @@ export function resolveWslHostAgentResumeInputs<
 
 function appliesOnWslHost(args: WslHostAgentCommandArgs, probe: WslHostAgentProbe): boolean {
   return (
-    (probe.isWslHost ?? isWslHostOrcadProcess()) &&
+    (probe.isWslHost ?? isWslHostLanydProcess()) &&
     !args.isRemote &&
     !hasExplicitTuiLaunchCommand({ agentCmdOverrides: args.cmdOverrides }, args.agent)
   )
@@ -112,10 +112,10 @@ function resolveWslHostStockProgram(
       throw windowsOnlyRefusal(required, name, agent)
     }
   }
-  // Wrapper launches (Agent Teams runs Lany Agent's CLI as `orca` or `lany-ide`) keep their command.
+  // Wrapper launches (Agent Teams runs Lany Agent's CLI as `lany` or `lany-ide`) keep their command.
   if (
     program !== config.detectCmd ||
-    getTuiAgentDetectCommands(config).includes(getOrcaCliCommandNameForPlatform(platform))
+    getTuiAgentDetectCommands(config).includes(getLanyCliCommandNameForPlatform(platform))
   ) {
     return null
   }

@@ -1,18 +1,18 @@
 import {
-  ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY,
-  ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
+  LANY_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY,
+  LANY_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
 } from '../../shared/lany-account-runtime-capabilities'
-import type { OrcaServerSignIn } from './lany-server-sign-in'
+import type { LanyServerSignIn } from './lany-server-sign-in'
 
-export type OrcaServerSignInSource = OrcaServerSignIn | (() => Promise<OrcaServerSignIn>)
+export type LanyServerSignInSource = LanyServerSignIn | (() => Promise<LanyServerSignIn>)
 
-let installedSource: OrcaServerSignInSource | null = null
-let resolvedInstance: OrcaServerSignIn | null = null
-let loadingPromise: Promise<OrcaServerSignIn | null> | null = null
+let installedSource: LanyServerSignInSource | null = null
+let resolvedInstance: LanyServerSignIn | null = null
+let loadingPromise: Promise<LanyServerSignIn | null> | null = null
 let generation = 0
 
 /** One account per host process; the runtime advertises the capability only once installed. */
-export function installOrcaServerSignIn(server: OrcaServerSignInSource | null): void {
+export function installLanyServerSignIn(server: LanyServerSignInSource | null): void {
   generation += 1
   resolvedInstance?.dispose()
   resolvedInstance = typeof server === 'function' ? null : server
@@ -20,11 +20,11 @@ export function installOrcaServerSignIn(server: OrcaServerSignInSource | null): 
   loadingPromise = null
 }
 
-export function getOrcaServerSignIn(): OrcaServerSignIn | null {
+export function getLanyServerSignIn(): LanyServerSignIn | null {
   return resolvedInstance
 }
 
-export function resolveOrcaServerSignIn(): Promise<OrcaServerSignIn | null> {
+export function resolveLanyServerSignIn(): Promise<LanyServerSignIn | null> {
   if (resolvedInstance) {
     return Promise.resolve(resolvedInstance)
   }
@@ -58,16 +58,16 @@ export function resolveOrcaServerSignIn(): Promise<OrcaServerSignIn | null> {
   return loadingPromise
 }
 
-export function hasOrcaServerSignInInstalled(): boolean {
+export function hasLanyServerSignInInstalled(): boolean {
   return installedSource !== null
 }
 
 /** Only a host that installed its account sign-in can be signed in by a client. */
-export function orcaAccountRuntimeCapabilities(): string[] {
+export function lanyAccountRuntimeCapabilities(): string[] {
   return installedSource
     ? [
-        ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY,
-        ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY
+        LANY_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY,
+        LANY_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY
       ]
     : []
 }

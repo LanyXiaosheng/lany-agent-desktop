@@ -9,11 +9,11 @@ import type { CliInstallStatus } from '../../shared/cli/cli-install-types'
 import type { AgentLaunchProfileSettings } from '../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import type { ServeServiceRun } from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
 import type {
-  OrcaUninstallAgentEntry,
-  OrcaUninstallHostEntry,
-  OrcaUninstallPlan,
-  OrcaUninstallSimpleEntry,
-  OrcaUninstallStep
+  LanyUninstallAgentEntry,
+  LanyUninstallHostEntry,
+  LanyUninstallPlan,
+  LanyUninstallSimpleEntry,
+  LanyUninstallStep
 } from '../../shared/uninstall/lany-uninstall-types'
 import {
   getManagedAgentHookStatuses,
@@ -24,10 +24,10 @@ import {
   removePluginHookFiles,
   type PluginHookRemoval
 } from '../agent-hooks/installation/opencode-pi-plugin-hook-files'
-import type { OrcaInstallIdentity } from './lany-install-identity'
+import type { LanyInstallIdentity } from './lany-install-identity'
 import { forgetClaudeAgentViewMarkers } from '../claude/agent-view/agent-view-uninstall'
 import { collapseHomePath } from '../../shared/skills/bundled/bundled-skill-locations'
-import { describeOrcaUninstallPath } from './lany-uninstall-path-display'
+import { describeLanyUninstallPath } from './lany-uninstall-path-display'
 import {
   runBackgroundService,
   runTerminalDaemon,
@@ -43,23 +43,23 @@ import {
   otherBuildUsesScriptsDetail,
   stillUsedByAgentsDetail
 } from './lany-uninstall-detail-copy'
-import { orcaUninstallErrorText as errorText } from './lany-uninstall-error-text'
+import { lanyUninstallErrorText as errorText } from './lany-uninstall-error-text'
 
 /** What the desktop app supplies to the cleanup. */
-export type OrcaUninstallHost = {
+export type LanyUninstallHost = {
   platform: NodeJS.Platform
   homeDir: string
   userDataPath: string
   uid: number
-  identity: OrcaInstallIdentity
+  identity: LanyInstallIdentity
   /** Persists `agentStatusHooksEnabled: false`, so startup reconciliation cannot reinstall. */
   disableAgentStatusHooks: () => Promise<void>
   /** Where agents' launch settings run them, so hooks installed there are removed too. */
   launchSettings?: AgentLaunchProfileSettings
-  /** Null when this host cannot read the `orca` command registration. */
+  /** Null when this host cannot read the `lany` command registration. */
   getCliStatus: () => Promise<CliInstallStatus | null>
   removeCli: () => Promise<CliInstallStatus>
-  listHosts: () => Promise<OrcaUninstallHostEntry[]>
+  listHosts: () => Promise<LanyUninstallHostEntry[]>
   removeHostHooks: (hostId: string) => Promise<void>
   runServiceManager?: ServeServiceRun
   isTerminalDaemonLive: () => Promise<boolean>
@@ -69,25 +69,25 @@ export type OrcaUninstallHost = {
 
 const PLUGIN_AGENTS: ReadonlySet<string> = new Set(['opencode', 'pi', 'omp', 'prime-agent'])
 
-function isOrcaOwnedCli(status: CliInstallStatus | null): status is CliInstallStatus {
+function isLanyOwnedCli(status: CliInstallStatus | null): status is CliInstallStatus {
   return status !== null && (status.state === 'installed' || status.state === 'stale')
 }
 
 /** Read-only: lists what Lany Agent added outside its own folders. */
-export async function buildOrcaUninstallPlan(host: OrcaUninstallHost): Promise<OrcaUninstallPlan> {
-  const registryAgents: OrcaUninstallAgentEntry[] = (await getManagedAgentHookStatuses())
+export async function buildLanyUninstallPlan(host: LanyUninstallHost): Promise<LanyUninstallPlan> {
+  const registryAgents: LanyUninstallAgentEntry[] = (await getManagedAgentHookStatuses())
     .filter((status) => status.managedHooksPresent)
     .map((status) => ({
       agent: status.agent,
-      paths: getAgentHookConfigPaths(status).map((path) => describeOrcaUninstallPath(path, host)),
+      paths: getAgentHookConfigPaths(status).map((path) => describeLanyUninstallPath(path, host)),
       state: 'present',
       detail: null
     }))
-  const pluginAgents: OrcaUninstallAgentEntry[] = (
+  const pluginAgents: LanyUninstallAgentEntry[] = (
     await findPluginHookFiles({ homeDir: host.homeDir })
   ).map((entry) => ({
     ...entry,
-    paths: entry.paths.map((path) => describeOrcaUninstallPath(path, host)),
+    paths: entry.paths.map((path) => describeLanyUninstallPath(path, host)),
     state: 'present',
     detail: null
   }))
@@ -97,7 +97,7 @@ export async function buildOrcaUninstallPlan(host: OrcaUninstallHost): Promise<O
   return {
     installKind: host.identity.installKind,
     agents: [...registryAgents, ...pluginAgents],
-    cliCommand: isOrcaOwnedCli(cli)
+    cliCommand: isLanyOwnedCli(cli)
       ? {
           commandName: cli.commandName,
           location: cli.commandPath
@@ -113,7 +113,7 @@ export async function buildOrcaUninstallPlan(host: OrcaUninstallHost): Promise<O
       : null,
     hosts: await host.listHosts(),
     terminalDaemon: await terminalDaemonEntry(host),
-    otherOrcaBuildName: host.identity.otherOrcaBuildName,
+    otherLanyBuildName: host.identity.otherLanyBuildName,
     appPath: host.identity.appPath,
     removeAppCommand: host.identity.removeAppCommand
   }
@@ -129,7 +129,7 @@ function isPending(
 
 function registryOutcome(
   status: AgentHookInstallStatus | undefined
-): Pick<OrcaUninstallAgentEntry, 'state' | 'detail'> {
+): Pick<LanyUninstallAgentEntry, 'state' | 'detail'> {
   if (!status) {
     return { state: 'removed', detail: null }
   }
@@ -140,19 +140,19 @@ function registryOutcome(
 }
 
 async function runAgentHooks(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost,
+  plan: LanyUninstallPlan,
+  host: LanyUninstallHost,
   only: ReadonlySet<string> | null
-): Promise<OrcaUninstallAgentEntry[]> {
+): Promise<LanyUninstallAgentEntry[]> {
   const pending = plan.agents.filter((entry) => isPending(entry, only, entry.agent))
   if (pending.length === 0) {
     return plan.agents
   }
   const update = (
-    outcome: (entry: OrcaUninstallAgentEntry) => Pick<OrcaUninstallAgentEntry, 'state' | 'detail'>
-  ): OrcaUninstallAgentEntry[] =>
+    outcome: (entry: LanyUninstallAgentEntry) => Pick<LanyUninstallAgentEntry, 'state' | 'detail'>
+  ): LanyUninstallAgentEntry[] =>
     plan.agents.map((entry) => (pending.includes(entry) ? { ...entry, ...outcome(entry) } : entry))
-  const otherBuild = plan.otherOrcaBuildName
+  const otherBuild = plan.otherLanyBuildName
   if (otherBuild) {
     return update(() => ({ state: 'kept-shared', detail: otherBuildUsesHooksDetail(otherBuild) }))
   }
@@ -199,16 +199,16 @@ async function runAgentHooks(
 }
 
 async function runCliCommand(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallPlan['cliCommand']> {
+  plan: LanyUninstallPlan,
+  host: LanyUninstallHost
+): Promise<LanyUninstallPlan['cliCommand']> {
   const entry = plan.cliCommand
   if (!entry || entry.state === 'removed') {
     return entry
   }
   try {
     const status = await host.removeCli()
-    return isOrcaOwnedCli(status)
+    return isLanyOwnedCli(status)
       ? { ...entry, state: 'error', detail: status.detail ?? commandStillRegisteredDetail() }
       : { ...entry, state: 'removed', detail: null }
   } catch (error) {
@@ -217,18 +217,18 @@ async function runCliCommand(
 }
 
 async function runHookScripts(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost
-): Promise<OrcaUninstallSimpleEntry | null> {
+  plan: LanyUninstallPlan,
+  host: LanyUninstallHost
+): Promise<LanyUninstallSimpleEntry | null> {
   const entry = plan.hookScripts
   if (!entry || entry.state === 'removed') {
     return entry
   }
-  if (plan.otherOrcaBuildName) {
+  if (plan.otherLanyBuildName) {
     return {
       ...entry,
       state: 'kept-shared',
-      detail: otherBuildUsesScriptsDetail(plan.otherOrcaBuildName)
+      detail: otherBuildUsesScriptsDetail(plan.otherLanyBuildName)
     }
   }
   // Hook entries left in an agent's config still call these scripts on every event.
@@ -242,9 +242,9 @@ async function runHookScripts(
   try {
     const dir = join(host.homeDir, '.lany', 'agent-hooks')
     await rm(dir, { recursive: true, force: true })
-    const orcaDir = join(host.homeDir, '.lany')
-    if ((await readdir(orcaDir).catch(() => ['?'])).length === 0) {
-      await rmdir(orcaDir)
+    const lanyDir = join(host.homeDir, '.lany')
+    if ((await readdir(lanyDir).catch(() => ['?'])).length === 0) {
+      await rmdir(lanyDir)
     }
     return { ...entry, state: 'removed', detail: null }
   } catch (error) {
@@ -253,11 +253,11 @@ async function runHookScripts(
 }
 
 async function runSshHosts(
-  plan: OrcaUninstallPlan,
-  host: OrcaUninstallHost,
+  plan: LanyUninstallPlan,
+  host: LanyUninstallHost,
   only: ReadonlySet<string> | null
-): Promise<OrcaUninstallHostEntry[]> {
-  const results: OrcaUninstallHostEntry[] = []
+): Promise<LanyUninstallHostEntry[]> {
+  const results: LanyUninstallHostEntry[] = []
   for (const entry of plan.hosts) {
     if (!isPending(entry, only, entry.hostId)) {
       results.push(entry)
@@ -283,12 +283,12 @@ async function runSshHosts(
 }
 
 /** Runs one step and returns the whole plan with that step's entries updated. */
-export async function runOrcaUninstallStep(
-  plan: OrcaUninstallPlan,
-  step: OrcaUninstallStep,
-  host: OrcaUninstallHost,
+export async function runLanyUninstallStep(
+  plan: LanyUninstallPlan,
+  step: LanyUninstallStep,
+  host: LanyUninstallHost,
   only?: readonly string[]
-): Promise<OrcaUninstallPlan> {
+): Promise<LanyUninstallPlan> {
   const filter = only && only.length > 0 ? new Set(only) : null
   switch (step) {
     case 'agent-hooks':

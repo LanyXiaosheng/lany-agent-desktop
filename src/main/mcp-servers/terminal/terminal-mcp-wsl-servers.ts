@@ -1,5 +1,5 @@
 // The host list's servers for an agent in a WSL distro. The guest can't reach Windows loopback, and
-// its `orca` is a bridge to the Windows CLI, so a server that needs Lany Agent goes through that CLI:
+// its `lany` is a bridge to the Windows CLI, so a server that needs Lany Agent goes through that CLI:
 // - one through the relay (saved headers, Lany Agent's sign-in, or a shared process) runs as
 //   `lany mcp connect`, which bridges its stdio to the relay on Windows;
 // - a command server with saved env runs in the guest, under a wrapper that reads the env from
@@ -57,8 +57,8 @@ export async function settleWslMountRoot(distro: string | null): Promise<string 
   return resolved
 }
 
-/** The guest path of this Lany Agent's `orca` launcher for `distro`; null when it has none there. */
-export function wslGuestOrcaLauncher(distro: string | null): string | null {
+/** The guest path of this Lany Agent's `lany` launcher for `distro`; null when it has none there. */
+export function wslGuestLanyLauncher(distro: string | null): string | null {
   const launcher = managedWslLauncher()
   return launcher ? wslGuestDrivePath(distro, launcher) : null
 }
@@ -66,7 +66,7 @@ export function wslGuestOrcaLauncher(distro: string | null): string | null {
 export type WslServerLaunch = {
   agent: string
   workspaceId: string | null
-  /** The guest launcher (`wslGuestOrcaLauncher`); null leaves out every server that needs Lany Agent. */
+  /** The guest launcher (`wslGuestLanyLauncher`); null leaves out every server that needs Lany Agent. */
   launcher: string | null
 }
 
@@ -94,7 +94,7 @@ export function wslConnectServer(
 }
 
 /** What an agent that starts its servers with a trimmed environment must pass on for the guest's
- *  `orca` to reach Windows: the interop socket, and the distro its bridge names. */
+ *  `lany` to reach Windows: the interop socket, and the distro its bridge names. */
 export const WSL_INTEROP_ENV = ['WSL_INTEROP', 'WSL_DISTRO_NAME'] as const
 
 /** The command server in the guest, its saved env read from this Lany Agent by the wrapper. */

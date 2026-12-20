@@ -48,7 +48,7 @@ export type TaskFolderMemberCheckout = {
   /** Proves `gitMarkerInode` was captured at worktree creation rather than inferred during teardown. */
   gitMarkerIdentityOrigin?: 'creation'
   /** True only when Lany Agent created `branch` for this companion checkout; undefined/false preserves pre-existing branches on teardown. */
-  branchCreatedByOrca?: boolean
+  branchCreatedByLany?: boolean
   attachedDynamically?: boolean
 }
 

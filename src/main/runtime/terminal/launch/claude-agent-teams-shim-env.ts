@@ -12,7 +12,7 @@ import {
   getAppEnvironment,
   hasAppEnvironment
 } from '../../../../shared/app-lifecycle/app-environment'
-import { getOrcaCliCommandNameForPlatform } from '../../../../shared/cli/lany-cli-command-name'
+import { getLanyCliCommandNameForPlatform } from '../../../../shared/cli/lany-cli-command-name'
 import { getBundledLauncherPath } from '../../../cli/packaged-assets/bundled-cli-launcher-path'
 import { resolvePathEnvKey } from '../../../pty/environment/windows-path-segment-merge'
 
@@ -69,7 +69,7 @@ export function resolveClaudeAgentTeamsShimBin(
 ): string | null {
   // Windows environments may spell this key Path.
   const pathValue = env[resolvePathEnvKey(env, process.platform)]
-  const rawOverride = env.ORCA_AGENT_TEAMS_SHIM_BIN
+  const rawOverride = env.LANY_AGENT_TEAMS_SHIM_BIN
   // Qualify bare overrides before the shim shell can resolve them against its cwd.
   const override = rawOverride
     ? isAbsolute(rawOverride)
@@ -77,7 +77,7 @@ export function resolveClaudeAgentTeamsShimBin(
       : findExecutableOnPath(rawOverride, pathValue)
     : null
   // Inherited team overrides may point at an older leader’s stale GUI binary.
-  const inheritedFromTeam = Boolean(env.ORCA_AGENT_TEAMS_TEAM_ID)
+  const inheritedFromTeam = Boolean(env.LANY_AGENT_TEAMS_TEAM_ID)
   if (override && !inheritedFromTeam) {
     return override
   }
@@ -97,7 +97,7 @@ export function resolveClaudeAgentTeamsShimBin(
   }
   return (
     findExecutableOnPath(process.platform === 'win32' ? 'lany-dev.cmd' : 'lany-dev', pathValue) ??
-    findExecutableOnPath(getOrcaCliCommandNameForPlatform(process.platform), pathValue)
+    findExecutableOnPath(getLanyCliCommandNameForPlatform(process.platform), pathValue)
   )
 }
 
@@ -131,20 +131,20 @@ function isExecutableFile(candidate: string): boolean {
   }
 }
 
-// Require an absolute CLI: cmd.exe and POSIX dot/empty PATH entries can execute a cwd-planted orca with the team token.
+// Require an absolute CLI: cmd.exe and POSIX dot/empty PATH entries can execute a cwd-planted lany with the team token.
 function unixShimScript(): string {
   return [
     '#!/usr/bin/env sh',
     'set -eu',
-    'orca_bin=${ORCA_AGENT_TEAMS_SHIM_BIN:-}',
-    'case $orca_bin in',
+    'lany_bin=${LANY_AGENT_TEAMS_SHIM_BIN:-}',
+    'case $lany_bin in',
     '  /*|[A-Za-z]:[\\\\/]*) ;;',
     '  *)',
-    '    echo "lany agent-teams tmux shim: ORCA_AGENT_TEAMS_SHIM_BIN must be an absolute path" >&2',
+    '    echo "lany agent-teams tmux shim: LANY_AGENT_TEAMS_SHIM_BIN must be an absolute path" >&2',
     '    exit 127',
     '    ;;',
     'esac',
-    'exec "$orca_bin" agent-teams-tmux "$@"',
+    'exec "$lany_bin" agent-teams-tmux "$@"',
     ''
   ].join('\n')
 }
@@ -153,17 +153,17 @@ export function windowsClaudeAgentTeamsShimScript(): string {
   return [
     '@echo off',
     'setlocal',
-    'set "ORCA_SHIM_BIN=%ORCA_AGENT_TEAMS_SHIM_BIN%"',
-    'if not defined ORCA_SHIM_BIN goto :unqualified',
-    'if "%ORCA_SHIM_BIN:~1,1%"==":" goto :run',
-    'if "%ORCA_SHIM_BIN:~0,2%"=="\\\\" goto :run',
+    'set "LANY_SHIM_BIN=%LANY_AGENT_TEAMS_SHIM_BIN%"',
+    'if not defined LANY_SHIM_BIN goto :unqualified',
+    'if "%LANY_SHIM_BIN:~1,1%"==":" goto :run',
+    'if "%LANY_SHIM_BIN:~0,2%"=="\\\\" goto :run',
     'goto :unqualified',
     ':run',
     // call would percent-expand tmux pane ids such as %2 again.
-    '"%ORCA_SHIM_BIN%" agent-teams-tmux %*',
+    '"%LANY_SHIM_BIN%" agent-teams-tmux %*',
     'exit /b %ERRORLEVEL%',
     ':unqualified',
-    'echo lany agent-teams tmux shim: ORCA_AGENT_TEAMS_SHIM_BIN must be an absolute path 1>&2',
+    'echo lany agent-teams tmux shim: LANY_AGENT_TEAMS_SHIM_BIN must be an absolute path 1>&2',
     'exit /b 127',
     ''
   ].join('\r\n')

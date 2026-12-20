@@ -10,7 +10,7 @@ import { readCheckoutMarkerState } from './worktree-removal-gitdir-identity'
 export const WORKTREE_TRASH_SIBLING_PREFIX = '.lany-trash-'
 export const WORKTREE_TRASH_SIBLING_PATTERN =
   /^\.lany-trash-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const WORKTREE_TRASH_ROLLBACK_MARKER = '-orca-restored-'
+const WORKTREE_TRASH_ROLLBACK_MARKER = '-lany-restored-'
 
 export type WorktreeTrashRenameVerification = {
   expectedRoot?: string

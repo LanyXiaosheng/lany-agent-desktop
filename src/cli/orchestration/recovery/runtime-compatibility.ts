@@ -1,7 +1,7 @@
 import { basename } from 'node:path'
 import { RuntimeClientError } from '../../runtime/connection/types'
 
-// A packaged launcher and a shared tool process publish ORCA_CLI_COMMAND as their executable's path.
+// A packaged launcher and a shared tool process publish LANY_CLI_COMMAND as their executable's path.
 function compatibilityCommand(
   raw: string | undefined
 ): 'lany' | 'lany-ide' | 'lany-dev' | undefined {
@@ -13,16 +13,16 @@ function compatibilityCommand(
 
 export function resolveCompatibilityCliCommand(): 'lany' | 'lany-ide' | 'lany-dev' {
   return (
-    compatibilityCommand(process.env.ORCA_CLI_COMMAND) ??
+    compatibilityCommand(process.env.LANY_CLI_COMMAND) ??
     (process.platform === 'linux' ? 'lany-ide' : 'lany')
   )
 }
 
 export function resolvePackagedWindowsCompatibilityCommand(): 'lany' | 'lany-ide' | undefined {
-  if (process.env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER !== '1') {
+  if (process.env.LANY_WINDOWS_PACKAGED_CLI_LAUNCHER !== '1') {
     return undefined
   }
-  const command = compatibilityCommand(process.env.ORCA_CLI_COMMAND)
+  const command = compatibilityCommand(process.env.LANY_CLI_COMMAND)
   if (command === 'lany' || command === 'lany-ide') {
     return command
   }
@@ -46,19 +46,19 @@ export async function flushOrchestrationStdout(): Promise<void> {
 
 export function isDevCliInvocation(): boolean {
   return (
-    process.env.ORCA_DEV_CLI_INVOCATION === '1' ||
-    (process.env.ORCA_USER_DATA_PATH?.includes('lany-dev') ?? false)
+    process.env.LANY_DEV_CLI_INVOCATION === '1' ||
+    (process.env.LANY_USER_DATA_PATH?.includes('lany-dev') ?? false)
   )
 }
 
-// Linux desktop installs the app CLI as `lany-ide` (GNOME's screen reader owns `orca`), while
-// Lany Agent terminals advertise their shim via ORCA_CLI_COMMAND, dev launchers are `lany-dev`, and
+// Linux desktop installs the app CLI as `lany-ide` (GNOME's screen reader owns `lany`), while
+// Lany Agent terminals advertise their shim via LANY_CLI_COMMAND, dev launchers are `lany-dev`, and
 // SSH/headless Node CLIs stay `lany`.
 export function resolveInvokedCliCommand(): string {
   if (process.platform !== 'linux') {
     return 'lany'
   }
-  const configured = process.env.ORCA_CLI_COMMAND?.trim()
+  const configured = process.env.LANY_CLI_COMMAND?.trim()
   if (configured) {
     return basename(configured)
   }
@@ -68,11 +68,11 @@ export function resolveInvokedCliCommand(): string {
   return process.env.ELECTRON_RUN_AS_NODE === '1' ? 'lany-ide' : 'lany'
 }
 
-// Command lines only: leaves `name:orca`, paths, `orca://`, `lany-ide` and quoted `orca` names intact.
-const CLI_COMMAND_WORD = /(^|[\s`(])orca(?=\s|$)/gm
-// Skip whole quoted flag values (e.g. `--environment 'run orca dev'`) so no alternative rewrites inside them.
+// Command lines only: leaves `name:lany`, paths, `lany://`, `lany-ide` and quoted `lany` names intact.
+const CLI_COMMAND_WORD = /(^|[\s`(])lany(?=\s|$)/gm
+// Skip whole quoted flag values (e.g. `--environment 'run lany dev'`) so no alternative rewrites inside them.
 const NEXT_STEP_CLI_COMMAND_SEGMENT =
-  /((?:^|[\s(`])--?[a-zA-Z0-9][-\w]*[=\s](?:'(?:[^']|'\\'')*'|"(?:[^"\\]|\\.)*"))|(^|[`$']\s*|\b(?:Run|run)\s+)orca(?=\s|$)/gm
+  /((?:^|[\s(`])--?[a-zA-Z0-9][-\w]*[=\s](?:'(?:[^']|'\\'')*'|"(?:[^"\\]|\\.)*"))|(^|[`$']\s*|\b(?:Run|run)\s+)lany(?=\s|$)/gm
 
 export function withInvokedCliCommand(text: string): string {
   const command = resolveInvokedCliCommand()

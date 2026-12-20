@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { OrcaProfileCloudSummary } from '../../../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileCloudSummary } from '../../../../shared/lany-profiles/lany-profiles'
 import { appRailAccount } from './AppRailAccountMenu'
 
-const CLOUD: OrcaProfileCloudSummary = {
+const CLOUD: LanyProfileCloudSummary = {
   cloudProfileId: 'c1',
   userId: 'u1',
   email: 'alex@example.com',

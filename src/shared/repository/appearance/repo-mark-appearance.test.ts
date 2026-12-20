@@ -14,16 +14,16 @@ const markOf = (
 describe('resolveRepoMarkAppearances', () => {
   it('gives projects without an icon distinct letters and real colors, oldest first', () => {
     const marks = resolveRepoMarkAppearances([
-      repo('orca-internal', 2),
-      repo('orca', 1),
+      repo('lany-internal', 2),
+      repo('lany', 1),
       repo('ops', 3)
     ])
-    expect(markOf(marks, 'orca', 1)).toEqual({
-      icon: { type: 'letters', text: 'OR' },
+    expect(markOf(marks, 'lany', 1)).toEqual({
+      icon: { type: 'letters', text: 'LA' },
       color: '#8b5cf6'
     })
-    expect(markOf(marks, 'orca-internal', 2)).toEqual({
-      icon: { type: 'letters', text: 'OI' },
+    expect(markOf(marks, 'lany-internal', 2)).toEqual({
+      icon: { type: 'letters', text: 'LI' },
       color: '#ec4899'
     })
     expect(markOf(marks, 'ops', 3)).toEqual({
@@ -34,10 +34,10 @@ describe('resolveRepoMarkAppearances', () => {
 
   it('keeps default letters off letters a project chose explicitly', () => {
     const marks = resolveRepoMarkAppearances([
-      repo('orca', 1),
-      repo('other', 2, { repoIcon: { type: 'letters', text: 'OR' } })
+      repo('lany', 1),
+      repo('other', 2, { repoIcon: { type: 'letters', text: 'LA' } })
     ])
-    expect(markOf(marks, 'orca', 1)?.icon).toEqual({ type: 'letters', text: 'OC' })
+    expect(markOf(marks, 'lany', 1)?.icon).toEqual({ type: 'letters', text: 'LN' })
   })
 
   it('skips colors a sibling picked explicitly, and leaves images out of color groups', () => {
@@ -60,12 +60,12 @@ describe('resolveRepoMarkAppearances', () => {
   })
 
   it('shows the letterless home project as a neutral house without using up a color', () => {
-    const marks = resolveRepoMarkAppearances([repo('~', 0), repo('orca', 1)])
+    const marks = resolveRepoMarkAppearances([repo('~', 0), repo('lany', 1)])
     expect(markOf(marks, '~', 0)).toEqual({
       icon: { type: 'lucide', name: 'House' },
       color: '#737373'
     })
-    expect(markOf(marks, 'orca', 1)?.color).toBe('#8b5cf6')
+    expect(markOf(marks, 'lany', 1)?.color).toBe('#8b5cf6')
 
     const remoteHome = { ...repo('~', 0), executionHostId: 'ssh:box' as const }
     const twoHomes = resolveRepoMarkAppearances([remoteHome, repo('~', 0)])

@@ -1,22 +1,22 @@
 // Reread readiness after unanswered tunnels: another desktop may have restarted lanyd on a new port.
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { OrcadManagedServing } from './lanyd-managed-serving'
-import type { OrcadManagedServingCheck } from './lanyd-managed-tunnel-resume'
-import type { ActiveOrcadTunnel } from './lanyd-managed-tunnel-active'
+import type { LanydManagedServing } from './lanyd-managed-serving'
+import type { LanydManagedServingCheck } from './lanyd-managed-tunnel-resume'
+import type { ActiveLanydTunnel } from './lanyd-managed-tunnel-active'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import type { OrcadManagedTunnelTargeting } from './lanyd-managed-tunnel-target'
+import type { LanydManagedTunnelTargeting } from './lanyd-managed-tunnel-target'
 
-export type OrcadTunnelServing = OrcadManagedServing & { rebind?: true }
+export type LanydTunnelServing = LanydManagedServing & { rebind?: true }
 
 export async function checkManagedTunnelServing(input: {
   environment: KnownRuntimeEnvironment
-  active: Map<string, ActiveOrcadTunnel>
+  active: Map<string, ActiveLanydTunnel>
   getTarget: (targetId: string) => SshTarget | null | undefined
   forwards: Pick<SshPortForwardManager, 'removeForwardAndWait'>
-  ensureServing: OrcadManagedServingCheck | undefined
-  readPublishedPort?: OrcadManagedTunnelTargeting['readPublishedPort']
-}): Promise<OrcadTunnelServing> {
+  ensureServing: LanydManagedServingCheck | undefined
+  readPublishedPort?: LanydManagedTunnelTargeting['readPublishedPort']
+}): Promise<LanydTunnelServing> {
   const { environment, active: tunnels } = input
   const active = tunnels.get(environment.id)
   const target = active && input.getTarget(active.targetId)

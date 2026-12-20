@@ -335,10 +335,10 @@ describe('resolvePaneHeaderTitle', () => {
       expect(
         resolvePaneHeaderTitle({
           oscTitle,
-          folderPath: 'C:\\Users\\dev\\orca\\'
+          folderPath: 'C:\\Users\\dev\\lany\\'
         })
       ).toEqual({
-        title: 'orca',
+        title: 'lany',
         subLabel: expectedSubLabel,
         source: 'folder'
       })

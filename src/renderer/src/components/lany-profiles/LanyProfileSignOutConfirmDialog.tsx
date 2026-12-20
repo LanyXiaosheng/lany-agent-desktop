@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 
-export function OrcaProfileSignOutConfirmDialog({
+export function LanyProfileSignOutConfirmDialog({
   open,
   onOpenChange,
   onConfirm,
@@ -53,11 +53,11 @@ export function OrcaProfileSignOutConfirmDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {t('auto.components.orca.profiles.signout.confirm.title', 'Sign out of Lany Agent?')}
+            {t('auto.components.lany.profiles.signout.confirm.title', 'Sign out of Lany Agent?')}
           </DialogTitle>
           <DialogDescription>
             {t(
-              'auto.components.orca.profiles.signout.confirm.description',
+              'auto.components.lany.profiles.signout.confirm.description',
               "Artifacts and Lany Agent Relay will be unavailable until you sign in again. Your local projects and worktrees won't be affected."
             )}
           </DialogDescription>
@@ -70,11 +70,11 @@ export function OrcaProfileSignOutConfirmDialog({
             onClick={() => onOpenChange(false)}
             disabled={signingOut}
           >
-            {t('auto.components.orca.profiles.signout.confirm.cancel', 'Cancel')}
+            {t('auto.components.lany.profiles.signout.confirm.cancel', 'Cancel')}
           </Button>
           <Button size="sm" onClick={onConfirm} disabled={signingOut}>
             {signingOut ? <Loader2 className="size-4 animate-spin" /> : null}
-            {t('auto.components.orca.profiles.signout.confirm.action', 'Sign out')}
+            {t('auto.components.lany.profiles.signout.confirm.action', 'Sign out')}
           </Button>
         </DialogFooter>
       </DialogContent>

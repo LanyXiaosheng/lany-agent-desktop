@@ -25,7 +25,7 @@ import {
   withoutExpiredUnboundOffers,
   withoutStaleUnreusableUnboundOffers
 } from './pairing-offer-expiry'
-import { sameOrcaAccount } from './paired-device-typist'
+import { sameLanyAccount } from './paired-device-typist'
 import {
   mobilePairingConnectionModeOf,
   findPrincipalDevice,
@@ -33,7 +33,7 @@ import {
   type AuthenticatedPrincipalBinding,
   lookupDeviceKeyRow,
   type DeviceEntry,
-  type DeviceOrcaAccount,
+  type DeviceLanyAccount,
   type DeviceKeyLookup,
   type PendingOfferOptions,
   type TokenDeviceEntry,
@@ -208,17 +208,17 @@ export class DeviceRegistry extends DeviceRegistrySightings {
   }
 
   /** A paired desktop's claimed Lany Agent account; null forgets it (signed out). */
-  setOrcaAccount(deviceId: string, account: DeviceOrcaAccount | null): boolean {
+  setLanyAccount(deviceId: string, account: DeviceLanyAccount | null): boolean {
     const current = this.getDevice(deviceId)
     if (current?.scope !== 'runtime') {
       return false
     }
-    if (sameOrcaAccount(current.orcaAccount, account)) {
+    if (sameLanyAccount(current.lanyAccount, account)) {
       return true
     }
     return this.replaceRow(deviceId, (device) => {
-      const { orcaAccount: _dropped, ...rest } = device
-      return account ? { ...rest, orcaAccount: account } : rest
+      const { lanyAccount: _dropped, ...rest } = device
+      return account ? { ...rest, lanyAccount: account } : rest
     })
   }
 

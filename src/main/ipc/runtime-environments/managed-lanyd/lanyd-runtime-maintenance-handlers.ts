@@ -2,22 +2,22 @@ import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { registerManagedServerActions } from '../../../runtime/hosts/management/managed-server-actions-registry'
 import {
-  createManagedOrcadActions,
-  reclaimManagedOrcadStaleLock,
-  restartManagedOrcad,
-  type ManagedOrcadActionOptions
+  createManagedLanydActions,
+  reclaimManagedLanydStaleLock,
+  restartManagedLanyd,
+  type ManagedLanydActionOptions
 } from './managed-lanyd-actions'
 import { requiredString } from './lanyd-runtime-lifecycle-handlers'
 
-export function registerOrcadRuntimeMaintenanceHandlers(
-  options: ManagedOrcadActionOptions,
+export function registerLanydRuntimeMaintenanceHandlers(
+  options: ManagedLanydActionOptions,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
-  const actions = createManagedOrcadActions(options)
+  const actions = createManagedLanydActions(options)
   // CLI runtime RPC uses these same managedServer actions.
   registerManagedServerActions(actions)
   ipc.handle(
-    'runtimeEnvironments:updateOrcad',
+    'runtimeEnvironments:updateLanyd',
     async (
       _event,
       args: {
@@ -42,21 +42,21 @@ export function registerOrcadRuntimeMaintenanceHandlers(
       )
     }
   )
-  ipc.handle('runtimeEnvironments:rollbackOrcad', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:rollbackLanyd', async (_event, args: { selector: string }) =>
     actions.rollback(requiredString(args?.selector, 'Server'))
   )
   ipc.handle(
-    'runtimeEnvironments:recoverOrcad',
+    'runtimeEnvironments:recoverLanyd',
     async (_event, args: { selector: string; acceptChangedState?: boolean }) =>
       actions.recover(requiredString(args?.selector, 'Server'), args?.acceptChangedState === true)
   )
-  ipc.handle('runtimeEnvironments:restartOrcad', async (_event, args: { selector: string }) =>
-    restartManagedOrcad(options, requiredString(args?.selector, 'Server'))
+  ipc.handle('runtimeEnvironments:restartLanyd', async (_event, args: { selector: string }) =>
+    restartManagedLanyd(options, requiredString(args?.selector, 'Server'))
   )
   ipc.handle(
-    'runtimeEnvironments:reclaimOrcadStaleLock',
+    'runtimeEnvironments:reclaimLanydStaleLock',
     async (_event, args: { selector: string; yes?: boolean; expectNonce?: string }) =>
-      reclaimManagedOrcadStaleLock(
+      reclaimManagedLanydStaleLock(
         options,
         requiredString(args?.selector, 'Server'),
         // A confirmation without the checked record's nonce could clear a lock written since.
@@ -65,13 +65,13 @@ export function registerOrcadRuntimeMaintenanceHandlers(
           : { yes: false }
       )
   )
-  ipc.handle('runtimeEnvironments:stopOrcad', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:stopLanyd', async (_event, args: { selector: string }) =>
     actions.stop(requiredString(args?.selector, 'Server'))
   )
-  ipc.handle('runtimeEnvironments:cancelOrcadStop', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:cancelLanydStop', async (_event, args: { selector: string }) =>
     actions.cancelStop(requiredString(args?.selector, 'Server'))
   )
-  ipc.handle('runtimeEnvironments:forgetOrcad', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:forgetLanyd', async (_event, args: { selector: string }) =>
     actions.forget(requiredString(args?.selector, 'Server'))
   )
 }

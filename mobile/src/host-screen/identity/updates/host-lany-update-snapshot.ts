@@ -1,7 +1,7 @@
 import type { RemoteServerUpdaterSnapshot } from '../../../../../src/shared/remote-runtime/host-catalog/remote-server-update'
 
 /** The version the computer's updater offers, has downloading or has ready, if any. */
-export function offeredOrcaVersion(snapshot: RemoteServerUpdaterSnapshot | null): string | null {
+export function offeredLanyVersion(snapshot: RemoteServerUpdaterSnapshot | null): string | null {
   const status = snapshot?.status
   return status?.state === 'available' ||
     status?.state === 'downloading' ||
@@ -23,7 +23,7 @@ export function sameSnapshot(
     a.support.installMode === b.support.installMode &&
     a.support.reason === b.support.reason &&
     a.status.state === b.status.state &&
-    offeredOrcaVersion(a) === offeredOrcaVersion(b)
+    offeredLanyVersion(a) === offeredLanyVersion(b)
   )
 }
 

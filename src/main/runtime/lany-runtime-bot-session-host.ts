@@ -2,8 +2,8 @@ import type { RestoredMailRedrive } from './orchestration/mailbox/notifications/
 import { restoredMailNeedsRunningAgent } from './orchestration/mailbox/structured-pointer/restored-mail-admission'
 import { botGroupSessionMembershipCurrent } from '../bots/bot-group-session-access'
 import type { BotAgent } from '../../shared/bot-types'
-import { createChatOrcaSessionIdResolver } from './orchestration/addressing/session-lineage/canonical-lany-session-id'
-import type { OrcaRuntimeService } from './lany-runtime'
+import { createChatLanySessionIdResolver } from './orchestration/addressing/session-lineage/canonical-lany-session-id'
+import type { LanyRuntimeService } from './lany-runtime'
 import { sessionRepliesInSlack } from '../external-conversations/external-conversation-links'
 import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
 import { physicalWorkspaceOf } from '../../shared/workspace/identity/person-workspace-key'
@@ -23,10 +23,10 @@ import {
 } from '../../shared/execution-host/execution-host'
 import type { BotWorkspacePlace } from '../../shared/bots/bot-spawned-agent-mute'
 import { listeningClients } from './orchestration/federation/client-asks/client-ask-listeners'
-import { OrcaRuntimeWithBots } from './lany-runtime-bots'
+import { LanyRuntimeWithBots } from './lany-runtime-bots'
 
 /** The bot side of the structured chat host and phone attention, layered on the bots it reads. */
-export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots {
+export abstract class LanyRuntimeWithBotSessionHost extends LanyRuntimeWithBots {
   protected abstract scrubBotToolSecrets(bot: WiredBot, agent?: BotAgent): Promise<void>
 
   protected abstract readonly restoredMailRedrive: RestoredMailRedrive
@@ -83,7 +83,7 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
         store,
         botsAtInstall: this.store?.getBots?.() ?? [],
         bots: this.bots,
-        rootOfSession: (sessionId) => createChatOrcaSessionIdResolver()(sessionId),
+        rootOfSession: (sessionId) => createChatLanySessionIdResolver()(sessionId),
         chats: botChatJournal(),
         work: this.botWork,
         lookAround: this.lookAround,
@@ -107,8 +107,8 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
       // The read gate's group membership, so published command availability follows it.
       sessionMembershipCurrent: (sessionId: string) =>
         botGroupSessionMembershipCurrent(
-          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as OrcaRuntimeService, its sole concrete subclass.
-          this as unknown as OrcaRuntimeService,
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as LanyRuntimeService, its sole concrete subclass.
+          this as unknown as LanyRuntimeService,
           sessionId
         )
     }
@@ -123,8 +123,8 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
     executionHostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
   ): BotWorkspacePlace {
     return readHostBotWorkspacePlace(this.store, workspaceId, executionHostId, () =>
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as OrcaRuntimeService.
-      loadedBotGroupHomeFolderIds(this as unknown as OrcaRuntimeService)
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as LanyRuntimeService.
+      loadedBotGroupHomeFolderIds(this as unknown as LanyRuntimeService)
     )
   }
 

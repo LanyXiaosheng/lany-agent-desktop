@@ -2,49 +2,49 @@
 import type { Translate } from '@/i18n/use-translate'
 import {
   MAX_MANAGED_OFFLINE_GRACE_HOURS,
-  type OrcaManagedAuthGateState
+  type LanyManagedAuthGateState
 } from '../../../../shared/lany-profiles/lany-managed-policy'
 
 /** The policy error in the UI language; read failures carry no code and keep the English. */
 export function managedPolicyErrorText(
-  gate: Pick<OrcaManagedAuthGateState, 'error' | 'errorCode'>,
+  gate: Pick<LanyManagedAuthGateState, 'error' | 'errorCode'>,
   t: Translate
 ): string | undefined {
   switch (gate.errorCode) {
     case 'not-object':
       return t(
-        'orcaProfiles.managedPolicy.errors.notObject',
+        'lanyProfiles.managedPolicy.errors.notObject',
         'Managed policy must be a JSON object or dictionary.'
       )
     case 'invalid-require-sign-in':
       return t(
-        'orcaProfiles.managedPolicy.errors.invalidRequireSignIn',
+        'lanyProfiles.managedPolicy.errors.invalidRequireSignIn',
         'Invalid requireSignIn value in managed policy.'
       )
     case 'invalid-allowed-org-ids':
       return t(
-        'orcaProfiles.managedPolicy.errors.invalidAllowedOrgIds',
+        'lanyProfiles.managedPolicy.errors.invalidAllowedOrgIds',
         'Invalid allowedOrgIds value in managed policy.'
       )
     case 'invalid-sso-domain-hint':
       return t(
-        'orcaProfiles.managedPolicy.errors.invalidSsoDomainHint',
+        'lanyProfiles.managedPolicy.errors.invalidSsoDomainHint',
         'Invalid ssoDomainHint value in managed policy.'
       )
     case 'invalid-offline-grace-hours':
       return t(
-        'orcaProfiles.managedPolicy.errors.invalidOfflineGraceHours',
+        'lanyProfiles.managedPolicy.errors.invalidOfflineGraceHours',
         'offlineGraceHours must be an integer between 1 and {{max}}.',
         { max: MAX_MANAGED_OFFLINE_GRACE_HOURS }
       )
     case 'invalid-disable-telemetry':
       return t(
-        'orcaProfiles.managedPolicy.errors.invalidDisableTelemetry',
+        'lanyProfiles.managedPolicy.errors.invalidDisableTelemetry',
         'Invalid disableTelemetry value in managed policy.'
       )
     case 'allowed-org-ids-without-sign-in':
       return t(
-        'orcaProfiles.managedPolicy.errors.allowedOrgIdsWithoutSignIn',
+        'lanyProfiles.managedPolicy.errors.allowedOrgIdsWithoutSignIn',
         'allowedOrgIds cannot be set when requireSignIn is false.'
       )
     case undefined:

@@ -3,7 +3,7 @@ import { translateMain } from '../i18n/main-i18n'
 import { existsSync } from 'node:fs'
 import { win32 } from 'node:path'
 import { app } from 'electron'
-import { quoteWindowsArgument } from '@orca/process-host/windows-command-line'
+import { quoteWindowsArgument } from '@lany/process-host/windows-command-line'
 import { getBundledLauncherPath } from '../cli/packaged-assets/bundled-cli-launcher-path'
 import { getWindowsAdministratorStatus } from './windows-administrator-status'
 import { BACKGROUND_OPEN_ARG } from '../../shared/app-lifecycle/launch/background-open-argv'
@@ -50,7 +50,7 @@ export function prepareWindowsAdministratorRestart(): Electron.RelaunchOptions {
   return {
     execPath: launcher,
     args: [
-      '--orca-restart-as-administrator',
+      '--lany-restart-as-administrator',
       process.execPath,
       [...args, RESTART_LOCAL_TERMINALS_ARG].map(quoteWindowsArgument).join(' '),
       args.map(quoteWindowsArgument).join(' ')

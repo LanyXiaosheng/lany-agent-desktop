@@ -214,7 +214,7 @@ export async function acquireCodexStructuredSession(input: {
               connection: acquisition.connection,
               error,
               // A previously unproven Lany Agent close still owns this exit.
-              ...(exit?.expected ? { closedByOrca: true as const } : {}),
+              ...(exit?.expected ? { closedByLany: true as const } : {}),
               ...(deps.logger ? { logger: deps.logger } : {}),
               prompts: acquisition.prompts,
               ...(deps.onEvent ? { onEvent: deps.onEvent } : {})

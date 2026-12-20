@@ -6,7 +6,7 @@ import type {
   SshConnectionStatus
 } from '../../../shared/remote-runtime/ssh/ssh-types'
 import {
-  getOrcaControlSocketPath,
+  getLanyControlSocketPath,
   hasPersistentUserConfiguredControlMaster,
   type SystemSshBuildArgsOptions
 } from '../system-transport/system-ssh-args'
@@ -40,7 +40,7 @@ export abstract class SshConnectionBase {
     sources: Promise<HostKeyTrustSources>
   } | null = null
   /** Generation whose ssh2 attempt found a Lany Agent-stored key for this endpoint. */
-  protected orcaStorePinnedGeneration: number | null = null
+  protected lanyStorePinnedGeneration: number | null = null
   protected systemSshControlMasterDisabledForSession = false
   protected systemSshGssapiOnlyForSession = false
   protected systemSshPath: string | null = null
@@ -118,7 +118,7 @@ export abstract class SshConnectionBase {
     if (!this.useSystemSshTransport) {
       return true
     }
-    return getOrcaControlSocketPath(this.target, this.controlMasterOptions()) !== null
+    return getLanyControlSocketPath(this.target, this.controlMasterOptions()) !== null
   }
   private controlMasterOptions(): SystemSshBuildArgsOptions {
     return {

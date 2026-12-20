@@ -1,8 +1,8 @@
-import { OpaqueIdSchema } from '@orca-cloud/push-contract'
+import { OpaqueIdSchema } from '@lany-cloud/push-contract'
 import { z } from 'zod'
 
 // POST `…/links/preview` and `…/links/confirm`: the first-use link Linear showed a person who asked a
-// bot while unlinked, as the desktop received it from orca://linear/link?t=<token>.
+// bot while unlinked, as the desktop received it from lany://linear/link?t=<token>.
 export const ConnectorLinearLinkTokenRequestSchema = z.object({
   v: z.literal(1),
   token: z.string().regex(/^[A-Za-z0-9_-]{43}$/)

@@ -43,7 +43,7 @@ export function wakeChatWorkerAfterBackgroundExit(
     .digest('hex')
     .slice(0, 24)}`
   const to = `dispatch:${dispatch.id}`
-  // Mail already waiting (an `orca-bg-wake` WAKE, say) starts that turn by itself.
+  // Mail already waiting (an `lany-bg-wake` WAKE, say) starts that turn by itself.
   if (db.getMessageById(id) || db.hasUnreadMessages(to)) {
     return
   }

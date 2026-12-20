@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { readBoundedLockFile } from './lanyd-instance-lock-reclaim'
 
-const OrcadLockRecordSchema = lazyZodSchema(() =>
+const LanydLockRecordSchema = lazyZodSchema(() =>
   z.object({
     pid: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
     /** Null means PID alone supplies the weaker fence. */
@@ -24,22 +24,22 @@ const OrcadLockRecordSchema = lazyZodSchema(() =>
   })
 )
 
-export type OrcadLockRecord = z.infer<typeof OrcadLockRecordSchema>
+export type LanydLockRecord = z.infer<typeof LanydLockRecordSchema>
 
 /** Unreadable/malformed/oversized/absent returns null; this does not prove the lock is free. */
-export function readOrcadInstanceLockRecord(path: string): OrcadLockRecord | null {
-  return parseOrcadInstanceLockRecord(readBoundedLockFile(path) ?? '')
+export function readLanydInstanceLockRecord(path: string): LanydLockRecord | null {
+  return parseLanydInstanceLockRecord(readBoundedLockFile(path) ?? '')
 }
 
-export function parseOrcadInstanceLockRecord(content: string): OrcadLockRecord | null {
+export function parseLanydInstanceLockRecord(content: string): LanydLockRecord | null {
   try {
-    const result = OrcadLockRecordSchema.safeParse(JSON.parse(content))
+    const result = LanydLockRecordSchema.safeParse(JSON.parse(content))
     return result.success ? result.data : null
   } catch {
     return null
   }
 }
 
-export function describeLockHolder(record: OrcadLockRecord): string {
+export function describeLockHolder(record: LanydLockRecord): string {
   return record.role === 'desktop' ? 'The Lany Agent desktop app' : 'Another lanyd'
 }

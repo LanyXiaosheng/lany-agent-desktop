@@ -1,5 +1,5 @@
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
-import { OrcaRuntimeWithGetAgentSessionExecutionNamespace } from './get-agent-session-execution-namespace'
+import { LanyRuntimeWithGetAgentSessionExecutionNamespace } from './get-agent-session-execution-namespace'
 import {
   type RuntimeAgentSessionRpcCaller,
   type RuntimeCreateAgentSessionRequest,
@@ -21,7 +21,7 @@ import {
 } from '../../terminal/launch/runtime-agent-launch-resolution'
 import { AgentLaunchUnbuildableError } from '../../terminal/launch/runtime-agent-terminal-startup'
 
-export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithGetAgentSessionExecutionNamespace {
+export abstract class LanyRuntimeWithCreateAgentSession extends LanyRuntimeWithGetAgentSessionExecutionNamespace {
   abstract resolveWorkspaceTerminalStartupCwd(
     workspace: Pick<TerminalWorkspaceLaunchScope, 'path'>,
     requestedCwd?: string | null
@@ -174,7 +174,7 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
       const operationLeafId =
         request.placement?.leafId ?? deterministicAgentSessionUuid(`${executionOperationId}:leaf`)
       const operationHandle = `term_${deterministicAgentSessionUuid(`${executionOperationId}:handle`)}`
-      // Record before dispatch: ORCA_TERMINAL_HANDLE is the only identity recoverable after a lost spawn.
+      // Record before dispatch: LANY_TERMINAL_HANDLE is the only identity recoverable after a lost spawn.
       reclaim.identity = {
         worktreeId: workspace.id,
         connectionId: workspace.connectionId ?? null,

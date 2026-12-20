@@ -21,9 +21,9 @@ import { APPEARANCE_STORAGE_KEY, startMobileAppearance } from '../src/theme/mobi
 import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import { useMobileColorScheme, useMobileColors } from '../src/theme/use-mobile-color-scheme'
 import { navigationThemeForScheme } from '../src/theme/navigation-theme'
-import { OrcaLogo } from '../src/components/icons/LanyLogo'
+import { LanyLogo } from '../src/components/icons/LanyLogo'
 import { RpcClientProvider } from '../src/transport/connection/client-context'
-import { OrcaQueryProvider } from '../src/query/lany-query-provider'
+import { LanyQueryProvider } from '../src/query/lany-query-provider'
 import { getNotificationNavigationTarget } from '../src/notifications/navigation/notification-routing'
 import { useOpenNotificationRoute } from '../src/notifications/navigation/use-open-notification-route'
 import {
@@ -77,7 +77,7 @@ const languageReady = startMobileUiLanguage(bootPreferences.then(([, language = 
 // Feed's last shape rides the same read, so its first frame keeps each section's room.
 seedFeedPreviewLayout(bootPreferences.then(([, , layout = null]) => layout))
 
-// Create orca-desktop channel at boot: background FCM can arrive before socket subscription, and Android drops unknown-channel pushes.
+// Create lany-desktop channel at boot: background FCM can arrive before socket subscription, and Android drops unknown-channel pushes.
 void ensureDesktopNotificationChannel().catch(() => {})
 // Channel names show in Android settings; rename them in the active language.
 subscribeMobileUiLanguage(() => {
@@ -239,7 +239,7 @@ export default function RootLayout() {
 
   return (
     <RpcClientProvider>
-      <OrcaQueryProvider>
+      <LanyQueryProvider>
         <NotificationViewingTracker />
         <View style={styles.root} onLayout={onNavigatorLayout}>
           <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
@@ -261,7 +261,7 @@ export default function RootLayout() {
                       name="index"
                       options={{
                         headerShown: false,
-                        headerTitle: () => <OrcaLogo size={22} />
+                        headerTitle: () => <LanyLogo size={22} />
                       }}
                     />
                     <Stack.Screen name="pair-scan" options={{ headerShown: false }} />
@@ -304,7 +304,7 @@ export default function RootLayout() {
             {isRetiredGithubAndroidApp ? <AppMoveScreen /> : null}
           </NativeScreenErrorBoundary>
         </View>
-      </OrcaQueryProvider>
+      </LanyQueryProvider>
     </RpcClientProvider>
   )
 }

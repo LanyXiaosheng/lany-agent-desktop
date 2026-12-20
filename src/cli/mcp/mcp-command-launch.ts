@@ -4,14 +4,14 @@
 import { statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 import {
   isSpawnableCommand,
   pathEnvRelativeTo,
   resolveCliCommand,
   withCliRuntimeOnPath
 } from '../../shared/shell/command-resolution/node-cli-command-resolution'
-import { ORCA_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
+import { LANY_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
 import { overlayEnvironmentVariables } from '../../shared/shell/launch/environment-overlay'
 
 export type McpCommandLaunchInput = {
@@ -23,22 +23,22 @@ export type McpCommandLaunchInput = {
 // What Lany Agent's launchers set or move aside to run this CLI under Electron; the server gets the
 // environment the agent started it with instead.
 const LAUNCHER_ENV = new Set([
-  'ORCA_USER_DATA_PATH',
+  'LANY_USER_DATA_PATH',
   'ELECTRON_RUN_AS_NODE',
   'BUN_BE_BUN',
-  'ORCA_APP_EXECUTABLE',
-  'ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT',
-  'ORCA_NODE_OPTIONS',
-  'ORCA_NODE_REPL_EXTERNAL_MODULE',
-  'ORCA_CLI_HANDOFF',
-  'ORCA_CLI_ELECTRON_EXECUTABLE',
-  'ORCA_CLI_APP_ROOT',
-  'ORCA_APP_RESOURCES_PATH',
-  'ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER',
-  'ORCA_MCP_STDIO_TARGET'
+  'LANY_APP_EXECUTABLE',
+  'LANY_APP_EXECUTABLE_NEEDS_APP_ROOT',
+  'LANY_NODE_OPTIONS',
+  'LANY_NODE_REPL_EXTERNAL_MODULE',
+  'LANY_CLI_HANDOFF',
+  'LANY_CLI_ELECTRON_EXECUTABLE',
+  'LANY_CLI_APP_ROOT',
+  'LANY_APP_RESOURCES_PATH',
+  'LANY_WINDOWS_PACKAGED_CLI_LAUNCHER',
+  'LANY_MCP_STDIO_TARGET'
 ])
 const LAUNCHER_ENV_LOWER = new Set([...LAUNCHER_ENV].map((name) => name.toLowerCase()))
-const STDIO_TARGET_CHUNK_PREFIX = 'ORCA_MCP_STDIO_TARGET_'
+const STDIO_TARGET_CHUNK_PREFIX = 'LANY_MCP_STDIO_TARGET_'
 const STDIO_TARGET_CHUNK_PREFIX_LOWER = STDIO_TARGET_CHUNK_PREFIX.toLowerCase()
 /** Bound stdout drain wait after child exit so descendants inheriting stdout cannot hold the wrapper. */
 const STDOUT_FLUSH_GRACE_MS = 250
@@ -91,7 +91,7 @@ export function prepareMcpCommandLaunch(
     platform?: NodeJS.Platform
     baseEnv?: NodeJS.ProcessEnv
     homeDir?: string
-    /** Keep the sealed session's `ORCA_USER_DATA_PATH` when running inside a structured session. */
+    /** Keep the sealed session's `LANY_USER_DATA_PATH` when running inside a structured session. */
     preserveUserDataPath?: boolean
   } = {}
 ): { program: string; args: string[]; env: NodeJS.ProcessEnv } {
@@ -100,12 +100,12 @@ export function prepareMcpCommandLaunch(
   const homeDir = options.homeDir ?? homedir()
   const keepUserDataPath =
     options.preserveUserDataPath === true &&
-    (readEnvValue(baseEnv, ORCA_STRUCTURED_SESSION_ENV, platform)?.length ?? 0) > 0
+    (readEnvValue(baseEnv, LANY_STRUCTURED_SESSION_ENV, platform)?.length ?? 0) > 0
   const cleaned: NodeJS.ProcessEnv = {}
   for (const [key, value] of Object.entries(baseEnv)) {
     const normalized = platform === 'win32' ? key.toLowerCase() : key
     const isUserDataPath =
-      platform === 'win32' ? normalized === 'orca_user_data_path' : key === 'ORCA_USER_DATA_PATH'
+      platform === 'win32' ? normalized === 'lany_user_data_path' : key === 'LANY_USER_DATA_PATH'
     const isLauncher =
       platform === 'win32'
         ? LAUNCHER_ENV_LOWER.has(normalized) ||
@@ -116,11 +116,11 @@ export function prepareMcpCommandLaunch(
     }
   }
   const restored: Record<string, string> = {}
-  const nodeOptions = readEnvValue(baseEnv, 'ORCA_NODE_OPTIONS', platform)
+  const nodeOptions = readEnvValue(baseEnv, 'LANY_NODE_OPTIONS', platform)
   if (nodeOptions) {
     restored.NODE_OPTIONS = nodeOptions
   }
-  const nodeRepl = readEnvValue(baseEnv, 'ORCA_NODE_REPL_EXTERNAL_MODULE', platform)
+  const nodeRepl = readEnvValue(baseEnv, 'LANY_NODE_REPL_EXTERNAL_MODULE', platform)
   if (nodeRepl) {
     restored.NODE_REPL_EXTERNAL_MODULE = nodeRepl
   }

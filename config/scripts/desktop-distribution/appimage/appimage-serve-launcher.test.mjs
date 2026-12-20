@@ -12,7 +12,7 @@ const { Arch } = require('builder-util')
 
 describe.skipIf(process.platform === 'win32')('packaged AppImage serve entrypoint', () => {
   it('ships a pre-Chromium CLI route while preserving desktop and --serve launches', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-appimage-serve-'))
+    const root = mkdtempSync(join(tmpdir(), 'lany-appimage-serve-'))
     const previousTools = process.env.APPIMAGE_TOOLS_PATH
     try {
       const appOutDir = join(root, 'app with spaces')
@@ -27,7 +27,7 @@ describe.skipIf(process.platform === 'win32')('packaged AppImage serve entrypoin
         join(appOutDir, 'lany-ide'),
         `#!/usr/bin/env node
 console.log(JSON.stringify({args:process.argv.slice(2),node:process.env.ELECTRON_RUN_AS_NODE,
-  options:process.env.NODE_OPTIONS,saved:process.env.ORCA_NODE_OPTIONS,appimage:process.env.APPIMAGE}));
+  options:process.env.NODE_OPTIONS,saved:process.env.LANY_NODE_OPTIONS,appimage:process.env.APPIMAGE}));
 process.exit(17);
 `,
         { mode: 0o755 }
@@ -43,7 +43,7 @@ process.exit(17);
         appOutDir,
         packager: {
           executableName: 'lany-ide',
-          appInfo: { productName: 'Orca', productFilename: 'Orca' },
+          appInfo: { productName: 'Lany', productFilename: 'Lany' },
           config: { appImage: {} }
         }
       })
@@ -51,28 +51,28 @@ process.exit(17);
         appDir: appOutDir,
         stageDir,
         arch: Arch.x64,
-        output: join(root, 'orca.AppImage'),
+        output: join(root, 'lany.AppImage'),
         options: {
           executableName: 'lany-ide',
-          productName: 'Orca',
-          productFilename: 'Orca',
+          productName: 'Lany',
+          productFilename: 'Lany',
           desktopEntry: '[Desktop Entry]\nType=Application\nName=Lany Agent\nExec=AppRun\n',
           icons: [{ file: icon, size: 128 }]
         }
       })
-      const appImage = '/opt/Orca with spaces.AppImage'
+      const appImage = '/opt/Lany with spaces.AppImage'
       const foreignCli = join(root, 'foreign-cli')
       writeFileSync(foreignCli, '#!/bin/sh\necho hijacked >&2\nexit 99\n', { mode: 0o755 })
       const env = {
         ...process.env,
         APPDIR: stageDir,
         APPIMAGE: appImage,
-        ORCA_CLI_COMMAND: foreignCli
+        LANY_CLI_COMMAND: foreignCli
       }
       delete env.ELECTRON_RUN_AS_NODE
       delete env.NODE_OPTIONS
-      delete env.ORCA_NODE_OPTIONS
-      delete env.ORCA_CLI_HANDOFF
+      delete env.LANY_NODE_OPTIONS
+      delete env.LANY_CLI_HANDOFF
       const args = ['serve', '--port', '0', '--pairing-address', 'value $HOME `literal`\nspace']
       const cli = spawnSync(join(stageDir, 'AppRun'), args, {
         env: { ...env, NODE_OPTIONS: '--max-old-space-size=256' },

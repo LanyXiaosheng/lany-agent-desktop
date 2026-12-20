@@ -85,7 +85,7 @@ function failingListing(): Promise<{ stdout: Buffer }> {
 }
 
 beforeEach(async () => {
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-removal-unconfirmed-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'lany-removal-unconfirmed-')))
 })
 
 afterEach(async () => {
@@ -108,7 +108,7 @@ async function interruptedTrashedRemoval(): Promise<{
   const workspaceRoot = join(scratchDir, 'workspaces')
   const recordsDir = join(scratchDir, 'records')
   await initRepo(repoPath)
-  const trashPath = join(workspaceRoot, '.orca-trash-22222222-3333-4444-8555-666666666666')
+  const trashPath = join(workspaceRoot, '.lany-trash-22222222-3333-4444-8555-666666666666')
   await mkdir(trashPath, { recursive: true })
   await writeFile(join(trashPath, 'old.txt'), 'old\n')
   const record: WorktreeRemovalRecord = {

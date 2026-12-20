@@ -1,81 +1,81 @@
 /** Journal durably before mutation so interrupted deploys can finish or recover. Release the fence only once the host is provably settled on one slot. */
-import { orcadRemoteBaseDir } from '../install/lanyd-remote-windows-node'
+import { lanydRemoteBaseDir } from '../install/lanyd-remote-windows-node'
 import { randomUUID } from 'node:crypto'
-import type { OrcadDeployOptions, OrcadDeployResult } from '../install/lanyd-remote-deploy'
+import type { LanydDeployOptions, LanydDeployResult } from '../install/lanyd-remote-deploy'
 import { withActivatedVersion } from './lanyd-activation-record'
 import {
-  readOrcadActivationRecord,
-  writeOrcadActivationRecord
+  readLanydActivationRecord,
+  writeLanydActivationRecord
 } from './lanyd-activation-record-store'
-import { launchAndJudgeOrcadSlot } from './lanyd-candidate-launch-verdict'
+import { launchAndJudgeLanydSlot } from './lanyd-candidate-launch-verdict'
 import { recountLostInProcessCount } from './lanyd-update-plan'
 import {
   asksCandidateForLiveDaemons,
   awaitsCandidateDaemonProbe,
   censusForLockedRecord,
   countedLockedRecord,
-  orcadUpdatePlanner,
-  type OrcadUpdatePlan
+  lanydUpdatePlanner,
+  type LanydUpdatePlan
 } from './lanyd-activation-census'
 import { runFencedStop } from './lanyd-fenced-stop'
-import { ORCAD_LOG_FILENAME } from '../install/lanyd-remote-host-support'
+import { LANYD_LOG_FILENAME } from '../install/lanyd-remote-host-support'
 import {
-  ORCAD_SNAPSHOT_SPACE_INSUFFICIENT_CODE,
-  orcadSnapshotRoomRefusal
+  LANYD_SNAPSHOT_SPACE_INSUFFICIENT_CODE,
+  lanydSnapshotRoomRefusal
 } from '../host-state/lanyd-snapshot-room'
-import { orcadSnapshotDirName } from '../host-state/lanyd-state-snapshot'
-import { captureOrcadActivationSnapshot } from './lanyd-activation-snapshot-capture'
+import { lanydSnapshotDirName } from '../host-state/lanyd-state-snapshot'
+import { captureLanydActivationSnapshot } from './lanyd-activation-snapshot-capture'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
-import { computeLocalOrcadBuildHash } from '../install/lanyd-local-build-hash'
-import { preflightOrcadCandidate } from './lanyd-candidate-preflight'
-import type { OrcadActivationLockControl } from './lanyd-activation-lock'
-import type { OrcadActivateTransaction } from './lanyd-activation-transaction'
+import { computeLocalLanydBuildHash } from '../install/lanyd-local-build-hash'
+import { preflightLanydCandidate } from './lanyd-candidate-preflight'
+import type { LanydActivationLockControl } from './lanyd-activation-lock'
+import type { LanydActivateTransaction } from './lanyd-activation-transaction'
 import {
-  createOrcadActivationTransaction,
-  withOrcadActivationCandidateReady,
-  withOrcadActivationIncumbentStopped,
-  withOrcadActivationSnapshot
+  createLanydActivationTransaction,
+  withLanydActivationCandidateReady,
+  withLanydActivationIncumbentStopped,
+  withLanydActivationSnapshot
 } from './lanyd-activation-transaction-transitions'
-import { writeOrcadActivationTransaction } from './lanyd-activation-transaction-store'
-import { execOrcadRemoteOr, withoutAbortSignal } from '../install/lanyd-remote-runtime-control'
+import { writeLanydActivationTransaction } from './lanyd-activation-transaction-store'
+import { execLanydRemoteOr, withoutAbortSignal } from '../install/lanyd-remote-runtime-control'
 import {
-  initialOrcadActivationAdmissionCommand,
-  parseInitialOrcadActivationAdmission
+  initialLanydActivationAdmissionCommand,
+  parseInitialLanydActivationAdmission
 } from './lanyd-initial-activation-admission'
-import { orcadSlotDir, type OrcadSlotIdentity } from './lanyd-recovery-slot'
+import { lanydSlotDir, type LanydSlotIdentity } from './lanyd-recovery-slot'
 import {
   resolveTransactionIncumbent,
   restartAfterSnapshotFailure,
   restoreAfterRejectedCandidate,
   stopTransactionIncumbent
 } from './lanyd-transaction-incumbent'
-import { withOrcadLogTail } from '../install/lanyd-remote-log-tail'
-import { orcadCandidateLaunchFailureCode } from '../../lanyd/diagnostics/lanyd-host-unavailable'
+import { withLanydLogTail } from '../install/lanyd-remote-log-tail'
+import { lanydCandidateLaunchFailureCode } from '../../lanyd/diagnostics/lanyd-host-unavailable'
 import { errorMessage } from '../../../shared/errors/error-message'
 
-type Outcome = Extract<OrcadDeployResult, { outcome: 'installed-not-activated' }>
+type Outcome = Extract<LanydDeployResult, { outcome: 'installed-not-activated' }>
 
-export const ORCAD_ACTIVATION_POLICY_REFUSED_CODE = 'orcad_activation_policy_refused'
+export const LANYD_ACTIVATION_POLICY_REFUSED_CODE = 'lanyd_activation_policy_refused'
 
-export async function activateInstalledOrcad(
-  options: OrcadDeployOptions & { localOrcadDir: string },
+export async function activateInstalledLanyd(
+  options: LanydDeployOptions & { localLanydDir: string },
   fullVersion: string,
   remoteDir: string,
-  lock: OrcadActivationLockControl
-): Promise<OrcadDeployResult> {
+  lock: LanydActivationLockControl
+): Promise<LanydDeployResult> {
   const now = options.now ?? ((): Date => new Date())
   const notActivated = (
     code: string,
     reason: string,
     extra: { startCheckFailed?: true; forceable?: true; liveTerminals?: number } = {}
   ): Outcome => ({ outcome: 'installed-not-activated', fullVersion, code, reason, ...extra })
-  const deferred = (defer: Extract<OrcadUpdatePlan, { action: 'defer' }>): Outcome =>
+  const deferred = (defer: Extract<LanydUpdatePlan, { action: 'defer' }>): Outcome =>
     notActivated(defer.code, defer.reason, {
       ...(defer.forceable ? { forceable: true as const } : {}),
       ...(defer.liveTerminals !== undefined ? { liveTerminals: defer.liveTerminals } : {})
     })
-  const record = await readOrcadActivationRecord(options)
-  const planFor = orcadUpdatePlanner(record, fullVersion, options.force)
+  const record = await readLanydActivationRecord(options)
+  const planFor = lanydUpdatePlanner(record, fullVersion, options.force)
   const census = censusForLockedRecord(options, record)
   let plan = planFor(census)
   if (plan.action === 'noop') {
@@ -83,17 +83,17 @@ export async function activateInstalledOrcad(
   }
   const refusal = options.admitRecord?.(record, fullVersion)
   if (refusal) {
-    return notActivated(ORCAD_ACTIVATION_POLICY_REFUSED_CODE, refusal)
+    return notActivated(LANYD_ACTIVATION_POLICY_REFUSED_CODE, refusal)
   }
   // Read the candidate's identity before any stop: a bundle without the Node launcher
   // (e.g. a standalone Bun build) must refuse here, while the incumbent still serves.
   let candidateBuildHash: string
   try {
-    candidateBuildHash = computeLocalOrcadBuildHash(options.localOrcadDir)
+    candidateBuildHash = computeLocalLanydBuildHash(options.localLanydDir)
   } catch (error) {
     return notActivated(
-      'orcad_candidate_identity_unreadable',
-      `The ${fullVersion} bundle at ${options.localOrcadDir} has no readable launcher to prove ` +
+      'lanyd_candidate_identity_unreadable',
+      `The ${fullVersion} bundle at ${options.localLanydDir} has no readable launcher to prove ` +
         `which build a launch serves: ${errorMessage(error)} Nothing was stopped.`,
       { startCheckFailed: true }
     )
@@ -102,7 +102,7 @@ export async function activateInstalledOrcad(
   if (plan.action === 'defer' && !awaitsCandidateDaemonProbe(census, plan, asksCandidate)) {
     return deferred(plan)
   }
-  const preflight = await preflightOrcadCandidate(
+  const preflight = await preflightLanydCandidate(
     { ...options, remoteInstallDir: remoteDir, fullVersion },
     asksCandidate
   )
@@ -117,22 +117,22 @@ export async function activateInstalledOrcad(
 
   // Proven not running and unstartable (#52171): it is never relaunched here, so its hash is not needed.
   let leaveStopped = census.incumbentStopped === true
-  let incumbent: OrcadSlotIdentity | null = null
+  let incumbent: LanydSlotIdentity | null = null
   if (record.active) {
     const resolved = await resolveTransactionIncumbent(options, record.active, leaveStopped)
     if ('unverified' in resolved) {
       return notActivated(
-        'orcad_incumbent_identity_unverifiable',
+        'lanyd_incumbent_identity_unverifiable',
         `The active lanyd ${record.active} build identity could not be verified before ` +
           `stopping it: ${resolved.unverified} Nothing was stopped.`
       )
     }
     incumbent = resolved
   } else {
-    const admission = parseInitialOrcadActivationAdmission(
-      await execOrcadRemoteOr(
+    const admission = parseInitialLanydActivationAdmission(
+      await execLanydRemoteOr(
         options,
-        initialOrcadActivationAdmissionCommand(
+        initialLanydActivationAdmissionCommand(
           options.host,
           options.userDataDir,
           remoteDir,
@@ -146,18 +146,18 @@ export async function activateInstalledOrcad(
   }
 
   // Scan snapshot room before recount so slow scans cannot outdate stop admission.
-  const roomless = await orcadSnapshotRoomRefusal(options, record, fullVersion)
+  const roomless = await lanydSnapshotRoomRefusal(options, record, fullVersion)
   if (roomless) {
-    return notActivated(ORCAD_SNAPSHOT_SPACE_INSUFFICIENT_CODE, roomless)
+    return notActivated(LANYD_SNAPSHOT_SPACE_INSUFFICIENT_CODE, roomless)
   }
 
   const startedAt = now()
-  let transaction: OrcadActivateTransaction = createOrcadActivationTransaction({
+  let transaction: LanydActivateTransaction = createLanydActivationTransaction({
     transactionId: randomUUID(),
     candidateVersion: fullVersion,
     appVersion: options.appVersion,
     recordBefore: record,
-    snapshotDirName: orcadSnapshotDirName(fullVersion, startedAt.getTime()),
+    snapshotDirName: lanydSnapshotDirName(fullVersion, startedAt.getTime()),
     now: startedAt
   })
   const beginMutating = (): void => {
@@ -179,10 +179,10 @@ export async function activateInstalledOrcad(
           recountLostInProcessCount(census, recounted) ?? planFor(recounted, hostDaemonProtocols)
         return plan.action === 'defer' ? deferred(plan) : null
       },
-      prepare: () => writeOrcadActivationTransaction(options, transaction),
+      prepare: () => writeLanydActivationTransaction(options, transaction),
       stale: () =>
         notActivated(
-          'orcad_update_terminal_census_unavailable',
+          'lanyd_update_terminal_census_unavailable',
           'The terminal count went stale before the current server could be stopped, so nothing ' +
             'was stopped. Lany Agent will try the update again.'
         ),
@@ -206,20 +206,20 @@ export async function activateInstalledOrcad(
     }
     if (fenced.stopped) {
       return notActivated(
-        'orcad_outgoing_stop_incomplete',
+        'lanyd_outgoing_stop_incomplete',
         `${fenced.stopped.reason} No snapshot was taken and the candidate was not started. Lany Agent ` +
           'requires matching runtime readiness before signaling an incumbent and confirmed exit ' +
           'before snapshotting.'
       )
     }
   } else {
-    await writeOrcadActivationTransaction(options, transaction)
+    await writeLanydActivationTransaction(options, transaction)
     beginMutating()
   }
-  transaction = withOrcadActivationIncumbentStopped(transaction, now())
-  await writeOrcadActivationTransaction(options, transaction)
+  transaction = withLanydActivationIncumbentStopped(transaction, now())
+  await writeLanydActivationTransaction(options, transaction)
 
-  const captured = await captureOrcadActivationSnapshot(options, transaction, record)
+  const captured = await captureLanydActivationSnapshot(options, transaction, record)
   if (captured.state === 'failed') {
     const { reason } = captured
     const restarted = incumbent
@@ -229,15 +229,15 @@ export async function activateInstalledOrcad(
       `Could not snapshot ${options.userDataDir} before activating ${fullVersion}` +
         `${reason ? `: ${reason}` : ''}. Lany Agent's persisted state carries no schema version, so ` +
         'without a snapshot a rollback has no way back. Refusing to activate. Fix what stops ' +
-        `the copy (often a full disk or quota on ${orcadRemoteBaseDir(options.host, options.remoteHome)}), ` +
+        `the copy (often a full disk or quota on ${lanydRemoteBaseDir(options.host, options.remoteHome)}), ` +
         `then reconnect.${restarted}`
     )
   }
   const { snapshot } = captured
-  transaction = withOrcadActivationSnapshot(transaction, captured.state, now())
-  await writeOrcadActivationTransaction(options, transaction)
+  transaction = withLanydActivationSnapshot(transaction, captured.state, now())
+  await writeLanydActivationTransaction(options, transaction)
 
-  const { verdict, launchError, launchOwnership, launchSpawnedPid } = await launchAndJudgeOrcadSlot(
+  const { verdict, launchError, launchOwnership, launchSpawnedPid } = await launchAndJudgeLanydSlot(
     options,
     {
       remoteInstallDir: remoteDir,
@@ -250,11 +250,11 @@ export async function activateInstalledOrcad(
       launchError === undefined
         ? [verdict.code, verdict.reason]
         : [
-            orcadCandidateLaunchFailureCode(launchError),
+            lanydCandidateLaunchFailureCode(launchError),
             `The candidate failed while starting: ${errorMessage(launchError)}`
           ]
     const restored = await restoreAfterRejectedCandidate(options, lock, {
-      launchedDir: orcadSlotDir(options, transaction.candidateVersion),
+      launchedDir: lanydSlotDir(options, transaction.candidateVersion),
       launchedVersion: transaction.candidateVersion,
       transactionStartedAt: transaction.startedAt,
       incumbent,
@@ -265,15 +265,15 @@ export async function activateInstalledOrcad(
     })
     const located =
       `${reason} Candidate stderr is at ` +
-      `${joinRemotePath(options.host, remoteDir, ORCAD_LOG_FILENAME)}. ${restored}`
-    return notActivated(code, await withOrcadLogTail(options, remoteDir, located), {
+      `${joinRemotePath(options.host, remoteDir, LANYD_LOG_FILENAME)}. ${restored}`
+    return notActivated(code, await withLanydLogTail(options, remoteDir, located), {
       startCheckFailed: true
     })
   }
 
   const recordAfter = withActivatedVersion(record, fullVersion, snapshot, now(), options.appVersion)
-  transaction = withOrcadActivationCandidateReady(transaction, recordAfter, now())
-  await writeOrcadActivationTransaction(options, transaction)
-  await writeOrcadActivationRecord(options, recordAfter)
+  transaction = withLanydActivationCandidateReady(transaction, recordAfter, now())
+  await writeLanydActivationTransaction(options, transaction)
+  await writeLanydActivationRecord(options, recordAfter)
   return { outcome: 'installed-and-activated', fullVersion, verdict }
 }

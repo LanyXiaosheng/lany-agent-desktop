@@ -5,36 +5,36 @@
  */
 import { installPluginSourceMapHook } from './declarative-source-maps'
 import { read, resetAtoms } from './declarative-atoms'
-import type { OrcaComponent } from './declarative-elements'
+import type { LanyComponent } from './declarative-elements'
 import {
-  createOrcaDeclarativeRuntime,
-  type OrcaBridge,
-  type OrcaColorScheme,
-  type OrcaDeclarativeRuntime,
-  type OrcaRuntimeOptions
+  createLanyDeclarativeRuntime,
+  type LanyBridge,
+  type LanyColorScheme,
+  type LanyDeclarativeRuntime,
+  type LanyRuntimeOptions
 } from './declarative-renderer'
-import { createOrcaSdk } from './declarative-sdk'
-import { createOrcaDataSdk } from './declarative-data-sdk'
+import { createLanySdk } from './declarative-sdk'
+import { createLanyDataSdk } from './declarative-data-sdk'
 
 export { atom, derived, read, set, update } from './declarative-atoms'
 export { Fragment, h, jsx, jsx as jsxs, jsx as jsxDEV } from './declarative-elements'
 
-let runtime: OrcaDeclarativeRuntime | null = null
-let pendingMount: OrcaComponent | null = null
+let runtime: LanyDeclarativeRuntime | null = null
+let pendingMount: LanyComponent | null = null
 
-function isOrcaBridge(value: unknown): value is OrcaBridge {
+function isLanyBridge(value: unknown): value is LanyBridge {
   return (
     typeof value === 'object' && value !== null && 'on' in value && typeof value.on === 'function'
   )
 }
 
-function globalBridge(): OrcaBridge | null {
+function globalBridge(): LanyBridge | null {
   const scope: object = globalThis
   const candidate: unknown = 'lany' in scope ? scope.lany : undefined
-  return isOrcaBridge(candidate) ? candidate : null
+  return isLanyBridge(candidate) ? candidate : null
 }
 
-function documentColorScheme(): OrcaColorScheme | undefined {
+function documentColorScheme(): LanyColorScheme | undefined {
   const root = typeof document === 'undefined' ? null : document.documentElement
   if (!root) {
     return undefined
@@ -43,14 +43,14 @@ function documentColorScheme(): OrcaColorScheme | undefined {
 }
 
 /** Starts the runtime; `bridge` defaults to the preload's `window.lany`. Replaces any earlier one. */
-export function installOrcaDeclarativeRuntime(
-  options: Pick<OrcaRuntimeOptions, 'post'> & Partial<OrcaRuntimeOptions>
-): OrcaDeclarativeRuntime {
+export function installLanyDeclarativeRuntime(
+  options: Pick<LanyRuntimeOptions, 'post'> & Partial<LanyRuntimeOptions>
+): LanyDeclarativeRuntime {
   runtime?.dispose()
   resetAtoms()
   // Before the panel module loads, so its prelude registers its source map.
   installPluginSourceMapHook()
-  const installed = createOrcaDeclarativeRuntime({
+  const installed = createLanyDeclarativeRuntime({
     bridge: globalBridge(),
     colorScheme: documentColorScheme(),
     ...options
@@ -69,7 +69,7 @@ export function installOrcaDeclarativeRuntime(
 }
 
 /** Renders `component` as the panel. A module's default export is mounted the same way. */
-export function mount(component: OrcaComponent): void {
+export function mount(component: LanyComponent): void {
   if (runtime) {
     runtime.mount(component)
   } else {
@@ -77,14 +77,14 @@ export function mount(component: OrcaComponent): void {
   }
 }
 
-const sdk = createOrcaSdk({
+const sdk = createLanySdk({
   bridge: () => runtime?.bridge ?? globalBridge(),
   theme: () =>
     runtime ? read(runtime.themeAtom) : { colorScheme: documentColorScheme() ?? 'dark' }
 })
 
 export const { host, api, env, shell, files, on, ui } = sdk
-export const { plugin, storage, settings, secrets } = createOrcaDataSdk(
+export const { plugin, storage, settings, secrets } = createLanyDataSdk(
   () => runtime?.bridge ?? globalBridge()
 )
 

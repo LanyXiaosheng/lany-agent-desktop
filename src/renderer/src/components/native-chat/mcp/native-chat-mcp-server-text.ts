@@ -18,7 +18,7 @@ export const isTrayAtRest = (state: AgentSessionMcpPanelState): boolean =>
 
 export function mcpSourceLabel(source: string, t: Translate): string {
   switch (source) {
-    case 'orca':
+    case 'lany':
       return 'Lany Agent'
     case 'claudeai':
       return 'claude.ai'
@@ -45,11 +45,11 @@ export function mcpServerStatusLine(
   hostName?: string
 ): string {
   // The chat keeps its launch copy of a server Lany Agent changed until the next message restarts it.
-  if (server.orcaChange === 'removed') {
-    return t('components.native-chat.mcp.status.orcaRemoved', 'Removed: restarts on next message')
+  if (server.lanyChange === 'removed') {
+    return t('components.native-chat.mcp.status.lanyRemoved', 'Removed: restarts on next message')
   }
-  if (server.orcaChange === 'changed' && server.status !== 'connected') {
-    return t('components.native-chat.mcp.status.orcaChanged', 'Changed: restarts on next message')
+  if (server.lanyChange === 'changed' && server.status !== 'connected') {
+    return t('components.native-chat.mcp.status.lanyChanged', 'Changed: restarts on next message')
   }
   switch (server.status) {
     case 'connected':
@@ -62,7 +62,7 @@ export function mcpServerStatusLine(
     case 'pending':
       return t('components.native-chat.mcp.status.pending', 'Connecting…')
     case 'needs-auth':
-      return server.canSignIn || server.orca?.signsIn
+      return server.canSignIn || server.lany?.signsIn
         ? t('components.native-chat.mcp.status.needsAuth', 'Needs sign-in')
         : t(
             'components.native-chat.mcp.status.needsAuthAfterSend',
@@ -70,10 +70,10 @@ export function mcpServerStatusLine(
           )
     case 'failed':
       // Lany Agent's own check found it before the agent started, in the words its settings use.
-      if (server.orca && !server.error) {
-        return server.orca.url !== null
+      if (server.lany && !server.error) {
+        return server.lany.url !== null
           ? t('settings.mcpServers.status.unreachable', 'Can’t reach {{host}}', {
-              host: urlHost(server.orca.url)
+              host: urlHost(server.lany.url)
             })
           : hostName
             ? t('settings.mcpServers.status.commandFailed', 'Command not found on {{host}}', {

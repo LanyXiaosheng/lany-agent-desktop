@@ -10,10 +10,10 @@ import {
   CONNECTOR_PATHS
 } from '../../../shared/connectors/connector-cloud-contract'
 import { initializeActiveTeamProfile } from '../cloud-auth/active-team-capabilities'
-import { getOrcaProfileAuthStatusFromProfile } from '../cloud-auth/profile-cloud-auth-status'
-import { linkOrcaProfileToCloud } from '../cloud-auth/profile-cloud-index'
+import { getLanyProfileAuthStatusFromProfile } from '../cloud-auth/profile-cloud-auth-status'
+import { linkLanyProfileToCloud } from '../cloud-auth/profile-cloud-index'
 import { scheduleTeamPolicyRefresh } from '../cloud-auth/team-policy-refresh'
-import { ensureActiveOrcaProfile } from '../profile-index-store'
+import { ensureActiveLanyProfile } from '../profile-index-store'
 import {
   onSystemResume,
   publishSystemResume,
@@ -49,7 +49,7 @@ const CAPS = {
 }
 
 function seedProfile(userDataPath: string, expiresAt: number, refreshToken = 'rt_gen_1') {
-  const active = ensureActiveOrcaProfile(userDataPath)
+  const active = ensureActiveLanyProfile(userDataPath)
   signInCloudSession(active.profile.id, userDataPath, {
     accessToken: 'at_gen_1',
     refreshToken,
@@ -59,8 +59,8 @@ function seedProfile(userDataPath: string, expiresAt: number, refreshToken = 'rt
     capabilities: CAPS,
     wakeToken: { token: 'wake_blocker_1', expiresAt }
   })
-  linkOrcaProfileToCloud(active.profile.id, SLEEP_FIXTURE_USER, userDataPath, CAPS)
-  return ensureActiveOrcaProfile(userDataPath)
+  linkLanyProfileToCloud(active.profile.id, SLEEP_FIXTURE_USER, userDataPath, CAPS)
+  return ensureActiveLanyProfile(userDataPath)
 }
 
 function createFakeBrokerControlSocket(): WebSocket {
@@ -119,15 +119,15 @@ describe('PR #70736 sleep-gate regression proofs', () => {
   const cleanups: (() => void | Promise<void>)[] = []
 
   beforeEach(async () => {
-    savedAllowPlaintext = process.env.ORCA_CLOUD_ALLOW_PLAINTEXT_SESSION
-    savedApiUrl = process.env.ORCA_CLOUD_API_URL
-    savedClientId = process.env.ORCA_CLOUD_CLIENT_ID
-    process.env.ORCA_CLOUD_ALLOW_PLAINTEXT_SESSION = '1'
-    userDataPath = mkdtempSync(join(tmpdir(), 'orca-sleep-blockers-'))
+    savedAllowPlaintext = process.env.LANY_CLOUD_ALLOW_PLAINTEXT_SESSION
+    savedApiUrl = process.env.LANY_CLOUD_API_URL
+    savedClientId = process.env.LANY_CLOUD_CLIENT_ID
+    process.env.LANY_CLOUD_ALLOW_PLAINTEXT_SESSION = '1'
+    userDataPath = mkdtempSync(join(tmpdir(), 'lany-sleep-blockers-'))
     server = new LocalStatefulCloudServer()
     await server.start()
-    process.env.ORCA_CLOUD_API_URL = server.baseUrl
-    process.env.ORCA_CLOUD_CLIENT_ID = 'orca-desktop'
+    process.env.LANY_CLOUD_API_URL = server.baseUrl
+    process.env.LANY_CLOUD_CLIENT_ID = 'lany-desktop'
     publishSystemResume()
   })
 
@@ -139,19 +139,19 @@ describe('PR #70736 sleep-gate regression proofs', () => {
     await server.stop()
     rmSync(userDataPath, { recursive: true, force: true })
     if (savedAllowPlaintext === undefined) {
-      delete process.env.ORCA_CLOUD_ALLOW_PLAINTEXT_SESSION
+      delete process.env.LANY_CLOUD_ALLOW_PLAINTEXT_SESSION
     } else {
-      process.env.ORCA_CLOUD_ALLOW_PLAINTEXT_SESSION = savedAllowPlaintext
+      process.env.LANY_CLOUD_ALLOW_PLAINTEXT_SESSION = savedAllowPlaintext
     }
     if (savedApiUrl === undefined) {
-      delete process.env.ORCA_CLOUD_API_URL
+      delete process.env.LANY_CLOUD_API_URL
     } else {
-      process.env.ORCA_CLOUD_API_URL = savedApiUrl
+      process.env.LANY_CLOUD_API_URL = savedApiUrl
     }
     if (savedClientId === undefined) {
-      delete process.env.ORCA_CLOUD_CLIENT_ID
+      delete process.env.LANY_CLOUD_CLIENT_ID
     } else {
-      process.env.ORCA_CLOUD_CLIENT_ID = savedClientId
+      process.env.LANY_CLOUD_CLIENT_ID = savedClientId
     }
     vi.useRealTimers()
   })
@@ -469,7 +469,7 @@ describe('PR #70736 sleep-gate regression proofs', () => {
     )(stored.status === 'found' ? stored.session : undefined)
 
     let refreshCount = 0
-    const authStatus = getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+    const authStatus = getLanyProfileAuthStatusFromProfile(active, userDataPath)
     const stopPolicy = scheduleTeamPolicyRefresh({
       refreshAuth: async () => {
         refreshCount++

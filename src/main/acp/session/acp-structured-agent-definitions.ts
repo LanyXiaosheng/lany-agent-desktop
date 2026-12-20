@@ -44,7 +44,7 @@ export function acpStructuredAgentDefinition(spec: AcpLaunchSpec): StructuredAge
       // Narrowed by each agent's advertised startup capabilities.
       imagePrompts: true,
       steering: spec.dialect.sessionSteering || spec.dialect.promptSteers ? 'inject' : 'queue',
-      approvalEnforcement: 'orca'
+      approvalEnforcement: 'lany'
     },
     ...(managedRuntime && { managedRuntime: () => managedRuntime.pin() !== null }),
     ...(isManagedAgentCli(agent) && { managedRuntime: () => managedAgentCli(agent).available() }),

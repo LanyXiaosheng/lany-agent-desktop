@@ -5,12 +5,12 @@ import {
   RELAY_VERSION_FILENAME
 } from '../../ssh/legacy-relay/endpoints/relay-install-artifacts'
 import {
-  orcadArtifactFilenames,
-  ORCAD_INSTALL_COMPLETE_FILENAME,
-  ORCAD_RUNTIMES_DIRNAME,
-  ORCAD_VERSION_FILENAME
+  lanydArtifactFilenames,
+  LANYD_INSTALL_COMPLETE_FILENAME,
+  LANYD_RUNTIMES_DIRNAME,
+  LANYD_VERSION_FILENAME
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { orcadStandaloneArtifactFilenames } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts'
+import { lanydStandaloneArtifactFilenames } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts'
 import {
   isWindowsRemoteHost,
   type RemoteHostPlatform
@@ -33,32 +33,32 @@ export type RemoteInstallModel = {
 export const RELAY_INSTALL_MODEL: RemoteInstallModel = {
   id: 'relay',
   dirPrefix: 'relay',
-  nativeDepsPackageName: 'orca-relay',
+  nativeDepsPackageName: 'lany-relay',
   versionFilename: RELAY_VERSION_FILENAME,
   installCompleteFilename: RELAY_INSTALL_COMPLETE_FILENAME,
   requiredArtifacts: (host) => relayArtifactFilenames(isWindowsRemoteHost(host))
 }
 
-export const ORCAD_INSTALL_MODEL: RemoteInstallModel = {
+export const LANYD_INSTALL_MODEL: RemoteInstallModel = {
   id: 'lanyd',
   dirPrefix: 'lanyd',
-  nativeDepsPackageName: 'orca-lanyd',
-  versionFilename: ORCAD_VERSION_FILENAME,
-  installCompleteFilename: ORCAD_INSTALL_COMPLETE_FILENAME,
+  nativeDepsPackageName: 'lany-lanyd',
+  versionFilename: LANYD_VERSION_FILENAME,
+  installCompleteFilename: LANYD_INSTALL_COMPLETE_FILENAME,
   // Pass the full target when known so non-compat Linux glibc slots require bin/lany-terminal-host.
   requiredArtifacts: (host, target) =>
-    orcadArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
+    lanydArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
 }
 
-export const ORCAD_STANDALONE_INSTALL_MODEL: RemoteInstallModel = {
-  ...ORCAD_INSTALL_MODEL,
+export const LANYD_STANDALONE_INSTALL_MODEL: RemoteInstallModel = {
+  ...LANYD_INSTALL_MODEL,
   requiredArtifacts: (host, target) =>
-    orcadStandaloneArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
+    lanydStandaloneArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
 }
 
 export const REMOTE_INSTALL_MODELS: readonly RemoteInstallModel[] = [
   RELAY_INSTALL_MODEL,
-  ORCAD_INSTALL_MODEL
+  LANYD_INSTALL_MODEL
 ]
 
 // This pattern also runs in awk ERE and PowerShell; use their shared [0-9] syntax.
@@ -95,7 +95,7 @@ export function remoteInstallListingRegexSource(model: RemoteInstallModel): stri
 }
 
 export function remoteInstallDirOwner(dirName: string): RemoteInstallDirOwner | null {
-  if (dirName === ORCAD_RUNTIMES_DIRNAME) {
+  if (dirName === LANYD_RUNTIMES_DIRNAME) {
     return 'runtimes'
   }
   for (const model of REMOTE_INSTALL_MODELS) {

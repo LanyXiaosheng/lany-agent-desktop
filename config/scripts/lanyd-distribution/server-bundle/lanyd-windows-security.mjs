@@ -1,8 +1,8 @@
 import { copyFileSync, existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { runProcessSync } from '@orca/process-host'
-import { ORCAD_WINDOWS_SECURITY_FILENAME } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
+import { runProcessSync } from '@lany/process-host'
+import { LANYD_WINDOWS_SECURITY_FILENAME } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
 import { windowsSecurityAddonOutput } from '../../native-build/windows/build-windows-security-addon.mjs'
 
 const { PE_MACHINE, describePeMachine, readPeMachine } = createRequire(import.meta.url)(
@@ -10,12 +10,12 @@ const { PE_MACHINE, describePeMachine, readPeMachine } = createRequire(import.me
 )
 
 // ACL addon is required: missing it makes lanyd’s data-root privacy check fail closed before Windows startup.
-export function stageOrcadWindowsSecurity(
+export function stageLanydWindowsSecurity(
   root,
   outputDir,
   target,
   host = { platform: process.platform },
-  compile = compileOrcadWindowsSecurity,
+  compile = compileLanydWindowsSecurity,
   options = {}
 ) {
   if (!target.startsWith('win32-')) {
@@ -26,7 +26,7 @@ export function stageOrcadWindowsSecurity(
   if (!existsSync(source)) {
     if (host.platform !== 'win32') {
       throw new Error(
-        `Orcad ${target} requires the Windows security addon. On Windows, run: ` +
+        `Lanyd ${target} requires the Windows security addon. On Windows, run: ` +
           `node config/scripts/native-build/windows/build-windows-security-addon.mjs --arch=${arch}`
       )
     }
@@ -34,12 +34,12 @@ export function stageOrcadWindowsSecurity(
   }
   const machine = readPeMachine(source)
   if (machine !== PE_MACHINE[arch]) {
-    throw new Error(`Orcad ${target} Windows security addon has ${describePeMachine(machine)}`)
+    throw new Error(`Lanyd ${target} Windows security addon has ${describePeMachine(machine)}`)
   }
-  copyFileSync(source, join(outputDir, ORCAD_WINDOWS_SECURITY_FILENAME))
+  copyFileSync(source, join(outputDir, LANYD_WINDOWS_SECURITY_FILENAME))
 }
 
-function compileOrcadWindowsSecurity(
+function compileLanydWindowsSecurity(
   root,
   arch,
   { enabled = false, runtimePath, run = runProcessSync } = {}

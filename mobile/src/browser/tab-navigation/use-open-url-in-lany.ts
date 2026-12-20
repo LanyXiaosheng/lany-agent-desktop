@@ -6,7 +6,7 @@ import type { MobileSessionController } from '../../session/use-mobile-session-c
  * A browser tab needs a connected host known to stream it in this workspace, so the sheet never
  * shows a choice that would refuse.
  */
-export function useOpenUrlInOrca(
+export function useOpenUrlInLany(
   controller: Pick<
     MobileSessionController,
     | 'client'

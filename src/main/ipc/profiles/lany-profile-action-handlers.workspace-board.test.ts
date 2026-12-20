@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { IpcMainInvokeEvent } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaAccountService } from '../../lany-profiles/lany-account-service'
+import type { LanyAccountService } from '../../lany-profiles/lany-account-service'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type * as ProfileStoragePaths from '../../lany-profiles/profile-storage-paths'
@@ -22,17 +22,17 @@ vi.mock('../../lany-profiles/profile-storage-paths', async (importActual) => ({
   getProfileUserDataPath: () => paths.userData
 }))
 vi.mock('../../lany-profiles/profile-index-store', () => ({
-  createLocalOrcaProfile: () => ({ profile: { id: 'created-local' } }),
-  getOrcaProfileListState: () => ({ activeProfileId: 'current', profiles: [] }),
-  setActiveOrcaProfile: () => {}
+  createLocalLanyProfile: () => ({ profile: { id: 'created-local' } }),
+  getLanyProfileListState: () => ({ activeProfileId: 'current', profiles: [] }),
+  setActiveLanyProfile: () => {}
 }))
 vi.mock('../../lany-profiles/managed-policy/managed-policy-state', () => ({
   isSignInRequiredByManagedPolicy: () => false
 }))
 
-import { registerOrcaProfileActionHandlers } from './lany-profile-action-handlers'
+import { registerLanyProfileActionHandlers } from './lany-profile-action-handlers'
 import { readPersistedState } from '../../persistence/persistence-test-harness'
-import { getOrcaProfileDataFile } from '../../lany-profiles/profile-storage-paths'
+import { getLanyProfileDataFile } from '../../lany-profiles/profile-storage-paths'
 
 type Handler = (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown
 
@@ -46,18 +46,18 @@ function register(creator: Partial<GlobalSettings>): Map<string, Handler> {
       initialize('created-cloud')
       return { status: 'created' }
     }
-  } as unknown as OrcaAccountService
+  } as unknown as LanyAccountService
   const registrar: IpcHandleRegistrar = {
     handle: (channel, handler) => {
       handlers.set(channel, handler)
     }
   }
-  registerOrcaProfileActionHandlers(store, account, {}, registrar)
+  registerLanyProfileActionHandlers(store, account, {}, registrar)
   return handlers
 }
 
 function savedAvailability(profileId: string): boolean | undefined {
-  return readPersistedState(getOrcaProfileDataFile(profileId, paths.userData), profileId).settings
+  return readPersistedState(getLanyProfileDataFile(profileId, paths.userData), profileId).settings
     .workspaceBoardAvailable
 }
 
@@ -66,7 +66,7 @@ const EVENT = {} as IpcMainInvokeEvent
 
 describe('profiles created over IPC inherit the creator’s Workspace board', () => {
   beforeEach(() => {
-    paths.userData = mkdtempSync(join(tmpdir(), 'orca-profile-ipc-board-'))
+    paths.userData = mkdtempSync(join(tmpdir(), 'lany-profile-ipc-board-'))
   })
 
   afterEach(() => {
@@ -75,22 +75,22 @@ describe('profiles created over IPC inherit the creator’s Workspace board', ()
 
   it('keeps the board for profiles an existing person creates, locally or cloud-linked', async () => {
     const handlers = register({ workspaceBoardAvailable: true })
-    handlers.get('orcaProfiles:createLocal')!(EVENT)
-    await handlers.get('orcaProfiles:createCloudLinked')!(EVENT, {})
+    handlers.get('lanyProfiles:createLocal')!(EVENT)
+    await handlers.get('lanyProfiles:createCloudLinked')!(EVENT, {})
     expect(savedAvailability('created-local')).toBe(true)
     expect(savedAvailability('created-cloud')).toBe(true)
   })
 
   it('keeps the board when the creator predates the stamp (fail-open)', () => {
     const handlers = register({})
-    handlers.get('orcaProfiles:createLocal')!(EVENT)
+    handlers.get('lanyProfiles:createLocal')!(EVENT)
     expect(savedAvailability('created-local')).toBe(true)
   })
 
   it('leaves profiles a new person creates without the board', async () => {
     const handlers = register({ workspaceBoardAvailable: false })
-    handlers.get('orcaProfiles:createLocal')!(EVENT)
-    await handlers.get('orcaProfiles:createCloudLinked')!(EVENT, {})
+    handlers.get('lanyProfiles:createLocal')!(EVENT)
+    await handlers.get('lanyProfiles:createCloudLinked')!(EVENT, {})
     expect(savedAvailability('created-local')).toBe(false)
     expect(savedAvailability('created-cloud')).toBe(false)
   })

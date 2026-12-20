@@ -8,7 +8,7 @@ import {
   browserUnavailableError,
   setRuntimeBrowserCommandsFactory
 } from '../../runtime/browser/installation/runtime-browser-commands-factory'
-import { orcadClientPageCommand } from '../../lanyd/browser-providers/lanyd-client-page-commands'
+import { lanydClientPageCommand } from '../../lanyd/browser-providers/lanyd-client-page-commands'
 import type { rig } from './teammate-tabs.test-support'
 
 export type Rig = Awaited<ReturnType<typeof rig>>
@@ -25,7 +25,7 @@ export function servePagesHeadless() {
         get: (_target, property) =>
           typeof property !== 'string' || property === 'then'
             ? undefined
-            : (orcadClientPageCommand(host, property, refuse, () => false) ?? refuse)
+            : (lanydClientPageCommand(host, property, refuse, () => false) ?? refuse)
       }),
     { headless: true, clientHostingWithoutEngine: true }
   )
@@ -76,7 +76,7 @@ export function servePagesWithEngine(home: () => string): () => string {
             return command(EngineTarget.parse(args[0] ?? {}))
           }
           return (
-            orcadClientPageCommand(host, property, forward, () => true) ??
+            lanydClientPageCommand(host, property, forward, () => true) ??
             ((...args: unknown[]) => forward(args))
           )
         }

@@ -1,5 +1,5 @@
 import { isRecord } from '../../../../agent-status/child-work/agent-status-child-work-value-guards'
-import { runsOrcaOrchestrationWait } from '../../../../cli/lany-cli-invocations'
+import { runsLanyOrchestrationWait } from '../../../../cli/lany-cli-invocations'
 
 /** Main-agent background tasks keyed by launch/notification task ID. Notifications can arrive a turn after task end and an empty Stop; owed work keeps the pane active (#23942). Captures: __fixtures__/claude-task-notification-hooks.jsonl. */
 export type ClaudeLaunchedBackgroundTasks = Map<string, ClaudeLaunchedBackgroundTask>
@@ -56,7 +56,7 @@ export function readClaudeBackgroundTaskLaunch(
   return {
     id: shellId,
     kind: 'shell',
-    ...(runsOrcaOrchestrationWait(command) ? { awaitsAgents: true as const } : {})
+    ...(runsLanyOrchestrationWait(command) ? { awaitsAgents: true as const } : {})
   }
 }
 

@@ -1,6 +1,6 @@
 import { powerMonitor } from 'electron'
 import { createRequire } from 'node:module'
-import type * as WindowsPower from '@orca/windows-power'
+import type * as WindowsPower from '@lany/windows-power'
 import { holdPowerSaveBlocker } from './power-save-blocker-hold'
 import { onSystemResume } from './system-power-lifecycle'
 
@@ -71,7 +71,7 @@ export function holdWindowsAwake(
 }
 
 function loadWindowsPowerAddon(): WindowsPowerAddon {
-  return requireFromMain('@orca/windows-power')
+  return requireFromMain('@lany/windows-power')
 }
 
 /** Electron holds only one request type, so only confirmed Modern Standby falls back to display sleep; unknown or missing-addon hosts keep app suspension for disconnected RDP (#63214). */

@@ -47,7 +47,7 @@ function single(payload: string): string | undefined {
 function folded(payload: string): string {
   const first = banner('msg_aaaaaaaaaaaa', payload)
   const second = banner('msg_bbbbbbbbbbbb', payload)
-  const prefix = '[Orca: 2 messages, oldest first.]\n\n'
+  const prefix = '[Lany: 2 messages, oldest first.]\n\n'
   const offset = prefix.length + first.text.length + 2
   const shiftBy = (
     by: number,
@@ -69,7 +69,7 @@ function folded(payload: string): string {
     senders: [],
     orchestration: {
       message: 'mail-notice',
-      mailbox: 'orca_session_id:11111111-1111-4111-8111-111111111111',
+      mailbox: 'lany_session_id:11111111-1111-4111-8111-111111111111',
       dispatchId: null,
       messages: [
         { ...first.mail, content: shiftBy(prefix.length, first.mail) },

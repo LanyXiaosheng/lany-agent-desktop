@@ -1,12 +1,12 @@
 import { once } from 'node:events'
-import { spawnProcess } from '@orca/process-host'
-import type { PipedProcessSpawner } from '@orca/process-host/process-spec'
+import { spawnProcess } from '@lany/process-host'
+import type { PipedProcessSpawner } from '@lany/process-host/process-spec'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
 import {
   commandLineLength,
   MAX_COMMAND_LINE_CHARS
 } from '../../../shared/shell/launch/windows-command-line-budget'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import type { RemoteCommandChannel } from '../../managed-server/install/remote-install-transport'
 import {
   createSshOperationAbortError,
@@ -27,17 +27,17 @@ import {
   noteWslDistroMayHaveStopped
 } from '../discovery/wsl-background-distro-gate'
 import { readWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
-import { ORCAD_WSL_DISTRO_GUID_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import { LANYD_WSL_DISTRO_GUID_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 import {
-  ORCAD_IDLE_TIMEOUT_ENV,
-  WSL_ORCAD_IDLE_EXIT_TIMEOUT_MS
+  LANYD_IDLE_TIMEOUT_ENV,
+  WSL_LANYD_IDLE_EXIT_TIMEOUT_MS
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
 import { pinnedWslHostLinuxUser } from './wsl-lanyd-host-user'
 import { WslDistroNotRunningError } from './wsl-lanyd-connection-errors'
 
-export type WslOrcadHostTransport = OrcadHostTransport & {
-  getTarget(): WslOrcadHostTarget
+export type WslLanydHostTransport = LanydHostTransport & {
+  getTarget(): WslLanydHostTarget
   /** Ends the idle command loops now instead of after their idle timeout. */
   dispose(): void
   /**
@@ -47,8 +47,8 @@ export type WslOrcadHostTransport = OrcadHostTransport & {
   gateSpawns(check: () => void): () => void
 }
 
-export type WslOrcadHostTransportOptions = {
-  target: WslOrcadHostTarget
+export type WslLanydHostTransportOptions = {
+  target: WslLanydHostTarget
   /** Test seam; production spawns through process-host. */
   spawn?: PipedProcessSpawner
   /** Default tar beat /mnt copy on win-lowspec (0.97s vs 1.6s/20MB); guest-mount opts into direct reads when visible. */
@@ -77,12 +77,12 @@ export const WSL_STDIN_COMMAND_SCRIPT =
   'c=$(cat; printf .) || exit 99; c=${c%.}; ' +
   '[ "$(printf %s "$c" | wc -c | tr -d \' \')" = "$1" ] || exit 99; ' +
   'exec sh -c "$c" </dev/null'
-export const WSL_STDIN_COMMAND_ARGV0 = 'orca-wsl-stdin-exec'
+export const WSL_STDIN_COMMAND_ARGV0 = 'lany-wsl-stdin-exec'
 
 /** Reuse loops for stdin-free probes; stdin consumers get dedicated wsl.exe children. WSL is a Linux host without SFTP, so transfers use exec. */
-export function createWslOrcadHostTransport(
-  options: WslOrcadHostTransportOptions
-): WslOrcadHostTransport {
+export function createWslLanydHostTransport(
+  options: WslLanydHostTransportOptions
+): WslLanydHostTransport {
   const spawn = options.spawn ?? spawnProcess
   const { target } = options
   const wslCommandLine = (shellArgs: string[]): { program: string; args: string[] } => {
@@ -180,11 +180,11 @@ export function createWslOrcadHostTransport(
     return channel
   }
   // A fence runs before every guest command of a derived transport; the loops stay shared.
-  const build = (fence: string | null): WslOrcadHostTransport => {
+  const build = (fence: string | null): WslLanydHostTransport => {
     const fenced = (command: string): string => (fence ? `${fence} ${command}` : command)
     const guestSource = (localDir: string): string | null =>
       options.uploadSource === 'guest-mount' ? wslGuestSourcePath(localDir, target.distro) : null
-    const transport: WslOrcadHostTransport = {
+    const transport: WslLanydHostTransport = {
       // wrapCommand is SSH-only; WSL starts sh directly without a login shell.
       exec: (command, execOptions) => open(['sh', '-c', fenced(command)], execOptions),
       async execWithClosedStdin(command, execOptions) {
@@ -219,16 +219,16 @@ export function createWslOrcadHostTransport(
         }
       },
       // Without systemd, nohup children die with wsl.exe; launch lanyd in a new session.
-      orcadLaunchDetach: 'setsid',
+      lanydLaunchDetach: 'setsid',
       // D1b-2: bind launches to the registration the guest cannot read itself.
       // An idle lanyd alone keeps the distro running, so it exits sooner here than on SSH.
-      orcadLaunchEnv: async () => {
+      lanydLaunchEnv: async () => {
         const id = await (options.readDistroRegistryId ?? readWslDistroRegistryIdShared)(
           target.distro
         )
         return [
-          ...(id ? [[ORCAD_WSL_DISTRO_GUID_ENV, id] as const] : []),
-          [ORCAD_IDLE_TIMEOUT_ENV, String(WSL_ORCAD_IDLE_EXIT_TIMEOUT_MS)]
+          ...(id ? [[LANYD_WSL_DISTRO_GUID_ENV, id] as const] : []),
+          [LANYD_IDLE_TIMEOUT_ENV, String(WSL_LANYD_IDLE_EXIT_TIMEOUT_MS)]
         ]
       },
       usesSystemSshTransport: () => false,

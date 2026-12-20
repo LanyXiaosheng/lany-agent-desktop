@@ -37,7 +37,7 @@ import {
 } from './daemon-provider-state'
 
 it('preserves a live PID record when another cleanup briefly holds it', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-restart-'))
+  const dir = await mkdtemp(join(tmpdir(), 'lany-restart-'))
   const pidPath = getDaemonPidPath(dir)
   const record = JSON.stringify({ pid: process.pid })
   try {
@@ -60,7 +60,7 @@ it('preserves a live PID record when another cleanup briefly holds it', async ()
 })
 
 it('reclaims dead endpoint records only with proof of PID reuse across boots or users', async () => {
-  const runtimeDir = await mkdtemp(join(tmpdir(), 'orca-restart-'))
+  const runtimeDir = await mkdtemp(join(tmpdir(), 'lany-restart-'))
   const relayDir = relayRuntimeDirFor(runtimeDir)
   const pidPath = getDaemonPidPath(runtimeDir)
   const relayPidPath = getDaemonPidPath(relayDir)
@@ -123,7 +123,7 @@ it('reclaims dead endpoint records only with proof of PID reuse across boots or 
 })
 
 it('preserves the owner when quit cancels a restart during the SIGTERM wait', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-restart-'))
+  const dir = await mkdtemp(join(tmpdir(), 'lany-restart-'))
   const pidPath = getDaemonPidPath(dir)
   const owner = { pid: 4_242_424, startedAtMs: 1, launchNonce: 'approved' }
   const record = JSON.stringify(owner)

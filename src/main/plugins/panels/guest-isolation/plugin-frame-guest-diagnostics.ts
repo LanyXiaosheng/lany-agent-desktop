@@ -84,16 +84,16 @@ export function pluginFrameSourceLocation(
   return lineNumber > 0 ? `${path}:${lineNumber}` : path
 }
 
-// After shortening, Lany Agent's own guest files read `__orca/…`; authors only need their own frames.
-const ORCA_STACK_FRAME = new RegExp(`^\\s+at (?:.*\\()?${PLUGIN_FRAME_RESERVED_SEGMENT}/`)
+// After shortening, Lany Agent's own guest files read `__lany/…`; authors only need their own frames.
+const LANY_STACK_FRAME = new RegExp(`^\\s+at (?:.*\\()?${PLUGIN_FRAME_RESERVED_SEGMENT}/`)
 // `at Array.forEach (<anonymous>)`, `at new Promise (<anonymous>)`: engine frames with no source.
 const SOURCELESS_STACK_FRAME = /^\s+at (?:.*\((?:<anonymous>|native)\)|<anonymous>|native)\s*$/
 
-/** Drops stack lines inside Lany Agent's guest runtime (`__orca/lany-runtime.mjs`) and the engine's. */
-export function withoutOrcaStackFrames(text: string): string {
+/** Drops stack lines inside Lany Agent's guest runtime (`__lany/lany-runtime.mjs`) and the engine's. */
+export function withoutLanyStackFrames(text: string): string {
   return text
     .split('\n')
-    .filter((line) => !ORCA_STACK_FRAME.test(line) && !SOURCELESS_STACK_FRAME.test(line))
+    .filter((line) => !LANY_STACK_FRAME.test(line) && !SOURCELESS_STACK_FRAME.test(line))
     .join('\n')
 }
 
@@ -105,7 +105,7 @@ export function formatPluginFrameConsoleLine(
   if (!level) {
     return null
   }
-  let message = withoutOrcaStackFrames(shortenPluginFrameUrls(details.message, frameKey))
+  let message = withoutLanyStackFrames(shortenPluginFrameUrls(details.message, frameKey))
   if (message.length > MESSAGE_CHAR_LIMIT) {
     message = `${sliceAtCodeUnitLimit(message, MESSAGE_CHAR_LIMIT)}… (truncated)`
   }

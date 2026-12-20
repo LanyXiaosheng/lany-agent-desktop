@@ -35,24 +35,24 @@ export type EnvironmentStoreCommand =
     }
   | { operation: 'markEnvironmentUsed'; args: Parameters<typeof core0.markEnvironmentUsed> }
   | {
-      operation: 'addManagedOrcadEnvironment'
-      args: Parameters<typeof core1.addManagedOrcadEnvironment>
+      operation: 'addManagedLanydEnvironment'
+      args: Parameters<typeof core1.addManagedLanydEnvironment>
     }
   | {
-      operation: 'removeManagedOrcadEnvironment'
-      args: Parameters<typeof core1.removeManagedOrcadEnvironment>
+      operation: 'removeManagedLanydEnvironment'
+      args: Parameters<typeof core1.removeManagedLanydEnvironment>
     }
   | {
-      operation: 'refreshManagedOrcadPairing'
-      args: Parameters<typeof core1.refreshManagedOrcadPairing>
+      operation: 'refreshManagedLanydPairing'
+      args: Parameters<typeof core1.refreshManagedLanydPairing>
     }
   | {
-      operation: 'moveManagedOrcadLocalPort'
-      args: Parameters<typeof core1.moveManagedOrcadLocalPort>
+      operation: 'moveManagedLanydLocalPort'
+      args: Parameters<typeof core1.moveManagedLanydLocalPort>
     }
   | {
-      operation: 'recordManagedOrcadMigration'
-      args: Parameters<typeof core1.recordManagedOrcadMigration>
+      operation: 'recordManagedLanydMigration'
+      args: Parameters<typeof core1.recordManagedLanydMigration>
     }
   | {
       operation: 'prepareRuntimeEnvironmentSshAccessLink'
@@ -127,24 +127,24 @@ export type EnvironmentStoreSuccess =
     }
   | { operation: 'markEnvironmentUsed'; value: ReturnType<typeof core0.markEnvironmentUsed> }
   | {
-      operation: 'addManagedOrcadEnvironment'
-      value: ReturnType<typeof core1.addManagedOrcadEnvironment>
+      operation: 'addManagedLanydEnvironment'
+      value: ReturnType<typeof core1.addManagedLanydEnvironment>
     }
   | {
-      operation: 'removeManagedOrcadEnvironment'
-      value: ReturnType<typeof core1.removeManagedOrcadEnvironment>
+      operation: 'removeManagedLanydEnvironment'
+      value: ReturnType<typeof core1.removeManagedLanydEnvironment>
     }
   | {
-      operation: 'refreshManagedOrcadPairing'
-      value: ReturnType<typeof core1.refreshManagedOrcadPairing>
+      operation: 'refreshManagedLanydPairing'
+      value: ReturnType<typeof core1.refreshManagedLanydPairing>
     }
   | {
-      operation: 'moveManagedOrcadLocalPort'
-      value: ReturnType<typeof core1.moveManagedOrcadLocalPort>
+      operation: 'moveManagedLanydLocalPort'
+      value: ReturnType<typeof core1.moveManagedLanydLocalPort>
     }
   | {
-      operation: 'recordManagedOrcadMigration'
-      value: ReturnType<typeof core1.recordManagedOrcadMigration>
+      operation: 'recordManagedLanydMigration'
+      value: ReturnType<typeof core1.recordManagedLanydMigration>
     }
   | {
       operation: 'prepareRuntimeEnvironmentSshAccessLink'

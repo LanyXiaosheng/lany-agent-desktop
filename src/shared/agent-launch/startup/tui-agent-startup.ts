@@ -47,7 +47,7 @@ type AgentStartupPlanArgs = {
   agentEnv?: Record<string, string> | null
   sessionOptions?: Record<string, SessionOptionValue>
   sessionOptionsOverrideAgentArgs?: boolean
-  /** Remote Linux deploys orca, so skip the local-only lany-ide rename. */
+  /** Remote Linux deploys lany, so skip the local-only lany-ide rename. */
   isRemote?: boolean
   /** Lany Agent types into this launch after start, so a startup update prompt would take that input. */
   suppressStartupUpdatePrompt?: boolean

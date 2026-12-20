@@ -33,8 +33,8 @@ import {
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { NativeChatTimedRow } from '../conversation/slots/native-chat-timed-rows'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLanySessionAddress,
+  isLanySessionId
 } from '../../../../../shared/agent-session/identity/lany-session-address'
 import type { WorkerApprovalAnswerDecision } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
 
@@ -360,7 +360,7 @@ function useSecondClock(active: boolean): number {
 
 /** The chat's address its workers report to, when it can coordinate: a Lany Agent session on its host. */
 export function nativeChatWorkerApprovalParty(pane: { sessionId: string }): string | null {
-  return isOrcaSessionId(pane.sessionId) ? formatOrcaSessionAddress(pane.sessionId) : null
+  return isLanySessionId(pane.sessionId) ? formatLanySessionAddress(pane.sessionId) : null
 }
 
 /** A coordinator chat's closed worker prompts, each in its transcript at the time the worker

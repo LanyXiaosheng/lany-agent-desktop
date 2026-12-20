@@ -1,22 +1,22 @@
 /** The pairing a WSL connect verifies its server with, and whether a refusal may be repaired. */
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import type { WslOrcadConnectionDependencies } from './wsl-lanyd-connection-types'
-import type { WslOrcadConnectDeployOptions } from './wsl-lanyd-launch-contract'
-import { verifyWslOrcadIdentity, type WslOrcadPairingRecovery } from './wsl-lanyd-pairing-identity'
+import type { WslLanydConnectionDependencies } from './wsl-lanyd-connection-types'
+import type { WslLanydConnectDeployOptions } from './wsl-lanyd-launch-contract'
+import { verifyWslLanydIdentity, type WslLanydPairingRecovery } from './wsl-lanyd-pairing-identity'
 
 /** A check that could not reach the server proves nothing; a strict connect saves nothing on it. */
-export class WslOrcadIdentityUnverifiedError extends Error {
+export class WslLanydIdentityUnverifiedError extends Error {
   constructor(distro: string, detail: string) {
     super(
       `Lany Agent couldn't confirm the server in ${distro} is this host's (${detail}). Nothing was ` +
         'changed. Try again in a moment.'
     )
-    this.name = 'WslOrcadIdentityUnverifiedError'
+    this.name = 'WslLanydIdentityUnverifiedError'
   }
 }
 
 /** The deploy's options, and how a connect for a replaced distro pairs (R38). */
-export type WslConnectPairingOptions = WslOrcadConnectDeployOptions & {
+export type WslConnectPairingOptions = WslLanydConnectDeployOptions & {
   intent?: unknown
   /** R38: the distro was replaced; its server enrolls from its startup offer, as an Add's does. */
   freshPairing?: boolean
@@ -31,7 +31,7 @@ export function joinsPendingConnect(options: WslConnectPairingOptions): boolean 
 
 export async function wslConnectPairing(
   dependencies: Pick<
-    WslOrcadConnectionDependencies,
+    WslLanydConnectionDependencies,
     'getPairingOffer' | 'pairingRecovery' | 'verifyIdentity'
   >,
   connect: Pick<WslConnectPairingOptions, 'freshPairing' | 'requireVerifiedIdentity'>,
@@ -43,16 +43,16 @@ export async function wslConnectPairing(
   }
 ): Promise<{
   paired: PairingOffer | null
-  recovery: WslOrcadPairingRecovery | undefined
-  verifyIdentity: WslOrcadConnectionDependencies['verifyIdentity']
+  recovery: WslLanydPairingRecovery | undefined
+  verifyIdentity: WslLanydConnectionDependencies['verifyIdentity']
 }> {
-  const verify = dependencies.verifyIdentity ?? verifyWslOrcadIdentity
-  const verifyIdentity: WslOrcadConnectionDependencies['verifyIdentity'] =
+  const verify = dependencies.verifyIdentity ?? verifyWslLanydIdentity
+  const verifyIdentity: WslLanydConnectionDependencies['verifyIdentity'] =
     connect.requireVerifiedIdentity
       ? async (pairingOffer, readiness) => {
           const identity = await verify(pairingOffer, readiness)
           if (identity.verdict === 'unreachable') {
-            throw new WslOrcadIdentityUnverifiedError(options.distro, identity.detail)
+            throw new WslLanydIdentityUnverifiedError(options.distro, identity.detail)
           }
           return identity
         }

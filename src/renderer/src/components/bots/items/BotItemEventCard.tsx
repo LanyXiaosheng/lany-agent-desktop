@@ -319,7 +319,7 @@ function EditDiffs({
 }
 
 /** Lany Agent's own event: its glyph on the rail, the sentence and the time on one muted line. */
-function OrcaEventRow({
+function LanyEventRow({
   event,
   sentence,
   openFields
@@ -371,14 +371,14 @@ export function BotItemEventCard({
   const t = useTranslate()
   const botNames = useContext(BotItemBotNamesContext)
   const [openFields, setOpenFields] = useState<ReadonlySet<string>>(() => new Set())
-  const viewerAccountId = useAppStoreKey('orcaProfileAuthStatus', (s) => s?.cloud?.userId)
+  const viewerAccountId = useAppStoreKey('lanyProfileAuthStatus', (s) => s?.cloud?.userId)
   // The Activity list leaves out a wait's end it can't read.
   if (event.kind === 'wait_ended' && !itemWaitEnded(event.data)) {
     return null
   }
   const name =
     otherBotName(event, item, botNames) ?? botItemActorName(event, item, t, bot, viewerAccountId)
-  const orca = !showsBotItemSenderHeader(event.actor)
+  const lany = !showsBotItemSenderHeader(event.actor)
   const card = {
     avatar: <BotItemActorAvatar bot={bot} actor={event.actor} name={name} />,
     name,
@@ -391,7 +391,7 @@ export function BotItemEventCard({
       actorName={name}
       event={event}
       openFields={openFields}
-      statusGlyph={!orca}
+      statusGlyph={!lany}
       onToggleField={(field) => {
         const next = new Set(openFields)
         if (!next.delete(field)) {
@@ -401,8 +401,8 @@ export function BotItemEventCard({
       }}
     />
   )
-  if (orca) {
-    return <OrcaEventRow event={event} sentence={sentence} openFields={openFields} />
+  if (lany) {
+    return <LanyEventRow event={event} sentence={sentence} openFields={openFields} />
   }
   // A wait's end and an early return from snooze are whole sentences without their actor: it heads the card.
   if (event.kind === 'wait_ended' || (event.kind === 'unsnoozed' && event.data.early)) {

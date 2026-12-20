@@ -37,7 +37,7 @@ export class JsoncAwareJSONWorker extends JSONWorker {
   // Monaco publishes each result by URI, even if a newer validation finished first.
   override async doValidation(uri: string): Validation {
     const request = this.validateDocument(uri)
-    if (!this._languageSettings.orcaManifests?.[uri]) {
+    if (!this._languageSettings.lanyManifests?.[uri]) {
       return request
     }
     const group = this.manifests.get(uri) ?? { latest: request, pending: 0 }

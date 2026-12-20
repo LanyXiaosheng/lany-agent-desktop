@@ -7,9 +7,9 @@ import Database from '../../../sqlite/sync-database'
 import { JOURNAL_DOMAIN_SCHEMA_001 } from '../../../native-chat/agent-session-journal/database/journal-domain-schema-001'
 import { openSessionSearchDatabase } from '../../../ai-vault-search/storage/session-search-schema'
 import { SessionParseCacheDatabase } from '../../parse-cache/session-parse-cache-database'
-import { readOrcaJournalDiscoveryRows } from './session-scanner-lany-journal-sqlite-dispatch'
-import { captureOrcaJournalSqliteSession } from './session-scanner-lany-journal-sqlite-capture'
-import { parseOrcaJournalSqliteSession } from './session-scanner-lany-journal-sqlite-read'
+import { readLanyJournalDiscoveryRows } from './session-scanner-lany-journal-sqlite-dispatch'
+import { captureLanyJournalSqliteSession } from './session-scanner-lany-journal-sqlite-capture'
+import { parseLanyJournalSqliteSession } from './session-scanner-lany-journal-sqlite-read'
 
 // What /resume lists for a chat cleared with /new: only turns after the divider, none while none followed it.
 
@@ -138,7 +138,7 @@ describe('a Lany Agent chat cleared with /new', () => {
   let root: string
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-journal-context-clear-'))
+    root = await mkdtemp(join(tmpdir(), 'lany-journal-context-clear-'))
   })
 
   afterEach(async () => {
@@ -149,11 +149,11 @@ describe('a Lany Agent chat cleared with /new', () => {
     const dbPath = join(root, 'agent-sessions.sqlite')
     createJournalDb(dbPath)
     const read = (sessionId: string) =>
-      parseOrcaJournalSqliteSession({ dbPath, orcaSessionId: sessionId, platform: 'win32' })
+      parseLanyJournalSqliteSession({ dbPath, lanySessionId: sessionId, platform: 'win32' })
 
     seedChat({
       dbPath,
-      sessionId: 'orca-clear-empty',
+      sessionId: 'lany-clear-empty',
       workspacePath: join(root, 'ws'),
       lastActivityAt: 1_775_000_300_000,
       contextClearSequence: 4,
@@ -164,7 +164,7 @@ describe('a Lany Agent chat cleared with /new', () => {
     })
     seedChat({
       dbPath,
-      sessionId: 'orca-clear-then-turn',
+      sessionId: 'lany-clear-then-turn',
       workspacePath: join(root, 'ws'),
       lastActivityAt: 1_775_000_310_000,
       contextClearSequence: 4,
@@ -178,31 +178,31 @@ describe('a Lany Agent chat cleared with /new', () => {
 
     seedChat({
       dbPath,
-      sessionId: 'orca-no-divider-zero',
+      sessionId: 'lany-no-divider-zero',
       workspacePath: join(root, 'ws'),
       lastActivityAt: 1_775_000_290_000,
       messages: [{ itemId: 'z0', sequence: 0, role: 'user', text: 'Zero-sequence turn' }]
     })
 
     expect(
-      readOrcaJournalDiscoveryRows({ dbPath })
+      readLanyJournalDiscoveryRows({ dbPath })
         .rows.map((row) => row.sessionId)
         .sort()
-    ).toEqual(['orca-clear-then-turn', 'orca-no-divider-zero'])
+    ).toEqual(['lany-clear-then-turn', 'lany-no-divider-zero'])
 
-    expect(read('orca-clear-empty')).toBeNull()
-    expect(read('orca-no-divider-zero')?.title).toBe('Zero-sequence turn')
+    expect(read('lany-clear-empty')).toBeNull()
+    expect(read('lany-no-divider-zero')?.title).toBe('Zero-sequence turn')
 
-    const cleared = read('orca-clear-then-turn')
+    const cleared = read('lany-clear-then-turn')
     expect(cleared?.messageCount).toBe(2)
     expect(cleared?.title).toBe('Fresh question after the clear')
     expect(cleared?.previewMessages.map((message) => message.text)).toEqual([
       'Fresh question after the clear',
       'Fresh answer after the clear'
     ])
-    const captured = captureOrcaJournalSqliteSession({
+    const captured = captureLanyJournalSqliteSession({
       dbPath,
-      orcaSessionId: 'orca-clear-then-turn',
+      lanySessionId: 'lany-clear-then-turn',
       platform: 'win32'
     })
     expect(captured.session?.messageCount).toBe(2)
@@ -213,7 +213,7 @@ describe('a Lany Agent chat cleared with /new', () => {
   })
 
   it('repairs persisted parse-cache and search-index cursors for Lany Agent journal rows once on upgrade', () => {
-    const journalPath = `${join(root, 'agent-sessions.sqlite')}#orca-journal:orca-clear-then-turn`
+    const journalPath = `${join(root, 'agent-sessions.sqlite')}#lany-journal:lany-clear-then-turn`
     const nativePath = join(root, 'native-session.jsonl')
 
     const cachePath = join(root, 'parse-cache.sqlite')
@@ -228,7 +228,7 @@ describe('a Lany Agent chat cleared with /new', () => {
         )
         .run(journalPath, nativePath)
       cacheDb
-        .prepare("DELETE FROM meta WHERE key = 'orca_journal_context_clear_rows_version'")
+        .prepare("DELETE FROM meta WHERE key = 'lany_journal_context_clear_rows_version'")
         .run()
     } finally {
       cacheDb.close()
@@ -260,7 +260,7 @@ describe('a Lany Agent chat cleared with /new', () => {
         )
         .run(journalPath, nativePath)
       initialSearch
-        .prepare("DELETE FROM meta WHERE key = 'orca_journal_context_clear_files_version'")
+        .prepare("DELETE FROM meta WHERE key = 'lany_journal_context_clear_files_version'")
         .run()
     } finally {
       initialSearch.close()

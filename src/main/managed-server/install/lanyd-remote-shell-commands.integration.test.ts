@@ -18,45 +18,45 @@ import {
   importProfileStateJson
 } from '../../persistence/profile-state/documents/profile-state-documents'
 import { openProfileStateDatabase } from '../../persistence/profile-state/database/profile-state-database'
-import { orcadLivenessProbeCommand, parseOrcadLiveness } from './lanyd-remote-launch'
+import { lanydLivenessProbeCommand, parseLanydLiveness } from './lanyd-remote-launch'
 import {
-  ORCAD_LAUNCH_MACHINE_COMMAND,
-  ORCAD_PID_FILENAME,
-  ORCAD_PID_MACHINE_FILENAME,
-  ORCAD_READINESS_FILENAME
+  LANYD_LAUNCH_MACHINE_COMMAND,
+  LANYD_PID_FILENAME,
+  LANYD_PID_MACHINE_FILENAME,
+  LANYD_READINESS_FILENAME
 } from './lanyd-remote-host-support'
-import { ORCAD_STOP_REQUEST_FILENAME } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import { LANYD_STOP_REQUEST_FILENAME } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 import {
   listRemoteInstallBaseDirsCommand,
   MAX_REMOTE_INSTALL_GC_LISTING_ENTRIES
 } from './remote-install-gc-listing-command'
-import { ORCAD_INSTALL_MODEL } from './remote-install-model'
+import { LANYD_INSTALL_MODEL } from './remote-install-model'
 import { posixCurrentBootIdentityAssignment } from './remote-install-lock-boot-identity'
-import { ORCAD_MACHINE_BOOT_COMMAND } from '../lifecycle/lanyd-managed-crash-loop'
-import { remoteOrcadBuildHashCommand } from './lanyd-remote-build-hash'
-import { ORCAD_LAUNCHER_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { ORCAD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-build-identity'
+import { LANYD_MACHINE_BOOT_COMMAND } from '../lifecycle/lanyd-managed-crash-loop'
+import { remoteLanydBuildHashCommand } from './lanyd-remote-build-hash'
+import { LANYD_LAUNCHER_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { LANYD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-build-identity'
 import {
-  orcadLaunchExitedDuringWait,
-  orcadReadinessWaitCommand
+  lanydLaunchExitedDuringWait,
+  lanydReadinessWaitCommand
 } from './lanyd-remote-readiness-wait'
 import {
-  orcadSnapshotSpaceCommand,
-  parseOrcadSnapshotSpace
+  lanydSnapshotSpaceCommand,
+  parseLanydSnapshotSpace
 } from '../host-state/lanyd-state-snapshot-space'
-import { parseOrcadStopOutcome, stopOrcadCommand } from './lanyd-remote-process-control'
+import { parseLanydStopOutcome, stopLanydCommand } from './lanyd-remote-process-control'
 import {
-  captureOrcadStateSnapshotCommand,
-  compareOrcadStateSnapshotCommand,
-  orcadSnapshotIsUnchanged,
-  parseOrcadSnapshotCapture,
-  parseOrcadSnapshotRestore,
-  restoreOrcadStateSnapshotCommand
+  captureLanydStateSnapshotCommand,
+  compareLanydStateSnapshotCommand,
+  lanydSnapshotIsUnchanged,
+  parseLanydSnapshotCapture,
+  parseLanydSnapshotRestore,
+  restoreLanydStateSnapshotCommand
 } from '../host-state/lanyd-state-snapshot'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  ORCAD_BUILD_HASH_MARKER,
-  ORCAD_WINDOWS_HOST_SCRIPT
+  LANYD_BUILD_HASH_MARKER,
+  LANYD_WINDOWS_HOST_SCRIPT
 } from '../host-state/lanyd-windows-host-script'
 
 const host = getRemoteHostPlatform('linux-x64')
@@ -105,18 +105,18 @@ it.each(process.platform === 'win32' ? ['Windows'] : ['POSIX', 'Windows'])(
     const windows = platform === 'Windows'
     const script = join(baseDir(), 'host-state.cjs')
     if (windows) {
-      writeFileSync(script, ORCAD_WINDOWS_HOST_SCRIPT)
+      writeFileSync(script, LANYD_WINDOWS_HOST_SCRIPT)
     }
     const run = (op: string): string =>
       execFileSync(process.execPath, [script, op, dataDir, snapshotDir], { encoding: 'utf8' })
     // Every POSIX answer must be the same on a distro without awk (#65477).
     const compare = (): boolean => {
       if (windows) {
-        return orcadSnapshotIsUnchanged(run('snapshot-compare'))
+        return lanydSnapshotIsUnchanged(run('snapshot-compare'))
       }
-      const command = compareOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir())
+      const command = compareLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir())
       const [withAwk, withoutAwk] = ['', WITHOUT_AWK_OR_PS].map((shadow) =>
-        orcadSnapshotIsUnchanged(sh(`${shadow} ${command}`))
+        lanydSnapshotIsUnchanged(sh(`${shadow} ${command}`))
       )
       expect(withoutAwk).toBe(withAwk)
       return withAwk === true
@@ -135,8 +135,8 @@ it.each(process.platform === 'win32' ? ['Windows'] : ['POSIX', 'Windows'])(
     writeFileSync(previousBackup, 'old backup')
     const captured = windows
       ? run('snapshot-capture')
-      : sh(captureOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
-    expect(parseOrcadSnapshotCapture(captured)).toBe('captured')
+      : sh(captureLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+    expect(parseLanydSnapshotCapture(captured)).toBe('captured')
 
     writeFileSync(join(profileDir, newBackup), 'new backup')
     expect(compare()).toBe(true)
@@ -171,13 +171,13 @@ describeOnPosix('state snapshot commands, run for real', () => {
     mkdirSync(alias)
     const backup = 'profile-state.db.backup.1-12345678-abcd-4123-8123-123456789abc.db'
     expect(
-      parseOrcadSnapshotCapture(
-        sh(captureOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+      parseLanydSnapshotCapture(
+        sh(captureLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
       )
     ).toBe('captured')
     writeFileSync(join(alias, backup), 'backup')
     writeFileSync(join(profiles, 'p1', `extra: ${backup}`), 'real state')
-    const compare = compareOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir())
+    const compare = compareLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir())
     expect(sh(compare).trim()).toBe('CHANGED')
     rmSync(join(alias, backup))
     rmSync(join(profiles, 'p1', `extra: ${backup}`))
@@ -203,15 +203,15 @@ describeOnPosix('state snapshot commands, run for real', () => {
         }
       }
       expect(
-        parseOrcadSnapshotCapture(
-          sh(captureOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+        parseLanydSnapshotCapture(
+          sh(captureLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
         )
       ).toBe('captured')
       if (addBackup) {
         writeFileSync(join(dataDir, 'profiles', 'p1', backup), 'new backup')
       }
       const log = join(root, 'comparison-commands')
-      const compare = compareOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir())
+      const compare = compareLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir())
       const instrument = `log=$1;
       diff() { printf 'diff\\n' >> "$log"; command diff "$@"; }
       awk() { printf 'awk\\n' >> "$log"; command awk "$@"; }
@@ -231,15 +231,15 @@ describeOnPosix('state snapshot commands, run for real', () => {
 
   it('requires an intact comparison snapshot before an older build can restart', () => {
     expect(
-      orcadSnapshotIsUnchanged(
-        sh(compareOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+      lanydSnapshotIsUnchanged(
+        sh(compareLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
       )
     ).toBe(false)
-    sh(captureOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+    sh(captureLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
     writeFileSync(join(snapshotDir, 'state.tar'), 'not an archive')
     expect(
-      orcadSnapshotIsUnchanged(
-        sh(compareOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+      lanydSnapshotIsUnchanged(
+        sh(compareLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
       )
     ).toBe(false)
     expect(readFileSync(join(dataDir, 'profiles', 'p1', 'lany-data.json'), 'utf8')).toBe(
@@ -255,8 +255,8 @@ describeOnPosix('state snapshot commands, run for real', () => {
     symlinkSync(external, profile)
 
     expect(
-      parseOrcadSnapshotCapture(
-        sh(captureOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+      parseLanydSnapshotCapture(
+        sh(captureLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
       )
     ).toBe('failed')
 
@@ -264,8 +264,8 @@ describeOnPosix('state snapshot commands, run for real', () => {
     execFileSync('tar', ['-C', dataDir, '-cf', join(snapshotDir, 'state.tar'), 'profiles'])
     writeFileSync(join(external, 'lany-data.json'), '{"candidate":true}')
     expect(
-      orcadSnapshotIsUnchanged(
-        sh(compareOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+      lanydSnapshotIsUnchanged(
+        sh(compareLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
       )
     ).toBe(false)
     expect(readFileSync(join(external, 'lany-data.json'), 'utf8')).toBe('{"candidate":true}')
@@ -283,8 +283,8 @@ describeOnPosix('state snapshot commands, run for real', () => {
       // Keep the connection open so quiescent WAL/SHM files remain inside the archive boundary.
       expect(existsSync(`${databasePath}-wal`)).toBe(true)
       expect(
-        parseOrcadSnapshotCapture(
-          sh(captureOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+        parseLanydSnapshotCapture(
+          sh(captureLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
         )
       ).toBe('captured')
     } finally {
@@ -301,8 +301,8 @@ describeOnPosix('state snapshot commands, run for real', () => {
       changed.db.close()
     }
     expect(
-      parseOrcadSnapshotRestore(
-        sh(restoreOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+      parseLanydSnapshotRestore(
+        sh(restoreLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
       )
     ).toBe('restored')
 
@@ -318,10 +318,10 @@ describeOnPosix('state snapshot commands, run for real', () => {
   })
 
   it('leaves the live daemon runtime dir untouched through capture and restore', () => {
-    sh(captureOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+    sh(captureLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
     // Daemon tokens can change during rollback; restoring them would break terminal adoption.
     writeFileSync(join(dataDir, 'daemon', 'daemon.sock.token'), 'token-after-restart')
-    sh(restoreOrcadStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
+    sh(restoreLanydStateSnapshotCommand(host, dataDir, snapshotDir, baseDir()))
     expect(readFileSync(join(dataDir, 'daemon', 'daemon.sock.token'), 'utf8')).toBe(
       'token-after-restart'
     )
@@ -332,24 +332,24 @@ describeOnPosix('state snapshot commands, run for real', () => {
     mkdirSync(join(nasty, 'profiles'), { recursive: true })
     writeFileSync(join(nasty, 'lany-profile-index.json'), '{"v":"quoted"}')
     expect(
-      parseOrcadSnapshotCapture(
-        sh(captureOrcadStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
+      parseLanydSnapshotCapture(
+        sh(captureLanydStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
       )
     ).toBe('captured')
     expect(
-      orcadSnapshotIsUnchanged(
-        sh(compareOrcadStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
+      lanydSnapshotIsUnchanged(
+        sh(compareLanydStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
       )
     ).toBe(true)
     writeFileSync(join(nasty, 'lany-profile-index.json'), '{"v":"changed"}')
     expect(
-      orcadSnapshotIsUnchanged(
-        sh(compareOrcadStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
+      lanydSnapshotIsUnchanged(
+        sh(compareLanydStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
       )
     ).toBe(false)
     expect(
-      parseOrcadSnapshotRestore(
-        sh(restoreOrcadStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
+      parseLanydSnapshotRestore(
+        sh(restoreLanydStateSnapshotCommand(host, nasty, snapshotDir, baseDir()))
       )
     ).toBe('restored')
     expect(readFileSync(join(nasty, 'lany-profile-index.json'), 'utf8')).toBe('{"v":"quoted"}')
@@ -360,8 +360,8 @@ describeOnPosix('liveness and stop commands, run for real', () => {
   it('reports a reused PID running something other than this slot as DEAD', () => {
     const stranger = spawn('/bin/sh', ['-c', 'sleep 30'], { stdio: 'ignore' })
     try {
-      writeFileSync(join(versionDir, ORCAD_PID_FILENAME), String(stranger.pid))
-      expect(parseOrcadLiveness(sh(orcadLivenessProbeCommand(host, versionDir)))).toBe('DEAD')
+      writeFileSync(join(versionDir, LANYD_PID_FILENAME), String(stranger.pid))
+      expect(parseLanydLiveness(sh(lanydLivenessProbeCommand(host, versionDir)))).toBe('DEAD')
     } finally {
       stranger.kill('SIGKILL')
     }
@@ -379,13 +379,13 @@ describeOnPosix('liveness and stop commands, run for real', () => {
         { stdio: 'ignore' }
       )
       try {
-        writeFileSync(join(versionDir, ORCAD_PID_FILENAME), String(stranger.pid))
+        writeFileSync(join(versionDir, LANYD_PID_FILENAME), String(stranger.pid))
         expect(
-          parseOrcadLiveness(sh(`${noPs} ${orcadLivenessProbeCommand(host, versionDir)}`))
+          parseLanydLiveness(sh(`${noPs} ${lanydLivenessProbeCommand(host, versionDir)}`))
         ).toBe('DEAD')
-        writeFileSync(join(versionDir, ORCAD_PID_FILENAME), String(slot.pid))
+        writeFileSync(join(versionDir, LANYD_PID_FILENAME), String(slot.pid))
         expect(
-          parseOrcadLiveness(sh(`${noPs} ${orcadLivenessProbeCommand(host, versionDir)}`))
+          parseLanydLiveness(sh(`${noPs} ${lanydLivenessProbeCommand(host, versionDir)}`))
         ).toBe('LIVE')
       } finally {
         stranger.kill('SIGKILL')
@@ -403,28 +403,28 @@ describeOnPosix('liveness and stop commands, run for real', () => {
       ['bash', 'bash: kill: (4242) - No such process'],
       ['zsh', 'zsh:kill:1: kill 4242 failed: no such process']
     ])('is DEAD when kill answers like %s', (_shell, message) => {
-      writeFileSync(join(versionDir, ORCAD_PID_FILENAME), exitedPid())
+      writeFileSync(join(versionDir, LANYD_PID_FILENAME), exitedPid())
       expect(
-        parseOrcadLiveness(
-          sh(`${killSays(message)} ${orcadLivenessProbeCommand(host, versionDir)}`)
+        parseLanydLiveness(
+          sh(`${killSays(message)} ${lanydLivenessProbeCommand(host, versionDir)}`)
         )
       ).toBe('DEAD')
     })
 
     it('stays UNKNOWN when kill is denied rather than told the PID is gone', () => {
-      writeFileSync(join(versionDir, ORCAD_PID_FILENAME), exitedPid())
+      writeFileSync(join(versionDir, LANYD_PID_FILENAME), exitedPid())
       const denied = killSays('zsh:kill:1: kill 4242 failed: operation not permitted')
       expect(
-        parseOrcadLiveness(sh(`${denied} ${orcadLivenessProbeCommand(host, versionDir)}`))
+        parseLanydLiveness(sh(`${denied} ${lanydLivenessProbeCommand(host, versionDir)}`))
       ).toBe('UNKNOWN')
     })
 
     it.runIf(existsSync('/bin/zsh'))('is DEAD when the login shell is zsh', () => {
-      writeFileSync(join(versionDir, ORCAD_PID_FILENAME), exitedPid())
-      const probe = execFileSync('/bin/zsh', ['-c', orcadLivenessProbeCommand(host, versionDir)], {
+      writeFileSync(join(versionDir, LANYD_PID_FILENAME), exitedPid())
+      const probe = execFileSync('/bin/zsh', ['-c', lanydLivenessProbeCommand(host, versionDir)], {
         encoding: 'utf8'
       })
-      expect(parseOrcadLiveness(probe)).toBe('DEAD')
+      expect(parseLanydLiveness(probe)).toBe('DEAD')
     })
   })
 
@@ -437,19 +437,19 @@ describeOnPosix('liveness and stop commands, run for real', () => {
         { stdio: 'ignore' }
       )
       try {
-        writeFileSync(join(versionDir, ORCAD_PID_FILENAME), String(child.pid))
-        expect(parseOrcadLiveness(sh(orcadLivenessProbeCommand(host, versionDir)))).toBe('LIVE')
+        writeFileSync(join(versionDir, LANYD_PID_FILENAME), String(child.pid))
+        expect(parseLanydLiveness(sh(lanydLivenessProbeCommand(host, versionDir)))).toBe('LIVE')
 
         const exited = new Promise<NodeJS.Signals | null>((resolve) =>
           child.once('exit', (_code, signal) => resolve(signal))
         )
         expect(
-          parseOrcadStopOutcome(
-            sh(stopOrcadCommand(host, versionDir, { waitSeconds: 10, justLaunched: true }))
+          parseLanydStopOutcome(
+            sh(stopLanydCommand(host, versionDir, { waitSeconds: 10, justLaunched: true }))
           )
         ).toBe('stopped')
         expect(await exited).toBe('SIGTERM')
-        expect(parseOrcadLiveness(sh(orcadLivenessProbeCommand(host, versionDir)))).toBe('DEAD')
+        expect(parseLanydLiveness(sh(lanydLivenessProbeCommand(host, versionDir)))).toBe('DEAD')
       } finally {
         child.kill('SIGKILL')
       }
@@ -465,26 +465,26 @@ describeOnPosix('liveness and stop commands, run for real', () => {
     const child = spawn(process.execPath, [serverEntry, '--json'], { stdio: 'ignore' })
     try {
       const readyLine = JSON.stringify({
-        type: 'orca_server_ready',
+        type: 'lany_server_ready',
         runtimeId: 'rt-stop-fallback',
         boundEndpoint: 'ws://127.0.0.1:6768',
         health: { pid: child.pid, stopRequests: 1 }
       })
-      writeFileSync(join(versionDir, ORCAD_PID_FILENAME), String(child.pid))
+      writeFileSync(join(versionDir, LANYD_PID_FILENAME), String(child.pid))
       writeFileSync(
-        join(versionDir, ORCAD_READINESS_FILENAME),
+        join(versionDir, LANYD_READINESS_FILENAME),
         `banner line\n{"other":true}\n${readyLine}\n${'x'.repeat(300_000)}\n`
       )
       const exited = new Promise<number | null>((resolve) =>
         child.once('exit', (code) => resolve(code))
       )
       expect(
-        parseOrcadStopOutcome(
-          sh(stopOrcadCommand(host, versionDir, { waitSeconds: 6, nodePath: process.execPath }))
+        parseLanydStopOutcome(
+          sh(stopLanydCommand(host, versionDir, { waitSeconds: 6, nodePath: process.execPath }))
         )
       ).toBe('stopped')
       expect(await exited).toBe(0)
-      expect(existsSync(join(versionDir, ORCAD_STOP_REQUEST_FILENAME))).toBe(false)
+      expect(existsSync(join(versionDir, LANYD_STOP_REQUEST_FILENAME))).toBe(false)
     } finally {
       child.kill('SIGKILL')
     }
@@ -496,22 +496,22 @@ describeOnPosix('liveness and stop commands, run for real', () => {
     })
     try {
       const readyLine = JSON.stringify({
-        type: 'orca_server_ready',
+        type: 'lany_server_ready',
         runtimeId: 'rt-recycled',
         boundEndpoint: 'ws://127.0.0.1:6768',
         health: { pid: unrelated.pid, stopRequests: 1 }
       })
-      writeFileSync(join(versionDir, ORCAD_PID_FILENAME), String(unrelated.pid))
-      writeFileSync(join(versionDir, ORCAD_READINESS_FILENAME), `${readyLine}\n`)
+      writeFileSync(join(versionDir, LANYD_PID_FILENAME), String(unrelated.pid))
+      writeFileSync(join(versionDir, LANYD_READINESS_FILENAME), `${readyLine}\n`)
       expect(
-        parseOrcadStopOutcome(
-          sh(stopOrcadCommand(host, versionDir, { waitSeconds: 2, nodePath: process.execPath }))
+        parseLanydStopOutcome(
+          sh(stopLanydCommand(host, versionDir, { waitSeconds: 2, nodePath: process.execPath }))
         )
       ).toBe('still-running')
       // Unrelated process must still be alive, and the stop request is kept in case a slow lanyd is polling it.
       expect(unrelated.exitCode).toBeNull()
       expect(() => process.kill(unrelated.pid!, 0)).not.toThrow()
-      expect(existsSync(join(versionDir, ORCAD_STOP_REQUEST_FILENAME))).toBe(true)
+      expect(existsSync(join(versionDir, LANYD_STOP_REQUEST_FILENAME))).toBe(true)
     } finally {
       unrelated.kill('SIGKILL')
     }
@@ -540,7 +540,7 @@ describeOnPosix('commands on a distro without awk or ps (#65477)', () => {
       mkdirSync(join(base, name), { recursive: true })
     }
     writeFileSync(join(base, 'lanyd-0.3.0'), 'a file, not a dir')
-    const list = listRemoteInstallBaseDirsCommand(host, base, ORCAD_INSTALL_MODEL)
+    const list = listRemoteInstallBaseDirsCommand(host, base, LANYD_INSTALL_MODEL)
     expect(both(list).trim().split('\n').sort()).toEqual([
       'lanyd-0.1.0+aa01',
       'lanyd-0.2.0+bb01.gc-tombstone.1.2'
@@ -550,18 +550,18 @@ describeOnPosix('commands on a distro without awk or ps (#65477)', () => {
     }
     expect(both(list).trim().split('\n')).toHaveLength(MAX_REMOTE_INSTALL_GC_LISTING_ENTRIES)
     expect(
-      both(listRemoteInstallBaseDirsCommand(host, join(root, 'none'), ORCAD_INSTALL_MODEL))
+      both(listRemoteInstallBaseDirsCommand(host, join(root, 'none'), LANYD_INSTALL_MODEL))
     ).toBe('')
   })
 
   it('reads the build hash from the slot marker or by hashing the entry', () => {
-    const hashOf = (): string => both(remoteOrcadBuildHashCommand(host, versionDir)).trim()
-    writeFileSync(join(versionDir, ORCAD_LAUNCHER_FILENAME), 'launcher bytes')
+    const hashOf = (): string => both(remoteLanydBuildHashCommand(host, versionDir)).trim()
+    writeFileSync(join(versionDir, LANYD_LAUNCHER_FILENAME), 'launcher bytes')
     const launcherHash = createHash('sha256').update('launcher bytes').digest('hex').slice(0, 16)
-    expect(hashOf()).toBe(`${ORCAD_BUILD_HASH_MARKER} ${launcherHash}`)
+    expect(hashOf()).toBe(`${LANYD_BUILD_HASH_MARKER} ${launcherHash}`)
     writeFileSync(join(versionDir, 'lanyd'), 'standalone bytes')
-    writeFileSync(join(versionDir, ORCAD_BUILD_HASH_FILENAME), '0123456789abcdef\n')
-    expect(hashOf()).toBe(`${ORCAD_BUILD_HASH_MARKER} 0123456789abcdef`)
+    writeFileSync(join(versionDir, LANYD_BUILD_HASH_FILENAME), '0123456789abcdef\n')
+    expect(hashOf()).toBe(`${LANYD_BUILD_HASH_MARKER} 0123456789abcdef`)
   })
 
   // comm sits in parens and may hold spaces, parens and ") " itself; fields count from the last one.
@@ -590,10 +590,10 @@ describeOnPosix('commands on a distro without awk or ps (#65477)', () => {
   })
 
   it('sums snapshot space in the shell', () => {
-    const command = orcadSnapshotSpaceCommand(host, dataDir, join(root, 'snapshots'), baseDir(), [])
+    const command = lanydSnapshotSpaceCommand(host, dataDir, join(root, 'snapshots'), baseDir(), [])
     // Free space moves between runs; the sums must not.
     const [withTools, withoutTools] = ['', WITHOUT_AWK_OR_PS].map((shadow) => {
-      const space = parseOrcadSnapshotSpace(sh(`${shadow} ${command ?? ''}`))
+      const space = parseLanydSnapshotSpace(sh(`${shadow} ${command ?? ''}`))
       return space && { neededKb: space.neededKb, reclaimKb: space.reclaimKb }
     })
     expect(withoutTools).toEqual(withTools)
@@ -603,7 +603,7 @@ describeOnPosix('commands on a distro without awk or ps (#65477)', () => {
 
   it.runIf(process.platform === 'linux')('reads the boot time from /proc/stat', () => {
     const [withTools, withoutTools] = ['', WITHOUT_AWK_OR_PS].map((shadow) =>
-      sh(`${shadow} ${ORCAD_MACHINE_BOOT_COMMAND}`).trim().split('\n')
+      sh(`${shadow} ${LANYD_MACHINE_BOOT_COMMAND}`).trim().split('\n')
     )
     expect(withTools).toHaveLength(5)
     // The last line is the clock, read a moment apart.
@@ -634,14 +634,14 @@ describeOnPosix('commands on a distro without awk or ps (#65477)', () => {
         await expect
           .poll(() => readFileSync(`/proc/${zombie}/stat`, 'utf8').split(') ').at(-1)?.[0])
           .toBe('Z')
-        writeFileSync(join(versionDir, ORCAD_PID_FILENAME), zombie)
+        writeFileSync(join(versionDir, LANYD_PID_FILENAME), zombie)
         writeFileSync(
-          join(versionDir, ORCAD_PID_MACHINE_FILENAME),
-          sh(ORCAD_LAUNCH_MACHINE_COMMAND)
+          join(versionDir, LANYD_PID_MACHINE_FILENAME),
+          sh(LANYD_LAUNCH_MACHINE_COMMAND)
         )
         for (const shadow of ['', WITHOUT_AWK_OR_PS]) {
-          const output = sh(`${shadow} ${orcadReadinessWaitCommand(host, versionDir, 5)}`)
-          expect(orcadLaunchExitedDuringWait(host, output)).toBe(true)
+          const output = sh(`${shadow} ${lanydReadinessWaitCommand(host, versionDir, 5)}`)
+          expect(lanydLaunchExitedDuringWait(host, output)).toBe(true)
         }
       } finally {
         parent.stdin.destroy()

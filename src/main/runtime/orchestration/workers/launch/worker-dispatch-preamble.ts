@@ -5,8 +5,8 @@ import {
   AGENT_MAIL_QUOTING_RULE
 } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
 import type { RuntimeAgentPromptWriteOptions } from '../../../terminal/input/agent-prompt-write-options'
-import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/lany-dispatch-status-prompt'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/lany-dispatch-status-prompt'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/lany-session-address-prefix'
 import { windowsSandboxCliEscalationRule } from '../../../../../shared/cli/windows-sandbox-cli-escalation'
 
 export type PreambleParams = {
@@ -15,7 +15,7 @@ export type PreambleParams = {
   // Dispatch ids fence completion authority across retries of one Task.
   dispatchId: string
   taskSpec: string
-  /** A terminal handle, or a session's `orca_session_id:<id>`; a terminal handle is not printed. */
+  /** A terminal handle, or a session's `lany_session_id:<id>`; a terminal handle is not printed. */
   coordinatorHandle: string
   /** The paired Lany Agent's name when it coordinates this worker's Run from another computer. */
   coordinatedFrom?: string
@@ -45,7 +45,7 @@ export type PreambleParams = {
 
 /** A session address names a chat worker; any other handle is a terminal. */
 function isSessionHandle(handle: string): boolean {
-  return handle.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
+  return handle.startsWith(LANY_SESSION_ADDRESS_PREFIX)
 }
 
 /** A terminal coordinator's handle is not printed: workers splice a second term_ UUID into their own --from (#14570). */
@@ -193,7 +193,7 @@ export function dispatchPreambleSendOptions(requestId: string): DispatchPreamble
   // Why: a delayed provider hook must not revoke an accepted Dispatch.
   return {
     inputKind: 'orchestration',
-    leadLine: ORCA_DISPATCH_PROMPT_LEAD_LINE,
+    leadLine: LANY_DISPATCH_PROMPT_LEAD_LINE,
     acceptQueued: true,
     observationTimeoutMs: 0,
     requestId

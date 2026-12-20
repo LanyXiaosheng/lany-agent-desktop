@@ -1,28 +1,28 @@
 /** Registered destinations must abort/prove empty, then unregister before fence release so later starts cannot reclaim the host. Never-registered destinations held nothing. */
-import { removeManagedOrcadEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-lanyd-store'
+import { removeManagedLanydEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-lanyd-store'
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import type { KnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { closeOrcadManagedTunnel } from '../../lifecycle/lanyd-managed-tunnel'
+import { closeLanydManagedTunnel } from '../../lifecycle/lanyd-managed-tunnel'
 import {
-  abortOrcadMigrationCutover,
-  type OrcadMigrationAbortResult,
-  type OrcadMigrationCutoverContext,
-  type OrcadMigrationDestinationCatalog
+  abortLanydMigrationCutover,
+  type LanydMigrationAbortResult,
+  type LanydMigrationCutoverContext,
+  type LanydMigrationDestinationCatalog
 } from './lanyd-migration-cutover-coordinator'
-import { findOrcadMigrationSourceCutoverForTarget } from '../../../persistence/migrating-lanyd-catalog/cutover-journals/lanyd-migration-cutover-journal'
+import { findLanydMigrationSourceCutoverForTarget } from '../../../persistence/migrating-lanyd-catalog/cutover-journals/lanyd-migration-cutover-journal'
 import {
-  releaseOrcadMigrationFence,
+  releaseLanydMigrationFence,
   releaseUndeployedMigrationFence
 } from '../../../ssh/migration-source/lanyd-migration-source-fence'
 
-export async function abandonOrcadConversion(args: {
+export async function abandonLanydConversion(args: {
   userDataPath: string
-  store: OrcadMigrationCutoverContext['store']
-  claims: OrcadMigrationCutoverContext['claims']
+  store: LanydMigrationCutoverContext['store']
+  claims: LanydMigrationCutoverContext['claims']
   targetId: string
-  destinationFor: (environment: KnownRuntimeEnvironment) => OrcadMigrationDestinationCatalog
-}): Promise<OrcadMigrationAbortResult | 'none'> {
-  const cutover = findOrcadMigrationSourceCutoverForTarget(args.userDataPath, args.targetId)
+  destinationFor: (environment: KnownRuntimeEnvironment) => LanydMigrationDestinationCatalog
+}): Promise<LanydMigrationAbortResult | 'none'> {
+  const cutover = findLanydMigrationSourceCutoverForTarget(args.userDataPath, args.targetId)
   // Committed delta chains resolve only through the delta flow.
   if (!cutover || cutover.supersedesMigrationId) {
     return 'none'
@@ -37,9 +37,9 @@ export async function abandonOrcadConversion(args: {
     return 'none'
   }
   const context = { ...args, destination: args.destinationFor(environment) }
-  return abortOrcadMigrationCutover(context, cutover.migrationId, async (aborted) => {
-    await closeOrcadManagedTunnel(environment.id).catch(() => undefined)
-    await removeManagedOrcadEnvironment(args.userDataPath, environment.id)
-    await releaseOrcadMigrationFence(context, aborted)
+  return abortLanydMigrationCutover(context, cutover.migrationId, async (aborted) => {
+    await closeLanydManagedTunnel(environment.id).catch(() => undefined)
+    await removeManagedLanydEnvironment(args.userDataPath, environment.id)
+    await releaseLanydMigrationFence(context, aborted)
   })
 }

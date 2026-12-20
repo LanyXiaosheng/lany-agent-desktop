@@ -362,7 +362,7 @@ pub fn start_macos_shallow_kqueue(
 
     let thread_stop = Arc::clone(&stop);
     let thread = thread::Builder::new()
-        .name("orca-sidecar-kqueue".into())
+        .name("lany-sidecar-kqueue".into())
         .spawn(move || {
             let _wake_read_guard = wake_read;
             let mut events = [libc::kevent {

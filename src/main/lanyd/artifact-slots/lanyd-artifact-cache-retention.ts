@@ -3,33 +3,33 @@
 import { readdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { nodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
-import { ORCAD_LOCK_FILE_NAME } from '../instance-lock/lanyd-instance-lock'
-import { readOrcadInstanceLockRecord } from '../instance-lock/lanyd-instance-lock-record'
-import { orcadPeerPidIsJudgeableHere } from '../instance-lock/lanyd-lock-holder-locality'
-import { materializedOrcadArtifactVersions } from './lanyd-artifact-materializer'
-import { orcadArtifactSlotVersion } from './lanyd-artifact-slot-name'
+import { LANYD_LOCK_FILE_NAME } from '../instance-lock/lanyd-instance-lock'
+import { readLanydInstanceLockRecord } from '../instance-lock/lanyd-instance-lock-record'
+import { lanydPeerPidIsJudgeableHere } from '../instance-lock/lanyd-lock-holder-locality'
+import { materializedLanydArtifactVersions } from './lanyd-artifact-materializer'
+import { lanydArtifactSlotVersion } from './lanyd-artifact-slot-name'
 import { isProcessAlive } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import {
-  defaultOrcadSlotPeerJudge,
-  liveDaemonOrcadSlots,
-  type OrcadSlotPeerJudge
+  defaultLanydSlotPeerJudge,
+  liveDaemonLanydSlots,
+  type LanydSlotPeerJudge
 } from './lanyd-daemon-slot-pins'
 
 /** In-use slot plus two others, or the newest three when none is in use. */
-const ORCAD_ARTIFACT_CACHE_KEEP = 3
+const LANYD_ARTIFACT_CACHE_KEEP = 3
 
-type OrcadArtifactCachePruneOptions = {
+type LanydArtifactCachePruneOptions = {
   keep?: number
   inUseVersions?: ReadonlySet<string>
 }
 
 /** Evict old version slots per target, keeping the in-use version and the newest others.
  *  Only names that parse as slots are candidates: `runtimes/` and staging dirs are never evicted (#38181). */
-export async function pruneOrcadArtifactCache(
+export async function pruneLanydArtifactCache(
   cacheRoot: string,
-  options: OrcadArtifactCachePruneOptions = {}
+  options: LanydArtifactCachePruneOptions = {}
 ): Promise<string[]> {
-  const keep = options.keep ?? ORCAD_ARTIFACT_CACHE_KEEP
+  const keep = options.keep ?? LANYD_ARTIFACT_CACHE_KEEP
   const inUse = options.inUseVersions ?? new Set<string>()
   const removed: string[] = []
   for (const target of await listNames(cacheRoot)) {
@@ -40,7 +40,7 @@ export async function pruneOrcadArtifactCache(
     const targetRoot = join(cacheRoot, target)
     const slots = await Promise.all(
       (await listNames(targetRoot)).flatMap((name) => {
-        const version = orcadArtifactSlotVersion(name)
+        const version = lanydArtifactSlotVersion(name)
         return version
           ? [mtimeOf(join(targetRoot, name)).then((mtimeMs) => ({ name, version, mtimeMs }))]
           : []
@@ -70,39 +70,39 @@ export async function pruneOrcadArtifactCache(
   return removed
 }
 
-export function pruneDesktopOrcadArtifactCache(
+export function pruneDesktopLanydArtifactCache(
   userDataPath: string,
   alsoInUse: readonly string[] = []
 ): Promise<string[]> {
   const cacheRoot = join(userDataPath, 'lanyd-artifacts')
-  const judge = defaultOrcadSlotPeerJudge()
-  const daemonSlots = liveDaemonOrcadSlots(userDataPath, cacheRoot, isProcessAlive, judge)
+  const judge = defaultLanydSlotPeerJudge()
+  const daemonSlots = liveDaemonLanydSlots(userDataPath, cacheRoot, isProcessAlive, judge)
   if (!daemonSlots) {
     // An unreadable daemon record could name any slot; evicting nothing is the safe answer.
     return Promise.resolve([])
   }
-  const live = liveLocalOrcadServeVersion(userDataPath, isProcessAlive, judge)
-  return pruneOrcadArtifactCache(cacheRoot, {
+  const live = liveLocalLanydServeVersion(userDataPath, isProcessAlive, judge)
+  return pruneLanydArtifactCache(cacheRoot, {
     inUseVersions: new Set([
-      ...materializedOrcadArtifactVersions(),
+      ...materializedLanydArtifactVersions(),
       ...(live ? [live] : []),
-      ...daemonSlots.flatMap((slot) => orcadArtifactSlotVersion(slot) ?? []),
+      ...daemonSlots.flatMap((slot) => lanydArtifactSlotVersion(slot) ?? []),
       ...alsoInUse
     ])
   })
 }
 
 /** Keep slots used by local servers, including unverifiable ownership from other machines/boots. */
-export function liveLocalOrcadServeVersion(
+export function liveLocalLanydServeVersion(
   userDataPath: string,
   isAlive: (pid: number) => boolean = isProcessAlive,
-  judge: OrcadSlotPeerJudge = defaultOrcadSlotPeerJudge()
+  judge: LanydSlotPeerJudge = defaultLanydSlotPeerJudge()
 ): string | null {
-  const record = readOrcadInstanceLockRecord(join(userDataPath, ORCAD_LOCK_FILE_NAME))
+  const record = readLanydInstanceLockRecord(join(userDataPath, LANYD_LOCK_FILE_NAME))
   if (!record || record.role === 'desktop') {
     return null
   }
-  const judgeable = orcadPeerPidIsJudgeableHere(record, judge.self, () =>
+  const judgeable = lanydPeerPidIsJudgeableHere(record, judge.self, () =>
     judge.dataRootIsOnLocalDisk(userDataPath)
   )
   return !judgeable || isAlive(record.pid) ? record.version : null

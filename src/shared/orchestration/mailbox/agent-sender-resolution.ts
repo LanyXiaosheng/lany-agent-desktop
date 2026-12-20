@@ -1,5 +1,5 @@
 import type { AgentMessageSender } from '../../agent-session/journal/agent-session-message-source'
-import { parseOrcaSessionAddress } from '../../agent-session/identity/lany-session-address'
+import { parseLanySessionAddress } from '../../agent-session/identity/lany-session-address'
 import { sameAgentIdentity } from '../../agent-status/title/agent-title-owner'
 import type { AgentSenderAssociation } from './agent-sender-associations'
 
@@ -23,11 +23,11 @@ export function agentSenderIdentities(
   sender: AgentMessageSender,
   dispatchId: string | undefined
 ): string[] {
-  const { address, orcaSessionId, terminalHandle } = sender.party
-  const sessionId = orcaSessionId ?? parseOrcaSessionAddress(address)
+  const { address, lanySessionId, terminalHandle } = sender.party
+  const sessionId = lanySessionId ?? parseLanySessionAddress(address)
   return [
     dispatchId ? `dispatch:${dispatchId}` : undefined,
-    sessionId ? `orca_session_id:${sessionId}` : undefined,
+    sessionId ? `lany_session_id:${sessionId}` : undefined,
     terminalHandle && !terminalHandle.startsWith('dispatch:') ? terminalHandle : undefined,
     address.startsWith('dispatch:') ? address : undefined
   ].filter((identity): identity is string => Boolean(identity))
@@ -41,16 +41,16 @@ export function agentMessageActivitySender(
   if (!sender) {
     return undefined
   }
-  const session = sender.party.orcaSessionId ?? parseOrcaSessionAddress(sender.party.address)
+  const session = sender.party.lanySessionId ?? parseLanySessionAddress(sender.party.address)
   const address = session
-    ? `orca_session_id:${session}`
+    ? `lany_session_id:${session}`
     : dispatchId
       ? `dispatch:${dispatchId}`
       : sender.party.address.startsWith('dispatch:')
         ? sender.party.address
         : undefined
   return address
-    ? { ...sender, party: { address, orcaSessionId: session, terminalHandle: null } }
+    ? { ...sender, party: { address, lanySessionId: session, terminalHandle: null } }
     : undefined
 }
 
@@ -73,8 +73,8 @@ export function resolveAgentSenderAssociation<
   sender: AgentMessageSender,
   dispatchId?: string
 ): AgentSenderResolution<TLocation> {
-  const { address, orcaSessionId, terminalHandle } = sender.party
-  const sessionId = orcaSessionId ?? parseOrcaSessionAddress(address)
+  const { address, lanySessionId, terminalHandle } = sender.party
+  const sessionId = lanySessionId ?? parseLanySessionAddress(address)
   if (address.startsWith('run:') && !sessionId && !terminalHandle) {
     return { kind: 'gone', sender: 'other' }
   }
@@ -88,7 +88,7 @@ export function resolveAgentSenderAssociation<
     }
     if (location) {
       const role = address.startsWith('dispatch:') || dispatchId !== undefined
-      const stableSession = identity.startsWith('orca_session_id:')
+      const stableSession = identity.startsWith('lany_session_id:')
       if (
         (identity.startsWith('dispatch:') || (role && !stableSession)) &&
         location.dispatchActor !== true

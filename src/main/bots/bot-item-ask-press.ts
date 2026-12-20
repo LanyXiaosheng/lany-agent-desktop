@@ -13,7 +13,7 @@ import {
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { slackActionArgs } from '../connector-cloud/connector-slack-text'
 import type { Delivery } from '../external-conversations/external-conversation-types'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import { BotItemError } from './bot-item-error'
 import {
   botItemLinkMatchesOrigin,
@@ -288,7 +288,7 @@ export async function handleBotItemAskPress(
   return { outcome: 'refused', reason: 'prompt_not_pending' }
 }
 
-export function runtimeBotItemAskPress(runtime: OrcaRuntimeService): BotItemAskPressDeps {
+export function runtimeBotItemAskPress(runtime: LanyRuntimeService): BotItemAskPressDeps {
   const origin = runtimeBotItemQuestionOrigin(runtime)
   const store = runtime.botItems.store()
   return {

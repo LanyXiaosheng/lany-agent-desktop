@@ -8,7 +8,7 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { pluginOfficialLabel } from '../presentation/plugin-official-label'
 import { Button } from '../../ui/button'
 import {
-  needsNewerOrca,
+  needsNewerLany,
   pluginEntryManagingTeams,
   type PluginListEntry
 } from '../list/plugin-list-entries'
@@ -44,7 +44,7 @@ import { PluginAccessBadge } from './PluginAccessBadge'
 type PluginDetailPageProps = {
   entry: PluginListEntry
   busy: boolean
-  orcaVersion: string | null
+  lanyVersion: string | null
   logsState: PluginLogsState | undefined
   handlers: InstalledRowHandlers
   fetchPreview: (listing: NonNullable<PluginListEntry['listing']>) => Promise<PluginPagePreview>
@@ -85,7 +85,7 @@ function sourceLabel(entry: PluginListEntry, t: Translate = translate): string |
 export function PluginDetailPage({
   entry: currentEntry,
   busy,
-  orcaVersion,
+  lanyVersion,
   logsState,
   handlers,
   fetchPreview,
@@ -109,7 +109,7 @@ export function PluginDetailPage({
   })
   const { entry, plugin, listing, preview, stale } = model
   const palettes = usePluginArtPalettes(entry.pluginKey, listing?.release?.themePreview)
-  const tooNew = needsNewerOrca(entry.minimumOrca, orcaVersion) !== null
+  const tooNew = needsNewerLany(entry.minimumLany, lanyVersion) !== null
   // Why: a fetched manifest names the plugin exactly; older catalogs only give its key.
   const name = entry.nameShowsPublisher
     ? entry.name
@@ -238,17 +238,17 @@ export function PluginDetailPage({
       <Alert
         tone="warning"
         title={t(
-          'auto.components.settings.PluginDetailPage.needsOrcaTitle',
+          'auto.components.settings.PluginDetailPage.needsLanyTitle',
           'Needs Lany Agent {{value0}} or later',
           {
-            value0: entry.minimumOrca ?? ''
+            value0: entry.minimumLany ?? ''
           }
         )}
         body={t(
-          'auto.components.settings.PluginDetailPage.needsOrcaBody',
+          'auto.components.settings.PluginDetailPage.needsLanyBody',
           'You have Lany Agent {{value0}}.',
           {
-            value0: orcaVersion ?? ''
+            value0: lanyVersion ?? ''
           }
         )}
       />

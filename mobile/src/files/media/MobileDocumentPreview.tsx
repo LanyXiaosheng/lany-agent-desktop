@@ -24,7 +24,7 @@ type State =
 
 type Copy = {
   updateRequired: string
-  needsNewerOrca: string
+  needsNewerLany: string
   opening: string
   open: string
 }
@@ -37,7 +37,7 @@ function useDocumentCopy(kind: DocumentKind): Copy {
           'files.pdfPreview.updateRequired',
           'Update Lany Agent Mobile to open PDFs'
         ),
-        needsNewerOrca: t('files.pdfPreview.needsNewerOrca', 'Opening PDFs needs a newer version.'),
+        needsNewerLany: t('files.pdfPreview.needsNewerLany', 'Opening PDFs needs a newer version.'),
         opening: t('files.pdfPreview.opening', 'Opening PDF...'),
         open: t('files.pdfPreview.open', 'Open PDF')
       }
@@ -46,8 +46,8 @@ function useDocumentCopy(kind: DocumentKind): Copy {
           'files.documentPreview.updateRequired',
           'Update Lany Agent Mobile to open Office documents'
         ),
-        needsNewerOrca: t(
-          'files.documentPreview.needsNewerOrca',
+        needsNewerLany: t(
+          'files.documentPreview.needsNewerLany',
           'Opening Office documents needs a newer version.'
         ),
         opening: t('files.documentPreview.opening', 'Opening document...'),
@@ -124,7 +124,7 @@ export function MobileDocumentPreview({
     )
   }
   if (state.status === 'failed' && state.hostOutdated) {
-    return <HostUpdateNotice variant="screen" feature={copy.needsNewerOrca} />
+    return <HostUpdateNotice variant="screen" feature={copy.needsNewerLany} />
   }
   if (state.status === 'failed') {
     return <MobileLoadErrorState error={state.message} onRetry={state.retryable ? open : null} />

@@ -5,18 +5,18 @@ import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect } from 'vitest'
-import type { OrcadActivationRecord } from '../../../../../main/managed-server/activation/lanyd-activation-record'
-import { execOrcadStateMutationOr } from '../../../../../main/managed-server/host-state/lanyd-state-mutation-exec'
+import type { LanydActivationRecord } from '../../../../../main/managed-server/activation/lanyd-activation-record'
+import { execLanydStateMutationOr } from '../../../../../main/managed-server/host-state/lanyd-state-mutation-exec'
 import {
-  captureOrcadStateSnapshotCommand,
-  parseOrcadSnapshotCapture
+  captureLanydStateSnapshotCommand,
+  parseLanydSnapshotCapture
 } from '../../../../../main/managed-server/host-state/lanyd-state-snapshot'
-import type { OrcadHostTransport } from '../../../../../main/managed-server/install/lanyd-host-transport'
-import { createLocalOrcadHostTransport } from '../../../../../main/managed-server/install/lanyd-local-host-transport'
-import { orcadRemoteBaseDir } from '../../../../../main/managed-server/install/lanyd-remote-windows-node'
+import type { LanydHostTransport } from '../../../../../main/managed-server/install/lanyd-host-transport'
+import { createLocalLanydHostTransport } from '../../../../../main/managed-server/install/lanyd-local-host-transport'
+import { lanydRemoteBaseDir } from '../../../../../main/managed-server/install/lanyd-remote-windows-node'
 import { getRemoteHostPlatform } from '../../../../../main/ssh/remote-host/ssh-remote-platform'
-import { ORCAD_TARBALL_CORE_ARTIFACTS } from '../../../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
-import { selectSupervisedOrcadBoot } from '../serve-lanyd-slot-selection'
+import { LANYD_TARBALL_CORE_ARTIFACTS } from '../../../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
+import { selectSupervisedLanydBoot } from '../serve-lanyd-slot-selection'
 
 const tempDirs: string[] = []
 afterEach(async () => {
@@ -38,7 +38,7 @@ export function recordingTransport(
   /** Holds a command back until the returned promise settles. */
   hold?: (command: string) => Promise<void> | undefined
 ) {
-  type Exec = OrcadHostTransport['exec']
+  type Exec = LanydHostTransport['exec']
   const record =
     (run: Exec): Exec =>
     async (command, options) => {
@@ -54,7 +54,7 @@ export function recordingTransport(
       }
       return output
     }
-  const wrap = (conn: OrcadHostTransport): OrcadHostTransport => ({
+  const wrap = (conn: LanydHostTransport): LanydHostTransport => ({
     ...conn,
     exec: record((command, options) => conn.exec(command, options)),
     ...(conn.execWithClosedStdin
@@ -68,13 +68,13 @@ export function recordingTransport(
       ? { withCommandFence: (fence: string) => wrap(conn.withCommandFence!(fence)) }
       : {})
   })
-  return wrap(createLocalOrcadHostTransport())
+  return wrap(createLocalLanydHostTransport())
 }
 
 export async function installSlot(userDataPath: string, version: string): Promise<string> {
   const slotDir = join(userDataPath, '.lany-remote', `lanyd-${version}`)
   await mkdir(join(slotDir, 'out', 'cli'), { recursive: true })
-  for (const artifact of ORCAD_TARBALL_CORE_ARTIFACTS) {
+  for (const artifact of LANYD_TARBALL_CORE_ARTIFACTS) {
     await writeFile(
       join(slotDir, artifact),
       artifact === '.runtime-node' ? `${NODE_SHA}\n` : `// ${version} ${artifact}\n`
@@ -87,9 +87,9 @@ export async function installSlot(userDataPath: string, version: string): Promis
 export async function createProfile(
   options: { baseAppVersion?: string; versionFile?: string } = {}
 ) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-boot-selection-'))
+  const root = await mkdtemp(join(tmpdir(), 'lany-boot-selection-'))
   tempDirs.push(root)
-  const appRoot = join(root, 'orca-server')
+  const appRoot = join(root, 'lany-server')
   const userDataPath = join(root, 'profile')
   await mkdir(join(appRoot, 'lanyd'), { recursive: true })
   await mkdir(join(appRoot, 'bin'), { recursive: true })
@@ -100,7 +100,7 @@ export async function createProfile(
   )
   await writeFile(join(appRoot, 'bin', 'lany-ide'), '#!/bin/sh\n')
   // A whole base build: every file it needs to run, its launcher, and its own pinned Node.
-  for (const artifact of ORCAD_TARBALL_CORE_ARTIFACTS) {
+  for (const artifact of LANYD_TARBALL_CORE_ARTIFACTS) {
     await mkdir(join(appRoot, 'lanyd', artifact, '..'), { recursive: true })
     await writeFile(
       join(appRoot, 'lanyd', artifact),
@@ -121,20 +121,20 @@ export async function createProfile(
   const conn = recordingTransport(commands)
   const target = { conn, host: HOST, remoteHome: userDataPath }
   const snapshotDir = join(userDataPath, '.lany-remote', 'lanyd-state-snapshots', SNAPSHOT)
-  const captured = await execOrcadStateMutationOr(
+  const captured = await execLanydStateMutationOr(
     target,
-    captureOrcadStateSnapshotCommand(
+    captureLanydStateSnapshotCommand(
       HOST,
       userDataPath,
       snapshotDir,
-      orcadRemoteBaseDir(HOST, userDataPath)
+      lanydRemoteBaseDir(HOST, userDataPath)
     )
   )
-  expect(parseOrcadSnapshotCapture(captured)).toBe('captured')
+  expect(parseLanydSnapshotCapture(captured)).toBe('captured')
   const activeDir = await installSlot(userDataPath, ACTIVE)
   const previousDir = await installSlot(userDataPath, PREVIOUS)
   const recordPath = join(userDataPath, '.lany-remote', 'lanyd-active.json')
-  const writeRecord = (record: Partial<OrcadActivationRecord>): Promise<void> =>
+  const writeRecord = (record: Partial<LanydActivationRecord>): Promise<void> =>
     writeFile(
       recordPath,
       JSON.stringify({
@@ -166,8 +166,8 @@ export async function createProfile(
     snapshotDir,
     recordPath,
     writeRecord,
-    select: (transport: OrcadHostTransport = conn, log?: (line: string) => void) =>
-      selectSupervisedOrcadBoot({ appRoot, userDataPath, conn: transport, host: HOST, log }),
+    select: (transport: LanydHostTransport = conn, log?: (line: string) => void) =>
+      selectSupervisedLanydBoot({ appRoot, userDataPath, conn: transport, host: HOST, log }),
     baseHashCommands: () =>
       commands.filter((command) => command.includes(join(appRoot, 'lanyd', 'lanyd.js')))
   }
@@ -228,9 +228,9 @@ export const FAKE_CANDIDATE_MESSAGE = 'fake-candidate'
 /** A real server stand-in: takes the profile only when armed, reports health, records what the record said when told to serve, and like a real candidate leaves its lock behind unless it committed. */
 export const FAKE_SERVER = `
 const fs = require('node:fs'); const { join } = require('node:path');
-const txn = process.env.ORCA_SERVE_CANDIDATE_TXN, root = process.env.ORCA_USER_DATA;
+const txn = process.env.LANY_SERVE_CANDIDATE_TXN, root = process.env.LANY_USER_DATA;
 const mode = process.env.FAKE_CANDIDATE, lock = join(root, 'lanyd.lock');
-const send = (body) => process.send({ type: 'orca:serve-supervisor', txn, ...body });
+const send = (body) => process.send({ type: 'lany:serve-supervisor', txn, ...body });
 let committed = false;
 const leave = () => { if (committed) { try { fs.rmSync(lock) } catch {} } process.exit(0) };
 process.on('disconnect', leave); process.on('SIGTERM', leave);

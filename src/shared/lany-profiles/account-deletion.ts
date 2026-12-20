@@ -1,6 +1,6 @@
-import type { OrcaProfileAuthStatus } from './lany-profiles'
+import type { LanyProfileAuthStatus } from './lany-profiles'
 
-export const ORCA_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY = 'account.selfDelete'
+export const LANY_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY = 'account.selfDelete'
 
 export type AccountDeletionTeamBlocker = {
   name: string | null
@@ -32,11 +32,11 @@ export type AccountDeletionStartResult =
   | { status: 'failed'; error: string; errorCode?: string }
 
 /** UI gate only: the server enforces eligibility on GET/POST /v1/desktop/account/deletion. */
-export function isOrcaAccountSelfDeleteAvailable(
-  auth: OrcaProfileAuthStatus | null | undefined
+export function isLanyAccountSelfDeleteAvailable(
+  auth: LanyProfileAuthStatus | null | undefined
 ): boolean {
   return (
     auth?.state === 'connected' &&
-    auth.capabilities?.flags[ORCA_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY] === true
+    auth.capabilities?.flags[LANY_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY] === true
   )
 }

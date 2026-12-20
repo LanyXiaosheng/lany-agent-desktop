@@ -7,37 +7,37 @@ import {
   isManagedDesktopBrowserBridgeHostEnv,
   setDesktopBrowserBridgeHostEnabled
 } from '../../runtime/desktop-browser-bridge/desktop-browser-bridge-registry'
-import { startOrcadBrowserProvider } from '../browser-providers/lanyd-browser-startup'
+import { startLanydBrowserProvider } from '../browser-providers/lanyd-browser-startup'
 import { BackendServiceLifetime } from '../../backend/service-composition'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
-import type { OrcadManagedStopInstance } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
-import { acquireOrcadInstanceLock } from '../instance-lock/lanyd-instance-lock'
+import type { LanydManagedStopInstance } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import { acquireLanydInstanceLock } from '../instance-lock/lanyd-instance-lock'
 import {
-  markOrcadRunFailed,
-  orcadRunFailed,
-  recordOrcadPreviousUnexpectedExit
+  markLanydRunFailed,
+  lanydRunFailed,
+  recordLanydPreviousUnexpectedExit
 } from './lanyd-unexpected-exit'
-import { ORCAD_BUNDLED_LAUNCHER_ENV } from '../runtime-launch/lanyd-bundled-runtime'
-import { orcadCandidateUncommitted, orcadSupervisorOwnsLifetime } from './lanyd-supervisor-channel'
-import { admitOrcadToProfile } from './lanyd-candidate-profile-admission'
-import { resolveOrcadExitCode } from '../serve-startup/lanyd-exit-code'
+import { LANYD_BUNDLED_LAUNCHER_ENV } from '../runtime-launch/lanyd-bundled-runtime'
+import { lanydCandidateUncommitted, lanydSupervisorOwnsLifetime } from './lanyd-supervisor-channel'
+import { admitLanydToProfile } from './lanyd-candidate-profile-admission'
+import { resolveLanydExitCode } from '../serve-startup/lanyd-exit-code'
 import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../shared/app-lifecycle/launch/single-instance-exit-code'
 import { recordAgentSessionRuntimeEnd } from '../../runtime/agent-session/records/agent-session-runtime-end-record'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { AgentSessionRecordStoreStartupOpen } from '../../runtime/agent-session/records/local-agent-session-record-store-startup-open'
 import {
-  ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS,
-  ORCAD_SHUTDOWN_DEADLINE_MS
+  LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS,
+  LANYD_SHUTDOWN_DEADLINE_MS
 } from './managed-stop/lanyd-stop-deadlines'
-import { runBoundedOrcadStopPrepare } from './managed-stop/lanyd-bounded-stop-prepare'
-import { holdOrcadTerminalAdmissionUntilExit } from './managed-stop/lanyd-stop-terminal-admission'
+import { runBoundedLanydStopPrepare } from './managed-stop/lanyd-bounded-stop-prepare'
+import { holdLanydTerminalAdmissionUntilExit } from './managed-stop/lanyd-stop-terminal-admission'
 import { acquireProfileStateRuntimeAdmission } from '../../persistence/profile-state/access/profile-state-access'
 import { closeRemoteServerUpdater } from '../../runtime/hosts/management/remote-server-updater'
 
-const bundledLauncherChannel = process.env[ORCAD_BUNDLED_LAUNCHER_ENV] === '1'
-delete process.env[ORCAD_BUNDLED_LAUNCHER_ENV]
+const bundledLauncherChannel = process.env[LANYD_BUNDLED_LAUNCHER_ENV] === '1'
+delete process.env[LANYD_BUNDLED_LAUNCHER_ENV]
 
-function createIdempotentOrcadCleanup(cleanup: () => Promise<void>): () => Promise<void> {
+function createIdempotentLanydCleanup(cleanup: () => Promise<void>): () => Promise<void> {
   let completion: Promise<void> | null = null
   return () => {
     completion ??= Promise.resolve().then(cleanup)
@@ -45,27 +45,27 @@ function createIdempotentOrcadCleanup(cleanup: () => Promise<void>): () => Promi
   }
 }
 
-export type OrcadShutdownBeforeStop = {
+export type LanydShutdownBeforeStop = {
   run: (signal: AbortSignal) => Promise<void>
   deadlineMs?: number
 }
 
 /** Return whether this caller owns the stop; fatal faults supply a nonzero completed-stop code. */
-export type OrcadShutdownTrigger = (
+export type LanydShutdownTrigger = (
   reason: string,
   onFailed?: () => void,
   stoppedExitCode?: number,
-  beforeStop?: OrcadShutdownBeforeStop
+  beforeStop?: LanydShutdownBeforeStop
 ) => boolean
 
-let installedShutdown: OrcadShutdownTrigger | null = null
+let installedShutdown: LanydShutdownTrigger | null = null
 
 /** Deduplicate launcher/child signals into one bounded stop; onFailed retracts clean-stop records. */
-export function installOrcadShutdownSignals(
+export function installLanydShutdownSignals(
   stop: () => Promise<void>,
-  deadlineMs = ORCAD_SHUTDOWN_DEADLINE_MS,
+  deadlineMs = LANYD_SHUTDOWN_DEADLINE_MS,
   options?: { exit?: (code: number) => void }
-): OrcadShutdownTrigger {
+): LanydShutdownTrigger {
   const exit = options?.exit ?? ((code: number) => process.exit(code))
   let stopping = false
   let exitCode = 0
@@ -77,10 +77,10 @@ export function installOrcadShutdownSignals(
       retractClean?.()
     }
   }
-  const shutdown: OrcadShutdownTrigger = (signal, onFailed, stoppedExitCode = 0, beforeStop) => {
+  const shutdown: LanydShutdownTrigger = (signal, onFailed, stoppedExitCode = 0, beforeStop) => {
     // Yielding a lost lock is not a crash; the successor owns the lock now.
     if (stoppedExitCode !== 0 && stoppedExitCode !== SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE) {
-      markOrcadRunFailed()
+      markLanydRunFailed()
     }
     if (stopping) {
       // Fatal faults must escalate an in-progress clean stop to failure.
@@ -94,13 +94,13 @@ export function installOrcadShutdownSignals(
     stopping = true
     markHostShuttingDown()
     void worktreeRemovalLifetime.close().catch(() => {})
-    holdOrcadTerminalAdmissionUntilExit()
+    holdLanydTerminalAdmissionUntilExit()
     // Before any stop preparation: update work must not start or advance while the stop prepares.
     void closeRemoteServerUpdater().catch(() => {})
     exitCode = stoppedExitCode
     retractClean = onFailed
     const prepareBudgetMs = beforeStop
-      ? Math.max(0, beforeStop.deadlineMs ?? ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS)
+      ? Math.max(0, beforeStop.deadlineMs ?? LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS)
       : 0
     const totalDeadlineMs = deadlineMs + prepareBudgetMs
     const prepareController = beforeStop ? new AbortController() : null
@@ -129,7 +129,7 @@ export function installOrcadShutdownSignals(
     const deadlineTimer = setTimeout(() => expire(totalDeadlineMs), totalDeadlineMs)
     const run = async (): Promise<void> => {
       if (beforeStop && prepareController) {
-        await runBoundedOrcadStopPrepare(
+        await runBoundedLanydStopPrepare(
           beforeStop.run,
           prepareBudgetMs,
           `lanyd: managed stop preparation after ${signal} exceeded ${prepareBudgetMs}ms — continuing shutdown`,
@@ -150,7 +150,7 @@ export function installOrcadShutdownSignals(
       .catch((error) => {
         console.error(`lanyd: shutdown after ${signal} failed:`, error)
         markFailed()
-        finishExit(resolveOrcadExitCode(error))
+        finishExit(resolveLanydExitCode(error))
       })
     return true
   }
@@ -161,7 +161,7 @@ export function installOrcadShutdownSignals(
   if (process.platform !== 'win32') {
     process.on('SIGHUP', () => {})
   }
-  const launcherOwnsLifetime = bundledLauncherChannel || orcadSupervisorOwnsLifetime()
+  const launcherOwnsLifetime = bundledLauncherChannel || lanydSupervisorOwnsLifetime()
   if (launcherOwnsLifetime && typeof process.send === 'function') {
     process.once('disconnect', () => shutdown('launcher disconnect'))
     if (!process.connected) {
@@ -172,7 +172,7 @@ export function installOrcadShutdownSignals(
 }
 
 /** Starts the saved-chat writer from the profile's tab snapshot; `serving` releases maintenance. */
-export async function startOrcadAgentSessionRecordStoreOpen(
+export async function startLanydAgentSessionRecordStoreOpen(
   profileStore: Pick<RuntimeStore, 'getWorkspaceSession' | 'getBots'> | null
 ): Promise<{
   open: AgentSessionRecordStoreStartupOpen
@@ -197,19 +197,19 @@ export async function startOrcadAgentSessionRecordStoreOpen(
 }
 
 /** Relayed chats are handed back to the daemon, which keeps them; the daemon disconnect runs after. */
-export async function stopOrcadStructuredAgentSessions(): Promise<void> {
+export async function stopLanydStructuredAgentSessions(): Promise<void> {
   const { stopHostStructuredAgentSessionsWithRelayHandback } =
     await import('../../provider-relay/host-daemon-provider-relay-route')
   await stopHostStructuredAgentSessionsWithRelayHandback()
 }
 
-export async function startOrcadWithLifecycle<T extends object>(
+export async function startLanydWithLifecycle<T extends object>(
   start: (registerRuntimeCleanup: (cleanup: BackendServiceCleanup) => void) => Promise<T>,
   cleanupHost: (runtimeCleanupSucceeded: boolean) => Promise<void>,
   checkpoint: () => Promise<void> = async () => {}
 ): Promise<T & { stop(): Promise<void> }> {
   const runtime = new BackendServiceLifetime()
-  const cleanup = createIdempotentOrcadCleanup(async () => {
+  const cleanup = createIdempotentLanydCleanup(async () => {
     // Stamp quit before awaiting teardown so dying chat agents read as restart rather than crash.
     recordAgentSessionRuntimeEnd('quit')
     // Startup failures reach cleanup without shutdown admission while RPC may already be serving.
@@ -253,13 +253,13 @@ export async function startOrcadWithLifecycle<T extends object>(
 }
 
 /** Keep profile admission/lock until all runtime writers stop. */
-export async function startOrcadWithHost<T extends object>(
+export async function startLanydWithHost<T extends object>(
   userDataPath: string,
   start: (registerCleanup: (cleanup: BackendServiceCleanup) => void) => Promise<T>,
   runQuitHandlers: () => void | Promise<void>,
   checkpoint: () => Promise<void> = async () => {}
-): Promise<T & { stop(): Promise<void>; instance: OrcadManagedStopInstance }> {
-  const instanceLock = acquireOrcadInstanceLock(userDataPath, {
+): Promise<T & { stop(): Promise<void>; instance: LanydManagedStopInstance }> {
+  const instanceLock = acquireLanydInstanceLock(userDataPath, {
     // Yield the data root to the process that took its lock; supervisors stand by on this code.
     onExclusivityLost: () => {
       console.error('[lanyd] Stopping so only one runtime writes this data root.')
@@ -271,7 +271,7 @@ export async function startOrcadWithHost<T extends object>(
     }
   })
   const previous = instanceLock.previousUnexpectedExit
-  recordOrcadPreviousUnexpectedExit(previous)
+  recordLanydPreviousUnexpectedExit(previous)
   if (previous) {
     console.error(
       `[lanyd] the previous run (pid ${previous.pid}, ${previous.version}) exited without stopping cleanly`
@@ -280,12 +280,12 @@ export async function startOrcadWithHost<T extends object>(
   const { pid, startedAtMs, nonce } = instanceLock.record
   const instance = { pid, startedAtMs, nonce, lockPath: instanceLock.path }
   let admission: ReturnType<typeof acquireProfileStateRuntimeAdmission> | undefined
-  let browserProvider: ReturnType<typeof startOrcadBrowserProvider> | undefined
-  return startOrcadWithLifecycle(
+  let browserProvider: ReturnType<typeof startLanydBrowserProvider> | undefined
+  return startLanydWithLifecycle(
     async (registerCleanup) => {
-      admission = await admitOrcadToProfile(() => acquireProfileStateRuntimeAdmission(userDataPath))
+      admission = await admitLanydToProfile(() => acquireProfileStateRuntimeAdmission(userDataPath))
       // Browser authorization UI must not block RPC readiness.
-      browserProvider = startOrcadBrowserProvider({ userDataPath })
+      browserProvider = startLanydBrowserProvider({ userDataPath })
       // Only managed SSH hosts have opted-in desktop bridges; WSL and user-started hosts route to paired page hosts.
       setDesktopBrowserBridgeHostEnabled(isManagedDesktopBrowserBridgeHostEnv())
       return { ...(await start(registerCleanup)), instance }
@@ -294,7 +294,7 @@ export async function startOrcadWithHost<T extends object>(
       // Failed cleanup retains both ownership fences until process exit.
       const host = new BackendServiceLifetime(() => {
         // An uncommitted candidate leaves its lock behind: still naming it, the lock proves no later owner.
-        if (runtimeCleanupSucceeded && !orcadRunFailed() && !orcadCandidateUncommitted()) {
+        if (runtimeCleanupSucceeded && !lanydRunFailed() && !lanydCandidateUncommitted()) {
           instanceLock.release()
         }
       })
@@ -313,7 +313,7 @@ export async function startOrcadWithHost<T extends object>(
   )
 }
 
-export async function flushOrcadProfileStoreForShutdown(
+export async function flushLanydProfileStoreForShutdown(
   store: { flushFinalOrThrowAsync(): Promise<void>; freezeWritesAsync(): Promise<void> },
   paneGrids?: { flushPaneGrids(): Promise<void> | null } | null
 ): Promise<void> {

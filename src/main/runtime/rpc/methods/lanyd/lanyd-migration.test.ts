@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ORCAD_MIGRATION_MANIFEST_VERSION } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
-import type { OrcadMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
-import { computeOrcadMigrationManifestSha256 } from '../../../../lanyd/migration/lanyd-migration-manifest-digest'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import { LANYD_MIGRATION_MANIFEST_VERSION } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
+import type { LanydMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { computeLanydMigrationManifestSha256 } from '../../../../lanyd/migration/lanyd-migration-manifest-digest'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../core'
 import '../rpc-method-registry'
-import { ORCAD_MIGRATION_METHODS } from './lanyd-migration'
+import { LANYD_MIGRATION_METHODS } from './lanyd-migration'
 
-function manifest(): OrcadMigrationManifest {
+function manifest(): LanydMigrationManifest {
   const unsigned = {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
+    version: LANYD_MIGRATION_MANIFEST_VERSION,
     migrationId: 'migration-1',
     createdAt: '2026-08-30T12:00:00.000Z',
     source: {
@@ -21,7 +21,7 @@ function manifest(): OrcadMigrationManifest {
   }
   return {
     ...unsigned,
-    manifestSha256: computeOrcadMigrationManifestSha256(unsigned)
+    manifestSha256: computeLanydMigrationManifestSha256(unsigned)
   }
 }
 
@@ -38,7 +38,7 @@ const MIGRATION_METHOD_NAMES = [
 function migrationMethod(
   name: (typeof MIGRATION_METHOD_NAMES)[number] = MIGRATION_METHOD_NAMES[0]
 ) {
-  const method = eraseRpcMethods(ORCAD_MIGRATION_METHODS).find(
+  const method = eraseRpcMethods(LANYD_MIGRATION_METHODS).find(
     (candidate) => candidate.name === name
   )
   if (!method || isStreamingMethod(method)) {
@@ -48,13 +48,13 @@ function migrationMethod(
 }
 
 function context(
-  stageOrcadMigrationCatalog: ReturnType<typeof vi.fn>,
+  stageLanydMigrationCatalog: ReturnType<typeof vi.fn>,
   overrides: Partial<RpcContext> = {},
   runtimeOverrides: Record<string, unknown> = {}
 ): RpcContext {
   return {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the migration methods call only the runtime members stubbed here.
-    runtime: { stageOrcadMigrationCatalog, ...runtimeOverrides } as unknown as OrcaRuntimeService,
+    runtime: { stageLanydMigrationCatalog, ...runtimeOverrides } as unknown as LanyRuntimeService,
     clientKind: 'runtime',
     pairedDeviceId: 'paired-desktop',
     ...overrides
@@ -72,7 +72,7 @@ describe('lanyd migration RPC', () => {
         method.params?.parse({ manifest: { ...input, manifestSha256: 'invalid' } }),
         context(stageCatalog)
       )
-    ).rejects.toThrow('orcad_migration_manifest_digest_invalid')
+    ).rejects.toThrow('lanyd_migration_manifest_digest_invalid')
     await expect(
       method.handler(
         method.params?.parse({
@@ -80,7 +80,7 @@ describe('lanyd migration RPC', () => {
         }),
         context(stageCatalog)
       )
-    ).rejects.toThrow('orcad_migration_manifest_digest_mismatch')
+    ).rejects.toThrow('lanyd_migration_manifest_digest_mismatch')
     expect(stageCatalog).not.toHaveBeenCalled()
   })
 
@@ -95,7 +95,7 @@ describe('lanyd migration RPC', () => {
     }
     const signed = {
       ...unsigned,
-      manifestSha256: computeOrcadMigrationManifestSha256(unsigned)
+      manifestSha256: computeLanydMigrationManifestSha256(unsigned)
     }
 
     await method.handler(method.params?.parse({ manifest: signed }), context(stageCatalog))
@@ -108,12 +108,12 @@ describe('lanyd migration RPC', () => {
         method.params?.parse({ manifest: { ...signed, futureField: { enabled: false } } }),
         context(stageCatalog)
       )
-    ).rejects.toThrow('orcad_migration_manifest_digest_mismatch')
+    ).rejects.toThrow('lanyd_migration_manifest_digest_mismatch')
     const { futureField: __, ...stripped } = signed
     await expect(
       method.handler(method.params?.parse({ manifest: stripped }), context(stageCatalog)),
       'a peer that drops a signed field'
-    ).rejects.toThrow('orcad_migration_manifest_digest_mismatch')
+    ).rejects.toThrow('lanyd_migration_manifest_digest_mismatch')
     expect(stageCatalog).toHaveBeenCalledTimes(1)
   })
 })

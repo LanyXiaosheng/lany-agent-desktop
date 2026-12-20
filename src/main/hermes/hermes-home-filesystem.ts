@@ -68,7 +68,7 @@ export function writeConfigFile(configPath: string, content: string): void {
 }
 
 export const UNMANAGED_HERMES_PLUGIN_DETAIL =
-  'Hermes orca-status plugin exists but is not Lany Agent-managed'
+  'Hermes lany-status plugin exists but is not Lany Agent-managed'
 
 function isNoEntryError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'

@@ -7,12 +7,12 @@ import type { OrchestrationDb } from '../db/orchestration-db'
 import { OrchestrationError } from '../orchestration-error'
 import { getOrchestrationPeerCapabilityCache } from '../federation/orchestration-peer-capability-cache'
 import type { FederatedDispatchRow } from '../db/orchestration-records'
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 import { readLegacyFederatedTerminal } from './worker-legacy-federated-read'
 import type { resolvePinnedFederatedServer } from './pinned-federated-server'
 
 export async function readFederatedWorkerOutput(args: {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   db: OrchestrationDb
   server: Awaited<ReturnType<typeof resolvePinnedFederatedServer>>
   federated: FederatedDispatchRow

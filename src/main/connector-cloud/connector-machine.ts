@@ -20,7 +20,7 @@ export type ConnectorRuntimeKind = 'desktop' | 'serve'
 export type ConnectorMachine = {
   /** The desktop app, or a server: Electron `lany serve` or lanyd. */
   runtime: ConnectorRuntimeKind
-  orcaVersion: string
+  lanyVersion: string
   /** Read per hello: the computer's display name (Settings, else macOS ComputerName), never the raw hostname. */
   hostName: () => string
   /** Read per hello: the signed-in Lany Agent account's display name, cut to the contract's length. */

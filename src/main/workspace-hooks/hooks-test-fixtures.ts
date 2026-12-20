@@ -4,8 +4,8 @@ import { join } from 'node:path'
 
 export const TEST_REPO_PATH = join('/test/repo')
 export const TEST_WORKTREE_PATH = join('/test/worktree')
-export const TEST_REPO_ORCA_YAML_PATH = join(TEST_REPO_PATH, 'lany.yaml')
-export const TEST_WORKTREE_ORCA_YAML_PATH = join(TEST_WORKTREE_PATH, 'lany.yaml')
+export const TEST_REPO_LANY_YAML_PATH = join(TEST_REPO_PATH, 'lany.yaml')
+export const TEST_WORKTREE_LANY_YAML_PATH = join(TEST_WORKTREE_PATH, 'lany.yaml')
 export const TEST_ISSUE_COMMAND_PATH = join(TEST_REPO_PATH, '.lany', 'issue-command')
 export const TEST_GITIGNORE_PATH = join(TEST_REPO_PATH, '.gitignore')
 

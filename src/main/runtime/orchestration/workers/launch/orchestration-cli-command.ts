@@ -1,6 +1,6 @@
 import type { RuntimePtyWorktreeRecord } from '../../../terminal/records/runtime-terminal-state-records'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
+import { parseLanySessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
 import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '../../../../../shared/worktree/id'
@@ -8,7 +8,7 @@ import {
   getAppEnvironment,
   hasAppEnvironment
 } from '../../../../../shared/app-lifecycle/app-environment'
-import { skipsLinuxOrcaCliRename } from '../../../../../shared/cli/lany-cli-command-name'
+import { skipsLinuxLanyCliRename } from '../../../../../shared/cli/lany-cli-command-name'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
 import {
@@ -26,9 +26,9 @@ export function runtimeOrchestrationCliCommand(): OrchestrationCliCommand | unde
 
 function nativeHostOrchestrationCliCommand(
   hostPlatform: NodeJS.Platform = process.platform,
-  skipLinuxRename: boolean = skipsLinuxOrcaCliRename(false)
+  skipLinuxRename: boolean = skipsLinuxLanyCliRename(false)
 ): 'lany' | 'lany-ide' {
-  // GNOME's screen reader installs `/usr/bin/lany` on Linux desktops; headless Linux servers keep `orca`.
+  // GNOME's screen reader installs `/usr/bin/lany` on Linux desktops; headless Linux servers keep `lany`.
   return hostPlatform === 'linux' && !skipLinuxRename ? 'lany-ide' : 'lany'
 }
 
@@ -133,7 +133,7 @@ export function resolveStructuredSessionAgent(
   db: OrchestrationDb | null | undefined
 ): string | null {
   try {
-    const sessionId = parseOrcaSessionAddress(handle)
+    const sessionId = parseLanySessionAddress(handle)
     if (sessionId) {
       const running = structuredWorkerSession({ sessionId })
       return running.kind !== 'unverifiable'
@@ -167,7 +167,7 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
   }
 ): OrchestrationCliTarget {
   // A structured session runs in this process: it is told what the structured mail lane types.
-  if (isStructuredWorkerHandle(handle) || parseOrcaSessionAddress(handle)) {
+  if (isStructuredWorkerHandle(handle) || parseLanySessionAddress(handle)) {
     const agent = source.getStructuredAgent
       ? source.getStructuredAgent(handle)
       : resolveStructuredSessionAgent(handle, source.orchestrationDb)

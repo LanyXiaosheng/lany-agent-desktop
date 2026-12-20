@@ -11,7 +11,7 @@ import { feedback, spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import { readOrcaAccount } from './new-bot-host-reads'
+import { readLanyAccount } from './new-bot-host-reads'
 
 export function MobileBotComputerPage(props: {
   client: RpcClient | null
@@ -36,7 +36,7 @@ export function MobileBotComputerPage(props: {
       return
     }
     let live = true
-    void readOrcaAccount(client).then((answer) => {
+    void readLanyAccount(client).then((answer) => {
       if (live) {
         setAccount(answer)
       }
@@ -83,7 +83,7 @@ export function MobileBotComputerPage(props: {
         />
         <ListRow
           leading={icon(CircleUserRound)}
-          title={t('bots.settings.orcaAccount', 'Lany Agent account')}
+          title={t('bots.settings.lanyAccount', 'Lany Agent account')}
           value={accountLine}
         />
         {folderPath ? (

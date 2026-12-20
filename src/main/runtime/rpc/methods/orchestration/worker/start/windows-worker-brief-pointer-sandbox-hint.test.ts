@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AgentPermissionChoice } from '../../../../../../../shared/agent-launch/permissions/tui-agent-permission-choice'
 import * as appEnvironment from '../../../../../../../shared/app-lifecycle/app-environment'
 import { windowsSandboxCliEscalationRule } from '../../../../../../../shared/cli/windows-sandbox-cli-escalation'
-import { OrcaRuntimeService } from '../../../../../lany-runtime'
+import { LanyRuntimeService } from '../../../../../lany-runtime'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { deliverWorkerDispatchPreamble } from './readiness/deliver-worker-dispatch-preamble'
 
@@ -58,10 +58,10 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
         terminalOwnership: 'created'
       })
 
-      const runtime = new OrcaRuntimeService(null)
+      const runtime = new LanyRuntimeService(null)
       vi.spyOn(runtime, 'requireStore').mockReturnValue(
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture supplies only the store methods read by brief pointer delivery.
-        makeWindowsStore(permission) as unknown as ReturnType<OrcaRuntimeService['requireStore']>
+        makeWindowsStore(permission) as unknown as ReturnType<LanyRuntimeService['requireStore']>
       )
       runtime.setOrchestrationDb(db)
       const sent: string[] = []
@@ -93,7 +93,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
       })
       const pointer = `You are a worker started by Lany Agent, the multi-agent IDE you are running in. Get your task from Lany Agent by running \`lany orchestration brief --dispatch ${dispatch.id}\`, then follow it.`
       expect(sent).toEqual([
-        hinted ? `${pointer} ${windowsSandboxCliEscalationRule('orca', 'worker_done')}` : pointer
+        hinted ? `${pointer} ${windowsSandboxCliEscalationRule('lany', 'worker_done')}` : pointer
       ])
     }
   )

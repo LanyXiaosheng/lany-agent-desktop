@@ -1,4 +1,4 @@
-// @orca-isolated-worker -- Suite hooks own the temporary SQL worker bundle.
+// @lany-isolated-worker -- Suite hooks own the temporary SQL worker bundle.
 import {
   existsSync,
   renameSync,
@@ -64,7 +64,7 @@ afterEach(() => {
 })
 
 function profile(): string {
-  const root = mkdtempSync(join(tmpdir(), 'orca-attachment-custody-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-attachment-custody-'))
   roots.push(root)
   return root
 }
@@ -618,7 +618,7 @@ it('rechecks resumed marks after item retention while a migrated goal releases i
   })
   try {
     await Promise.race([listed.promise, sweep])
-    const identity = { provider: 'orca' as const, clientMessageId: 'thread-goal:failed-set' }
+    const identity = { provider: 'lany' as const, clientMessageId: 'thread-goal:failed-set' }
     const body = {
       kind: 'message' as const,
       role: 'user' as const,

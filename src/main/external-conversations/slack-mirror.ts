@@ -36,7 +36,7 @@ import {
 /** The send id behind a person's message item; null for any other item. */
 function clientMessageIdOf(itemId: string): string | null {
   const identity = parseAgentJournalItemKey(itemId)
-  return identity?.provider === 'orca' && 'clientMessageId' in identity
+  return identity?.provider === 'lany' && 'clientMessageId' in identity
     ? identity.clientMessageId
     : null
 }
@@ -44,7 +44,7 @@ function clientMessageIdOf(itemId: string): string | null {
 export type SlackMirrorDeps = SlackMirrorLinkDeps & {
   cloud: () => SlackMirrorCloud | null
   /** The Lany Agent account's name, posted beside the words. */
-  orcaName: () => string
+  lanyName: () => string
   /** A bot's "Post my Lany Agent messages to Slack threads I start"; undefined reads as on. */
   botSetting: (botId: string) => boolean | undefined
   /** A message of the chat, read back for Retry. */
@@ -305,7 +305,7 @@ export class SlackMirror extends SlackMirrorLinks {
             clientMessageId,
             conversation,
             body,
-            orcaName: this.deps.orcaName()
+            lanyName: this.deps.lanyName()
           })
         : null
     const current = this.linkOfSession(sessionId)

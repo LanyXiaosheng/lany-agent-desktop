@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
-import { ORCAD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
-import { serializeOrcadMigrationAutomationRunHistory } from '../../../../../shared/lanyd-migration/lanyd-migration-automation-run-history'
-import type { OrcadMigrationDormantStatePayload } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
-import { exportOrcadMigrationManifest } from './lanyd-migration-manifest-export'
+import { LANYD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
+import { serializeLanydMigrationAutomationRunHistory } from '../../../../../shared/lanyd-migration/lanyd-migration-automation-run-history'
+import type { LanydMigrationDormantStatePayload } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { exportLanydMigrationManifest } from './lanyd-migration-manifest-export'
 
 function runWithError(error: string): AutomationRun {
   return {
@@ -31,9 +31,9 @@ function runWithError(error: string): AutomationRun {
 
 function exportWithRunHistoryBytes(historyBytes: number) {
   const baseline = Buffer.byteLength(
-    serializeOrcadMigrationAutomationRunHistory([runWithError('')])
+    serializeLanydMigrationAutomationRunHistory([runWithError('')])
   )
-  const dormantState: OrcadMigrationDormantStatePayload = {
+  const dormantState: LanydMigrationDormantStatePayload = {
     version: 1,
     worktreeMeta: [],
     worktreeLineage: [],
@@ -43,20 +43,20 @@ function exportWithRunHistoryBytes(historyBytes: number) {
     retiredWorktreeNamespaces: [],
     automationRuns: [runWithError('x'.repeat(historyBytes - baseline))]
   }
-  return exportOrcadMigrationManifest(
+  return exportLanydMigrationManifest(
     {
       getRepos: () => [],
       getProjectGroups: () => [],
       getFolderWorkspaces: () => [],
-      collectOrcadMigrationSourceDormantState: () => dormantState
+      collectLanydMigrationSourceDormantState: () => dormantState
     },
     { id: 'ssh-1', label: 'Host', host: 'host.example.com', port: 22, username: 'deploy' }
   )
 }
 
-describe('exportOrcadMigrationManifest run history cap', () => {
+describe('exportLanydMigrationManifest run history cap', () => {
   it('never prints a history just over the cap as equal to it', () => {
-    const maxBytes = ORCAD_MIGRATION_BLOB_KIND_CONTRACTS['automation-run-history'].maxBytes
+    const maxBytes = LANYD_MIGRATION_BLOB_KIND_CONTRACTS['automation-run-history'].maxBytes
     expect(() => exportWithRunHistoryBytes(maxBytes + 10 * 1024)).toThrow(
       '(64.1 MB, limit 64.0 MB)'
     )

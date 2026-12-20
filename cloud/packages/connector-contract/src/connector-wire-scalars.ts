@@ -1,4 +1,4 @@
-import { OpaqueIdSchema } from '@orca-cloud/push-contract'
+import { OpaqueIdSchema } from '@lany-cloud/push-contract'
 import { z } from 'zod'
 import { CONNECTOR_LIMITS } from './connector-limits.js'
 
@@ -11,28 +11,28 @@ export const ConnectorHostDescription = {
   hostName: z.string().min(1),
   platform: z.string().min(1),
   runtime: z.enum(CONNECTOR_HOST_RUNTIMES),
-  orcaVersion: z.string().min(1),
+  lanyVersion: z.string().min(1),
   // The display name of the Lany Agent account signed in on the machine, which teammates see their shared
   // bots by; the cloud cleans it as it does every label. Absent from an older machine.
   ownerName: z.string().min(1).max(CONNECTOR_LIMITS.maxDisplayTextLength).optional()
 }
 
-// webhook: a hook's calls. orca: a teammate's message to a bot shared with them (share-messages.ts).
-export const CONNECTOR_SOURCES = ['slack', 'discord', 'linear', 'github', 'webhook', 'orca'] as const
+// webhook: a hook's calls. lany: a teammate's message to a bot shared with them (share-messages.ts).
+export const CONNECTOR_SOURCES = ['slack', 'discord', 'linear', 'github', 'webhook', 'lany'] as const
 // Sources with places a bot acts or listens in, and people who ask it there: neither a hook nor Lany Agent has any.
 export const CONNECTOR_PLACE_SOURCES = ['slack', 'discord', 'linear', 'github'] as const
 export type ConnectorPlaceSource = (typeof CONNECTOR_PLACE_SOURCES)[number]
 
 // A conversation a source's adapter serves. A share's is apart: it has no adapter, only its deliveries.
 export const ConnectorConversationSchema = z.object({
-  source: z.enum(CONNECTOR_SOURCES).exclude(['orca']),
+  source: z.enum(CONNECTOR_SOURCES).exclude(['lany']),
   externalId: OpaqueIdSchema
 })
 export type ConnectorConversation = z.infer<typeof ConnectorConversationSchema>
 
 // A share's one ordered queue in the inbox, named by the share's id (share-messages.ts).
 export const ConnectorShareConversationSchema = z.object({
-  source: z.literal('orca'),
+  source: z.literal('lany'),
   externalId: OpaqueIdSchema
 })
 // Any inbox row's conversation.

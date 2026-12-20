@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { foldAgentSessionStatusEvent } from '../../../shared/agent-session/view/agent-session-status-snapshot-fold'
 import type { AgentSessionStatusEvent } from '../../../shared/agent-session/agent-session-wire'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import { setStructuredAgentSessionHost } from '../agent-session-wire/host/structured-agent-session-registry'
 import {
   HOST_TEST_NOW as NOW,
@@ -13,7 +13,7 @@ import {
 } from '../agent-session-wire/host/testing/structured-agent-session-queued-message-rig.test-fixture'
 import { eventually } from '../agent-session-wire/host/testing/structured-agent-session-queued-message-rig-provider.test-fixture'
 import { appendUsageLimitedTurn } from '../agent-session-wire/host/testing/structured-agent-session-usage-limited-turn.test-fixture'
-import { deleteOrcaChat } from './lany-chat-delete'
+import { deleteLanyChat } from './lany-chat-delete'
 
 let rig: QueuedMessageTestRig | undefined
 afterEach(async () => {
@@ -58,7 +58,7 @@ it('drops a deleted chat from status readers subscribed, offline at the delete, 
   host.subscribeStatus({ id: 'phone', emit: (event) => offline.push(event) })()
   const kept = fold(offline)
   expect(kept.has(SESSION)).toBe(true)
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteOrcaChat reads only these runtime members; it finds no orchestration db.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteLanyChat reads only these runtime members; it finds no orchestration db.
   const runtime = {
     ensureStructuredAgentSessionHost: async () => {},
     bots: { list: () => [] },
@@ -66,9 +66,9 @@ it('drops a deleted chat from status readers subscribed, offline at the delete, 
     // Only the host's list holds the chat here.
     closeChatTabs: async () => ({ hostList: true }),
     getExistingOrchestrationDb: () => null
-  } as unknown as OrcaRuntimeService
+  } as unknown as LanyRuntimeService
 
-  expect(await deleteOrcaChat(runtime, SESSION)).toEqual({ outcome: 'deleted' })
+  expect(await deleteLanyChat(runtime, SESSION)).toEqual({ outcome: 'deleted' })
 
   expect(fold(seen).has(SESSION)).toBe(false)
   expect(otherAgent.some((event) => event.type === 'removed')).toBe(false)
@@ -106,16 +106,16 @@ it('drops Lany Agent queued follow-ups before stopping the provider when deletin
     return originalClose ? originalClose(...args) : true
   })
 
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteOrcaChat reads only these runtime members; it finds no orchestration db.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteLanyChat reads only these runtime members; it finds no orchestration db.
   const runtime = {
     ensureStructuredAgentSessionHost: async () => {},
     bots: { list: () => [] },
     chatTabPeople: () => [],
     closeChatTabs: async () => ({ hostList: true }),
     getExistingOrchestrationDb: () => null
-  } as unknown as OrcaRuntimeService
+  } as unknown as LanyRuntimeService
 
-  expect(await deleteOrcaChat(runtime, SESSION)).toEqual({ outcome: 'deleted' })
+  expect(await deleteLanyChat(runtime, SESSION)).toEqual({ outcome: 'deleted' })
   expect(waitingAtClose).toBe(0)
   expect(dispatch).toHaveBeenCalledTimes(1)
 })

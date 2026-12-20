@@ -9,11 +9,11 @@ import {
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { runProcess } from '@orca/process-host'
-import type { ProcessResult } from '@orca/process-host/process-spec'
+import { runProcess } from '@lany/process-host'
+import type { ProcessResult } from '@lany/process-host/process-spec'
 export { launchOwnedBrowserForE2E } from './browser-sidecar-launch'
 import { getE2ECompletedOnboardingProfile } from './e2e-completed-onboarding-profile'
-import { getOrcaElectronLaunchArgs } from './electron-launch-args'
+import { getLanyElectronLaunchArgs } from './electron-launch-args'
 import {
   runWithOracleCleanCheck,
   watchPageForLayoutCacheOracle,
@@ -35,7 +35,7 @@ import {
 } from './electron-home-isolation'
 import type { LaunchOptions } from './lany-restart-launch-options'
 
-type LaunchedOrca = {
+type LaunchedLany = {
   app: ElectronApplication
   page: Page
 }
@@ -43,7 +43,7 @@ type LaunchedOrca = {
 type RestartSession = {
   userDataDir: string
   seedCodexResumeRollout: (sessionId: string, cwd: string) => string
-  launch: (options?: LaunchOptions) => Promise<LaunchedOrca>
+  launch: (options?: LaunchOptions) => Promise<LaunchedLany>
   launchUntilExit: (executablePath: string) => Promise<ProcessResult>
   /** Gracefully close a launch, letting beforeunload flush session state. */
   close: (app: ElectronApplication) => Promise<void>
@@ -74,7 +74,7 @@ async function removeProfileDir(userDataDir: string): Promise<void> {
 }
 
 function shouldLaunchHeadful(testInfo: TestInfo): boolean {
-  return testInfo.project.metadata.orcaHeadful === true
+  return testInfo.project.metadata.lanyHeadful === true
 }
 
 function createRestartLaunchIsolation(
@@ -89,7 +89,7 @@ function createRestartLaunchIsolation(
     launchEnv: {
       NODE_ENV: 'development',
       ...extraEnv,
-      ...(headful ? { ORCA_E2E_HEADFUL: '1' } : { ORCA_E2E_HEADLESS: '1' })
+      ...(headful ? { LANY_E2E_HEADFUL: '1' } : { LANY_E2E_HEADLESS: '1' })
     },
     extraEnv: {},
     userDataDir
@@ -102,7 +102,7 @@ export function createRestartSession(
   extraEnv: Record<string, string> = {}
 ): RestartSession {
   const mainPath = path.join(process.cwd(), 'out', 'main', 'index.js')
-  const userDataDir = mkdtempSync(path.join(os.tmpdir(), 'orca-e2e-restart-'))
+  const userDataDir = mkdtempSync(path.join(os.tmpdir(), 'lany-e2e-restart-'))
   const headful = shouldLaunchHeadful(testInfo)
   const homeIsolation = createRestartLaunchIsolation(userDataDir, headful, extraEnv)
   let runtimeWsPort: number | null = null
@@ -136,14 +136,14 @@ export function createRestartSession(
     return transcriptPath
   }
 
-  const launch = async (options?: LaunchOptions): Promise<LaunchedOrca> => {
+  const launch = async (options?: LaunchOptions): Promise<LaunchedLany> => {
     runtimeWsPort ??= await reserveRestartRuntimeWsPort()
     const app = await electron.launch({
-      args: [...getOrcaElectronLaunchArgs(mainPath, headful), ...(options?.extraArgs ?? [])],
+      args: [...getLanyElectronLaunchArgs(mainPath, headful), ...(options?.extraArgs ?? [])],
       env: {
         ...homeIsolation.env,
         ...options?.extraEnv,
-        ORCA_E2E_RUNTIME_WS_PORT: String(runtimeWsPort)
+        LANY_E2E_RUNTIME_WS_PORT: String(runtimeWsPort)
       }
     })
     forwardElectronProcessLogs(app, testInfo)
@@ -190,12 +190,12 @@ export function createRestartSession(
     runtimeWsPort ??= await reserveRestartRuntimeWsPort()
     return runProcess({
       program: executablePath,
-      args: getOrcaElectronLaunchArgs(mainPath, false),
+      args: getLanyElectronLaunchArgs(mainPath, false),
       env: {
         ...homeIsolation.env,
-        ORCA_BACKGROUND_LAUNCH: '1',
-        ORCA_E2E_HEADLESS: '1',
-        ORCA_E2E_RUNTIME_WS_PORT: String(runtimeWsPort)
+        LANY_BACKGROUND_LAUNCH: '1',
+        LANY_E2E_HEADLESS: '1',
+        LANY_E2E_RUNTIME_WS_PORT: String(runtimeWsPort)
       },
       timeoutMs: 30_000,
       detached: process.platform !== 'win32',
@@ -208,7 +208,7 @@ export function createRestartSession(
       await (app
         ? closeHoldingMainStartedPanes(app, { cleanupDaemonsForUserDataDir: userDataDir })
         : cleanupE2EDaemons(userDataDir))
-      if (process.env.ORCA_E2E_PRESERVE_RESTART_PROFILE === '1') {
+      if (process.env.LANY_E2E_PRESERVE_RESTART_PROFILE === '1') {
         console.log(`[e2e] Preserved restart profile at ${userDataDir}`)
         return
       }

@@ -46,7 +46,7 @@ let data: string
 let root: string
 
 beforeEach(async () => {
-  data = await mkdtemp(join(tmpdir(), 'orca-runtime-autoupdate-'))
+  data = await mkdtemp(join(tmpdir(), 'lany-runtime-autoupdate-'))
   root = join(data, 'agent-runtimes', 'server')
   await seedRestartedBaseline()
 })
@@ -175,7 +175,7 @@ it('keeps the release running chats use until Lany Agent next starts', async () 
   const chat = spawn(process.execPath, ['-e', ''])
   await once(chat, 'exit')
   await noteRuntimeReleaseUser([join(root, '1.5.0', 'server')], chat.pid)
-  expect(await readdir(join(root, '1.5.0', '.orca-users'))).toEqual([String(chat.pid)])
+  expect(await readdir(join(root, '1.5.0', '.lany-users'))).toEqual([String(chat.pid)])
   installation(serve())
   // Reclaim also scans running processes before it deletes.
   await vi.waitFor(async () => expect(await readdir(root)).toEqual(['1.5.2']), { timeout: 20_000 })

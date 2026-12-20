@@ -1,35 +1,35 @@
-import { getOrcaUninstallStepStates } from '../../../../../../shared/uninstall/lany-uninstall-steps'
+import { getLanyUninstallStepStates } from '../../../../../../shared/uninstall/lany-uninstall-steps'
 import {
-  ORCA_UNINSTALL_STEPS,
-  type OrcaUninstallAgentEntry,
-  type OrcaUninstallEntryState,
-  type OrcaUninstallHostEntry,
-  type OrcaUninstallPlan,
-  type OrcaUninstallRunStepArgs
+  LANY_UNINSTALL_STEPS,
+  type LanyUninstallAgentEntry,
+  type LanyUninstallEntryState,
+  type LanyUninstallHostEntry,
+  type LanyUninstallPlan,
+  type LanyUninstallRunStepArgs
 } from '../../../../../../shared/uninstall/lany-uninstall-types'
 
-export function isOrcaUninstallProblem(state: OrcaUninstallEntryState): boolean {
+export function isLanyUninstallProblem(state: LanyUninstallEntryState): boolean {
   return state === 'error' || state === 'needs-user'
 }
 
-export function countOrcaUninstallProblems(plan: OrcaUninstallPlan): number {
-  return ORCA_UNINSTALL_STEPS.flatMap((step) => getOrcaUninstallStepStates(plan, step)).filter(
-    isOrcaUninstallProblem
+export function countLanyUninstallProblems(plan: LanyUninstallPlan): number {
+  return LANY_UNINSTALL_STEPS.flatMap((step) => getLanyUninstallStepStates(plan, step)).filter(
+    isLanyUninstallProblem
   ).length
 }
 
 /** Kept for a reason that can still clear (an agent that failed), not because another Lany Agent build uses it. */
-export function countOrcaUninstallPendingKept(plan: OrcaUninstallPlan): number {
-  if (plan.otherOrcaBuildName) {
+export function countLanyUninstallPendingKept(plan: LanyUninstallPlan): number {
+  if (plan.otherLanyBuildName) {
     return 0
   }
-  return ORCA_UNINSTALL_STEPS.flatMap((step) => getOrcaUninstallStepStates(plan, step)).filter(
+  return LANY_UNINSTALL_STEPS.flatMap((step) => getLanyUninstallStepStates(plan, step)).filter(
     (state) => state === 'kept-shared'
   ).length
 }
 
 // An entry the step ran on but the returned plan no longer lists is gone from disk.
-function mergeById<T extends { state: OrcaUninstallEntryState }>(
+function mergeById<T extends { state: LanyUninstallEntryState }>(
   previous: T[],
   next: T[],
   idOf: (entry: T) => string,
@@ -45,7 +45,7 @@ function mergeById<T extends { state: OrcaUninstallEntryState }>(
   })
 }
 
-function mergeSimple<T extends { state: OrcaUninstallEntryState }>(
+function mergeSimple<T extends { state: LanyUninstallEntryState }>(
   previous: T | null,
   next: T | null
 ): T | null {
@@ -55,15 +55,15 @@ function mergeSimple<T extends { state: OrcaUninstallEntryState }>(
   return next ?? { ...previous, state: 'removed' }
 }
 
-const agentId = (entry: OrcaUninstallAgentEntry): string => entry.agent
-const hostId = (entry: OrcaUninstallHostEntry): string => entry.hostId
+const agentId = (entry: LanyUninstallAgentEntry): string => entry.agent
+const hostId = (entry: LanyUninstallHostEntry): string => entry.hostId
 
 /** Takes only the entries the step ran on, so a backend rescan can't drop rows the user is reading. */
-export function mergeOrcaUninstallStepResult(
-  previous: OrcaUninstallPlan,
-  next: OrcaUninstallPlan,
-  { step, only }: OrcaUninstallRunStepArgs
-): OrcaUninstallPlan {
+export function mergeLanyUninstallStepResult(
+  previous: LanyUninstallPlan,
+  next: LanyUninstallPlan,
+  { step, only }: LanyUninstallRunStepArgs
+): LanyUninstallPlan {
   switch (step) {
     case 'agent-hooks':
       return {

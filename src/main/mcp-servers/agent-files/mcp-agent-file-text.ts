@@ -5,8 +5,8 @@ import { isDeepStrictEqual } from 'node:util'
 import type { McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
 import {
   agentMcpConfigEntry,
-  hasOrcaBridgeCommand,
-  isOrcaOwnedAgentMcpServer
+  hasLanyBridgeCommand,
+  isLanyOwnedAgentMcpServer
 } from '../../../shared/mcp/agent-mcp-config-entry'
 import {
   findManagedTomlBlocks,
@@ -61,7 +61,7 @@ export function mcpAgentFileServerNames(edit: McpAgentFileEdit, text: string): S
 }
 
 /** The file's names that hold another Lany Agent's bridge entry (one pinned to another data folder). */
-export function otherOrcasServerNames(
+export function otherLanysServerNames(
   edit: McpAgentFileEdit,
   text: string,
   userDataPath: string
@@ -77,9 +77,9 @@ export function otherOrcasServerNames(
       const entry = agentMcpConfigEntry(name, raw, dialect)
       const server = entry?.server
       return server &&
-        isOrcaOwnedAgentMcpServer(server) &&
+        isLanyOwnedAgentMcpServer(server) &&
         !('url' in server) &&
-        server.env?.ORCA_USER_DATA_PATH !== userDataPath
+        server.env?.LANY_USER_DATA_PATH !== userDataPath
         ? [name]
         : []
     })
@@ -96,7 +96,7 @@ function isOwnBridge(
   const server = entry?.server
   return Boolean(
     server &&
-    hasOrcaBridgeCommand(server) &&
+    hasLanyBridgeCommand(server) &&
     !('url' in server) &&
     mcpHostServerNameOfEntry(name, server.env, userDataPath) !== null
   )
@@ -123,7 +123,7 @@ export function hasOwnAgentFileEntries(
  * ledger exists (`unrecordedUserDataPath`) entries identifiable as this Lany Agent's, then the servers'
  * table when Lany Agent added it (`addedTable`) and nothing else, not even a comment, is left in it.
  */
-export function withoutOrcaEntries(
+export function withoutLanyEntries(
   edit: McpAgentFileEdit,
   text: string,
   owned: Readonly<Record<string, unknown>>,
@@ -172,7 +172,7 @@ function tomlTable(name: string, entry: McpAgentFileEntry, eol: string): string 
  * `base` (null: no file) with `entries` added, by name; entry names are TOML bare keys. Null when the
  * JSON has no object to add them to.
  */
-export function withOrcaEntries(
+export function withLanyEntries(
   edit: McpAgentFileEdit,
   base: string | null,
   entries: ReadonlyMap<string, McpAgentFileEntry>

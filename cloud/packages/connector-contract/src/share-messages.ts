@@ -66,7 +66,7 @@ export const ConnectorBotShareSchema = z.union([
   z.object({ shareId: ShareIdSchema, email: ShareEmailSchema })
 ])
 
-// Deliveries to the host, all on the share's own conversation { source: 'orca', externalId: shareId },
+// Deliveries to the host, all on the share's own conversation { source: 'lany', externalId: shareId },
 // so the inbox hands them out in order: a resolve before an accept, an accept before a held message.
 // The host acks each received: false and done once handled.
 export const ShareDeliveryFields = {

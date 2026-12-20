@@ -1,7 +1,7 @@
 // A stop's wait for a running distro: an idle stop never relaunches, and a stopped host stops asking.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { runProcess } from '@orca/process-host'
-import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import { runProcess } from '@lany/process-host'
+import { UNVERIFIABLE_LANYD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import type { SystemPowerLifecycleListener } from '../../power/system-power-lifecycle'
 import {
   deferUntilWslDistroRunning,
@@ -12,13 +12,13 @@ import {
   createWslStoppedDistroRecheck,
   WSL_STOPPED_DISTRO_RECHECK_MS
 } from '../host-lifecycle/wsl-stopped-distro-recheck'
-import type { WslOrcadConnection } from './wsl-lanyd-connection-types'
-import type { WslOrcadConnectionStatus } from './wsl-lanyd-connection-status'
-import { WslOrcadLivenessSupervisor } from './wsl-lanyd-liveness-supervisor'
-import type { WslOrcadConnectOptions } from './wsl-lanyd-connection'
-import { WSL_ORCAD_HEARTBEAT_MS } from './wsl-lanyd-liveness-state'
+import type { WslLanydConnection } from './wsl-lanyd-connection-types'
+import type { WslLanydConnectionStatus } from './wsl-lanyd-connection-status'
+import { WslLanydLivenessSupervisor } from './wsl-lanyd-liveness-supervisor'
+import type { WslLanydConnectOptions } from './wsl-lanyd-connection'
+import { WSL_LANYD_HEARTBEAT_MS } from './wsl-lanyd-liveness-state'
 
-vi.mock('@orca/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
+vi.mock('@lany/process-host', () => ({ runProcess: vi.fn(), runProcessSync: vi.fn() }))
 vi.mock('../discovery/wsl-installation', () => ({
   peekWslInstallation: vi.fn(() => 'present'),
   peekWslInstallationAndRefreshIfDue: vi.fn(() => 'present'),
@@ -42,7 +42,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function connection(distro: string, pid: number): WslOrcadConnection {
+function connection(distro: string, pid: number): WslLanydConnection {
   return {
     distro,
     environmentId: `wsl:${distro.toLowerCase()}`,
@@ -66,12 +66,12 @@ async function hostAfterResume(
   let running = [distro]
   let boot = 'boot-1'
   let power: SystemPowerLifecycleListener | null = null
-  const published: WslOrcadConnectionStatus['state'][] = []
+  const published: WslLanydConnectionStatus['state'][] = []
   const launches: number[] = []
-  const ensured: WslOrcadConnectOptions[] = []
+  const ensured: WslLanydConnectOptions[] = []
   const requireRunning = vi.fn(async () => true)
   let clock = 0
-  const supervisor = new WslOrcadLivenessSupervisor({
+  const supervisor = new WslLanydLivenessSupervisor({
     manager: {
       ensure: async (_distro, connectOptions = {}) => {
         ensured.push(connectOptions)
@@ -91,7 +91,7 @@ async function hostAfterResume(
       close: () => {},
       proving: () => true
     }),
-    collectCensus: async () => UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+    collectCensus: async () => UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
     wasIdleStopped: () => options.idleStopped,
     hasUserVisibleWork: () => options.visible ?? true,
     requireRunning,
@@ -104,7 +104,7 @@ async function hostAfterResume(
     // Settle and first-backoff waits fire at once; heartbeats never.
     schedule: (delayMs, task) => {
       let cancelled = false
-      if (delayMs < WSL_ORCAD_HEARTBEAT_MS) {
+      if (delayMs < WSL_LANYD_HEARTBEAT_MS) {
         queueMicrotask(() => {
           if (!cancelled) {
             clock += delayMs

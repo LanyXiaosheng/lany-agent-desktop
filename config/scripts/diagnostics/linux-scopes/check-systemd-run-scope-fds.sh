@@ -4,8 +4,8 @@
 # Run as the desktop user. Creates only a transient test slice/scope and a temp dir; both are removed on exit.
 set -u
 
-SLICE="orca_scopetest_$$.slice"
-UNIT="orca_scopetest_$$_1.scope"
+SLICE="lany_scopetest_$$.slice"
+UNIT="lany_scopetest_$$_1.scope"
 TMP="$(mktemp -d)"
 FAILS=0
 CHILD=""
@@ -34,7 +34,7 @@ for fd in 3 4 5 6 7; do : >"$TMP/fd$fd"; done
 (
   exec env -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR="$RUNTIME_DIR" \
     systemd-run --user --scope --quiet --collect "${EXPAND_FLAG[@]}" --slice="$SLICE" --unit="$UNIT" -- \
-    env ORCA_SCOPE_TEST=1 /bin/sh -c '
+    env LANY_SCOPE_TEST=1 /bin/sh -c '
       echo $$ >"$0/pid"
       printf "%s" "$1" >"$0/arg"
       for fd in 3 4 5 6 7; do echo "written-by-$$" >&$fd || exit 9; done

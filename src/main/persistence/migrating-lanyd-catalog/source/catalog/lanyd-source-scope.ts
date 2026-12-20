@@ -1,6 +1,6 @@
 import {
-  isOrcadMigrationLocalWslSource,
-  requireOrcadMigrationSshSource
+  isLanydMigrationLocalWslSource,
+  requireLanydMigrationSshSource
 } from '../../../../../shared/lanyd-migration/lanyd-migration-source-kind'
 import {
   getRepoExecutionHostId,
@@ -8,8 +8,8 @@ import {
   toSshExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationManifestSource
+  LanydMigrationCatalogPayload,
+  LanydMigrationManifestSource
 } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import {
   normalizeWorkspaceSessionKeyToWorkspaceId,
@@ -23,9 +23,9 @@ import {
 } from '../../../../../shared/worktree/host-qualified-identity'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { ownerKeyBelongsToRepo } from '../../../../lany-profiles/project-transfer/profile-project-worktree-identity'
-import { repoBelongsToOrcadSource } from './lanyd-source-ownership'
+import { repoBelongsToLanydSource } from './lanyd-source-ownership'
 
-type OrcadMigrationScopeRows = {
+type LanydMigrationScopeRows = {
   repoIds: ReadonlySet<string>
   folderWorkspaceKeys: ReadonlySet<string>
   /** Shared bare repo IDs cannot prove host ownership, so never move or subtract them. */
@@ -35,7 +35,7 @@ type OrcadMigrationScopeRows = {
 }
 
 /** A relay-era SSH target: its rows name the target, and live on the target's host id. */
-export type OrcadMigrationSshSourceScope = OrcadMigrationScopeRows & {
+export type LanydMigrationSshSourceScope = LanydMigrationScopeRows & {
   kind: 'ssh-relay'
   targetId: string
   targetGeneration: number | null
@@ -43,46 +43,46 @@ export type OrcadMigrationSshSourceScope = OrcadMigrationScopeRows & {
 }
 
 /** Local projects inside one WSL distro: rows live on host `local`, and no SSH target is involved. */
-export type OrcadMigrationLocalWslSourceScope = OrcadMigrationScopeRows & {
+export type LanydMigrationLocalWslSourceScope = LanydMigrationScopeRows & {
   kind: 'local-wsl'
   targetId: null
   targetGeneration: null
   hostId: typeof LOCAL_EXECUTION_HOST_ID
 }
 
-export type OrcadMigrationSourceScope =
-  | OrcadMigrationSshSourceScope
-  | OrcadMigrationLocalWslSourceScope
+export type LanydMigrationSourceScope =
+  | LanydMigrationSshSourceScope
+  | LanydMigrationLocalWslSourceScope
 
 /**
  * An SSH conversion moves every row its host holds, so an unmatched host row is an error. A WSL move
  * takes some of host `local`'s projects; the rest are another project's, never this move's.
  */
-export function orcadMigrationScopeOwnsWholeHost(scope: OrcadMigrationSourceScope): boolean {
+export function lanydMigrationScopeOwnsWholeHost(scope: LanydMigrationSourceScope): boolean {
   return scope.kind === 'ssh-relay'
 }
 
 /** The scope as seen from one session partition. */
-export function orcadMigrationPartitionScope<T extends OrcadMigrationSourceScope>(
+export function lanydMigrationPartitionScope<T extends LanydMigrationSourceScope>(
   scope: T,
   partitionHostId: string
 ): T {
   return { ...scope, partitionHostId }
 }
 
-type OrcadMigrationScopeArgs = {
-  source: OrcadMigrationManifestSource
-  catalog: OrcadMigrationCatalogPayload
+type LanydMigrationScopeArgs = {
+  source: LanydMigrationManifestSource
+  catalog: LanydMigrationCatalogPayload
   /** Detect repo IDs shared by other hosts. */
   repos: readonly Repo[]
 }
 
 /** For the SSH conversion's own steps (census, subtraction): a WSL manifest reaching them throws. */
-export function createOrcadMigrationSourceScope(
-  args: OrcadMigrationScopeArgs
-): OrcadMigrationSshSourceScope {
+export function createLanydMigrationSourceScope(
+  args: LanydMigrationScopeArgs
+): LanydMigrationSshSourceScope {
   const repoIds = new Set(args.catalog.repositories.map((repo) => repo.id))
-  const source = requireOrcadMigrationSshSource(args.source)
+  const source = requireLanydMigrationSshSource(args.source)
   return {
     kind: 'ssh-relay',
     targetId: source.sshTargetId,
@@ -95,7 +95,7 @@ export function createOrcadMigrationSourceScope(
     sharedRepoIds: new Set(
       args.repos
         .filter(
-          (repo) => repoIds.has(repo.id) && !repoBelongsToOrcadSource(repo, source.sshTargetId)
+          (repo) => repoIds.has(repo.id) && !repoBelongsToLanydSource(repo, source.sshTargetId)
         )
         .map((repo) => repo.id)
     )
@@ -103,11 +103,11 @@ export function createOrcadMigrationSourceScope(
 }
 
 /** The scope the dormant-state export reads, for either source kind. */
-export function createOrcadMigrationExportScope(
-  args: OrcadMigrationScopeArgs
-): OrcadMigrationSourceScope {
-  if (!isOrcadMigrationLocalWslSource(args.source)) {
-    return createOrcadMigrationSourceScope(args)
+export function createLanydMigrationExportScope(
+  args: LanydMigrationScopeArgs
+): LanydMigrationSourceScope {
+  if (!isLanydMigrationLocalWslSource(args.source)) {
+    return createLanydMigrationSourceScope(args)
   }
   const repoIds = new Set(args.catalog.repositories.map((repo) => repo.id))
   return {
@@ -130,17 +130,17 @@ export function createOrcadMigrationExportScope(
   }
 }
 
-export function orcadMigrationOwnsRepoId(
-  scope: OrcadMigrationSourceScope,
+export function lanydMigrationOwnsRepoId(
+  scope: LanydMigrationSourceScope,
   repoId: string | null | undefined
 ): boolean {
   return typeof repoId === 'string' && scope.repoIds.has(repoId) && !scope.sharedRepoIds.has(repoId)
 }
 
 /** `rowHostId` is the row's own host evidence, such as worktree metadata's `hostId`. */
-export function orcadMigrationOwnerMatchesScope(
+export function lanydMigrationOwnerMatchesScope(
   value: string | null | undefined,
-  scope: OrcadMigrationSourceScope,
+  scope: LanydMigrationSourceScope,
   rowHostId?: string
 ): boolean {
   if (!value) {
@@ -175,9 +175,9 @@ export function orcadMigrationOwnerMatchesScope(
  * An unqualified key naming a moved repo that another host also registers: it may be this move's
  * row or the other host's, so a WSL move can neither carry nor ignore what it owns.
  */
-export function orcadMigrationOwnerKeyIsAmbiguous(
+export function lanydMigrationOwnerKeyIsAmbiguous(
   value: string | null | undefined,
-  scope: OrcadMigrationSourceScope
+  scope: LanydMigrationSourceScope
 ): boolean {
   if (!value || isWorktreeHostIdentity(value)) {
     return false
@@ -187,20 +187,20 @@ export function orcadMigrationOwnerKeyIsAmbiguous(
   )
 }
 
-export function unqualifyOrcadMigrationOwnerKey(value: string): string {
+export function unqualifyLanydMigrationOwnerKey(value: string): string {
   return isWorktreeHostIdentity(value) ? getWorktreeIdFromHostIdentity(value) : value
 }
 
 /** Uses the child's own host stamp; a shared repo id with none might be this move's, so it counts. */
-export function orcadMigrationMayMoveChild(
+export function lanydMigrationMayMoveChild(
   state: Pick<PersistedState, 'worktreeMeta'>,
   childKey: string,
-  scope: OrcadMigrationSourceScope
+  scope: LanydMigrationSourceScope
 ): boolean {
   const childHostId =
     state.worktreeMeta[normalizeWorkspaceSessionKeyToWorkspaceId(childKey)]?.hostId
   return (
-    orcadMigrationOwnerMatchesScope(childKey, scope, childHostId) ||
-    (childHostId === undefined && orcadMigrationOwnerKeyIsAmbiguous(childKey, scope))
+    lanydMigrationOwnerMatchesScope(childKey, scope, childHostId) ||
+    (childHostId === undefined && lanydMigrationOwnerKeyIsAmbiguous(childKey, scope))
   )
 }

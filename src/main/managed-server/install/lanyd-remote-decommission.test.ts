@@ -3,24 +3,24 @@ import type * as ExecCommandModule from '../../ssh/remote-exec/remote-exec-comma
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import {
   BUILD_HASH,
-  FakeOrcadHost,
+  FakeLanydHost,
   isReadinessRead,
   NEW,
   OLD
 } from '../activation/lanyd-activation-host-test-harness'
-import { CURRENT_ORCAD_DAEMON_PROTOCOL } from '../activation/lanyd-daemon-protocol-crossing'
-import { parseOrcadActivationTransaction } from '../activation/lanyd-activation-transaction'
-import { recoverInterruptedOrcadActivation } from '../activation/lanyd-activation-recovery'
-import { readOrcadActivationRecord } from '../activation/lanyd-activation-record-store'
-import { decommissionRemoteOrcad } from './lanyd-remote-decommission'
-import { rollbackOrcad } from './lanyd-remote-rollback'
+import { CURRENT_LANYD_DAEMON_PROTOCOL } from '../activation/lanyd-daemon-protocol-crossing'
+import { parseLanydActivationTransaction } from '../activation/lanyd-activation-transaction'
+import { recoverInterruptedLanydActivation } from '../activation/lanyd-activation-recovery'
+import { readLanydActivationRecord } from '../activation/lanyd-activation-record-store'
+import { decommissionRemoteLanyd } from './lanyd-remote-decommission'
+import { rollbackLanyd } from './lanyd-remote-rollback'
 import { RemoteInstallLockBusyError } from './remote-install-lock'
 import type * as InstallLockModule from './remote-install-lock'
-import type { OrcadHostTransport } from './lanyd-host-transport'
+import type { LanydHostTransport } from './lanyd-host-transport'
 import { TerminalUpdateAdmission } from '../../runtime/terminal/stop/terminal-update-admission'
 
 const transport = vi.hoisted(
-  (): { host: FakeOrcadHost | null; exec: ((command: string) => string) | null } => ({
+  (): { host: FakeLanydHost | null; exec: ((command: string) => string) | null } => ({
     host: null,
     exec: null
   })
@@ -46,7 +46,7 @@ const idle = {
 }
 const slot = {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the simulated SSH boundary handles all commands.
-  conn: {} as OrcadHostTransport,
+  conn: {} as LanydHostTransport,
   host: getRemoteHostPlatform('linux-x64'),
   remoteHome: '/home/u',
   nodePath: '/usr/bin/node',
@@ -55,7 +55,7 @@ const slot = {
   port: 7777
 }
 
-function fakeDeployment(onIntent: () => void, host = FakeOrcadHost.deployedOld(), modern = true) {
+function fakeDeployment(onIntent: () => void, host = FakeLanydHost.deployedOld(), modern = true) {
   const phases: string[] = []
   transport.host = host
   transport.exec = (command) => {
@@ -64,7 +64,7 @@ function fakeDeployment(onIntent: () => void, host = FakeOrcadHost.deployedOld()
       const [, json, path] = recordWrite
       host.write(path, json)
       if (path.endsWith('transaction.json')) {
-        const result = parseOrcadActivationTransaction(json)
+        const result = parseLanydActivationTransaction(json)
         if (result.state === 'ok') {
           phases.push(result.transaction.phase)
           if (
@@ -100,10 +100,10 @@ it('restores prepared intent after a stale journal write and releases only its a
     async () => [],
     () => now
   )
-  const record = await readOrcadActivationRecord(slot)
+  const record = await readLanydActivationRecord(slot)
   let transactionId: string | undefined
 
-  const stop = await decommissionRemoteOrcad({
+  const stop = await decommissionRemoteLanyd({
     ...slot,
     record,
     census: idle,
@@ -123,7 +123,7 @@ it('restores prepared intent after a stale journal write and releases only its a
     }
   })
 
-  expect(stop).toMatchObject({ outcome: 'refused', code: 'orcad_decommission_census_stale' })
+  expect(stop).toMatchObject({ outcome: 'refused', code: 'lanyd_decommission_census_stale' })
   expect(phases).toEqual(['prepared', 'stop-dispatched', 'prepared'])
   expect(host.activeVersion()).toBe(OLD)
   expect(host.alive.has(OLD)).toBe(true)
@@ -141,9 +141,9 @@ it.each([false, true])(
         })
       }
     })
-    const record = await readOrcadActivationRecord(slot)
+    const record = await readLanydActivationRecord(slot)
     await expect(
-      decommissionRemoteOrcad({
+      decommissionRemoteLanyd({
         ...slot,
         record,
         census: idle,
@@ -152,7 +152,7 @@ it.each([false, true])(
       })
     ).rejects.toThrow('SSH disconnected after writing stop intent')
 
-    const journal = parseOrcadActivationTransaction(host.journal)
+    const journal = parseLanydActivationTransaction(host.journal)
     if (
       journal.state !== 'ok' ||
       journal.transaction.operation !== 'decommission' ||
@@ -168,7 +168,7 @@ it.each([false, true])(
       host.dispatched.add(journal.transaction.transactionId)
     }
     crash = false
-    const recovered = await recoverInterruptedOrcadActivation(slot)
+    const recovered = await recoverInterruptedLanydActivation(slot)
     expect(recovered).toMatchObject({ outcome: 'recovered', activeVersion: claimed ? null : OLD })
     expect(host.alive.has(OLD)).toBe(!claimed)
     expect(host.activeVersion()).toBe(claimed ? null : OLD)
@@ -178,26 +178,26 @@ it.each([false, true])(
 
 const rollbackOptions = {
   ...slot,
-  record: FakeOrcadHost.newRecord(),
+  record: FakeLanydHost.newRecord(),
   targetBuildHash: BUILD_HASH,
-  targetDaemonProtocol: CURRENT_ORCAD_DAEMON_PROTOCOL,
+  targetDaemonProtocol: CURRENT_LANYD_DAEMON_PROTOCOL,
   now: () => new Date(2_000)
 }
 
 it.each([
-  [1, 0, 62_000, 'orcad_rollback_chats_running'],
-  [0, 1, 62_000, 'orcad_rollback_chats_running'],
-  [0, null, 62_000, 'orcad_rollback_census_unavailable'],
-  [0, 0, undefined, 'orcad_rollback_census_unavailable']
+  [1, 0, 62_000, 'lanyd_rollback_chats_running'],
+  [0, 1, 62_000, 'lanyd_rollback_chats_running'],
+  [0, null, 62_000, 'lanyd_rollback_census_unavailable'],
+  [0, 0, undefined, 'lanyd_rollback_census_unavailable']
 ])(
   'leaves a modern incumbent and its state serving when chat proof fails (%s, %s, %s)',
   async (initial, final, deadline, code) => {
-    const { host, phases } = fakeDeployment(() => {}, FakeOrcadHost.activatedNew())
+    const { host, phases } = fakeDeployment(() => {}, FakeLanydHost.activatedNew())
     const before = host.data
     let recounted: string | undefined
     let released: string | undefined
     await expect(
-      rollbackOrcad({
+      rollbackLanyd({
         ...rollbackOptions,
         census: { ...idle, chatSessions: initial },
         recountCensus: async (id) => {
@@ -229,11 +229,11 @@ it.each([false, true])(
           sshChannelCloseConfirmed: false
         })
       }
-    }, FakeOrcadHost.activatedNew())
+    }, FakeLanydHost.activatedNew())
     const before = host.data
     let fenceId: string | undefined
     await expect(
-      rollbackOrcad({
+      rollbackLanyd({
         ...rollbackOptions,
         census: idle,
         recountCensus: async (id) => {
@@ -243,7 +243,7 @@ it.each([false, true])(
         releaseIncumbentAdmission: async () => {}
       })
     ).rejects.toThrow('SSH disconnected after writing rollback intent')
-    const journal = parseOrcadActivationTransaction(host.journal)
+    const journal = parseLanydActivationTransaction(host.journal)
     if (journal.state !== 'ok' || journal.transaction.operation !== 'rollback') {
       throw new Error('The prepared rollback intent must survive the interrupted write')
     }
@@ -256,7 +256,7 @@ it.each([false, true])(
       host.dispatched.add(journal.transaction.transactionId)
     }
     interrupted = false
-    await expect(recoverInterruptedOrcadActivation(slot)).resolves.toMatchObject({
+    await expect(recoverInterruptedLanydActivation(slot)).resolves.toMatchObject({
       outcome: 'recovered',
       activeVersion: NEW
     })
@@ -273,10 +273,10 @@ it.each([false, true])(
 )
 
 it('still rolls back an older managed-stop host with a schema v1 request and an absent chat count', async () => {
-  const { host } = fakeDeployment(() => {}, FakeOrcadHost.activatedNew(), false)
+  const { host } = fakeDeployment(() => {}, FakeLanydHost.activatedNew(), false)
   const legacyCensus = { liveSessions: 0, startedSinceActivation: 0, daemonProtocolVersion: 3 }
   await expect(
-    rollbackOrcad({
+    rollbackLanyd({
       ...rollbackOptions,
       census: legacyCensus,
       recountCensus: async (id) => {

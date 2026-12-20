@@ -1,11 +1,11 @@
-import type { OrcaProfileSummary } from '../../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileSummary } from '../../../shared/lany-profiles/lany-profiles'
 import { readStoredTeamPolicySession } from '../cloud-session/profile-cloud-session-store'
 import { initializeManagedPolicy } from '../managed-policy/managed-policy-state'
 import { initializeActiveTeamProfile } from './active-team-capabilities'
 
 export async function initializeTeamCapabilities(
   userDataPath: string,
-  profile: OrcaProfileSummary
+  profile: LanyProfileSummary
 ): Promise<void> {
   await initializeManagedPolicy()
   const finish = initializeActiveTeamProfile(userDataPath, profile)

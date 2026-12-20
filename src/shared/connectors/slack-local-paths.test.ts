@@ -519,7 +519,8 @@ describe('redactLocalPaths', () => {
   })
 
   it('leaves remote URLs containing wsl$ segments and bare wsl.localhost text alone', () => {
-    const text = 'See https://cdn.orca.dev//wsl$/Ubuntu/home/a/x and wsl.localhost/Ubuntu/a.txt.'
+    const text =
+      'See https://cdn.lanyxiaosheng.com//wsl$/Ubuntu/home/a/x and wsl.localhost/Ubuntu/a.txt.'
     expect(redactLocalPaths(text)).toBe(text)
   })
 

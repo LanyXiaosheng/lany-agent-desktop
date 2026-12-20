@@ -115,7 +115,7 @@ describe('Hermes context file', () => {
 
   it('keeps notes under a stray begin marker and handles CRLF files', async () => {
     const path = join(dir, HERMES_CONTEXT_FILE)
-    await writeFile(path, 'intro\r\n<!-- orca:begin -->\r\nKEEP ME\r\n')
+    await writeFile(path, 'intro\r\n<!-- lany:begin -->\r\nKEEP ME\r\n')
     await writeHermesContextFile(dir, 'first')
     await writeHermesContextFile(dir, 'second')
     const content = await readFile(path, 'utf8')
@@ -128,7 +128,7 @@ describe('Hermes context file', () => {
     const path = join(dir, HERMES_CONTEXT_FILE)
     await writeFile(
       path,
-      'intro\n<!-- orca:begin -->\nold\n<!-- orca:end -->\nKEEP ME\n<!-- orca:end -->\n'
+      'intro\n<!-- lany:begin -->\nold\n<!-- lany:end -->\nKEEP ME\n<!-- lany:end -->\n'
     )
     await writeHermesContextFile(dir, 'fresh')
     const content = await readFile(path, 'utf8')
@@ -139,11 +139,11 @@ describe('Hermes context file', () => {
 })
 
 it("takes Lany Agent's text back out of a context file and keeps the user's", async () => {
-  const orcaOwn = join(dir, 'own')
-  await mkdir(orcaOwn)
-  await writeFolderContextFile(orcaOwn, 'GEMINI.md', 'Gemini', 'bot preamble')
-  await removeFolderContextFile(orcaOwn, 'GEMINI.md', 'Gemini')
-  await expect(lstat(join(orcaOwn, 'GEMINI.md'))).rejects.toThrow()
+  const lanyOwn = join(dir, 'own')
+  await mkdir(lanyOwn)
+  await writeFolderContextFile(lanyOwn, 'GEMINI.md', 'Gemini', 'bot preamble')
+  await removeFolderContextFile(lanyOwn, 'GEMINI.md', 'Gemini')
+  await expect(lstat(join(lanyOwn, 'GEMINI.md'))).rejects.toThrow()
 
   await writeFile(join(dir, 'GEMINI.md'), 'My own rules.\n')
   await writeFolderContextFile(dir, 'GEMINI.md', 'Gemini', 'bot preamble')
@@ -154,14 +154,14 @@ it("takes Lany Agent's text back out of a context file and keeps the user's", as
 it("leaves every byte around Lany Agent's block as the user wrote it", async () => {
   const path = join(dir, 'GEMINI.md')
   const user = '# Rules\r\n\n```\n    indented code\n```\n  \n'
-  await writeFile(path, `${user}<!-- orca:begin -->\nbot preamble\n<!-- orca:end -->\n\tmore\n`)
+  await writeFile(path, `${user}<!-- lany:begin -->\nbot preamble\n<!-- lany:end -->\n\tmore\n`)
   await removeFolderContextFile(dir, 'GEMINI.md', 'Gemini')
   expect(await readFile(path, 'utf8')).toBe(`${user}\tmore\n`)
 })
 
 it("leaves a file that isn't UTF-8 as it is", async () => {
   const path = join(dir, 'GEMINI.md')
-  const bytes = Buffer.from('caf\xe9\n\n<!-- orca:begin -->\nbot\n<!-- orca:end -->\n', 'latin1')
+  const bytes = Buffer.from('caf\xe9\n\n<!-- lany:begin -->\nbot\n<!-- lany:end -->\n', 'latin1')
   await writeFile(path, bytes)
   await removeFolderContextFile(dir, 'GEMINI.md', 'Gemini')
   expect(await readFile(path)).toEqual(bytes)

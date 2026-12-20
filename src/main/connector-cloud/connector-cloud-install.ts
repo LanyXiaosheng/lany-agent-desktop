@@ -8,8 +8,8 @@ import {
 import { installConnectorStopCoverage } from '../native-chat/agent-session-journal/connector-replies/journal-connector-stop-coverage'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
-import { getOrcaCloudAuthConfig } from '../lany-profiles/cloud-auth/profile-cloud-auth-config'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import { getLanyCloudAuthConfig } from '../lany-profiles/cloud-auth/profile-cloud-auth-config'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { ConnectorCloud } from './connector-cloud'
 import { resolveConnectorOrigin } from './connector-origin'
@@ -47,7 +47,7 @@ export type ConnectorCloudStore = ConnectorPlacesStore &
   Required<Pick<RuntimeStore, 'listAutomations' | 'listAutomationRuns'>>
 
 export type ConnectorCloudHost = {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   store: ConnectorCloudStore
   /** This host's own data folder: its Lany Agent account and install id, never another computer's. */
   userDataPath: string
@@ -75,7 +75,7 @@ export function createConnectorCloud({
   google,
   onHelloAnswered
 }: ConnectorCloudHost): ConnectorCloud | null {
-  const auth = getOrcaCloudAuthConfig()
+  const auth = getLanyCloudAuthConfig()
   if (!auth.configured) {
     return null
   }
@@ -176,9 +176,9 @@ export function createConnectorCloud({
     botItemNumbers: () => runtime.botItems.numbers.known(),
     machine: {
       runtime: kind,
-      orcaVersion: environment.getVersion(),
+      lanyVersion: environment.getVersion(),
       hostName: () => runtime.readMachineName(),
-      ownerName: () => displayText(runtime.getConnectorCloud()?.orcaAccountName() ?? ''),
+      ownerName: () => displayText(runtime.getConnectorCloud()?.lanyAccountName() ?? ''),
       seam: () => runtime.getExternalConversationSeam(),
       resetConversations: () => runtime.getExternalConversationSeam()?.resetAccount(),
       conversationHost: () => runtimeConversationHost(runtime),
@@ -299,7 +299,7 @@ export function createConnectorCloud({
 }
 
 /** A bot thread's mute as its link keeps it. */
-function threadMuteDeps(runtime: OrcaRuntimeService, store: ConnectorCloudStore): ThreadMuteDeps {
+function threadMuteDeps(runtime: LanyRuntimeService, store: ConnectorCloudStore): ThreadMuteDeps {
   return {
     waiting: new Map(),
     read: (key) => readThreadMute(store, key),

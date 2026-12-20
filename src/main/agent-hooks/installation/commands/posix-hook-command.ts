@@ -1,5 +1,5 @@
 import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
-import { ORCA_SCRUB_SAFE_PANE_ENV } from '../../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
+import { LANY_SCRUB_SAFE_PANE_ENV } from '../../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import {
   POSIX_HOOK_STDIN_BACKGROUND_DRAIN_COMMAND,
   POSIX_HOOK_STDIN_DRAIN_COMMAND
@@ -7,10 +7,10 @@ import {
 
 // Global hooks also fire outside Lany Agent, where only the drain runs; the alias covers agents that scrub the key.
 // Default-form variables survive Grok prechecks.
-export const POSIX_ORCA_PANE_GUARD = `[ -n "\${ORCA_PANE_KEY-}\${${ORCA_SCRUB_SAFE_PANE_ENV}-}" ]`
+export const POSIX_LANY_PANE_GUARD = `[ -n "\${LANY_PANE_KEY-}\${${LANY_SCRUB_SAFE_PANE_ENV}-}" ]`
 
 // Read by the hook script: the entry runs async, so its output is ignored and nothing waits on it.
-export const POSIX_HOOK_ASYNC_FLAG = 'export ORCA_HOOK_ASYNC=1; '
+export const POSIX_HOOK_ASYNC_FLAG = 'export LANY_HOOK_ASYNC=1; '
 
 // Missing scripts must become silent no-ops rather than fail every tool call.
 export function wrapPosixHookCommand(
@@ -18,7 +18,7 @@ export function wrapPosixHookCommand(
   env: Record<string, string> = {},
   // Gate events treat silence as denial, so missing scripts may need fallback stdout.
   // Hosts that ignore unread stdin may exit outside Lany Agent before the drain spawns `cat`.
-  options: { fallbackStdout?: string; stdinMayStayOpen?: boolean; exitOutsideOrca?: boolean } = {}
+  options: { fallbackStdout?: string; stdinMayStayOpen?: boolean; exitOutsideLany?: boolean } = {}
 ): string {
   // Keep arbitrary paths literal across shell metacharacters.
   const quoted = quotePosixShell(scriptPath)
@@ -34,9 +34,9 @@ export function wrapPosixHookCommand(
       ? drain
       : `printf '%s\\n' ${quotePosixShell(options.fallbackStdout)}; ${drain}`
   const fileGuards = [`[ -f ${quoted} ]`, `[ -r ${quoted} ]`, `[ -x ${quoted} ]`]
-  if (options.exitOutsideOrca) {
-    return `${POSIX_ORCA_PANE_GUARD} || exit 0; if ${fileGuards.join(' && ')}; then ${invocation}; else ${fallback}; fi`
+  if (options.exitOutsideLany) {
+    return `${POSIX_LANY_PANE_GUARD} || exit 0; if ${fileGuards.join(' && ')}; then ${invocation}; else ${fallback}; fi`
   }
-  const guards = [POSIX_ORCA_PANE_GUARD, ...fileGuards].join(' && ')
+  const guards = [POSIX_LANY_PANE_GUARD, ...fileGuards].join(' && ')
   return `if ${guards}; then ${invocation}; else ${fallback}; fi`
 }

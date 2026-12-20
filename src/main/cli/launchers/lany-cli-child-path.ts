@@ -3,11 +3,11 @@ import { delimiter, dirname, join } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { readInheritedPath } from '../../ipc/pty/host-env/path'
 import { resolvePathEnvKey } from '../../pty/environment/windows-path-segment-merge'
-import { ensureLinuxTerminalOrcaCliShimDir } from './linux-terminal-lany-cli-shim'
+import { ensureLinuxTerminalLanyCliShimDir } from './linux-terminal-lany-cli-shim'
 import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
 
-export type OrcaCliChildPathOptions = {
+export type LanyCliChildPathOptions = {
   isPackaged: boolean
   userDataPath: string
   resourcesPath?: string | null
@@ -16,12 +16,12 @@ export type OrcaCliChildPathOptions = {
 }
 
 /** Return the launcher path so children can bypass login shells that reorder PATH; null if unavailable. */
-export function prependOrcaCliDirToChildPath(
+export function prependLanyCliDirToChildPath(
   env: Record<string, string>,
-  opts: OrcaCliChildPathOptions
+  opts: LanyCliChildPathOptions
 ): string | null {
   const platform = opts.platform ?? process.platform
-  delete env.ORCA_CLI_BIN_DIR
+  delete env.LANY_CLI_BIN_DIR
   // Honor injected Windows platforms when tests run on another host.
   const pathDelimiter = platform === 'win32' ? ';' : delimiter
   const hostLauncher = hasAppEnvironment() ? getAppEnvironment().getCliLauncherPath?.() : null
@@ -32,17 +32,17 @@ export function prependOrcaCliDirToChildPath(
       .filter((entry) => entry.length > 0 && entry !== binDir)
     env[resolvePathEnvKey(env, platform)] = [binDir, ...inheritedEntries].join(pathDelimiter)
     if (platform !== 'win32') {
-      env.ORCA_CLI_BIN_DIR = binDir
+      env.LANY_CLI_BIN_DIR = binDir
     }
-    env.ORCA_USER_DATA_PATH = opts.userDataPath
-    env.ORCA_CLI_COMMAND = hostLauncher
+    env.LANY_USER_DATA_PATH = opts.userDataPath
+    env.LANY_CLI_COMMAND = hostLauncher
     return hostLauncher
   }
   // Development children must reach their build rather than a globally installed release.
   if (!opts.isPackaged) {
     const devCliBin = join(opts.userDataPath, 'cli', 'bin')
     if (platform !== 'win32') {
-      env.ORCA_CLI_BIN_DIR = devCliBin
+      env.LANY_CLI_BIN_DIR = devCliBin
     }
     const inheritedPath = readInheritedPath(env, platform)
     // Empty PATH segments can execute commands from cwd; avoid a trailing delimiter.
@@ -52,22 +52,22 @@ export function prependOrcaCliDirToChildPath(
     return join(devCliBin, platform === 'win32' ? `${DEV_COMMAND_NAME}.cmd` : DEV_COMMAND_NAME)
   } else if (platform === 'linux') {
     // Managed children need bare `lany` to reach the CLI.
-    const shimDir = ensureLinuxTerminalOrcaCliShimDir({ userDataPath: opts.userDataPath })
+    const shimDir = ensureLinuxTerminalLanyCliShimDir({ userDataPath: opts.userDataPath })
     if (shimDir) {
-      env.ORCA_CLI_BIN_DIR = shimDir
+      env.LANY_CLI_BIN_DIR = shimDir
       const inheritedEntries = readInheritedPath(env, platform)
         .split(pathDelimiter)
         .filter((entry) => entry.length > 0 && entry !== shimDir)
       env.PATH = [shimDir, ...inheritedEntries].join(pathDelimiter)
       const launcher = join(shimDir, 'lany')
-      env.ORCA_CLI_COMMAND = launcher
-      env.ORCA_USER_DATA_PATH = opts.userDataPath
+      env.LANY_CLI_COMMAND = launcher
+      env.LANY_USER_DATA_PATH = opts.userDataPath
       return launcher
     }
   } else if (opts.resourcesPath && (platform === 'darwin' || platform === 'win32')) {
     const bundledCliBin = join(opts.resourcesPath, 'bin')
     if (platform === 'darwin') {
-      env.ORCA_CLI_BIN_DIR = bundledCliBin
+      env.LANY_CLI_BIN_DIR = bundledCliBin
     }
     const inheritedPath = readInheritedPath(env, platform)
     env[resolvePathEnvKey(env, platform)] = inheritedPath

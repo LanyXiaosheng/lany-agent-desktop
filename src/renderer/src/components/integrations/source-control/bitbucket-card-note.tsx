@@ -36,12 +36,12 @@ export function BitbucketCardNote(props: {
   return null
 }
 
-/** Why Edit credentials is missing while ORCA_BITBUCKET_* variables supply the login. */
+/** Why Edit credentials is missing while LANY_BITBUCKET_* variables supply the login. */
 export function BitbucketEnvHelp(): React.JSX.Element {
   const t = useTranslate()
   const text = t(
     'components.settings.bitbucket.credentials.dialog.environmentManagedLine',
-    'Set by ORCA_BITBUCKET_* environment variables. Unset them to save one here.'
+    'Set by LANY_BITBUCKET_* environment variables. Unset them to save one here.'
   )
   return (
     <HoverCard>

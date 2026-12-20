@@ -4,20 +4,20 @@ import { randomUUID } from 'node:crypto'
 import { globSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import {
-  ORCAD_CLI_ENTRY_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME,
-  ORCAD_VERSION_FILENAME
+  LANYD_CLI_ENTRY_FILENAME,
+  LANYD_SERVER_ENTRY_FILENAME,
+  LANYD_VERSION_FILENAME
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
 import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
 import {
-  ORCAD_PROFILE_PREFLIGHT_FLAG,
-  parseOrcadProfilePreflight
+  LANYD_PROFILE_PREFLIGHT_FLAG,
+  parseLanydProfilePreflight
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-profile-preflight.ts'
 import { packagedNodeRuntimePath } from '../../lanyd-distribution/prebuilds/build-lanyd-node.mjs'
 import { ensurePinnedNodeExecutable } from '../../lanyd-distribution/prebuilds/pinned-node-downloads.mjs'
 import { currentTarget } from '../../lanyd-distribution/prebuilds/server-build-target.mjs'
 import { UNIT_INCLUDE } from './dependency-graph/ci-unit-files.mjs'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@lany/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
 import {
   nodeServerTestPaths,
@@ -39,8 +39,8 @@ const runtimePath = artifact
 // Require lane-declared packaged runtime inputs; their tests must fail on absence instead of silently skipping.
 const env = {
   ...process.env,
-  ORCA_BACKGROUND_LAUNCH: '1',
-  ORCA_PINNED_NODE: runtimePath,
+  LANY_BACKGROUND_LAUNCH: '1',
+  LANY_PINNED_NODE: runtimePath,
   [REQUIRED_TEST_INPUTS_ENV]: [artifact && 'artifact', crossRuntime && 'cross-runtime']
     .filter(Boolean)
     .join(',')
@@ -64,7 +64,7 @@ if (artifact) {
   const nonce = randomUUID()
   const result = runProcessSync({
     program: runtimePath,
-    args: [join(packageDir, ORCAD_SERVER_ENTRY_FILENAME), ORCAD_PROFILE_PREFLIGHT_FLAG, nonce],
+    args: [join(packageDir, LANYD_SERVER_ENTRY_FILENAME), LANYD_PROFILE_PREFLIGHT_FLAG, nonce],
     cwd: root,
     env,
     timeoutMs: 90_000
@@ -72,11 +72,11 @@ if (artifact) {
   if (result.code !== 0 || result.timedOut || result.outputTruncated) {
     throw new Error(`Bundled runtime readiness failed: ${describeProcessFailure(result)}`)
   }
-  const response = parseOrcadProfilePreflight(
+  const response = parseLanydProfilePreflight(
     result.stdout,
     nonce,
     { runtime: 'node', runtimeVersion: NODE_RUNTIME_PIN.version },
-    readFileSync(join(packageDir, ORCAD_VERSION_FILENAME), 'utf8').trim()
+    readFileSync(join(packageDir, LANYD_VERSION_FILENAME), 'utf8').trim()
   )
   process.stdout.write(`${JSON.stringify({ target, ...response })}\n`)
 
@@ -104,12 +104,12 @@ function defaultTestArgs() {
 function assertBundledCliPlansSkillInstall() {
   // Why the real path: the planner reports real paths, and macOS tmpdir is a /var symlink.
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'lanyd-skills-home-')))
-  const { ORCA_CLI_CWD: _forwarded, ...hostEnv } = env
+  const { LANY_CLI_CWD: _forwarded, ...hostEnv } = env
   try {
     const cli = runProcessSync({
       program: runtimePath,
       args: [
-        join(packageDir, ORCAD_CLI_ENTRY_FILENAME),
+        join(packageDir, LANYD_CLI_ENTRY_FILENAME),
         'skills',
         'install',
         '--skill',

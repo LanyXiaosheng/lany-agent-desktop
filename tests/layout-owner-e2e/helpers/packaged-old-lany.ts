@@ -1,4 +1,4 @@
-// Use the pinned packaged build named by ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE; skip locally when unavailable, fail in CI.
+// Use the pinned packaged build named by LANY_CROSS_VERSION_PACKAGED_EXECUTABLE; skip locally when unavailable, fail in CI.
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -8,7 +8,7 @@ import {
   type Page,
   type TestInfo
 } from '@stablyai/playwright-test'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import { forwardElectronProcessLogs } from './lany-app'
 import { getE2ECompletedOnboardingProfile } from './e2e-completed-onboarding-profile'
 import { getElectronIsolatedKeychainArgs } from './electron-launch-args'
@@ -18,7 +18,7 @@ import {
   createElectronHomeIsolation
 } from './electron-home-isolation'
 import type { RuntimeDesktopPairingOffer } from './paired-electron-client'
-import type { OrcaCliResult } from './compiled-lany-cli'
+import type { LanyCliResult } from './compiled-lany-cli'
 import {
   cleanPackagedInheritedEnv,
   collectCleanupFailures,
@@ -32,7 +32,7 @@ export {
   type PackagedServeHost
 } from './packaged-old-lany-serve'
 
-export const PACKAGED_EXECUTABLE_ENV = 'ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE'
+export const PACKAGED_EXECUTABLE_ENV = 'LANY_CROSS_VERSION_PACKAGED_EXECUTABLE'
 
 export const packagedExecutable = process.env[PACKAGED_EXECUTABLE_ENV]
 
@@ -72,8 +72,8 @@ export async function launchPackagedDesktopOnProfile(
     env: {
       ...homeIsolation.env,
       NODE_ENV: 'production',
-      ORCA_BYPASS_SINGLE_INSTANCE_LOCK: '1',
-      ORCA_E2E_HEADLESS: '1'
+      LANY_BYPASS_SINGLE_INSTANCE_LOCK: '1',
+      LANY_E2E_HEADLESS: '1'
     }
   })
   forwardElectronProcessLogs(app, testInfo)
@@ -98,7 +98,7 @@ export async function launchPackagedPairedClient(args: {
   testInfo: TestInfo
   name?: string
 }): Promise<PackagedPairedClient> {
-  const userDataDir = mkdtempSync(path.join(os.tmpdir(), 'orca-e2e-packaged-client-'))
+  const userDataDir = mkdtempSync(path.join(os.tmpdir(), 'lany-e2e-packaged-client-'))
   let app: ElectronApplication | undefined
   try {
     const profile = getE2ECompletedOnboardingProfile()
@@ -120,8 +120,8 @@ export async function launchPackagedPairedClient(args: {
       env: {
         ...homeIsolation.env,
         NODE_ENV: 'production',
-        ORCA_BYPASS_SINGLE_INSTANCE_LOCK: '1',
-        ORCA_E2E_HEADLESS: '1'
+        LANY_BYPASS_SINGLE_INSTANCE_LOCK: '1',
+        LANY_E2E_HEADLESS: '1'
       }
     })
     forwardElectronProcessLogs(app, args.testInfo)
@@ -200,20 +200,20 @@ function packagedCliEntry(executablePath: string): string {
 }
 
 /** The packaged build's own CLI against the runtime whose profile is `userDataDir`. */
-export async function runPackagedOrcaCli(
+export async function runPackagedLanyCli(
   executablePath: string,
   userDataDir: string,
   args: string[],
   timeoutMs = 120_000
-): Promise<OrcaCliResult> {
+): Promise<LanyCliResult> {
   const result = await runProcess({
     program: executablePath,
     args: [packagedCliEntry(executablePath), ...args],
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', ORCA_USER_DATA_PATH: userDataDir },
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', LANY_USER_DATA_PATH: userDataDir },
     timeoutMs,
     maxOutputBytes: 4 * 1024 * 1024
   })
-  let json: OrcaCliResult['json'] = null
+  let json: LanyCliResult['json'] = null
   try {
     json = JSON.parse(result.stdout)
   } catch {

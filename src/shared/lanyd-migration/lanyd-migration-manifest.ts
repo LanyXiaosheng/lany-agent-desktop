@@ -1,7 +1,7 @@
 import type { FolderWorkspace } from '../folder-workspaces/folder-workspace-types'
 import type { Automation } from '../automations/automation-definition'
 import type { AutomationRun } from '../automations/history/automation-run'
-import type { OrcadMigrationManifestVersion } from './lanyd-migration-manifest-validation'
+import type { LanydMigrationManifestVersion } from './lanyd-migration-manifest-validation'
 import type { ProjectGroup } from '../project/groups/project-group-types'
 import type { Repo } from '../repository/repo-types'
 import type { SparsePreset } from '../worktree/create-types'
@@ -9,24 +9,24 @@ import type { WorkspaceLineage, WorktreeLineage } from '../worktree/lineage-type
 import type { WorktreeMeta } from '../worktree/meta-types'
 import type { RetiredNameRegistry } from '../worktree/naming/retired-name-registry'
 import type { WorkspaceSessionState } from '../workspace-session/workspace-session-state-types'
-import type { OrcadMigrationClientStatePayload } from './lanyd-migration-client-state'
+import type { LanydMigrationClientStatePayload } from './lanyd-migration-client-state'
 import type {
-  OrcadMigrationSnapshotUploadState,
-  OrcadMigrationTerminalScrollbackSnapshot
+  LanydMigrationSnapshotUploadState,
+  LanydMigrationTerminalScrollbackSnapshot
 } from './lanyd-migration-scrollback'
-import type { OrcadMigrationBlobUploadState } from './lanyd-migration-blob-transfer'
+import type { LanydMigrationBlobUploadState } from './lanyd-migration-blob-transfer'
 
 import { isRecord } from './lanyd-migration-manifest-fields'
 
 /** The relay-era SSH source: on the wire it never carries `kind` (see lanyd-migration-source-kind). */
-export type OrcadMigrationSshManifestSource = {
+export type LanydMigrationSshManifestSource = {
   sshTargetId: string
   sshTargetGeneration: number | null
   targetLabel: string
 }
 
 /** Explicit desktop WSL project scope prevents destination path inference; generation orders delta moves. */
-export type OrcadMigrationLocalWslManifestSource = {
+export type LanydMigrationLocalWslManifestSource = {
   kind: 'local-wsl'
   distro: string
   /** The distro's registry id, when known: a re-registered distro of the same name is another one. */
@@ -36,99 +36,99 @@ export type OrcadMigrationLocalWslManifestSource = {
   generation: number
 }
 
-export type OrcadMigrationManifestSource =
-  | OrcadMigrationSshManifestSource
-  | OrcadMigrationLocalWslManifestSource
+export type LanydMigrationManifestSource =
+  | LanydMigrationSshManifestSource
+  | LanydMigrationLocalWslManifestSource
 
-export type OrcadMigrationCatalogPayload = {
+export type LanydMigrationCatalogPayload = {
   repositories: Repo[]
   projectGroups: ProjectGroup[]
   folderWorkspaces: FolderWorkspace[]
-  dormantState?: OrcadMigrationDormantStatePayload
+  dormantState?: LanydMigrationDormantStatePayload
 }
 
-export type OrcadMigrationDormantWorktreeMeta = {
+export type LanydMigrationDormantWorktreeMeta = {
   sourceKey: string
   worktreeId: string
   meta: WorktreeMeta
 }
 
-export type OrcadMigrationDormantWorktreeLineage = {
+export type LanydMigrationDormantWorktreeLineage = {
   sourceKey: string
   worktreeId: string
   lineage: WorktreeLineage
 }
 
-export type OrcadMigrationDormantWorkspaceLineage = {
+export type LanydMigrationDormantWorkspaceLineage = {
   sourceKey: string
   childWorkspaceKey: string
   lineage: WorkspaceLineage
 }
 
-export type OrcadMigrationDormantRetiredNames = {
+export type LanydMigrationDormantRetiredNames = {
   repoId: string
   registry: RetiredNameRegistry
 }
 
-export type OrcadMigrationDormantRetirementNamespace = {
+export type LanydMigrationDormantRetirementNamespace = {
   sourceNamespaceKeys: string[]
   namespaceKey: string
   registry: RetiredNameRegistry
 }
 
-export type OrcadMigrationAutomationRunHistoryRef = {
+export type LanydMigrationAutomationRunHistoryRef = {
   sha256: string
   byteLength: number
 }
 
-export type OrcadMigrationDormantStatePayload = {
+export type LanydMigrationDormantStatePayload = {
   version: 1
-  worktreeMeta: OrcadMigrationDormantWorktreeMeta[]
-  worktreeLineage: OrcadMigrationDormantWorktreeLineage[]
-  workspaceLineage: OrcadMigrationDormantWorkspaceLineage[]
+  worktreeMeta: LanydMigrationDormantWorktreeMeta[]
+  worktreeLineage: LanydMigrationDormantWorktreeLineage[]
+  workspaceLineage: LanydMigrationDormantWorkspaceLineage[]
   sparsePresets: SparsePreset[]
-  retiredWorktreeNames: OrcadMigrationDormantRetiredNames[]
-  retiredWorktreeNamespaces: OrcadMigrationDormantRetirementNamespace[]
+  retiredWorktreeNames: LanydMigrationDormantRetiredNames[]
+  retiredWorktreeNamespaces: LanydMigrationDormantRetirementNamespace[]
   workspaceSession?: WorkspaceSessionState
-  terminalScrollbackSnapshots?: OrcadMigrationTerminalScrollbackSnapshot[]
+  terminalScrollbackSnapshots?: LanydMigrationTerminalScrollbackSnapshot[]
   automations?: Automation[]
   /** Inline runs, as older desktops send them; never alongside `automationRunHistory`. */
   automationRuns?: AutomationRun[]
   /** Digest of the runs sent as an `automation-run-history` blob, so history never bounds the manifest. */
-  automationRunHistory?: OrcadMigrationAutomationRunHistoryRef
+  automationRunHistory?: LanydMigrationAutomationRunHistoryRef
   /** Client-owned durable intent projected to the destination authority. */
-  clientState?: OrcadMigrationClientStatePayload
+  clientState?: LanydMigrationClientStatePayload
 }
 
-export type OrcadMigrationManifest = {
-  version: OrcadMigrationManifestVersion
+export type LanydMigrationManifest = {
+  version: LanydMigrationManifestVersion
   migrationId: string
   createdAt: string
-  source: OrcadMigrationManifestSource
-  payload: OrcadMigrationCatalogPayload
+  source: LanydMigrationManifestSource
+  payload: LanydMigrationCatalogPayload
   /** Destination runtime identity used to re-key desktop routing after commit. */
   destinationEnvironmentId?: string
   manifestSha256: string
 }
 
-export type OrcadMigrationImportReceipt = {
-  version: OrcadMigrationManifestVersion
+export type LanydMigrationImportReceipt = {
+  version: LanydMigrationManifestVersion
   migrationId: string
   manifestSha256: string
-  source: OrcadMigrationManifestSource
+  source: LanydMigrationManifestSource
   importedAt: string
   repositoryIds: string[]
   projectGroupIds: string[]
   folderWorkspaceIds: string[]
 }
 
-export type OrcadMigrationStagedCatalog = {
-  version: OrcadMigrationManifestVersion
-  manifest: OrcadMigrationManifest
+export type LanydMigrationStagedCatalog = {
+  version: LanydMigrationManifestVersion
+  manifest: LanydMigrationManifest
   stagedAt: string
 }
 
-export type OrcadMigrationCatalogState =
+export type LanydMigrationCatalogState =
   | {
       state: 'absent'
       migrationId: string
@@ -139,29 +139,29 @@ export type OrcadMigrationCatalogState =
       migrationId: string
       manifestSha256: string
       stagedAt: string
-      snapshotUploads?: OrcadMigrationSnapshotUploadState[]
+      snapshotUploads?: LanydMigrationSnapshotUploadState[]
       /** Blobs staged so far; absent from hosts without the blob channel. */
-      blobUploads?: OrcadMigrationBlobUploadState[]
+      blobUploads?: LanydMigrationBlobUploadState[]
     }
   | {
       state: 'committed'
       migrationId: string
       manifestSha256: string
-      receipt: OrcadMigrationImportReceipt
+      receipt: LanydMigrationImportReceipt
     }
 
-export type OrcadMigrationCatalogAbortResult = OrcadMigrationCatalogState & {
+export type LanydMigrationCatalogAbortResult = LanydMigrationCatalogState & {
   aborted: boolean
   durableAbsent?: true
 }
 
-export type OrcadMigrationCatalogReference = Pick<
-  OrcadMigrationManifest,
+export type LanydMigrationCatalogReference = Pick<
+  LanydMigrationManifest,
   'migrationId' | 'manifestSha256'
 >
 
 /** An abort by reference: no receipt, since an evicted one is rebuilt only from the manifest. */
-export type OrcadMigrationCatalogReferenceAbortResult = OrcadMigrationCatalogReference & {
+export type LanydMigrationCatalogReferenceAbortResult = LanydMigrationCatalogReference & {
   state: 'absent' | 'committed'
   aborted: boolean
   durableAbsent?: true
@@ -169,13 +169,13 @@ export type OrcadMigrationCatalogReferenceAbortResult = OrcadMigrationCatalogRef
   durableCommitted?: true
 }
 
-export function orcadMigrationManifestHashInput(
-  manifest: Omit<OrcadMigrationManifest, 'manifestSha256'>
+export function lanydMigrationManifestHashInput(
+  manifest: Omit<LanydMigrationManifest, 'manifestSha256'>
 ): string {
-  return serializeOrcadMigrationValue(manifest)
+  return serializeLanydMigrationValue(manifest)
 }
 
-export function serializeOrcadMigrationValue(value: unknown): string {
+export function serializeLanydMigrationValue(value: unknown): string {
   return JSON.stringify(canonicalizeJsonValue(value))
 }
 

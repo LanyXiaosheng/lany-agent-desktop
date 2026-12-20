@@ -1,4 +1,4 @@
-import { getOrcaControlSocketPath } from '../system-transport/system-ssh-args'
+import { getLanyControlSocketPath } from '../system-transport/system-ssh-args'
 import { createSystemSshAskpassBridge } from '../system-transport/system-ssh-askpass'
 import {
   shouldUseSystemSshLoopbackRoute,
@@ -68,7 +68,7 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
       // Probe before platform detection: raw echo works in POSIX, cmd and PowerShell; /bin/sh wrapping does not.
       const channel = spawnTrackedSystemSshChannel(
         this.sessionChannelHost(),
-        'echo ORCA-SYSTEM-SSH-OK',
+        'echo LANY-SYSTEM-SSH-OK',
         {
           wrapCommand: false,
           closeStdin: true
@@ -136,7 +136,7 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
     }
     this.systemSshAskpassBridge = askpassBridge
 
-    const controlPath = getOrcaControlSocketPath(this.target, {
+    const controlPath = getLanyControlSocketPath(this.target, {
       resolvedConfig: this.systemSshResolvedConfig,
       gssapiOnly: this.systemSshGssapiOnlyForSession
     })

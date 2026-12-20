@@ -2,17 +2,17 @@ import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
 } from '../../../../../../shared/lany-profiles/account-deletion'
-import type { OrcaProfileAuthStatus } from '../../../../../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileAuthStatus } from '../../../../../../shared/lany-profiles/lany-profiles'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { OrcaUninstallPanel } from '../uninstall/LanyUninstallSection'
-import type { OrcaUninstallModel } from '../uninstall/use-lany-uninstall'
+import { LanyUninstallPanel } from '../uninstall/LanyUninstallSection'
+import type { LanyUninstallModel } from '../uninstall/use-lany-uninstall'
 import { DeleteAccountDialog } from './DeleteAccountDialog'
 import { DeleteAccountSection } from './DeleteAccountSection'
 
 const EMAIL = 'jane@example.com'
 
-const CONNECTED_AUTH_STATUS: OrcaProfileAuthStatus = {
+const CONNECTED_AUTH_STATUS: LanyProfileAuthStatus = {
   activeProfileId: 'local-default',
   configured: true,
   state: 'connected',
@@ -27,7 +27,7 @@ const CONNECTED_AUTH_STATUS: OrcaProfileAuthStatus = {
   capabilities: {
     flags: { 'account.selfDelete': true },
     refreshedAt: 1_700_000_000_000,
-    consoleOrigin: 'https://console.onorca.dev'
+    consoleOrigin: 'https://console.lanyxiaosheng.com'
   }
 }
 
@@ -43,19 +43,19 @@ const READY_PREVIEW: AccountDeletionPreviewResult = {
 
 const noop = (): void => {}
 
-const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
+const UNINSTALL_PREVIEW_MODEL: LanyUninstallModel = {
   plan: {
     installKind: 'mac-app',
     agents: [
       {
         agent: 'claude',
-        paths: [{ path: '~/.claude/settings.json', orcaData: null }],
+        paths: [{ path: '~/.claude/settings.json', lanyData: null }],
         state: 'present',
         detail: null
       }
     ],
     cliCommand: {
-      commandName: 'orca',
+      commandName: 'lany',
       location: '/usr/local/bin/lany',
       state: 'present',
       detail: null
@@ -64,11 +64,11 @@ const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
     hookScripts: null,
     hosts: [],
     terminalDaemon: {
-      location: '~/Library/Application Support/orca/daemon',
+      location: '~/Library/Application Support/lany/daemon',
       state: 'present',
       detail: null
     },
-    otherOrcaBuildName: null,
+    otherLanyBuildName: null,
     appPath: '/Applications/Lany Agent.app',
     removeAppCommand: null
   },
@@ -86,15 +86,15 @@ function stubAccountDeletionApi(
   preview: () => Promise<AccountDeletionPreviewResult>,
   start?: () => Promise<AccountDeletionStartResult>
 ): void {
-  window.api.orcaProfiles.accountDeletionPreview = preview
+  window.api.lanyProfiles.accountDeletionPreview = preview
   if (start) {
-    window.api.orcaProfiles.accountDeletionStart = start
+    window.api.lanyProfiles.accountDeletionStart = start
   }
 }
 
 async function typeEmailInDialog(value: string): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 60))
-  const input = document.querySelector<HTMLInputElement>('#orca-delete-account-form input')
+  const input = document.querySelector<HTMLInputElement>('#lany-delete-account-form input')
   if (!input) {
     return
   }
@@ -113,11 +113,11 @@ async function submitDeleteInDialog(): Promise<void> {
 
 export const advancedSection = defineFixture({
   width: 760,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { lanyProfileAuthStatus: CONNECTED_AUTH_STATUS },
   render: () => (
     <div className="settings-view-shell space-y-8 bg-background p-8 text-foreground">
       <SettingsGroup title="Uninstall">
-        <OrcaUninstallPanel model={UNINSTALL_PREVIEW_MODEL} />
+        <LanyUninstallPanel model={UNINSTALL_PREVIEW_MODEL} />
       </SettingsGroup>
       <SettingsGroup title="Lany Agent account">
         <DeleteAccountSection />
@@ -128,7 +128,7 @@ export const advancedSection = defineFixture({
 
 export const checking = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { lanyProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(() => new Promise<AccountDeletionPreviewResult>(() => {}))
   },
@@ -137,7 +137,7 @@ export const checking = defineFixture({
 
 export const teamBlockerMember = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { lanyProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(async () => ({
       status: 'ok',
@@ -154,7 +154,7 @@ export const teamBlockerMember = defineFixture({
 
 export const teamBlockerOwner = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { lanyProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(async () => ({
       status: 'ok',
@@ -171,7 +171,7 @@ export const teamBlockerOwner = defineFixture({
 
 export const manualReviewBlocker = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { lanyProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(async () => ({
       status: 'ok',
@@ -188,7 +188,7 @@ export const manualReviewBlocker = defineFixture({
 
 export const confirmEmpty = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { lanyProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(async () => READY_PREVIEW)
   },
@@ -197,7 +197,7 @@ export const confirmEmpty = defineFixture({
 
 export const confirmTyped = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { lanyProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(async () => READY_PREVIEW)
   },
@@ -207,7 +207,7 @@ export const confirmTyped = defineFixture({
 
 export const errorBeforeFreeze = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { lanyProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(
       async () => READY_PREVIEW,
@@ -220,7 +220,7 @@ export const errorBeforeFreeze = defineFixture({
 
 export const errorAfterFreeze = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { lanyProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(
       async () => READY_PREVIEW,
@@ -233,7 +233,7 @@ export const errorAfterFreeze = defineFixture({
 
 export const unknownOutcome = defineFixture({
   width: 640,
-  store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
+  store: { lanyProfileAuthStatus: CONNECTED_AUTH_STATUS },
   setup: () => {
     stubAccountDeletionApi(
       async () => READY_PREVIEW,

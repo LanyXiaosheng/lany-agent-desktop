@@ -5,11 +5,11 @@ import type * as MainI18n from '../i18n/main-i18n'
 import { translateMain } from '../i18n/main-i18n'
 import type { ServeServiceRun } from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
 import type {
-  OrcaUninstallPlan,
-  OrcaUninstallSimpleEntry
+  LanyUninstallPlan,
+  LanyUninstallSimpleEntry
 } from '../../shared/uninstall/lany-uninstall-types'
 import { runBackgroundService, serviceEntry } from './lany-uninstall-background-processes'
-import type { OrcaUninstallHost } from './lany-uninstall-cleanup'
+import type { LanyUninstallHost } from './lany-uninstall-cleanup'
 
 vi.mock('../i18n/main-i18n', async (importOriginal) => {
   const actual = await importOriginal<typeof MainI18n>()
@@ -22,14 +22,14 @@ describe.skipIf(process.platform !== 'linux')('app uninstall background service'
     state: 'present',
     detail: null
   } as const
-  function planFor(entry: OrcaUninstallSimpleEntry | null): OrcaUninstallPlan {
+  function planFor(entry: LanyUninstallSimpleEntry | null): LanyUninstallPlan {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runBackgroundService reads only backgroundService.
-    return { backgroundService: entry } as OrcaUninstallPlan
+    return { backgroundService: entry } as LanyUninstallPlan
   }
   const plan = planFor(backgroundService)
 
   function setup() {
-    const root = mkdtempSync(join('/var/tmp', 'orca-uninstall-bg-'))
+    const root = mkdtempSync(join('/var/tmp', 'lany-uninstall-bg-'))
     const home = join(root, 'home')
     const managerDir = join(root, 'manager', 'systemd', 'user')
     mkdirSync(managerDir, { recursive: true })
@@ -38,7 +38,7 @@ describe.skipIf(process.platform !== 'linux')('app uninstall background service'
     const reply = JSON.stringify({ type: 'as', data: [`${managerDir}.control`, managerDir] })
     const host = (run: ServeServiceRun) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runBackgroundService reads only these fields.
-      ({ platform: 'linux', homeDir: home, uid: 1000, runServiceManager: run }) as OrcaUninstallHost
+      ({ platform: 'linux', homeDir: home, uid: 1000, runServiceManager: run }) as LanyUninstallHost
     return { root, unit, reply, host }
   }
 

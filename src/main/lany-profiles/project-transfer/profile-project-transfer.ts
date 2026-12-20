@@ -1,9 +1,9 @@
 import type {
-  TransferOrcaProfileProjectArgs,
-  TransferOrcaProfileProjectResult
+  TransferLanyProfileProjectArgs,
+  TransferLanyProfileProjectResult
 } from '../../../shared/lany-profiles/lany-profiles'
-import { getOrcaProfileListState, readProfileIndex } from '../profile-index-store'
-import { getOrcaProfileIndexPath } from '../profile-storage-paths'
+import { getLanyProfileListState, readProfileIndex } from '../profile-index-store'
+import { getLanyProfileIndexPath } from '../profile-storage-paths'
 import {
   readProfileProjectTransferState,
   writeProfileProjectDomainChanges
@@ -29,27 +29,27 @@ import {
 } from './profile-project-move-intent'
 import type { ProfileProjectMoveIntent } from './profile-project-move-record'
 
-function assertKnownProfiles(args: TransferOrcaProfileProjectArgs, userDataPath: string): void {
-  const profiles = getOrcaProfileListState(userDataPath).profiles
+function assertKnownProfiles(args: TransferLanyProfileProjectArgs, userDataPath: string): void {
+  const profiles = getLanyProfileListState(userDataPath).profiles
   const ids = new Set(profiles.map((profile) => profile.id))
   if (!ids.has(args.sourceProfileId)) {
-    throw new Error('unknown_source_orca_profile')
+    throw new Error('unknown_source_lany_profile')
   }
   if (!ids.has(args.targetProfileId)) {
-    throw new Error('unknown_target_orca_profile')
+    throw new Error('unknown_target_lany_profile')
   }
   if (args.sourceProfileId === args.targetProfileId) {
-    throw new Error('matching_orca_profile_transfer')
+    throw new Error('matching_lany_profile_transfer')
   }
 }
 
-export function transferOrcaProfileProject(
-  args: TransferOrcaProfileProjectArgs,
+export function transferLanyProfileProject(
+  args: TransferLanyProfileProjectArgs,
   userDataPath: string
-): TransferOrcaProfileProjectResult {
+): TransferLanyProfileProjectResult {
   // Refuse a linked move before the profile lookup, recovery or storage migration can write anything.
   const indexedIds = new Set(
-    readProfileIndex(getOrcaProfileIndexPath(userDataPath))?.profiles.map((profile) => profile.id)
+    readProfileIndex(getLanyProfileIndexPath(userDataPath))?.profiles.map((profile) => profile.id)
   )
   if (
     indexedIds.has(args.sourceProfileId) &&

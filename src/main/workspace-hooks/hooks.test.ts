@@ -21,7 +21,7 @@ vi.mock('../windows/windows-native-registry', () => ({
 import { getSetupCommandSourceAsync, readHooksFileAsync, runHook } from './hooks'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
 import { makeHookTestRepo } from './hooks-test-fixtures'
-import { parseOrcaYaml } from '../../shared/workspace-setup/lany-yaml'
+import { parseLanyYaml } from '../../shared/workspace-setup/lany-yaml'
 
 const realPlatform = process.platform
 
@@ -48,14 +48,14 @@ function captureWindowsRunner(exitCode: number): { path?: string; text: string }
   return runner
 }
 
-function runArchiveHook(orcaYamlArchive: string, localArchive: string) {
+function runArchiveHook(lanyYamlArchive: string, localArchive: string) {
   const repo = makeHookTestRepo({
     commandSourcePolicy: 'run-both',
     scripts: { setup: '', archive: localArchive }
   })
   const hooks = getEffectiveHooksFromConfig(
     repo,
-    parseOrcaYaml(`scripts:\n  archive: |\n${orcaYamlArchive.replace(/^/gm, '    ')}\n`)
+    parseLanyYaml(`scripts:\n  archive: |\n${lanyYamlArchive.replace(/^/gm, '    ')}\n`)
   )
   return runHook('archive', '/test/worktree', repo, undefined, undefined, {
     hooks: hooks ?? undefined
@@ -107,7 +107,7 @@ function runHookWithOutput(
     return child
   })
   const repo = makeHookTestRepo({ scripts: { setup: '', archive: '' } })
-  const hooks = parseOrcaYaml('scripts:\n  archive: cd\n')
+  const hooks = parseLanyYaml('scripts:\n  archive: cd\n')
   return runHook('archive', '/test/worktree', repo, undefined, undefined, {
     hooks: hooks ?? undefined
   })
@@ -162,7 +162,7 @@ describe('readHooksFileAsync', () => {
   })
 
   function makeTempRepo(): string {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-hooks-async-'))
+    const dir = mkdtempSync(join(tmpdir(), 'lany-hooks-async-'))
     tempDirs.push(dir)
     return dir
   }

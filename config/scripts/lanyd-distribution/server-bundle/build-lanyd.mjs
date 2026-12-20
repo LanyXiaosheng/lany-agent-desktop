@@ -3,15 +3,15 @@
 import { fork, spawnSync } from 'node:child_process'
 import { build } from 'esbuild'
 import {
-  buildOrcadEntry,
-  buildOrcadCli,
-  buildOrcadLauncher,
-  ORCAD_SERVER_BUILD_TARGET,
-  ORCAD_BUNDLE_PLUGINS,
-  ORCAD_EXTERNAL_MODULES,
-  ORCAD_CHILD_ENTRY_POINTS,
-  ORCAD_COMMONJS_MODULE_OPTIONS,
-  orcadChildOutputFilename
+  buildLanydEntry,
+  buildLanydCli,
+  buildLanydLauncher,
+  LANYD_SERVER_BUILD_TARGET,
+  LANYD_BUNDLE_PLUGINS,
+  LANYD_EXTERNAL_MODULES,
+  LANYD_CHILD_ENTRY_POINTS,
+  LANYD_COMMONJS_MODULE_OPTIONS,
+  lanydChildOutputFilename
 } from './lanyd-entry-build.mjs'
 import { createRequire } from 'node:module'
 import {
@@ -32,33 +32,33 @@ import { smokeProfileStateWorkers } from './profile-state-worker-smoke.mjs'
 import { smokeForeignSqliteReaderWorker } from './foreign-sqlite-reader-worker-smoke.mjs'
 import { smokeSessionScannerService } from './session-scanner-service-smoke.mjs'
 import { materializeWatcherPackage } from './lanyd-watcher-package.mjs'
-import { stageOrcadWindowsProcessTree } from './lanyd-windows-process-tree.mjs'
-import { stageOrcadWindowsCliLauncher } from './lanyd-windows-cli-launcher.mjs'
-import { stageOrcadWindowsSecurity } from './lanyd-windows-security.mjs'
-import { stageOrcadWindowsRegistry } from './lanyd-windows-registry.mjs'
-import { stageOrcadMobileWebBundle } from './lanyd-mobile-web-bundle.mjs'
+import { stageLanydWindowsProcessTree } from './lanyd-windows-process-tree.mjs'
+import { stageLanydWindowsCliLauncher } from './lanyd-windows-cli-launcher.mjs'
+import { stageLanydWindowsSecurity } from './lanyd-windows-security.mjs'
+import { stageLanydWindowsRegistry } from './lanyd-windows-registry.mjs'
+import { stageLanydMobileWebBundle } from './lanyd-mobile-web-bundle.mjs'
 import {
-  ORCAD_EMOJI_SHORTCODE_DATASET,
-  ORCAD_CLI_ENTRY_FILENAME,
-  ORCAD_CLI_PACKAGE_FILENAME,
-  ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS,
-  ORCAD_LAUNCHER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME,
-  ORCAD_NODE_PTY_DIR,
-  ORCAD_NODE_PTY_JS_ARTIFACTS,
-  ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_PARCEL_WATCHER_ENTRY,
-  ORCAD_PARCEL_WATCHER_NATIVE,
-  ORCAD_PROVIDER_EXEC_FILENAME,
-  ORCAD_PROVIDER_EXEC_SLOT_FILE,
-  ORCAD_TERMINAL_HOST_FILENAME,
-  ORCAD_TERMINAL_HOST_SLOT_FILE,
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_VERSION_FILENAME,
-  orcadNodePtySlotFiles,
-  orcadRipgrepArtifact
+  LANYD_EMOJI_SHORTCODE_DATASET,
+  LANYD_CLI_ENTRY_FILENAME,
+  LANYD_CLI_PACKAGE_FILENAME,
+  LANYD_COMPUTER_USE_RUNTIME_ARTIFACTS,
+  LANYD_LAUNCHER_FILENAME,
+  LANYD_SERVER_ENTRY_FILENAME,
+  LANYD_NODE_PTY_DIR,
+  LANYD_NODE_PTY_JS_ARTIFACTS,
+  LANYD_NODE_RUNTIME_MARKER_FILENAME,
+  LANYD_PARCEL_WATCHER_ENTRY,
+  LANYD_PARCEL_WATCHER_NATIVE,
+  LANYD_PROVIDER_EXEC_FILENAME,
+  LANYD_PROVIDER_EXEC_SLOT_FILE,
+  LANYD_TERMINAL_HOST_FILENAME,
+  LANYD_TERMINAL_HOST_SLOT_FILE,
+  LANYD_SERVER_TARGET_FILENAME,
+  LANYD_VERSION_FILENAME,
+  lanydNodePtySlotFiles,
+  lanydRipgrepArtifact
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
-import { computeOrcadFullVersion } from './lanyd-artifact-version.mjs'
+import { computeLanydFullVersion } from './lanyd-artifact-version.mjs'
 import {
   NODE_RUNTIME_ASSETS,
   NODE_RUNTIME_PIN
@@ -70,43 +70,43 @@ import {
 } from '../prebuilds/lanyd-prebuild-slot-contents.mjs'
 import {
   agentBrowserDependencyBinaryPath,
-  orcadAgentBrowserNativeName
+  lanydAgentBrowserNativeName
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-agent-browser-name.ts'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@lany/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
 import { resolveBuildSourceCommit } from '../../build-identity/build-source-commit.mjs'
 
 const { darkBuildMarkers } = createRequire(import.meta.url)('../../../dark-build-switches.cjs')
 
 const ROOT = join(import.meta.dirname, '../../..', '..')
-const OUT_DIR = process.env.ORCAD_OUT_DIR
-  ? resolve(process.env.ORCAD_OUT_DIR)
+const OUT_DIR = process.env.LANYD_OUT_DIR
+  ? resolve(process.env.LANYD_OUT_DIR)
   : join(ROOT, 'out', 'lanyd')
 // Ship fork/worker entries beside lanyd.js: remote deployments have no desktop out/main fallback, and a missing daemon loses terminals on restart.
 const childOutFile = (role) =>
-  join(OUT_DIR, orcadChildOutputFilename(ORCAD_CHILD_ENTRY_POINTS[role]))
+  join(OUT_DIR, lanydChildOutputFilename(LANYD_CHILD_ENTRY_POINTS[role]))
 const WATCHER_OUT_FILE = childOutFile('watcher')
 const DAEMON_OUT_FILE = childOutFile('daemon')
-const OUT_FILE = join(OUT_DIR, ORCAD_LAUNCHER_FILENAME)
-const SERVER_OUT_FILE = join(OUT_DIR, ORCAD_SERVER_ENTRY_FILENAME)
-const BUILD_TARGET = process.env.ORCAD_BUILD_TARGET
+const OUT_FILE = join(OUT_DIR, LANYD_LAUNCHER_FILENAME)
+const SERVER_OUT_FILE = join(OUT_DIR, LANYD_SERVER_ENTRY_FILENAME)
+const BUILD_TARGET = process.env.LANYD_BUILD_TARGET
 if (!BUILD_TARGET) {
-  throw new Error('ORCAD_BUILD_TARGET is required; run `pnpm build:lanyd`')
+  throw new Error('LANYD_BUILD_TARGET is required; run `pnpm build:lanyd`')
 }
 const [targetPlatform, targetArch] = BUILD_TARGET.split('-')
 const targetIsWindows = targetPlatform === 'win32'
 const runtimeAsset = NODE_RUNTIME_ASSETS[BUILD_TARGET]
 if (!runtimeAsset) {
-  throw new Error(`Unsupported ORCAD_BUILD_TARGET: ${BUILD_TARGET}`)
+  throw new Error(`Unsupported LANYD_BUILD_TARGET: ${BUILD_TARGET}`)
 }
 // Set only when the build host can run this target's runtime.
-const nodeRuntimePath = process.env.ORCAD_NODE_RUNTIME_PATH || null
-const PREBUILDS_DIR = process.env.ORCAD_PREBUILDS_DIR
+const nodeRuntimePath = process.env.LANYD_NODE_RUNTIME_PATH || null
+const PREBUILDS_DIR = process.env.LANYD_PREBUILDS_DIR
 if (!PREBUILDS_DIR) {
-  throw new Error('ORCAD_PREBUILDS_DIR is required; run `pnpm build:lanyd`')
+  throw new Error('LANYD_PREBUILDS_DIR is required; run `pnpm build:lanyd`')
 }
 const AGENT_BROWSER_LIBC = BUILD_TARGET.endsWith('-musl') ? 'musl' : 'glibc'
-const AGENT_BROWSER_NAME = orcadAgentBrowserNativeName(
+const AGENT_BROWSER_NAME = lanydAgentBrowserNativeName(
   targetPlatform,
   targetArch,
   AGENT_BROWSER_LIBC
@@ -126,7 +126,7 @@ async function stageParcelWatcher(target) {
   const wrapperSource = requireFromWatcher.resolve('@parcel/watcher/wrapper.js')
   mkdirSync(WATCHER_MODULE_DIR, { recursive: true })
   await build({
-    ...ORCAD_COMMONJS_MODULE_OPTIONS,
+    ...LANYD_COMMONJS_MODULE_OPTIONS,
     stdin: {
       contents:
         `const {createWrapper}=require(${JSON.stringify(wrapperSource)});` +
@@ -136,15 +136,15 @@ async function stageParcelWatcher(target) {
     },
     bundle: true,
     platform: 'node',
-    target: ORCAD_SERVER_BUILD_TARGET,
+    target: LANYD_SERVER_BUILD_TARGET,
     format: 'cjs',
-    outfile: join(OUT_DIR, ORCAD_PARCEL_WATCHER_ENTRY),
+    outfile: join(OUT_DIR, LANYD_PARCEL_WATCHER_ENTRY),
     external: ['./watcher.node'],
     minify: true,
     sourcemap: false,
     logLevel: 'error'
   })
-  copyFileSync(nativeSource, join(OUT_DIR, ORCAD_PARCEL_WATCHER_NATIVE))
+  copyFileSync(nativeSource, join(OUT_DIR, LANYD_PARCEL_WATCHER_NATIVE))
 }
 
 /** node-pty's JS plus only this target's prebuild slot: its addons where node-pty's loader looks,
@@ -155,9 +155,9 @@ function stagePrebuildSlot(target) {
     throw new Error(`[build-lanyd] node-pty prebuild for ${target}: ${problems.join('; ')}`)
   }
   const slotFiles = Object.keys(readManifest(PREBUILDS_DIR).slots[target].files).sort()
-  const expected = orcadNodePtySlotFiles(target).sort()
-  const providerExec = targetIsWindows ? [] : [ORCAD_PROVIDER_EXEC_SLOT_FILE]
-  const terminalHost = slotNeedsTerminalHost(target) ? [ORCAD_TERMINAL_HOST_SLOT_FILE] : []
+  const expected = lanydNodePtySlotFiles(target).sort()
+  const providerExec = targetIsWindows ? [] : [LANYD_PROVIDER_EXEC_SLOT_FILE]
+  const terminalHost = slotNeedsTerminalHost(target) ? [LANYD_TERMINAL_HOST_SLOT_FILE] : []
   const expectedAll = [...expected, ...providerExec, ...terminalHost].sort()
   if (slotFiles.join('\0') !== expectedAll.join('\0')) {
     throw new Error(
@@ -165,13 +165,13 @@ function stagePrebuildSlot(target) {
     )
   }
   const sourceDir = dirname(createRequire(import.meta.url).resolve('node-pty/package.json'))
-  for (const artifact of ORCAD_NODE_PTY_JS_ARTIFACTS) {
+  for (const artifact of LANYD_NODE_PTY_JS_ARTIFACTS) {
     const destination = join(OUT_DIR, artifact)
     mkdirSync(dirname(destination), { recursive: true })
-    copyFileSync(join(sourceDir, artifact.slice(ORCAD_NODE_PTY_DIR.length + 1)), destination)
+    copyFileSync(join(sourceDir, artifact.slice(LANYD_NODE_PTY_DIR.length + 1)), destination)
   }
   for (const file of expected) {
-    const destination = join(OUT_DIR, ORCAD_NODE_PTY_DIR, 'build', 'Release', ...file.split('/'))
+    const destination = join(OUT_DIR, LANYD_NODE_PTY_DIR, 'build', 'Release', ...file.split('/'))
     mkdirSync(dirname(destination), { recursive: true })
     copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
     if (file === 'spawn-helper') {
@@ -180,13 +180,13 @@ function stagePrebuildSlot(target) {
   }
   // Beside the server entry: the server execs every POSIX provider CLI through it.
   for (const file of providerExec) {
-    const destination = join(OUT_DIR, ...ORCAD_PROVIDER_EXEC_FILENAME.split('/'))
+    const destination = join(OUT_DIR, ...LANYD_PROVIDER_EXEC_FILENAME.split('/'))
     mkdirSync(dirname(destination), { recursive: true })
     copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
     chmodSync(destination, 0o755)
   }
   for (const file of terminalHost) {
-    const destination = join(OUT_DIR, ...ORCAD_TERMINAL_HOST_FILENAME.split('/'))
+    const destination = join(OUT_DIR, ...LANYD_TERMINAL_HOST_FILENAME.split('/'))
     mkdirSync(dirname(destination), { recursive: true })
     copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
     chmodSync(destination, 0o755)
@@ -195,36 +195,36 @@ function stagePrebuildSlot(target) {
 
 rmSync(OUT_DIR, { recursive: true, force: true })
 mkdirSync(OUT_DIR, { recursive: true })
-writeFileSync(join(OUT_DIR, ORCAD_SERVER_TARGET_FILENAME), `${BUILD_TARGET}\n`)
+writeFileSync(join(OUT_DIR, LANYD_SERVER_TARGET_FILENAME), `${BUILD_TARGET}\n`)
 // Outside the artifact list, so the version hash and every deploy ignore it.
 for (const marker of darkBuildMarkers()) {
   writeFileSync(join(OUT_DIR, marker.fileName), marker.text)
 }
 writeFileSync(
-  join(OUT_DIR, ORCAD_NODE_RUNTIME_MARKER_FILENAME),
+  join(OUT_DIR, LANYD_NODE_RUNTIME_MARKER_FILENAME),
   `${runtimeAsset.executableSha256}\n`
 )
 stagePrebuildSlot(BUILD_TARGET)
 await stageParcelWatcher(BUILD_TARGET)
-stageOrcadWindowsProcessTree(ROOT, OUT_DIR, BUILD_TARGET)
-stageOrcadWindowsCliLauncher(ROOT, OUT_DIR, BUILD_TARGET)
-stageOrcadWindowsSecurity(ROOT, OUT_DIR, BUILD_TARGET, undefined, undefined, {
-  enabled: process.env.ORCA_REUSE_PREPARED_WINDOWS_SECURITY === 'true',
+stageLanydWindowsProcessTree(ROOT, OUT_DIR, BUILD_TARGET)
+stageLanydWindowsCliLauncher(ROOT, OUT_DIR, BUILD_TARGET)
+stageLanydWindowsSecurity(ROOT, OUT_DIR, BUILD_TARGET, undefined, undefined, {
+  enabled: process.env.LANY_REUSE_PREPARED_WINDOWS_SECURITY === 'true',
   runtimePath: nodeRuntimePath
 })
-stageOrcadWindowsRegistry(ROOT, OUT_DIR, BUILD_TARGET)
-const emojiDatasetOutput = join(OUT_DIR, ORCAD_EMOJI_SHORTCODE_DATASET)
+stageLanydWindowsRegistry(ROOT, OUT_DIR, BUILD_TARGET)
+const emojiDatasetOutput = join(OUT_DIR, LANYD_EMOJI_SHORTCODE_DATASET)
 mkdirSync(dirname(emojiDatasetOutput), { recursive: true })
 copyFileSync(join(ROOT, 'src/shared/text/emojibase-en-shortcodes.json'), emojiDatasetOutput)
 // The desktop template omits it: ~10 MB per target, and lanyd already treats it as optional.
-if (existsSync(AGENT_BROWSER_SOURCE) && process.env.ORCAD_OMIT_AGENT_BROWSER !== '1') {
+if (existsSync(AGENT_BROWSER_SOURCE) && process.env.LANYD_OMIT_AGENT_BROWSER !== '1') {
   copyFileSync(AGENT_BROWSER_SOURCE, AGENT_BROWSER_OUTPUT)
   if (!targetIsWindows) {
     chmodSync(AGENT_BROWSER_OUTPUT, 0o755)
   }
 }
 {
-  const [, ripgrepPlatform, ripgrepName] = orcadRipgrepArtifact(BUILD_TARGET).split('/')
+  const [, ripgrepPlatform, ripgrepName] = lanydRipgrepArtifact(BUILD_TARGET).split('/')
   const outputDir = join(OUT_DIR, 'ripgrep', ripgrepPlatform)
   mkdirSync(outputDir, { recursive: true })
   const outputPath = join(outputDir, ripgrepName)
@@ -242,29 +242,29 @@ cpSync(join(ROOT, 'resources', 'licenses', 'ripgrep'), join(OUT_DIR, 'ripgrep', 
 cpSync(join(ROOT, 'resources', 'native-chat-visuals'), join(OUT_DIR, 'native-chat-visuals'), {
   recursive: true
 })
-for (const artifact of ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
+for (const artifact of LANYD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
   mkdirSync(dirname(join(OUT_DIR, artifact)), { recursive: true })
   copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(OUT_DIR, ...artifact.split('/')))
 }
-stageOrcadMobileWebBundle(OUT_DIR)
+stageLanydMobileWebBundle(OUT_DIR)
 
 // Build children individually to land flat beside lanyd.js; multi-entry outdir mirrors source directories and breaks runtime resolution.
 function buildForkedChild(entryPoint, outfile) {
   return build({
-    ...ORCAD_COMMONJS_MODULE_OPTIONS,
+    ...LANYD_COMMONJS_MODULE_OPTIONS,
     entryPoints: [entryPoint],
     bundle: true,
     platform: 'node',
-    target: ORCAD_SERVER_BUILD_TARGET,
+    target: LANYD_SERVER_BUILD_TARGET,
     format: 'cjs',
     outfile,
-    external: ORCAD_EXTERNAL_MODULES,
-    plugins: ORCAD_BUNDLE_PLUGINS,
+    external: LANYD_EXTERNAL_MODULES,
+    plugins: LANYD_BUNDLE_PLUGINS,
     metafile: true,
     minify: true,
     sourcemap: false,
     define: {
-      ...ORCAD_COMMONJS_MODULE_OPTIONS.define,
+      ...LANYD_COMMONJS_MODULE_OPTIONS.define,
       'process.env.NODE_ENV': '"production"'
     },
     logLevel: 'error'
@@ -272,13 +272,13 @@ function buildForkedChild(entryPoint, outfile) {
 }
 
 const childResults = await Promise.all(
-  Object.values(ORCAD_CHILD_ENTRY_POINTS).map((entryPoint) =>
-    buildForkedChild(join(ROOT, entryPoint), join(OUT_DIR, orcadChildOutputFilename(entryPoint)))
+  Object.values(LANYD_CHILD_ENTRY_POINTS).map((entryPoint) =>
+    buildForkedChild(join(ROOT, entryPoint), join(OUT_DIR, lanydChildOutputFilename(entryPoint)))
   )
 )
 
-const result = await buildOrcadEntry(SERVER_OUT_FILE)
-const cliResult = await buildOrcadCli(join(OUT_DIR, ORCAD_CLI_ENTRY_FILENAME))
+const result = await buildLanydEntry(SERVER_OUT_FILE)
+const cliResult = await buildLanydCli(join(OUT_DIR, LANYD_CLI_ENTRY_FILENAME))
 const { version: cliVersion } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 // Why commit: the stamp keys one serve-supervisor snapshot per build.
 const cliPackage = {
@@ -287,8 +287,8 @@ const cliPackage = {
   version: cliVersion,
   commit: resolveBuildSourceCommit()
 }
-writeFileSync(join(OUT_DIR, ORCAD_CLI_PACKAGE_FILENAME), `${JSON.stringify(cliPackage)}\n`)
-const launcherResult = await buildOrcadLauncher(OUT_FILE)
+writeFileSync(join(OUT_DIR, LANYD_CLI_PACKAGE_FILENAME), `${JSON.stringify(cliPackage)}\n`)
+const launcherResult = await buildLanydLauncher(OUT_FILE)
 
 const output = Object.values(result.metafile.outputs).find(
   (o) => o.entryPoint === 'src/main/lanyd/main.ts'
@@ -341,7 +341,7 @@ if (sqliteImporters.size > 0) {
 }
 if (umdInputs.length > 0) {
   graphErrors.push(
-    `${umdInputs.length} UMD module(s) in the bundle; resolve their ESM build in ORCAD_BUNDLE_PLUGINS:\n${umdInputs
+    `${umdInputs.length} UMD module(s) in the bundle; resolve their ESM build in LANYD_BUNDLE_PLUGINS:\n${umdInputs
       .map((file) => `  - ${file}`)
       .join('\n')}`
   )
@@ -393,7 +393,7 @@ if (graphErrors.length > 0) {
     {
       encoding: 'utf8',
       timeout: 60_000,
-      env: { ...process.env, ORCA_DAEMON_ENTRY_LOAD_CHECK: '1' }
+      env: { ...process.env, LANY_DAEMON_ENTRY_LOAD_CHECK: '1' }
     }
   )
   const daemonSmokeOutput = `${daemonSmoke.stdout ?? ''}${daemonSmoke.stderr ?? ''}`
@@ -436,11 +436,11 @@ for (const { label, smoke } of workerSmokes) {
 
 // Remote install directories key by content hash; version alone would reuse install-complete directories with stale bytes.
 if (process.exitCode !== 1) {
-  const fullVersion = computeOrcadFullVersion(OUT_DIR, {
+  const fullVersion = computeLanydFullVersion(OUT_DIR, {
     target: BUILD_TARGET,
     agentBrowserFilename: AGENT_BROWSER_NAME
   })
-  writeFileSync(join(OUT_DIR, ORCAD_VERSION_FILENAME), fullVersion)
+  writeFileSync(join(OUT_DIR, LANYD_VERSION_FILENAME), fullVersion)
   console.log(
     `[build-lanyd] ok — ${fullVersion}, ${(output.bytes / 1024 / 1024).toFixed(2)} MB, ${Object.keys(output.inputs).length} modules, zero electron and node:sqlite imports, Node ${NODE_RUNTIME_PIN.version} referenced.`
   )

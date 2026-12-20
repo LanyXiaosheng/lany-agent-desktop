@@ -5,21 +5,21 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   distroTarget,
-  getWslOrcadAccountEnvDependencies,
-  prepareWslOrcadAccountEnv,
-  type WslOrcadAccountEnvDependencies
+  getWslLanydAccountEnvDependencies,
+  prepareWslLanydAccountEnv,
+  type WslLanydAccountEnvDependencies
 } from './wsl-lanyd-account-env'
-import type { WslOrcadHostCapabilityVerdict } from './wsl-lanyd-host-environments'
+import type { WslLanydHostCapabilityVerdict } from './wsl-lanyd-host-environments'
 import {
-  createWslOrcadHostPushQueue,
-  pushToWslOrcadHostWithRetry,
+  createWslLanydHostPushQueue,
+  pushToWslLanydHostWithRetry,
   WSL_HOST_PUSH_RETRY_DELAYS_MS
 } from './wsl-lanyd-host-push-retry'
 
-export type WslOrcadHostAccountPush = {
+export type WslLanydHostAccountPush = {
   environmentId: string
   distro: string
-  hostSupports: (capability: string) => Promise<WslOrcadHostCapabilityVerdict>
+  hostSupports: (capability: string) => Promise<WslLanydHostCapabilityVerdict>
   call: (method: string, params: unknown) => Promise<RuntimeRpcResponse<unknown>>
 }
 
@@ -37,20 +37,20 @@ export function changesWslHostAccounts(updates: Partial<GlobalSettings>): boolea
   return WSL_HOST_ACCOUNT_SETTING_KEYS.some((key) => key in updates)
 }
 
-export async function prepareWslOrcadHostLaunchEnv(
+export async function prepareWslLanydHostLaunchEnv(
   distro: string,
-  dependencies: WslOrcadAccountEnvDependencies
+  dependencies: WslLanydAccountEnvDependencies
 ): Promise<HostAccountLaunchEnv> {
   return {
     wslDistro: distro,
-    claude: await prepareWslOrcadAccountEnv(distro, 'claude', dependencies),
-    terminal: await prepareWslOrcadAccountEnv(distro, null, dependencies)
+    claude: await prepareWslLanydAccountEnv(distro, 'claude', dependencies),
+    terminal: await prepareWslLanydAccountEnv(distro, null, dependencies)
   }
 }
 
 async function pushOnce(
-  push: WslOrcadHostAccountPush,
-  dependencies: WslOrcadAccountEnvDependencies
+  push: WslLanydHostAccountPush,
+  dependencies: WslLanydAccountEnvDependencies
 ): Promise<void> {
   const verdict = await push.hostSupports(HOST_ACCOUNT_LAUNCH_ENV_RUNTIME_CAPABILITY)
   if (verdict === 'unknown') {
@@ -63,25 +63,25 @@ async function pushOnce(
     }
     return
   }
-  const launchEnv = await prepareWslOrcadHostLaunchEnv(push.distro, dependencies)
+  const launchEnv = await prepareWslLanydHostLaunchEnv(push.distro, dependencies)
   const response = await push.call('accounts.setHostLaunchEnv', launchEnv)
   if (!response.ok) {
     throw new Error(response.error.message)
   }
 }
 
-const queue = createWslOrcadHostPushQueue()
+const queue = createWslLanydHostPushQueue()
 
 /** Serialized per host, so an older selection can never land after a newer one. */
-export function pushWslOrcadHostAccountEnv(
-  push: WslOrcadHostAccountPush,
-  dependencies: WslOrcadAccountEnvDependencies | null = getWslOrcadAccountEnvDependencies(),
+export function pushWslLanydHostAccountEnv(
+  push: WslLanydHostAccountPush,
+  dependencies: WslLanydAccountEnvDependencies | null = getWslLanydAccountEnvDependencies(),
   retryDelaysMs: readonly number[] = WSL_HOST_PUSH_RETRY_DELAYS_MS
 ): Promise<void> {
   if (!dependencies) {
     return Promise.resolve()
   }
-  return pushToWslOrcadHostWithRetry(
+  return pushToWslLanydHostWithRetry(
     queue,
     push.environmentId,
     () => pushOnce(push, dependencies),

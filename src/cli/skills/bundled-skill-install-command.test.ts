@@ -23,7 +23,7 @@ vi.mock('../../main/skills/bundled-skill-install/bundled-skill-local-host', () =
 }))
 
 const HOME = '/fixture-home'
-const PROFILE = `${HOME}/orca-profile`
+const PROFILE = `${HOME}/lany-profile`
 const NAME = 'lany-computer-use'
 const SHARED = `${HOME}/.agents/skills/${NAME}`
 const CLAUDE = `${HOME}/.claude/skills/${NAME}`
@@ -79,8 +79,8 @@ let previousExitCode: typeof process.exitCode
 beforeEach(() => {
   previousExitCode = process.exitCode
   // Managed shells can inherit this. The local CLI rejects forwarded invocations.
-  vi.stubEnv('ORCA_CLI_CWD', undefined)
-  vi.stubEnv('ORCA_USER_DATA_PATH', PROFILE)
+  vi.stubEnv('LANY_CLI_CWD', undefined)
+  vi.stubEnv('LANY_USER_DATA_PATH', PROFILE)
   vi.mocked(localBundledSkillInput).mockReset()
   vi.mocked(previewBundledSkillInstall).mockReset()
   vi.mocked(installBundledSkills).mockReset()
@@ -115,7 +115,7 @@ async function run(
 
   await dispatch(['skills', verb], {
     flags,
-    client: new RuntimeClient(PROFILE, undefined, null, null, 'orca'),
+    client: new RuntimeClient(PROFILE, undefined, null, null, 'lany'),
     cwd: HOME,
     json: true
   })
@@ -184,7 +184,7 @@ describe('bundled skill CLI blank skill entries', () => {
     await expect(
       dispatch(['skills', 'install'], {
         flags,
-        client: new RuntimeClient(PROFILE, undefined, null, null, 'orca'),
+        client: new RuntimeClient(PROFILE, undefined, null, null, 'lany'),
         cwd: HOME,
         json: true
       })

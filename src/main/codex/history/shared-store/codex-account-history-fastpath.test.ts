@@ -66,7 +66,7 @@ describe('shareCodexAccountHistory fast-path', () => {
     const f = makeFixture()
     expect(await f.share()).toBe('shared')
 
-    const manifestPath = join(f.account, '.orca-history-cleanup.json')
+    const manifestPath = join(f.account, '.lany-history-cleanup.json')
     expect(JSON.parse(readFileSync(manifestPath, 'utf8'))).toMatchObject({ sharedPasses: 1 })
     const written = lstatSync(manifestPath, { bigint: true })
 
@@ -92,7 +92,7 @@ describe('shareCodexAccountHistory fast-path', () => {
     expect(await f.share()).toBe('shared')
 
     // Case 1: pending .lany-profile-merge folder appears -> heals and moves rollout to store.
-    const mergeDay = join(f.account, 'sessions.orca-profile-merge', DAY)
+    const mergeDay = join(f.account, 'sessions.lany-profile-merge', DAY)
     mkdirSync(mergeDay, { recursive: true })
     writeFileSync(join(mergeDay, ROLLOUT), 'pending rollout\n')
     expect(await f.share()).toBe('shared')
@@ -148,26 +148,26 @@ describe('shareCodexAccountHistory fast-path', () => {
     expect(await f.share()).toBe('shared')
 
     const keepsSpy = vi.spyOn(lockHelpers, 'keepsThreadLock')
-    writeFileSync(join(f.account, '.orca-unshare-pending'), '')
+    writeFileSync(join(f.account, '.lany-unshare-pending'), '')
     expect(await f.share()).toBe('shared')
     expect(keepsSpy).toHaveBeenCalled()
 
-    rmSync(join(f.account, '.orca-unshare-pending'))
+    rmSync(join(f.account, '.lany-unshare-pending'))
 
     // On win32, an unlinked .lany-managed-home marker must not hit the fast-path; once linked, repeat pass does.
     const win = makeFixture('win32')
     writeFileSync(join(win.account, '.lany-managed-home'), 'account-1\n')
     expect(await win.share()).toBe('shared')
-    expect(lstatSync(join(win.account, '.orca-managed-home-linked')).isFile()).toBe(true)
+    expect(lstatSync(join(win.account, '.lany-managed-home-linked')).isFile()).toBe(true)
 
     keepsSpy.mockClear()
     expect(await win.share()).toBe('shared')
     expect(keepsSpy).not.toHaveBeenCalled()
 
-    // Missing .orca-history-cleanup.json must not take the fast path; it recreates the manifest.
-    rmSync(join(f.account, '.orca-history-cleanup.json'))
+    // Missing .lany-history-cleanup.json must not take the fast path; it recreates the manifest.
+    rmSync(join(f.account, '.lany-history-cleanup.json'))
     expect(await f.share()).toBe('shared')
-    expect(lstatSync(join(f.account, '.orca-history-cleanup.json')).isFile()).toBe(true)
+    expect(lstatSync(join(f.account, '.lany-history-cleanup.json')).isFile()).toBe(true)
   })
 
   it('skips walking kept conflicts until the recheck, then shares what the store no longer holds', async () => {
@@ -175,7 +175,7 @@ describe('shareCodexAccountHistory fast-path', () => {
     writeFileSync(join(f.store, 'sessions', DAY, ROLLOUT), 'store copy\n')
     writeFileSync(join(f.account, 'sessions', DAY, ROLLOUT), 'account copy\n')
     expect(await f.share()).toBe('shared')
-    const kept = join(f.account, 'sessions.orca-profile-merge', DAY, ROLLOUT)
+    const kept = join(f.account, 'sessions.lany-profile-merge', DAY, ROLLOUT)
     expect(readFileSync(kept, 'utf8')).toBe('account copy\n')
     expect(existsSync(join(f.account, SETTLED_CONFLICTS_FILE))).toBe(true)
 
@@ -190,7 +190,7 @@ describe('shareCodexAccountHistory fast-path', () => {
     expect(await f.share()).toBe('shared')
     expect(keepsSpy).toHaveBeenCalled()
     expect(readFileSync(join(f.store, 'sessions', DAY, ROLLOUT), 'utf8')).toBe('account copy\n')
-    expect(existsSync(join(f.account, 'sessions.orca-profile-merge'))).toBe(false)
+    expect(existsSync(join(f.account, 'sessions.lany-profile-merge'))).toBe(false)
     expect(existsSync(join(f.account, SETTLED_CONFLICTS_FILE))).toBe(false)
   })
 

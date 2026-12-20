@@ -2,7 +2,7 @@
 // through sign-in (and install), then redeem the one-time result it hands back to this computer.
 import { randomBytes } from 'node:crypto'
 import { serveLoopbackCallback } from '../lany-profiles/cloud-auth/loopback-callback'
-import { orcaCallbackSuccessPage } from '../lany-profiles/cloud-auth/profile-cloud-callback-page'
+import { lanyCallbackSuccessPage } from '../lany-profiles/cloud-auth/profile-cloud-callback-page'
 import type { BotSlackResult } from '../../shared/connector-bot-slack-contract'
 import {
   CONNECT_ACCOUNT_CHANGED,
@@ -202,7 +202,7 @@ export async function connectConnector(
       path: CONNECTOR_CONNECT_LOOPBACK_PATH,
       timeoutMs: CONNECT_TIMEOUT_MS,
       signal: controller.signal,
-      successPage: orcaCallbackSuccessPage(
+      successPage: lanyCallbackSuccessPage(
         translate('connectors.callback.signedInToSource', 'Signed in to {{source}}', {
           source: SOURCE_LABELS[source]
         })
@@ -219,7 +219,7 @@ export async function connectConnector(
           : {
               kind: 'stray',
               message: translate(
-                'auth.callback.notForThisOrca',
+                'auth.callback.notForThisLany',
                 'This sign-in is not for this Lany Agent. Return to Lany Agent and try again.'
               )
             }

@@ -298,7 +298,7 @@ function hydrateAtoms(scope, values) {
 }
 
 // src/shared/plugins/declarative/runtime/declarative-error-location.ts
-var ORCA_RESERVED_PATH_PREFIX = "/__orca/";
+var LANY_RESERVED_PATH_PREFIX = "/__lany/";
 var STACK_FRAME_URL = /([a-z][a-z0-9+.-]*:\/\/[^\s()]+):(\d+):(\d+)\)?\s*$/i;
 var LOCATED_MESSAGE = /^[^\n:]+\.[a-z]+:\d+:\d+: /i;
 function pageBase() {
@@ -311,7 +311,7 @@ function pluginFrame(stackLine, base) {
     return null;
   }
   const path = `/${url.slice(base.length).split(/[?#]/)[0] ?? ""}`;
-  if (path.startsWith(ORCA_RESERVED_PATH_PREFIX)) {
+  if (path.startsWith(LANY_RESERVED_PATH_PREFIX)) {
     return "lany";
   }
   const generated = { line: Number(match[2]), column: Number(match[3]) };
@@ -579,14 +579,14 @@ function isReservedPluginDeclarativeEvent(name) {
 }
 
 // src/shared/plugins/declarative/runtime/declarative-elements.ts
-var ORCA_ELEMENT = /* @__PURE__ */ Symbol.for("lany.declarative.element");
+var LANY_ELEMENT = /* @__PURE__ */ Symbol.for("lany.declarative.element");
 var Fragment = /* @__PURE__ */ Symbol.for("lany.declarative.fragment");
-function isOrcaElement(value) {
-  return typeof value === "object" && value !== null && "$$typeof" in value && value.$$typeof === ORCA_ELEMENT;
+function isLanyElement(value) {
+  return typeof value === "object" && value !== null && "$$typeof" in value && value.$$typeof === LANY_ELEMENT;
 }
 function createElement(type, props, key) {
   return Object.freeze({
-    $$typeof: ORCA_ELEMENT,
+    $$typeof: LANY_ELEMENT,
     type,
     props,
     key: key === void 0 || key === null ? void 0 : String(key)
@@ -691,7 +691,7 @@ function hashId(text) {
   }
   return `c${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
 }
-function evaluateOrcaTree(component, editsSeen = /* @__PURE__ */ new Map()) {
+function evaluateLanyTree(component, editsSeen = /* @__PURE__ */ new Map()) {
   const callbacks = /* @__PURE__ */ new Map();
   function callbackId(path, prop) {
     const base = hashId(`${path}|${prop}`);
@@ -750,7 +750,7 @@ function evaluateOrcaTree(component, editsSeen = /* @__PURE__ */ new Map()) {
       );
       return;
     }
-    if (!isOrcaElement(value)) {
+    if (!isLanyElement(value)) {
       throw new TypeError(`a ${describe(value)} is not a valid child; render a component or text`);
     }
     const { type, props } = value;
@@ -1103,7 +1103,7 @@ function createHydratedPersistence(options) {
 }
 
 // src/shared/plugins/declarative/runtime/declarative-renderer.ts
-function createOrcaDeclarativeRuntime(options) {
+function createLanyDeclarativeRuntime(options) {
   const { post } = options;
   const bridge = options.bridge ?? null;
   const schedule = options.schedule ?? defaultSchedule;
@@ -1180,7 +1180,7 @@ function createOrcaDeclarativeRuntime(options) {
     const mounted = component;
     let evaluation;
     try {
-      evaluation = trackAtomReads(reads, () => evaluateOrcaTree(mounted, editsSeen));
+      evaluation = trackAtomReads(reads, () => evaluateLanyTree(mounted, editsSeen));
     } catch (error) {
       resubscribe(/* @__PURE__ */ new Set([...subscriptions.keys(), ...reads]));
       report(error);
@@ -1363,7 +1363,7 @@ function unavailable(what) {
 function isComponentTag(name) {
   return Object.hasOwn(PLUGIN_DECLARATIVE_COMPONENT_PROPS, name);
 }
-function createOrcaSdk(source) {
+function createLanySdk(source) {
   const host2 = Object.freeze({
     call(method, params, options = {}) {
       const bridgeHost = source.bridge()?.host;
@@ -1458,7 +1458,7 @@ function unavailable2(what) {
   );
 }
 var NOTHING = { dispose: () => void 0 };
-function createOrcaDataSdk(bridge) {
+function createLanyDataSdk(bridge) {
   const plugin2 = Object.freeze({
     request(name, input, options) {
       return bridge()?.plugin?.request(name, input, options) ?? unavailable2("plugin.request");
@@ -1490,13 +1490,13 @@ function createOrcaDataSdk(bridge) {
 // src/shared/plugins/declarative/runtime/lany-module.ts
 var runtime = null;
 var pendingMount = null;
-function isOrcaBridge(value) {
+function isLanyBridge(value) {
   return typeof value === "object" && value !== null && "on" in value && typeof value.on === "function";
 }
 function globalBridge() {
   const scope = globalThis;
   const candidate = "lany" in scope ? scope.lany : void 0;
-  return isOrcaBridge(candidate) ? candidate : null;
+  return isLanyBridge(candidate) ? candidate : null;
 }
 function documentColorScheme() {
   const root = typeof document === "undefined" ? null : document.documentElement;
@@ -1505,11 +1505,11 @@ function documentColorScheme() {
   }
   return root.classList.contains("light") ? "light" : "dark";
 }
-function installOrcaDeclarativeRuntime(options) {
+function installLanyDeclarativeRuntime(options) {
   runtime?.dispose();
   resetAtoms();
   installPluginSourceMapHook();
-  const installed = createOrcaDeclarativeRuntime({
+  const installed = createLanyDeclarativeRuntime({
     bridge: globalBridge(),
     colorScheme: documentColorScheme(),
     ...options
@@ -1532,12 +1532,12 @@ function mount(component) {
     pendingMount = component;
   }
 }
-var sdk = createOrcaSdk({
+var sdk = createLanySdk({
   bridge: () => runtime?.bridge ?? globalBridge(),
   theme: () => runtime ? read(runtime.themeAtom) : { colorScheme: documentColorScheme() ?? "dark" }
 });
 var { host, api, env, shell, files, on, ui } = sdk;
-var { plugin, storage, settings, secrets } = createOrcaDataSdk(
+var { plugin, storage, settings, secrets } = createLanyDataSdk(
   () => runtime?.bridge ?? globalBridge()
 );
 var Stack = "Stack";
@@ -1627,7 +1627,7 @@ export {
   files,
   h,
   host,
-  installOrcaDeclarativeRuntime,
+  installLanyDeclarativeRuntime,
   jsx,
   jsx as jsxDEV,
   jsx as jsxs,

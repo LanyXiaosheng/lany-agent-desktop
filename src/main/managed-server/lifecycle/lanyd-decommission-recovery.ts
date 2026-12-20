@@ -1,75 +1,75 @@
-import { writeOrcadActivationRecord } from '../activation/lanyd-activation-record-store'
-import type { OrcadActivationRecoveryResult } from '../activation/lanyd-activation-recovery'
-import type { OrcadDecommissionRecoveryPlan } from './lanyd-decommission-transaction'
-import { recoverFencedOrcadStop, settleOrcadDecommissionStop } from './lanyd-decommission-stop'
+import { writeLanydActivationRecord } from '../activation/lanyd-activation-record-store'
+import type { LanydActivationRecoveryResult } from '../activation/lanyd-activation-recovery'
+import type { LanydDecommissionRecoveryPlan } from './lanyd-decommission-transaction'
+import { recoverFencedLanydStop, settleLanydDecommissionStop } from './lanyd-decommission-stop'
 import {
-  orcadLivenessProbeCommand,
-  orcadLivenessProvenExited,
-  parseOrcadLiveness
+  lanydLivenessProbeCommand,
+  lanydLivenessProvenExited,
+  parseLanydLiveness
 } from '../install/lanyd-remote-launch'
-import { execOrcadRemote } from '../install/lanyd-remote-runtime-control'
+import { execLanydRemote } from '../install/lanyd-remote-runtime-control'
 import {
-  ensureOrcadSlotServing,
-  orcadSlotDir,
-  resolveOrcadSlotIdentity,
-  type OrcadSlotOptions
+  ensureLanydSlotServing,
+  lanydSlotDir,
+  resolveLanydSlotIdentity,
+  type LanydSlotOptions
 } from '../activation/lanyd-recovery-slot'
 
 /** Only proven exit clears an interrupted decommission journal. */
-export async function reconcileOrcadDecommission(
-  options: OrcadSlotOptions,
-  plan: OrcadDecommissionRecoveryPlan
-): Promise<OrcadActivationRecoveryResult> {
+export async function reconcileLanydDecommission(
+  options: LanydSlotOptions,
+  plan: LanydDecommissionRecoveryPlan
+): Promise<LanydActivationRecoveryResult> {
   if (plan.action === 'keep-serving') {
-    const identity = await resolveOrcadSlotIdentity(options, plan.version)
+    const identity = await resolveLanydSlotIdentity(options, plan.version)
     return {
       outcome: 'recovered',
       resolution: 'restored-incumbent',
       activeVersion: plan.version,
-      readiness: await ensureOrcadSlotServing(options, identity)
+      readiness: await ensureLanydSlotServing(options, identity)
     }
   }
   if (plan.action === 'resume-stop') {
     const settlement = await (plan.request.schemaVersion === 2
-      ? recoverFencedOrcadStop(options, plan.request)
-      : settleOrcadDecommissionStop(options, plan.request))
+      ? recoverFencedLanydStop(options, plan.request)
+      : settleLanydDecommissionStop(options, plan.request))
     if (settlement.state === 'unsettled') {
       return {
         outcome: 'refused',
         verdict: settlement.verdict,
-        code: 'orcad_recovery_decommission_unsettled',
+        code: 'lanyd_recovery_decommission_unsettled',
         reason: settlement.reason
       }
     }
     if (settlement.state === 'withdrawn') {
-      return reconcileOrcadDecommission(options, {
+      return reconcileLanydDecommission(options, {
         action: 'keep-serving',
         version: plan.request.version
       })
     }
-    return reconcileOrcadDecommission(options, {
+    return reconcileLanydDecommission(options, {
       action: 'confirm-decommissioned',
       version: plan.request.version,
       record: plan.record
     })
   }
   // Live or unanswered slots retain the fence; only proven exit permits commit.
-  const liveness = parseOrcadLiveness(
-    await execOrcadRemote(
+  const liveness = parseLanydLiveness(
+    await execLanydRemote(
       options,
-      orcadLivenessProbeCommand(options.host, orcadSlotDir(options, plan.version))
+      lanydLivenessProbeCommand(options.host, lanydSlotDir(options, plan.version))
     )
   )
-  if (!orcadLivenessProvenExited(liveness)) {
+  if (!lanydLivenessProvenExited(liveness)) {
     return {
       outcome: 'refused',
       verdict: liveness === 'LIVE' ? 'live' : 'unverifiable',
-      code: 'orcad_recovery_decommissioned_slot_not_exited',
+      code: 'lanyd_recovery_decommissioned_slot_not_exited',
       reason: `lanyd ${plan.version} is recorded as stopped but is ${liveness.toLowerCase()}.`
     }
   }
   if (plan.record) {
-    await writeOrcadActivationRecord(options, plan.record)
+    await writeLanydActivationRecord(options, plan.record)
   }
   return { outcome: 'recovered', resolution: 'committed', activeVersion: null, readiness: null }
 }

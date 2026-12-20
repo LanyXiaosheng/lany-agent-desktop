@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as WslTranscriptFsAccess from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
-import type * as OrcaJournalWorker from '../lany-journal/session-scanner-lany-journal-worker'
+import type * as LanyJournalWorker from '../lany-journal/session-scanner-lany-journal-worker'
 
 const counts = vi.hoisted(() => ({
   slotReaddirs: 0,
@@ -30,21 +30,21 @@ vi.mock('../../../native-chat/transcript-filesystem/wsl-transcript-fs-access', a
 })
 
 vi.mock('../lany-journal/session-scanner-lany-journal-worker', async (importOriginal) => {
-  const actual = await importOriginal<typeof OrcaJournalWorker>()
-  const { handleOrcaJournalSqliteRequest } =
+  const actual = await importOriginal<typeof LanyJournalWorker>()
+  const { handleLanyJournalSqliteRequest } =
     await import('../lany-journal/session-scanner-lany-journal-sqlite-dispatch')
   const { inProcessWorker } = await import('../../../worker-threads/in-process-worker.test-fixture')
-  const client = new actual.OrcaJournalSqliteWorkerClient({
-    workerFactory: inProcessWorker(handleOrcaJournalSqliteRequest).factory
+  const client = new actual.LanyJournalSqliteWorkerClient({
+    workerFactory: inProcessWorker(handleLanyJournalSqliteRequest).factory
   })
   return {
     ...actual,
-    getOrcaJournalSqliteClient: async () => client,
-    discoverOrcaJournalRowsViaWorker: (args: Parameters<typeof client.discover>[0]) =>
+    getLanyJournalSqliteClient: async () => client,
+    discoverLanyJournalRowsViaWorker: (args: Parameters<typeof client.discover>[0]) =>
       client.discover(args),
-    parseOrcaJournalSessionViaWorker: (args: Parameters<typeof client.parse>[0]) =>
+    parseLanyJournalSessionViaWorker: (args: Parameters<typeof client.parse>[0]) =>
       client.parse(args),
-    captureOrcaJournalSessionViaWorker: (args: Parameters<typeof client.capture>[0]) =>
+    captureLanyJournalSessionViaWorker: (args: Parameters<typeof client.capture>[0]) =>
       client.capture(args)
   }
 })
@@ -148,7 +148,7 @@ describe('isolated Antigravity slot scan perf contract (STA-28387)', () => {
   let root: string
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-agy-slot-perf-'))
+    root = await mkdtemp(join(tmpdir(), 'lany-agy-slot-perf-'))
     resetSessionParseCacheForTests()
   })
 
@@ -212,7 +212,7 @@ describe('isolated Antigravity slot scan perf contract (STA-28387)', () => {
         })
       })
     )
-    seedJournalDb(journalRoots.orcaJournalDbPath, journalSeeds)
+    seedJournalDb(journalRoots.lanyJournalDbPath, journalSeeds)
 
     // Cold uncached scan: skips `<slot>/` and `.system_generated/` listings and avoids workspace SQLite queries for active journal slots.
     resetCounts(journalSlotsRoot)

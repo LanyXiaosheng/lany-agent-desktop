@@ -2,18 +2,18 @@ import { randomUUID } from 'node:crypto'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
 import {
-  ORCAD_MACHINE_CLAIM_FILENAME,
-  ORCAD_MACHINE_CLAIM_SCHEMA_VERSION,
-  parseOrcadMachineClaim
+  LANYD_MACHINE_CLAIM_FILENAME,
+  LANYD_MACHINE_CLAIM_SCHEMA_VERSION,
+  parseLanydMachineClaim
 } from './lanyd-machine-home'
 import { dfAvailableKb } from './remote-filesystem-space'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 /** Claim arbiter under ~/.lany-remote when hard links cannot elect an owner. */
-export const ORCAD_MACHINE_CLAIM_ARBITER_DIRNAME = 'lanyd-machine.arbiter'
+export const LANYD_MACHINE_CLAIM_ARBITER_DIRNAME = 'lanyd-machine.arbiter'
 
-export const ORCAD_MACHINE_CLAIM_FAILED = 'CLAIM_FAILED'
-export const ORCAD_MACHINE_CLAIM_SPACE = 'CLAIM_SPACE'
+export const LANYD_MACHINE_CLAIM_FAILED = 'CLAIM_FAILED'
+export const LANYD_MACHINE_CLAIM_SPACE = 'CLAIM_SPACE'
 
 const CLAIM_STEP_TEXT = {
   mkdir: (base: string) => `could not create ${base}`,
@@ -25,9 +25,9 @@ const CLAIM_STEP_TEXT = {
   empty: (_base: string, claim: string) => `${claim} was empty right after it was written`
 }
 
-type OrcadMachineClaimStep = keyof typeof CLAIM_STEP_TEXT
+type LanydMachineClaimStep = keyof typeof CLAIM_STEP_TEXT
 
-function isClaimStep(step: string | undefined): step is OrcadMachineClaimStep {
+function isClaimStep(step: string | undefined): step is LanydMachineClaimStep {
   return step !== undefined && Object.hasOwn(CLAIM_STEP_TEXT, step)
 }
 
@@ -35,7 +35,7 @@ function isClaimStep(step: string | undefined): step is OrcadMachineClaimStep {
 const NEARLY_FULL_KB = 1024
 
 /** Publish via exclusive hard link or prefilled atomic arbiter rename; print the winning claim or a bounded failure verdict. */
-export function orcadMachineClaimCommand(
+export function lanydMachineClaimCommand(
   host: RemoteHostPlatform,
   loginHome: string,
   machineKey: string
@@ -44,26 +44,26 @@ export function orcadMachineClaimCommand(
     quotePosixShell(joinRemotePath(host, loginHome, RELAY_REMOTE_DIR, ...parts))
   const attempt = randomUUID()
   const base = remoteDir()
-  const claim = remoteDir(ORCAD_MACHINE_CLAIM_FILENAME)
-  const partial = remoteDir(`${ORCAD_MACHINE_CLAIM_FILENAME}.partial.${attempt}`)
-  const stageName = `${ORCAD_MACHINE_CLAIM_ARBITER_DIRNAME}.partial.${attempt}`
+  const claim = remoteDir(LANYD_MACHINE_CLAIM_FILENAME)
+  const partial = remoteDir(`${LANYD_MACHINE_CLAIM_FILENAME}.partial.${attempt}`)
+  const stageName = `${LANYD_MACHINE_CLAIM_ARBITER_DIRNAME}.partial.${attempt}`
   const stage = remoteDir(stageName)
-  const stageClaim = remoteDir(stageName, ORCAD_MACHINE_CLAIM_FILENAME)
-  const arbiter = remoteDir(ORCAD_MACHINE_CLAIM_ARBITER_DIRNAME)
-  const arbiterClaim = remoteDir(ORCAD_MACHINE_CLAIM_ARBITER_DIRNAME, ORCAD_MACHINE_CLAIM_FILENAME)
+  const stageClaim = remoteDir(stageName, LANYD_MACHINE_CLAIM_FILENAME)
+  const arbiter = remoteDir(LANYD_MACHINE_CLAIM_ARBITER_DIRNAME)
+  const arbiterClaim = remoteDir(LANYD_MACHINE_CLAIM_ARBITER_DIRNAME, LANYD_MACHINE_CLAIM_FILENAME)
   // mv into an existing directory nests the stage rather than replacing the arbiter.
-  const nestedStage = remoteDir(ORCAD_MACHINE_CLAIM_ARBITER_DIRNAME, stageName)
+  const nestedStage = remoteDir(LANYD_MACHINE_CLAIM_ARBITER_DIRNAME, stageName)
   const body = quotePosixShell(
     JSON.stringify({
-      schemaVersion: ORCAD_MACHINE_CLAIM_SCHEMA_VERSION,
+      schemaVersion: LANYD_MACHINE_CLAIM_SCHEMA_VERSION,
       machineKey
     })
   )
-  const fail = (step: OrcadMachineClaimStep, detail = ''): string =>
-    `orca_claim_fail ${step} ${detail || "''"}`
+  const fail = (step: LanydMachineClaimStep, detail = ''): string =>
+    `lany_claim_fail ${step} ${detail || "''"}`
   return [
-    `orca_claim_fail() { printf '${ORCAD_MACHINE_CLAIM_FAILED} %s %s\\n' "$1" "$(printf %s "$2" | tr '\\n' ' ' | cut -c 1-300)";`,
-    `rm -f ${partial}; df -Pk ${base} 2>/dev/null | tail -n 1 | sed 's/^/${ORCAD_MACHINE_CLAIM_SPACE} /'; exit 0; };`,
+    `lany_claim_fail() { printf '${LANYD_MACHINE_CLAIM_FAILED} %s %s\\n' "$1" "$(printf %s "$2" | tr '\\n' ' ' | cut -c 1-300)";`,
+    `rm -f ${partial}; df -Pk ${base} 2>/dev/null | tail -n 1 | sed 's/^/${LANYD_MACHINE_CLAIM_SPACE} /'; exit 0; };`,
     `umask 077; err=$(mkdir -p ${base} 2>&1) || ${fail('mkdir', '"$err"')};`,
     // Network filesystems may defer write errors until close; require a nonempty published file too.
     `err=$(printf %s ${body} 2>&1 > ${partial}) && [ -s ${partial} ] || ${fail('write', '"$err"')};`,
@@ -80,17 +80,17 @@ export function orcadMachineClaimCommand(
   ].join(' ')
 }
 
-export function readOrcadMachineClaimAnswer(
+export function readLanydMachineClaimAnswer(
   output: string
 ): { state: 'present'; machineKey: string } | { state: 'failed'; message: string } {
   const lines = output.split('\n').map((line) => line.trim())
-  const failed = lines.find((line) => line.startsWith(`${ORCAD_MACHINE_CLAIM_FAILED} `))
+  const failed = lines.find((line) => line.startsWith(`${LANYD_MACHINE_CLAIM_FAILED} `))
   const base = `~/${RELAY_REMOTE_DIR}`
-  const claim = `${base}/${ORCAD_MACHINE_CLAIM_FILENAME}`
+  const claim = `${base}/${LANYD_MACHINE_CLAIM_FILENAME}`
   if (!failed) {
     // Scan lines because gateways can merge shell stderr into the claim reply (#30491).
     for (const line of lines.toReversed()) {
-      const read = parseOrcadMachineClaim(line)
+      const read = parseLanydMachineClaim(line)
       if (read.state === 'present') {
         return read
       }
@@ -102,10 +102,10 @@ export function readOrcadMachineClaimAnswer(
     ? CLAIM_STEP_TEXT[step](base, claim)
     : `failed at ${step ?? 'an unknown step'}`
   const error = detail.join(' ').trim()
-  const space = lines.find((line) => line.startsWith(`${ORCAD_MACHINE_CLAIM_SPACE} `))
+  const space = lines.find((line) => line.startsWith(`${LANYD_MACHINE_CLAIM_SPACE} `))
   return claimFailure(
     error ? `${text}: ${error}` : text,
-    dfAvailableKb(space?.slice(ORCAD_MACHINE_CLAIM_SPACE.length)),
+    dfAvailableKb(space?.slice(LANYD_MACHINE_CLAIM_SPACE.length)),
     base
   )
 }

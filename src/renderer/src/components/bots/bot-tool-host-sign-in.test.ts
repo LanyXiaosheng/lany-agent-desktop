@@ -36,7 +36,7 @@ function waitingView(flowId = 'flow-1') {
     expiresAt: Date.now() + 300_000,
     state: 'waiting' as const,
     authorizationUrl: url,
-    redirectUri: 'http://127.0.0.1:41234/orca/app-callback'
+    redirectUri: 'http://127.0.0.1:41234/lany/app-callback'
   }
 }
 
@@ -88,7 +88,7 @@ it('uses paste mode for remote regular sign-in and cancels when the last paste s
     remoteBot,
     url,
     expect.any(AbortSignal),
-    expect.objectContaining({ onOpenedInOrca: expect.any(Function) })
+    expect.objectContaining({ onOpenedInLany: expect.any(Function) })
   )
   expect(hostAttempts.get(key)?.paste).toBe(true)
 
@@ -115,7 +115,7 @@ it('uses routed mode for local sign-in and keeps it running when the last holder
     localBot,
     url,
     expect.any(AbortSignal),
-    expect.objectContaining({ onOpenedInOrca: expect.any(Function) })
+    expect.objectContaining({ onOpenedInLany: expect.any(Function) })
   )
   expect(hostAttempts.get(key)?.paste).toBe(false)
 
@@ -180,7 +180,7 @@ it('opens agent-CLI sign-in URLs through openConnectorPageIn with the chosen bro
     localBot,
     url,
     expect.any(AbortSignal),
-    expect.objectContaining({ onOpenedInOrca: expect.any(Function) })
+    expect.objectContaining({ onOpenedInLany: expect.any(Function) })
   )
 })
 
@@ -203,7 +203,7 @@ it('defaults paired-host desktop owned sign-in to regular browser matching choic
     remoteBot,
     url,
     expect.any(AbortSignal),
-    expect.objectContaining({ onOpenedInOrca: expect.any(Function) })
+    expect.objectContaining({ onOpenedInLany: expect.any(Function) })
   )
 })
 
@@ -256,7 +256,7 @@ it('returns browser choices on waiting face and routes openAgain(destination)', 
       localBot,
       url,
       expect.any(AbortSignal),
-      expect.objectContaining({ onOpenedInOrca: expect.any(Function) })
+      expect.objectContaining({ onOpenedInLany: expect.any(Function) })
     )
   })
 })
@@ -290,7 +290,7 @@ it('restarts a waiting paired Lany Agent sign-in in the regular browser when cho
       remoteBot,
       url,
       expect.any(AbortSignal),
-      expect.objectContaining({ onOpenedInOrca: expect.any(Function) })
+      expect.objectContaining({ onOpenedInLany: expect.any(Function) })
     )
   })
 })
@@ -385,7 +385,7 @@ it('relays remote agent-CLI tool OAuth callbacks through desktop oauthLoopback t
     remoteBot,
     cliAuthUrl,
     expect.any(AbortSignal),
-    expect.objectContaining({ onOpenedInOrca: expect.any(Function) })
+    expect.objectContaining({ onOpenedInLany: expect.any(Function) })
   )
   expect(result.current.pasteBack).toBe(false)
 
@@ -480,7 +480,7 @@ it('cancels a stale remote agent-CLI loopback instead of replacing a newer start
     remoteBot,
     urlB,
     expect.any(AbortSignal),
-    expect.objectContaining({ onOpenedInOrca: expect.any(Function) })
+    expect.objectContaining({ onOpenedInLany: expect.any(Function) })
   )
 
   waitB.resolve({ status: 'received', query: '?code=code-b&state=state-b', callbackUrl: callbackB })

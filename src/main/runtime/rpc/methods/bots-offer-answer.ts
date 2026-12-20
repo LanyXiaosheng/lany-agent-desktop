@@ -7,13 +7,13 @@ import {
 import { SHARE_BY_BOT } from '../../../../shared/bots/bot-share-rpc-methods'
 import { runtimeBotChats } from '../../../bots/bot-chat-session'
 import { botOfSession } from '../../../bots/bot-session-tabs'
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
 import { ownerOnly } from './bots-caller-gates'
 
 /** Sends `line` as a card answer into `sessionId`, which must be one of the bot's chats, or into its Chat. */
 export async function tellBotCardAnswer(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   botId: string,
   sessionId: string | undefined,
   line: string

@@ -105,7 +105,7 @@ export async function proveClaudeGoneRunUsageLimit(
       kind: 'usage-limit',
       completedAt: Math.max(end.at, input.began),
       durationMs: end.durationMs,
-      statusItemId: itemKey({ provider: 'orca', clientMessageId }),
+      statusItemId: itemKey({ provider: 'lany', clientMessageId }),
       statusBody: end.limitRow,
       settlementId: `claude-transcript-turn-end:${rid}`
     }

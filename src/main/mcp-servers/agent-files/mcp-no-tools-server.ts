@@ -8,7 +8,7 @@ import {
   type JSONRPCMessage
 } from '@modelcontextprotocol/sdk/types.js'
 
-/** Answers on `transport` as an MCP server named orca that offers no tools. */
+/** Answers on `transport` as an MCP server named lany that offers no tools. */
 export function answerWithNoTools(transport: Transport, version: string): void {
   transport.onmessage = (message: JSONRPCMessage) => {
     if (!('method' in message) || !('id' in message)) {
@@ -38,6 +38,6 @@ function initializeResult(requested: unknown, version: string) {
         ? requested
         : LATEST_PROTOCOL_VERSION,
     capabilities: { tools: {} },
-    serverInfo: { name: 'orca', version }
+    serverInfo: { name: 'lany', version }
   }
 }

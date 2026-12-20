@@ -103,7 +103,7 @@ export function createAppCommandHandlers(
     if (
       input &&
       keybindingContext === 'terminal' &&
-      (terminalShortcutPolicy ?? 'orca-first') === 'orca-first'
+      (terminalShortcutPolicy ?? 'lany-first') === 'lany-first'
     ) {
       showTerminalShortcutCaptureNotification({
         actionId,

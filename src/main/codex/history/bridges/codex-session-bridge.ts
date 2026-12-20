@@ -9,7 +9,7 @@ import {
 } from 'node:fs'
 import { dirname, isAbsolute, join, normalize, relative, sep } from 'node:path'
 import {
-  getOrcaManagedCodexHomePath,
+  getLanyManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
 import { listCodexSessionJsonlFilesIncrementally } from '../rollouts/codex-session-file-listing'
@@ -74,7 +74,7 @@ export async function syncSystemCodexSessionsIntoManagedHomeIncrementally(
     return { scannedFiles: 0, linkedFiles: 0 }
   }
 
-  const managedHome = getOrcaManagedCodexHomePath()
+  const managedHome = getLanyManagedCodexHomePath()
   const managedSessionsRoot = join(managedHome, 'sessions')
   const summary: CodexSessionBridgeSummary = { scannedFiles: 0, linkedFiles: 0 }
   const readBudget: LegacySessionCopyReadBudget = {
@@ -194,7 +194,7 @@ function replaceSymlinkSessionBridgeWithHardlink(
       return false
     }
 
-    replacementPath = `${targetPath}.orca-link-${process.pid}-${Date.now()}`
+    replacementPath = `${targetPath}.lany-link-${process.pid}-${Date.now()}`
     if (!tryHardlinkCodexSessionFile(sourcePath, replacementPath)) {
       return false
     }
@@ -219,7 +219,7 @@ function replaceSymlinkSessionBridgeWithHardlink(
 export function getLegacyCopiedCodexSessionBridgeScanPreference(
   sessionFilePath: string
 ): LegacyCopiedCodexSessionBridgeScanPreference | null {
-  const managedSessionsRoot = join(getOrcaManagedCodexHomePath(), 'sessions')
+  const managedSessionsRoot = join(getLanyManagedCodexHomePath(), 'sessions')
   const relativePath = relative(managedSessionsRoot, sessionFilePath)
   if (
     relativePath === '' ||
@@ -256,7 +256,7 @@ function readLegacyCopiedSessionMarker(relativePath: string): LegacyCopiedSessio
   try {
     return parseLegacyCopiedSessionMarker(
       readFileSync(
-        legacySessionCopyMarkerPath(getOrcaManagedCodexHomePath(), relativePath),
+        legacySessionCopyMarkerPath(getLanyManagedCodexHomePath(), relativePath),
         'utf-8'
       )
     )
@@ -276,5 +276,5 @@ function fileStatsMatchMarker(
 }
 
 function clearLegacyCopiedSessionMarker(relativePath: string): void {
-  rmSync(legacySessionCopyMarkerPath(getOrcaManagedCodexHomePath(), relativePath), { force: true })
+  rmSync(legacySessionCopyMarkerPath(getLanyManagedCodexHomePath(), relativePath), { force: true })
 }

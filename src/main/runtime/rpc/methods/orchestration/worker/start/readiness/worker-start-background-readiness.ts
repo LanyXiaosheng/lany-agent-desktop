@@ -4,7 +4,7 @@ import type {
   RuntimeTerminalWait,
   RuntimeTerminalWaitBlockedReason
 } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { OrcaRuntimeService } from '../../../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import {
   reportBlockedWorkerStart,
@@ -27,7 +27,7 @@ const QUIET_READ_MARGIN_MS = 500
 
 /** How long after launch (after Setup) an agent may take to become ready before its start fails. */
 export function workerStartReadyDeadlineMs(): number {
-  const override = Number(process.env.ORCA_WORKER_START_READY_DEADLINE_MS)
+  const override = Number(process.env.LANY_WORKER_START_READY_DEADLINE_MS)
   return Number.isFinite(override) && override > 0 ? override : READY_DEADLINE_MS
 }
 
@@ -60,7 +60,7 @@ export function readinessStillPending(
 
 /** The PTY behind a waiting worker's pane: the one its launch created, else whatever backs the handle now. */
 export function workerPanePtyId(
-  runtime: Pick<OrcaRuntimeService, 'getTerminalPtyIdForHandle'>,
+  runtime: Pick<LanyRuntimeService, 'getTerminalPtyIdForHandle'>,
   handle: string,
   readiness: WorkerReadinessWaitArgs
 ): string | null {
@@ -71,7 +71,7 @@ export function workerPanePtyId(
 }
 
 export type AwaitingWorkerStart = {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   db: OrchestrationDb
   dispatchId: string
   terminalHandle: string
@@ -320,7 +320,7 @@ async function stillBlocked({ runtime, terminalHandle }: AwaitingWorkerStart): P
 
 /** Resolves on the pane's next output, its exit or an abort, whichever is first. */
 function nextOutput(
-  runtime: Pick<OrcaRuntimeService, 'subscribeToTerminalData' | 'waitForTerminal'>,
+  runtime: Pick<LanyRuntimeService, 'subscribeToTerminalData' | 'waitForTerminal'>,
   handle: string,
   ptyId: string | null,
   signal: AbortSignal

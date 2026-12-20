@@ -9,9 +9,9 @@ import type {
 import { RuntimeRpcCallError, unwrapRuntimeRpcResult } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { isRuntimeEnvironmentPairingChangedError } from '@/runtime/rpc/environment-revisions/runtime-environment-pairing-refresh'
 import { remoteServerUpdateErrorMessage } from '@/runtime/hosts/updates/remote-server-update-errors'
-import { getManagedOrcadApi } from '@/runtime/hosts/installation/managed-lanyd-api-availability'
+import { getManagedLanydApi } from '@/runtime/hosts/installation/managed-lanyd-api-availability'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-import { orcadUpdateAnywayConfirmation } from '../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import { lanydUpdateAnywayConfirmation } from '../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import {
   forceUpdateMessage,
   managedServerOutcomeLabel
@@ -63,7 +63,7 @@ export function createTransport(
       throw error
     }
   }
-  const managedOrcad = getManagedOrcadApi()
+  const managedLanyd = getManagedLanydApi()
   const managed = async <TResult>(call: () => Promise<TResult>): Promise<TResult> => {
     host()
     try {
@@ -94,15 +94,15 @@ export function createTransport(
     wait: (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds)),
     describeError: remoteServerUpdateErrorMessage,
     fencesRuntimeId: Boolean(expectedRuntimeId),
-    ...(managedOrcad
+    ...(managedLanyd
       ? {
           getManagedStatus: (environmentId: string) =>
             managed(() =>
-              managedOrcad.getStatus({ selector: environmentId, terminalCensus: false })
+              managedLanyd.getStatus({ selector: environmentId, terminalCensus: false })
             ),
           updateManaged: (environmentId, pastLiveTerminals) =>
             managed(() =>
-              managedOrcad.update({
+              managedLanyd.update({
                 selector: environmentId,
                 ...(pastLiveTerminals ? { pastLiveTerminals } : {})
               })
@@ -111,7 +111,7 @@ export function createTransport(
             held
               ? forceUpdateMessage(
                   undefined,
-                  orcadUpdateAnywayConfirmation(result) === 'uncounted'
+                  lanydUpdateAnywayConfirmation(result) === 'uncounted'
                     ? { uncounted: true }
                     : { liveTerminals: result.liveTerminals }
                 )

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import type { PersistedTrustedOrcaHooks } from '../../../../src/shared/workspace-setup/lany-yaml-hook-types'
+import type { PersistedTrustedLanyHooks } from '../../../../src/shared/workspace-setup/lany-yaml-hook-types'
 import { ARCHIVE_HOOK_FAILED_REMOVAL_CODE } from '../../../../src/shared/worktree/removal/archive-hook-removal-gate'
 import { translate } from '../../i18n/mobile-i18n'
 
@@ -14,8 +14,8 @@ export function removeHostErrorMessage(unavailable: boolean): string {
         'Could not remove host. Please try again.'
       )
 }
-import type { OrcaHookTrustPrompt } from '../../components/hook-trust/LanyHookTrustDrawer'
-import { persistOrcaHookTrustApproval } from '../../new-workspace/creation/setup-hook-trust'
+import type { LanyHookTrustPrompt } from '../../components/hook-trust/LanyHookTrustDrawer'
+import { persistLanyHookTrustApproval } from '../../new-workspace/creation/setup-hook-trust'
 import { triggerError, triggerMediumImpact } from '../../platform/haptics/haptics'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { requestWorktreeRemove } from './worktree-remove-request'
@@ -33,8 +33,8 @@ type ArchiveHookWaiver = { allowFailedArchiveHook?: true }
 
 export type ArchiveHookTrustRequest = RowClients & {
   item: Worktree
-  prompt: OrcaHookTrustPrompt
-  trust: PersistedTrustedOrcaHooks
+  prompt: LanyHookTrustPrompt
+  trust: PersistedTrustedLanyHooks
   repos: readonly { id: string }[] | null
   waiver: ArchiveHookWaiver
 }
@@ -222,7 +222,7 @@ export function useHostWorktreeDelete(args: {
         return
       }
       try {
-        await persistOrcaHookTrustApproval({
+        await persistLanyHookTrustApproval({
           client: request.desktopClient,
           trust: request.trust,
           repos: request.repos,

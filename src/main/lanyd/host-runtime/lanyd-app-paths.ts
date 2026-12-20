@@ -15,12 +15,12 @@ function env(name: string): string | null {
 }
 
 export function resolveUserDataPath(): string {
-  const explicit = env('ORCA_USER_DATA')
+  const explicit = env('LANY_USER_DATA')
   if (explicit) {
     return explicit
   }
   const xdg = env('XDG_DATA_HOME')
-  return xdg ? join(xdg, 'Orca') : join(homedir(), '.lany')
+  return xdg ? join(xdg, 'Lany') : join(homedir(), '.lany')
 }
 
 function resolveAppDataPath(): string {
@@ -34,11 +34,11 @@ function resolveAppDataPath(): string {
 }
 
 /** Resolve bundle siblings beside the real entry script; cwd and symlink locations can be unrelated. */
-export function resolveOrcadInstallRoot(scriptPath = process.argv[1]): string {
+export function resolveLanydInstallRoot(scriptPath = process.argv[1]): string {
   const target = isBunCompiledExecutable(scriptPath) ? process.execPath : scriptPath
   if (!target) {
     throw new Error(
-      'orcad_install_root_unavailable — process.argv[1] is unset, so this process has no ' +
+      'lanyd_install_root_unavailable — process.argv[1] is unset, so this process has no ' +
         'bundle root to resolve sibling entry points against'
     )
   }
@@ -52,7 +52,7 @@ export function resolveOrcadInstallRoot(scriptPath = process.argv[1]): string {
   return dirname(script)
 }
 
-export function resolveOrcadPath(name: AppPathName): string {
+export function resolveLanydPath(name: AppPathName): string {
   switch (name) {
     case 'userData':
       return resolveUserDataPath()

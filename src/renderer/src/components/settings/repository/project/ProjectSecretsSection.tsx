@@ -6,7 +6,7 @@ import type {
   ProjectConfig,
   ProjectUpdateArgs
 } from '../../../../../../shared/project/project-types'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
+import type { LanyHooks } from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
 import { useAppStore } from '@/store/index'
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { useTranslate } from '@/i18n/use-translate'
@@ -27,11 +27,11 @@ import {
 import { ProjectSecretRow } from './ProjectSecretRow'
 import { useProjectSecretsState } from './use-project-secrets-state'
 
-const SECRETS_DOCS_URL = 'https://orca.dev/docs/model/secrets-and-environment'
+const SECRETS_DOCS_URL = 'https://agent.lanyxiaosheng.com/docs/model/secrets-and-environment'
 
 type ProjectSecretsSectionProps = {
   project: Project | null
-  yamlHooks: OrcaHooks | null
+  yamlHooks: LanyHooks | null
   updateProject?: (
     projectId: string,
     updates: ProjectUpdateArgs['updates']

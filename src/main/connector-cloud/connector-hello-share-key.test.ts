@@ -8,8 +8,8 @@ import {
   CONNECTOR_CLOUD_BOT_SHARES_FEATURE,
   CONNECTOR_ITEM_ASK_CARD_FEATURE
 } from '../../shared/connector-cloud-features'
-import { OrcaRuntimeService } from '../runtime/lany-runtime'
-import { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
+import { LanyRuntimeService } from '../runtime/lany-runtime'
+import { LanyRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { connectorHello, connectorHelloSaid } from './connector-hello'
 import { fakeMachine } from './fake-connector-seam.test-fixture'
 import { isRecord } from './connector-poll-client.test-fixture'
@@ -25,9 +25,9 @@ function helloOf(hostKey: (() => string | null) | null): Record<string, unknown>
 
 describe('the hello and held messages', () => {
   it('lists bots.shares, and a hostKey only once the RPC server has started', async () => {
-    const runtime = new OrcaRuntimeService()
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-hello-share-key-'))
-    const server = new OrcaRuntimeRpcServer({
+    const runtime = new LanyRuntimeService()
+    const userDataPath = mkdtempSync(join(tmpdir(), 'lany-hello-share-key-'))
+    const server = new LanyRuntimeRpcServer({
       runtime,
       userDataPath,
       enableWebSocket: true,

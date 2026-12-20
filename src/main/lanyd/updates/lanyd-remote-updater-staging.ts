@@ -2,55 +2,55 @@ import { readFile, rm } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
 import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { ORCAD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import { LANYD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import {
-  ORCAD_REMOTE_DIRNAME,
-  ORCAD_TARBALL_CORE_ARTIFACTS,
-  orcadCandidateAwaitsCommit,
-  orcadPendingActivationPath,
-  parseOrcadPendingActivationIntent
+  LANYD_REMOTE_DIRNAME,
+  LANYD_TARBALL_CORE_ARTIFACTS,
+  lanydCandidateAwaitsCommit,
+  lanydPendingActivationPath,
+  parseLanydPendingActivationIntent
 } from '../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
 import { canonicalPath } from '../../filesystem/nearest-existing-realpath'
 import { daemonRuntimeDirFor } from '../../daemon/endpoint/publication/daemon-runtime-dir'
 import { listLiveDaemonGenerations } from '../../daemon/launch/daemon-generation-liveness'
-import { readOrcadActivationRecordStrict } from '../../managed-server/activation/lanyd-activation-record-store'
-import type { OrcadDaemonProtocolFacts } from '../../managed-server/activation/lanyd-daemon-protocol-crossing'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
-import { createLocalOrcadHostTransport } from '../../managed-server/install/lanyd-local-host-transport'
-import { readRemoteOrcadBuildHash } from '../../managed-server/install/lanyd-remote-build-hash'
-import { gcOldOrcadVersions } from '../../managed-server/install/lanyd-remote-gc'
-import { installOrcadBundle } from '../../managed-server/install/lanyd-remote-install'
-import { preflightInstalledOrcad } from '../../managed-server/install/lanyd-remote-preflight'
+import { readLanydActivationRecordStrict } from '../../managed-server/activation/lanyd-activation-record-store'
+import type { LanydDaemonProtocolFacts } from '../../managed-server/activation/lanyd-daemon-protocol-crossing'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import { createLocalLanydHostTransport } from '../../managed-server/install/lanyd-local-host-transport'
+import { readRemoteLanydBuildHash } from '../../managed-server/install/lanyd-remote-build-hash'
+import { gcOldLanydVersions } from '../../managed-server/install/lanyd-remote-gc'
+import { installLanydBundle } from '../../managed-server/install/lanyd-remote-install'
+import { preflightInstalledLanyd } from '../../managed-server/install/lanyd-remote-preflight'
 import {
-  ORCAD_INSTALL_MODEL,
+  LANYD_INSTALL_MODEL,
   remoteInstallVersionDirRegex
 } from '../../managed-server/install/remote-install-model'
 import { gcRemoteNodeRuntimeStore } from '../../managed-server/install/remote-node-runtime-store-gc'
 import { computeRemoteInstallDir } from '../../managed-server/install/remote-versioned-install'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { downloadAndExtractOrcadRelease } from './lanyd-release-archive'
-import type { LinuxServerArch, OrcadReleaseTarget } from './lanyd-release-source'
-import { probeOrcadRemoteStoreWritable } from './lanyd-remote-updater-eligibility'
-import { assertOrcadTerminalRestartSafe } from './lanyd-terminal-restart-safety'
+import { downloadAndExtractLanydRelease } from './lanyd-release-archive'
+import type { LinuxServerArch, LanydReleaseTarget } from './lanyd-release-source'
+import { probeLanydRemoteStoreWritable } from './lanyd-remote-updater-eligibility'
+import { assertLanydTerminalRestartSafe } from './lanyd-terminal-restart-safety'
 
-export type StagedOrcadCandidate = {
+export type StagedLanydCandidate = {
   fullVersion: string
   appVersion: string
   buildHash: string
   remoteDir: string
-  daemonProtocol: OrcadDaemonProtocolFacts | null
+  daemonProtocol: LanydDaemonProtocolFacts | null
   liveDaemonProtocols?: readonly number[] | null
 }
 
 /** Every work command must observe the cancel, including on a transport the caller built without it. */
 function cancellableTransport(
-  conn: OrcadHostTransport | undefined,
+  conn: LanydHostTransport | undefined,
   signal: AbortSignal | undefined
-): OrcadHostTransport {
+): LanydHostTransport {
   if (!conn) {
-    return createLocalOrcadHostTransport({ signal })
+    return createLocalLanydHostTransport({ signal })
   }
   return signal && conn.operationSignal !== signal
     ? (conn.withOperationSignal?.(signal) ?? conn)
@@ -65,7 +65,7 @@ async function slotVersionOwning(path: string, remoteRoot: string): Promise<Slot
   if (below === '' || below === '..' || below.startsWith(`..${sep}`) || isAbsolute(below)) {
     return below === '' ? 'unknown' : 'outside'
   }
-  const version = remoteInstallVersionDirRegex(ORCAD_INSTALL_MODEL).exec(below.split(sep)[0])?.[1]
+  const version = remoteInstallVersionDirRegex(LANYD_INSTALL_MODEL).exec(below.split(sep)[0])?.[1]
   return version ? { version } : 'unknown'
 }
 
@@ -77,8 +77,8 @@ async function readSlotRuntimePins(
   const pins = new Set<string>()
   for (const version of versions) {
     signal?.throwIfAborted()
-    const slotDir = computeRemoteInstallDir(ORCAD_INSTALL_MODEL, userDataPath, version, 'posix')
-    const sha = await readFile(join(slotDir, ORCAD_NODE_RUNTIME_MARKER_FILENAME), {
+    const slotDir = computeRemoteInstallDir(LANYD_INSTALL_MODEL, userDataPath, version, 'posix')
+    const sha = await readFile(join(slotDir, LANYD_NODE_RUNTIME_MARKER_FILENAME), {
       encoding: 'utf8',
       signal
     }).catch(() => '')
@@ -90,13 +90,13 @@ async function readSlotRuntimePins(
   return [...pins]
 }
 
-export type StandaloneOrcadGcResult =
+export type StandaloneLanydGcResult =
   | { state: 'collected' }
   /** Nothing was removed because something live could not be tied to a slot. */
   | { state: 'blocked'; reason: string }
 
 /** The one collector for a standalone profile's slots and runtimes, for staging and after a cutover settles. */
-export async function gcStandaloneOrcadSlots(options: {
+export async function gcStandaloneLanydSlots(options: {
   userDataPath: string
   host: RemoteHostPlatform
   /** The serving build's root: a slot, or the base package's lanyd directory. */
@@ -105,15 +105,15 @@ export async function gcStandaloneOrcadSlots(options: {
   keepSlotDirs?: readonly string[]
   /** Cancels the collection; lock and claim release still complete. */
   signal?: AbortSignal
-  conn?: OrcadHostTransport
+  conn?: LanydHostTransport
   listDaemonGenerations?: typeof listLiveDaemonGenerations
-}): Promise<StandaloneOrcadGcResult> {
+}): Promise<StandaloneLanydGcResult> {
   const { userDataPath, host, signal } = options
   signal?.throwIfAborted()
   const conn = cancellableTransport(options.conn, signal)
-  const remoteRoot = await canonicalPath(join(userDataPath, ORCAD_REMOTE_DIRNAME))
+  const remoteRoot = await canonicalPath(join(userDataPath, LANYD_REMOTE_DIRNAME))
   const listGenerations = options.listDaemonGenerations ?? listLiveDaemonGenerations
-  const blocked = (reason: string): StandaloneOrcadGcResult => ({ state: 'blocked', reason })
+  const blocked = (reason: string): StandaloneLanydGcResult => ({ state: 'blocked', reason })
   const generations = await listGenerations(daemonRuntimeDirFor(userDataPath), signal)
   if (!generations) {
     return blocked('a terminal daemon generation could not be identified or proven stopped')
@@ -144,14 +144,14 @@ export async function gcStandaloneOrcadSlots(options: {
   signal?.throwIfAborted()
   let record
   try {
-    record = await readOrcadActivationRecordStrict({ conn, host, remoteHome: userDataPath, signal })
+    record = await readLanydActivationRecordStrict({ conn, host, remoteHome: userDataPath, signal })
     signal?.throwIfAborted()
-    const rawPending = await readFile(orcadPendingActivationPath(userDataPath), {
+    const rawPending = await readFile(lanydPendingActivationPath(userDataPath), {
       encoding: 'utf8',
       signal
     }).catch((e: NodeJS.ErrnoException) => (e.code === 'ENOENT' ? null : Promise.reject(e)))
     signal?.throwIfAborted()
-    const pending = rawPending && parseOrcadPendingActivationIntent(rawPending)?.candidateVersion
+    const pending = rawPending && parseLanydPendingActivationIntent(rawPending)?.candidateVersion
     if (pending) {
       pinnedVersions.add(pending)
     }
@@ -169,7 +169,7 @@ export async function gcStandaloneOrcadSlots(options: {
   }
   const extraPinnedVersions = [...pinnedVersions]
   const nodeRuntimePins = await readSlotRuntimePins(userDataPath, extraPinnedVersions, signal)
-  await gcOldOrcadVersions({
+  await gcOldLanydVersions({
     conn,
     host,
     remoteHome: userDataPath,
@@ -188,33 +188,33 @@ export async function gcStandaloneOrcadSlots(options: {
   return { state: 'collected' }
 }
 
-export async function stageAndPreflightOrcadRelease(options: {
+export async function stageAndPreflightLanydRelease(options: {
   userDataPath: string
   installRoot: string
   arch: LinuxServerArch
   host: RemoteHostPlatform
-  release: OrcadReleaseTarget
+  release: LanydReleaseTarget
   /** Cancels download, install, preflight and cleanup work; owned locks are still released. */
   signal?: AbortSignal
-  downloadRelease?: typeof downloadAndExtractOrcadRelease
-  conn?: OrcadHostTransport
-  installBundle?: typeof installOrcadBundle
-  preflight?: typeof preflightInstalledOrcad
-  readBuildHash?: typeof readRemoteOrcadBuildHash
-  collectTerminalCensus?: () => Promise<OrcadTerminalCensus>
-  gcUnpinnedSlots?: typeof gcStandaloneOrcadSlots
+  downloadRelease?: typeof downloadAndExtractLanydRelease
+  conn?: LanydHostTransport
+  installBundle?: typeof installLanydBundle
+  preflight?: typeof preflightInstalledLanyd
+  readBuildHash?: typeof readRemoteLanydBuildHash
+  collectTerminalCensus?: () => Promise<LanydTerminalCensus>
+  gcUnpinnedSlots?: typeof gcStandaloneLanydSlots
   onPercent: (percent: number) => void
-}): Promise<StagedOrcadCandidate> {
+}): Promise<StagedLanydCandidate> {
   const { signal } = options
-  if (!(await probeOrcadRemoteStoreWritable(options.userDataPath, signal))) {
+  if (!(await probeLanydRemoteStoreWritable(options.userDataPath, signal))) {
     throw new Error('Update storage directory is not writable.')
   }
   const serverTarget = options.arch === 'arm64' ? 'linux-arm64-glibc' : 'linux-x64-glibc'
-  const downloadRelease = options.downloadRelease ?? downloadAndExtractOrcadRelease
-  const installBundle = options.installBundle ?? installOrcadBundle
-  const preflightSlot = options.preflight ?? preflightInstalledOrcad
-  const readBuildHash = options.readBuildHash ?? readRemoteOrcadBuildHash
-  const gcSlots = options.gcUnpinnedSlots ?? gcStandaloneOrcadSlots
+  const downloadRelease = options.downloadRelease ?? downloadAndExtractLanydRelease
+  const installBundle = options.installBundle ?? installLanydBundle
+  const preflightSlot = options.preflight ?? preflightInstalledLanyd
+  const readBuildHash = options.readBuildHash ?? readRemoteLanydBuildHash
+  const gcSlots = options.gcUnpinnedSlots ?? gcStandaloneLanydSlots
   const conn = cancellableTransport(options.conn, signal)
   let stagingDir: string | null = null
   let installedSlotDir: string | null = null
@@ -239,7 +239,7 @@ export async function stageAndPreflightOrcadRelease(options: {
     }
     options.onPercent(92)
     const remoteDir = computeRemoteInstallDir(
-      ORCAD_INSTALL_MODEL,
+      LANYD_INSTALL_MODEL,
       options.userDataPath,
       extracted.fullVersion,
       'posix'
@@ -249,13 +249,13 @@ export async function stageAndPreflightOrcadRelease(options: {
       {
         conn,
         host: options.host,
-        localOrcadDir: extracted.orcadDir,
+        localLanydDir: extracted.lanydDir,
         target: serverTarget,
         nodeRuntimeArchive: () => Promise.reject(new Error('Bundled Node runtime required.')),
         bundledNodeExecutablePath: extracted.bundledNodeExecutablePath,
         expectedNodeSha256: extracted.nodeSha256,
         expectedNodeVersion: extracted.nodeVersion,
-        requiredArtifacts: ORCAD_TARBALL_CORE_ARTIFACTS,
+        requiredArtifacts: LANYD_TARBALL_CORE_ARTIFACTS,
         skipExecutableChmod: true,
         signal
       },
@@ -274,13 +274,13 @@ export async function stageAndPreflightOrcadRelease(options: {
       signal
     })
     // Refused here, while the incumbent still serves: this build would not wait for the cutover's commit.
-    if (!orcadCandidateAwaitsCommit(preflight.candidateCommit)) {
+    if (!lanydCandidateAwaitsCommit(preflight.candidateCommit)) {
       throw new Error(
         `Update ${options.release.version} cannot be applied automatically because that release does not support supervised updates. Update this server manually.`
       )
     }
     const candidateDaemonProtocol = preflight.daemonProtocol ?? null
-    await assertOrcadTerminalRestartSafe({
+    await assertLanydTerminalRestartSafe({
       targetVersion: options.release.version,
       candidateDaemonProtocol,
       hostDaemonProtocols: preflight.liveDaemonProtocols,

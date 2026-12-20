@@ -1,10 +1,10 @@
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
-import type { OrcaRuntimeService } from '../../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../../runtime/lany-runtime'
 import { rendererSerializerReadiness } from './serializer-state'
 import { buildFreshShellViewportSequence } from '../../../../shared/terminal/viewport/terminal-fresh-shell-viewport'
 
 export function seedHeadlessTerminalFromSpawnResult(
-  runtime: OrcaRuntimeService | undefined,
+  runtime: LanyRuntimeService | undefined,
   result: PtySpawnResult
 ): void {
   if (!runtime || (result.isReattach === true && rendererSerializerReadiness.has(result.id))) {

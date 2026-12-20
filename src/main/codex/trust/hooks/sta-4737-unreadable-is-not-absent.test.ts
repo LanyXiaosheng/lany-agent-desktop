@@ -107,10 +107,10 @@ const runtimeConfigPath = (): string => join(runtimeHome(), 'config.toml')
 
 beforeEach(() => {
   denials.reset()
-  fakeHomeDir = realFs.mkdtempSync(join(tmpdir(), 'orca-sta4737-home-'))
-  userDataDir = realFs.mkdtempSync(join(tmpdir(), 'orca-sta4737-data-'))
-  previousUserDataPath = process.env.ORCA_USER_DATA_PATH
-  process.env.ORCA_USER_DATA_PATH = userDataDir
+  fakeHomeDir = realFs.mkdtempSync(join(tmpdir(), 'lany-sta4737-home-'))
+  userDataDir = realFs.mkdtempSync(join(tmpdir(), 'lany-sta4737-data-'))
+  previousUserDataPath = process.env.LANY_USER_DATA_PATH
+  process.env.LANY_USER_DATA_PATH = userDataDir
   homedirMock.mockReturnValue(fakeHomeDir)
   getPathMock.mockImplementation((name: string) => {
     if (name === 'userData') {
@@ -127,9 +127,9 @@ afterEach(() => {
   realFs.rmSync(fakeHomeDir, { recursive: true, force: true })
   realFs.rmSync(userDataDir, { recursive: true, force: true })
   if (previousUserDataPath === undefined) {
-    delete process.env.ORCA_USER_DATA_PATH
+    delete process.env.LANY_USER_DATA_PATH
   } else {
-    process.env.ORCA_USER_DATA_PATH = previousUserDataPath
+    process.env.LANY_USER_DATA_PATH = previousUserDataPath
   }
   vi.clearAllMocks()
 })

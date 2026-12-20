@@ -15,7 +15,7 @@ export type PluginFileExists = (relativePath: string) => Promise<boolean>
 /** Maps an alternate spelling to the verified plugin-relative path on disk, or null. */
 export type PluginFileAliasResolver = (relativePath: string) => Promise<string | null>
 
-const isOrcaSpecifier = (specifier: string): boolean =>
+const isLanySpecifier = (specifier: string): boolean =>
   specifier === 'lany' || specifier.startsWith('lany/')
 
 // Why kept: URLs are not bare names; the guest CSP decides whether they load.
@@ -37,7 +37,7 @@ export async function resolvePluginModuleSpecifier(
   exists: PluginFileExists,
   resolveAlias?: PluginFileAliasResolver
 ): Promise<PluginModuleSpecifierResolution> {
-  if (isOrcaSpecifier(specifier) || isUrlSpecifier(specifier)) {
+  if (isLanySpecifier(specifier) || isUrlSpecifier(specifier)) {
     return { kind: 'keep' }
   }
   if (!specifier.startsWith('./') && !specifier.startsWith('../') && !specifier.startsWith('/')) {

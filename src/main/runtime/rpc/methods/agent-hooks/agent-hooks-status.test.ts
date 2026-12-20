@@ -12,8 +12,8 @@ import { registerManagedHostAgentHookStatusReader } from '../../../hosts/managem
 import { readManagedHostAgentHookStatuses } from '../../../../ipc/runtime-environments/managed-lanyd/managed-host-agent-hook-status'
 import { AGENT_HOOK_METHODS } from './agent-hooks'
 import { STATUS_METHODS } from '../host-management/status'
-import { OrcaRuntimeService } from '../../../lany-runtime'
-import { OrcaRuntimeRpcServer } from '../../server/runtime-rpc'
+import { LanyRuntimeService } from '../../../lany-runtime'
+import { LanyRuntimeRpcServer } from '../../server/runtime-rpc'
 import { addEnvironmentFromPairingCode } from '../../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { writeRuntimeEnvironmentSidecarEntry } from '../../../../../shared/remote-runtime/host-store/runtime-environment-sidecar'
 import { parsePairingCode } from '../../../../../shared/remote-runtime/pairing/pairing'
@@ -36,12 +36,12 @@ afterEach(async () => {
   }
 })
 
-type TestRuntimeStore = NonNullable<ConstructorParameters<typeof OrcaRuntimeService>[0]>
+type TestRuntimeStore = NonNullable<ConstructorParameters<typeof LanyRuntimeService>[0]>
 
 function stubSettingsStore(settings: Partial<GlobalSettings>): TestRuntimeStore {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test passes minimal settings store to OrcaRuntimeService.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test passes minimal settings store to LanyRuntimeService.
   const fullSettings = settings as GlobalSettings
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test passes minimal settings store to OrcaRuntimeService.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test passes minimal settings store to LanyRuntimeService.
   return {
     getSettings: () => fullSettings,
     getWorkspaceSession: () => undefined,
@@ -123,27 +123,27 @@ describe('agentHooks.status across managed SSH hosts (#27399)', () => {
     mkdirSync(clientUserData, { recursive: true, mode: 0o700 })
     cleanups.push(() => rmSync(root, { recursive: true, force: true }))
 
-    const liveRuntime = new OrcaRuntimeService(
+    const liveRuntime = new LanyRuntimeService(
       stubSettingsStore({ agentStatusHooksEnabled: true, disabledTuiAgents: ['gemini'] })
     )
-    const oldRuntime = new OrcaRuntimeService(stubSettingsStore({ agentStatusHooksEnabled: true }))
-    const downRuntime = new OrcaRuntimeService(stubSettingsStore({ agentStatusHooksEnabled: true }))
+    const oldRuntime = new LanyRuntimeService(stubSettingsStore({ agentStatusHooksEnabled: true }))
+    const downRuntime = new LanyRuntimeService(stubSettingsStore({ agentStatusHooksEnabled: true }))
 
-    const liveServer = new OrcaRuntimeRpcServer({
+    const liveServer = new LanyRuntimeRpcServer({
       runtime: liveRuntime,
       methods: [...STATUS_METHODS, ...AGENT_HOOK_METHODS],
       userDataPath: liveUserData,
       enableWebSocket: true,
       wsPort: 0
     })
-    const oldServer = new OrcaRuntimeRpcServer({
+    const oldServer = new LanyRuntimeRpcServer({
       runtime: oldRuntime,
       methods: [...STATUS_METHODS],
       userDataPath: oldUserData,
       enableWebSocket: true,
       wsPort: 0
     })
-    const downServer = new OrcaRuntimeRpcServer({
+    const downServer = new LanyRuntimeRpcServer({
       runtime: downRuntime,
       methods: [...STATUS_METHODS, ...AGENT_HOOK_METHODS],
       userDataPath: downUserData,
@@ -198,7 +198,7 @@ describe('agentHooks.status across managed SSH hosts (#27399)', () => {
     })
     const allEnvs = [liveEnv, oldEnv, downEnv]
     writeRuntimeEnvironmentSidecarEntry(clientUserData, allEnvs, liveEnv, {
-      orcadDeployment: {
+      lanydDeployment: {
         sshTargetId: 'ssh-live',
         sshTargetGeneration: 1,
         localPort: livePort,
@@ -206,7 +206,7 @@ describe('agentHooks.status across managed SSH hosts (#27399)', () => {
       }
     })
     writeRuntimeEnvironmentSidecarEntry(clientUserData, allEnvs, oldEnv, {
-      orcadDeployment: {
+      lanydDeployment: {
         sshTargetId: 'ssh-old',
         sshTargetGeneration: 1,
         localPort: oldPort,
@@ -214,7 +214,7 @@ describe('agentHooks.status across managed SSH hosts (#27399)', () => {
       }
     })
     writeRuntimeEnvironmentSidecarEntry(clientUserData, allEnvs, downEnv, {
-      orcadDeployment: {
+      lanydDeployment: {
         sshTargetId: 'ssh-down',
         sshTargetGeneration: 1,
         localPort: downPort,

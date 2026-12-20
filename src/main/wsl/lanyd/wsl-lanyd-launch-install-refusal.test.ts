@@ -1,12 +1,12 @@
-// @orca-isolated-worker -- vi.mock stands in for the deploy's distro hold, recovery and install steps.
+// @lany-isolated-worker -- vi.mock stands in for the deploy's distro hold, recovery and install steps.
 // #49559: the launch connect never installs a server, never keeps a distro held for one, and its
 // refusal is quiet so the host stays neutral.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
-import { isQuietConnectFailure, WslOrcadNotInstalledError } from './wsl-lanyd-connection-errors'
+import { isQuietConnectFailure, WslLanydNotInstalledError } from './wsl-lanyd-connection-errors'
 import { wslConnectDeploySpawns } from './wsl-lanyd-connect-stop-fence'
-import { deployAndLaunchWslOrcad } from './wsl-lanyd-deploy'
+import { deployAndLaunchWslLanyd } from './wsl-lanyd-deploy'
 
 type Steps = {
   held: 'spawned' | 'adopted'
@@ -27,23 +27,23 @@ vi.mock('./wsl-lanyd-held-context', () => ({
 }))
 vi.mock('../../managed-server/lifecycle/lanyd-managed-runtime-context', async (original) => ({
   ...(await original<object>()),
-  managedOrcadSlot: () => ({})
+  managedLanydSlot: () => ({})
 }))
 vi.mock('./wsl-lanyd-connect-state-snapshot', () => ({
-  wslOrcadConnectStateHints: () => ({ instanceLock: () => undefined })
+  wslLanydConnectStateHints: () => ({ instanceLock: () => undefined })
 }))
 vi.mock('../../managed-server/activation/lanyd-activation-recovery', () => ({
-  recoverInterruptedOrcadActivation: async () => ({ outcome: 'none' })
+  recoverInterruptedLanydActivation: async () => ({ outcome: 'none' })
 }))
 vi.mock('./wsl-lanyd-instance-adoption', () => ({
-  adoptUnrecordedWslOrcad: async () => ({ outcome: 'none' })
+  adoptUnrecordedWslLanyd: async () => ({ outcome: 'none' })
 }))
 vi.mock('../../lanyd/artifact-slots/lanyd-artifact-materializer', () => ({
-  materializeOrcadArtifact: steps.materialize
+  materializeLanydArtifact: steps.materialize
 }))
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked steps never use it
-const transport = {} as OrcadHostTransport
+const transport = {} as LanydHostTransport
 
 function holder(): { holder: WslDistroHolder; release: ReturnType<typeof vi.fn> } {
   const release = vi.fn(async () => ({ state: 'none' }))
@@ -52,7 +52,7 @@ function holder(): { holder: WslDistroHolder; release: ReturnType<typeof vi.fn> 
 }
 
 const deploy = (fake: WslDistroHolder) =>
-  deployAndLaunchWslOrcad('Ubuntu', {
+  deployAndLaunchWslLanyd('Ubuntu', {
     holder: fake,
     requireInstalled: true,
     createTransport: () => transport,
@@ -68,7 +68,7 @@ beforeEach(() => {
 describe('launch connect install refusal', () => {
   it('refuses before materializing anything and lets go of the holder it spawned', async () => {
     const fake = holder()
-    await expect(deploy(fake.holder)).rejects.toBeInstanceOf(WslOrcadNotInstalledError)
+    await expect(deploy(fake.holder)).rejects.toBeInstanceOf(WslLanydNotInstalledError)
     expect(steps.materialize).not.toHaveBeenCalled()
     expect(fake.release).toHaveBeenCalledWith('Ubuntu')
   })
@@ -76,12 +76,12 @@ describe('launch connect install refusal', () => {
   it('keeps a holder it only adopted: that one predates this connect', async () => {
     steps.held = 'adopted'
     const fake = holder()
-    await expect(deploy(fake.holder)).rejects.toBeInstanceOf(WslOrcadNotInstalledError)
+    await expect(deploy(fake.holder)).rejects.toBeInstanceOf(WslLanydNotInstalledError)
     expect(fake.release).not.toHaveBeenCalled()
   })
 
   it('is quiet, and rides with a no-boot connect into its deploy options', () => {
-    expect(isQuietConnectFailure(new WslOrcadNotInstalledError('Ubuntu'))).toBe(true)
+    expect(isQuietConnectFailure(new WslLanydNotInstalledError('Ubuntu'))).toBe(true)
     const spawns = wslConnectDeploySpawns(
       'Ubuntu',
       transport,
@@ -100,14 +100,14 @@ describe('Add progress stages', () => {
   it('never says the distro is starting: an Add reports a real boot before the deploy runs', async () => {
     const onStage = vi.fn()
     await expect(
-      deployAndLaunchWslOrcad('Ubuntu', {
+      deployAndLaunchWslLanyd('Ubuntu', {
         holder: holder().holder,
         requireInstalled: true,
         createTransport: () => transport,
         readRegistryId: async () => null,
         onStage
       })
-    ).rejects.toBeInstanceOf(WslOrcadNotInstalledError)
+    ).rejects.toBeInstanceOf(WslLanydNotInstalledError)
     expect(onStage).not.toHaveBeenCalledWith('starting-distro')
   })
 })

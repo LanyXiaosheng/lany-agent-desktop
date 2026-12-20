@@ -22,15 +22,15 @@ import {
   type NodeRuntimeTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
 import {
-  ORCAD_MOBILE_WEB_MANIFEST,
-  ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_TEMPLATE_MANIFEST_FILENAME,
-  ORCAD_TEMPLATE_TARGETS_DIR,
-  ORCAD_VERSION_FILENAME,
-  orcadRipgrepArtifact,
-  orcadTemplateCommonFilenames,
-  orcadTemplateTargetFilenames
+  LANYD_MOBILE_WEB_MANIFEST,
+  LANYD_NODE_RUNTIME_MARKER_FILENAME,
+  LANYD_SERVER_TARGET_FILENAME,
+  LANYD_TEMPLATE_MANIFEST_FILENAME,
+  LANYD_TEMPLATE_TARGETS_DIR,
+  LANYD_VERSION_FILENAME,
+  lanydRipgrepArtifact,
+  lanydTemplateCommonFilenames,
+  lanydTemplateTargetFilenames
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import {
   getAppEnvironment,
@@ -39,10 +39,10 @@ import {
   type AppEnvironment
 } from '../../../shared/app-lifecycle/app-environment'
 import {
-  assembleOrcadArtifact,
-  getOrcadTemplateCandidates,
-  materializeOrcadArtifact,
-  resetOrcadArtifactMaterializationsForTests
+  assembleLanydArtifact,
+  getLanydTemplateCandidates,
+  materializeLanydArtifact,
+  resetLanydArtifactMaterializationsForTests
 } from './lanyd-artifact-materializer'
 import {
   recordedSlotFromSignatures,
@@ -51,7 +51,7 @@ import {
 } from './lanyd-artifact-source-verification'
 import {
   fileSignature,
-  ORCAD_ARTIFACT_VERIFICATION_RECORD_FILENAME
+  LANYD_ARTIFACT_VERIFICATION_RECORD_FILENAME
 } from './lanyd-artifact-verification-record'
 
 const TARGET = 'linux-x64-glibc' as const
@@ -71,7 +71,7 @@ vi.mock('node:fs', async (importOriginal) => {
 const temporaryDirs: string[] = []
 
 afterEach(() => {
-  resetOrcadArtifactMaterializationsForTests()
+  resetLanydArtifactMaterializationsForTests()
   vi.clearAllMocks()
   for (const dir of temporaryDirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true })
@@ -98,17 +98,17 @@ const ManifestSchema = z
   .passthrough()
 
 function targetContents(target: NodeRuntimeTarget, filename: string): string {
-  if (filename === ORCAD_SERVER_TARGET_FILENAME) {
+  if (filename === LANYD_SERVER_TARGET_FILENAME) {
     return `${target}\n`
   }
-  if (filename === ORCAD_NODE_RUNTIME_MARKER_FILENAME) {
+  if (filename === LANYD_NODE_RUNTIME_MARKER_FILENAME) {
     return `${pinnedNodeRuntimeAsset(target).executableSha256}\n`
   }
   return `${target}:${filename}`
 }
 
 function commonContents(filename: string): string {
-  if (filename === ORCAD_MOBILE_WEB_MANIFEST) {
+  if (filename === LANYD_MOBILE_WEB_MANIFEST) {
     return JSON.stringify({ assets: [{ path: 'index.html' }] })
   }
   return filename === 'lanyd.js' ? 'lanyd-entry' : filename
@@ -123,19 +123,19 @@ function createTemplate(target: NodeRuntimeTarget = TARGET): {
   const templateDir = join(root, 'template')
   const cacheRoot = join(root, 'cache')
   const commonSha256: Record<string, string> = {}
-  for (const filename of orcadTemplateCommonFilenames(PAGE_ASSETS)) {
+  for (const filename of lanydTemplateCommonFilenames(PAGE_ASSETS)) {
     write(join(templateDir, filename), commonContents(filename))
     commonSha256[filename] = sha256(join(templateDir, filename))
   }
-  const targetDir = join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR, target)
+  const targetDir = join(templateDir, LANYD_TEMPLATE_TARGETS_DIR, target)
   const files: Record<string, string> = {}
-  for (const filename of orcadTemplateTargetFilenames(target)) {
+  for (const filename of lanydTemplateTargetFilenames(target)) {
     write(join(targetDir, filename), targetContents(target, filename))
     files[filename] = sha256(join(targetDir, filename))
   }
   write(join(targetDir, 'agent-browser-linux-x64'), 'browser')
   write(
-    join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME),
+    join(templateDir, LANYD_TEMPLATE_MANIFEST_FILENAME),
     JSON.stringify({
       schemaVersion: 3,
       commonSha256,
@@ -155,26 +155,26 @@ function rewriteManifest(
   templateDir: string,
   change: (manifest: z.infer<typeof ManifestSchema>) => void
 ): void {
-  const manifestPath = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
+  const manifestPath = join(templateDir, LANYD_TEMPLATE_MANIFEST_FILENAME)
   const manifest = ManifestSchema.parse(JSON.parse(readFileSync(manifestPath, 'utf8')))
   change(manifest)
   write(manifestPath, JSON.stringify(manifest))
 }
 
-describe('assembleOrcadArtifact', () => {
+describe('assembleLanydArtifact', () => {
   it.skipIf(process.platform === 'win32')(
     'restores executable modes from a template copied without them',
     async () => {
       const target = 'darwin-arm64' as const
       const fixture = createTemplate(target)
       const executables = [
-        orcadRipgrepArtifact(target),
+        lanydRipgrepArtifact(target),
         'node_modules/node-pty/build/Release/spawn-helper'
       ]
       for (const filename of executables) {
-        chmodSync(join(fixture.templateDir, ORCAD_TEMPLATE_TARGETS_DIR, target, filename), 0o644)
+        chmodSync(join(fixture.templateDir, LANYD_TEMPLATE_TARGETS_DIR, target, filename), 0o644)
       }
-      const artifactDir = await assembleOrcadArtifact({ ...fixture, target })
+      const artifactDir = await assembleLanydArtifact({ ...fixture, target })
       for (const filename of executables) {
         expect(statSync(join(artifactDir, filename)).mode & 0o777).toBe(0o755)
       }
@@ -186,14 +186,14 @@ describe('assembleOrcadArtifact', () => {
     write(
       join(
         fixture.templateDir,
-        ORCAD_TEMPLATE_TARGETS_DIR,
+        LANYD_TEMPLATE_TARGETS_DIR,
         TARGET,
         'node_modules/node-pty/build/Release/pty.node'
       ),
       'corrupted'
     )
 
-    await expect(assembleOrcadArtifact({ ...fixture, target: TARGET })).rejects.toThrow(
+    await expect(assembleLanydArtifact({ ...fixture, target: TARGET })).rejects.toThrow(
       'node_modules/node-pty/build/Release/pty.node checksum mismatch'
     )
   })
@@ -205,7 +205,7 @@ describe('assembleOrcadArtifact', () => {
         join(fixture.templateDir, 'out/mobile-web/index.html')
       )
     })
-    await expect(assembleOrcadArtifact({ ...fixture, target: TARGET })).rejects.toThrow(
+    await expect(assembleLanydArtifact({ ...fixture, target: TARGET })).rejects.toThrow(
       'unsafe page asset: out/mobile-web/../../escape.js'
     )
   })
@@ -214,16 +214,16 @@ describe('assembleOrcadArtifact', () => {
     const fixture = createTemplate()
     const targetPath = join(
       fixture.templateDir,
-      ORCAD_TEMPLATE_TARGETS_DIR,
+      LANYD_TEMPLATE_TARGETS_DIR,
       TARGET,
-      ORCAD_SERVER_TARGET_FILENAME
+      LANYD_SERVER_TARGET_FILENAME
     )
     write(targetPath, 'linux-x64-musl\n')
     rewriteManifest(fixture.templateDir, (manifest) => {
-      manifest.targets[TARGET]!.files[ORCAD_SERVER_TARGET_FILENAME] = sha256(targetPath)
+      manifest.targets[TARGET]!.files[LANYD_SERVER_TARGET_FILENAME] = sha256(targetPath)
     })
 
-    await expect(assembleOrcadArtifact({ ...fixture, target: TARGET })).rejects.toThrow(
+    await expect(assembleLanydArtifact({ ...fixture, target: TARGET })).rejects.toThrow(
       'target identity does not match'
     )
   })
@@ -232,31 +232,31 @@ describe('assembleOrcadArtifact', () => {
     const fixture = createTemplate()
     const markerPath = join(
       fixture.templateDir,
-      ORCAD_TEMPLATE_TARGETS_DIR,
+      LANYD_TEMPLATE_TARGETS_DIR,
       TARGET,
-      ORCAD_NODE_RUNTIME_MARKER_FILENAME
+      LANYD_NODE_RUNTIME_MARKER_FILENAME
     )
     write(markerPath, `${'0'.repeat(64)}\n`)
     rewriteManifest(fixture.templateDir, (manifest) => {
-      manifest.targets[TARGET]!.files[ORCAD_NODE_RUNTIME_MARKER_FILENAME] = sha256(markerPath)
+      manifest.targets[TARGET]!.files[LANYD_NODE_RUNTIME_MARKER_FILENAME] = sha256(markerPath)
     })
 
-    await expect(assembleOrcadArtifact({ ...fixture, target: TARGET })).rejects.toThrow(
+    await expect(assembleLanydArtifact({ ...fixture, target: TARGET })).rejects.toThrow(
       'does not reference the pinned Node'
     )
   })
 
   it('repairs corrupt artifacts beside the old entry and reuses the repair', async () => {
     const fixture = createTemplate()
-    const first = await assembleOrcadArtifact({ ...fixture, target: TARGET })
+    const first = await assembleLanydArtifact({ ...fixture, target: TARGET })
     write(join(first, 'lanyd.js'), 'corrupted-cache-entry')
 
-    const repaired = await assembleOrcadArtifact({ ...fixture, target: TARGET })
+    const repaired = await assembleLanydArtifact({ ...fixture, target: TARGET })
     expect(repaired).not.toBe(first)
     expect(readFileSync(join(repaired, 'lanyd.js'))).toEqual(
       readFileSync(join(fixture.templateDir, 'lanyd.js'))
     )
-    expect(await assembleOrcadArtifact({ ...fixture, target: TARGET })).toBe(repaired)
+    expect(await assembleLanydArtifact({ ...fixture, target: TARGET })).toBe(repaired)
     expect(readFileSync(join(first, 'lanyd.js'), 'utf8')).toBe('corrupted-cache-entry')
   })
 
@@ -264,20 +264,20 @@ describe('assembleOrcadArtifact', () => {
   it("copies the app's own driver into the slot when the template references it", async () => {
     const fixture = createTemplate()
     renameSync(
-      join(fixture.templateDir, ORCAD_TEMPLATE_TARGETS_DIR, TARGET, 'agent-browser-linux-x64'),
+      join(fixture.templateDir, LANYD_TEMPLATE_TARGETS_DIR, TARGET, 'agent-browser-linux-x64'),
       join(dirname(fixture.templateDir), 'agent-browser-linux-x64')
     )
     rewriteManifest(fixture.templateDir, (manifest) => {
       Object.assign(manifest.targets[TARGET]!, { packagedBrowser: true })
     })
 
-    const artifactDir = await assembleOrcadArtifact({ ...fixture, target: TARGET })
+    const artifactDir = await assembleLanydArtifact({ ...fixture, target: TARGET })
 
     expect(readFileSync(join(artifactDir, 'agent-browser-linux-x64'), 'utf8')).toBe('browser')
   })
 })
 
-describe('assembleOrcadArtifact verification record', () => {
+describe('assembleLanydArtifact verification record', () => {
   // Move the clock beyond fixture writes so signatures count as settled.
   const later = (): number => Date.now() + 60_000
 
@@ -285,14 +285,14 @@ describe('assembleOrcadArtifact verification record', () => {
     templateDir: string
     cacheRoot: string
   }): Promise<string> {
-    const first = await assembleOrcadArtifact({
+    const first = await assembleLanydArtifact({
       ...fixture,
       target: TARGET,
       now: later,
       trustVerificationRecord: true
     })
     expect(
-      await assembleOrcadArtifact({
+      await assembleLanydArtifact({
         ...fixture,
         target: TARGET,
         now: later,
@@ -309,7 +309,7 @@ describe('assembleOrcadArtifact verification record', () => {
     writeFileSync(templateEntry, 'lanyd-ENTRY')
 
     await expect(
-      assembleOrcadArtifact({
+      assembleLanydArtifact({
         ...fixture,
         target: TARGET,
         now: later,
@@ -326,7 +326,7 @@ describe('assembleOrcadArtifact verification record', () => {
     })
 
     await expect(
-      assembleOrcadArtifact({
+      assembleLanydArtifact({
         ...fixture,
         target: TARGET,
         now: later,
@@ -340,7 +340,7 @@ describe('assembleOrcadArtifact verification record', () => {
     const slot = await assembleUntilSlotRecorded(fixture)
     writeFileSync(join(slot, 'lanyd.js'), 'lanyd-ENTRY')
 
-    const repaired = await assembleOrcadArtifact({
+    const repaired = await assembleLanydArtifact({
       ...fixture,
       target: TARGET,
       now: later,
@@ -367,10 +367,10 @@ describe('assembleOrcadArtifact verification record', () => {
     're-verifies and repairs an in-process cached slot on modification or symlink swap without writing a disk record',
     async () => {
       const fixture = createTemplate()
-      const first = await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })
-      expect(await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })).toBe(first)
+      const first = await assembleLanydArtifact({ ...fixture, target: TARGET, now: later })
+      expect(await assembleLanydArtifact({ ...fixture, target: TARGET, now: later })).toBe(first)
       expect(
-        existsSync(join(fixture.cacheRoot, TARGET, ORCAD_ARTIFACT_VERIFICATION_RECORD_FILENAME))
+        existsSync(join(fixture.cacheRoot, TARGET, LANYD_ARTIFACT_VERIFICATION_RECORD_FILENAME))
       ).toBe(false)
 
       const decoy = join(dirname(fixture.templateDir), 'decoy.js')
@@ -378,15 +378,15 @@ describe('assembleOrcadArtifact verification record', () => {
       unlinkSync(join(first, 'lanyd.js'))
       symlinkSync(decoy, join(first, 'lanyd.js'))
 
-      const repaired = await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })
+      const repaired = await assembleLanydArtifact({ ...fixture, target: TARGET, now: later })
       expect(repaired).toBe(`${first}.repair-1`)
       expect(readFileSync(join(repaired, 'lanyd.js'), 'utf8')).toBe('lanyd-entry')
 
       // Settle the repaired slot in process memory, then rewrite in place at the same size.
-      expect(await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })).toBe(repaired)
+      expect(await assembleLanydArtifact({ ...fixture, target: TARGET, now: later })).toBe(repaired)
       writeFileSync(join(repaired, 'lanyd.js'), 'lanyd-ENTRY')
 
-      const repairedAgain = await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })
+      const repairedAgain = await assembleLanydArtifact({ ...fixture, target: TARGET, now: later })
       expect(repairedAgain).toBe(`${first}.repair-2`)
       expect(readFileSync(join(repairedAgain, 'lanyd.js'), 'utf8')).toBe('lanyd-entry')
     }
@@ -396,8 +396,8 @@ describe('assembleOrcadArtifact verification record', () => {
     'binds slot signatures to O_NOFOLLOW hash handles and rejects symlinks or post-hash directory swaps',
     async () => {
       const fixture = createTemplate()
-      const slot = await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })
-      const fullVersion = readFileSync(join(slot, ORCAD_VERSION_FILENAME), 'utf8').trim()
+      const slot = await assembleLanydArtifact({ ...fixture, target: TARGET, now: later })
+      const fullVersion = readFileSync(join(slot, LANYD_VERSION_FILENAME), 'utf8').trim()
       const sources = [{ filename: 'out/mobile-web/index.html', path: '' }]
       const sourceHashes = new Map([
         ['out/mobile-web/index.html', sha256(join(slot, 'out/mobile-web/index.html'))]
@@ -436,12 +436,12 @@ describe('assembleOrcadArtifact verification record', () => {
   )
 })
 
-describe('materializeOrcadArtifact cancellation', () => {
+describe('materializeLanydArtifact cancellation', () => {
   it('detaches a cancelled caller without cancelling the shared cache fill', async () => {
     const fixture = createTemplate()
     const first = new AbortController()
-    const one = materializeOrcadArtifact(TARGET, { ...fixture, signal: first.signal })
-    const two = materializeOrcadArtifact(TARGET, fixture)
+    const one = materializeLanydArtifact(TARGET, { ...fixture, signal: first.signal })
+    const two = materializeLanydArtifact(TARGET, fixture)
     first.abort(new Error('first cancelled'))
     await expect(one).rejects.toThrow('first cancelled')
     const artifact = await two
@@ -451,7 +451,7 @@ describe('materializeOrcadArtifact cancellation', () => {
 
 describe('packaged template lookup', () => {
   const originalResourcesPath = process.resourcesPath
-  const originalTemplatePath = process.env.ORCA_ORCAD_TEMPLATE_PATH
+  const originalTemplatePath = process.env.LANY_LANYD_TEMPLATE_PATH
   let previousEnvironment: AppEnvironment | null = null
 
   afterEach(() => {
@@ -461,9 +461,9 @@ describe('packaged template lookup', () => {
       writable: true
     })
     if (originalTemplatePath === undefined) {
-      delete process.env.ORCA_ORCAD_TEMPLATE_PATH
+      delete process.env.LANY_LANYD_TEMPLATE_PATH
     } else {
-      process.env.ORCA_ORCAD_TEMPLATE_PATH = originalTemplatePath
+      process.env.LANY_LANYD_TEMPLATE_PATH = originalTemplatePath
     }
     if (previousEnvironment) {
       setAppEnvironment(previousEnvironment)
@@ -480,7 +480,7 @@ describe('packaged template lookup', () => {
     mkdirSync(resourcesDir)
     renameSync(fixture.templateDir, join(resourcesDir, 'lanyd-template'))
     const userData = join(root, 'userData')
-    delete process.env.ORCA_ORCAD_TEMPLATE_PATH
+    delete process.env.LANY_LANYD_TEMPLATE_PATH
     Object.defineProperty(process, 'resourcesPath', {
       value: resourcesDir,
       configurable: true,
@@ -502,8 +502,8 @@ describe('packaged template lookup', () => {
   it('materializes from Resources/lanyd-template into userData with no explicit paths', async () => {
     const { resourcesDir, userData } = installPackagedApp()
 
-    expect(getOrcadTemplateCandidates()[0]).toBe(join(resourcesDir, 'lanyd-template'))
-    const artifact = await materializeOrcadArtifact(TARGET)
+    expect(getLanydTemplateCandidates()[0]).toBe(join(resourcesDir, 'lanyd-template'))
+    const artifact = await materializeLanydArtifact(TARGET)
     expect(dirname(dirname(artifact))).toBe(join(userData, 'lanyd-artifacts'))
     expect(readFileSync(join(artifact, 'lanyd.js'), 'utf8')).toBe('lanyd-entry')
   })
@@ -512,34 +512,34 @@ describe('packaged template lookup', () => {
     const darwinTarget: NodeRuntimeTarget = 'darwin-arm64'
     const { resourcesDir } = installPackagedApp(darwinTarget)
     const templateDir = join(resourcesDir, 'lanyd-template')
-    const manifestPath = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
+    const manifestPath = join(templateDir, LANYD_TEMPLATE_MANIFEST_FILENAME)
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 
     const sharedMobileManifest = join(
       resourcesDir,
       'app.asar.unpacked',
-      ...ORCAD_MOBILE_WEB_MANIFEST.split('/')
+      ...LANYD_MOBILE_WEB_MANIFEST.split('/')
     )
     mkdirSync(dirname(sharedMobileManifest), { recursive: true })
-    renameSync(join(templateDir, ...ORCAD_MOBILE_WEB_MANIFEST.split('/')), sharedMobileManifest)
+    renameSync(join(templateDir, ...LANYD_MOBILE_WEB_MANIFEST.split('/')), sharedMobileManifest)
 
     const darwinRipgrepRel = 'ripgrep/darwin-arm64/rg'
     const sharedRipgrep = join(resourcesDir, ...darwinRipgrepRel.split('/'))
     mkdirSync(dirname(sharedRipgrep), { recursive: true })
     renameSync(
-      join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR, darwinTarget, ...darwinRipgrepRel.split('/')),
+      join(templateDir, LANYD_TEMPLATE_TARGETS_DIR, darwinTarget, ...darwinRipgrepRel.split('/')),
       sharedRipgrep
     )
 
     manifest.schemaVersion = 5
     manifest.packagedCommonPaths = {
-      [ORCAD_MOBILE_WEB_MANIFEST]: `app.asar.unpacked/${ORCAD_MOBILE_WEB_MANIFEST}`
+      [LANYD_MOBILE_WEB_MANIFEST]: `app.asar.unpacked/${LANYD_MOBILE_WEB_MANIFEST}`
     }
     manifest.targets[darwinTarget].packagedRipgrep = true
     writeFileSync(manifestPath, JSON.stringify(manifest))
 
-    const artifact = await materializeOrcadArtifact(darwinTarget)
-    expect(readFileSync(join(artifact, ...ORCAD_MOBILE_WEB_MANIFEST.split('/')), 'utf8')).toBe(
+    const artifact = await materializeLanydArtifact(darwinTarget)
+    expect(readFileSync(join(artifact, ...LANYD_MOBILE_WEB_MANIFEST.split('/')), 'utf8')).toBe(
       readFileSync(sharedMobileManifest, 'utf8')
     )
     expect(readFileSync(join(artifact, ...darwinRipgrepRel.split('/')), 'utf8')).toBe(
@@ -549,15 +549,15 @@ describe('packaged template lookup', () => {
 
   it('rejects packagedCommonPaths entries outside allowed Resources/ prefixes', async () => {
     const { resourcesDir } = installPackagedApp()
-    const manifestPath = join(resourcesDir, 'lanyd-template', ORCAD_TEMPLATE_MANIFEST_FILENAME)
+    const manifestPath = join(resourcesDir, 'lanyd-template', LANYD_TEMPLATE_MANIFEST_FILENAME)
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
     manifest.schemaVersion = 5
     manifest.packagedCommonPaths = {
-      [ORCAD_MOBILE_WEB_MANIFEST]: 'app.asar.unpacked/out/mobile-web/../../secret'
+      [LANYD_MOBILE_WEB_MANIFEST]: 'app.asar.unpacked/out/mobile-web/../../secret'
     }
     writeFileSync(manifestPath, JSON.stringify(manifest))
 
-    await expect(materializeOrcadArtifact(TARGET)).rejects.toThrow(
+    await expect(materializeLanydArtifact(TARGET)).rejects.toThrow(
       /invalid packagedCommonPaths entry/
     )
   })

@@ -1,15 +1,15 @@
-import { evaluateOrcadActivation, type OrcadActivationVerdict } from './lanyd-activation-gate'
-import { orcadActivationTransactionRoot } from './lanyd-activation-transaction'
-import type { OrcadReadinessParse } from '../install/lanyd-remote-launch'
+import { evaluateLanydActivation, type LanydActivationVerdict } from './lanyd-activation-gate'
+import { lanydActivationTransactionRoot } from './lanyd-activation-transaction'
+import type { LanydReadinessParse } from '../install/lanyd-remote-launch'
 import {
-  launchOrcadAndAwaitReadiness,
-  type OrcadLaunchOwnership,
-  type OrcadRemoteExecTarget
+  launchLanydAndAwaitReadiness,
+  type LanydLaunchOwnership,
+  type LanydRemoteExecTarget
 } from '../install/lanyd-remote-runtime-control'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 
-type CandidateLaunchTarget = Parameters<typeof launchOrcadAndAwaitReadiness>[0] &
-  OrcadRemoteExecTarget & {
+type CandidateLaunchTarget = Parameters<typeof launchLanydAndAwaitReadiness>[0] &
+  LanydRemoteExecTarget & {
     remoteHome: string
     nodePath: string
     userDataDir: string
@@ -18,21 +18,21 @@ type CandidateLaunchTarget = Parameters<typeof launchOrcadAndAwaitReadiness>[0] 
   }
 
 /** Rethrow unconfirmed SSH cleanup: it provides no candidate evidence and must never mean rejection. */
-export async function launchAndJudgeOrcadSlot(
+export async function launchAndJudgeLanydSlot(
   options: CandidateLaunchTarget,
   slot: { remoteInstallDir: string; fullVersion: string; buildHash: string }
 ): Promise<{
-  verdict: OrcadActivationVerdict
+  verdict: LanydActivationVerdict
   launchError: unknown
-  launchOwnership: OrcadLaunchOwnership
+  launchOwnership: LanydLaunchOwnership
   launchSpawnedPid: number | null
 }> {
-  let parsed: OrcadReadinessParse | null = null
+  let parsed: LanydReadinessParse | null = null
   let launchError: unknown
-  let launchOwnership: OrcadLaunchOwnership = 'blocked'
+  let launchOwnership: LanydLaunchOwnership = 'blocked'
   let launchSpawnedPid: number | null = null
   try {
-    const result = await launchOrcadAndAwaitReadiness(
+    const result = await launchLanydAndAwaitReadiness(
       {
         ...options,
         onLaunchOwnership: (ownership, spawnedPid) => {
@@ -47,7 +47,7 @@ export async function launchAndJudgeOrcadSlot(
         userDataDir: options.userDataDir,
         bindHost: options.bindHost,
         port: options.port,
-        activationRoot: orcadActivationTransactionRoot(options.host, options.remoteHome)
+        activationRoot: lanydActivationTransactionRoot(options.host, options.remoteHome)
       }
     )
     parsed = result
@@ -61,7 +61,7 @@ export async function launchAndJudgeOrcadSlot(
     }
     launchError = error
   }
-  const verdict = evaluateOrcadActivation(parsed?.state === 'ready' ? parsed.readiness : null, {
+  const verdict = evaluateLanydActivation(parsed?.state === 'ready' ? parsed.readiness : null, {
     buildHash: slot.buildHash,
     fullVersion: slot.fullVersion
   })

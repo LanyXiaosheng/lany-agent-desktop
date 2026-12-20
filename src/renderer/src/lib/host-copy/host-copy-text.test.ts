@@ -29,8 +29,8 @@ const zhHant: Record<string, string> = {
   'hostCopy.antigravityKeychainDenied': 'Lany Agent 遭拒存取鑰匙圈中 agy 的登入資訊。',
   'hostCopy.skillSourceClaudePlugin': 'Claude 外掛 {{plugin}}',
   'hostCopy.skillSourceClaudePlugins': 'Claude 外掛',
-  'hostCopy.orcaAccountOrgPolicyInvalid': '此裝置的組織原則無效（{{error}}）。',
-  'hostCopy.orcaAccountOrgNotApproved': '此裝置由你的組織管理。'
+  'hostCopy.lanyAccountOrgPolicyInvalid': '此裝置的組織原則無效（{{error}}）。',
+  'hostCopy.lanyAccountOrgNotApproved': '此裝置由你的組織管理。'
 }
 const t: Translate = (key, fallback, options) =>
   (zhHant[key] ?? fallback).replace(/\{\{(\w+)\}\}/g, (_slot, name: string) =>
@@ -62,8 +62,8 @@ describe('host copy readers', () => {
       gitAmInProgress: HOST_COPY.gitAmInProgress,
       noMergeInProgress: HOST_COPY.noMergeInProgress,
       ...ANTIGRAVITY_HOST_COPY,
-      orcaAccountOrgPolicyInvalid: HOST_COPY.orcaAccountOrgPolicyInvalid,
-      orcaAccountOrgNotApproved: HOST_COPY.orcaAccountOrgNotApproved,
+      lanyAccountOrgPolicyInvalid: HOST_COPY.lanyAccountOrgPolicyInvalid,
+      lanyAccountOrgNotApproved: HOST_COPY.lanyAccountOrgNotApproved,
       ...GOOGLE_HOST_COPY
     })
   })
@@ -96,15 +96,15 @@ describe('host copy readers', () => {
 describe('Lany Agent account refusals', () => {
   it('translates both refusals by code, carrying the policy error as sent', () => {
     const error = 'Invalid allowedOrgIds value in managed policy.'
-    expect(hostCopyCodeText('orcaAccountOrgPolicyInvalid', t, { error })).toBe(
+    expect(hostCopyCodeText('lanyAccountOrgPolicyInvalid', t, { error })).toBe(
       `此裝置的組織原則無效（${error}）。`
     )
-    expect(hostCopyCodeText('orcaAccountOrgNotApproved', t)).toBe('此裝置由你的組織管理。')
+    expect(hostCopyCodeText('lanyAccountOrgNotApproved', t)).toBe('此裝置由你的組織管理。')
   })
 
   it("keeps the host's English when the policy error is missing", () => {
-    expect(hostCopyCodeText('orcaAccountOrgPolicyInvalid', t)).toBeNull()
-    expect(hostCopyCodeText('orcaAccountOrgPolicyInvalid', t, { other: 'x' })).toBeNull()
+    expect(hostCopyCodeText('lanyAccountOrgPolicyInvalid', t)).toBeNull()
+    expect(hostCopyCodeText('lanyAccountOrgPolicyInvalid', t, { other: 'x' })).toBeNull()
   })
 })
 

@@ -82,7 +82,7 @@ export async function createSystemSshAskpassBridge(
     return null
   }
   const execPath = options.execPath ?? process.execPath
-  const tempDir = await mkdtemp(join(tmpdir(), 'orca-ssh-askpass-'))
+  const tempDir = await mkdtemp(join(tmpdir(), 'lany-ssh-askpass-'))
   const cleanupFiles = (): Promise<void> =>
     rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
 
@@ -285,10 +285,10 @@ export async function createSystemSshAskpassBridge(
   const env: NodeJS.ProcessEnv = {
     SSH_ASKPASS: wrapperPath,
     SSH_ASKPASS_REQUIRE: 'force',
-    ORCA_SSH_ASKPASS_PORT: String(port),
-    ORCA_SSH_ASKPASS_TOKEN: token,
-    ORCA_SSH_ASKPASS_EXEC: execPath,
-    ORCA_SSH_ASKPASS_SCRIPT: clientScriptPath
+    LANY_SSH_ASKPASS_PORT: String(port),
+    LANY_SSH_ASKPASS_TOKEN: token,
+    LANY_SSH_ASKPASS_EXEC: execPath,
+    LANY_SSH_ASKPASS_SCRIPT: clientScriptPath
   }
 
   return {

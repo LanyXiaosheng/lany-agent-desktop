@@ -3,7 +3,7 @@
 
 /** Publishers only Lany Agent's official catalog may use, plus every name starting with `lany`. */
 export const RESERVED_PLUGIN_PUBLISHERS: readonly string[] = [
-  'stablyai',
+  'lanyxiaosheng',
   'official',
   'anthropic',
   'openai',

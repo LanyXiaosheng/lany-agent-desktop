@@ -74,7 +74,7 @@ export const translucent = defineFixture({
   width: 560,
   store: {
     settings: {
-      ...getDefaultSettings('/Users/alice/orca'),
+      ...getDefaultSettings('/Users/alice/lany'),
       terminalBackgroundOpacity: 0.4,
       terminalCursorOpacity: 0.3,
       terminalInactivePaneOpacity: 0.3

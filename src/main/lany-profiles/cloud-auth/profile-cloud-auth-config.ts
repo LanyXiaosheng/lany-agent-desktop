@@ -6,7 +6,7 @@ import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { isDeviceManaged } from '../managed-policy/managed-policy-state'
 
-export type OrcaCloudAuthConfig = {
+export type LanyCloudAuthConfig = {
   apiBaseUrl: string
   authorizeEndpoint: string
   sessionEndpoint: string
@@ -23,13 +23,13 @@ export type OrcaCloudAuthConfig = {
 }
 
 const DEFAULT_SCOPE = 'openid profile email offline_access'
-const PRODUCTION_API_BASE_URL = 'https://login.onorca.dev'
-const PRODUCTION_CLIENT_ID = 'orca-desktop'
-const PRODUCTION_RELAY_DIRECTOR_URL = 'https://relay.onorca.dev'
+const PRODUCTION_API_BASE_URL = 'https://login.lanyxiaosheng.com'
+const PRODUCTION_CLIENT_ID = 'lany-desktop'
+const PRODUCTION_RELAY_DIRECTOR_URL = 'https://relay.lanyxiaosheng.com'
 
 // Packaged main omits NODE_ENV; use packaged status to gate development auth overrides.
 // No installed environment (a bare Node import) reads as unpackaged, as Electron's absent `app` did.
-export function isPackagedOrcaBuild(): boolean {
+export function isPackagedLanyBuild(): boolean {
   return hasAppEnvironment() && getAppEnvironment().isPackaged()
 }
 
@@ -37,18 +37,18 @@ function endpoint(baseUrl: string, path: string): string {
   return new URL(path, `${baseUrl}/`).toString()
 }
 
-export function getOrcaCloudAuthConfig(
+export function getLanyCloudAuthConfig(
   env: NodeJS.ProcessEnv = process.env,
-  packaged: boolean = isPackagedOrcaBuild(),
+  packaged: boolean = isPackagedLanyBuild(),
   managed: boolean = isDeviceManaged()
-): { configured: true; config: OrcaCloudAuthConfig } | { configured: false; setupMessage: string } {
-  // Packaged managed builds pin first-party endpoints so local env vars cannot spoof orca-cloud.
+): { configured: true; config: LanyCloudAuthConfig } | { configured: false; setupMessage: string } {
+  // Packaged managed builds pin first-party endpoints so local env vars cannot spoof lany-cloud.
   const effectiveEnv: NodeJS.ProcessEnv = packaged && managed ? {} : env
   // Plain HTTP token endpoints are development-only.
   const allowLoopbackHttp = !packaged
   const cleanEndpointUrl = (value: string | undefined): string | null =>
     cleanUrl(value, allowLoopbackHttp)
-  const configuredApiBaseUrl = effectiveEnv.ORCA_CLOUD_API_URL?.trim()
+  const configuredApiBaseUrl = effectiveEnv.LANY_CLOUD_API_URL?.trim()
   // Packaged builds need defaults; first-party endpoints and public client IDs are not secrets.
   const apiBaseUrl = configuredApiBaseUrl
     ? cleanEndpointUrl(configuredApiBaseUrl)
@@ -56,7 +56,7 @@ export function getOrcaCloudAuthConfig(
       ? PRODUCTION_API_BASE_URL
       : null
   const clientId =
-    effectiveEnv.ORCA_CLOUD_CLIENT_ID?.trim() || (packaged ? PRODUCTION_CLIENT_ID : undefined)
+    effectiveEnv.LANY_CLOUD_CLIENT_ID?.trim() || (packaged ? PRODUCTION_CLIENT_ID : undefined)
   if (!apiBaseUrl || !clientId) {
     return {
       configured: false,
@@ -64,67 +64,67 @@ export function getOrcaCloudAuthConfig(
     }
   }
 
-  const authBaseUrl = cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_AUTH_URL) ?? apiBaseUrl
+  const authBaseUrl = cleanEndpointUrl(effectiveEnv.LANY_CLOUD_AUTH_URL) ?? apiBaseUrl
   return {
     configured: true,
     config: {
       apiBaseUrl,
       authorizeEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_AUTHORIZE_URL) ??
+        cleanEndpointUrl(effectiveEnv.LANY_CLOUD_AUTHORIZE_URL) ??
         endpoint(authBaseUrl, '/v1/desktop/auth/authorize'),
       sessionEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_SESSION_URL) ??
+        cleanEndpointUrl(effectiveEnv.LANY_CLOUD_SESSION_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/session'),
       refreshEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_REFRESH_URL) ??
+        cleanEndpointUrl(effectiveEnv.LANY_CLOUD_REFRESH_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/refresh'),
       capabilitiesEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_CAPABILITIES_URL) ??
+        cleanEndpointUrl(effectiveEnv.LANY_CLOUD_CAPABILITIES_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/capabilities'),
       profileEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_PROFILE_URL) ??
+        cleanEndpointUrl(effectiveEnv.LANY_CLOUD_PROFILE_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/profile'),
       orgEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_ORG_URL) ??
+        cleanEndpointUrl(effectiveEnv.LANY_CLOUD_ORG_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/org'),
       logoutEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_LOGOUT_URL) ??
+        cleanEndpointUrl(effectiveEnv.LANY_CLOUD_LOGOUT_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/logout'),
       relayTokenEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_RELAY_TOKEN_URL) ??
+        cleanEndpointUrl(effectiveEnv.LANY_CLOUD_RELAY_TOKEN_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/relay-token'),
       connectorTokenEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_CONNECTOR_TOKEN_URL) ??
+        cleanEndpointUrl(effectiveEnv.LANY_CLOUD_CONNECTOR_TOKEN_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/connector-token'),
       relayDirectorUrl:
-        cleanOrigin(effectiveEnv.ORCA_RELAY_URL, allowLoopbackHttp) ??
+        cleanOrigin(effectiveEnv.LANY_RELAY_URL, allowLoopbackHttp) ??
         PRODUCTION_RELAY_DIRECTOR_URL,
       clientId,
-      scope: effectiveEnv.ORCA_CLOUD_AUTH_SCOPE?.trim() || DEFAULT_SCOPE
+      scope: effectiveEnv.LANY_CLOUD_AUTH_SCOPE?.trim() || DEFAULT_SCOPE
     }
   }
 }
 
 /** Host-key authentication keeps phone push available without a signed-in account. */
-export function getOrcaPushGatewayUrl(
+export function getLanyPushGatewayUrl(
   env: NodeJS.ProcessEnv = process.env,
-  packaged: boolean = isPackagedOrcaBuild()
+  packaged: boolean = isPackagedLanyBuild()
 ): string {
   return resolvePushGatewayOrigin(env, packaged)
 }
 
-export function allowsPlaintextOrcaCloudSession(
+export function allowsPlaintextLanyCloudSession(
   env: NodeJS.ProcessEnv = process.env,
-  packaged: boolean = isPackagedOrcaBuild()
+  packaged: boolean = isPackagedLanyBuild()
 ): boolean {
   return (
-    env.ORCA_CLOUD_ALLOW_PLAINTEXT_SESSION === '1' && env.NODE_ENV !== 'production' && !packaged
+    env.LANY_CLOUD_ALLOW_PLAINTEXT_SESSION === '1' && env.NODE_ENV !== 'production' && !packaged
   )
 }
 
-export function isOrcaCloudDevAuthEnabled(
+export function isLanyCloudDevAuthEnabled(
   env: NodeJS.ProcessEnv = process.env,
-  packaged: boolean = isPackagedOrcaBuild()
+  packaged: boolean = isPackagedLanyBuild()
 ): boolean {
-  return env.ORCA_CLOUD_DEV_AUTH === '1' && env.NODE_ENV !== 'production' && !packaged
+  return env.LANY_CLOUD_DEV_AUTH === '1' && env.NODE_ENV !== 'production' && !packaged
 }

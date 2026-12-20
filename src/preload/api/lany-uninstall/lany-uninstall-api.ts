@@ -1,22 +1,22 @@
 import type {
-  OrcaUninstallCommitPlanResult,
-  OrcaUninstallFinishAction,
-  OrcaUninstallPlan,
-  OrcaUninstallRunStepArgs,
-  OrcaUninstallStep
+  LanyUninstallCommitPlanResult,
+  LanyUninstallFinishAction,
+  LanyUninstallPlan,
+  LanyUninstallRunStepArgs,
+  LanyUninstallStep
 } from '../../../shared/uninstall/lany-uninstall-types'
 
-export type OrcaUninstallApi = {
+export type LanyUninstallApi = {
   /** Reopening Settings replays the result of a completed cleanup. */
-  getPlan: () => Promise<OrcaUninstallPlan & { completed?: true }>
+  getPlan: () => Promise<LanyUninstallPlan & { completed?: true }>
   /** Revalidate and run the entire confirmed plan, or ask to reconfirm. */
   commitPlan: (
     planId: string,
-    onProgress: (plan: OrcaUninstallPlan, step: OrcaUninstallStep) => void
-  ) => Promise<OrcaUninstallCommitPlanResult>
+    onProgress: (plan: LanyUninstallPlan, step: LanyUninstallStep) => void
+  ) => Promise<LanyUninstallCommitPlanResult>
   /** Runs one step and returns the whole plan with that step's entries updated. */
   runStep: (
-    args: OrcaUninstallRunStepArgs & { planId: string }
-  ) => Promise<OrcaUninstallCommitPlanResult>
-  finish: (action: OrcaUninstallFinishAction, planId: string) => Promise<OrcaUninstallPlan | null>
+    args: LanyUninstallRunStepArgs & { planId: string }
+  ) => Promise<LanyUninstallCommitPlanResult>
+  finish: (action: LanyUninstallFinishAction, planId: string) => Promise<LanyUninstallPlan | null>
 }

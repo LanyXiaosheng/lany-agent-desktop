@@ -59,7 +59,7 @@ export function getDefaultSeedSource(env = process.env, platform = process.platf
   if (profileHasState(devProfile)) {
     return devProfile
   }
-  return path.join(getAppDataDir(env, platform), 'orca')
+  return path.join(getAppDataDir(env, platform), 'lany')
 }
 
 async function readProfileStateDatabaseDomains(databasePath) {
@@ -222,7 +222,7 @@ async function main() {
   const repoRoot = path.resolve(import.meta.dirname, '../../../..')
   const targetDir = path.resolve(
     options.to ??
-      resolveDevProfile({ repoRoot, instanceKey: process.env.ORCA_DEV_INSTANCE_KEY }).userDataPath
+      resolveDevProfile({ repoRoot, instanceKey: process.env.LANY_DEV_INSTANCE_KEY }).userDataPath
   )
   const sourceDir = path.resolve(options.from ?? getDefaultSeedSource())
   if (options.reset && existsSync(targetDir)) {

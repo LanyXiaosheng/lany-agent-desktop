@@ -23,14 +23,14 @@ import type { AutomationService } from '../../../automations/automation-service'
 import type { RuntimeAutomationController } from '../../integrations/automations/runtime-automation-controller'
 import type { RuntimeAutomationBatchUpdate } from '../../integrations/automations/runtime-automation-batch-update'
 import type { AutomationBatchUpdateResult } from '../../../persistence/scheduling-automations/automation-definition-update'
-import { OrcaRuntimeWithCrewOperations } from './crew-operations'
+import { LanyRuntimeWithCrewOperations } from './crew-operations'
 
 /** A desktop scheduler made with the bot subsystems; it holds the IPC's probe lease until then. */
 type DeferredAutomationScheduler = Pick<AutomationService, 'externalProbePriority'> & {
   load(): Promise<unknown>
 }
 
-export abstract class OrcaRuntimeWithAutomationApiOperations extends OrcaRuntimeWithCrewOperations {
+export abstract class LanyRuntimeWithAutomationApiOperations extends LanyRuntimeWithCrewOperations {
   abstract notifyAutomationsChanged(payload?: AutomationsChangedPayload): void
 
   private deferredAutomations: DeferredAutomationScheduler | null = null

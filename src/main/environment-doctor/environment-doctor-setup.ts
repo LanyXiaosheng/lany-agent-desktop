@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import type { EnvironmentDoctorCheck } from '../../shared/workspace-setup/environment-doctor/environment-doctor-types'
-import { parseOrcaYaml } from '../../shared/workspace-setup/lany-yaml'
+import { parseLanyYaml } from '../../shared/workspace-setup/lany-yaml'
 import {
   check,
   PROBE_TIMEOUT_MS,
@@ -12,7 +12,7 @@ import {
 import type { GitCheckoutProbe } from './environment-doctor-git'
 
 // Lany Agent writes .cmd or .sh on Windows depending on the script's shell, so look for both.
-const SETUP_RUNNER_NAMES = ['orca/setup-runner.sh', 'orca/setup-runner.cmd'] as const
+const SETUP_RUNNER_NAMES = ['lany/setup-runner.sh', 'lany/setup-runner.cmd'] as const
 
 export async function checkSetup(
   deps: EnvironmentDoctorDeps,
@@ -25,7 +25,7 @@ export async function checkSetup(
   }
 ): Promise<EnvironmentDoctorCheck[]> {
   const yaml = await context.readRepoFile('lany.yaml')
-  const script = yaml ? parseOrcaYaml(yaml)?.scripts.setup?.trim() : undefined
+  const script = yaml ? parseLanyYaml(yaml)?.scripts.setup?.trim() : undefined
   if (!script) {
     return [
       context.impliesInstall
@@ -102,7 +102,7 @@ async function setupRunnerExists(root: string, deps: EnvironmentDoctorDeps): Pro
   return false
 }
 
-/** ORCA_ROOT_PATH is the primary checkout; a linked worktree's common dir is <primary>/.git. */
+/** LANY_ROOT_PATH is the primary checkout; a linked worktree's common dir is <primary>/.git. */
 function primaryCheckout(root: string, checkout: GitCheckoutProbe): string {
   if (checkout.kind !== 'checkout' || !/[\\/]\.git$/.test(checkout.commonDir)) {
     return root

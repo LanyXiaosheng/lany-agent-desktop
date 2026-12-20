@@ -109,13 +109,13 @@ const KNOWN_CLI_DETAILS: {
   },
   {
     test: /(.+) exists but is not an Lany Agent launcher script\.?$/,
-    key: 'auto.lib.cli.detail.notOrcaLauncherScript',
+    key: 'auto.lib.cli.detail.notLanyLauncherScript',
     fallback: '{{path}} exists but is not a Lany Agent launcher script.',
     vars: (match) => ({ path: match?.[1] ?? '' })
   },
   {
     test: /(.+) exists but is not an Lany Agent symlink\.?$/,
-    key: 'auto.lib.cli.detail.notOrcaSymlink',
+    key: 'auto.lib.cli.detail.notLanySymlink',
     fallback: '{{path}} exists but is not a Lany Agent symlink.',
     vars: (match) => ({ path: match?.[1] ?? '' })
   },
@@ -172,7 +172,7 @@ function stripElectronInvokePrefix(raw: string): string {
 /** Path may be blank when status is still resolving — keep a usable command token. */
 function registerPathToken(raw: string | undefined): string {
   const trimmed = raw?.trim() ?? ''
-  return trimmed.length > 0 ? trimmed : 'orca'
+  return trimmed.length > 0 ? trimmed : 'lany'
 }
 
 /** Map stable English "Register … to use Lany Agent from …" status details. */

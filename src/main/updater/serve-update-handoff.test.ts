@@ -26,7 +26,7 @@ describe('serve update handoff', () => {
     vi.resetModules()
     appMock.getVersion.mockReturnValue('1.0.51')
     appMock.quit.mockReset()
-    root = mkdtempSync(join(tmpdir(), 'orca-serve-handoff-'))
+    root = mkdtempSync(join(tmpdir(), 'lany-serve-handoff-'))
     getCanonicalUserDataPathMock.mockReturnValue(root)
     process.env[SERVE_UPDATE_HANDOFF_PATH_ENV] = getServeUpdateHandoffPath(root)
   })
@@ -134,11 +134,11 @@ describe('serve update handoff', () => {
       const profile = join(root, 'Lany Agent')
       mkdirSync(profile)
       // Case-sensitive volumes have no second spelling to accept.
-      if (!existsSync(join(root, 'orca'))) {
+      if (!existsSync(join(root, 'lany'))) {
         context.skip()
       }
       getCanonicalUserDataPathMock.mockReturnValue(profile)
-      process.env[SERVE_UPDATE_HANDOFF_PATH_ENV] = getServeUpdateHandoffPath(join(root, 'orca'))
+      process.env[SERVE_UPDATE_HANDOFF_PATH_ENV] = getServeUpdateHandoffPath(join(root, 'lany'))
       const { hasServeUpdateSupervisor, requestServeUpdateHandoff } =
         await import('./serve-update-handoff')
 

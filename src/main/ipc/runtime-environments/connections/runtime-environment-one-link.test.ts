@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/lany-profiles/lany-profiles'
+import { createDefaultLocalLanyProfile } from '../../../../shared/lany-profiles/lany-profiles'
 import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { runtimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
 import { initializeActiveTeamProfile } from '../../../lany-profiles/cloud-auth/active-team-capabilities'
@@ -21,7 +21,7 @@ import { teammateViewOwner } from '../../../../shared/workspace/identity/teammat
 afterEach(() => {
   vi.unstubAllEnvs()
   // Test files share this process: leave no signed-in account behind.
-  initializeActiveTeamProfile('/orca-one-link', createDefaultLocalOrcaProfile(1))(undefined)
+  initializeActiveTeamProfile('/lany-one-link', createDefaultLocalLanyProfile(1))(undefined)
 })
 
 const credential = { kind: 'token' as const, deviceToken: 'token' }
@@ -51,7 +51,7 @@ function signInWithRelayOneLink(on: boolean): void {
     email: 'r@example.test',
     linkedAt: 1
   }
-  initializeActiveTeamProfile('/orca-one-link', { ...createDefaultLocalOrcaProfile(1), cloud })({
+  initializeActiveTeamProfile('/lany-one-link', { ...createDefaultLocalLanyProfile(1), cloud })({
     accessToken: 'access',
     refreshToken: 'refresh',
     expiresAt: 2,
@@ -67,8 +67,8 @@ const allowed = () => ({
 })
 
 it('decides one link: off by default, the cloud flag for Relay hosts only, the local kill over all', () => {
-  vi.stubEnv('ORCA_TEST_REMOTE_RUNTIME_ONE_LINK', '')
-  vi.stubEnv('ORCA_DISABLE_REMOTE_RUNTIME_ONE_LINK', '')
+  vi.stubEnv('LANY_TEST_REMOTE_RUNTIME_ONE_LINK', '')
+  vi.stubEnv('LANY_DISABLE_REMOTE_RUNTIME_ONE_LINK', '')
   signInWithRelayOneLink(false)
   expect(allowed()).toEqual({ relay: false, direct: false, wsl: false })
 
@@ -76,12 +76,12 @@ it('decides one link: off by default, the cloud flag for Relay hosts only, the l
   expect(allowed()).toEqual({ relay: true, direct: false, wsl: false })
 
   signInWithRelayOneLink(false)
-  vi.stubEnv('ORCA_TEST_REMOTE_RUNTIME_ONE_LINK', '1')
+  vi.stubEnv('LANY_TEST_REMOTE_RUNTIME_ONE_LINK', '1')
   // A WSL host's open browser pane socket is what holds it awake: never one link.
   expect(allowed()).toEqual({ relay: true, direct: true, wsl: false })
 
   signInWithRelayOneLink(true)
-  vi.stubEnv('ORCA_DISABLE_REMOTE_RUNTIME_ONE_LINK', '1')
+  vi.stubEnv('LANY_DISABLE_REMOTE_RUNTIME_ONE_LINK', '1')
   expect(allowed()).toEqual({ relay: false, direct: false, wsl: false })
 })
 

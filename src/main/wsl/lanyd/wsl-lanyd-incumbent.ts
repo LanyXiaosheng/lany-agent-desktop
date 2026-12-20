@@ -2,72 +2,72 @@
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import { ORCAD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import { LANYD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import {
-  type OrcadTerminalCensus,
-  UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+  type LanydTerminalCensus,
+  UNVERIFIABLE_LANYD_TERMINAL_CENSUS
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { probeActiveOrcadReadiness } from '../../managed-server/activation/lanyd-active-readiness'
-import { orcadBoundPort } from '../../managed-server/lifecycle/lanyd-managed-bound-port'
-import { managedOrcadInstallDir } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
-import { wakeStoppedManagedOrcad } from '../../managed-server/lifecycle/lanyd-managed-wake'
-import type { OrcadRemoteContext } from '../../managed-server/install/lanyd-remote-context'
+import { probeActiveLanydReadiness } from '../../managed-server/activation/lanyd-active-readiness'
+import { lanydBoundPort } from '../../managed-server/lifecycle/lanyd-managed-bound-port'
+import { managedLanydInstallDir } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
+import { wakeStoppedManagedLanyd } from '../../managed-server/lifecycle/lanyd-managed-wake'
+import type { LanydRemoteContext } from '../../managed-server/install/lanyd-remote-context'
 import {
   slotProvenStopped,
-  type OrcadSlotOptions
+  type LanydSlotOptions
 } from '../../managed-server/activation/lanyd-recovery-slot'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { readRemoteOrcadBuildHash } from '../../managed-server/install/lanyd-remote-build-hash'
+import { readRemoteLanydBuildHash } from '../../managed-server/install/lanyd-remote-build-hash'
 import {
-  requestOrcadTerminalCensus,
-  type OrcadTerminalCensusRequestOptions
+  requestLanydTerminalCensus,
+  type LanydTerminalCensusRequestOptions
 } from '../../managed-server/lifecycle/lanyd-terminal-census-client'
 import { updateTerminalCounts } from '../../managed-server/activation/lanyd-fenced-stop'
-import { tunneledOrcadPairingCode } from '../../managed-server/lifecycle/lanyd-tunneled-pairing'
+import { tunneledLanydPairingCode } from '../../managed-server/lifecycle/lanyd-tunneled-pairing'
 import type { StartedPortForward } from '../../ssh/port-forwarding/ssh-port-forward-provider'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
-import { listenWslOrcadStdioBridge } from './wsl-lanyd-stdio-bridge'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
+import { listenWslLanydStdioBridge } from './wsl-lanyd-stdio-bridge'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 
-export type WslOrcadIncumbent = {
-  census: OrcadTerminalCensus
+export type WslLanydIncumbent = {
+  census: LanydTerminalCensus
   /** The incumbent's proven readiness; null when it could not be started or proven. */
   readiness: ServeReadiness | null
   /** Recount without wake and close terminal admission before activation stops the incumbent; unreadable never means zero. */
-  recount: (admissionFenceId?: string) => Promise<OrcadTerminalCensus>
+  recount: (admissionFenceId?: string) => Promise<LanydTerminalCensus>
   /** Reopens the admission `recount` closed, when the incumbent keeps running. */
   releaseAdmission: (admissionFenceId?: string) => Promise<void>
 }
 
 type IncumbentArgs = {
-  context: OrcadRemoteContext<WslOrcadHostTarget>
-  slot: OrcadSlotOptions
+  context: LanydRemoteContext<WslLanydHostTarget>
+  slot: LanydSlotOptions
   /** This desktop's enrolled pairing; null before its first pairing. */
   paired?: PairingOffer | null
   /** The staged candidate, whose runtime can read owner records if the incumbent's broke (#52171). */
   candidateVersion?: string
 }
 
-const UNREADABLE: WslOrcadIncumbent = {
-  census: UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+const UNREADABLE: WslLanydIncumbent = {
+  census: UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
   readiness: null,
-  recount: async () => UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+  recount: async () => UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
   releaseAdmission: async () => {}
 }
 
 /** An incumbent never woken has no daemon to ask; say which check stopped it, not that the daemon was silent. */
-function unreadableBecause(because: string): WslOrcadIncumbent {
+function unreadableBecause(because: string): WslLanydIncumbent {
   const census = {
-    ...UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+    ...UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
     unansweredBecause: because
   }
   return { ...UNREADABLE, census, recount: async () => census }
 }
 
 function wakeBlockedReason(
-  wake: Awaited<ReturnType<typeof wakeStoppedManagedOrcad>>,
+  wake: Awaited<ReturnType<typeof wakeStoppedManagedLanyd>>,
   version: string
 ): string | null {
   if (wake.outcome === 'unverifiable') {
@@ -82,40 +82,40 @@ function wakeBlockedReason(
   return wake.outcome === 'recovery-refused' ? wake.reason : null
 }
 
-export type WslOrcadIncumbentDependencies = {
-  wake: typeof wakeStoppedManagedOrcad
-  probe: typeof probeActiveOrcadReadiness
-  readBuildHash: typeof readRemoteOrcadBuildHash
+export type WslLanydIncumbentDependencies = {
+  wake: typeof wakeStoppedManagedLanyd
+  probe: typeof probeActiveLanydReadiness
+  readBuildHash: typeof readRemoteLanydBuildHash
   listen: (
-    transport: OrcadHostTransport,
+    transport: LanydHostTransport,
     remotePort: number,
-    target: WslOrcadHostTarget
+    target: WslLanydHostTarget
   ) => Promise<StartedPortForward>
-  census: typeof requestOrcadTerminalCensus
+  census: typeof requestLanydTerminalCensus
   provenStopped: typeof slotProvenStopped
 }
 
-const DEFAULT_DEPENDENCIES: WslOrcadIncumbentDependencies = {
-  wake: wakeStoppedManagedOrcad,
-  probe: probeActiveOrcadReadiness,
-  readBuildHash: readRemoteOrcadBuildHash,
+const DEFAULT_DEPENDENCIES: WslLanydIncumbentDependencies = {
+  wake: wakeStoppedManagedLanyd,
+  probe: probeActiveLanydReadiness,
+  readBuildHash: readRemoteLanydBuildHash,
   listen: (transport, remotePort, target) =>
-    listenWslOrcadStdioBridge(transport, {
+    listenWslLanydStdioBridge(transport, {
       environmentId: target.id,
       distro: target.distro,
       remotePort,
       localPort: 0,
       label: `Lany Agent server in WSL: ${target.label} (update check)`
     }),
-  census: requestOrcadTerminalCensus,
+  census: requestLanydTerminalCensus,
   provenStopped: slotProvenStopped
 }
 
 /** Wake reboot/idle-stopped incumbent, census its daemon, then close the temporary bridge before returning. */
-export async function readWslOrcadIncumbent(
+export async function readWslLanydIncumbent(
   args: IncumbentArgs,
-  dependencies: WslOrcadIncumbentDependencies = DEFAULT_DEPENDENCIES
-): Promise<WslOrcadIncumbent> {
+  dependencies: WslLanydIncumbentDependencies = DEFAULT_DEPENDENCIES
+): Promise<WslLanydIncumbent> {
   const record = args.context.activationRecord
   const activatedAt = record.activatedAt ? Date.parse(record.activatedAt) : Number.NaN
   if (!record.active || !Number.isFinite(activatedAt) || activatedAt < 0) {
@@ -127,7 +127,7 @@ export async function readWslOrcadIncumbent(
     if (wake.outcome === 'started') {
       readiness = wake.readiness
     } else if (wake.outcome === 'serving') {
-      const remoteInstallDir = managedOrcadInstallDir(args.context, record.active)
+      const remoteInstallDir = managedLanydInstallDir(args.context, record.active)
       readiness = await dependencies.probe(
         { ...args.slot, remoteInstallDir },
         {
@@ -158,12 +158,12 @@ async function stoppedIncumbent(
   args: IncumbentArgs,
   version: string,
   error: unknown,
-  dependencies: WslOrcadIncumbentDependencies
-): Promise<WslOrcadIncumbent> {
-  const remoteDir = managedOrcadInstallDir(args.context, version)
-  // A live data-root owner (e.g. orcad_instance_lock_held) means the incumbent survived its PID record.
+  dependencies: WslLanydIncumbentDependencies
+): Promise<WslLanydIncumbent> {
+  const remoteDir = managedLanydInstallDir(args.context, version)
+  // A live data-root owner (e.g. lanyd_instance_lock_held) means the incumbent survived its PID record.
   const fallback = args.candidateVersion
-    ? [managedOrcadInstallDir(args.context, args.candidateVersion)]
+    ? [managedLanydInstallDir(args.context, args.candidateVersion)]
     : []
   const provenStopped = (): Promise<boolean> =>
     dependencies.provenStopped(args.slot, remoteDir, fallback)
@@ -174,8 +174,8 @@ async function stoppedIncumbent(
   } catch {
     return UNREADABLE
   }
-  const census: OrcadTerminalCensus = {
-    ...UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+  const census: LanydTerminalCensus = {
+    ...UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
     inProcessSessions: 0,
     incumbentStopped: true,
     unansweredBecause: `lanyd ${version} is not running and could not be started: ${launchFailureSummary(error)}`
@@ -185,7 +185,7 @@ async function stoppedIncumbent(
     readiness: null,
     // The activation recounts under its fence; another client may have started the slot since.
     recount: async () =>
-      (await provenStopped().catch(() => false)) ? census : UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+      (await provenStopped().catch(() => false)) ? census : UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
     releaseAdmission: async () => {}
   }
 }
@@ -204,22 +204,22 @@ async function countIncumbentTerminals(
   args: IncumbentArgs,
   readiness: ServeReadiness,
   activatedAt: number,
-  dependencies: WslOrcadIncumbentDependencies,
-  options: OrcadTerminalCensusRequestOptions
-): Promise<OrcadTerminalCensus> {
+  dependencies: WslLanydIncumbentDependencies,
+  options: LanydTerminalCensusRequestOptions
+): Promise<LanydTerminalCensus> {
   let forward: StartedPortForward | null = null
   try {
     forward = await dependencies.listen(
       args.slot.conn,
-      orcadBoundPort(readiness) ?? ORCAD_MANAGED_REMOTE_PORT,
+      lanydBoundPort(readiness) ?? LANYD_MANAGED_REMOTE_PORT,
       args.context.target
     )
     // Use enrolled grants; startup offers would enroll a fresh device on every census.
     const offer = parsePairingCode(
-      tunneledOrcadPairingCode(readiness, forward.entry.localPort, args.paired)
+      tunneledLanydPairingCode(readiness, forward.entry.localPort, args.paired)
     )
     if (!offer) {
-      return UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+      return UNVERIFIABLE_LANYD_TERMINAL_CENSUS
     }
     return await dependencies.census(
       pairedRuntimeConnectionFromOffer(offer),
@@ -228,7 +228,7 @@ async function countIncumbentTerminals(
       options
     )
   } catch {
-    return UNVERIFIABLE_ORCAD_TERMINAL_CENSUS
+    return UNVERIFIABLE_LANYD_TERMINAL_CENSUS
   } finally {
     await forward?.close().catch(() => {})
   }

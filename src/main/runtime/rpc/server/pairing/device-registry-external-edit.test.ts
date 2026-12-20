@@ -12,7 +12,7 @@ import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
 let dir: string
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-device-registry-edit-'))
+  dir = mkdtempSync(join(tmpdir(), 'lany-device-registry-edit-'))
 })
 
 afterEach(() => {

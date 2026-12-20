@@ -10,7 +10,7 @@ is_owned_link() {
   [ -L "$link" ] || return 1
   local link_target candidate candidate_target
   link_target="$(readlink -f -- "$link" 2>/dev/null || true)"
-  for candidate in /opt/Orca/resources/bin/lany-ide /opt/lany-ide/resources/bin/lany-ide /opt/orca/resources/bin/lany-ide; do
+  for candidate in /opt/Lany/resources/bin/lany-ide /opt/lany-ide/resources/bin/lany-ide /opt/lany/resources/bin/lany-ide; do
     candidate_target="$(readlink -f -- "$candidate" 2>/dev/null || true)"
     if [ -n "$candidate_target" ] && [ "$link_target" = "$candidate_target" ]; then
       return 0
@@ -19,7 +19,7 @@ is_owned_link() {
   return 1
 }
 
-for dir in /opt/Orca /opt/lany-ide /opt/orca; do
+for dir in /opt/Lany /opt/lany-ide /opt/lany; do
   # Never harden through a symlinked install root: chmod would dereference it and
   # strip permissions on whatever the link points at, outside the package tree.
   if [ -d "$dir" ] && [ ! -L "$dir" ]; then

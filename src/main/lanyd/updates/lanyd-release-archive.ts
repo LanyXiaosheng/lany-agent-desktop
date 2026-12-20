@@ -5,36 +5,36 @@ import {
   isValidAppVersion
 } from '../../../shared/app-lifecycle/identity/app-version'
 import {
-  ORCAD_NODE_RUNTIME_DIR_PREFIX,
-  ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE,
-  ORCAD_RUNTIMES_DIRNAME,
-  ORCAD_VERSION_FILENAME
+  LANYD_NODE_RUNTIME_DIR_PREFIX,
+  LANYD_NODE_RUNTIME_MARKER_FILENAME,
+  LANYD_NODE_RUNTIME_POSIX_EXECUTABLE,
+  LANYD_RUNTIMES_DIRNAME,
+  LANYD_VERSION_FILENAME
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import {
-  ORCAD_REMOTE_DIRNAME,
-  parseOrcadServerTarballManifest
+  LANYD_REMOTE_DIRNAME,
+  parseLanydServerTarballManifest
 } from '../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
 import {
   fetchWithVerifiedRedirects,
-  orcadLinuxServerAssetName,
-  resolveOrcadReleaseBaseUrl,
-  type OrcadReleaseTarget
+  lanydLinuxServerAssetName,
+  resolveLanydReleaseBaseUrl,
+  type LanydReleaseTarget
 } from './lanyd-release-source'
 import { streamAndHashDownload } from './lanyd-release-stream'
-import { extractVerifiedOrcadTar } from './lanyd-release-tar'
+import { extractVerifiedLanydTar } from './lanyd-release-tar'
 
-const ORCAD_STAGING_DIR_PREFIX = '.staging-'
+const LANYD_STAGING_DIR_PREFIX = '.staging-'
 const MAX_VERSION_FILE_BYTES = 4 * 1024
 const SHA256_PATTERN = /^[a-f0-9]{64}$/
 const FULL_VERSION_PATTERN = /^\d+\.\d+\.\d+\+[a-f0-9]{12}$/
 
-export type ExtractedOrcadRelease =
+export type ExtractedLanydRelease =
   | {
       runtime: 'node'
       stagingDir: string
       topDir: string
-      orcadDir: string
+      lanydDir: string
       appVersion: string
       fullVersion: string
       nodeVersion: string
@@ -45,7 +45,7 @@ export type ExtractedOrcadRelease =
       runtime: 'standalone-bun'
       stagingDir: string
       topDir: string
-      orcadDir: string
+      lanydDir: string
       appVersion: string
       fullVersion: string
       nodeVersion?: undefined
@@ -54,16 +54,16 @@ export type ExtractedOrcadRelease =
     }
 
 // Run under the profile's updater owner, before it hands out any scratch paths.
-export async function cleanupStaleOrcadStagingDirs(
+export async function cleanupStaleLanydStagingDirs(
   userDataPath: string,
   signal?: AbortSignal
 ): Promise<void> {
   signal?.throwIfAborted()
-  const remoteRoot = join(userDataPath, ORCAD_REMOTE_DIRNAME)
+  const remoteRoot = join(userDataPath, LANYD_REMOTE_DIRNAME)
   const entries = await readdir(remoteRoot, { withFileTypes: true }).catch(() => [])
   for (const entry of entries) {
     signal?.throwIfAborted()
-    if (entry.isDirectory() && entry.name.startsWith(ORCAD_STAGING_DIR_PREFIX)) {
+    if (entry.isDirectory() && entry.name.startsWith(LANYD_STAGING_DIR_PREFIX)) {
       await rm(join(remoteRoot, entry.name), { recursive: true, force: true }).catch(
         () => undefined
       )
@@ -81,21 +81,21 @@ async function readReleaseMarker(path: string, signal?: AbortSignal): Promise<st
   return readFile(path, { encoding: 'utf8', signal })
 }
 
-export async function downloadAndExtractOrcadRelease(options: {
+export async function downloadAndExtractLanydRelease(options: {
   userDataPath: string
-  release: OrcadReleaseTarget
+  release: LanydReleaseTarget
   baseUrlOverride?: string
   onProgress?: (percent: number) => void
   signal?: AbortSignal
   inactivityTimeoutMs?: number
   fetcher?: typeof fetch
-}): Promise<ExtractedOrcadRelease> {
-  const { fixtureOrigin } = resolveOrcadReleaseBaseUrl(options.baseUrlOverride)
+}): Promise<ExtractedLanydRelease> {
+  const { fixtureOrigin } = resolveLanydReleaseBaseUrl(options.baseUrlOverride)
   const { release, signal } = options
   signal?.throwIfAborted()
-  const remoteRoot = join(options.userDataPath, ORCAD_REMOTE_DIRNAME)
+  const remoteRoot = join(options.userDataPath, LANYD_REMOTE_DIRNAME)
   await mkdir(remoteRoot, { recursive: true, mode: 0o700 })
-  const stagingDir = await mkdtemp(join(remoteRoot, ORCAD_STAGING_DIR_PREFIX))
+  const stagingDir = await mkdtemp(join(remoteRoot, LANYD_STAGING_DIR_PREFIX))
   const archivePath = join(stagingDir, 'release.tar.gz')
   const extractDir = join(stagingDir, 'extracted')
 
@@ -128,20 +128,20 @@ export async function downloadAndExtractOrcadRelease(options: {
 
     signal?.throwIfAborted()
     await mkdir(extractDir, { mode: 0o700 })
-    await extractVerifiedOrcadTar(archivePath, join(stagingDir, 'release.tar'), extractDir, signal)
+    await extractVerifiedLanydTar(archivePath, join(stagingDir, 'release.tar'), extractDir, signal)
 
     const entries = await readdir(extractDir, { withFileTypes: true })
     if (entries.length !== 1 || !entries[0].isDirectory()) {
       throw new Error(`Expected one top-level directory in ${release.assetName}.`)
     }
     const topDir = join(extractDir, entries[0].name)
-    const versionInfo = parseOrcadServerTarballManifest(
+    const versionInfo = parseLanydServerTarballManifest(
       await readReleaseMarker(join(topDir, 'VERSION'), signal)
     )
     if (
       !versionInfo ||
       !isValidAppVersion(versionInfo.appVersion) ||
-      !FULL_VERSION_PATTERN.test(versionInfo.orcadVersion)
+      !FULL_VERSION_PATTERN.test(versionInfo.lanydVersion)
     ) {
       throw new Error(`Release archive ${release.assetName} has an invalid VERSION file.`)
     }
@@ -153,25 +153,25 @@ export async function downloadAndExtractOrcadRelease(options: {
         `Downloaded archive version (${versionInfo.appVersion}) does not match requested release (${release.version}).`
       )
     }
-    const arch = release.assetName === orcadLinuxServerAssetName('arm64') ? 'arm64' : 'x64'
+    const arch = release.assetName === lanydLinuxServerAssetName('arm64') ? 'arm64' : 'x64'
     if (
-      release.assetName !== orcadLinuxServerAssetName(arch) ||
+      release.assetName !== lanydLinuxServerAssetName(arch) ||
       versionInfo.target !== `linux-${arch}-glibc`
     ) {
       throw new Error(`Release archive ${release.assetName} has incompatible target metadata.`)
     }
-    const orcadDir = join(topDir, 'lanyd')
+    const lanydDir = join(topDir, 'lanyd')
     const fullVersion = (
-      await readReleaseMarker(join(orcadDir, ORCAD_VERSION_FILENAME), signal)
+      await readReleaseMarker(join(lanydDir, LANYD_VERSION_FILENAME), signal)
     ).trim()
-    if (fullVersion !== versionInfo.orcadVersion) {
+    if (fullVersion !== versionInfo.lanydVersion) {
       throw new Error(
-        `Release archive lanyd/.version (${fullVersion}) does not match VERSION (${versionInfo.orcadVersion}).`
+        `Release archive lanyd/.version (${fullVersion}) does not match VERSION (${versionInfo.lanydVersion}).`
       )
     }
     if (versionInfo.runtime === 'standalone-bun') {
       for (const rel of ['lanyd', 'bin/lany-terminal-host', 'bin/lany-sidecar']) {
-        const entryStat = await stat(join(orcadDir, ...rel.split('/')))
+        const entryStat = await stat(join(lanydDir, ...rel.split('/')))
         if (!entryStat.isFile() || !(entryStat.mode & 0o111)) {
           throw new Error(`Release archive is missing executable lanyd/${rel}.`)
         }
@@ -181,7 +181,7 @@ export async function downloadAndExtractOrcadRelease(options: {
         runtime: 'standalone-bun',
         stagingDir,
         topDir,
-        orcadDir,
+        lanydDir,
         appVersion: versionInfo.appVersion,
         fullVersion
       }
@@ -192,16 +192,16 @@ export async function downloadAndExtractOrcadRelease(options: {
       )
     }
     const nodeSha256 = (
-      await readReleaseMarker(join(orcadDir, ORCAD_NODE_RUNTIME_MARKER_FILENAME), signal)
+      await readReleaseMarker(join(lanydDir, LANYD_NODE_RUNTIME_MARKER_FILENAME), signal)
     ).trim()
     if (!SHA256_PATTERN.test(nodeSha256)) {
       throw new Error('Release archive has an invalid lanyd/.runtime-node digest.')
     }
     const bundledNodeExecutablePath = join(
       topDir,
-      ORCAD_RUNTIMES_DIRNAME,
-      `${ORCAD_NODE_RUNTIME_DIR_PREFIX}${nodeSha256}`,
-      ...ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE.split('/')
+      LANYD_RUNTIMES_DIRNAME,
+      `${LANYD_NODE_RUNTIME_DIR_PREFIX}${nodeSha256}`,
+      ...LANYD_NODE_RUNTIME_POSIX_EXECUTABLE.split('/')
     )
     const bundledNode = await stat(bundledNodeExecutablePath)
     if (!bundledNode.isFile() || !(bundledNode.mode & 0o111)) {
@@ -212,7 +212,7 @@ export async function downloadAndExtractOrcadRelease(options: {
       runtime: 'node',
       stagingDir,
       topDir,
-      orcadDir,
+      lanydDir,
       appVersion: versionInfo.appVersion,
       fullVersion,
       nodeVersion: versionInfo.nodeVersion,

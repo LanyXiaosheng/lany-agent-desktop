@@ -21,8 +21,8 @@ import { createDownloadProgressFeed } from '../../../mobile-web-shell/presentati
 import { spacing, type } from '../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
-import type { HostOrcaRestartImpact, HostOrcaUpdate } from './host-lany-update'
-import { offeredOrcaVersion } from './host-lany-update-snapshot'
+import type { HostLanyRestartImpact, HostLanyUpdate } from './host-lany-update'
+import { offeredLanyVersion } from './host-lany-update-snapshot'
 
 // Many running agents would push Restart off the screen; the rest fold into one "N more" row.
 const RESTART_ROWS_SHOWN = 4
@@ -32,10 +32,10 @@ const VERSION_VALUE_CHARS = 24
 const UPDATED_CLOSE_MS = 1500
 
 /** One sheet for the whole Lany Agent update on a computer: download, who restarts, restart, back online. */
-export function HostOrcaUpdateSheet(props: {
+export function HostLanyUpdateSheet(props: {
   visible: boolean
   hostName: string
-  update: HostOrcaUpdate
+  update: HostLanyUpdate
   online: boolean
   onClose: () => void
   onDownload: () => void
@@ -47,7 +47,7 @@ export function HostOrcaUpdateSheet(props: {
   const { entry, snapshot, impact } = props.update
   const phase = entry?.phase ?? 'available'
   const installed = entry?.currentVersion ?? snapshot?.appVersion ?? ''
-  const target = entry?.targetVersion ?? offeredOrcaVersion(snapshot)
+  const target = entry?.targetVersion ?? offeredLanyVersion(snapshot)
   const [feed] = useState(createDownloadProgressFeed)
   const percent = phase === 'downloading' ? Math.round(entry?.progress ?? 0) : 0
   useEffect(() => feed.publish(percent / 100), [feed, percent])
@@ -87,7 +87,7 @@ export function HostOrcaUpdateSheet(props: {
     <BottomDrawer visible={props.visible} onClose={props.onClose}>
       <View>
         <SheetHeader
-          title={t('host.updates.updateOrca', 'Update Lany Agent')}
+          title={t('host.updates.updateLany', 'Update Lany Agent')}
           subtitle={props.hostName}
           leading={{ label: leading, onPress: props.onClose }}
         />
@@ -137,7 +137,7 @@ export function HostOrcaUpdateSheet(props: {
           <MobileStateView
             icon={CircleAlert}
             title={t('host.updates.couldntUpdate', 'Couldn’t update')}
-            message={orcaUpdateFailureLine(entry?.error ?? null, t)}
+            message={lanyUpdateFailureLine(entry?.error ?? null, t)}
             details={entry?.error ?? null}
             action={
               props.online
@@ -153,7 +153,7 @@ export function HostOrcaUpdateSheet(props: {
             <RestartImpactList impact={impact} />
             <View style={styles.footer}>
               <SheetPrimaryButton
-                label={t('host.updates.restartOrca', 'Restart Lany Agent')}
+                label={t('host.updates.restartLany', 'Restart Lany Agent')}
                 disabled={!props.online || impact?.state === 'loading'}
                 busy={props.update.busy}
                 onPress={props.onRestart}
@@ -193,7 +193,7 @@ export function HostOrcaUpdateSheet(props: {
 }
 
 /** The host's failure in one line; Lany Agent's own codes get words, anything else is the host's text. */
-function orcaUpdateFailureLine(error: string | null, t: Translate): string {
+function lanyUpdateFailureLine(error: string | null, t: Translate): string {
   switch (error) {
     case null:
     case '':
@@ -233,7 +233,7 @@ function orcaUpdateFailureLine(error: string | null, t: Translate): string {
   }
 }
 
-function RestartImpactList(props: { impact: HostOrcaRestartImpact | null }) {
+function RestartImpactList(props: { impact: HostLanyRestartImpact | null }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)

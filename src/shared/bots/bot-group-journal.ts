@@ -237,7 +237,7 @@ export function botGroupTurnContinued(
 /** Any host send naming no sender and not a queued card: in a group seat, Lany Agent's own continue of
  *  the work before it (after a usage limit or a restart, an idle compaction). Room deliveries name
  *  the person and mail its sender, so neither matches. */
-export const botGroupOrcaContinue = (
+export const botGroupLanyContinue = (
   submission: Pick<AgentJournalSubmission, 'origin' | 'source' | 'queuedMessageId'>
 ): boolean =>
   submission.origin === 'host' &&
@@ -256,7 +256,7 @@ export function botGroupLatestOperation(
   const turns = [...anchors.keys()]
   for (let at = turns.lastIndexOf(turnItemId); at >= 0; at--) {
     const submission = turnSubmission(snapshot, turns[at], anchors)
-    if (submission && !botGroupOrcaContinue(submission)) {
+    if (submission && !botGroupLanyContinue(submission)) {
       return takesOver
         ? botGroupTurnOperation(snapshot, turns[at], anchors, takesOver)
         : botGroupSendOperation(submission)

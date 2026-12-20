@@ -38,7 +38,7 @@ export type BrowserPopupEvent = {
   /** Sanitized to origin/host so auth query params never leak into UI state. */
   origin: string
   /** Whether Lany Agent opened the target in Lany Agent, opened it externally, or blocked it as unsafe. */
-  action: 'opened-in-orca' | 'opened-external' | 'blocked'
+  action: 'opened-in-lany' | 'opened-external' | 'blocked'
 }
 
 export type BrowserDownloadRequestedEvent = {

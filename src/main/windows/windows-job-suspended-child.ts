@@ -2,9 +2,9 @@ import type { ChildProcess } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
 import { connect, type Socket } from 'node:net'
-import { resolveSpawn } from '@orca/process-host/spawn-resolution'
-import { quoteWindowsArgumentLikeLibuv } from '@orca/process-host/windows-command-line'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import { resolveSpawn } from '@lany/process-host/spawn-resolution'
+import { quoteWindowsArgumentLikeLibuv } from '@lany/process-host/windows-command-line'
+import type { ProcessSpec } from '@lany/process-host/process-spec'
 import { detachInheritedReadable } from '../provider-process/provider-child'
 import type { WindowsJobObjectApi } from './windows-job-object'
 
@@ -238,7 +238,7 @@ export function spawnSuspendedChildInJob(
   job: unknown,
   spec: ProcessSpec,
   {
-    pipePrefix = `\\\\.\\pipe\\orca-agent-${process.pid}-${randomUUID()}`,
+    pipePrefix = `\\\\.\\pipe\\lany-agent-${process.pid}-${randomUUID()}`,
     requireNestedJob = false
   }: { pipePrefix?: string; requireNestedJob?: boolean } = {}
 ): SuspendedJobSpawn | null {

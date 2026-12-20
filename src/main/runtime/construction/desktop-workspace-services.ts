@@ -1,5 +1,5 @@
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../lany-runtime'
+import type { LanyRuntimeService } from '../lany-runtime'
 import type { RuntimeConstructionDependencies } from './runtime-construction-dependencies'
 import { findWorkspaceEphemeralVmRuntime } from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-workspace-runtime'
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
@@ -46,7 +46,7 @@ export function desktopWorkspaceSleepPlatform(
 }
 
 export function installDesktopWorkspaceVmWaker(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   userDataPath: () => string
 ): void {
   // Opening a recipe VM's workspace from a client wakes the VM through the runtime's one owner.
@@ -70,7 +70,7 @@ export function installDesktopWorkspaceVmWaker(
 }
 
 export function configureDesktopCloudServices(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   getSettings: () => ReturnType<Store['getSettings']> | undefined,
   userDataPath: string
 ): void {

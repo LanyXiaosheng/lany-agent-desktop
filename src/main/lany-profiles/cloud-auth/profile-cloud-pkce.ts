@@ -1,16 +1,16 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
-import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
+import type { LanyCloudAuthConfig } from './profile-cloud-auth-config'
 import { getActiveManagedPolicy } from '../managed-policy/managed-policy-state'
 import { serveHeldLoopbackCallback } from './loopback-callback'
 import {
-  orcaCallbackReceivedPage,
-  orcaCloudCallbackOutcome,
-  type OrcaCloudCallbackOutcome
+  lanyCallbackReceivedPage,
+  lanyCloudCallbackOutcome,
+  type LanyCloudCallbackOutcome
 } from './profile-cloud-callback-page'
 
-export type OrcaCloudAuthorizationCode = {
+export type LanyCloudAuthorizationCode = {
   code: string
   codeVerifier: string
   nonce: string
@@ -18,9 +18,9 @@ export type OrcaCloudAuthorizationCode = {
   state: string
 }
 
-export type OrcaCloudBrowserReturn = OrcaCloudAuthorizationCode & {
+export type LanyCloudBrowserReturn = LanyCloudAuthorizationCode & {
   /** Ends the browser tab with the real outcome; only the first answer counts. */
-  respond: (outcome: OrcaCloudCallbackOutcome) => void
+  respond: (outcome: LanyCloudCallbackOutcome) => void
 }
 
 const AUTH_TIMEOUT_MS = 5 * 60 * 1000
@@ -39,7 +39,7 @@ function createCodeChallenge(verifier: string): string {
 }
 
 /** The secret half (verifier) stays with the host that redeems the code; the rest goes into the link. */
-export function createOrcaCloudPkceSecrets(): {
+export function createLanyCloudPkceSecrets(): {
   codeVerifier: string
   codeChallenge: string
   nonce: string
@@ -54,43 +54,43 @@ export function createOrcaCloudPkceSecrets(): {
   }
 }
 
-export function beginOrcaCloudPkceFlow(
-  config: OrcaCloudAuthConfig,
+export function beginLanyCloudPkceFlow(
+  config: LanyCloudAuthConfig,
   localProfileId: string,
   options: {
     openBrowser: (url: string) => Promise<void>
     onAuthorizeUrl?: (url: string) => void
     signal?: AbortSignal
   }
-): Promise<OrcaCloudBrowserReturn> {
-  const { codeVerifier, codeChallenge, nonce, state } = createOrcaCloudPkceSecrets()
+): Promise<LanyCloudBrowserReturn> {
+  const { codeVerifier, codeChallenge, nonce, state } = createLanyCloudPkceSecrets()
   let redirectUri = ''
 
-  const returned = serveHeldLoopbackCallback<OrcaCloudAuthorizationCode>({
+  const returned = serveHeldLoopbackCallback<LanyCloudAuthorizationCode>({
     path: '/auth/callback',
     timeoutMs: AUTH_TIMEOUT_MS,
     signal: options.signal,
     // The tab waits for the code exchange so it never claims a sign-in the app did not finish.
     hold: {
-      received: orcaCallbackReceivedPage(),
-      pending: orcaCloudCallbackOutcome({
+      received: lanyCallbackReceivedPage(),
+      pending: lanyCloudCallbackOutcome({
         status: 'failed',
-        error: 'orca_cloud_auth_response_timeout'
+        error: 'lany_cloud_auth_response_timeout'
       }),
       ms: BROWSER_RESPONSE_TIMEOUT_MS
     },
     errors: {
-      timeout: 'orca_cloud_auth_timeout',
-      cancelled: 'orca_cloud_auth_cancelled',
-      unavailable: 'orca_cloud_auth_loopback_unavailable',
-      failed: 'orca_cloud_auth_callback_failed'
+      timeout: 'lany_cloud_auth_timeout',
+      cancelled: 'lany_cloud_auth_cancelled',
+      unavailable: 'lany_cloud_auth_loopback_unavailable',
+      failed: 'lany_cloud_auth_callback_failed'
     },
     read: (url) => {
       const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
       const invalid = {
         kind: 'stray',
         message: translate(
-          'auth.callback.invalidOrcaResponse',
+          'auth.callback.invalidLanyResponse',
           'Invalid Lany Agent sign-in response.'
         )
       } as const
@@ -103,12 +103,12 @@ export function beginOrcaCloudPkceFlow(
         return {
           kind: 'reject',
           message: cancelled
-            ? translate('auth.callback.orcaCancelledMessage', 'Lany Agent sign-in was cancelled.')
+            ? translate('auth.callback.lanyCancelledMessage', 'Lany Agent sign-in was cancelled.')
             : translate(
-                'auth.callback.orcaFailedTryAgain',
+                'auth.callback.lanyFailedTryAgain',
                 'Lany Agent sign-in failed. Return to Lany Agent and try again.'
               ),
-          error: new Error(cancelled ? 'orca_cloud_auth_denied' : 'orca_cloud_auth_callback_failed')
+          error: new Error(cancelled ? 'lany_cloud_auth_denied' : 'lany_cloud_auth_callback_failed')
         }
       }
       const code = url.searchParams.get('code')
@@ -136,12 +136,12 @@ export function beginOrcaCloudPkceFlow(
       try {
         await options.openBrowser(authorizeUrl.toString())
       } catch (error) {
-        throw error instanceof Error ? error : new Error('orca_cloud_auth_browser_open_failed')
+        throw error instanceof Error ? error : new Error('lany_cloud_auth_browser_open_failed')
       }
     }
   })
   return returned.then(({ value, answer }) => ({
     ...value,
-    respond: (outcome) => answer(orcaCloudCallbackOutcome(outcome))
+    respond: (outcome) => answer(lanyCloudCallbackOutcome(outcome))
   }))
 }

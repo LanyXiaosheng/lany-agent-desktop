@@ -13,7 +13,7 @@ import {
   cleanupE2EDaemons,
   stopServeElectronAppForE2E
 } from '../../desktop/electron-fixtures/electron-process-shutdown'
-import { getOrcaElectronLaunchArgs } from '../../desktop/electron-fixtures/electron-launch-args'
+import { getLanyElectronLaunchArgs } from '../../desktop/electron-fixtures/electron-launch-args'
 import { RuntimeClient } from '../../../../src/cli/runtime/client'
 import { parseRemoteRuntimePtyId } from '../../../../src/shared/remote-runtime/remote-runtime-pty-id'
 import { focusActiveTerminalInput } from '../../terminal/input/terminal'
@@ -41,7 +41,7 @@ async function startServe(env: NodeJS.ProcessEnv, port: number): Promise<ServeHo
   const mainPath = path.join(process.cwd(), 'out', 'main', 'index.js')
   const app = await electron.launch({
     args: [
-      ...getOrcaElectronLaunchArgs(mainPath, false),
+      ...getLanyElectronLaunchArgs(mainPath, false),
       '--serve',
       '--serve-json',
       '--serve-port',
@@ -63,7 +63,7 @@ async function startServe(env: NodeJS.ProcessEnv, port: number): Promise<ServeHo
       const timer = setTimeout(() => reject(new Error(`lany serve not ready: ${text}`)), 120_000)
       stdout.on('data', (chunk: Buffer) => {
         text += chunk.toString('utf8')
-        const match = /"url"\s*:\s*"(orca:\/\/[^"]+)"/.exec(text)
+        const match = /"url"\s*:\s*"(lany:\/\/[^"]+)"/.exec(text)
         if (match) {
           clearTimeout(timer)
           resolve(match[1])
@@ -126,12 +126,12 @@ test('typing reaches the new shell after a paired desktop reopens on a replaced 
 }, testInfo) => {
   // Two server launches and two desktop launches, each allowed a cold start.
   test.setTimeout(600_000)
-  const parent = mkdtempSync(path.join(os.tmpdir(), 'orca-e2e-replaced-'))
+  const parent = mkdtempSync(path.join(os.tmpdir(), 'lany-e2e-replaced-'))
   const userDataDir = mkdtempSync(path.join(parent, 'serve-'))
   const { env } = isolatedServeProfile(userDataDir, {
     NODE_ENV: 'development',
-    ORCA_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1',
-    ORCA_E2E_HEADLESS: '1'
+    LANY_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1',
+    LANY_E2E_HEADLESS: '1'
   })
   const port = await freeLoopbackPort()
   let serve = await startServe(env, port)

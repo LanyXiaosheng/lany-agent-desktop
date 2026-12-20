@@ -73,7 +73,7 @@ export function botLinkUpdatePress(pairedHostId: string, push: (href: string) =>
   const generation = botLinkPublishGeneration()
   return () => {
     if (botLinkPublishGeneration() === generation) {
-      push(`/h/${encodeURIComponent(pairedHostId)}/edit?update=orca`)
+      push(`/h/${encodeURIComponent(pairedHostId)}/edit?update=lany`)
     }
   }
 }

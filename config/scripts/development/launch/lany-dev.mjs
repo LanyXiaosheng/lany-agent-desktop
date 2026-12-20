@@ -17,10 +17,10 @@ const scriptPath = realpathSync(import.meta.filename)
 const scriptDir = path.dirname(scriptPath)
 const repoRoot = path.resolve(scriptDir, '..', '..', '..', '..')
 const cliEntry =
-  process.env.ORCA_DEV_CLI_ENTRY_PATH ?? path.join(repoRoot, 'out', 'cli', 'index.js')
+  process.env.LANY_DEV_CLI_ENTRY_PATH ?? path.join(repoRoot, 'out', 'cli', 'index.js')
 
-// Why: a production `orca` launcher marks its hop with this; it means nothing to the dev CLI.
-delete process.env.ORCA_CLI_HANDOFF
+// Why: a production `lany` launcher marks its hop with this; it means nothing to the dev CLI.
+delete process.env.LANY_CLI_HANDOFF
 
 if (!existsSync(cliEntry)) {
   console.error("lany-dev: CLI not built yet. Run 'pnpm run build:cli' first.")
@@ -28,32 +28,32 @@ if (!existsSync(cliEntry)) {
 }
 
 // Why: target the profile this checkout's `pnpm dev` uses (per-worktree in linked worktrees).
-process.env.ORCA_USER_DATA_PATH = resolveDevCliUserDataPath({ repoRoot })
+process.env.LANY_USER_DATA_PATH = resolveDevCliUserDataPath({ repoRoot })
 // Why: runtimes started by `lany-dev open`/`serve` export their owning checkout to sessions.
-process.env.ORCA_DEV_REPO_ROOT = canonicalizeFilesystemPath(repoRoot)
-const hadSessionCliCommand = Boolean(process.env.ORCA_CLI_COMMAND)
+process.env.LANY_DEV_REPO_ROOT = canonicalizeFilesystemPath(repoRoot)
+const hadSessionCliCommand = Boolean(process.env.LANY_CLI_COMMAND)
 // Why: in a session this is easy to mistake for the session's own CLI; stderr keeps stdout parseable.
 if (hadSessionCliCommand) {
   console.error(
-    `lany-dev: running this checkout's dev build on profile ${sanitizeTerminalText(process.env.ORCA_USER_DATA_PATH)}, not this session's CLI (ORCA_CLI_COMMAND=${sanitizeTerminalText(process.env.ORCA_CLI_COMMAND)})`
+    `lany-dev: running this checkout's dev build on profile ${sanitizeTerminalText(process.env.LANY_USER_DATA_PATH)}, not this session's CLI (LANY_CLI_COMMAND=${sanitizeTerminalText(process.env.LANY_CLI_COMMAND)})`
   )
 }
 // Why: custom dev profiles do not necessarily contain "lany-dev" in their path; carry explicit provenance into the CLI.
-process.env.ORCA_DEV_CLI_INVOCATION = '1'
+process.env.LANY_DEV_CLI_INVOCATION = '1'
 
 const electronExecutable = getElectronExecutable()
-if (!process.env.ORCA_APP_EXECUTABLE && isRunnableFile(electronExecutable)) {
-  process.env.ORCA_APP_EXECUTABLE = electronExecutable
-  process.env.ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT = '1'
+if (!process.env.LANY_APP_EXECUTABLE && isRunnableFile(electronExecutable)) {
+  process.env.LANY_APP_EXECUTABLE = electronExecutable
+  process.env.LANY_APP_EXECUTABLE_NEEDS_APP_ROOT = '1'
 }
 
-const resolvedElectronExecutable = process.env.ORCA_APP_EXECUTABLE ?? electronExecutable
+const resolvedElectronExecutable = process.env.LANY_APP_EXECUTABLE ?? electronExecutable
 const cliArgs = process.argv.slice(2)
 // Why: only runtime-starting commands (`serve`/`open`) should write `<profile>/cli/bin` shims;
 // read-only and subcommand runs must not repoint another checkout's profile shims.
 prepareDevCliTerminalWrappers({
   repoRoot,
-  userDataPath: process.env.ORCA_USER_DATA_PATH,
+  userDataPath: process.env.LANY_USER_DATA_PATH,
   electronExecutable: resolvedElectronExecutable,
   writeUserDataBin: isRuntimeStartingDevCliCommand(cliArgs)
 })
@@ -62,9 +62,9 @@ prepareDevCliTerminalWrappers({
 // lany-dev.mjs (which recomputes the profile from ambient env and out/dev-instance.json).
 // Windows keeps its existing behavior until native dev launcher replay lands separately.
 if (hadSessionCliCommand && process.platform !== 'win32') {
-  process.env.ORCA_CLI_COMMAND = ensurePosixDevCliReplayShim({
+  process.env.LANY_CLI_COMMAND = ensurePosixDevCliReplayShim({
     repoRoot,
-    userDataPath: process.env.ORCA_USER_DATA_PATH,
+    userDataPath: process.env.LANY_USER_DATA_PATH,
     electronExecutable: resolvedElectronExecutable
   })
 }

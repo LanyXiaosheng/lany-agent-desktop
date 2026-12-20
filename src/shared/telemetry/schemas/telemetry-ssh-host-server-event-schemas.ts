@@ -6,7 +6,7 @@ import { SSH_RUNTIME_DURATION_BUCKETS } from './telemetry-ssh-runtime-event-sche
 
 export const SSH_HOST_SERVER_OUTCOME_VALUES = ['managed', 'deployed', 'converted', 'relay'] as const
 
-/** Why lanyd can't run on a host; mirrors main's OrcadHostUnavailableReason. */
+/** Why lanyd can't run on a host; mirrors main's LanydHostUnavailableReason. */
 const UNAVAILABLE_REASONS = [
   // The host refuses port forwarding and can't run the stdio bridge either.
   'ssh_tunnel_unavailable',
@@ -41,7 +41,7 @@ export const SSH_HOST_SERVER_REASON_VALUES = [
   'other'
 ] as const
 
-/** A conversion refusal's code without its `orcad_migration_` prefix. */
+/** A conversion refusal's code without its `lanyd_migration_` prefix. */
 export const SSH_HOST_SERVER_REFUSAL_VALUES = [
   'none',
   'already_managed',
@@ -56,7 +56,7 @@ export const SSH_HOST_SERVER_REFUSAL_VALUES = [
   'other'
 ] as const
 
-/** A deploy's deferral code without its `orcad_` prefix, or why lanyd can't run on the host. */
+/** A deploy's deferral code without its `lanyd_` prefix, or why lanyd can't run on the host. */
 export const SSH_HOST_SERVER_FAILURE_VALUES = [
   ...UNAVAILABLE_REASONS,
   'activation_recovery_required',

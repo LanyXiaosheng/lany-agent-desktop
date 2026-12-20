@@ -3,10 +3,10 @@
 import { composioSetupHomes } from '../../../composio/composio-setup-homes'
 import { composioCallRouter, ComposioUpkeep } from '../../../composio/composio-upkeep'
 import type { WebhookHostService } from '../../../webhooks/webhook-host-service'
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 
 export function installComposioUpkeep(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   webhooks: WebhookHostService
 ): ComposioUpkeep {
   webhooks.setCallRouter(
@@ -29,7 +29,7 @@ export function installComposioUpkeep(
 const noticed = new Set<string>()
 
 async function postReconnectCard(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   accountId: string,
   app: string
 ): Promise<void> {

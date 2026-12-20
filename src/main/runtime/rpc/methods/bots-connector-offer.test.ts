@@ -36,7 +36,7 @@ const BOT = {
 
 vi.mock('../../../bots/bot-session-tabs', () => ({ botOfSession: () => BOT }))
 vi.mock('../../../bots/bot-group-session-access', () => ({ refuseBotGroupRoomCard: () => {} }))
-vi.mock('../../../bots/lany-sign-in-server', () => ({ orcaSignInServer: () => undefined }))
+vi.mock('../../../bots/lany-sign-in-server', () => ({ lanySignInServer: () => undefined }))
 vi.mock('../../../bots/bot-google-access', () => ({
   hostGoogleBotState: async () => ({ allowed: true, host: 'connected' })
 }))
@@ -85,7 +85,7 @@ const SLACK_LINK = {
   externalId: 'T1:C1:1700000000.000100',
   sessionId: 'chat-1',
   bot: { kind: 'bot', botId: 'bot-1' },
-  place: '#orca'
+  place: '#lany'
 }
 
 async function offer(
@@ -111,7 +111,7 @@ describe('bots.connector.offer', () => {
     expect(result.offered).toBe(true)
     expect(state.appended).toBe(1)
     expect(result.message).toContain('Your owner now sees a Connect card for GitHub')
-    expect(result.message).toContain('not in the Slack thread in #orca')
+    expect(result.message).toContain('not in the Slack thread in #lany')
     expect(result.message).toContain('"Open Lany Agent to connect GitHub."')
     expect(result.message).not.toContain("Don't tell them where to click")
   })

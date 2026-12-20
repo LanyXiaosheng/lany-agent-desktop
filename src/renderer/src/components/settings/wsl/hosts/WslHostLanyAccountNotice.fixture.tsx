@@ -7,7 +7,7 @@ import {
   type WslHostMobileAccountRowItem
 } from '../../../mobile/WslHostsSignedOutMobileNotice'
 import { WslHostConnectOnLaunchSwitch } from './WslHostConnectOnLaunchSwitch'
-import { WslHostOrcaAccountNoticeView } from './WslHostLanyAccountNotice'
+import { WslHostLanyAccountNoticeView } from './WslHostLanyAccountNotice'
 
 const noop = (): void => {}
 const KEYCHAIN = { kind: 'os-keychain' as const }
@@ -18,7 +18,7 @@ const WAITING = {
   phase: 'waiting' as const,
   prompt: {
     kind: 'approve-in-browser' as const,
-    verificationUrl: 'https://login.onorca.dev/device?code=WXYZ-4821',
+    verificationUrl: 'https://login.lanyxiaosheng.com/device?code=WXYZ-4821',
     userCode: 'WXYZ-4821',
     machineLabel: 'Ubuntu',
     expiresAt: 1796839200000
@@ -67,7 +67,7 @@ export const rowStates = defineFixture({
               footer={
                 <>
                   <WslHostConnectOnLaunchSwitch checked disabled={false} onCheckedChange={noop} />
-                  <WslHostOrcaAccountNoticeView
+                  <WslHostLanyAccountNoticeView
                     account={account}
                     signIn={signIn}
                     updateRequired={false}

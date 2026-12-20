@@ -1,17 +1,17 @@
 import {
-  parseOrcaSessionAddress,
-  type OrcaSessionId
+  parseLanySessionAddress,
+  type LanySessionId
 } from '../../../../../shared/agent-session/identity/lany-session-address'
-import { structuredWorkerOrcaSessionIdForIncarnation } from '../../terminal-authority/structured-sessions/structured-worker-identity'
-import { canonicalOrcaSessionId } from './canonical-lany-session-id'
+import { structuredWorkerLanySessionIdForIncarnation } from '../../terminal-authority/structured-sessions/structured-worker-identity'
+import { canonicalLanySessionId } from './canonical-lany-session-id'
 
 /** Resolve structured incarnations or chat addresses to bare session ids; PTYs have none. */
-export function dispatchAssigneeOrcaSessionId(assignee: {
+export function dispatchAssigneeLanySessionId(assignee: {
   handle: string
   processIncarnation: string | null | undefined
-}): OrcaSessionId | null {
-  const orcaSessionId =
-    structuredWorkerOrcaSessionIdForIncarnation(assignee.processIncarnation) ??
-    parseOrcaSessionAddress(assignee.handle)
-  return orcaSessionId === null ? null : canonicalOrcaSessionId(orcaSessionId)
+}): LanySessionId | null {
+  const lanySessionId =
+    structuredWorkerLanySessionIdForIncarnation(assignee.processIncarnation) ??
+    parseLanySessionAddress(assignee.handle)
+  return lanySessionId === null ? null : canonicalLanySessionId(lanySessionId)
 }

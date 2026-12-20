@@ -18,8 +18,8 @@ import {
 } from '../arguments/args'
 import { ARTIFACT_COMMAND_SPECS } from '../specs/artifacts'
 
-export const EVAL_SHARE_URL = 'https://share.onorca.dev/a/eval-report'
-export const EVAL_UPLOAD_PREFIX = 'data:application/x-orca-eval-upload,'
+export const EVAL_SHARE_URL = 'https://share.lanyxiaosheng.com/a/eval-report'
+export const EVAL_UPLOAD_PREFIX = 'data:application/x-lany-eval-upload,'
 
 export type EvalArtifactInvocation = { id: string; argv: string[] }
 

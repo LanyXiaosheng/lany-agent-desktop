@@ -4,39 +4,39 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { preflightProfileStateRuntime } from '../../persistence/profile-state/startup/profile-state-runtime-preflight'
 import {
-  ORCAD_RECORD_STARTUP_QUALIFICATION_ENV,
-  ORCAD_STARTUP_PREFLIGHT_FLAG,
-  ORCAD_PROFILE_PREFLIGHT_TIMEOUT_MS,
-  parseOrcadProfilePreflight,
-  orcadProfilePreflightResponseSchema,
-  type OrcadPreflightRuntimeIdentity,
-  type OrcadProfilePreflightResponse
+  LANYD_RECORD_STARTUP_QUALIFICATION_ENV,
+  LANYD_STARTUP_PREFLIGHT_FLAG,
+  LANYD_PROFILE_PREFLIGHT_TIMEOUT_MS,
+  parseLanydProfilePreflight,
+  lanydProfilePreflightResponseSchema,
+  type LanydPreflightRuntimeIdentity,
+  type LanydProfilePreflightResponse
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-profile-preflight'
-import { readOrcadArtifactIdentity } from '../artifact-slots/lanyd-artifact-identity'
-import { ORCAD_EXIT_CONFIGURATION } from '../serve-startup/lanyd-configuration-exit'
+import { readLanydArtifactIdentity } from '../artifact-slots/lanyd-artifact-identity'
+import { LANYD_EXIT_CONFIGURATION } from '../serve-startup/lanyd-configuration-exit'
 import {
-  ORCAD_SERVER_ENTRY_FILENAME,
-  ORCAD_VERSION_FILENAME
+  LANYD_SERVER_ENTRY_FILENAME,
+  LANYD_VERSION_FILENAME
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { ORCAD_CANDIDATE_COMMIT_PROOF } from '../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
-import { ORCAD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-node-runtime-identity'
+import { LANYD_CANDIDATE_COMMIT_PROOF } from '../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
+import { LANYD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-node-runtime-identity'
 import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
 import { deleteEnvKeys } from '../../../shared/runtime/install-sibling-require'
-import { runProcess } from '@orca/process-host'
-import { preflightOrcadNativeRuntime } from '../native-runtime/lanyd-runtime-native-preflight'
-import { orcadCompileCacheEnv } from './lanyd-compile-cache'
+import { runProcess } from '@lany/process-host'
+import { preflightLanydNativeRuntime } from '../native-runtime/lanyd-runtime-native-preflight'
+import { lanydCompileCacheEnv } from './lanyd-compile-cache'
 import {
-  consumeOrcadStartupQualification,
-  discardOrcadStartupQualification,
-  isQualifiableOrcadSlot,
-  orcadStartupQualificationKey,
-  orcadStartupQualificationUnchangedBy,
-  recordOrcadStartupQualification
+  consumeLanydStartupQualification,
+  discardLanydStartupQualification,
+  isQualifiableLanydSlot,
+  lanydStartupQualificationKey,
+  lanydStartupQualificationUnchangedBy,
+  recordLanydStartupQualification
 } from './lanyd-startup-qualification'
 import {
-  isRunningAsBundledOrcadRuntime,
-  OrcadBundledRuntimeError,
-  resolveBundledOrcadSlot
+  isRunningAsBundledLanydRuntime,
+  LanydBundledRuntimeError,
+  resolveBundledLanydSlot
 } from './lanyd-bundled-runtime'
 
 let pendingQualification: { directory: string; key: string } | null = null
@@ -44,18 +44,18 @@ let pendingQualification: { directory: string; key: string } | null = null
 let markerRecording: Promise<void> = Promise.resolve()
 
 /** Qualify packaged startup before touching profile indexes, data-root locks or imports. */
-export async function preflightBundledOrcadStartup(): Promise<boolean> {
-  const directory = resolveBundledOrcadSlot()
-  if (!isRunningAsBundledOrcadRuntime(directory)) {
+export async function preflightBundledLanydStartup(): Promise<boolean> {
+  const directory = resolveBundledLanydSlot()
+  if (!isRunningAsBundledLanydRuntime(directory)) {
     return false
   }
   const identity = await readInstalledVersion(directory)
   // Windows' child also proves the process identity table, which depends on host services.
   const key =
-    process.platform === 'win32' || !(await isQualifiableOrcadSlot(directory))
+    process.platform === 'win32' || !(await isQualifiableLanydSlot(directory))
       ? null
-      : await orcadStartupQualificationKey(directory, identity).catch(() => null)
-  if (key && (await consumeOrcadStartupQualification(directory, key))) {
+      : await lanydStartupQualificationKey(directory, identity).catch(() => null)
+  if (key && (await consumeLanydStartupQualification(directory, key))) {
     pendingQualification = { directory, key }
     return true
   }
@@ -63,7 +63,7 @@ export async function preflightBundledOrcadStartup(): Promise<boolean> {
     await runStartupPreflightChild(directory, identity)
   } catch (error) {
     if (key) {
-      await discardOrcadStartupQualification(directory)
+      await discardLanydStartupQualification(directory)
     }
     throw error
   }
@@ -72,25 +72,25 @@ export async function preflightBundledOrcadStartup(): Promise<boolean> {
 }
 
 /** node-pty failed to load at spawn: the next launch must re-probe and report why. */
-export async function discardBundledOrcadStartupQualification(): Promise<void> {
+export async function discardBundledLanydStartupQualification(): Promise<void> {
   pendingQualification = null
   // A record still renaming its marker into place would recreate it after an earlier unlink.
   await markerRecording
-  const directory = resolveBundledOrcadSlot()
-  if (process.platform !== 'win32' && (await isQualifiableOrcadSlot(directory))) {
-    await discardOrcadStartupQualification(directory)
+  const directory = resolveBundledLanydSlot()
+  if (process.platform !== 'win32' && (await isQualifiableLanydSlot(directory))) {
+    await discardLanydStartupQualification(directory)
   }
 }
 
 /** A launch whose node-pty probe did not pass must not let the next one skip either probe. */
-export function forgetBundledOrcadStartupQualification(): void {
+export function forgetBundledLanydStartupQualification(): void {
   pendingQualification = null
 }
 
-function currentOrcadPreflightRuntimeIdentity(): OrcadPreflightRuntimeIdentity {
+function currentLanydPreflightRuntimeIdentity(): LanydPreflightRuntimeIdentity {
   return isBunCompiledExecutable()
     ? { runtime: 'bun', runtimeVersion: process.versions.bun ?? process.versions.node }
-    : ORCAD_NODE_RUNTIME_IDENTITY
+    : LANYD_NODE_RUNTIME_IDENTITY
 }
 
 async function runStartupPreflightChild(directory: string, identity: string): Promise<void> {
@@ -98,8 +98,8 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
   const compiled = isBunCompiledExecutable()
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    ORCA_BACKGROUND_LAUNCH: '1',
-    ...orcadCompileCacheEnv(directory)
+    LANY_BACKGROUND_LAUNCH: '1',
+    ...lanydCompileCacheEnv(directory)
   }
   if (compiled) {
     deleteEnvKeys(env, ['BUN_BE_BUN', 'BUN_OPTIONS'])
@@ -108,56 +108,56 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
   const result = await runProcess({
     program: process.execPath,
     args: compiled
-      ? [ORCAD_STARTUP_PREFLIGHT_FLAG, nonce]
-      : [join(directory, ORCAD_SERVER_ENTRY_FILENAME), ORCAD_STARTUP_PREFLIGHT_FLAG, nonce],
+      ? [LANYD_STARTUP_PREFLIGHT_FLAG, nonce]
+      : [join(directory, LANYD_SERVER_ENTRY_FILENAME), LANYD_STARTUP_PREFLIGHT_FLAG, nonce],
     // Reuse the serving runtime code cache for this identical bundle.
     env,
-    timeoutMs: ORCAD_PROFILE_PREFLIGHT_TIMEOUT_MS,
+    timeoutMs: LANYD_PROFILE_PREFLIGHT_TIMEOUT_MS,
     maxOutputBytes: 64 * 1024,
     terminationBarrier: true
   })
   if (result.code !== 0 || result.timedOut || result.outputTruncated) {
-    const Failure = result.code === ORCAD_EXIT_CONFIGURATION ? OrcadBundledRuntimeError : Error
+    const Failure = result.code === LANYD_EXIT_CONFIGURATION ? LanydBundledRuntimeError : Error
     throw new Failure(`The bundled Lany Agent runtime failed readiness: ${result.stderr}`)
   }
   try {
-    parseOrcadProfilePreflight(
+    parseLanydProfilePreflight(
       result.stdout,
       nonce,
-      currentOrcadPreflightRuntimeIdentity(),
+      currentLanydPreflightRuntimeIdentity(),
       identity
     )
   } catch (cause) {
-    throw new OrcadBundledRuntimeError('The bundled runtime returned invalid readiness identity', {
+    throw new LanydBundledRuntimeError('The bundled runtime returned invalid readiness identity', {
       cause
     })
   }
 }
 
 /** Call once readiness is published: only a launch that got there lets the next one skip. */
-export async function confirmBundledOrcadStartupQualified(): Promise<void> {
+export async function confirmBundledLanydStartupQualified(): Promise<void> {
   const qualified = pendingQualification
   pendingQualification = null
   if (qualified) {
-    markerRecording = recordOrcadStartupQualification(qualified.directory, qualified.key)
+    markerRecording = recordLanydStartupQualification(qualified.directory, qualified.key)
     await markerRecording
   }
 }
 
-export async function runOrcadProfilePreflight(
+export async function runLanydProfilePreflight(
   nonce: string | undefined,
   options: { nativeFeatures?: boolean; servedUserDataPath?: string } = {}
 ): Promise<void> {
   const checkedNonce = z.string().uuid().parse(nonce)
-  const directory = resolveBundledOrcadSlot()
+  const directory = resolveBundledLanydSlot()
   // Host Node rollback launchers do not serve the bundled slot.
-  const bundled = isRunningAsBundledOrcadRuntime(directory)
+  const bundled = isRunningAsBundledLanydRuntime(directory)
   const fullCheck = async () => {
     let artifactVersion: string
     try {
-      artifactVersion = await readOrcadArtifactIdentity(directory)
+      artifactVersion = await readLanydArtifactIdentity(directory)
     } catch (cause) {
-      throw new OrcadBundledRuntimeError(
+      throw new LanydBundledRuntimeError(
         'The bundled Lany Agent artifacts are incomplete or altered',
         {
           cause
@@ -166,27 +166,27 @@ export async function runOrcadProfilePreflight(
     }
     const result = await preflightProfileStateRuntime()
     if (bundled) {
-      await preflightOrcadNativeRuntime(options)
+      await preflightLanydNativeRuntime(options)
     }
     return { artifactVersion, result }
   }
   // A stager asks the candidate itself to vouch for the slot it just fully checked.
   const installed =
     options.nativeFeatures === true &&
-    process.env[ORCAD_RECORD_STARTUP_QUALIFICATION_ENV] === '1' &&
+    process.env[LANYD_RECORD_STARTUP_QUALIFICATION_ENV] === '1' &&
     process.platform !== 'win32' &&
-    (await isQualifiableOrcadSlot(directory)) &&
+    (await isQualifiableLanydSlot(directory)) &&
     bundled
       ? await readInstalledVersion(directory)
       : null
   const { value, key } =
     installed === null
       ? { value: await fullCheck(), key: null }
-      : await orcadStartupQualificationUnchangedBy(directory, installed, fullCheck)
+      : await lanydStartupQualificationUnchangedBy(directory, installed, fullCheck)
   const { artifactVersion, result } = value
   const startupQualified = key !== null && artifactVersion === installed
   if (startupQualified) {
-    await recordOrcadStartupQualification(directory, key)
+    await recordLanydStartupQualification(directory, key)
   }
   const runtimeIdentity = isBunCompiledExecutable()
     ? { runtime: 'bun' as const, runtimeVersion: process.versions.bun ?? process.versions.node }
@@ -195,14 +195,14 @@ export async function runOrcadProfilePreflight(
     options.servedUserDataPath === undefined
       ? null
       : await readServedDaemonProbe(options.servedUserDataPath)
-  const response: OrcadProfilePreflightResponse = {
-    type: 'orca_profile_state_ready',
+  const response: LanydProfilePreflightResponse = {
+    type: 'lany_profile_state_ready',
     nonce: checkedNonce,
     ...runtimeIdentity,
     artifactVersion,
     ...result,
     ...(servedDaemonProbe === null ? {} : servedDaemonProbe),
-    candidateCommit: ORCAD_CANDIDATE_COMMIT_PROOF,
+    candidateCommit: LANYD_CANDIDATE_COMMIT_PROOF,
     ...(startupQualified ? { startupQualified } : {})
   }
   console.log(JSON.stringify(response))
@@ -237,11 +237,11 @@ async function readServedDaemonProbe(servedUserDataPath: string): Promise<{
 
 async function readInstalledVersion(directory: string): Promise<string> {
   try {
-    return orcadProfilePreflightResponseSchema.shape.artifactVersion.parse(
-      (await readFile(join(directory, ORCAD_VERSION_FILENAME), 'utf8')).trim()
+    return lanydProfilePreflightResponseSchema.shape.artifactVersion.parse(
+      (await readFile(join(directory, LANYD_VERSION_FILENAME), 'utf8')).trim()
     )
   } catch (cause) {
-    throw new OrcadBundledRuntimeError(
+    throw new LanydBundledRuntimeError(
       'The installed Lany Agent artifact version is missing or invalid',
       {
         cause

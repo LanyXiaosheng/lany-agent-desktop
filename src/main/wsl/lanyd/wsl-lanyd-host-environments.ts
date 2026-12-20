@@ -5,34 +5,34 @@ const distrosByEnvironment = new Map<string, string>()
 /** The capabilities the connected lanyd last reported; dropped on every (re)connect. */
 const capabilitiesByEnvironment = new Map<string, readonly string[]>()
 
-export function registerWslOrcadHostEnvironment(environmentId: string, distro: string): void {
+export function registerWslLanydHostEnvironment(environmentId: string, distro: string): void {
   distrosByEnvironment.set(environmentId, distro)
   // Reconnect may deploy a different build; discard cached capabilities.
   capabilitiesByEnvironment.delete(environmentId)
 }
 
-export function unregisterWslOrcadHostEnvironment(environmentId: string, distro: string): void {
+export function unregisterWslLanydHostEnvironment(environmentId: string, distro: string): void {
   if (distrosByEnvironment.get(environmentId) === distro) {
     distrosByEnvironment.delete(environmentId)
     capabilitiesByEnvironment.delete(environmentId)
   }
 }
 
-export function wslOrcadHostDistro(environmentId: string): string | null {
+export function wslLanydHostDistro(environmentId: string): string | null {
   return distrosByEnvironment.get(environmentId) ?? null
 }
 
-type WslOrcadHostEnvironmentRef = { environmentId: string; distro: string }
+type WslLanydHostEnvironmentRef = { environmentId: string; distro: string }
 
 /** Lists `next` while open; a closed connection (`next` null) unlists `previous`. */
-export function trackWslOrcadHostEnvironment(
-  previous: WslOrcadHostEnvironmentRef,
-  next: WslOrcadHostEnvironmentRef | null
+export function trackWslLanydHostEnvironment(
+  previous: WslLanydHostEnvironmentRef,
+  next: WslLanydHostEnvironmentRef | null
 ): void {
   if (next) {
-    registerWslOrcadHostEnvironment(next.environmentId, next.distro)
+    registerWslLanydHostEnvironment(next.environmentId, next.distro)
   } else {
-    unregisterWslOrcadHostEnvironment(previous.environmentId, previous.distro)
+    unregisterWslLanydHostEnvironment(previous.environmentId, previous.distro)
   }
 }
 
@@ -55,14 +55,14 @@ const AUTOMATION_MUTATIONS = new Set([
 const automationMutationListeners = new Set<(environmentId: string) => void>()
 
 /** E9: this desktop changed a WSL host's automations; the wake schedule re-reads them. */
-export function onWslOrcadHostAutomationsChanged(
+export function onWslLanydHostAutomationsChanged(
   listener: (environmentId: string) => void
 ): () => void {
   automationMutationListeners.add(listener)
   return () => automationMutationListeners.delete(listener)
 }
 
-export function observeWslOrcadHostResponse(
+export function observeWslLanydHostResponse(
   environmentId: string,
   method: string,
   response: RuntimeRpcResponse<unknown>
@@ -83,17 +83,17 @@ export function observeWslOrcadHostResponse(
   }
 }
 
-export type WslOrcadHostCapabilityVerdict = 'supported' | 'unsupported' | 'unknown'
+export type WslLanydHostCapabilityVerdict = 'supported' | 'unsupported' | 'unknown'
 
 /** Cache advertised capabilities until reconnect. Probe failure is unknown, never proof of an older host. */
-export async function wslOrcadHostSupports(
+export async function wslLanydHostSupports(
   environmentId: string,
   capability: string,
   readStatus: () => Promise<RuntimeRpcResponse<unknown>>
-): Promise<WslOrcadHostCapabilityVerdict> {
+): Promise<WslLanydHostCapabilityVerdict> {
   if (!capabilitiesByEnvironment.has(environmentId)) {
     try {
-      observeWslOrcadHostResponse(environmentId, 'status.get', await readStatus())
+      observeWslLanydHostResponse(environmentId, 'status.get', await readStatus())
     } catch {
       return 'unknown'
     }

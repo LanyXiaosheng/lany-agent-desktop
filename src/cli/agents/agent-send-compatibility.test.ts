@@ -5,7 +5,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import { AGENT_SEND_WAIT_HANDLERS } from './agent-send-wait'
 
 const SESSION = '3540ecf3-47c3-4876-b825-81bf5d6b3595'
-const ID = `orca_session_id:${SESSION}`
+const ID = `lany_session_id:${SESSION}`
 
 function acceptingHost(environmentSelector: string) {
   const call = vi.fn(async () => ({
@@ -16,7 +16,7 @@ function acceptingHost(environmentSelector: string) {
       receipt: {
         v: 1,
         kind: 'chat',
-        orcaSessionId: SESSION,
+        lanySessionId: SESSION,
         requestId: '0d6f3f0e-6b0d-4b8e-9d4c-3f2a1b0c9d8e',
         delivery: 'admitted_queued',
         chat: {
@@ -59,7 +59,7 @@ it('an older host is refused by name, with nothing sent and no other route tried
 
 it.each([
   `structured-agent-session-${SESSION}`,
-  `orcaTabId: agent-chat-tab-v1-1\ntabKind: chat\norcaSessionId: ${SESSION}`
+  `lanyTabId: agent-chat-tab-v1-1\ntabKind: chat\nlanySessionId: ${SESSION}`
 ])('a copied chat tab id is sent as the session id it names: %j', async (copied) => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   const { call, client } = acceptingHost('build-box')

@@ -1,18 +1,18 @@
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import {
-  serializeOrcadMigrationValue,
-  type OrcadMigrationImportReceipt,
-  type OrcadMigrationManifest
+  serializeLanydMigrationValue,
+  type LanydMigrationImportReceipt,
+  type LanydMigrationManifest
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { isRepoOnCatalogHost } from '../../../../shared/execution-host/execution-host'
-import { assertOrcadMigrationStagedCatalogClaims } from './lanyd-staged-catalog-claims'
+import { assertLanydMigrationStagedCatalogClaims } from './lanyd-staged-catalog-claims'
 import {
-  toOrcadDestinationFolderWorkspace,
-  toOrcadDestinationProjectGroup,
-  toOrcadDestinationRepository
+  toLanydDestinationFolderWorkspace,
+  toLanydDestinationProjectGroup,
+  toLanydDestinationRepository
 } from '../destination/lanyd-destination-catalog-projection'
 import {
   syncProjectHostSetupCompatibilityState,
@@ -20,45 +20,45 @@ import {
 } from '../../loading-store/project-catalog/repo-lifecycle-operations'
 import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
 import {
-  applyPreparedOrcadMigrationDormantState,
-  prepareOrcadMigrationDormantState,
-  type PreparedOrcadMigrationDormantState
+  applyPreparedLanydMigrationDormantState,
+  prepareLanydMigrationDormantState,
+  type PreparedLanydMigrationDormantState
 } from '../destination/lanyd-dormant-state-records'
-import { sameOrcadRepositoryConfiguration, selectNewRows } from './lanyd-catalog-row-identity'
+import { sameLanydRepositoryConfiguration, selectNewRows } from './lanyd-catalog-row-identity'
 
-export type PreparedOrcadMigrationCatalog = {
+export type PreparedLanydMigrationCatalog = {
   repositories: Repo[]
   projectGroups: ProjectGroup[]
   folderWorkspaces: FolderWorkspace[]
   newRepositories: Repo[]
   newProjectGroups: ProjectGroup[]
   newFolderWorkspaces: FolderWorkspace[]
-  dormantState: PreparedOrcadMigrationDormantState
+  dormantState: PreparedLanydMigrationDormantState
 }
 
-export function assertSameOrcadMigrationManifest(
-  staged: OrcadMigrationManifest,
-  requested: OrcadMigrationManifest
+export function assertSameLanydMigrationManifest(
+  staged: LanydMigrationManifest,
+  requested: LanydMigrationManifest
 ): void {
   if (staged.manifestSha256 !== requested.manifestSha256) {
-    throw new Error('orcad_migration_id_reused_with_different_manifest')
+    throw new Error('lanyd_migration_id_reused_with_different_manifest')
   }
 }
 
 // No live PTY migrates, so compare the incoming dormant session as is.
-export function prepareOrcadMigrationCatalog(
-  manifest: OrcadMigrationManifest,
+export function prepareLanydMigrationCatalog(
+  manifest: LanydMigrationManifest,
   state: StoreRuntimeState['state']
-): PreparedOrcadMigrationCatalog {
-  assertOrcadMigrationStagedCatalogClaims(manifest, state.orcadMigrationStagedCatalogs ?? [])
-  const repositories = manifest.payload.repositories.map(toOrcadDestinationRepository)
-  const projectGroups = manifest.payload.projectGroups.map(toOrcadDestinationProjectGroup)
-  const folderWorkspaces = manifest.payload.folderWorkspaces.map(toOrcadDestinationFolderWorkspace)
+): PreparedLanydMigrationCatalog {
+  assertLanydMigrationStagedCatalogClaims(manifest, state.lanydMigrationStagedCatalogs ?? [])
+  const repositories = manifest.payload.repositories.map(toLanydDestinationRepository)
+  const projectGroups = manifest.payload.projectGroups.map(toLanydDestinationProjectGroup)
+  const folderWorkspaces = manifest.payload.folderWorkspaces.map(toLanydDestinationFolderWorkspace)
   const newRepositories = selectNewRows(
     repositories,
     state.repos,
     catalogConflict('repository'),
-    sameOrcadRepositoryConfiguration
+    sameLanydRepositoryConfiguration
   )
   const newProjectGroups = selectNewRows(
     projectGroups,
@@ -77,7 +77,7 @@ export function prepareOrcadMigrationCatalog(
     folderWorkspaces,
     existingProjectGroups: state.projectGroups
   })
-  const dormantState = prepareOrcadMigrationDormantState(manifest, state)
+  const dormantState = prepareLanydMigrationDormantState(manifest, state)
   return {
     repositories,
     projectGroups,
@@ -89,23 +89,23 @@ export function prepareOrcadMigrationCatalog(
   }
 }
 
-export function applyPreparedOrcadMigrationCatalog(
-  prepared: PreparedOrcadMigrationCatalog,
+export function applyPreparedLanydMigrationCatalog(
+  prepared: PreparedLanydMigrationCatalog,
   state: StoreRuntimeState['state'],
   repos: RepoLifecycleOperations
 ): void {
   state.projectGroups.push(...prepared.newProjectGroups)
   state.repos.push(...prepared.newRepositories)
   state.folderWorkspaces.push(...prepared.newFolderWorkspaces)
-  applyPreparedOrcadMigrationDormantState(prepared.dormantState, state)
+  applyPreparedLanydMigrationDormantState(prepared.dormantState, state)
   if (prepared.newRepositories.length > 0) {
     syncProjectHostSetupCompatibilityState(repos)
   }
 }
 
-export function assertOrcadMigrationReceiptMatchesManifest(
-  receipt: OrcadMigrationImportReceipt,
-  manifest: OrcadMigrationManifest
+export function assertLanydMigrationReceiptMatchesManifest(
+  receipt: LanydMigrationImportReceipt,
+  manifest: LanydMigrationManifest
 ): void {
   const expected = {
     source: manifest.source,
@@ -119,13 +119,13 @@ export function assertOrcadMigrationReceiptMatchesManifest(
     projectGroupIds: receipt.projectGroupIds,
     folderWorkspaceIds: receipt.folderWorkspaceIds
   }
-  if (serializeOrcadMigrationValue(actual) !== serializeOrcadMigrationValue(expected)) {
-    throw new Error('orcad_migration_receipt_manifest_mismatch')
+  if (serializeLanydMigrationValue(actual) !== serializeLanydMigrationValue(expected)) {
+    throw new Error('lanyd_migration_receipt_manifest_mismatch')
   }
 }
 
 function catalogConflict(label: string): (id: string) => string {
-  return (id) => `orcad_migration_${label}_id_conflict:${id}`
+  return (id) => `lanyd_migration_${label}_id_conflict:${id}`
 }
 
 function assertNoRepositoryPathConflicts(incoming: Repo[], existing: Repo[]): void {
@@ -135,7 +135,7 @@ function assertNoRepositoryPathConflicts(incoming: Repo[], existing: Repo[]): vo
     const key = normalizeRuntimePathForComparison(repo.path)
     const priorId = incomingByPath.get(key)
     if (priorId && priorId !== repo.id) {
-      throw new Error(`orcad_migration_repository_path_conflict:${repo.path}`)
+      throw new Error(`lanyd_migration_repository_path_conflict:${repo.path}`)
     }
     incomingByPath.set(key, repo.id)
   }
@@ -145,7 +145,7 @@ function assertNoRepositoryPathConflicts(incoming: Repo[], existing: Repo[]): vo
       !incomingIdSet.has(repo.id) &&
       incomingByPath.has(normalizeRuntimePathForComparison(repo.path))
     ) {
-      throw new Error(`orcad_migration_repository_path_conflict:${repo.path}`)
+      throw new Error(`lanyd_migration_repository_path_conflict:${repo.path}`)
     }
   }
 }
@@ -162,17 +162,17 @@ function assertCatalogReferences(args: {
   ])
   for (const group of args.projectGroups) {
     if (group.parentGroupId && !groupIds.has(group.parentGroupId)) {
-      throw new Error(`orcad_migration_project_group_parent_missing:${group.id}`)
+      throw new Error(`lanyd_migration_project_group_parent_missing:${group.id}`)
     }
   }
   for (const repo of args.repositories) {
     if (repo.projectGroupId && !groupIds.has(repo.projectGroupId)) {
-      throw new Error(`orcad_migration_repository_project_group_missing:${repo.id}`)
+      throw new Error(`lanyd_migration_repository_project_group_missing:${repo.id}`)
     }
   }
   for (const workspace of args.folderWorkspaces) {
     if (!groupIds.has(workspace.projectGroupId)) {
-      throw new Error(`orcad_migration_folder_workspace_project_group_missing:${workspace.id}`)
+      throw new Error(`lanyd_migration_folder_workspace_project_group_missing:${workspace.id}`)
     }
   }
 }

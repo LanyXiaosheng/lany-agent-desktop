@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decodePairingOffer } from '../../../../../shared/remote-runtime/pairing/pairing'
-import { OrcaRuntimeService } from '../../../lany-runtime'
-import { OrcaRuntimeRpcServer } from '../runtime-rpc'
+import { LanyRuntimeService } from '../../../lany-runtime'
+import { LanyRuntimeRpcServer } from '../runtime-rpc'
 import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
 import { createOwnerPairingOffer } from './pairing-offer-requests'
 
@@ -46,9 +46,9 @@ describe('automatic mobile Relay pairing persistence', () => {
   it('writes no pending device to lany-devices.json while Relay minting is in flight or fails, and persists the minted deviceId once Relay succeeds', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relay-pairing-persistence-'))
-    const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+    const userDataPath = mkdtempSync(join(tmpdir(), 'lany-relay-pairing-persistence-'))
+    const server = new LanyRuntimeRpcServer({
+      runtime: new LanyRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0,
@@ -163,9 +163,9 @@ describe('automatic mobile Relay pairing persistence', () => {
   it('keeps a reused Relay offer across the reuse margin and never revokes a phone that pairs mid-mint', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relay-pairing-reuse-'))
-    const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+    const userDataPath = mkdtempSync(join(tmpdir(), 'lany-relay-pairing-reuse-'))
+    const server = new LanyRuntimeRpcServer({
+      runtime: new LanyRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0,

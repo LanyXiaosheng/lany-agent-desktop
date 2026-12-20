@@ -17,7 +17,7 @@ function git(cwd: string, ...args: string[]): void {
 async function initRepo(repoPath: string, files: Record<string, string>): Promise<void> {
   await fs.mkdir(repoPath, { recursive: true })
   git(repoPath, 'init', '-b', 'main')
-  git(repoPath, 'config', 'user.email', 'test@orca.local')
+  git(repoPath, 'config', 'user.email', 'test@lany.local')
   git(repoPath, 'config', 'user.name', 'Lany Agent Test')
   await fs.writeFile(path.join(repoPath, '.gitignore'), '.env\n', 'utf8')
   git(repoPath, 'add', '.gitignore')
@@ -39,7 +39,7 @@ afterEach(async () => {
 
 describe('materializeCompanionMembersForWorktree', () => {
   it('copies gitignored .worktreeinclude entries into companion checkouts', async () => {
-    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-companion-')))
+    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'lany-companion-')))
     tempDirs.push(root)
     const apiPath = path.join(root, 'api')
     const webPath = path.join(root, 'web')
@@ -71,7 +71,7 @@ describe('materializeCompanionMembersForWorktree', () => {
   })
 
   it('resolves a slashed member base override that exists only as a remote-tracking branch', async () => {
-    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-companion-')))
+    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'lany-companion-')))
     tempDirs.push(root)
     const apiPath = path.join(root, 'api')
     const upstreamPath = path.join(root, 'web-upstream')
@@ -105,7 +105,7 @@ describe('materializeCompanionMembersForWorktree', () => {
   })
 
   it('rejects an unresolvable member base override and rolls back created companions', async () => {
-    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-companion-')))
+    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'lany-companion-')))
     tempDirs.push(root)
     const apiPath = path.join(root, 'api')
     const webPath = path.join(root, 'web')

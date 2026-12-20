@@ -17,16 +17,16 @@ export const SKILL_DELETE_CAPABILITY = 'skills.delete.v1' as const
 export const SKILL_DELETE_UPDATE_REQUIRED_MESSAGE =
   'Update Lany Agent on the selected machine to delete skills.'
 
-/** skills.planBundledOrca/executeBundledOrca v1 freezes op/reason enums; unknown values render “Needs attention”. */
-export const BUNDLED_ORCA_SKILL_CAPABILITY = 'skills.bundled-orca.v1' as const
+/** skills.planBundledLany/executeBundledLany v1 freezes op/reason enums; unknown values render “Needs attention”. */
+export const BUNDLED_LANY_SKILL_CAPABILITY = 'skills.bundled-lany.v1' as const
 /** The host recognizes canonical names and can migrate former placements. */
-export const BUNDLED_ORCA_SKILL_RENAMES_CAPABILITY = 'skills.bundled-orca-renames.v1' as const
+export const BUNDLED_LANY_SKILL_RENAMES_CAPABILITY = 'skills.bundled-lany-renames.v1' as const
 
-/** Gates skills.autoUpdateBundledOrca; older hosts fall back to asking before every update. */
-export const BUNDLED_ORCA_SKILL_AUTO_UPDATE_CAPABILITY =
-  'skills.bundled-orca-auto-update.v1' as const
+/** Gates skills.autoUpdateBundledLany; older hosts fall back to asking before every update. */
+export const BUNDLED_LANY_SKILL_AUTO_UPDATE_CAPABILITY =
+  'skills.bundled-lany-auto-update.v1' as const
 
-export const BUNDLED_ORCA_SKILL_UPDATE_REQUIRED_MESSAGE =
+export const BUNDLED_LANY_SKILL_UPDATE_REQUIRED_MESSAGE =
   'Update Lany Agent on the server to update its Lany Agent skills.'
 
 /** skills.discover scans a workspace named only by worktreeId, so phones without its folder can ask. */
@@ -44,9 +44,9 @@ export const SKILL_RUNTIME_CAPABILITIES = [
   SKILL_MANAGEMENT_CAPABILITY,
   SKILL_INSTALL_PROVIDERS_CAPABILITY,
   SKILL_DELETE_CAPABILITY,
-  BUNDLED_ORCA_SKILL_CAPABILITY,
-  BUNDLED_ORCA_SKILL_RENAMES_CAPABILITY,
-  BUNDLED_ORCA_SKILL_AUTO_UPDATE_CAPABILITY,
+  BUNDLED_LANY_SKILL_CAPABILITY,
+  BUNDLED_LANY_SKILL_RENAMES_CAPABILITY,
+  BUNDLED_LANY_SKILL_AUTO_UPDATE_CAPABILITY,
   SKILL_DISCOVER_WORKSPACE_CAPABILITY,
   SKILL_DISCOVER_COMPACT_CAPABILITY
 ] as const

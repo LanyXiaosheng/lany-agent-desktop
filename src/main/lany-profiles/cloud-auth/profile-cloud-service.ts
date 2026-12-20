@@ -1,13 +1,13 @@
 import type {
-  ConnectCurrentOrcaProfileResult,
-  CreateCloudLinkedOrcaProfileArgs,
-  CreateCloudLinkedOrcaProfileResult,
-  OrcaProfileAuthStatus,
-  SelectOrcaProfileOrgResult,
-  SignOutCurrentOrcaProfileResult
+  ConnectCurrentLanyProfileResult,
+  CreateCloudLinkedLanyProfileArgs,
+  CreateCloudLinkedLanyProfileResult,
+  LanyProfileAuthStatus,
+  SelectLanyProfileOrgResult,
+  SignOutCurrentLanyProfileResult
 } from '../../../shared/lany-profiles/lany-profiles'
-import { ensureActiveOrcaProfile } from '../profile-index-store'
-import { getOrcaCloudAuthConfig, isOrcaCloudDevAuthEnabled } from './profile-cloud-auth-config'
+import { ensureActiveLanyProfile } from '../profile-index-store'
+import { getLanyCloudAuthConfig, isLanyCloudDevAuthEnabled } from './profile-cloud-auth-config'
 import {
   invalidateCloudSessionChanges,
   readCloudSession,
@@ -15,29 +15,29 @@ import {
   signOutCloudSession
 } from '../cloud-session/profile-cloud-session-owner'
 import {
-  createOrcaCloudProfile,
-  exchangeOrcaCloudAuthCode,
-  revokeOrcaCloudSession
+  createLanyCloudProfile,
+  exchangeLanyCloudAuthCode,
+  revokeLanyCloudSession
 } from './profile-cloud-client'
 import { cloudSignInFailure } from './profile-cloud-request-error'
-import { beginOrcaCloudPkceFlow, type OrcaCloudBrowserReturn } from './profile-cloud-pkce'
-import { orcaCloudCallbackOutcomeOf } from './profile-cloud-callback-page'
+import { beginLanyCloudPkceFlow, type LanyCloudBrowserReturn } from './profile-cloud-pkce'
+import { lanyCloudCallbackOutcomeOf } from './profile-cloud-callback-page'
 import {
-  createCloudLinkedOrcaProfileRecord,
-  unlinkOrcaProfileFromCloud
+  createCloudLinkedLanyProfileRecord,
+  unlinkLanyProfileFromCloud
 } from './profile-cloud-index'
-import { runWithFreshOrcaCloudSession } from '../cloud-session/profile-cloud-session-refresh'
+import { runWithFreshLanyCloudSession } from '../cloud-session/profile-cloud-session-refresh'
 import {
-  connectDevOrcaCloudProfile,
-  createDevCloudLinkedOrcaProfile,
-  selectDevOrcaCloudOrg
+  connectDevLanyCloudProfile,
+  createDevCloudLinkedLanyProfile,
+  selectDevLanyCloudOrg
 } from './profile-cloud-dev-service'
-import { getOrcaProfileAuthStatusFromProfile } from './profile-cloud-auth-status'
+import { getLanyProfileAuthStatusFromProfile } from './profile-cloud-auth-status'
 import { selectCloudOrg } from '../cloud-org/profile-cloud-org-selection'
 import {
-  endOrcaCloudSignInProgress,
-  setOrcaCloudSignInLink,
-  startOrcaCloudSignInProgress
+  endLanyCloudSignInProgress,
+  setLanyCloudSignInLink,
+  startLanyCloudSignInProgress
 } from './profile-cloud-sign-in-progress'
 import { clearRelayRegionPreferenceCache } from '../../runtime/mobile-cloud-relay/region-selection/relay-region-preference'
 
@@ -51,59 +51,59 @@ import { loadOrCreateHostInstallationId } from '../../runtime/hosts/platform-pro
 
 function invalidateOutstandingCloudConnectAttempts(): number {
   const epoch = connectAttempts.supersedeCloudConnectAttempts()
-  endOrcaCloudSignInProgress()
+  endLanyCloudSignInProgress()
   return epoch
 }
 
-export function getCurrentOrcaProfileAuthStatus(userDataPath: string): OrcaProfileAuthStatus {
-  return getOrcaProfileAuthStatusFromProfile(ensureActiveOrcaProfile(userDataPath), userDataPath)
+export function getCurrentLanyProfileAuthStatus(userDataPath: string): LanyProfileAuthStatus {
+  return getLanyProfileAuthStatusFromProfile(ensureActiveLanyProfile(userDataPath), userDataPath)
 }
 
-export async function connectCurrentOrcaProfile(
+export async function connectCurrentLanyProfile(
   userDataPath: string,
   openBrowser: (url: string) => Promise<void>,
   mayCommit?: CloudSessionCommitGuards['mayCommit']
-): Promise<ConnectCurrentOrcaProfileResult> {
-  const active = ensureActiveOrcaProfile(userDataPath)
-  if (isOrcaCloudDevAuthEnabled()) {
-    const list = connectDevOrcaCloudProfile(active, userDataPath)
+): Promise<ConnectCurrentLanyProfileResult> {
+  const active = ensureActiveLanyProfile(userDataPath)
+  if (isLanyCloudDevAuthEnabled()) {
+    const list = connectDevLanyCloudProfile(active, userDataPath)
     return {
       status: 'connected',
-      auth: getCurrentOrcaProfileAuthStatus(userDataPath),
+      auth: getCurrentLanyProfileAuthStatus(userDataPath),
       activeProfileId: list.activeProfileId,
       profiles: list.profiles
     }
   }
 
-  const configState = getOrcaCloudAuthConfig()
+  const configState = getLanyCloudAuthConfig()
   if (!configState.configured) {
     return {
       status: 'unconfigured',
-      auth: getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+      auth: getLanyProfileAuthStatusFromProfile(active, userDataPath)
     }
   }
 
   const attempt = connectAttempts.beginCloudConnectAttempt()
   const browserWait = new AbortController()
-  startOrcaCloudSignInProgress(attempt, () => browserWait.abort())
-  let respondToBrowser: OrcaCloudBrowserReturn['respond'] | undefined
-  const finish = (result: ConnectCurrentOrcaProfileResult): ConnectCurrentOrcaProfileResult => {
-    respondToBrowser?.(orcaCloudCallbackOutcomeOf(result))
+  startLanyCloudSignInProgress(attempt, () => browserWait.abort())
+  let respondToBrowser: LanyCloudBrowserReturn['respond'] | undefined
+  const finish = (result: ConnectCurrentLanyProfileResult): ConnectCurrentLanyProfileResult => {
+    respondToBrowser?.(lanyCloudCallbackOutcomeOf(result))
     return result
   }
   try {
-    const code = await beginOrcaCloudPkceFlow(configState.config, active.profile.id, {
+    const code = await beginLanyCloudPkceFlow(configState.config, active.profile.id, {
       openBrowser,
       signal: browserWait.signal,
-      onAuthorizeUrl: (link) => setOrcaCloudSignInLink(attempt, link)
+      onAuthorizeUrl: (link) => setLanyCloudSignInLink(attempt, link)
     })
     respondToBrowser = code.respond
     // The browser came back, so its link is spent.
-    setOrcaCloudSignInLink(attempt, null)
+    setLanyCloudSignInLink(attempt, null)
     if (connectAttempts.isCloudConnectAttemptSuperseded(attempt)) {
-      return finish({ status: 'cancelled', auth: getCurrentOrcaProfileAuthStatus(userDataPath) })
+      return finish({ status: 'cancelled', auth: getCurrentLanyProfileAuthStatus(userDataPath) })
     }
-    const exchange = await exchangeOrcaCloudAuthCode(configState.config, {
+    const exchange = await exchangeLanyCloudAuthCode(configState.config, {
       ...code,
       localProfileId: active.profile.id,
       // Created if missing: a first sign-in may come before anything else wrote it.
@@ -118,71 +118,71 @@ export async function connectCurrentOrcaProfile(
       guards: { mayCommit }
     })
     if (outcome.status === 'cancelled') {
-      return finish({ status: 'cancelled', auth: getCurrentOrcaProfileAuthStatus(userDataPath) })
+      return finish({ status: 'cancelled', auth: getCurrentLanyProfileAuthStatus(userDataPath) })
     }
     if (outcome.status === 'refused') {
       // The refusal's English, and its code when it has one.
       return finish({
         ...outcome,
         status: 'failed',
-        auth: getCurrentOrcaProfileAuthStatus(userDataPath)
+        auth: getCurrentLanyProfileAuthStatus(userDataPath)
       })
     }
     return finish({
       status: 'connected',
-      auth: getCurrentOrcaProfileAuthStatus(userDataPath),
+      auth: getCurrentLanyProfileAuthStatus(userDataPath),
       activeProfileId: outcome.list.activeProfileId,
       profiles: outcome.list.profiles
     })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     if (
-      message === 'orca_cloud_auth_timeout' &&
+      message === 'lany_cloud_auth_timeout' &&
       connectAttempts.isNewestCloudConnectAttempt(attempt)
     ) {
-      return finish({ status: 'timed-out', auth: getCurrentOrcaProfileAuthStatus(userDataPath) })
+      return finish({ status: 'timed-out', auth: getCurrentLanyProfileAuthStatus(userDataPath) })
     }
     if (
-      message === 'orca_cloud_auth_timeout' ||
-      message === 'orca_cloud_auth_denied' ||
-      message === 'orca_cloud_auth_cancelled'
+      message === 'lany_cloud_auth_timeout' ||
+      message === 'lany_cloud_auth_denied' ||
+      message === 'lany_cloud_auth_cancelled'
     ) {
-      return finish({ status: 'cancelled', auth: getCurrentOrcaProfileAuthStatus(userDataPath) })
+      return finish({ status: 'cancelled', auth: getCurrentLanyProfileAuthStatus(userDataPath) })
     }
     return finish({
       status: 'failed',
-      auth: getCurrentOrcaProfileAuthStatus(userDataPath),
+      auth: getCurrentLanyProfileAuthStatus(userDataPath),
       ...cloudSignInFailure(error, message)
     })
   } finally {
-    endOrcaCloudSignInProgress(attempt)
+    endLanyCloudSignInProgress(attempt)
   }
 }
 
-export async function signOutCurrentOrcaProfile(
+export async function signOutCurrentLanyProfile(
   userDataPath: string
-): Promise<SignOutCurrentOrcaProfileResult> {
+): Promise<SignOutCurrentLanyProfileResult> {
   // Pending browser sign-ins must not relink after explicit sign-out.
   const signOutEpoch = invalidateOutstandingCloudConnectAttempts()
-  const active = ensureActiveOrcaProfile(userDataPath)
-  const configState = getOrcaCloudAuthConfig()
+  const active = ensureActiveLanyProfile(userDataPath)
+  const configState = getLanyCloudAuthConfig()
   const session = readCloudSession(active.profile.id, userDataPath)
   // Fence before network I/O so in-flight refreshes cannot save after sign-out.
   invalidateCloudSessionChanges(active.profile.id, userDataPath)
-  if (!isOrcaCloudDevAuthEnabled() && configState.configured && session.status === 'found') {
-    await revokeOrcaCloudSession(configState.config, session.session).catch(() => undefined)
+  if (!isLanyCloudDevAuthEnabled() && configState.configured && session.status === 'found') {
+    await revokeLanyCloudSession(configState.config, session.session).catch(() => undefined)
   }
   if (connectAttempts.cloudConnectLinkEpoch() > signOutEpoch) {
-    const current = ensureActiveOrcaProfile(userDataPath)
+    const current = ensureActiveLanyProfile(userDataPath)
     return {
       status: 'signed-out',
-      auth: getCurrentOrcaProfileAuthStatus(userDataPath),
+      auth: getCurrentLanyProfileAuthStatus(userDataPath),
       activeProfileId: current.index.activeProfileId,
       profiles: current.index.profiles
     }
   }
   signOutCloudSession(active.profile.id, userDataPath)
-  const list = unlinkOrcaProfileFromCloud(active.profile.id, userDataPath)
+  const list = unlinkLanyProfileFromCloud(active.profile.id, userDataPath)
   try {
     clearRelayRegionPreferenceCache(userDataPath)
   } catch {
@@ -190,24 +190,24 @@ export async function signOutCurrentOrcaProfile(
   }
   return {
     status: 'signed-out',
-    auth: getCurrentOrcaProfileAuthStatus(userDataPath),
+    auth: getCurrentLanyProfileAuthStatus(userDataPath),
     activeProfileId: list.activeProfileId,
     profiles: list.profiles
   }
 }
 
-export async function createCloudLinkedOrcaProfile(
+export async function createCloudLinkedLanyProfile(
   userDataPath: string,
-  args: CreateCloudLinkedOrcaProfileArgs
-): Promise<CreateCloudLinkedOrcaProfileResult> {
-  const active = ensureActiveOrcaProfile(userDataPath)
-  const currentAuth = () => getCurrentOrcaProfileAuthStatus(userDataPath)
-  if (isOrcaCloudDevAuthEnabled()) {
-    const result = createDevCloudLinkedOrcaProfile(active, userDataPath, args)
+  args: CreateCloudLinkedLanyProfileArgs
+): Promise<CreateCloudLinkedLanyProfileResult> {
+  const active = ensureActiveLanyProfile(userDataPath)
+  const currentAuth = () => getCurrentLanyProfileAuthStatus(userDataPath)
+  if (isLanyCloudDevAuthEnabled()) {
+    const result = createDevCloudLinkedLanyProfile(active, userDataPath, args)
     if (result.status !== 'created') {
       return {
         status: 'reconnect-required',
-        auth: getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+        auth: getLanyProfileAuthStatusFromProfile(active, userDataPath)
       }
     }
     return {
@@ -219,25 +219,25 @@ export async function createCloudLinkedOrcaProfile(
     }
   }
 
-  const configState = getOrcaCloudAuthConfig()
+  const configState = getLanyCloudAuthConfig()
   if (!configState.configured) {
     return {
       status: 'unconfigured',
-      auth: getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+      auth: getLanyProfileAuthStatusFromProfile(active, userDataPath)
     }
   }
   try {
-    const operation = await runWithFreshOrcaCloudSession(
+    const operation = await runWithFreshLanyCloudSession(
       configState.config,
       active,
       userDataPath,
-      (session) => createOrcaCloudProfile(configState.config, session, args)
+      (session) => createLanyCloudProfile(configState.config, session, args)
     )
     if (operation.status !== 'ok') {
       return { status: 'reconnect-required', auth: currentAuth() }
     }
     const created = operation.value
-    const list = createCloudLinkedOrcaProfileRecord(
+    const list = createCloudLinkedLanyProfileRecord(
       created.cloud,
       { name: args.name, capabilities: created.capabilities },
       userDataPath
@@ -259,18 +259,18 @@ export async function createCloudLinkedOrcaProfile(
   }
 }
 
-export async function selectCurrentOrcaProfileOrg(
+export async function selectCurrentLanyProfileOrg(
   userDataPath: string,
   orgId: string
-): Promise<SelectOrcaProfileOrgResult> {
-  const active = ensureActiveOrcaProfile(userDataPath)
-  const currentAuth = () => getCurrentOrcaProfileAuthStatus(userDataPath)
-  if (isOrcaCloudDevAuthEnabled()) {
-    const result = selectDevOrcaCloudOrg(active, userDataPath, orgId)
+): Promise<SelectLanyProfileOrgResult> {
+  const active = ensureActiveLanyProfile(userDataPath)
+  const currentAuth = () => getCurrentLanyProfileAuthStatus(userDataPath)
+  if (isLanyCloudDevAuthEnabled()) {
+    const result = selectDevLanyCloudOrg(active, userDataPath, orgId)
     if (result.status !== 'updated') {
       return {
         status: 'reconnect-required',
-        auth: getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+        auth: getLanyProfileAuthStatusFromProfile(active, userDataPath)
       }
     }
     return {
@@ -281,11 +281,11 @@ export async function selectCurrentOrcaProfileOrg(
     }
   }
 
-  const configState = getOrcaCloudAuthConfig()
+  const configState = getLanyCloudAuthConfig()
   if (!configState.configured) {
     return {
       status: 'unconfigured',
-      auth: getOrcaProfileAuthStatusFromProfile(active, userDataPath)
+      auth: getLanyProfileAuthStatusFromProfile(active, userDataPath)
     }
   }
   try {

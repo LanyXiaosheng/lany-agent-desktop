@@ -1,39 +1,39 @@
 import type { PreloadApi } from '../../../../../preload/api-types'
 import {
-  DEFAULT_LOCAL_ORCA_PROFILE_ID,
-  createDefaultLocalOrcaProfile
+  DEFAULT_LOCAL_LANY_PROFILE_ID,
+  createDefaultLocalLanyProfile
 } from '../../../../../shared/lany-profiles/lany-profiles'
 import { noopUnsubscribe } from '../web-storage'
 
-export function createWebOrcaProfilesApi(): Partial<PreloadApi> {
-  const webOrcaProfileAuthStatus = () =>
+export function createWebLanyProfilesApi(): Partial<PreloadApi> {
+  const webLanyProfileAuthStatus = () =>
     Promise.resolve({
-      activeProfileId: DEFAULT_LOCAL_ORCA_PROFILE_ID,
+      activeProfileId: DEFAULT_LOCAL_LANY_PROFILE_ID,
       configured: false,
       state: 'unconfigured' as const,
       persistence: 'none' as const,
       setupMessage: 'Lany Agent Cloud sign-in is not available in the browser fallback.'
     })
   return {
-    orcaProfiles: {
+    lanyProfiles: {
       list: () =>
         Promise.resolve({
-          activeProfileId: DEFAULT_LOCAL_ORCA_PROFILE_ID,
-          profiles: [createDefaultLocalOrcaProfile(0)],
+          activeProfileId: DEFAULT_LOCAL_LANY_PROFILE_ID,
+          profiles: [createDefaultLocalLanyProfile(0)],
           multiProfileUi: false
         }),
-      authStatus: webOrcaProfileAuthStatus,
+      authStatus: webLanyProfileAuthStatus,
       onAuthStatusChanged: () => noopUnsubscribe,
       onSignInProgressChanged: () => noopUnsubscribe,
       createLocal: () =>
         Promise.resolve({
-          activeProfileId: DEFAULT_LOCAL_ORCA_PROFILE_ID,
-          profiles: [createDefaultLocalOrcaProfile(0)],
-          profile: createDefaultLocalOrcaProfile(0)
+          activeProfileId: DEFAULT_LOCAL_LANY_PROFILE_ID,
+          profiles: [createDefaultLocalLanyProfile(0)],
+          profile: createDefaultLocalLanyProfile(0)
         }),
       createCloudLinked: async () => ({
         status: 'unconfigured',
-        auth: await webOrcaProfileAuthStatus()
+        auth: await webLanyProfileAuthStatus()
       }),
       switchProfile: () => Promise.resolve({ status: 'already-active' }),
       transferProject: (args) =>
@@ -47,23 +47,23 @@ export function createWebOrcaProfilesApi(): Partial<PreloadApi> {
       findProjectProfiles: async () => ({ projects: [] }),
       connectCurrent: async () => ({
         status: 'unconfigured',
-        auth: await webOrcaProfileAuthStatus()
+        auth: await webLanyProfileAuthStatus()
       }),
       signInProgress: async () => null,
       cancelSignIn: async () => {},
       refreshAuth: async () => ({
         status: 'unconfigured',
-        auth: await webOrcaProfileAuthStatus()
+        auth: await webLanyProfileAuthStatus()
       }),
       signOutCurrent: async () => ({
         status: 'signed-out',
-        auth: await webOrcaProfileAuthStatus(),
-        activeProfileId: DEFAULT_LOCAL_ORCA_PROFILE_ID,
-        profiles: [createDefaultLocalOrcaProfile(0)]
+        auth: await webLanyProfileAuthStatus(),
+        activeProfileId: DEFAULT_LOCAL_LANY_PROFILE_ID,
+        profiles: [createDefaultLocalLanyProfile(0)]
       }),
       selectOrg: async () => ({
         status: 'unconfigured',
-        auth: await webOrcaProfileAuthStatus()
+        auth: await webLanyProfileAuthStatus()
       }),
       openCloudConsole: async () => ({ status: 'unconfigured' }),
       accountDeletionPreview: async () => ({ status: 'unconfigured' }),

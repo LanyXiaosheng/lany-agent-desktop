@@ -1,7 +1,7 @@
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationDormantStatePayload
+  LanydMigrationCatalogPayload,
+  LanydMigrationDormantStatePayload
 } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/lany-profiles/persisted-state-types'
 import {
@@ -19,10 +19,10 @@ import { compareKeys } from '../catalog/lanyd-source-key-order'
 
 const EMPTY_REGISTRY: RetiredNameRegistry = { exhaustedTiers: 0, names: [] }
 
-export function collectOrcadMigrationRetiredWorktreeNamespaces(
+export function collectLanydMigrationRetiredWorktreeNamespaces(
   state: PersistedState,
-  catalog: OrcadMigrationCatalogPayload
-): OrcadMigrationDormantStatePayload['retiredWorktreeNamespaces'] {
+  catalog: LanydMigrationCatalogPayload
+): LanydMigrationDormantStatePayload['retiredWorktreeNamespaces'] {
   const lookup = (targetId: string) => state.sshTargets.find((target) => target.id === targetId)
   const byDestination = new Map<
     string,

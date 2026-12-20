@@ -127,7 +127,7 @@ it.each(['darwin', 'linux', 'win32', 'windows-bridge'] as const)(
 
     let bridge: Promise<'installing' | 'continue'> | undefined
     if (target === 'windows-bridge') {
-      userData = await mkdtemp(join(tmpdir(), 'orca-updater-'))
+      userData = await mkdtemp(join(tmpdir(), 'lany-updater-'))
       vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
       const { runWindowsBridgeOneHopStartup } = await import('../windows-bridge-onehop/startup')
       bridge = runWindowsBridgeOneHopStartup('1.4.306')

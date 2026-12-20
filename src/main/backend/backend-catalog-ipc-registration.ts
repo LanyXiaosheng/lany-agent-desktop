@@ -33,7 +33,7 @@ import { registerProjectWorkspaceHandlers } from '../ipc/repos/project-workspace
 import { registerProjectGroupHandlers } from '../ipc/repos/project-group-handlers'
 import { registerFolderWorkspaceHandlers } from '../ipc/repos/folder-workspace-handlers'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import { configureWindowsHostGitEnvironmentReadiness } from '../git/command-runner/host-routing/windows-host-git-environment'
 import { installProjectRuntimeGitRouter } from '../workspaces/execution-host/project-runtime-git-router'
 
@@ -70,7 +70,7 @@ export function registerBackendCatalogIpcHandlers(options: {
   userDataPath: string
   rewatchMountedPaths: (paths: ReadonlySet<string>) => void
   store: Store
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   hostSend: (
     senderId: number | null,
     channel: BackendCoreIpcHostSendChannel,
@@ -216,7 +216,7 @@ const BASE_REF_QUERY_CHANNELS = [
 export function registerCatalogHandlers(
   mainWindow: Parameters<typeof registerRepoCatalogHandlers>[0],
   store: Store,
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   registrar: IpcHandleRegistrar,
   registerLazy: typeof registerLazyIpcHandleGroup,
   broadcastWhenWslDistroRunning?: (distro: string, key: string) => void

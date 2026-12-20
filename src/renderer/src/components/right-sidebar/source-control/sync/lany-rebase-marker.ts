@@ -4,15 +4,15 @@ import type {
   RebaseFromBaseResult
 } from '../../../../../../shared/git/status/git-status-types'
 import type { SourceControlWorktreeOperationState } from '../panel/use-worktree-operation-state'
-import type { OrcaRebaseMarker } from '../panel/worktree-operation-store'
+import type { LanyRebaseMarker } from '../panel/worktree-operation-store'
 
 type OperationStore = SourceControlWorktreeOperationState['operationStore']
 
 /** Main reports the upstream tip only when Lany Agent's own rebase integrated it; nothing else arms the marker. */
-export function orcaRebaseMarkerFromResult(
+export function lanyRebaseMarkerFromResult(
   branch: string,
   result: RebaseFromBaseResult | ContinueRebaseResult
-): OrcaRebaseMarker | null {
+): LanyRebaseMarker | null {
   return branch && result.integratedUpstreamOid
     ? {
         branch,
@@ -28,10 +28,10 @@ export function recordRebaseStopReading(
   operationStore: OperationStore,
   result: ContinueRebaseResult
 ): void {
-  const finishedOrcaRebase =
+  const finishedLanyRebase =
     result.branch &&
     (result.outcome === 'completed' || result.outcome === 'completed_autostash_conflict')
-      ? orcaRebaseMarkerFromResult(result.branch, result)
+      ? lanyRebaseMarkerFromResult(result.branch, result)
       : null
   operationStore.setState({
     rebaseStop: result.stop
@@ -44,13 +44,13 @@ export function recordRebaseStopReading(
         }
       : null,
     rebaseStopInspectFailure: null,
-    ...(finishedOrcaRebase ? { orcaRebase: finishedOrcaRebase } : {})
+    ...(finishedLanyRebase ? { lanyRebase: finishedLanyRebase } : {})
   })
 }
 
 /** Applies only to the same branch, upstream tip and old-copy count, while still diverged. */
-export function orcaRebaseMarkerMatches(
-  marker: OrcaRebaseMarker,
+export function lanyRebaseMarkerMatches(
+  marker: LanyRebaseMarker,
   branchName: string,
   remoteStatus: GitUpstreamStatus | undefined
 ): boolean {
@@ -65,22 +65,22 @@ export function orcaRebaseMarkerMatches(
 }
 
 /** Collision Force Push promotion requires the exact local tip Lany Agent's own rebase produced. */
-export function orcaRebaseMarkerMatchesCollisionHead(
-  marker: OrcaRebaseMarker | null,
+export function lanyRebaseMarkerMatchesCollisionHead(
+  marker: LanyRebaseMarker | null,
   branchName: string,
   remoteStatus: GitUpstreamStatus | undefined
 ): boolean {
   return (
     marker !== null &&
     marker.headOid !== undefined &&
-    orcaRebaseMarkerMatches(marker, branchName, remoteStatus) &&
+    lanyRebaseMarkerMatches(marker, branchName, remoteStatus) &&
     remoteStatus?.headOid === marker.headOid
   )
 }
 
 /** A different upstream tip retires it at once; other mismatches only after a match was seen. */
-export function orcaRebaseMarkerIsRetired(
-  marker: OrcaRebaseMarker,
+export function lanyRebaseMarkerIsRetired(
+  marker: LanyRebaseMarker,
   branchName: string,
   remoteStatus: GitUpstreamStatus | undefined
 ): boolean {
@@ -99,5 +99,5 @@ export function orcaRebaseMarkerIsRetired(
   if (remoteStatus.upstreamOid !== undefined && remoteStatus.upstreamOid !== marker.upstreamOid) {
     return true
   }
-  return marker.state === 'active' && !orcaRebaseMarkerMatches(marker, branchName, remoteStatus)
+  return marker.state === 'active' && !lanyRebaseMarkerMatches(marker, branchName, remoteStatus)
 }

@@ -19,7 +19,7 @@ const UNRECORDED = '00000000-0000-4000-8000-0000000000d1'
 
 const alice: BotRequestAsker = {
   kind: 'person',
-  source: 'orca',
+  source: 'lany',
   userId: 'acct-alice',
   name: 'Alice',
   workspaceId: null,

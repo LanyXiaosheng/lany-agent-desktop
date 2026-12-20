@@ -7,7 +7,7 @@ const STARTUP_TIMEOUT_MS = 20_000
 const commandArgs = process.argv.slice(2)
 const appImageArg = valueAfter('--appimage')
 if (!appImageArg) {
-  fail('Usage: run-headless-linux-pairing-docker.mjs --appimage /path/to/orca.AppImage')
+  fail('Usage: run-headless-linux-pairing-docker.mjs --appimage /path/to/lany.AppImage')
 }
 const appImage = resolve(appImageArg)
 if (!existsSync(appImage)) {
@@ -15,19 +15,19 @@ if (!existsSync(appImage)) {
 }
 
 const suffix = `${process.pid}-${Date.now()}`
-const artifactVolume = `orca-headless-pairing-artifact-${suffix}`
-const network = `orca-headless-pairing-${suffix}`
+const artifactVolume = `lany-headless-pairing-artifact-${suffix}`
+const network = `lany-headless-pairing-${suffix}`
 const containers = new Set()
 const images = [
   {
     name: 'ubuntu-24.04',
-    tag: 'orca-headless-pairing:ubuntu-24.04',
+    tag: 'lany-headless-pairing:ubuntu-24.04',
     base: 'ubuntu@sha256:4fbb8e6a8395de5a7550b33509421a2bafbc0aab6c06ba2cef9ebffbc7092d90',
     libasound: 'libasound2t64'
   },
   {
     name: 'debian-13',
-    tag: 'orca-headless-pairing:debian-13',
+    tag: 'lany-headless-pairing:debian-13',
     base: 'debian@sha256:020c0d20b9880058cbe785a9db107156c3c75c2ac944a6aa7ab59f2add76a7bd',
     libasound: 'libasound2t64'
   }
@@ -89,12 +89,12 @@ function extractAppImage(image) {
     '--entrypoint',
     'bash',
     '-v',
-    `${appImage}:/input/orca.AppImage:ro`,
+    `${appImage}:/input/lany.AppImage:ro`,
     '-v',
     `${artifactVolume}:/artifacts`,
     image,
     '-lc',
-    'cp /input/orca.AppImage /artifacts/orca.AppImage && chmod +x /artifacts/orca.AppImage && cd /artifacts && ./orca.AppImage --appimage-extract >/dev/null && chmod -R a+rX /artifacts/squashfs-root'
+    'cp /input/lany.AppImage /artifacts/lany.AppImage && chmod +x /artifacts/lany.AppImage && cd /artifacts && ./lany.AppImage --appimage-extract >/dev/null && chmod -R a+rX /artifacts/squashfs-root'
   ])
 }
 
@@ -103,9 +103,9 @@ async function validateAuthenticatedPairing() {
     image: images[0],
     launch: 'direct',
     mode: 'json',
-    address: 'ws://orca-pairing-server:6768/runtime?route=runtime',
+    address: 'ws://lany-pairing-server:6768/runtime?route=runtime',
     port: '6768',
-    networkAlias: 'orca-pairing-server'
+    networkAlias: 'lany-pairing-server'
   })
   const payload = readyJson(server.stdout)
   const client = runPairingClient(payload.pairing.url)
@@ -145,7 +145,7 @@ async function startAndWait({
   noPairing = false,
   startupTimeoutMs = STARTUP_TIMEOUT_MS
 }) {
-  const name = `orca-pairing-${suffix}-${containers.size}`
+  const name = `lany-pairing-${suffix}-${containers.size}`
   const args = [
     'run',
     '-d',
@@ -158,18 +158,18 @@ async function startAndWait({
     network,
     ...(networkAlias ? ['--network-alias', networkAlias] : []),
     '-e',
-    'ORCA_KEEP_RUNNING=1',
+    'LANY_KEEP_RUNNING=1',
     '-e',
     'LIBGL_ALWAYS_SOFTWARE=1',
     '-e',
-    `ORCA_READY_JSON=${mode === 'json' ? '1' : '0'}`,
+    `LANY_READY_JSON=${mode === 'json' ? '1' : '0'}`,
     '-e',
-    `ORCA_PAIRING_ADDRESS=${address}`,
+    `LANY_PAIRING_ADDRESS=${address}`,
     '-e',
-    `ORCA_SERVE_PORT=${port}`,
+    `LANY_SERVE_PORT=${port}`,
     '-e',
-    `ORCA_TEST_APPIMAGE=${appPath}`,
-    ...(noPairing ? ['-e', 'ORCA_NO_PAIRING=1'] : []),
+    `LANY_TEST_APPIMAGE=${appPath}`,
+    ...(noPairing ? ['-e', 'LANY_NO_PAIRING=1'] : []),
     '-v',
     `${artifactVolume}:/artifacts:ro`,
     image.tag,
@@ -223,14 +223,14 @@ function readyJson(logs) {
 }
 
 function readyJsonObjects(logs) {
-  const marker = '{"type":"orca_server_ready"'
+  const marker = '{"type":"lany_server_ready"'
   return logs
     .split(/\r?\n/)
     .map((line) => {
       const markerIndex = line.indexOf(marker)
       return markerIndex === -1 ? null : parseJson(line.slice(markerIndex))
     })
-    .filter((value) => value?.type === 'orca_server_ready')
+    .filter((value) => value?.type === 'lany_server_ready')
 }
 
 function runPairingClient(pairingUrl) {

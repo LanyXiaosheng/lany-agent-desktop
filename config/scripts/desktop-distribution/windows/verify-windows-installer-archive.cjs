@@ -1,16 +1,16 @@
 const { execFileSync } = require('node:child_process')
 const { basename, resolve } = require('node:path')
 const {
-  ORCAD_TEMPLATE_MANIFEST_FILENAME
+  LANYD_TEMPLATE_MANIFEST_FILENAME
 } = require('../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts')
 const {
-  isOrcadTemplateRequired
+  isLanydTemplateRequired
 } = require('../../lanyd-distribution/template/packaged-lanyd-template.cjs')
 const {
-  listOrcadTemplateResourcePaths
+  listLanydTemplateResourcePaths
 } = require('../../lanyd-distribution/template/verify-packaged-lanyd-template.cjs')
 
-const ORCAD_TEMPLATE_MANIFEST_ARCHIVE_PATH = `resources/lanyd-template/${ORCAD_TEMPLATE_MANIFEST_FILENAME}`
+const LANYD_TEMPLATE_MANIFEST_ARCHIVE_PATH = `resources/lanyd-template/${LANYD_TEMPLATE_MANIFEST_FILENAME}`
 
 // Codecs compiled into nsis-resources 3.4.1's nsis7z.dll (excludes 7-Zip 23+ ARM64/RISCV).
 const NSIS_DECODABLE_7Z_CODECS = new Set([
@@ -95,8 +95,8 @@ function findUnsupportedNsis7zEntries(entries) {
 }
 
 /** Computes every installer-relative `resources/...` path referenced by `lanyd-template.json`. */
-function expectedOrcadTemplatePayloadPaths(manifest) {
-  return listOrcadTemplateResourcePaths(manifest).map((relPath) => `resources/${relPath}`)
+function expectedLanydTemplatePayloadPaths(manifest) {
+  return listLanydTemplateResourcePaths(manifest).map((relPath) => `resources/${relPath}`)
 }
 
 async function resolveSevenZipBinary(sevenZaPath) {
@@ -135,12 +135,12 @@ async function verifyWindowsInstallerArchive(installerPath, options = {}) {
   }
 
   const fileByPath = new Map(fileEntries.map((entry) => [entry.path, entry]))
-  const manifestEntry = fileByPath.get(ORCAD_TEMPLATE_MANIFEST_ARCHIVE_PATH)
+  const manifestEntry = fileByPath.get(LANYD_TEMPLATE_MANIFEST_ARCHIVE_PATH)
   let checkedTemplatePaths = 0
   if (!manifestEntry) {
-    if (isOrcadTemplateRequired(env)) {
+    if (isLanydTemplateRequired(env)) {
       throw new Error(
-        `[verify-windows-installer-archive] ${basename(installerPath)} is missing ${ORCAD_TEMPLATE_MANIFEST_ARCHIVE_PATH}`
+        `[verify-windows-installer-archive] ${basename(installerPath)} is missing ${LANYD_TEMPLATE_MANIFEST_ARCHIVE_PATH}`
       )
     }
   } else {
@@ -153,7 +153,7 @@ async function verifyWindowsInstallerArchive(installerPath, options = {}) {
       }
     )
     const manifest = JSON.parse(manifestJson)
-    const expectedPaths = expectedOrcadTemplatePayloadPaths(manifest)
+    const expectedPaths = expectedLanydTemplatePayloadPaths(manifest)
     const missing = expectedPaths.filter((archivePath) => !fileByPath.has(archivePath))
     if (missing.length > 0) {
       const sample = missing
@@ -162,7 +162,7 @@ async function verifyWindowsInstallerArchive(installerPath, options = {}) {
         .join('\n')
       const suffix = missing.length > 10 ? `\n  ... and ${missing.length - 10} more` : ''
       throw new Error(
-        `[verify-windows-installer-archive] ${basename(installerPath)} is missing ${missing.length} file(s) listed in ${ORCAD_TEMPLATE_MANIFEST_FILENAME}:\n${sample}${suffix}`
+        `[verify-windows-installer-archive] ${basename(installerPath)} is missing ${missing.length} file(s) listed in ${LANYD_TEMPLATE_MANIFEST_FILENAME}:\n${sample}${suffix}`
       )
     }
     checkedTemplatePaths = expectedPaths.length
@@ -180,7 +180,7 @@ module.exports = {
   NSIS_DECODABLE_7Z_CODECS,
   buildSevenZipExtractArgs,
   buildSevenZipListArgs,
-  expectedOrcadTemplatePayloadPaths,
+  expectedLanydTemplatePayloadPaths,
   findUnsupportedNsis7zEntries,
   parseSevenZipTechnicalListing,
   verifyWindowsInstallerArchive

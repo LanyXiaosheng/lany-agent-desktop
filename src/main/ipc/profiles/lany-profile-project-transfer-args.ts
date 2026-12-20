@@ -1,6 +1,6 @@
-import type { TransferOrcaProfileProjectArgs } from '../../../shared/lany-profiles/lany-profiles'
+import type { TransferLanyProfileProjectArgs } from '../../../shared/lany-profiles/lany-profiles'
 
-export function transferProjectArgsFromUnknown(args: unknown): TransferOrcaProfileProjectArgs {
+export function transferProjectArgsFromUnknown(args: unknown): TransferLanyProfileProjectArgs {
   if (
     typeof args !== 'object' ||
     args === null ||
@@ -13,13 +13,13 @@ export function transferProjectArgsFromUnknown(args: unknown): TransferOrcaProfi
     !('mode' in args) ||
     (args.mode !== 'move' && args.mode !== 'copy')
   ) {
-    throw new Error('invalid_orca_profile_project_transfer')
+    throw new Error('invalid_lany_profile_project_transfer')
   }
   const sourceProfileId = args.sourceProfileId.trim()
   const targetProfileId = args.targetProfileId.trim()
   const repoId = args.repoId.trim()
   if (!sourceProfileId || !targetProfileId || !repoId) {
-    throw new Error('invalid_orca_profile_project_transfer')
+    throw new Error('invalid_lany_profile_project_transfer')
   }
   return { sourceProfileId, targetProfileId, repoId, mode: args.mode }
 }

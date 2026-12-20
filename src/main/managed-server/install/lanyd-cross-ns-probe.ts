@@ -2,32 +2,32 @@ import { createHash } from 'node:crypto'
 import { PRIMARY_RUNTIME_METADATA_FILE } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
 import {
-  ORCAD_LAUNCHER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME
+  LANYD_LAUNCHER_FILENAME,
+  LANYD_SERVER_ENTRY_FILENAME
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
+import { LANYD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { ORCAD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
+import { LANYD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { ORCAD_READINESS_FILENAME, ORCAD_READINESS_MAX_BYTES } from './lanyd-remote-host-support'
+import { LANYD_READINESS_FILENAME, LANYD_READINESS_MAX_BYTES } from './lanyd-remote-host-support'
 import { posixSlotLaunchGuardCommands } from './lanyd-remote-pid-marker'
-import { selectOrcadSlotRuntimeCommand } from './lanyd-remote-runtime'
+import { selectLanydSlotRuntimeCommand } from './lanyd-remote-runtime'
 
 const GUARD_SHARED_SHELL_NAMES = new Set(
   (
-    'orcad_pid orcad_ldir orcad_llock orcad_login_umask orcad_lboot orcad_lmid orcad_data_boot ' +
-    'orcad_dbt orcad_pbt orcad_dbb orcad_flk orcad_fin_boot orcad_inst_lock orcad_meta_file orcad_rfile ' +
-    'orcad_lock_claim orcad_guard_abort orcad_wstep orcad_ticket orcad_spid orcad_alive orcad_args ' +
-    'orcad_matches_slot orcad_runtime orcad_runtime_flags orcad_wait_exec ' +
-    'orcad_sd orcad_ud orcad_pick_rt orcad_legacy_rt'
+    'lanyd_pid lanyd_ldir lanyd_llock lanyd_login_umask lanyd_lboot lanyd_lmid lanyd_data_boot ' +
+    'lanyd_dbt lanyd_pbt lanyd_dbb lanyd_flk lanyd_fin_boot lanyd_inst_lock lanyd_meta_file lanyd_rfile ' +
+    'lanyd_lock_claim lanyd_guard_abort lanyd_wstep lanyd_ticket lanyd_spid lanyd_alive lanyd_args ' +
+    'lanyd_matches_slot lanyd_runtime lanyd_runtime_flags lanyd_wait_exec ' +
+    'lanyd_sd lanyd_ud lanyd_pick_rt lanyd_legacy_rt'
   ).split(' ')
 )
 
-/** Shortens guard-internal `orcad_*` shell identifiers at emit time so WSL launches stay well within Windows command budgets. */
+/** Shortens guard-internal `lanyd_*` shell identifiers at emit time so WSL launches stay well within Windows command budgets. */
 export function compactPosixGuardShell(parts: readonly string[]): string {
   const map = new Map<string, string>()
   let idx = 0
-  return parts.join(' ').replace(/(?<![/.])\borcad_[a-z0-9_]+\b/gu, (name) => {
+  return parts.join(' ').replace(/(?<![/.])\blanyd_[a-z0-9_]+\b/gu, (name) => {
     if (GUARD_SHARED_SHELL_NAMES.has(name)) {
       return name
     }
@@ -42,7 +42,7 @@ export function compactPosixGuardShell(parts: readonly string[]): string {
 }
 
 const CROSS_NS_HELLO =
-  '{"type":"e2ee_hello","v":2,"clientPublicKeyB64":"CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","clientNonceB64":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","capabilities":{"framing":[2],"payloadKinds":["text","binary"]},"context":{"protocol":"orca-mobile-e2ee","initiator":"mobile","responder":"desktop","transport":"direct"}}'
+  '{"type":"e2ee_hello","v":2,"clientPublicKeyB64":"CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","clientNonceB64":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","capabilities":{"framing":[2],"payloadKinds":["text","binary"]},"context":{"protocol":"lany-mobile-e2ee","initiator":"mobile","responder":"desktop","transport":"direct"}}'
 
 const CROSS_NS_NODE_SOCKET_PROBE =
   '(()=>{const fs=require("node:fs"),net=require("node:net"),pt=require("node:path"),[m,l,rf]=process.argv.slice(-3),' +
@@ -52,7 +52,7 @@ const CROSS_NS_NODE_SOCKET_PROBE =
   'const u=ts.find((t)=>t&&t.kind==="unix"&&typeof t.endpoint==="string");s=u?u.endpoint:"";' +
   'const wt=ts.find((t)=>t&&t.kind==="websocket"&&typeof t.endpoint==="string");w=wt?wt.endpoint:"";}}catch{}' +
   `try{const kf=pt.join(pt.dirname(m),${JSON.stringify(E2EE_KEYPAIR_FILENAME)});if(fs.statSync(kf).size<=65536){const k=JSON.parse(fs.readFileSync(kf,"utf8"));if(typeof k.publicKeyB64==="string")kp=k.publicKeyB64;}}catch{}` +
-  `if(!s&&!w&&!X(l)&&rf){try{const st=fs.statSync(rf);if(st.size>0&&st.size<=${ORCAD_READINESS_MAX_BYTES}){for(const ln of fs.readFileSync(rf,"utf8").split(/\\r?\\n/)){if(ln.includes("orca_server_ready")){const j=JSON.parse(ln);if(typeof j.boundEndpoint==="string"){w=j.boundEndpoint;break;}}}}}catch{}}` +
+  `if(!s&&!w&&!X(l)&&rf){try{const st=fs.statSync(rf);if(st.size>0&&st.size<=${LANYD_READINESS_MAX_BYTES}){for(const ln of fs.readFileSync(rf,"utf8").split(/\\r?\\n/)){if(ln.includes("lany_server_ready")){const j=JSON.parse(ln);if(typeof j.boundEndpoint==="string"){w=j.boundEndpoint;break;}}}}}catch{}}` +
   `const hp=Buffer.from(${JSON.stringify(CROSS_NS_HELLO)}),wf=Buffer.concat([Buffer.from([0x81,0xfe,hp.length>>8,hp.length&255,0,0,0,0]),hp]);` +
   'function tcp(er){try{const u=new URL(w);if(u.protocol!=="ws:")return false;' +
   'const h=u.hostname.replace(/^\\[|\\]$/g,""),p=Number(u.port||80);let buf=Buffer.alloc(0),sent=false,fin=false;' +
@@ -89,31 +89,31 @@ export function posixCrossNamespaceDeadProbeCommand(
     ? `"$${options.useDataDirVar}/${PRIMARY_RUNTIME_METADATA_FILE}"`
     : quotePosixShell(joinRemotePath(host, userDataDir, PRIMARY_RUNTIME_METADATA_FILE))
   const lockPath = options.useDataDirVar
-    ? `"$${options.useDataDirVar}/${ORCAD_LOCK_FILE_NAME}"`
-    : quotePosixShell(joinRemotePath(host, userDataDir, ORCAD_LOCK_FILE_NAME))
+    ? `"$${options.useDataDirVar}/${LANYD_LOCK_FILE_NAME}"`
+    : quotePosixShell(joinRemotePath(host, userDataDir, LANYD_LOCK_FILE_NAME))
   const readinessPath = options.useReadinessVar ? `"$${options.useReadinessVar}"` : '""'
   const nodeProbe = quotePosixShell(CROSS_NS_NODE_SOCKET_PROBE)
   const selectRt =
     options.useSlotRuntimeFn ??
-    selectOrcadSlotRuntimeCommand(host, remoteInstallDir, legacyNodePath)
+    selectLanydSlotRuntimeCommand(host, remoteInstallDir, legacyNodePath)
   const slotProbe =
     `{ unset BUN_OPTIONS BUN_BE_BUN; ${selectRt} && ` +
-    'if [ -f "$(dirname "$orcad_runtime")/.aot" ] && [ "$(cat "$(dirname "$orcad_runtime")/.aot" 2>/dev/null)" = "1" ]; then ' +
-    '"$orcad_runtime" --orca-internal-child cross-ns-socket-probe "$orcad_np_m" "$orcad_np_l" "$orcad_np_r" || ' +
-    '{ orcad_np_f="${orcad_llock:-$(dirname "$orcad_np_m")/.lanyd-probe}.p.$$.cjs"; trap \'rm -f "$orcad_np_f" 2>/dev/null\' EXIT; printf "%s" "$orcad_np_js" > "$orcad_np_f" 2>/dev/null && ' +
-    '"$orcad_runtime" --orca-internal-child run-script "$orcad_np_f" "$orcad_np_m" "$orcad_np_l" "$orcad_np_r"; }; ' +
-    'else BUN_BE_BUN=1 "$orcad_runtime" -e "$orcad_np_js" "$orcad_np_m" "$orcad_np_l" "$orcad_np_r"; fi; }'
+    'if [ -f "$(dirname "$lanyd_runtime")/.aot" ] && [ "$(cat "$(dirname "$lanyd_runtime")/.aot" 2>/dev/null)" = "1" ]; then ' +
+    '"$lanyd_runtime" --lany-internal-child cross-ns-socket-probe "$lanyd_np_m" "$lanyd_np_l" "$lanyd_np_r" || ' +
+    '{ lanyd_np_f="${lanyd_llock:-$(dirname "$lanyd_np_m")/.lanyd-probe}.p.$$.cjs"; trap \'rm -f "$lanyd_np_f" 2>/dev/null\' EXIT; printf "%s" "$lanyd_np_js" > "$lanyd_np_f" 2>/dev/null && ' +
+    '"$lanyd_runtime" --lany-internal-child run-script "$lanyd_np_f" "$lanyd_np_m" "$lanyd_np_l" "$lanyd_np_r"; }; ' +
+    'else BUN_BE_BUN=1 "$lanyd_runtime" -e "$lanyd_np_js" "$lanyd_np_m" "$lanyd_np_l" "$lanyd_np_r"; fi; }'
   return (
-    `orcad_np_m=${metaPath}; orcad_np_l=${lockPath}; orcad_np_r=${readinessPath}; ` +
-    'if [ ! -e "$orcad_np_l" ] && [ ! -e "$orcad_np_m" ] && { [ -z "$orcad_np_r" ] || [ ! -s "$orcad_np_r" ]; }; then echo CLEAN; ' +
-    `else orcad_np_js=${nodeProbe}; orcad_np_res=; ` +
-    `orcad_np_res=$( ( ${slotProbe} ) 2>/dev/null ) || orcad_np_res=; ` +
-    'if [ -z "$orcad_np_res" ] && command -v node >/dev/null 2>&1; then orcad_np_res=$(node -e "$orcad_np_js" "$orcad_np_m" "$orcad_np_l" "$orcad_np_r" 2>/dev/null) || orcad_np_res=; fi; ' +
-    'echo "${orcad_np_res:-UNKNOWN}"; fi'
+    `lanyd_np_m=${metaPath}; lanyd_np_l=${lockPath}; lanyd_np_r=${readinessPath}; ` +
+    'if [ ! -e "$lanyd_np_l" ] && [ ! -e "$lanyd_np_m" ] && { [ -z "$lanyd_np_r" ] || [ ! -s "$lanyd_np_r" ]; }; then echo CLEAN; ' +
+    `else lanyd_np_js=${nodeProbe}; lanyd_np_res=; ` +
+    `lanyd_np_res=$( ( ${slotProbe} ) 2>/dev/null ) || lanyd_np_res=; ` +
+    'if [ -z "$lanyd_np_res" ] && command -v node >/dev/null 2>&1; then lanyd_np_res=$(node -e "$lanyd_np_js" "$lanyd_np_m" "$lanyd_np_l" "$lanyd_np_r" 2>/dev/null) || lanyd_np_res=; fi; ' +
+    'echo "${lanyd_np_res:-UNKNOWN}"; fi'
   )
 }
 
-/** Builds the compacted slot launch guard bound to `$orcad_sd`, `$orcad_ud`, `$orcad_pid`, and `orcad_pick_rt`. */
+/** Builds the compacted slot launch guard bound to `$lanyd_sd`, `$lanyd_ud`, `$lanyd_pid`, and `lanyd_pick_rt`. */
 export function buildCompactSlotLaunchGuard(
   host: RemoteHostPlatform,
   spec: { remoteInstallDir: string; userDataDir: string; nodePath: string }
@@ -122,9 +122,9 @@ export function buildCompactSlotLaunchGuard(
   const compacted = compactPosixGuardShell(
     posixSlotLaunchGuardCommands({
       host,
-      lockPath: '"$orcad_sd/.lanyd-launch.lock"',
-      pidFile: '"$orcad_pid"',
-      readinessFile: `"$orcad_sd/${ORCAD_READINESS_FILENAME}"`,
+      lockPath: '"$lanyd_sd/.lanyd-launch.lock"',
+      pidFile: '"$lanyd_pid"',
+      readinessFile: `"$lanyd_sd/${LANYD_READINESS_FILENAME}"`,
       slotBootTag,
       crossNsProbe: posixCrossNamespaceDeadProbeCommand(
         host,
@@ -132,15 +132,15 @@ export function buildCompactSlotLaunchGuard(
         spec.remoteInstallDir,
         spec.nodePath,
         {
-          useSlotRuntimeFn: 'orcad_pick_rt',
-          useDataDirVar: 'orcad_ud',
-          useReadinessVar: 'orcad_rfile'
+          useSlotRuntimeFn: 'lanyd_pick_rt',
+          useDataDirVar: 'lanyd_ud',
+          useReadinessVar: 'lanyd_rfile'
         }
       ),
-      launcher: `"$orcad_sd/${ORCAD_LAUNCHER_FILENAME}"`,
-      server: `"$orcad_sd/${ORCAD_SERVER_ENTRY_FILENAME}"`,
-      standalone: `"$orcad_sd/${ORCAD_STANDALONE_POSIX_EXECUTABLE}"`
+      launcher: `"$lanyd_sd/${LANYD_LAUNCHER_FILENAME}"`,
+      server: `"$lanyd_sd/${LANYD_SERVER_ENTRY_FILENAME}"`,
+      standalone: `"$lanyd_sd/${LANYD_STANDALONE_POSIX_EXECUTABLE}"`
     })
   )
-  return `orcad_legacy_rt=${quotePosixShell(spec.nodePath)}; ${compacted}`
+  return `lanyd_legacy_rt=${quotePosixShell(spec.nodePath)}; ${compacted}`
 }

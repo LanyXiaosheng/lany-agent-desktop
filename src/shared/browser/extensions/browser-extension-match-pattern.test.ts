@@ -11,19 +11,26 @@ describe('matchesExtensionMatchPattern file-scheme denial', () => {
 
 describe('matchesExtensionMatchPattern path ending in /*', () => {
   it('also matches the path without its trailing slash, as Chrome does', () => {
-    const pattern = 'https://github.com/stablyai/*'
-    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stablyai')).toBe(true)
-    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stablyai/')).toBe(true)
-    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stablyai/orca')).toBe(true)
+    const pattern = 'https://github.com/LanyXiaosheng/*'
+    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/LanyXiaosheng')).toBe(true)
+    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/LanyXiaosheng/')).toBe(true)
+    expect(
+      matchesExtensionMatchPattern(
+        pattern,
+        'https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
+      )
+    ).toBe(true)
   })
 
   it('keeps rejecting paths that only share the start of a segment', () => {
-    const pattern = 'https://github.com/stablyai/*'
-    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stablyai-labs')).toBe(false)
-    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stably')).toBe(false)
-    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stablyai?tab=repos')).toBe(
+    const pattern = 'https://github.com/LanyXiaosheng/*'
+    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/LanyXiaosheng-labs')).toBe(
       false
     )
+    expect(matchesExtensionMatchPattern(pattern, 'https://github.com/stably')).toBe(false)
+    expect(
+      matchesExtensionMatchPattern(pattern, 'https://github.com/LanyXiaosheng?tab=repos')
+    ).toBe(false)
   })
 })
 

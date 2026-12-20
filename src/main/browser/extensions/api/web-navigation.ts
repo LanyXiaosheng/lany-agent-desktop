@@ -82,7 +82,7 @@ const getFrameSchema = lazyZodSchema(() =>
 const getAllFramesSchema = lazyZodSchema(() => z.object({ tabId: z.number().int() }).loose())
 
 // Preload-only (see browser-extension-document-targets.ts): Lany Agent's ids for native scripting targets.
-const DOCUMENT_TARGETS_NAMESPACE = 'orcaDocumentTargets'
+const DOCUMENT_TARGETS_NAMESPACE = 'lanyDocumentTargets'
 
 function tabFrames(caller: BrowserExtensionCaller, tabId: number): Electron.WebFrameMain[] | null {
   const entry = resolveBrowserExtensionTab(tabId)

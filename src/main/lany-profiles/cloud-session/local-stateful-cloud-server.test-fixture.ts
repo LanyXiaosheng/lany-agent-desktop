@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { CONNECTOR_PATHS } from '../../../shared/connectors/connector-cloud-contract'
-import type { OrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import type { LanyCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
 
 type RefreshTokenRecord = {
   token: string
@@ -29,7 +29,7 @@ export const SLEEP_FIXTURE_USER = {
 const ROTATION_GRACE_MS = 300_000
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60_000
 
-/** Local stateful auth + relay + connector server matching stablyai/orca-cloud refresh semantics. */
+/** Local stateful auth + relay + connector server matching LanyXiaosheng/lany-cloud refresh semantics. */
 export class LocalStatefulCloudServer {
   private server: Server | null = null
   baseUrl = ''
@@ -84,7 +84,7 @@ export class LocalStatefulCloudServer {
     await new Promise<void>((r) => srv.close(() => r()))
   }
 
-  authConfig(): OrcaCloudAuthConfig {
+  authConfig(): LanyCloudAuthConfig {
     const ep = (p: string) => `${this.baseUrl}${p}`
     return {
       apiBaseUrl: this.baseUrl,
@@ -98,7 +98,7 @@ export class LocalStatefulCloudServer {
       relayTokenEndpoint: ep('/v1/desktop/auth/relay-token'),
       connectorTokenEndpoint: ep('/v1/desktop/auth/connector-token'),
       relayDirectorUrl: this.baseUrl,
-      clientId: 'orca-desktop',
+      clientId: 'lany-desktop',
       scope: 'openid profile email offline_access'
     }
   }

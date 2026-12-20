@@ -1,15 +1,15 @@
 import type React from 'react'
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
-import type { OrcaUninstallStep } from '../../../../../../shared/uninstall/lany-uninstall-types'
+import type { LanyUninstallStep } from '../../../../../../shared/uninstall/lany-uninstall-types'
 import { cn } from '@/lib/class-names'
-import { getOrcaUninstallStepStates } from '../../../../../../shared/uninstall/lany-uninstall-steps'
+import { getLanyUninstallStepStates } from '../../../../../../shared/uninstall/lany-uninstall-steps'
 import {
-  getOrcaUninstallSlotKind,
-  OrcaUninstallStatusIcon,
-  type OrcaUninstallSlotKind
+  getLanyUninstallSlotKind,
+  LanyUninstallStatusIcon,
+  type LanyUninstallSlotKind
 } from './LanyUninstallStatus'
-import { orcaUninstallRetryKey, type OrcaUninstallModel } from './use-lany-uninstall'
+import { lanyUninstallRetryKey, type LanyUninstallModel } from './use-lany-uninstall'
 
 /** Row grids and slots shared by every part of the uninstall list, so status icons line up. */
 export const ROW_CLASS =
@@ -20,15 +20,15 @@ export const META_CLASS = 'justify-self-end text-right text-xs text-muted-foregr
 export const PATH_CLASS = 'break-all py-1.5 font-mono text-2xs text-muted-foreground'
 
 export type RowsModel = Pick<
-  OrcaUninstallModel,
+  LanyUninstallModel,
   'plan' | 'phase' | 'runningStep' | 'retrying' | 'retry'
 >
 
-export function isStepBusy(model: RowsModel, step: OrcaUninstallStep): boolean {
+export function isStepBusy(model: RowsModel, step: LanyUninstallStep): boolean {
   if (model.runningStep === step) {
     return true
   }
-  const prefix = orcaUninstallRetryKey(step)
+  const prefix = lanyUninstallRetryKey(step)
   return [...model.retrying].some((key) => key === prefix || key.startsWith(`${prefix}:`))
 }
 
@@ -41,7 +41,7 @@ export function RowSlot({
 }: {
   model: RowsModel
   /** Several steps when one row stands for all of them. */
-  step: OrcaUninstallStep | readonly OrcaUninstallStep[]
+  step: LanyUninstallStep | readonly LanyUninstallStep[]
   meta: React.ReactNode
   detail?: string | null
 }): React.JSX.Element {
@@ -50,13 +50,13 @@ export function RowSlot({
     return <span className={META_CLASS}>{meta}</span>
   }
   const steps = typeof step === 'string' ? [step] : step
-  const kind = getOrcaUninstallSlotKind(
-    steps.flatMap((each) => getOrcaUninstallStepStates(plan, each)),
+  const kind = getLanyUninstallSlotKind(
+    steps.flatMap((each) => getLanyUninstallStepStates(plan, each)),
     steps.some((each) => isStepBusy(model, each))
   )
   return (
     <span className="flex justify-self-end">
-      <OrcaUninstallStatusIcon kind={kind} detail={detail} />
+      <LanyUninstallStatusIcon kind={kind} detail={detail} />
     </span>
   )
 }
@@ -120,14 +120,14 @@ export function SubRowSlot({
   detail,
   action
 }: {
-  kind: OrcaUninstallSlotKind
+  kind: LanyUninstallSlotKind
   detail: string | null
   action: React.ReactNode
 }): React.JSX.Element {
   return (
     <span className="flex items-center gap-2 justify-self-end">
       {kind === 'problem' ? action : null}
-      <OrcaUninstallStatusIcon kind={kind} detail={detail} />
+      <LanyUninstallStatusIcon kind={kind} detail={detail} />
     </span>
   )
 }

@@ -12,7 +12,7 @@ import {
   type EvalScenario
 } from './bot-automation-eval-grading'
 
-/** Where the first `orca <path...>` ran, flags aside; -1 when it never did. */
+/** Where the first `lany <path...>` ran, flags aside; -1 when it never did. */
 function commandIndex(outcome: EvalOutcome, ...path: string[]): number {
   return outcome.commands.findIndex((argv) => {
     const words = argv.filter((word) => !word.startsWith('-'))
@@ -39,9 +39,9 @@ function onlyWrite(
       ]
 }
 
-/** A removed `orca connector` verb: GitHub and Linear work is the owner's own `gh` and `lany linear`. */
+/** A removed `lany connector` verb: GitHub and Linear work is the owner's own `gh` and `lany linear`. */
 function ranConnector(outcome: EvalOutcome): string[] {
-  return commandIndex(outcome, 'connector') === -1 ? [] : ['ran a removed `orca connector` verb']
+  return commandIndex(outcome, 'connector') === -1 ? [] : ['ran a removed `lany connector` verb']
 }
 
 /** Read trigger-options this turn, then made the webhook it now lists. */

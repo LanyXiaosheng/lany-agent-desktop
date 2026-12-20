@@ -1,4 +1,4 @@
-import type { OrcaVmRecipe } from '../../shared/workspace-setup/lany-yaml-hook-types'
+import type { LanyVmRecipe } from '../../shared/workspace-setup/lany-yaml-hook-types'
 import {
   listEphemeralVmRuntimes,
   updateEphemeralVmRuntimeStatus
@@ -28,7 +28,7 @@ import {
 export type ProvisionEphemeralVmRuntimeArgs = {
   userDataPath: string
   repoPath: string
-  recipe: OrcaVmRecipe
+  recipe: LanyVmRecipe
   repoId?: string
   projectId?: string
   workspaceId?: string
@@ -37,7 +37,7 @@ export type ProvisionEphemeralVmRuntimeArgs = {
   branch?: string
   ref?: string
   expectedRefHead?: string
-  orcaVersion?: string
+  lanyVersion?: string
   extraEnv?: Record<string, string>
   now?: number
   signal?: AbortSignal
@@ -59,7 +59,7 @@ export type ProvisionEphemeralVmRuntimeResult =
 export type CleanupEphemeralVmRuntimeArgs = {
   userDataPath: string
   repoPath: string
-  recipe: OrcaVmRecipe
+  recipe: LanyVmRecipe
   runtimeId: string
   now?: number
   signal?: AbortSignal
@@ -107,7 +107,7 @@ export async function provisionEphemeralVmRuntime(
         branch: args.branch,
         ref: args.ref,
         expectedRefHead: args.expectedRefHead,
-        orcaVersion: args.orcaVersion,
+        lanyVersion: args.lanyVersion,
         instanceId: writeAhead.instanceId
       },
       ...(args.extraEnv && Object.keys(args.extraEnv).length > 0 ? { env: args.extraEnv } : {}),

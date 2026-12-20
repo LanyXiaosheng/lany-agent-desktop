@@ -71,7 +71,7 @@ vi.mock('../../mcp-servers/terminal/terminal-mcp-launch-files', async (importOri
   return {
     ...real,
     wslGuestDrivePath: (distro: string | null, path: string) =>
-      real.wslGuestDrivePath(distro, path) ?? `/mnt/c/orca-test/${path.split(/[\\/]/).pop()}`
+      real.wslGuestDrivePath(distro, path) ?? `/mnt/c/lany-test/${path.split(/[\\/]/).pop()}`
   }
 })
 
@@ -131,7 +131,7 @@ beforeEach(() => {
   probeState.onGateReached = null
   clearWslHomeCache()
   const userData = tempDir('claude-needs-auth-perf-userdata-')
-  const launcher = join(tempDir('claude-needs-auth-perf-cli-'), 'orca')
+  const launcher = join(tempDir('claude-needs-auth-perf-cli-'), 'lany')
   writeFileSync(launcher, '#!/bin/sh\n')
   setAppEnvironment({
     getPath: () => userData,

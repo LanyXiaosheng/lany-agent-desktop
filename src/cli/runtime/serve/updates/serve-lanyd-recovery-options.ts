@@ -2,27 +2,27 @@
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { errorMessage } from '../../../../shared/errors/error-message'
-import type { OrcadCandidateProcess } from '../../../../main/managed-server/activation/lanyd-foreground-candidate-process'
-import type { OrcadIncumbentRecoveryOptions } from '../../../../main/managed-server/activation/lanyd-incumbent-recovery'
-import type { OrcadSlotOptions } from '../../../../main/managed-server/activation/lanyd-recovery-slot'
-import type { OrcadHostTransport } from '../../../../main/managed-server/install/lanyd-host-transport'
+import type { LanydCandidateProcess } from '../../../../main/managed-server/activation/lanyd-foreground-candidate-process'
+import type { LanydIncumbentRecoveryOptions } from '../../../../main/managed-server/activation/lanyd-incumbent-recovery'
+import type { LanydSlotOptions } from '../../../../main/managed-server/activation/lanyd-recovery-slot'
+import type { LanydHostTransport } from '../../../../main/managed-server/install/lanyd-host-transport'
 import {
   acquireProfileStateMaintenance,
-  initOrcadHeldFenceTokenFile,
-  ORCAD_HELD_FENCE_TOKENS_FILE_NAME,
-  orcadCandidateWasLastOwner,
-  stopRecordedOrcadCandidate
+  initLanydHeldFenceTokenFile,
+  LANYD_HELD_FENCE_TOKENS_FILE_NAME,
+  lanydCandidateWasLastOwner,
+  stopRecordedLanydCandidate
 } from '../../../../main/managed-server/lanyd-serve-update-runtime'
 import type { RemoteHostPlatform } from '../../../../main/ssh/remote-host/ssh-remote-platform'
 import { SERVE_CHILD_KILL_AFTER_MS } from './serve-lanyd-candidate-launch'
 
 type SupervisedProfile = {
-  conn: OrcadHostTransport
+  conn: LanydHostTransport
   host: RemoteHostPlatform
   userDataPath: string
 }
 
-export function supervisedOrcadSlotOptions(options: SupervisedProfile): OrcadSlotOptions {
+export function supervisedLanydSlotOptions(options: SupervisedProfile): LanydSlotOptions {
   return {
     conn: options.conn,
     host: options.host,
@@ -40,16 +40,16 @@ export function supervisedOrcadSlotOptions(options: SupervisedProfile): OrcadSlo
  * but only while that candidate is provably the last owner the profile had; otherwise changed state
  * keeps the fence. The replacement holds the profile's maintenance admission: no server is admitted during it.
  */
-export function supervisedOrcadRecoveryOptions(
+export function supervisedLanydRecoveryOptions(
   options: SupervisedProfile
-): OrcadIncumbentRecoveryOptions {
+): LanydIncumbentRecoveryOptions {
   return {
-    ...supervisedOrcadSlotOptions(options),
+    ...supervisedLanydSlotOptions(options),
     skipIncumbentLaunch: true,
     changedOnlyByCandidate: (candidate) =>
-      orcadCandidateWasLastOwner(options.userDataPath, candidate),
+      lanydCandidateWasLastOwner(options.userDataPath, candidate),
     stopForegroundCandidate: (candidate) =>
-      stopRecordedOrcadCandidate(candidate, SERVE_CHILD_KILL_AFTER_MS),
+      stopRecordedLanydCandidate(candidate, SERVE_CHILD_KILL_AFTER_MS),
     holdExclusiveState: async (run) => {
       const reservation = reserveSupervisedProfileState(options.userDataPath)
       let result: Awaited<ReturnType<typeof run>>
@@ -79,7 +79,7 @@ export function reserveSupervisedProfileState(userDataPath: string): {
   /** False while the reservation could not be removed; it then stays held and the next release or reservation retries. */
   release(): boolean
   /** Hands the profile to that candidate without a gap: released only once its instance lock names it. */
-  releaseOnceOwnedBy(candidate: OrcadCandidateProcess): void
+  releaseOnceOwnedBy(candidate: LanydCandidateProcess): void
 } {
   unremovedReservations.get(userDataPath)?.release()
   unremovedReservations.delete(userDataPath)
@@ -99,8 +99,8 @@ export function reserveSupervisedProfileState(userDataPath: string): {
       return false
     }
   }
-  const releaseOnceOwnedBy = async (candidate: OrcadCandidateProcess): Promise<void> => {
-    while (maintenance && !(await orcadCandidateWasLastOwner(userDataPath, candidate))) {
+  const releaseOnceOwnedBy = async (candidate: LanydCandidateProcess): Promise<void> => {
+    while (maintenance && !(await lanydCandidateWasLastOwner(userDataPath, candidate))) {
       await delay(RESERVATION_POLL_MS)
     }
     release()
@@ -110,5 +110,5 @@ export function reserveSupervisedProfileState(userDataPath: string): {
 
 /** Lets the next supervisor prove a killed one's fence is ownerless after three missed heartbeats (about three minutes), instead of the 20-minute stale window. */
 export function rememberSupervisorFenceTokens(userDataPath: string): void {
-  initOrcadHeldFenceTokenFile(join(userDataPath, ORCAD_HELD_FENCE_TOKENS_FILE_NAME))
+  initLanydHeldFenceTokenFile(join(userDataPath, LANYD_HELD_FENCE_TOKENS_FILE_NAME))
 }

@@ -20,7 +20,7 @@ export function pluginInstallErrorMessage(cause: unknown): string {
       'lany-plugin.json is invalid. Ask the plugin author to fix the manifest.'
     )
   }
-  if (detail.includes('requires orca')) {
+  if (detail.includes('requires lany')) {
     return translate(
       'auto.components.settings.pluginError.incompatible',
       'This plugin requires a different Lany Agent version.'
@@ -47,10 +47,10 @@ export function pluginInstallErrorMessage(cause: unknown): string {
   // Why: a fork of an official template keeps its reserved id/publisher, and this refusal used to
   // fall through to a generic failure with no hint to rename (#12598). Checked before the Git
   // heuristic because a reserved key such as `github.x` contains "git".
-  if (detail.includes('reserved for official orca plugins')) {
+  if (detail.includes('reserved for official lany plugins')) {
     return translate(
       'auto.components.settings.pluginError.installReservedIdentity',
-      'This plugin uses a name reserved for official Lany Agent plugins, which install only from Lany Agent’s catalog. For your own copy or fork, change "id" in lany-plugin.json so it doesn’t start with "orca-", and set "publisher" to your own name.'
+      'This plugin uses a name reserved for official Lany Agent plugins, which install only from Lany Agent’s catalog. For your own copy or fork, change "id" in lany-plugin.json so it doesn’t start with "lany-", and set "publisher" to your own name.'
     )
   }
   if (/(git|repository|fetch|clone|checkout|remote)/.test(detail)) {
@@ -73,7 +73,7 @@ export function invalidPluginErrorMessage(
 ): string {
   const detail = detailValue.toLowerCase()
   // Why everything but a version gap: the user of an installed copy can't fix its files.
-  if (installed && !detail.includes('requires orca')) {
+  if (installed && !detail.includes('requires lany')) {
     return t(
       'auto.components.settings.pluginError.installedManifestUnloadable',
       "This version can't load in this Lany Agent. Update or reinstall it."
@@ -97,7 +97,7 @@ export function invalidPluginErrorMessage(
       'A worker or panel file is missing or unsafe. Fix it, then refresh.'
     )
   }
-  if (detail.includes('requires orca')) {
+  if (detail.includes('requires lany')) {
     return t(
       'auto.components.settings.pluginError.incompatible',
       'This plugin requires a different Lany Agent version.'

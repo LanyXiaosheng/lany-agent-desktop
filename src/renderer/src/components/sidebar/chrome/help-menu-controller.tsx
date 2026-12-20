@@ -60,23 +60,23 @@ export function useHelpMenuController(
   // Retain the mounted dialog through its closing animation.
   const [feedbackDialogMounted, setFeedbackDialogMounted] = useState(false)
   const t = useTranslate()
-  const [isRestartingOrca, setIsRestartingOrca] = useState(false)
+  const [isRestartingLany, setIsRestartingLany] = useState(false)
   const lastShowOnboardingAtRef = React.useRef(0)
   const mountedRef = useMountedRef()
 
   // Owned here, not by the menu items: selecting Restart closes the menu and unmounts the items,
-  // so a failure handled there would never clear isRestartingOrca or show the error.
-  const handleRestartOrca = (): void => {
-    if (isRestartingOrca) {
+  // so a failure handled there would never clear isRestartingLany or show the error.
+  const handleRestartLany = (): void => {
+    if (isRestartingLany) {
       return
     }
-    setIsRestartingOrca(true)
+    setIsRestartingLany(true)
     toast.info(
       t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Lany Agent…')
     )
     void window.api.app.restart().catch((error) => {
       if (mountedRef.current) {
-        setIsRestartingOrca(false)
+        setIsRestartingLany(false)
         toast.error(
           t(
             'auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3',
@@ -106,8 +106,8 @@ export function useHelpMenuController(
         <LazyHelpMenuItems
           milestones={milestones}
           dividers={dividers}
-          isRestartingOrca={isRestartingOrca}
-          onRestartOrca={handleRestartOrca}
+          isRestartingLany={isRestartingLany}
+          onRestartLany={handleRestartLany}
           onOpenFeedback={handleOpenFeedback}
           lastShowOnboardingAtRef={lastShowOnboardingAtRef}
         />

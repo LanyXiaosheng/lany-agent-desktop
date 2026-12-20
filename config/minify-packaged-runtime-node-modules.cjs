@@ -3,11 +3,11 @@ const { join, relative, sep } = require('node:path')
 const esbuild = require('esbuild')
 const { JS_MODULE_FILE_RE } = require('./packaged-runtime-module-references.cjs')
 const {
-  ORCAD_TEMPLATE_MANIFEST_FILENAME
+  LANYD_TEMPLATE_MANIFEST_FILENAME
 } = require('../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts')
 
-function readProtectedOrcadNodeModulePaths(resourcesDir) {
-  const manifestPath = join(resourcesDir, 'lanyd-template', ORCAD_TEMPLATE_MANIFEST_FILENAME)
+function readProtectedLanydNodeModulePaths(resourcesDir) {
+  const manifestPath = join(resourcesDir, 'lanyd-template', LANYD_TEMPLATE_MANIFEST_FILENAME)
   if (!existsSync(manifestPath)) {
     return new Set()
   }
@@ -51,7 +51,7 @@ function minifyPackagedRuntimeNodeModules(resourcesDir) {
   if (!existsSync(nodeModulesDir)) {
     return { minifiedFiles: 0, savedBytes: 0 }
   }
-  const protectedPaths = readProtectedOrcadNodeModulePaths(resourcesDir)
+  const protectedPaths = readProtectedLanydNodeModulePaths(resourcesDir)
   let minifiedFiles = 0
   let savedBytes = 0
 

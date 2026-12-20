@@ -1,10 +1,10 @@
-// Orcad slots and vault readers share the content-addressed Node store and its GC lock.
+// Lanyd slots and vault readers share the content-addressed Node store and its GC lock.
 import { randomBytes } from 'node:crypto'
 import { rm } from 'node:fs/promises'
 import { basename } from 'node:path'
 import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import { orcadNodeRuntimeExecutable } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { isLocalOrcadHostTarget, type OrcadHostTransport } from './lanyd-host-transport'
+import { lanydNodeRuntimeExecutable } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { isLocalLanydHostTarget, type LanydHostTransport } from './lanyd-host-transport'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
   execCommand,
@@ -89,8 +89,8 @@ type EnsuredRemoteNodeRuntime = {
   transfer: 'cached' | 'uploaded' | 'host-downloaded'
 }
 
-export async function ensureRemoteOrcadNodeRuntime(options: {
-  conn: OrcadHostTransport
+export async function ensureRemoteLanydNodeRuntime(options: {
+  conn: LanydHostTransport
   host: RemoteHostPlatform
   slotDir: string
   target: NodeRuntimeTarget
@@ -119,7 +119,7 @@ export async function ensureRemoteOrcadNodeRuntime(options: {
       options.expectedNodeSha256 !== undefined ||
       options.expectedNodeVersion !== undefined) &&
     (windows ||
-      !isLocalOrcadHostTarget(conn.getTarget()) ||
+      !isLocalLanydHostTarget(conn.getTarget()) ||
       !options.bundledNodeExecutablePath ||
       !options.expectedNodeSha256 ||
       !options.expectedNodeVersion)
@@ -133,7 +133,7 @@ export async function ensureRemoteOrcadNodeRuntime(options: {
   const executable = joinRemotePath(
     host,
     runtimeDir,
-    ...orcadNodeRuntimeExecutable(target).split('/')
+    ...lanydNodeRuntimeExecutable(target).split('/')
   )
   const token = randomBytes(8).toString('hex')
   const stageDir = nodeRuntimeStageDir(host, runtimeDir, token)

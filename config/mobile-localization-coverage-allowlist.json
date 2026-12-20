@@ -240,7 +240,7 @@
   {
     "filePath": "mobile/src/home/MobileHomeTopBar.tsx",
     "kind": "jsx-text",
-    "text": "Orca",
+    "text": "Lany",
     "dynamic": false,
     "count": 1
   },
@@ -338,14 +338,14 @@
   {
     "filePath": "mobile/src/settings/about-screen.tsx",
     "kind": "jsx-attribute:title",
-    "text": "@orca_build",
+    "text": "@lany_build",
     "dynamic": false,
     "count": 1
   },
   {
     "filePath": "mobile/src/settings/about-screen.tsx",
     "kind": "jsx-attribute:title",
-    "text": "orca.dev",
+    "text": "agent.lanyxiaosheng.com",
     "dynamic": false,
     "count": 1
   },
@@ -359,7 +359,7 @@
   {
     "filePath": "mobile/src/settings/about-screen.tsx",
     "kind": "jsx-attribute:title",
-    "text": "stablyai/orca",
+    "text": "LanyXiaosheng/lany-multi-agent-desktop",
     "dynamic": false,
     "count": 1
   },

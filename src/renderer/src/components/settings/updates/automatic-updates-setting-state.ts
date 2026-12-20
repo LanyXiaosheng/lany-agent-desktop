@@ -1,7 +1,7 @@
 import {
   teamDisablesUpdatesFor,
   teamRequiresMinimumUpdateFor,
-  type OrcaCloudTeamPolicy
+  type LanyCloudTeamPolicy
 } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
 import type { AutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
 
@@ -15,7 +15,7 @@ export type AutomaticUpdatesSettingState = {
 export function resolveAutomaticUpdatesSettingState(
   mode: AutomaticUpdateMode,
   teamPolicy:
-    | Pick<OrcaCloudTeamPolicy, 'disableUpdates' | 'forceUpdates' | 'minimumVersion'>
+    | Pick<LanyCloudTeamPolicy, 'disableUpdates' | 'forceUpdates' | 'minimumVersion'>
     | undefined,
   appVersion: string | null
 ): AutomaticUpdatesSettingState {

@@ -93,12 +93,12 @@ const {
   assertPackagedWindowsRegistryAddon
 } = require('./scripts/native-build/windows/windows-registry-contract.cjs')
 const {
-  assertOrcadTemplateBuilt,
-  finalizePackagedOrcadTemplate,
-  orcadTemplateExtraResource,
-  orcadTemplateNodeModulesExtraResource,
-  orcadTemplateMacEntitlements,
-  orcadTemplateMacSignIgnore
+  assertLanydTemplateBuilt,
+  finalizePackagedLanydTemplate,
+  lanydTemplateExtraResource,
+  lanydTemplateNodeModulesExtraResource,
+  lanydTemplateMacEntitlements,
+  lanydTemplateMacSignIgnore
 } = require('./scripts/lanyd-distribution/template/packaged-lanyd-template.cjs')
 const {
   verifySkillsCliRuntime
@@ -152,27 +152,27 @@ const { generateNodeCompileCache } = require('./scripts/generate-node-compile-ca
 const WINDOWS_RELEASE_PUBLISHER_NAMES = ['SignPath Foundation', 'Lovecast Inc. d/b/a Stably AI']
 
 // Dev channels need release bundle ID/signature/notarization so Squirrel.Mac accepts updates and macOS retains app identity.
-const isMacHourly = process.env.ORCA_MAC_HOURLY === '1'
-const isMacAdhoc = process.env.ORCA_MAC_ADHOC === '1'
+const isMacHourly = process.env.LANY_MAC_HOURLY === '1'
+const isMacAdhoc = process.env.LANY_MAC_ADHOC === '1'
 // Keep Windows/Linux dev flags separate: mac flags enable hardened runtime/notarization/global signing, which would demand an unavailable cert.
-const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
-const isWinAdhoc = process.env.ORCA_WIN_ADHOC === '1'
+const isWinHourly = process.env.LANY_WIN_HOURLY === '1'
+const isWinAdhoc = process.env.LANY_WIN_ADHOC === '1'
 const isWinDevChannel = isWinHourly || isWinAdhoc
-const isLinuxHourly = process.env.ORCA_LINUX_HOURLY === '1'
-const isLinuxAdhoc = process.env.ORCA_LINUX_ADHOC === '1'
+const isLinuxHourly = process.env.LANY_LINUX_HOURLY === '1'
+const isLinuxAdhoc = process.env.LANY_LINUX_ADHOC === '1'
 const isLinuxDevChannel = isLinuxHourly || isLinuxAdhoc
-const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
-const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
+const isMacRelease = process.env.LANY_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
+const isLinuxArm64Release = process.env.LANY_LINUX_ARM64_RELEASE === '1'
 const localBuildVersion =
   isMacRelease || isWinDevChannel || isLinuxDevChannel
     ? undefined
-    : process.env.ORCA_LOCAL_BUILD_VERSION
+    : process.env.LANY_LOCAL_BUILD_VERSION
 const isHourlyChannel = isMacHourly || isWinHourly || isLinuxHourly
 const isAdhocChannel = isMacAdhoc || isWinAdhoc || isLinuxAdhoc
 const devChannelBuildVersion = isHourlyChannel
-  ? process.env.ORCA_HOURLY_BUILD_VERSION
+  ? process.env.LANY_HOURLY_BUILD_VERSION
   : isAdhocChannel
-    ? process.env.ORCA_ADHOC_BUILD_VERSION
+    ? process.env.LANY_ADHOC_BUILD_VERSION
     : undefined
 const rootPackageVersion = JSON.parse(
   readFileSync(join(__dirname, '..', 'package.json'), 'utf8')
@@ -182,10 +182,10 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
   versionOverride: devChannelBuildVersion ?? localBuildVersion,
   packageVersion: rootPackageVersion,
   isWindowsBuild,
-  windowsSigningProvider: process.env.ORCA_WINDOWS_SIGNING_PROVIDER
+  windowsSigningProvider: process.env.LANY_WINDOWS_SIGNING_PROVIDER
 })
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
-const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
+const devChannelRepo = isHourlyChannel ? 'lany-hourly' : isAdhocChannel ? 'lany-adhoc' : null
 const appId = 'com.lany.agent'
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
@@ -231,8 +231,8 @@ const emojiShortcodeDatasetResource = {
 // The native dependency rebuild runs after beforePack and replaces node-pty/build.
 const journalFileLockBuildDir = 'native/journal-file-lock/.build'
 const worktreeCowCloneBuildDir = 'native/worktree-cow-clone/.build'
-const orcaSidecarBuildDir = 'native/lany-sidecar/.build'
-const orcaTerminalHostBuildDir = 'native/lany-terminal-host/.build'
+const lanySidecarBuildDir = 'native/lany-sidecar/.build'
+const lanyTerminalHostBuildDir = 'native/lany-terminal-host/.build'
 const worktreeCowCloneExtraResource = {
   from: `${worktreeCowCloneBuildDir}/\${arch}`,
   to: 'bin',
@@ -242,12 +242,12 @@ function createPlatformRustHelperResources(platform) {
   const exe = platform === 'win32' ? '.exe' : ''
   return [
     {
-      from: `${orcaSidecarBuildDir}/${platform}-\${arch}`,
+      from: `${lanySidecarBuildDir}/${platform}-\${arch}`,
       to: 'bin',
       filter: [`lany-sidecar${exe}`]
     },
     {
-      from: `${orcaTerminalHostBuildDir}/${platform}-\${arch}`,
+      from: `${lanyTerminalHostBuildDir}/${platform}-\${arch}`,
       to: 'bin',
       filter: [`lany-terminal-host${exe}`]
     }
@@ -260,8 +260,8 @@ const commonExtraResources = [
     filter: ['journal-file-lock', 'journal-file-lock.exe']
   },
   relayExtraResource,
-  orcadTemplateExtraResource,
-  orcadTemplateNodeModulesExtraResource,
+  lanydTemplateExtraResource,
+  lanydTemplateNodeModulesExtraResource,
   ...bundledRipgrepExtraResources,
   bundledPluginResources,
   pluginAuthorTypingsResources,
@@ -345,13 +345,13 @@ const macUsageDescriptions = {
   ...MACOS_FOLDER_USAGE_DESCRIPTIONS
 }
 // Developer ID team that signs every release-channel mac build.
-const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
+const LANY_MAC_TEAM_ID = '6CX3WHS9HZ'
 
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
   productName: 'Lany Agent',
-  protocols: [{ name: 'Lany Agent', schemes: ['orca', 'lany-agent'] }],
+  protocols: [{ name: 'Lany Agent', schemes: ['lany', 'lany-agent'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
   // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Lany.exe
@@ -368,7 +368,7 @@ module.exports = {
     // Repo inputs already bundled/copied through extraResources would bloat app.asar.
     '!src{,/**/*}',
     '!out/lanyd{,/**/*}',
-    // Never in app.asar: the template ships via orcadTemplateExtraResource; prebuilds are build inputs.
+    // Never in app.asar: the template ships via lanydTemplateExtraResource; prebuilds are build inputs.
     '!out/lanyd-*{,/**/*}',
     '!out/.lanyd-*{,/**/*}',
     // Why: the pinned Node a local lanyd build references (~120 MB) and its download cache.
@@ -520,15 +520,15 @@ module.exports = {
     context,
     mobileWebBundleDir = MOBILE_WEB_BUNDLE_DIR,
     ensureWaylandClipboard = ensureBundledWaylandClipboard,
-    orcadTemplateDir = join(__dirname, '..', orcadTemplateExtraResource.from),
+    lanydTemplateDir = join(__dirname, '..', lanydTemplateExtraResource.from),
     ensureProviderExec = ensureBundledProviderExec
   ) => {
     // The template is the server every SSH host gets, so a dark test template must never ship.
-    assertNotDarkBuild([join(__dirname, '..', 'out', 'main'), mobileWebBundleDir, orcadTemplateDir])
+    assertNotDarkBuild([join(__dirname, '..', 'out', 'main'), mobileWebBundleDir, lanydTemplateDir])
     assertPackagedNativeVariantsInstalled(context.electronPlatformName, context.arch)
     assertBundledRipgrepInstalled()
     assertProcessHostOutputBuilt()
-    assertOrcadTemplateBuilt()
+    assertLanydTemplateBuilt()
     assertMobileWebBundleBuilt(mobileWebBundleDir)
     if (context.electronPlatformName === 'linux') {
       ensureWaylandClipboard(context.arch)
@@ -567,15 +567,15 @@ module.exports = {
             )
           ]
         : []),
-      import('./scripts/native-build/build-lany-sidecar.mjs').then(({ buildOrcaSidecar }) => {
+      import('./scripts/native-build/build-lany-sidecar.mjs').then(({ buildLanySidecar }) => {
         const sidecarName =
           context.electronPlatformName === 'win32' ? 'lany-sidecar.exe' : 'lany-sidecar'
         const arch = normalizeElectronArchitecture(context.arch)
-        buildOrcaSidecar(
+        buildLanySidecar(
           join(
             __dirname,
             '..',
-            orcaSidecarBuildDir,
+            lanySidecarBuildDir,
             `${context.electronPlatformName}-${arch}`,
             sidecarName
           ),
@@ -587,17 +587,17 @@ module.exports = {
         )
       }),
       import('./scripts/native-build/build-lany-terminal-host.mjs').then(
-        ({ buildOrcaTerminalHost }) => {
+        ({ buildLanyTerminalHost }) => {
           const binName =
             context.electronPlatformName === 'win32'
               ? 'lany-terminal-host.exe'
               : 'lany-terminal-host'
           const arch = normalizeElectronArchitecture(context.arch)
-          buildOrcaTerminalHost(
+          buildLanyTerminalHost(
             join(
               __dirname,
               '..',
-              orcaTerminalHostBuildDir,
+              lanyTerminalHostBuildDir,
               `${context.electronPlatformName}-${arch}`,
               binName
             ),
@@ -670,7 +670,7 @@ module.exports = {
         context.packager
       )
       const version = context.packager.appInfo.version
-      let commit = process.env.ORCA_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
+      let commit = process.env.LANY_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
       if (commit === 'unknown') {
         try {
           commit = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
@@ -778,14 +778,14 @@ module.exports = {
         )
       }
     }
-    const { signedDarwinRipgrep } = await finalizePackagedOrcadTemplate(resourcesDir, {
+    const { signedDarwinRipgrep } = await finalizePackagedLanydTemplate(resourcesDir, {
       platform: context.electronPlatformName,
       signMacBinary: (path) =>
         signMacStandaloneHelper(
           path,
           'lanyd template binary',
           context.packager,
-          orcadTemplateMacEntitlements(
+          lanydTemplateMacEntitlements(
             path,
             resolve(__dirname, '../resources/build/entitlements.mac.plist')
           )
@@ -820,9 +820,9 @@ module.exports = {
         'worktree cow clone',
         context.packager
       )
-      const orcaSidecarBin = join(resourcesDir, 'bin', 'lany-sidecar')
-      if (existsSync(orcaSidecarBin)) {
-        await signMacStandaloneHelper(orcaSidecarBin, 'orca sidecar', context.packager)
+      const lanySidecarBin = join(resourcesDir, 'bin', 'lany-sidecar')
+      if (existsSync(lanySidecarBin)) {
+        await signMacStandaloneHelper(lanySidecarBin, 'lany sidecar', context.packager)
       }
       await signMacStandaloneHelper(packagedTerminalHostBin, 'lany terminal host', context.packager)
       // Strip unreachable foreign CPU slices from host-macOS fat binaries before signing.
@@ -969,14 +969,14 @@ module.exports = {
       : {}),
     signIgnore: [
       ...bundledRipgrepMacSignIgnore,
-      ...orcadTemplateMacSignIgnore,
+      ...lanydTemplateMacSignIgnore,
       // afterPack signs it before the lanyd template hashes it.
       '/Contents/Resources/agent-browser-darwin-[^/]+$',
       // afterPack signs this permission-free nested app before sealing the outer bundle.
       '/Contents/Resources/Lany Menu Bar\\.app(?:/|$)',
       // afterPack signs these with their own entitlements; osx-sign would replace them with entitlementsInherit (#27320).
       '/Contents/Resources/Lany Computer Use\\.app(?:/|$)',
-      '/Contents/MacOS/orca-(notification-status|keyboard-layout|process-footprint|socket-owner|provider-exec)$',
+      '/Contents/MacOS/lany-(notification-status|keyboard-layout|process-footprint|socket-owner|provider-exec)$',
       ...macTerminalHostSignIgnore
     ],
     extendInfo: macUsageDescriptions,
@@ -1046,15 +1046,15 @@ module.exports = {
   // silently downgrading to ad-hoc artifacts that look shippable in CI logs.
   forceCodeSigning: isMacRelease,
   dmg: {
-    artifactName: 'orca-macos-${arch}.${ext}',
+    artifactName: 'lany-macos-${arch}.${ext}',
     // LZFSE (macOS 10.11+, app requires 13.4+) is smaller and faster to mount than UDZO.
     format: 'ULFO'
   },
   linux: {
     // No document MIME types: registering a handler for a subtype no other app claims (like text/markdown on stock GNOME)
     // makes Lany Agent the double-click default because GLib picks the first registered handler before parent-type defaults (#33916).
-    // The orca:// scheme still registers via `protocols`.
-    // Avoid GNOME Orca’s orca package and /usr/bin/lany names.
+    // The lany:// scheme still registers via `protocols`.
+    // Avoid GNOME Lany’s lany package and /usr/bin/lany names.
     executableName: 'lany-ide',
     // Keep the desktop filename aligned with Electron's Wayland app_id and X11 WM_CLASS (#29171).
     syncDesktopName: true,
@@ -1101,15 +1101,15 @@ module.exports = {
     ],
     // Keep local artifacts aligned with the release pipeline.
     target: ['AppImage', 'deb', 'rpm'],
-    maintainer: 'stablyai',
+    maintainer: 'LanyXiaosheng',
     category: 'Development;IDE'
   },
   appImage: {
-    artifactName: isLinuxArm64Release ? 'orca-linux-arm64.${ext}' : 'orca-linux.${ext}'
+    artifactName: isLinuxArm64Release ? 'lany-linux-arm64.${ext}' : 'lany-linux.${ext}'
   },
   deb: {
     packageName: 'lany-ide',
-    artifactName: 'orca-ide_${version}_${arch}.${ext}',
+    artifactName: 'lany-ide_${version}_${arch}.${ext}',
     // Headless Chromium still needs display service; lany serve starts packaged Xvfb when available (ensure-virtual-display.ts).
     depends: [
       ...debElectronRuntimeDependencies,
@@ -1129,7 +1129,7 @@ module.exports = {
   },
   rpm: {
     packageName: 'lany-ide',
-    artifactName: 'orca-ide-${version}.${arch}.${ext}',
+    artifactName: 'lany-ide-${version}.${arch}.${ext}',
     // Why: see deb depends. RPM distros ship Xvfb as xorg-x11-server-Xvfb (there
     // is no `xvfb` package), so the name differs from the deb here.
     depends: [
@@ -1158,8 +1158,8 @@ module.exports = {
   npmRebuild: true,
   publish: {
     provider: 'github',
-    owner: 'stablyai',
-    repo: devChannelRepo ?? 'lany',
+    owner: 'LanyXiaosheng',
+    repo: devChannelRepo ?? 'lany-multi-agent-desktop',
     // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
     releaseType: devChannelRepo ? 'prerelease' : 'draft',
     ...getWindowsUpdateChannelPublishOptions()
@@ -1222,7 +1222,7 @@ async function signMacComputerUseHelper(helperAppPath, packager) {
       ? await packager.codeSigningInfo.value
       : null
   const identity =
-    process.env.ORCA_COMPUTER_MACOS_SIGN_IDENTITY ??
+    process.env.LANY_COMPUTER_MACOS_SIGN_IDENTITY ??
     process.env.CSC_NAME ??
     findInstalledMacSigningIdentity(codeSigningInfo?.keychainFile) ??
     (isMacRelease ? null : '-')
@@ -1267,7 +1267,7 @@ async function packageMacTerminalHost(appPath, context) {
     appPath,
     arch,
     usageDescriptions: macUsageDescriptions,
-    expectedTeamId: isMacRelease ? ORCA_MAC_TEAM_ID : null
+    expectedTeamId: isMacRelease ? LANY_MAC_TEAM_ID : null
   })
 }
 

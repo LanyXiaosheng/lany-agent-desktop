@@ -9,7 +9,7 @@ import { rmSync, mkdtempSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { getDefaultPersistedState } from '../../../../shared/lany-profiles/constants'
-import { buildKnownOrcaWorkspaceLayouts } from '../../../../shared/worktree/visibility/ownership'
+import { buildKnownLanyWorkspaceLayouts } from '../../../../shared/worktree/visibility/ownership'
 
 vi.mock('electron', () => ({
   app: { getPath: () => testState.dir },
@@ -41,7 +41,7 @@ function writeProfileSettings(settings: Record<string, unknown>): void {
 
 describe('loading a corrupt workspace directory history (#14016)', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-workspace-history-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-workspace-history-'))
   })
 
   afterEach(async () => {
@@ -51,32 +51,32 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
 
   it('drops malformed entries so worktree list/ps layouts build', async () => {
     writeProfileSettings({
-      workspaceDir: 'D:/orca/workspaces',
+      workspaceDir: 'D:/lany/workspaces',
       workspaceDirHistory: corruptHistory
     })
     const settings = (await createStore()).getSettings()
 
     expect(settings.workspaceDirHistory).toEqual([validLayout])
-    expect(buildKnownOrcaWorkspaceLayouts(settings, { path: 'D:/repos/app' })).toContainEqual(
+    expect(buildKnownLanyWorkspaceLayouts(settings, { path: 'D:/repos/app' })).toContainEqual(
       validLayout
     )
     expect(() =>
-      buildKnownOrcaWorkspaceLayouts(settings, { path: '\\\\wsl.localhost\\Ubuntu\\home\\me\\app' })
+      buildKnownLanyWorkspaceLayouts(settings, { path: '\\\\wsl.localhost\\Ubuntu\\home\\me\\app' })
     ).not.toThrow()
   })
 
   it('keeps the repaired workspace directory spelling in the cleaned history', async () => {
     writeProfileSettings({
-      workspaceDir: '  /srv/orca-workspaces',
+      workspaceDir: '  /srv/lany-workspaces',
       nestWorkspaces: false,
       workspaceDirHistory: corruptHistory
     })
     const settings = (await createStore()).getSettings()
 
-    expect(settings.workspaceDir).toBe('/srv/orca-workspaces')
+    expect(settings.workspaceDir).toBe('/srv/lany-workspaces')
     expect(settings.workspaceDirHistory).toEqual([
       validLayout,
-      { path: '  /srv/orca-workspaces', nestWorkspaces: false }
+      { path: '  /srv/lany-workspaces', nestWorkspaces: false }
     ])
   })
 })

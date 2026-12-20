@@ -80,7 +80,7 @@ function makeResult(overrides?: {
       letBotReact: false,
       ...overrides?.target
     },
-    sessionId: 'orca_session_id:run-session-1',
+    sessionId: 'lany_session_id:run-session-1',
     ended: overrides?.ended ?? { outcome: 'success', message: 'All green.' }
   }
 }

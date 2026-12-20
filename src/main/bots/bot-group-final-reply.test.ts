@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import type { AgentJournalItemBody } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import { clearHostQuitPending, markHostQuitPending } from '../startup/quit/host-shutdown-state'
 import { completedGroupReplies } from './bot-group-completed-replies'
 import { indexFrozenBotGroupJournal } from './bot-group-frozen-turn-items'
@@ -43,7 +43,7 @@ const tool: AgentJournalItemBody = {
 }
 
 function room() {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-room-final-reply-'))
+  const directory = mkdtempSync(join(tmpdir(), 'lany-room-final-reply-'))
   const path = join(directory, 'orchestration.db')
   let db = new OrchestrationDb(path)
   onTestFinished(() => {
@@ -65,7 +65,7 @@ function room() {
     notifyBotGroupsChanged: () => {}
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: settlement and history only use these runtime ports.
-  const groups = runtimeBotGroups(runtime as unknown as OrcaRuntimeService)
+  const groups = runtimeBotGroups(runtime as unknown as LanyRuntimeService)
   const { store } = groups
   const groupId = 'room-1'
   store.put({

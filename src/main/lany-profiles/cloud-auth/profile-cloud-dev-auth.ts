@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import type {
-  OrcaCloudCapabilities,
-  OrcaCloudOrgSummary
+  LanyCloudCapabilities,
+  LanyCloudOrgSummary
 } from '../../../shared/lany-profiles/lany-profiles'
-import type { OrcaCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
+import type { LanyCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
 
 const DEV_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -12,14 +12,14 @@ function cleanEnvString(value: string | undefined, fallback: string): string {
   return trimmed || fallback
 }
 
-function defaultDevOrganizations(): OrcaCloudOrgSummary[] {
+function defaultDevOrganizations(): LanyCloudOrgSummary[] {
   return [
     { orgId: 'dev-personal', name: 'Personal', role: 'Owner' },
     { orgId: 'dev-acme', name: 'Acme Dev', role: 'Admin' }
   ]
 }
 
-function devCapabilities(): OrcaCloudCapabilities {
+function devCapabilities(): LanyCloudCapabilities {
   return {
     flags: {
       share: true,
@@ -38,13 +38,13 @@ function devToken(prefix: string): string {
   return `${prefix}-${randomUUID()}`
 }
 
-export function createDevOrcaCloudSession(
+export function createDevLanyCloudSession(
   args: {
     localProfileId?: string
     cloudProfileId?: string
     orgId?: string
   } = {}
-): OrcaCloudSessionExchangeResponse {
+): LanyCloudSessionExchangeResponse {
   const organizations = defaultDevOrganizations()
   const selectedOrg = organizations.find((organization) => organization.orgId === args.orgId)
   const cloudProfileId =
@@ -57,9 +57,9 @@ export function createDevOrcaCloudSession(
     expiresAt: Date.now() + DEV_SESSION_TTL_MS,
     cloud: {
       cloudProfileId,
-      userId: cleanEnvString(process.env.ORCA_CLOUD_DEV_USER_ID, 'dev-user'),
-      email: cleanEnvString(process.env.ORCA_CLOUD_DEV_EMAIL, 'dev@orca.local'),
-      displayName: cleanEnvString(process.env.ORCA_CLOUD_DEV_DISPLAY_NAME, 'Lany Agent Dev'),
+      userId: cleanEnvString(process.env.LANY_CLOUD_DEV_USER_ID, 'dev-user'),
+      email: cleanEnvString(process.env.LANY_CLOUD_DEV_EMAIL, 'dev@lany.local'),
+      displayName: cleanEnvString(process.env.LANY_CLOUD_DEV_DISPLAY_NAME, 'Lany Agent Dev'),
       activeOrgId: selectedOrg?.orgId,
       activeOrgName: selectedOrg?.name,
       linkedAt: Date.now()

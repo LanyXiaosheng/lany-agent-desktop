@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 
-// Why `lany-ide` on Linux: GNOME Orca ships /usr/bin/lany, so the CLI never claims that name.
+// Why `lany-ide` on Linux: GNOME Lany ships /usr/bin/lany, so the CLI never claims that name.
 export const LINUX_CLI_COMMAND_NAME = 'lany-ide'
 
 // Keep path-only callers independent of cli-installer's Electron dependency.

@@ -49,7 +49,7 @@ export const AGENT_CONVERSATION_METHODS = [
     handler: async (params, { runtime }): Promise<AgentShowResult> => {
       const resolved = await resolveAgentConversation(runtime, params.id)
       return {
-        orcaSessionId: resolved.orcaSessionId,
+        lanySessionId: resolved.lanySessionId,
         kind: resolved.kind,
         places: await agentConversationPlaces(runtime, resolved)
       }

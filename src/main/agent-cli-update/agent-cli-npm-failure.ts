@@ -3,7 +3,7 @@
 import { readdir, readFile, realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import type { AgentCliUpdateAgent } from '../../shared/agent-launch/installation/agent-cli-update'
 import { isValidAppVersion } from '../../shared/app-lifecycle/identity/app-version'
 import { relativePathInsideRoot } from '../../shared/file-access/cross-platform-path'

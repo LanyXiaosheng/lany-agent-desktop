@@ -56,7 +56,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 let home: string
 
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'orca-mcp-publish-race-'))
+  home = mkdtempSync(join(tmpdir(), 'lany-mcp-publish-race-'))
 })
 
 afterEach(() => {
@@ -106,7 +106,7 @@ it('leaves a config alone on a drive without hard links', async () => {
 
 it('puts back a config Lany Agent held aside when it quit mid-publish', async () => {
   const config = join(home, 'mcp.json')
-  writeFileSync(`${config}.orca-publishing`, '{ "mcpServers": { "mine": { "command": "m" } } }')
+  writeFileSync(`${config}.lany-publishing`, '{ "mcpServers": { "mine": { "command": "m" } } }')
 
   expect(await readAgentConfigText(config)).toBe('{ "mcpServers": { "mine": { "command": "m" } } }')
   expect(readdirSync(home)).toEqual(['mcp.json'])
@@ -115,16 +115,16 @@ it('puts back a config Lany Agent held aside when it quit mid-publish', async ()
 it('recovers a dead process per-publish hold without touching a live foreign hold', async () => {
   const config = join(home, 'mcp.json')
   // PID 1 (init/launchd) is always alive on POSIX; a huge PID is dead.
-  const deadHold = `${config}.orca-publishing.2000000000.dead-uuid`
+  const deadHold = `${config}.lany-publishing.2000000000.dead-uuid`
   writeFileSync(deadHold, '{"recovered":true}')
   expect(await readAgentConfigText(config)).toBe('{"recovered":true}')
   expect(readdirSync(home)).toEqual(['mcp.json'])
 
   if (process.platform !== 'win32') {
-    const liveHold = `${config}.orca-publishing.1.live-uuid`
+    const liveHold = `${config}.lany-publishing.1.live-uuid`
     writeFileSync(liveHold, '{"foreign":true}')
     expect(await readAgentConfigText(config)).toBe('{"recovered":true}')
-    expect(readdirSync(home).sort()).toEqual(['mcp.json', 'mcp.json.orca-publishing.1.live-uuid'])
+    expect(readdirSync(home).sort()).toEqual(['mcp.json', 'mcp.json.lany-publishing.1.live-uuid'])
   }
 })
 
@@ -139,7 +139,7 @@ it.skipIf(process.platform === 'win32')(
 
     expect(
       await removeAgentConfigIfUnchanged(linkPath, '{}\n', {
-        held: `${linkPath}.orca-held-test`,
+        held: `${linkPath}.lany-held-test`,
         emptyText: '{}\n'
       })
     ).toBe(true)

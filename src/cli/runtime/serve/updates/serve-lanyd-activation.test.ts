@@ -5,9 +5,9 @@ import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import type { ProcessSpec } from '@lany/process-host/process-spec'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../../shared/remote-runtime/relay/relay-install-lock-name'
-import { parseOrcadServerTarballManifest } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
+import { parseLanydServerTarballManifest } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
 import {
   currentServeChild,
   requestSupervisedServeStop,
@@ -31,34 +31,34 @@ import {
 describe('standalone server tarball manifest', () => {
   it('classifies Node and standalone Bun tarballs and rejects ambiguous files', () => {
     expect(
-      parseOrcadServerTarballManifest(
+      parseLanydServerTarballManifest(
         'lany 1.4.300\nlanyd 0.1.0+abcdef123456\nnode 22.14.0\ntarget linux-x64-glibc\n'
       )
     ).toEqual({
       runtime: 'node',
       appVersion: '1.4.300',
-      orcadVersion: '0.1.0+abcdef123456',
+      lanydVersion: '0.1.0+abcdef123456',
       nodeVersion: '22.14.0',
       target: 'linux-x64-glibc'
     })
     expect(
-      parseOrcadServerTarballManifest(
+      parseLanydServerTarballManifest(
         'lany 1.4.300\nlanyd 0.1.0+abcdef123456\nruntime standalone-bun\ntarget linux-arm64-glibc\n'
       )
     ).toEqual({
       runtime: 'standalone-bun',
       appVersion: '1.4.300',
-      orcadVersion: '0.1.0+abcdef123456',
+      lanydVersion: '0.1.0+abcdef123456',
       target: 'linux-arm64-glibc'
     })
-    expect(parseOrcadServerTarballManifest('lany 1.4.300\nlanyd 0.1.0+abcdef123456\n')).toBeNull()
+    expect(parseLanydServerTarballManifest('lany 1.4.300\nlanyd 0.1.0+abcdef123456\n')).toBeNull()
     expect(
-      parseOrcadServerTarballManifest(
+      parseLanydServerTarballManifest(
         'lany 1.4.300\nlany 1.4.200\nlanyd 0.1.0+abcdef123456\nnode 22.14.0\ntarget linux-x64-glibc\n'
       )
     ).toBeNull()
     expect(
-      parseOrcadServerTarballManifest(
+      parseLanydServerTarballManifest(
         'lany 1.4.300\nlanyd 0.1.0+abcdef123456\nruntime something-else\ntarget linux-x64-glibc\n'
       )
     ).toBeNull()
@@ -129,7 +129,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     const boot = await profile.select()
     expect(boot).toMatchObject({
       kind: 'blocked',
-      code: 'orcad_recovery_changed_state',
+      code: 'lanyd_recovery_changed_state',
       slot: ACTIVE,
       retry: false
     })
@@ -144,7 +144,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     await writeFile(profile.recordPath, '{"schemaVersion":2,"active":"0.1.0+cccccccccccc"}')
     expect(await profile.select()).toMatchObject({
       kind: 'blocked',
-      code: 'orcad_boot_record_unreadable'
+      code: 'lanyd_boot_record_unreadable'
     })
   })
 
@@ -155,7 +155,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     await legacy.writeRecord({ previous: null })
     expect(await legacy.select()).toMatchObject({
       kind: 'blocked',
-      code: 'orcad_boot_rollback_no_safe_predecessor',
+      code: 'lanyd_boot_rollback_no_safe_predecessor',
       slot: ACTIVE
     })
 
@@ -163,18 +163,18 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     await rm(join(replaced.activeDir, 'daemon-entry.js'))
     await replaced.writeRecord({
       previous: null,
-      previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: '0'.repeat(16) }
+      previousBase: { lanydVersion: '0.1.0+111111111111', buildHash: '0'.repeat(16) }
     })
     expect(await replaced.select()).toMatchObject({
       kind: 'blocked',
-      code: 'orcad_boot_rollback_no_safe_predecessor'
+      code: 'lanyd_boot_rollback_no_safe_predecessor'
     })
 
     const exact = await createProfile()
     await rm(join(exact.activeDir, 'daemon-entry.js'))
     await exact.writeRecord({
       previous: null,
-      previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: baseHash }
+      previousBase: { lanydVersion: '0.1.0+111111111111', buildHash: baseHash }
     })
     expect(await exact.select()).toEqual({ kind: 'base', reason: 'rolled-back' })
     // Proves the recorder sees the hash when a rollback to the base genuinely needs it.
@@ -193,7 +193,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
       await rm(join(profile.activeDir, 'daemon-entry.js'))
       await profile.writeRecord({
         previous: null,
-        previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: baseHash }
+        previousBase: { lanydVersion: '0.1.0+111111111111', buildHash: baseHash }
       })
       // Launcher and VERSION still match the recorded identity.
       const path = join(profile.appRoot, lost === 'dir' ? 'lanyd/lanyd-server.js' : lost)
@@ -204,7 +204,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
       const recordBefore = await readFile(profile.recordPath, 'utf8')
       expect(await profile.select(), lost).toMatchObject({
         kind: 'blocked',
-        code: 'orcad_boot_rollback_no_safe_predecessor',
+        code: 'lanyd_boot_rollback_no_safe_predecessor',
         slot: ACTIVE
       })
       expect(await readFile(profile.recordPath, 'utf8')).toBe(recordBefore)
@@ -222,7 +222,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
       const boot = await profile.select()
       expect(boot, JSON.stringify(damaged)).toMatchObject({
         kind: 'blocked',
-        code: 'orcad_boot_record_unreadable',
+        code: 'lanyd_boot_record_unreadable',
         retry: false
       })
       expect(boot.kind === 'blocked' && boot.diagnostic).toContain(profile.recordPath)
@@ -235,7 +235,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     const journal = join(interrupted.userDataPath, '.lany-remote', '.lanyd-activation-transaction')
     await mkdir(journal, { recursive: true })
     await writeFile(join(journal, 'transaction.json'), '{"operation":"activate"}')
-    expect(await interrupted.select()).toMatchObject({ code: 'orcad_boot_record_unreadable' })
+    expect(await interrupted.select()).toMatchObject({ code: 'lanyd_boot_record_unreadable' })
     expect(await readFile(interrupted.recordPath, 'utf8')).toBe(v1('"active":7,'))
 
     const absent = await createProfile()
@@ -253,7 +253,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     const recordBefore = await readFile(profile.recordPath, 'utf8')
     expect(await profile.select()).toMatchObject({
       kind: 'blocked',
-      code: 'orcad_initial_runtime_live',
+      code: 'lanyd_initial_runtime_live',
       retry: true
     })
     expect(await readFile(profile.recordPath, 'utf8')).toBe(recordBefore)
@@ -330,7 +330,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
           throw new Error('ENOEXEC')
         }
       })
-    ).toMatchObject({ kind: 'blocked', code: 'orcad_boot_reexec_failed', slot: ACTIVE })
+    ).toMatchObject({ kind: 'blocked', code: 'lanyd_boot_reexec_failed', slot: ACTIVE })
   })
 })
 
@@ -350,7 +350,7 @@ function candidateSpec(behavior: string): ProcessSpec {
   }
   const script = `
     const txn = ${JSON.stringify(CUTOVER)};
-    const send = (body) => process.send({ type: 'orca:serve-supervisor', txn, ...body });
+    const send = (body) => process.send({ type: 'lany:serve-supervisor', txn, ...body });
     const bound = (extra = {}) => send({ kind: 'bound', bound: {
       pid: process.pid, runtimeId: 'candidate', boundEndpoint: 'ws://127.0.0.1:1',
       health: ${JSON.stringify(health)}, ...extra } });
@@ -456,7 +456,7 @@ describe.skipIf(process.platform === 'win32')('foreground update candidate', () 
     const commit = vi.fn(async () => {})
     const launch = launchCandidate(
       `on('arm', () => { bound({ pid: process.pid + 1 });
-         process.send({ type: 'orca:serve-supervisor', txn: 'another-cutover', kind: 'bound',
+         process.send({ type: 'lany:serve-supervisor', txn: 'another-cutover', kind: 'bound',
            bound: { pid: process.pid, runtimeId: 'x', boundEndpoint: 'ws://x', health: {} } }); });`,
       { commit, timeoutMs: 400 }
     )
@@ -582,7 +582,7 @@ describe.skipIf(process.platform === 'win32')('foreground update candidate', () 
   it('rejects a candidate whose program cannot be started instead of hanging', async () => {
     const commit = vi.fn(async () => {})
     const result = await launchForegroundCandidate({
-      spec: { ...candidateSpec(''), program: join(tmpdir(), 'orca-no-such-runtime') },
+      spec: { ...candidateSpec(''), program: join(tmpdir(), 'lany-no-such-runtime') },
       transactionId: CUTOVER,
       spawnChild: (spec) => spawn(spec.program, spec.args ?? [], { stdio: spec.stdio }),
       expected: EXPECTED,

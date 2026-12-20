@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./session-scanner-lany-journal-worker', async (importOriginal) =>
-  (await import('./session-scanner-lany-journal-worker.test-fixture')).realOrcaJournalWorker(
+  (await import('./session-scanner-lany-journal-worker.test-fixture')).realLanyJournalWorker(
     await importOriginal()
   )
 )
@@ -20,10 +20,10 @@ vi.mock('../opencode/reader-transport/session-scanner-opencode-sqlite-shared-cli
   })
   return { getNativeOpenCodeSqliteClient: async () => client }
 })
-import { disposeRealOrcaJournalWorker } from './session-scanner-lany-journal-worker.test-fixture'
+import { disposeRealLanyJournalWorker } from './session-scanner-lany-journal-worker.test-fixture'
 import { prepareAiVaultSessionContinuation } from '../../../../shared/ai-vault/resume/ai-vault-session-continuation'
 import { aiVaultSessionLogFilePath } from '../../../../shared/ai-vault/session-display/ai-vault-session-log-resource'
-import { isOrcaJournalSessionPath } from '../../../../shared/ai-vault/session-display/lany-journal-session-path'
+import { isLanyJournalSessionPath } from '../../../../shared/ai-vault/session-display/lany-journal-session-path'
 import Database from '../../../sqlite/sync-database'
 import { antigravitySessionSlotRoots } from '../../../antigravity/antigravity-session-slot-lookup'
 import { antigravitySessionSlotDir } from '../../../antigravity/antigravity-session-store'
@@ -85,7 +85,7 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
   let root: string
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-journal-agy-slots-'))
+    root = await mkdtemp(join(tmpdir(), 'lany-journal-agy-slots-'))
     resetSessionParseCacheForTests()
     resetTranscriptConsumersForTests()
     setStructuredAgentSessionHost(null)
@@ -99,7 +99,7 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
     await rm(root, { recursive: true, force: true })
   })
 
-  afterAll(disposeRealOrcaJournalWorker)
+  afterAll(disposeRealLanyJournalWorker)
 
   async function withSearchStore(
     name: string,
@@ -152,7 +152,7 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
       worktreePath,
       'agy-cli-2'
     )
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.lanyJournalDbPath, [
       {
         record: slotChat,
         lastActivityAt: 1_775_000_200_000,
@@ -182,7 +182,7 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
       'agy-slot-native-1',
       'agy-cli-2'
     ])
-    expect(isOrcaJournalSessionPath(listed.sessions[0]!.filePath)).toBe(true)
+    expect(isLanyJournalSessionPath(listed.sessions[0]!.filePath)).toBe(true)
     expect(listed.sessions[0]!.structuredSession).toEqual({
       sessionId: slotChat.sessionId,
       workspaceId: slotChat.location.workspaceId
@@ -228,7 +228,7 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
         { itemId: `m-${offsetSec}`, ordinal: 1, role: 'user' as const, text: `Turn ${offsetSec}` }
       ]
     }))
-    seedJournalDb(roots.orcaJournalDbPath, journalChats)
+    seedJournalDb(roots.lanyJournalDbPath, journalChats)
     installChats(journalChats.map((chat) => chat.record))
 
     // Older journal chats must not inherit journal-300's recency and crowd ext-200 out of the slice.
@@ -261,7 +261,7 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
       join(root, 'repo-agy-pre-slot'),
       'agy-pre-slot'
     )
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.lanyJournalDbPath, [
       {
         record: preSlotChat,
         lastActivityAt: baseTime + 10_000,
@@ -320,13 +320,13 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
     const seed = async (nativeId: string | null, text: string, seq: number) => {
       const base = antigravityChat(chatId, cwd, nativeId ?? 'conv-before')
       const record = nativeId ? base : { ...base, providerHandleChain: [] }
-      await rm(roots.orcaJournalDbPath, { force: true })
+      await rm(roots.lanyJournalDbPath, { force: true })
       const msg = { itemId: `m${seq}`, ordinal: seq, role: 'user' as const, text }
-      seedJournalDb(roots.orcaJournalDbPath, [
+      seedJournalDb(roots.lanyJournalDbPath, [
         { record, lastActivityAt: t + seq * 10_000, lastSequence: seq, messages: [msg] }
       ])
       if (!nativeId) {
-        const jdb = new Database(roots.orcaJournalDbPath)
+        const jdb = new Database(roots.lanyJournalDbPath)
         jdb
           .prepare(
             "INSERT INTO journal_items(session_id, epoch, item_id, ordinal, revision, sequence, sequence_index, owner_fence, hidden, root, kind, context_clear, payload_json) VALUES (?, 'epoch-1', 'c1', 2, 1, 2, 0, 1, 0, 1, 'status', 1, '{}')"
@@ -384,7 +384,7 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
     await utimes(brain, quietDate, quietDate)
 
     const chat = antigravityChat(chatId, cwd, convId)
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.lanyJournalDbPath, [
       {
         record: chat,
         lastActivityAt: quietTime,
@@ -443,7 +443,7 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
       cwd,
       'transcript'
     )
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.lanyJournalDbPath, [
       {
         record: substringIdChat,
         lastActivityAt: t + 10_000,
@@ -488,7 +488,7 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
       { recursive: true }
     )
     const chat = antigravityChat(chatId, cwd, convId)
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.lanyJournalDbPath, [
       {
         record: chat,
         lastActivityAt: t + 10_000,
@@ -503,6 +503,6 @@ describe('Lany Agent journal discovery for isolated-slot Antigravity chats', () 
       OPENS_EVERY_STRUCTURED_CHAT
     )
     expect(listed.sessions.map((session) => session.sessionId)).toEqual([convId, 'ext-cap-2'])
-    expect(isOrcaJournalSessionPath(listed.sessions[0]!.filePath)).toBe(true)
+    expect(isLanyJournalSessionPath(listed.sessions[0]!.filePath)).toBe(true)
   })
 })

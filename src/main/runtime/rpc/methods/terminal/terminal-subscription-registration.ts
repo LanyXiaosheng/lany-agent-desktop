@@ -1,7 +1,7 @@
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 
 type RegistrationRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   | 'registerOwnedSubscriptionCleanup'
   | 'subscribeToPtyExit'
   | 'handleMobileSubscribe'

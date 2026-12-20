@@ -12,7 +12,7 @@ export type StructuredAgentSessionChildExit = {
   observedAt?: number
   startupUnanswered?: true
   /** Lany Agent stopped the agent after its own failure; the exit stays unexpected for the turn. */
-  closedByOrca?: true
+  closedByLany?: true
   endedBeforeAcquire?: true
 }
 
@@ -27,7 +27,7 @@ export function structuredAgentSessionEndedEventExit(
     ...(event.failure ? { failure: event.failure } : {}),
     ...(event.observedAt === undefined ? {} : { observedAt: event.observedAt }),
     ...(event.startupUnanswered ? { startupUnanswered: event.startupUnanswered } : {}),
-    ...(event.closedByOrca ? { closedByOrca: true as const } : {}),
+    ...(event.closedByLany ? { closedByLany: true as const } : {}),
     ...(event.endedBeforeAcquire ? { endedBeforeAcquire: true as const } : {})
   }
 }

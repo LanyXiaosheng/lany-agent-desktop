@@ -2,12 +2,12 @@ const { createHash } = require('node:crypto')
 const { existsSync, readFileSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
 const {
-  ORCAD_TEMPLATE_MANIFEST_FILENAME
+  LANYD_TEMPLATE_MANIFEST_FILENAME
 } = require('../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts')
 const {
-  orcadAgentBrowserNativeName
+  lanydAgentBrowserNativeName
 } = require('../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-agent-browser-name.ts')
-const { verifyPackagedOrcadTemplate } = require('./verify-packaged-lanyd-template.cjs')
+const { verifyPackagedLanydTemplate } = require('./verify-packaged-lanyd-template.cjs')
 
 function sha256(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex')
@@ -15,15 +15,15 @@ function sha256(path) {
 
 function targetBrowserName(target) {
   const [platform, arch] = target.split('-')
-  return orcadAgentBrowserNativeName(platform, arch, target.endsWith('-musl') ? 'musl' : 'glibc')
+  return lanydAgentBrowserNativeName(platform, arch, target.endsWith('-musl') ? 'musl' : 'glibc')
 }
 
 function manifestPath(resourcesDir) {
-  return join(resourcesDir, 'lanyd-template', ORCAD_TEMPLATE_MANIFEST_FILENAME)
+  return join(resourcesDir, 'lanyd-template', LANYD_TEMPLATE_MANIFEST_FILENAME)
 }
 
 /** The template omits drivers for size; point a target at the app's own copy so its slot still gets one (#33846). */
-function referencePackagedOrcadBrowser(resourcesDir) {
+function referencePackagedLanydBrowser(resourcesDir) {
   const path = manifestPath(resourcesDir)
   const manifest = JSON.parse(readFileSync(path, 'utf8'))
   const referenced = []
@@ -40,7 +40,7 @@ function referencePackagedOrcadBrowser(resourcesDir) {
   if (referenced.length > 0) {
     writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`)
   }
-  verifyPackagedOrcadTemplate(resourcesDir)
+  verifyPackagedLanydTemplate(resourcesDir)
   return referenced
 }
 
@@ -57,4 +57,4 @@ function resealSignedPackagedBrowser(resourcesDir, signedResourcePaths) {
   writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`)
 }
 
-module.exports = { referencePackagedOrcadBrowser, resealSignedPackagedBrowser }
+module.exports = { referencePackagedLanydBrowser, resealSignedPackagedBrowser }

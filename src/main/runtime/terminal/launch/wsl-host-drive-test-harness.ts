@@ -1,7 +1,7 @@
 // Tests run the real Windows-drive checks as a WSL-host lanyd sees them: the host marker, Linux,
 // and a mountinfo naming `mountPoint` as drive C:. Pair with a node:fs/promises mock that answers
 // /proc/self/mountinfo from `wslHostDriveMountInfo`.
-import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import { LANYD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 
 export const wslHostDriveMountInfo = { text: '' }
 
@@ -14,18 +14,18 @@ export function drvfsMountInfoLine(mountPoint: string): string {
 export function simulateWslHostDrive(mountPoint: string): () => void {
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')
   const previous = {
-    host: process.env[ORCAD_WSL_HOST_ENV],
+    host: process.env[LANYD_WSL_HOST_ENV],
     distro: process.env.WSL_DISTRO_NAME
   }
   Object.defineProperty(process, 'platform', { value: 'linux', configurable: true })
-  process.env[ORCAD_WSL_HOST_ENV] = '1'
+  process.env[LANYD_WSL_HOST_ENV] = '1'
   process.env.WSL_DISTRO_NAME = 'Ubuntu'
   wslHostDriveMountInfo.text = drvfsMountInfoLine(mountPoint)
   return () => {
     if (platform) {
       Object.defineProperty(process, 'platform', platform)
     }
-    restoreEnv(ORCAD_WSL_HOST_ENV, previous.host)
+    restoreEnv(LANYD_WSL_HOST_ENV, previous.host)
     restoreEnv('WSL_DISTRO_NAME', previous.distro)
     wslHostDriveMountInfo.text = ''
   }

@@ -38,9 +38,9 @@ export type RelayedWslListDeps = {
  *  WSL) never does, so it is not asked, and its being offline says nothing about WSL hosts. */
 export function couldRelayWslHosts(environment: {
   source?: string
-  orcadDeployment?: unknown
+  lanydDeployment?: unknown
 }): boolean {
-  return environment.source !== 'ephemeral-vm' && environment.orcadDeployment === undefined
+  return environment.source !== 'ephemeral-vm' && environment.lanydDeployment === undefined
 }
 
 /** `unknown` names each machine that relays but whose list could not be read now. */

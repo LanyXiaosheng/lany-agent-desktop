@@ -1,16 +1,16 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { parseOrcaYaml } from '../../../../shared/workspace-setup/lany-yaml'
+import { parseLanyYaml } from '../../../../shared/workspace-setup/lany-yaml'
 import { resolveWorktreeIncludePaths } from '../../../git/worktrees/content-paths/worktree-include-file'
 import { formatWorktreeIncludeCopyWarning } from '../../../ipc/worktrees/linked-paths/worktree-include-copy-budget'
 import { createWorktreeCopiedPaths } from '../../../ipc/worktrees/linked-paths/worktree-symlinks'
 
-export async function readWorktreeIncludeFromOrcaYaml(
+export async function readWorktreeIncludeFromLanyYaml(
   repoPath: string
 ): Promise<string[] | undefined> {
   try {
     const raw = await fs.readFile(path.join(repoPath, 'lany.yaml'), 'utf8')
-    return parseOrcaYaml(raw)?.worktree?.include
+    return parseLanyYaml(raw)?.worktree?.include
   } catch {
     return undefined
   }
@@ -121,6 +121,6 @@ export async function copyCompanionIncludedFiles(
   await copyWorktreeIncludedFiles(
     sourceRepoPath,
     checkoutPath,
-    await readWorktreeIncludeFromOrcaYaml(sourceRepoPath)
+    await readWorktreeIncludeFromLanyYaml(sourceRepoPath)
   )
 }

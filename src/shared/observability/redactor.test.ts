@@ -162,12 +162,12 @@ describe('redactor — server-mode path redaction', () => {
     const sample = {
       attributes: {
         cwd: '/Users/alice/work/secret-repo',
-        'worktree.path': 'C:\\Users\\alice\\orca\\private-app',
+        'worktree.path': 'C:\\Users\\alice\\lany\\private-app',
         targetPath: '\\\\wsl$\\Ubuntu\\home\\alice\\repo',
-        socketPath: '/tmp/orca-alice/daemon.sock',
+        socketPath: '/tmp/lany-alice/daemon.sock',
         'git.common_dir_hash': 'a1b2c3d4e5f67890',
-        endpoint: 'https://orca.dev/v1/feedback',
-        note: "ENOENT '/Users/alice/My Projects/secret-repo/file.ts' via file:///Users/alice/repo and ~/secrets/key and C:/Users/alice/repo and %USERPROFILE%\\orca"
+        endpoint: 'https://agent.lanyxiaosheng.com/v1/feedback',
+        note: "ENOENT '/Users/alice/My Projects/secret-repo/file.ts' via file:///Users/alice/repo and ~/secrets/key and C:/Users/alice/repo and %USERPROFILE%\\lany"
       }
     }
 
@@ -175,7 +175,7 @@ describe('redactor — server-mode path redaction', () => {
     expect(redactValue(sample, 'client')).toMatchObject({
       attributes: {
         cwd: '/Users/alice/work/secret-repo',
-        'worktree.path': 'C:\\Users\\alice\\orca\\private-app'
+        'worktree.path': 'C:\\Users\\alice\\lany\\private-app'
       }
     })
 
@@ -188,7 +188,7 @@ describe('redactor — server-mode path redaction', () => {
         targetPath: '[redacted:path]',
         socketPath: '[redacted:path]',
         'git.common_dir_hash': 'a1b2c3d4e5f67890',
-        endpoint: 'https://orca.dev/v1/feedback'
+        endpoint: 'https://agent.lanyxiaosheng.com/v1/feedback'
       }
     })
     const serializedServer = JSON.stringify(serverOut)
@@ -250,9 +250,9 @@ describe('redactor — server-mode path redaction', () => {
     {
       name: 'lookalike hosts and https URLs',
       input:
-        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/stablyai/orca',
+        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/LanyXiaosheng/lany-multi-agent-desktop',
       expected:
-        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/stablyai/orca'
+        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
     }
   ])('redacts forward-slash WSL paths in server mode: $name', ({ input, expected }) => {
     const once = redactString(input, 'server')

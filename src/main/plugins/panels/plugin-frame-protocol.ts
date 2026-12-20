@@ -117,7 +117,7 @@ type FrameAsset = {
 
 /**
  * Serves `lany-plugin-frame://<key>/<path>` from the plugin root with the same containment and
- * content-integrity checks as panel entries. Anything else, including `__orca/`, is 404.
+ * content-integrity checks as panel entries. Anything else, including `__lany/`, is 404.
  */
 export function createPluginFrameRequestHandler(
   dependencies: PluginFrameProtocolDependencies,
@@ -173,7 +173,7 @@ export function createPluginFrameRequestHandler(
       return notFound()
     }
     if (target.reserved) {
-      const body = await readOrcaFile(dependencies, plugin, target.segments, request.url)
+      const body = await readLanyFile(dependencies, plugin, target.segments, request.url)
       return body ? bufferedResponse(request, body.contentType, body.bytes) : notFound()
     }
     try {
@@ -280,8 +280,8 @@ export function createPluginFrameRequestHandler(
   }
 }
 
-/** `__orca/*`: only files Lany Agent ships, never the plugin's own files under that name. */
-async function readOrcaFile(
+/** `__lany/*`: only files Lany Agent ships, never the plugin's own files under that name. */
+async function readLanyFile(
   dependencies: PluginFrameProtocolDependencies,
   plugin: ValidDiscoveredPlugin,
   segments: readonly string[],

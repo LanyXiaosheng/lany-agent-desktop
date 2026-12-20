@@ -12,12 +12,12 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { orcadPendingActivationPath } from '../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
+import { lanydPendingActivationPath } from '../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
 import {
-  classifyStandaloneOrcadInstall,
-  configureOrcadRemoteUpdaterForLaunch,
-  orcadRemoteUpdaterLaunchArch,
-  writePendingOrcadActivationIntent
+  classifyStandaloneLanydInstall,
+  configureLanydRemoteUpdaterForLaunch,
+  lanydRemoteUpdaterLaunchArch,
+  writePendingLanydActivationIntent
 } from './lanyd-remote-updater-eligibility'
 import {
   getRemoteServerUpdaterSnapshot,
@@ -36,14 +36,14 @@ afterEach(async () => {
 async function basePackage(versionFile: string): Promise<{ installRoot: string; data: string }> {
   const root = await mkdtemp(join(tmpdir(), 'lanyd-eligibility-'))
   roots.push(root)
-  await mkdir(join(root, 'orca-server', 'bin'), { recursive: true })
-  await mkdir(join(root, 'orca-server', 'lanyd'))
-  await writeFile(join(root, 'orca-server', 'bin', 'lany-ide'), '#!/bin/sh\n')
-  await writeFile(join(root, 'orca-server', 'VERSION'), versionFile)
-  return { installRoot: join(root, 'orca-server', 'lanyd'), data: join(root, 'data') }
+  await mkdir(join(root, 'lany-server', 'bin'), { recursive: true })
+  await mkdir(join(root, 'lany-server', 'lanyd'))
+  await writeFile(join(root, 'lany-server', 'bin', 'lany-ide'), '#!/bin/sh\n')
+  await writeFile(join(root, 'lany-server', 'VERSION'), versionFile)
+  return { installRoot: join(root, 'lany-server', 'lanyd'), data: join(root, 'data') }
 }
 
-describe('classifyStandaloneOrcadInstall', () => {
+describe('classifyStandaloneLanydInstall', () => {
   const identity = 'lany 1.4.300\nlanyd 0.1.0+aaaaaaaaaaaa\ntarget linux-x64-glibc\n'
 
   it('tells a Node package, a Bun package and an unreadable manifest apart', async () => {
@@ -51,13 +51,13 @@ describe('classifyStandaloneOrcadInstall', () => {
     const bun = await basePackage(`${identity}runtime standalone-bun\n`)
     const invalid = await basePackage(`${identity}runtime something-else\n`)
 
-    await expect(classifyStandaloneOrcadInstall(node.installRoot, node.data)).resolves.toBe(
+    await expect(classifyStandaloneLanydInstall(node.installRoot, node.data)).resolves.toBe(
       'node-tarball'
     )
-    await expect(classifyStandaloneOrcadInstall(bun.installRoot, bun.data)).resolves.toBe(
+    await expect(classifyStandaloneLanydInstall(bun.installRoot, bun.data)).resolves.toBe(
       'standalone-bun'
     )
-    await expect(classifyStandaloneOrcadInstall(invalid.installRoot, invalid.data)).resolves.toBe(
+    await expect(classifyStandaloneLanydInstall(invalid.installRoot, invalid.data)).resolves.toBe(
       'none'
     )
   })
@@ -67,23 +67,23 @@ describe('classifyStandaloneOrcadInstall', () => {
     const slot = join(data, '.lany-remote', 'lanyd-0.1.0+bbbbbbbbbbbb')
     await mkdir(slot, { recursive: true })
 
-    await expect(classifyStandaloneOrcadInstall(slot, data)).resolves.toBe('none')
+    await expect(classifyStandaloneLanydInstall(slot, data)).resolves.toBe('none')
     await writeFile(join(data, '.lany-remote', 'lanyd-active.json'), '{}')
-    await expect(classifyStandaloneOrcadInstall(slot, data)).resolves.toBe('activated-slot')
+    await expect(classifyStandaloneLanydInstall(slot, data)).resolves.toBe('activated-slot')
 
     // The server sees its own root with links resolved while the data root keeps its configured spelling.
     const alias = join(data, '..', 'data-alias')
     await symlink(data, alias, 'junction')
-    await expect(classifyStandaloneOrcadInstall(await realpath(slot), alias)).resolves.toBe(
+    await expect(classifyStandaloneLanydInstall(await realpath(slot), alias)).resolves.toBe(
       'activated-slot'
     )
   })
 })
 
-describe('orcadRemoteUpdaterLaunchArch', () => {
+describe('lanydRemoteUpdaterLaunchArch', () => {
   it('allows supervised Linux x64 launches and gates arm64 off', () => {
     expect(
-      orcadRemoteUpdaterLaunchArch({
+      lanydRemoteUpdaterLaunchArch({
         platform: 'linux',
         arch: 'x64',
         supervisorOwned: true,
@@ -92,7 +92,7 @@ describe('orcadRemoteUpdaterLaunchArch', () => {
       })
     ).toBe('x64')
     expect(
-      orcadRemoteUpdaterLaunchArch({
+      lanydRemoteUpdaterLaunchArch({
         platform: 'linux',
         arch: 'arm64',
         supervisorOwned: true,
@@ -104,7 +104,7 @@ describe('orcadRemoteUpdaterLaunchArch', () => {
 
   it('marks supervised-but-ineligible standalone launches as manualOnly without system-package copy', async () => {
     const { installRoot, data } = await basePackage('lany 1.4.300\n')
-    await configureOrcadRemoteUpdaterForLaunch(
+    await configureLanydRemoteUpdaterForLaunch(
       {
         platform: 'linux',
         arch: 'arm64',
@@ -122,7 +122,7 @@ describe('orcadRemoteUpdaterLaunchArch', () => {
       manualOnly: true
     })
 
-    await configureOrcadRemoteUpdaterForLaunch(
+    await configureLanydRemoteUpdaterForLaunch(
       {
         platform: 'linux',
         arch: 'x64',
@@ -141,7 +141,7 @@ describe('orcadRemoteUpdaterLaunchArch', () => {
   })
 })
 
-describe('writePendingOrcadActivationIntent', () => {
+describe('writePendingLanydActivationIntent', () => {
   const intent = {
     schemaVersion: 1,
     candidateVersion: '0.1.0+aaaaaaaaaaaa',
@@ -156,11 +156,11 @@ describe('writePendingOrcadActivationIntent', () => {
     const { data } = await basePackage('lany 1.4.300\n')
     const stop = new AbortController()
 
-    const writing = writePendingOrcadActivationIntent(data, intent, stop.signal)
+    const writing = writePendingLanydActivationIntent(data, intent, stop.signal)
     stop.abort(new Error('This server is stopping.'))
 
     await expect(writing).rejects.toThrow(/stopping/)
-    expect(existsSync(orcadPendingActivationPath(data))).toBe(false)
+    expect(existsSync(lanydPendingActivationPath(data))).toBe(false)
     await expect(readdir(join(data, '.lany-remote'))).resolves.toEqual([])
   })
 
@@ -180,7 +180,7 @@ describe('writePendingOrcadActivationIntent', () => {
       }
     }
 
-    await expect(writePendingOrcadActivationIntent(data, intent, stop)).rejects.toThrow(/stopping/)
+    await expect(writePendingLanydActivationIntent(data, intent, stop)).rejects.toThrow(/stopping/)
 
     await expect(readdir(join(data, '.lany-remote'))).resolves.toEqual([])
   })
@@ -188,9 +188,9 @@ describe('writePendingOrcadActivationIntent', () => {
   it('publishes the whole request when nothing stops it', async () => {
     const { data } = await basePackage('lany 1.4.300\n')
 
-    await writePendingOrcadActivationIntent(data, intent, new AbortController().signal)
+    await writePendingLanydActivationIntent(data, intent, new AbortController().signal)
 
-    expect(JSON.parse(await readFile(orcadPendingActivationPath(data), 'utf8'))).toEqual({
+    expect(JSON.parse(await readFile(lanydPendingActivationPath(data), 'utf8'))).toEqual({
       schemaVersion: 1,
       candidateVersion: '0.1.0+aaaaaaaaaaaa',
       candidateAppVersion: '1.4.301',

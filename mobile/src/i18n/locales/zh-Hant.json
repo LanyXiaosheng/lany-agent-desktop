@@ -77,7 +77,7 @@
       "showDetails": "顯示詳情",
       "loading": "正在載入代理程式工作階段…",
       "showAllAgents": "顯示所有代理程式",
-      "needsNewerOrca": "代理程式歷史記錄需要較新版本的 Lany Agent。",
+      "needsNewerLany": "代理程式歷史記錄需要較新版本的 Lany Agent。",
       "missingResumeId": "此工作階段缺少恢復識別碼。",
       "noSearchResults": "沒有符合搜尋條件的工作階段。",
       "noSessions": "沒有代理程式工作階段",
@@ -188,7 +188,7 @@
       "openSettings": "開啟設定",
       "pairingFailed": "配對失敗：{{error}}",
       "pasteCodeMessage": "複製電腦上 QR Code 下方顯示的配對碼。",
-      "pasteCodePlaceholder": "orca://pair?code=... 或貼上配對碼",
+      "pasteCodePlaceholder": "lany://pair?code=... 或貼上配對碼",
       "pasteCodeTitle": "貼上配對碼",
       "runtimeAccessLink": "此連結是給另一個 Lany Agent App 使用的。請在電腦上的「設定」→「行動版」中掃描 QR Code，或在伺服器上執行 lany pair --mobile。",
       "couldNotPair": "無法配對",
@@ -598,7 +598,7 @@
       "greenLead": "CI 通過於",
       "at": "提交"
     },
-    "orcaStop": {
+    "lanyStop": {
       "canContinue": "你可以在此對話中繼續。",
       "crash": "此回覆進行期間，{{machine}} 上的 Lany Agent 意外停止。",
       "quit": "此回覆進行期間，{{machine}} 上的 Lany Agent 已關閉。",
@@ -775,7 +775,7 @@
       "notReportedMarker": "未回報",
       "moreModels": "更多模型",
       "fewerModels": "較少模型",
-      "permissionModesNeedNewerOrca": "這裡的所有聊天使用相同的權限。按聊天選擇模式需要更新的版本。",
+      "permissionModesNeedNewerLany": "這裡的所有聊天使用相同的權限。按聊天選擇模式需要更新的版本。",
       "legacyTag": "舊版"
     },
     "stopButton": {
@@ -1475,8 +1475,8 @@
         "tools_other": "{{count}} 個工具",
         "waitingForSignIn": "正在等待登入…",
         "tools_one": "{{count}} 個工具",
-        "orcaRemoved": "已移除：下一則訊息時重新啟動",
-        "orcaChanged": "已變更：下一則訊息時重新啟動"
+        "lanyRemoved": "已移除：下一則訊息時重新啟動",
+        "lanyChanged": "已變更：下一則訊息時重新啟動"
       },
       "source": {
         "project": "專案",
@@ -1514,7 +1514,7 @@
       "pasteHint": "當瀏覽器前往無法載入的頁面時，請複製網址並貼到這裡。",
       "manage": "管理 MCP 伺服器",
       "stillFailing": "重新連線後仍然失敗。",
-      "needsNewerOrca": "請更新 {{host}} 上的 Lany Agent，才能在此管理 MCP 伺服器。",
+      "needsNewerLany": "請更新 {{host}} 上的 Lany Agent，才能在此管理 MCP 伺服器。",
       "pasteHintCopyLink": "瀏覽器無法自動開啟。請點選「複製連結」，在瀏覽器中開啟，然後將最終網址貼回這裡。"
     },
     "lookAroundOff": {
@@ -1902,7 +1902,7 @@
       "connectTitle": "連線你的 Jira 帳戶",
       "connectMessage": "直接在「任務」中瀏覽指派給你的 Jira 議題並開始工作。",
       "connect": "連線 Jira",
-      "needsNewerOrca": "Jira 需要較新版本的 Lany Agent。"
+      "needsNewerLany": "Jira 需要較新版本的 Lany Agent。"
     },
     "markdownBlocks": {
       "copyCode": "複製程式碼",
@@ -1955,7 +1955,7 @@
       "note": "備註",
       "notePlaceholder": "寫備註",
       "workspaceName": "工作區名稱",
-      "branchChoiceNeedsNewerOrca": "選擇分支需要更新的版本。",
+      "branchChoiceNeedsNewerLany": "選擇分支需要更新的版本。",
       "noProjectsYet": "尚無專案"
     },
     "newWorktreeModal": {
@@ -2824,7 +2824,7 @@
       "downloading": "正在下載 {{bytes}}，共 {{total}}",
       "loadFailed": "無法載入媒體",
       "loading": "正在載入媒體…",
-      "needsNewerOrca": "預覽媒體需要更新的版本。",
+      "needsNewerLany": "預覽媒體需要更新的版本。",
       "updateRequired": "請更新 Lany Agent Mobile 以播放此工作區中的媒體",
       "unsupportedCodec": "無法播放此媒體檔案。此裝置可能不支援檔案使用的編解碼器。",
       "changed": "檔案在下載期間已變更。請重試預覽"
@@ -2900,7 +2900,7 @@
       "openFailed": "無法開啟此 PDF",
       "opening": "正在開啟 PDF…",
       "updateRequired": "請更新 Lany Agent Mobile 以開啟 PDF",
-      "needsNewerOrca": "開啟 PDF 需要更新的版本。",
+      "needsNewerLany": "開啟 PDF 需要更新的版本。",
       "noViewer": "此手機上沒有可開啟 PDF 的 App"
     },
     "documentPreview": {
@@ -2908,7 +2908,7 @@
       "updateRequired": "請更新 Lany Agent Mobile 以開啟 Office 文件",
       "opening": "正在開啟文件…",
       "open": "開啟文件",
-      "needsNewerOrca": "開啟 Office 文件需要更新的版本。",
+      "needsNewerLany": "開啟 Office 文件需要更新的版本。",
       "noViewer": "此手機上沒有可開啟此文件的 App",
       "tooLarge": "大於 256 MB 的檔案無法在手機上開啟",
       "attachmentNeedsUpdate": "請更新 Lany Agent Mobile，以在其他應用程式中開啟聊天附件。"
@@ -2955,7 +2955,7 @@
       "showFor": "選擇要顯示自動化的電腦",
       "toggleFailed": "無法更新 {{name}}",
       "pairComputer": "請先配對電腦，才能檢視及執行自動化。",
-      "needsNewerOrca": "自動化需要較新版本的 Lany Agent。",
+      "needsNewerLany": "自動化需要較新版本的 Lany Agent。",
       "loading": "正在載入自動化…"
     },
     "listFooter": {
@@ -3030,7 +3030,7 @@
         "items_one": "{{count}} 個項目"
       },
       "pairComputer": "請先配對電腦，才能在這裡查看其機器人。",
-      "needsNewerOrca": "機器人需要較新版本的 Lany Agent。",
+      "needsNewerLany": "機器人需要較新版本的 Lany Agent。",
       "search": "搜尋機器人",
       "filterNeedsYou": "只看需要你的機器人",
       "filterPaused": "已暫停",
@@ -3086,7 +3086,7 @@
       "updateStepsServiceManager": "請使用其套件管理員或服務管理員更新。",
       "updateStepsSourceCheckout": "請在其原始碼檢出目錄中更新。",
       "updateStepsServer": "請更新伺服器上的 Lany Agent，然後重新啟動。",
-      "orcaVersion": "Lany Agent 版本",
+      "lanyVersion": "Lany Agent 版本",
       "computerNotFound": "這支手機上沒有這台電腦。",
       "goBack": "返回",
       "name": "名稱",
@@ -3118,17 +3118,17 @@
       "title": "更新",
       "updateAll": "全部更新",
       "doneNote": "下次開啟此畫面時，已更新的項目會從清單中移除。",
-      "orca": "Lany Agent",
+      "lany": "Lany Agent",
       "updatingTo": "正在更新至 {{version}}…",
       "hide": "隱藏",
       "version": "版本",
-      "updateOrca": "更新 Lany Agent",
+      "updateLany": "更新 Lany Agent",
       "restarting": "正在重新啟動 {{host}} 上的 Lany Agent…",
       "notBack": "{{host}} 尚未恢復連線",
       "mayStillInstall": "可能仍在安裝中。",
       "checkAgain": "重新檢查",
       "couldntUpdate": "無法更新",
-      "restartOrca": "重新啟動 Lany Agent",
+      "restartLany": "重新啟動 Lany Agent",
       "downloading": "正在下載",
       "percent": "{{percent}}%",
       "download": "下載",
@@ -3953,7 +3953,7 @@
     },
     "contentRow": {
       "dismissCreationWarning": "關閉工作區建立警告",
-      "setupNeedsNewerOrca": "已核准設定。在此執行它需要更新的版本。",
+      "setupNeedsNewerLany": "已核准設定。在此執行它需要更新的版本。",
       "dismissSetupUpdateNotice": "關閉更新提示"
     },
     "diffLineRow": {
@@ -3970,7 +3970,7 @@
       "committedDiffUnavailable": "無法取得已提交的差異",
       "commitLoadFailed": "無法載入此提交",
       "commitDiffUnavailable": "無法取得提交的差異",
-      "needsNewerOrca": "審查需要較新版本的 Lany Agent。",
+      "needsNewerLany": "審查需要較新版本的 Lany Agent。",
       "diffLoadFailed": "無法載入差異",
       "reviewNotesLoadFailed": "無法載入審查備註"
     },
@@ -4292,7 +4292,7 @@
       "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "內容過長，無法儲存。",
       "terminalCommand": "終端機命令",
-      "longerPromptsNeedNewerOrca": "對這台電腦來說太長。更長的提示詞需要更新的版本。"
+      "longerPromptsNeedNewerLany": "對這台電腦來說太長。更長的提示詞需要更新的版本。"
     },
     "quickCommandLaunch": {
       "defaultLabel": "快速命令",
@@ -4574,7 +4574,7 @@
       "cannotRunHere": "Lany Agent 無法在此處以聊天方式執行此代理程式。",
       "capacity": "執行此聊天的電腦上的 Lany Agent 已達到請求上限。請在那臺電腦上更新 Lany Agent，然後重試。",
       "chatNotFound": "Lany Agent 找不到此聊天。",
-      "chatSavedByNewerOrca": "此聊天由更新版本的 Lany Agent 儲存。",
+      "chatSavedByNewerLany": "此聊天由更新版本的 Lany Agent 儲存。",
       "clearAfterAnswer": "請先回答代理程式的問題或回應核准要求，然後再執行 /clear。",
       "clearAfterRetry": "請先重試你之前的訊息，然後再執行 /clear。",
       "clearAfterSending": "你之前的訊息仍在傳送中。傳送完成後再執行 /clear。",
@@ -4626,7 +4626,7 @@
       "restartFailed": "代理程式無法重新啟動。",
       "runClearWhenDone": "完成後再執行 /clear。",
       "runCompactWhenDone": "完成後再執行 /compact。",
-      "savedByNewerOrca": "這些聊天由更新版本的 Lany Agent 儲存。",
+      "savedByNewerLany": "這些聊天由更新版本的 Lany Agent 儲存。",
       "sendOutcomeLost": "Lany Agent 無法確認你的訊息已送達代理程式。請檢視聊天，如有需要請重新傳送。",
       "settleEarlierMessage": "請等待之前的訊息送達，或重試該訊息。",
       "shortenMessage": "請縮短或分割內容後再重新傳送。",
@@ -4639,8 +4639,8 @@
       "turnActive": "代理程式仍在回覆。",
       "unreachable": "Lany Agent 無法連線到代理程式。",
       "unsupported": "執行此聊天的電腦需要更新版本的 Lany Agent。請在該電腦上更新 Lany Agent 後重試。",
-      "updateOrcaToKeepUsing": "請更新 Lany Agent 以繼續使用這些聊天。",
-      "updateOrcaToOpenChat": "請更新 Lany Agent 以開啟它。",
+      "updateLanyToKeepUsing": "請更新 Lany Agent 以繼續使用這些聊天。",
+      "updateLanyToOpenChat": "請更新 Lany Agent 以開啟它。",
       "waitForBackgroundTasks": "請等待背景任務完成。",
       "waitForCommand": "請等待 /compact 或 /clear 完成。",
       "waitForStart": "請等待代理程式完成啟動。",
@@ -4733,7 +4733,7 @@
       "outsideWorkspace": "此檔案位於工作區之外。請在電腦上開啟以檢視。"
     },
     "linkActionSheet": {
-      "openInOrca": "在 Lany Agent 瀏覽器中開啟",
+      "openInLany": "在 Lany Agent 瀏覽器中開啟",
       "openInBrowser": "在系統瀏覽器中開啟",
       "copyLink": "複製連結"
     },
@@ -4794,7 +4794,7 @@
       "default": "預設",
       "workspaceDefault": "工作區預設"
     },
-    "orcaCommands": {
+    "lanyCommands": {
       "desktopOnly": "可在桌面版應用程式中使用"
     },
     "terminalInputActions": {
@@ -4989,7 +4989,7 @@
       "loadFailed": "無法載入通知傳送設定。請重新開啟此畫面再試一次。",
       "saveFailed": "無法儲存通知傳送設定，請再試一次。",
       "updateDesktopHint": "請配對已更新 Lany Agent 的主機，即可在此手機上接收通知。",
-      "needsNewerOrca": "在此手機上接收通知需要更新的版本。"
+      "needsNewerLany": "在此手機上接收通知需要更新的版本。"
     },
     "notificationDisplayTest": {
       "accepted": "Lany Agent 的推播服務已接受請求。請查看是否收到通知。",
@@ -5015,7 +5015,7 @@
       "noToken": "此手機上沒有可用的推播權杖。",
       "registrationPending": "此電腦的推播註冊尚未就緒。請稍後再試。",
       "liveFallbackScheduled": "{{reason}} 已安排本機測試。請檢查通知。Lany Agent 執行且保持連線時，可接收即時提醒。",
-      "needsNewerOrca": "推播通知需要更新的版本。"
+      "needsNewerLany": "推播通知需要更新的版本。"
     },
     "notificationSettingsScreen": {
       "description": "當代理程式需要你的回應或完成任務時，在此裝置上接收通知。",
@@ -5236,7 +5236,7 @@
       "reconnectingToComputer": "正在重新連線…",
       "noChanges": "沒有變更",
       "regenerateHint": "清除訊息以重新產生。",
-      "stageAllNeedsNewerOrca": "暫存全部變更需要更新的版本。未暫存任何內容。"
+      "stageAllNeedsNewerLany": "暫存全部變更需要更新的版本。未暫存任何內容。"
     },
     "createPrAction": {
       "checkingStatus": "正在檢查審查狀態…",
@@ -5375,7 +5375,7 @@
     },
     "loaders": {
       "loadFailed": "無法載入原始碼控制",
-      "needsNewerOrca": "原始碼控制需要較新版本的 Lany Agent。"
+      "needsNewerLany": "原始碼控制需要較新版本的 Lany Agent。"
     },
     "modals": {
       "discardButton": "放棄",
@@ -5987,7 +5987,7 @@
     },
     "listSurface": {
       "connectLinearButton": "連線 Linear",
-      "needsNewerOrca": "「任務」需要較新版本的 Lany Agent。",
+      "needsNewerLany": "「任務」需要較新版本的 Lany Agent。",
       "connectLinearMessage": "直接從「任務」瀏覽並開始處理指派給你的 Linear 議題。",
       "connectLinearTitle": "連線你的 Linear 帳戶",
       "jiraStatusFailed": "無法讀取 Jira 狀態"
@@ -6106,11 +6106,11 @@
       "projectSubtitle": "GitHub 專案 · {{repository}}{{itemNumber}}",
       "pullRequest": "PR",
       "reopenItem": "重新開啟項目",
-      "repositoryNotInOrca": "存放庫不在 Lany Agent 中",
+      "repositoryNotInLany": "存放庫不在 Lany Agent 中",
       "status": "狀態",
       "type": "類型",
       "workspaceCreationRequirement": "僅能從 GitHub 議題和 PR 建立工作區。",
-      "notInOrca": "不在 Lany Agent 中",
+      "notInLany": "不在 Lany Agent 中",
       "cloneTo": "複製到 {{host}}",
       "chooseItsFolder": "選擇其資料夾…"
     },
@@ -6309,7 +6309,7 @@
       "updateHost": "請更新此主機上的 Lany Agent，才能在行動版上瀏覽 Jira。"
     },
     "github": {
-      "needsNewerOrca": "編輯 GitHub 項目需要更新的版本。",
+      "needsNewerLany": "編輯 GitHub 項目需要更新的版本。",
       "repositoryServer": "此存放庫所在的伺服器"
     },
     "trackerAccount": {
@@ -6741,8 +6741,8 @@
       "reset": "重設",
       "done": "完成",
       "noMatchingRuns": "沒有符合的執行",
-      "needsNewerOrca": "需要更新才能在這裡執行自動化",
-      "agentVerificationNeedsNewerOrca": "檢查此專案的代理程式需要更新的版本。",
+      "needsNewerLany": "需要更新才能在這裡執行自動化",
+      "agentVerificationNeedsNewerLany": "檢查此專案的代理程式需要更新的版本。",
       "once": "一次",
       "catchUpHours_one": "{{count}} 小時內",
       "catchUpMinutes_one": "{{count}} 分鐘內"
@@ -7233,7 +7233,7 @@
       "notSent": "未傳送，請再試一次。"
     },
     "link": {
-      "updateOrca": "更新 Lany Agent",
+      "updateLany": "更新 Lany Agent",
       "openRequestFailed": "無法開啟請求",
       "botNotFound": "找不到機器人",
       "openOn": "選擇開啟 {{name}} 的位置",
@@ -7257,7 +7257,7 @@
       "unreachableSingle": "無法連線至 {{name}}。請確認該電腦正在執行 Lany Agent，然後重試。",
       "workspaceUnavailable": "此聊天的工作區在 {{name}} 上已無法使用。",
       "workspaceUnavailableUnnamed": "此聊天的工作區在你的電腦上已無法使用。",
-      "needsNewerOrca": "開啟此連結需要更新的版本。",
+      "needsNewerLany": "開啟此連結需要更新的版本。",
       "itemNotOpened": "無法開啟此項目",
       "itemNotOwner": "此工作由其擁有者的 Lany Agent 追蹤。只有代理程式的擁有者可以開啟。",
       "itemMissing": "該項目不在這台電腦上。"
@@ -7301,7 +7301,7 @@
       "deleteBot": "刪除機器人…",
       "accountChecking": "檢查中…",
       "signedOut": "已登出 Lany Agent",
-      "orcaAccount": "Lany Agent 帳戶",
+      "lanyAccount": "Lany Agent 帳戶",
       "folder": "資料夾",
       "copyPath": "複製路徑",
       "pathCopied": "已複製路徑",
@@ -7492,7 +7492,7 @@
       "starting": "正在啟動…",
       "peerReadReplyFrom": "{{reader}} 已讀取 {{peer}} 的回覆",
       "stopValue": "停止 {{value0}}",
-      "peerNeedsNewerOrca": "將其機器人加入群組需要更新的版本。",
+      "peerNeedsNewerLany": "將其機器人加入群組需要更新的版本。",
       "workingCount_one": "{{count}} 個執行中",
       "memberCount_one": "{{count}} 個機器人",
       "memberAgents_one": "{{count}} 個代理程式",
@@ -7510,7 +7510,7 @@
       "title": "機器人範本",
       "blank": "空白機器人",
       "blankLine": "在第一次聊天中告訴它用途。",
-      "byOrca": "{{category}} · 由 Lany Agent 提供",
+      "byLany": "{{category}} · 由 Lany Agent 提供",
       "useTemplate": "使用範本…",
       "firstChat": "它首先要做的事",
       "needsSetup": "需要設定",
@@ -7970,7 +7970,7 @@
       "pausedMatches_one": "{{count}} 個已暫停的符合項目"
     },
     "list": {
-      "updateOrcaOn": "更新 {{host}} 上的 Lany Agent",
+      "updateLanyOn": "更新 {{host}} 上的 Lany Agent",
       "cantReach": "無法連線至 {{host}}。恢復連線後會顯示其機器人。",
       "waitingFor": "正在等待 {{host}}…",
       "notConnected": "{{host}} 未連線。請在電腦上檢查。",
@@ -8564,7 +8564,7 @@
       },
       "copiedKey": "已複製金鑰",
       "back": "返回 Webhook",
-      "needsNewerOrca": "Webhook 需要更新的版本。"
+      "needsNewerLany": "Webhook 需要更新的版本。"
     },
     "errors": {
       "generic": "出了點問題。請重試。"
@@ -8768,7 +8768,7 @@
       "valueNew": "新值",
       "valueSaved": "已儲存",
       "hostMcpServers": "你的 MCP 伺服器",
-      "signInNeedsNewerOrca": "登入應用程式需要更新的版本。",
+      "signInNeedsNewerLany": "登入應用程式需要更新的版本。",
       "lostLogin": "缺少已儲存的登入資訊或金鑰"
     },
     "handToBot": {
@@ -8824,7 +8824,7 @@
       "nudgeMany": "我們在 {{app}} 中找到 {{count}} 個機器人。",
       "more": "更多操作",
       "makeNew": "改為建立新的機器人",
-      "needsNewerOrca": "匯入機器人需要更新的版本。"
+      "needsNewerLany": "匯入機器人需要更新的版本。"
     },
     "host": {
       "errors": {
@@ -8894,8 +8894,8 @@
       "postAs": {
         "title": "發布身分",
         "changeOn": "在 {{host}} 上更改",
-        "orcaUser": "Lany Agent 使用者",
-        "viaOrca": "{{name}}（透過 Lany Agent）",
+        "lanyUser": "Lany Agent 使用者",
+        "viaLany": "{{name}}（透過 Lany Agent）",
         "sample": "那之後就發布吧",
         "linePlain": "你從 Lany Agent 回覆 Slack 討論串時，會以 {{name}} 的身分發布。",
         "approve": "在 Slack 中核准",
@@ -9316,7 +9316,7 @@
         "originAnonymous": "來自共用連結",
         "back": "返回",
         "continue": "繼續",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "https://app.lanyxiaosheng.com/bots/share/…",
         "link": "連結",
         "paste": "貼上",
         "have": "你已擁有此機器人",
@@ -9701,8 +9701,8 @@
         "description": "選擇 {{bot}} 登入你的 Gmail、日曆和雲端硬碟的方式。",
         "self": "自行託管",
         "selfNote": "使用你自己的 Google 應用程式。",
-        "orca": "Lany Agent 託管",
-        "orcaNote": "使用 Google 登入。",
+        "lany": "Lany Agent 託管",
+        "lanyNote": "使用 Google 登入。",
         "soon": "即將推出"
       },
       "importFromTeam": "匯入團隊提供的設定檔案",
@@ -9805,7 +9805,7 @@
       "botsOffOn": "{{host}} 已關閉機器人功能",
       "updateDesktopFirst": "請先更新 {{host}} 上的 Lany Agent",
       "checking": "檢查中…",
-      "longerPurposeNeedsNewerOrca": "用途超過 200 個字元。請縮短，或更新以支援更長的內容。",
+      "longerPurposeNeedsNewerLany": "用途超過 200 個字元。請縮短，或更新以支援更長的內容。",
       "agentAsked": "{{bot}} 要求使用 {{agent}}。",
       "agentAskedUnavailableOn": "{{bot}} 要求使用 {{agent}}，但 {{computer}} 無法執行它。"
     },
@@ -9905,8 +9905,8 @@
     "signIn": "登入",
     "projectsOnly": "僅限 {{projects}}",
     "moreFor": "{{name}} 的更多操作",
-    "moveToOrca": "移至 Lany Agent",
-    "copyToOrca": "複製到 Lany Agent",
+    "moveToLany": "移至 Lany Agent",
+    "copyToLany": "複製到 Lany Agent",
     "signInAgain": "重新登入",
     "signOut": "登出",
     "workspaces": "工作區",
@@ -10067,8 +10067,8 @@
     "antigravityKeychainUnanswered": "鑰匙圈沒有回應。請解鎖後再試一次。",
     "antigravityKeychainDenied": "Lany Agent 被拒絕存取鑰匙圈中 agy 的登入資訊。系統詢問時請允許存取，以顯示或切換帳戶。",
     "antigravityMultipleSignInRequests": "Antigravity 發出了多個 Google 登入要求。",
-    "orcaAccountOrgPolicyInvalid": "此裝置的組織原則無效（{{error}}）。請聯絡你的 IT 管理員。",
-    "orcaAccountOrgNotApproved": "此裝置由你的組織管理。請使用屬於已核准組織的帳戶登入。",
+    "lanyAccountOrgPolicyInvalid": "此裝置的組織原則無效（{{error}}）。請聯絡你的 IT 管理員。",
+    "lanyAccountOrgNotApproved": "此裝置由你的組織管理。請使用屬於已核准組織的帳戶登入。",
     "gitAmInProgress": "請先完成或中止進行中的 git am，再提交。",
     "noMergeInProgress": "沒有進行中的合併。",
     "googleSignInNetwork": "Lany Agent 無法從這部電腦連線至 Google。請檢查你的 VPN、代理或 HTTPS 檢查設定，然後再試一次。",

@@ -13,7 +13,7 @@ import type {
   ProjectSecretBindingSummary,
   ProjectSecretCheckEntry
 } from '../../../../../../shared/project/secrets/project-secret-types'
-import type { OrcaHooks } from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
+import type { LanyHooks } from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
@@ -36,7 +36,7 @@ export type SecretBindingTarget = {
 
 const EMPTY_READINESS: Record<string, ProjectSecretCheckEntry> = {}
 
-export function useProjectSecretsState(project: Project | null, yamlHooks: OrcaHooks | null) {
+export function useProjectSecretsState(project: Project | null, yamlHooks: LanyHooks | null) {
   const t = useTranslate()
   const projectHostSetups = useAppStoreKey('projectHostSetups')
   const runtimeEnvironments = useAppStoreKey('runtimeEnvironments')

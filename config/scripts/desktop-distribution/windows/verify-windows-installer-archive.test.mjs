@@ -5,23 +5,23 @@ const require = createRequire(import.meta.url)
 const {
   buildSevenZipExtractArgs,
   buildSevenZipListArgs,
-  expectedOrcadTemplatePayloadPaths,
+  expectedLanydTemplatePayloadPaths,
   findUnsupportedNsis7zEntries,
   parseSevenZipTechnicalListing
 } = require('./verify-windows-installer-archive.cjs')
 
 describe('verify-windows-installer-archive', () => {
   it('forces embedded 7z type and UTF-8 output so 7zz on macOS/Linux does not open the NSIS outer container', () => {
-    expect(buildSevenZipListArgs('dist/orca-windows-setup.exe')).toEqual([
+    expect(buildSevenZipListArgs('dist/lany-windows-setup.exe')).toEqual([
       'l',
       '-t7z',
       '-sccUTF-8',
       '-slt',
-      'dist/orca-windows-setup.exe'
+      'dist/lany-windows-setup.exe'
     ])
     expect(
       buildSevenZipExtractArgs(
-        'dist/orca-windows-setup.exe',
+        'dist/lany-windows-setup.exe',
         'resources\\lanyd-template\\lanyd-template.json'
       )
     ).toEqual([
@@ -29,7 +29,7 @@ describe('verify-windows-installer-archive', () => {
       '-t7z',
       '-sccUTF-8',
       '-so',
-      'dist/orca-windows-setup.exe',
+      'dist/lany-windows-setup.exe',
       'resources\\lanyd-template\\lanyd-template.json'
     ])
   })
@@ -38,7 +38,7 @@ describe('verify-windows-installer-archive', () => {
     const listing = [
       '7-Zip (a) 24.09 (x86)',
       '',
-      'Path = orca-windows-setup.exe',
+      'Path = lany-windows-setup.exe',
       'Type = 7z',
       'Method = ARM64 LZMA2:20 LZMA:20 BCJ2',
       '',
@@ -86,7 +86,7 @@ describe('verify-windows-installer-archive', () => {
   })
 
   it('resolves every payload path listed in lanyd-template.json', () => {
-    const paths = expectedOrcadTemplatePayloadPaths({
+    const paths = expectedLanydTemplatePayloadPaths({
       schemaVersion: 5,
       commonSha256: {
         'lanyd.js': 'a'.repeat(64),

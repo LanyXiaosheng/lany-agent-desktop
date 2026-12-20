@@ -1,14 +1,14 @@
-import type { OrcadMigrationCatalogState } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationCatalogState } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 
-export async function resolveDurableOrcadCatalogMutation(
-  mutate: () => Promise<OrcadMigrationCatalogState>,
-  read: () => Promise<OrcadMigrationCatalogState>,
-  accepted: (state: OrcadMigrationCatalogState) => boolean
+export async function resolveDurableLanydCatalogMutation(
+  mutate: () => Promise<LanydMigrationCatalogState>,
+  read: () => Promise<LanydMigrationCatalogState>,
+  accepted: (state: LanydMigrationCatalogState) => boolean
 ) {
   try {
     return await mutate()
   } catch (mutationError) {
-    let observed: OrcadMigrationCatalogState
+    let observed: LanydMigrationCatalogState
     try {
       observed = await read()
     } catch {

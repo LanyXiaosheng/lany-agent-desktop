@@ -150,7 +150,7 @@ describe('a CLI command naming a relayed WSL host Lany Agent stopped idle', () =
     expect(wakeIdleStopped).toHaveBeenCalledTimes(1)
 
     // `lany status` and `lany open` are probes: they report the host idle or stopped and leave it asleep.
-    for (const probe of [() => cli().getCliStatus({ probe: true }), () => cli().openOrca()]) {
+    for (const probe of [() => cli().getCliStatus({ probe: true }), () => cli().openLany()]) {
       await expect(probe()).rejects.toMatchObject({
         code: 'remote_runtime_unavailable',
         message: expect.stringMatching(/idle or stopped/)
@@ -202,7 +202,7 @@ describe('a CLI command naming a relayed WSL host Lany Agent stopped idle', () =
     noteWslHostIdleStop(host)
     const cli = () => new RuntimeClient('/data', 5_000, null, 'relayed-wsl:windows:wsl%3AFresh')
 
-    for (const probe of [() => cli().getCliStatus({ probe: true }), () => cli().openOrca()]) {
+    for (const probe of [() => cli().getCliStatus({ probe: true }), () => cli().openLany()]) {
       await expect(probe()).rejects.toMatchObject({
         code: 'remote_runtime_unavailable',
         message: expect.stringMatching(/idle or stopped/)

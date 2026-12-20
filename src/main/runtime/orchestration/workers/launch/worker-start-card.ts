@@ -7,7 +7,7 @@ import type {
 } from '../../../../../shared/agent-session/journal/agent-journal-creation-facts'
 import type { AgentMessageSender } from '../../../../../shared/agent-session/journal/agent-session-message-source'
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 import { WORKER_AGENT_STARTING_STAGE } from '../../db/worker-dispatch/worker-awaiting-agent-stage'
 import {
@@ -52,7 +52,7 @@ export function prepareAgentCreationCard(
 
 /** The started agent's sender, keeping the kind the launch knows when the lookup can't find it. */
 export function startedAgentSender(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   address: string,
   agent: AgentType | null,
   dispatchId?: string
@@ -88,7 +88,7 @@ export function dispatchWorkerStarted(
 
 /** A started worker's card in its caller's chat, and a bot caller's work record. */
 export async function prepareWorkerStartCard(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   caller: OrchestrationEntryCaller | undefined
 ): Promise<(args: WorkerStarted) => void> {
   // A paired Lany Agent has no chat here to show the card in, and is no bot here.

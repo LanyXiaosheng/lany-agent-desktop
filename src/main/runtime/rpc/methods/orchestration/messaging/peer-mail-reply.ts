@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import type { OrchestrationEntryCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import type { PeerMailMessageRow } from '../../../../orchestration/db/federation/peer-mail-store'
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
@@ -30,7 +30,7 @@ const NOTHING_SENT = { effectsApplied: false } as const
 
 /** A reply to mail that came from another Lany Agent goes back over that mail's conversation. */
 export async function replyOverPeerMail(args: {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   original: MessageRow
   route: PeerMailMessageRow
   params: { body: string; from?: string; on?: string }

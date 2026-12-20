@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { parseOrcaYaml } from './lany-yaml'
+import { parseLanyYaml } from './lany-yaml'
 
-describe('parseOrcaYaml project fields', () => {
+describe('parseLanyYaml project fields', () => {
   it('parses initialize, refresh, commands, worktree.include, and names-only secrets', () => {
-    const parsed = parseOrcaYaml(`
+    const parsed = parseLanyYaml(`
 scripts:
   initialize: pnpm install --frozen-lockfile
   refresh: pnpm install --offline

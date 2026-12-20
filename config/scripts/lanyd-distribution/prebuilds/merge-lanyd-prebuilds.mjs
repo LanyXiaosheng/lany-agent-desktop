@@ -9,7 +9,7 @@ import { findSlotProblems, mergeManifest, readManifest } from './lanyd-prebuild-
 const ROOT = resolve(import.meta.dirname, '../../..', '..')
 
 /** Copies every verified slot from `sourceDirs` into a fresh `outDir`; returns the merged manifest. */
-export function mergeOrcadPrebuildTrees(sourceDirs, outDir) {
+export function mergeLanydPrebuildTrees(sourceDirs, outDir) {
   if (sourceDirs.length === 0) {
     throw new Error('[merge-lanyd-prebuilds] no prebuild trees to merge')
   }
@@ -89,7 +89,7 @@ function parseArgs(argv) {
 
 if (process.argv[1]?.endsWith('merge-lanyd-prebuilds.mjs')) {
   const { sources, outDir } = parseArgs(process.argv.slice(2))
-  const merged = mergeOrcadPrebuildTrees(sources, outDir)
+  const merged = mergeLanydPrebuildTrees(sources, outDir)
   console.log(
     `[merge-lanyd-prebuilds] ${outDir}: node-pty ${merged.version}, N-API ${merged.napi}, ` +
       `slots ${Object.keys(merged.slots).join(', ')}`

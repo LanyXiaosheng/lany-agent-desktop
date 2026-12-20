@@ -32,9 +32,9 @@ import { signedOutHere } from '../bot-host-copy'
 import { BOT_SLACK_DESKTOP_ERRORS } from '../../../../../shared/connector-bot-slack-contract'
 import { botErrorMessage } from '../bot-presentation'
 import {
-  OrcaCloudSignInDialogBody,
-  OrcaCloudSignInGate,
-  orcaCloudSignInReason
+  LanyCloudSignInDialogBody,
+  LanyCloudSignInGate,
+  lanyCloudSignInReason
 } from '../lany-cloud-sign-in'
 import { ConnectWaiting, ConnectorSetupHeader, connectorSetupFor } from '../connector-connect-parts'
 import { useConfirmConnectorSignOut } from '../connector-sign-out-confirm'
@@ -161,9 +161,9 @@ function BotGitHubSetupFlow({
   // step signs in that server instead.
   if (step.kind === 'failed' && signedOutHere(step, hostName)) {
     return (
-      <OrcaCloudSignInDialogBody
+      <LanyCloudSignInDialogBody
         title={title}
-        reason={orcaCloudSignInReason('github')}
+        reason={lanyCloudSignInReason('github')}
         onCancel={closeGitHubInstall}
         onSignedIn={() => refreshBotGitHub(bot.hostId)}
         onSignInStart={onSignInStart}
@@ -372,7 +372,7 @@ export function BotGitHubSetupDialog({
 }): React.JSX.Element {
   const t = useTranslate()
   const open = record.surface === 'dialog'
-  const { dismiss, ...orcaSignIn } = useGitHubInstallDismiss(record)
+  const { dismiss, ...lanySignIn } = useGitHubInstallDismiss(record)
   const title = record.wasOn
     ? t('bots.github.setup.titleOn', '{{name}} in GitHub', { name: bot.name })
     : t('bots.github.setup.addTitle', 'Add {{name}}', { name: bot.name })
@@ -394,11 +394,11 @@ export function BotGitHubSetupDialog({
       >
         {open ? (
           <div className="flex min-w-0 flex-col gap-4">
-            <OrcaCloudSignInGate
-              {...orcaSignIn}
+            <LanyCloudSignInGate
+              {...lanySignIn}
               hostId={bot.hostId}
               title={title}
-              reason={orcaCloudSignInReason('github')}
+              reason={lanyCloudSignInReason('github')}
               onCancel={closeGitHubInstall}
               resume={() => refreshBotGitHub(bot.hostId)}
               corner={
@@ -407,8 +407,8 @@ export function BotGitHubSetupDialog({
                 ) : undefined
               }
             >
-              <BotGitHubSetupFlow bot={bot} record={record} title={title} {...orcaSignIn} />
-            </OrcaCloudSignInGate>
+              <BotGitHubSetupFlow bot={bot} record={record} title={title} {...lanySignIn} />
+            </LanyCloudSignInGate>
           </div>
         ) : null}
       </DialogContent>

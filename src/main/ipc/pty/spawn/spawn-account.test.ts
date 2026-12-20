@@ -28,10 +28,10 @@ import { publishSpawnAccount } from './spawn-account'
 
 let dir: string
 vi.mock('../../../codex/configuration/homes/codex-home-paths', () => ({
-  getOrcaUserDataPath: () => dir
+  getLanyUserDataPath: () => dir
 }))
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-spawn-account-'))
+  dir = mkdtempSync(join(tmpdir(), 'lany-spawn-account-'))
 })
 afterEach(async () => {
   await flushTerminalPaneAccounts()

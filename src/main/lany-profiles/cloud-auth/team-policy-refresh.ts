@@ -1,4 +1,4 @@
-import type { OrcaAccountService } from '../lany-account-service'
+import type { LanyAccountService } from '../lany-account-service'
 import { isBackgroundRefreshSuspended } from '../../power/system-power-lifecycle'
 import {
   checkTeamPolicyExpiry,
@@ -11,7 +11,7 @@ const TEAM_REFRESH_INTERVAL_MS = 15 * 60_000
 const DISCOVERY_INTERVAL_MS = 60 * 60_000
 
 export function scheduleTeamPolicyRefresh(
-  account: Pick<OrcaAccountService, 'refreshAuth'>
+  account: Pick<LanyAccountService, 'refreshAuth'>
 ): () => void {
   let stopped = false
   let refreshing = false
@@ -57,7 +57,7 @@ export function scheduleTeamPolicyRefresh(
       schedule()
       return
     }
-    void refresh().catch((error) => console.warn('[orca-account] Team refresh failed:', error))
+    void refresh().catch((error) => console.warn('[lany-account] Team refresh failed:', error))
   }
   const unsubscribe = onTeamCapabilitiesInvalidated(schedule)
   schedule()

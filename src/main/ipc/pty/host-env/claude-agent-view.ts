@@ -26,9 +26,9 @@ export function applyClaudeAgentViewEnv(
   env: Record<string, string>,
   opts: BuildPtyHostEnvOptions
 ): void {
-  stripInheritedClaudePluginDir(env, 'ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR')
-  delete env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR
-  delete env.ORCA_CLAUDE_CONFIG_DIR
+  stripInheritedClaudePluginDir(env, 'LANY_CLAUDE_AGENT_VIEW_PLUGIN_DIR')
+  delete env.LANY_CLAUDE_AGENT_VIEW_PLUGIN_DIR
+  delete env.LANY_CLAUDE_CONFIG_DIR
   if (
     !opts.agentStatusHooksEnabled ||
     opts.claudeSubagentNavigationEnabled === false ||
@@ -50,8 +50,8 @@ export function applyClaudeAgentViewEnv(
     paths.push(cached.pluginDir)
   }
   env.CLAUDE_CODE_PLUGIN_DIRS = paths.join(delimiter)
-  env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR = cached.pluginDir
-  env.ORCA_CLAUDE_CONFIG_DIR = cached.configDir
+  env.LANY_CLAUDE_AGENT_VIEW_PLUGIN_DIR = cached.pluginDir
+  env.LANY_CLAUDE_CONFIG_DIR = cached.configDir
 }
 
 export function applyClaudeHookPluginEnv(
@@ -82,7 +82,7 @@ export function applyWslClaudeAgentViewEnv(
   }
   const claude = wslHookRelay.getClaudeAgentView(distro)
   if (claude) {
-    env.ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR = claude.pluginDir
-    env.ORCA_CLAUDE_CONFIG_DIR = claude.configDir
+    env.LANY_CLAUDE_AGENT_VIEW_PLUGIN_DIR = claude.pluginDir
+    env.LANY_CLAUDE_CONFIG_DIR = claude.configDir
   }
 }
