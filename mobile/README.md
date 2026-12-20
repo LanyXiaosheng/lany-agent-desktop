@@ -239,6 +239,20 @@ installing a lower versionCode over the installed app. The `workflow_dispatch` b
 once the workflow file is on the repository's default branch. GitHub Actions minutes are free for
 public repositories.
 
+To build the same APK locally instead, with JDK 17 and `ANDROID_HOME` pointing at an SDK that has
+platform 37.0, build-tools 37.0.0, NDK 27.1.12297006, and CMake 3.30.5:
+
+```bash
+cd mobile
+pnpm exec expo prebuild --platform android --no-install
+cd android && ./gradlew assembleRelease
+# app/build/outputs/apk/release/app-release.apk
+```
+
+`./gradlew assembleRelease` accepts `--parallel --build-cache` too; the first build takes about 20
+minutes. Export the four `LANY_ANDROID_*` variables before it to sign with your own key instead of
+the debug keystore.
+
 ### Google Play (upstream workflow, unused by this fork)
 
 Pushing an `android-v<version>` tag, or running `.github/workflows/mobile-android-release.yml` by
