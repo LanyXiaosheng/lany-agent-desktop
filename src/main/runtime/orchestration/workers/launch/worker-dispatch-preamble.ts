@@ -5,8 +5,8 @@ import {
   AGENT_MAIL_QUOTING_RULE
 } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
 import type { RuntimeAgentPromptWriteOptions } from '../../../terminal/input/agent-prompt-write-options'
-import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/orca-dispatch-status-prompt'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/lany-dispatch-status-prompt'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/lany-session-address-prefix'
 import { windowsSandboxCliEscalationRule } from '../../../../../shared/cli/windows-sandbox-cli-escalation'
 
 export type PreambleParams = {
@@ -21,7 +21,7 @@ export type PreambleParams = {
   coordinatedFrom?: string
   workerHandle: string
   devMode?: boolean
-  // Packaged Linux desktops and WSL use orca-ide; other hosts retain their existing launcher.
+  // Packaged Linux desktops and WSL use lany-ide; other hosts retain their existing launcher.
   cliCommand?: OrchestrationCliCommand
   // Codex's Windows sandbox account cannot read Lany Agent's install there (#49301).
   runsOnNativeWindows?: boolean
@@ -121,8 +121,8 @@ function checkLines({
 
 // Place behavior rules beside CLI examples, where agent readers use them.
 export function buildDispatchPreamble(params: PreambleParams): string {
-  // Dev agents must reach the dev socket through orca-dev.
-  const cli = params.devMode ? 'orca-dev' : (params.cliCommand ?? 'orca')
+  // Dev agents must reach the dev socket through lany-dev.
+  const cli = params.devMode ? 'lany-dev' : (params.cliCommand ?? 'lany')
   const chat = isSessionHandle(params.workerHandle)
   const surface = chat ? 'chat' : 'terminal'
   const postDoneInstructions = buildPostWorkerDoneInstructions({

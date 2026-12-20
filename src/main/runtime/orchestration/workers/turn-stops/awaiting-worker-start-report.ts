@@ -1,5 +1,5 @@
 import type { RuntimeTerminalWaitBlockedReason } from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../lany-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { WorkerDispatchRow } from '../../db/orchestration-records'
 import { redactWorkerTerminalView } from '../../terminal-authority/views/worker-terminal-redaction'

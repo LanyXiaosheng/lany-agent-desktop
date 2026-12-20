@@ -65,7 +65,7 @@ export const PeerMailClientAsksPull = lazyZodSchema(() =>
     name: LINE,
     /** The fingerprint this Lany Agent saw for it under its last pairing, when that pairing was replaced. */
     previousPairing: z.string().min(1).max(200).optional(),
-    /** Its agents a person always lets this Lany Agent's agents ask, so `orca bot list` here can name
+    /** Its agents a person always lets this Lany Agent's agents ask, so `lany bot list` here can name
      *  them; an older computer omits it, and a malformed list is dropped, never the pull. */
     bots: z
       .array(z.object({ id: z.string().regex(/^[\w-]{1,100}$/), name: LINE }))

@@ -32,7 +32,7 @@ import { workerDockFailureSink } from '../../orchestration/dock/worker-dock-prov
 import { botStructuredSessionWiring } from '../../../bots/bot-structured-session-wiring'
 import { workerDockSourceOfSession } from '../../orchestration/dock/worker-dock-source'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { hostAntigravityChatCanSwitchAccount } from '../../../antigravity/antigravity-chat-can-switch-account'
 import { acpAutoVersionFallbackAllowed } from '../../../acp/launch/acp-launch-registry'

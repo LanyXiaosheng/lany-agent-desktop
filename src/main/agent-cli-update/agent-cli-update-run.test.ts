@@ -34,7 +34,7 @@ vi.mock('@orca/process-host', () => ({
   runProcess,
   spawnProcess: () => ({ pid: 123, once: vi.fn() })
 }))
-vi.mock('../orca-profiles/profile-storage-paths', () => ({ getProfileUserDataPath }))
+vi.mock('../lany-profiles/profile-storage-paths', () => ({ getProfileUserDataPath }))
 vi.mock('./agent-cli-own-install', () => ({ findOwnAgentCli }))
 vi.mock('../agent-launch/preflight/agent-cli-version-probe', () => ({ readAgentCliVersion }))
 // The launcher file stays put while the version behind it changes.
@@ -57,7 +57,7 @@ import { checkAgentCliUpdates, runAgentCliUpdate } from './agent-cli-update-serv
 import type { AgentCliReleaseSource } from './agent-cli-latest-release'
 import { AGENT_CLI_UPDATE_FINISH_EVENT_CLIENT_CAPABILITY } from '../../shared/agent-launch/installation/agent-cli-update'
 import { closeTestStores, createStore, testState } from '../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { RuntimeClientCapabilities } from '../runtime/rpc/callers/runtime-client-capabilities'
 import type { RpcContext } from '../runtime/rpc/core'
 import { AGENT_CLI_UPDATE_METHODS } from '../runtime/rpc/methods/host-management/agent-cli-update'

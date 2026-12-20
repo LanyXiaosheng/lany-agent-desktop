@@ -223,8 +223,8 @@ export function getEphemeralVmRecipeResultProjectRoot(result: EphemeralVmRecipeR
 
 export function getEphemeralVmRecipeResultCheckoutMode(
   result: EphemeralVmRecipeResult
-): 'orca-worktree' | 'provisioned-root' {
-  return result.schemaVersion === 2 ? 'provisioned-root' : 'orca-worktree'
+): 'lany-worktree' | 'provisioned-root' {
+  return result.schemaVersion === 2 ? 'provisioned-root' : 'lany-worktree'
 }
 
 export function getEphemeralVmRecipeResultPairingCode(

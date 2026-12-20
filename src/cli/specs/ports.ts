@@ -5,7 +5,7 @@ export const PORTS_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['ports'],
     summary: 'List the listening ports Lany Agent detected for a workspace',
-    usage: 'orca ports [--worktree <selector>] [--all] [--json]',
+    usage: 'lany ports [--worktree <selector>] [--all] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'all'],
     notes: [
       'Defaults to the Lany Agent workspace that contains the current directory.',
@@ -14,10 +14,10 @@ export const PORTS_COMMAND_SPECS: CommandSpec[] = [
       'url is the address the dev server printed in a Lany Agent terminal; it is missing when Lany Agent did not see one.'
     ],
     examples: [
-      'orca ports',
-      'orca ports --worktree branch:feature/login --json',
-      'orca ports --all',
-      "orca ports --json | jq -r '.result.ports[0].advertisedUrl'"
+      'lany ports',
+      'lany ports --worktree branch:feature/login --json',
+      'lany ports --all',
+      "lany ports --json | jq -r '.result.ports[0].advertisedUrl'"
     ]
   }
 ]

@@ -3,15 +3,15 @@ import { join } from 'node:path'
 import {
   getOrcaProfileDataFile,
   getOrcaProfileStateDatabaseFile
-} from '../../../../shared/orca-profiles/profile-state-storage-paths'
+} from '../../../../shared/lany-profiles/profile-state-storage-paths'
 import type { ProfileStateOfflineLocation } from './profile-state-offline-settings'
-import { ProfileStateRecoveryCommandError } from '../../../../shared/orca-profiles/profile-state-recovery-command'
+import { ProfileStateRecoveryCommandError } from '../../../../shared/lany-profiles/profile-state-recovery-command'
 
 export function getActiveProfileStateLocation(
   userDataPath: string,
   selectedProfileId?: string
 ): ProfileStateOfflineLocation | undefined {
-  const indexPath = join(userDataPath, 'orca-profile-index.json')
+  const indexPath = join(userDataPath, 'lany-profile-index.json')
   let foundIndex = false
   for (const candidate of [indexPath, `${indexPath}.bak`]) {
     if (!existsSync(candidate)) {

@@ -11,7 +11,7 @@ import {
 import { SlackCardSchema } from './slack-card.js'
 
 // The shared verbs a bot takes in a source; a source that doesn't take one answers it as unsupported.
-// Reply is `orca bot reply`, listed so capabilities name it; it answers the run's own conversation,
+// Reply is `lany bot reply`, listed so capabilities name it; it answers the run's own conversation,
 // never a ref.
 export const CONNECTOR_ACTION_VERBS = [
   'reply',
@@ -183,9 +183,9 @@ export const ConnectorUploadSchema = z
   })
   .strict()
 export type ConnectorUpload = z.infer<typeof ConnectorUploadSchema>
-// The most files one `orca bot reply` posts with its words.
+// The most files one `lany bot reply` posts with its words.
 export const CONNECTOR_REPLY_MAX_FILES = 10
-// The most buttons one `orca bot reply` offers, and the longest label each takes (Slack's own cap).
+// The most buttons one `lany bot reply` offers, and the longest label each takes (Slack's own cap).
 export const CONNECTOR_REPLY_MAX_CHOICES = 10
 export const CONNECTOR_REPLY_CHOICE_MAX_CHARS = 75
 

@@ -4,10 +4,10 @@ import type {
   HostServerOnConnectDeps,
   HostServerOnConnectResult
 } from './ssh-host-server-on-connect'
-import { orcadMigrationConflictGuidance } from '../../managed-server/migration/cutover/orcad-migration-conflict-guidance'
+import { orcadMigrationConflictGuidance } from '../../managed-server/migration/cutover/lanyd-migration-conflict-guidance'
 import { boundedDetail, setupFailure, type SetupFailure } from './ssh-host-server-setup-failure'
 import { isSshSessionStartFailure } from '../connection/ssh-session-start-failure'
-import { classifyOrcadHostUnavailable } from '../../orcad/diagnostics/orcad-host-unavailable'
+import { classifyOrcadHostUnavailable } from '../../lanyd/diagnostics/lanyd-host-unavailable'
 import {
   reportHostServerSetupError,
   type HostServerDecisionTrace
@@ -80,7 +80,7 @@ async function unfinished(
   // Re-read the journal: abort may have released the fence or discovered commit.
   const held = !empty && !unavailable && deps.hasUnfinishedConversion(target)
   if (!unavailable) {
-    // Publish host-specific setup detail, including bounded orcad.log tail when available.
+    // Publish host-specific setup detail, including bounded lanyd.log tail when available.
     return {
       route: 'unserved',
       reason,

@@ -301,7 +301,7 @@ function BotActivityTab({
           role="tablist"
           aria-label="智能体面板视图"
           data-lany-bot-inspector-tabs=""
-          className="flex items-center gap-3 border-b border-border/60 px-1 text-[12px]"
+          className="flex items-center gap-0.5 self-start rounded-lg border border-border/70 bg-muted/40 p-0.5 text-[12px]"
         >
           {(
             [
@@ -322,8 +322,10 @@ function BotActivityTab({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setInspectorSection(tab.id)}
-                className={`relative flex items-center gap-1.5 pb-2 pt-0.5 font-medium transition-colors ${
-                  active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground/85'
+                className={`flex h-6 items-center gap-1.5 rounded-md px-2.5 font-medium transition-colors ${
+                  active
+                    ? 'bg-background text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground/85'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -338,9 +340,6 @@ function BotActivityTab({
                   >
                     {tab.badge}
                   </span>
-                ) : null}
-                {active ? (
-                  <span className="absolute inset-x-0 -bottom-px h-[1.5px] rounded-full bg-foreground" />
                 ) : null}
               </button>
             )

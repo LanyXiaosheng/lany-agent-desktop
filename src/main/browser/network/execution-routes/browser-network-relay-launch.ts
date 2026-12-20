@@ -6,7 +6,7 @@ import { withWslGuestLauncherRevision } from '../../../wsl/execution/wsl-guest-l
 import {
   orcadPosixNodeRuntimeGlobs,
   orcadPosixStandaloneBinaryGlobs
-} from '../../../managed-server/install/orcad-node-runtime-globs'
+} from '../../../managed-server/install/lanyd-node-runtime-globs'
 import {
   WSL_BROWSER_NETWORK_RELAY_BUNDLE_NAME,
   WSL_BROWSER_NETWORK_RELAY_NO_NODE_EXIT_CODE,
@@ -65,7 +65,7 @@ function relayDir(homeDir: string, version: string): string {
 
 /** launch.sh finds its own directory, so one script serves every host's relay home. */
 export function buildBrowserNetworkRelayLaunchScript(version: string): string {
-  // A host may have no system node; fall back to orcad's pinned Node or standalone Bun binary.
+  // A host may have no system node; fall back to lanyd's pinned Node or standalone Bun binary.
   const [orcadRuntime, orcadMachineRuntimes] = orcadPosixNodeRuntimeGlobs()
   const [standaloneSlots, machineStandaloneSlots] = orcadPosixStandaloneBinaryGlobs()
   return [

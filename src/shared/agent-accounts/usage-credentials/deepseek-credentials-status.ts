@@ -7,7 +7,7 @@ export type DeepSeekCredentialsStatus = {
   envKeyConfigured: boolean
   /** How the saved key sits on disk, so Settings can warn when unsealed. */
   apiKeyProtection: SecretAtRestProtection | null
-  /** Set when the saved file cannot be opened here; 'sealed-elsewhere' means desktop vs orcad mismatch. */
+  /** Set when the saved file cannot be opened here; 'sealed-elsewhere' means desktop vs lanyd mismatch. */
   apiKeyUnreadable?: 'sealed-elsewhere' | 'unreadable'
   /** True when host details could not be read from an older host. */
   detailsUnavailable?: boolean

@@ -5,14 +5,14 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../shared/orca-profiles/orca-profiles'
-import { ORCA_CLOUD_TEAM_SHARING_FLAG } from '../../../shared/orca-profiles/orca-cloud-capabilities'
+import { createDefaultLocalOrcaProfile } from '../../../shared/lany-profiles/lany-profiles'
+import { ORCA_CLOUD_TEAM_SHARING_FLAG } from '../../../shared/lany-profiles/lany-cloud-capabilities'
 import type { SharedBotHostsState } from '../../../shared/bots/shared-bot-hosts'
 import type { BotShare } from '../../../shared/bots/bot-team-shares'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
-} from '../../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../../lany-profiles/cloud-auth/active-team-capabilities'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import { hostNeedsConnector } from '../../connector-cloud/connector-connection-need'
 import { connectorBots } from '../../connector-cloud/connector-places'

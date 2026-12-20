@@ -89,7 +89,7 @@ class FakeAutoUpdater extends EventEmitter implements OneHopAutoUpdater<FakeToke
   }
   checkForUpdatesImpl: () => ReturnType<OneHopAutoUpdater<FakeToken>['checkForUpdates']> =
     async () => null
-  downloadUpdateImpl: (token?: FakeToken) => Promise<string[]> = async () => ['C:\\tmp\\orca.exe']
+  downloadUpdateImpl: (token?: FakeToken) => Promise<string[]> = async () => ['C:\\tmp\\lany.exe']
   quitAndInstallImpl: (isSilent?: boolean, isForceRunAfter?: boolean) => void = () => {}
 
   checkForUpdates(): ReturnType<OneHopAutoUpdater<FakeToken>['checkForUpdates']> {
@@ -330,7 +330,7 @@ describe('runWindowsBridgeOneHop', () => {
       h.updater.downloadUpdateImpl = async () => {
         h.updater.emit('download-progress', { percent: 0, total: 0 })
         h.updater.emit('download-progress', { percent: 42.4, total: 100_000 })
-        return ['C:\\tmp\\orca.exe']
+        return ['C:\\tmp\\lany.exe']
       }
       const result = await runWindowsBridgeOneHop(h.deps)
       expect(result).toEqual({ action: 'installing', targetVersion: '1.4.308' })
@@ -408,7 +408,7 @@ describe('runWindowsBridgeOneHop', () => {
       })
     }
     expect(slowSteady.token.cancel).not.toHaveBeenCalled()
-    slowDownload.resolve(['C:\\tmp\\orca.exe'])
+    slowDownload.resolve(['C:\\tmp\\lany.exe'])
     expect(await slowPromise).toEqual({ action: 'installing', targetVersion: '1.4.308' })
     expect(slowSteady.updater.quitAndInstallCalls).toEqual([[false, true]])
 
@@ -485,7 +485,7 @@ describe('runWindowsBridgeOneHop', () => {
       })
     }
     expect(fallback.token.cancel).not.toHaveBeenCalled()
-    fallbackDownload.resolve(['C:\\tmp\\orca.exe'])
+    fallbackDownload.resolve(['C:\\tmp\\lany.exe'])
     expect(await fallbackPromise).toEqual({ action: 'installing', targetVersion: '1.4.308' })
 
     // 6. Replay real electron-updater bug: differential _flush() emits percent=100 / total=0, then
@@ -548,7 +548,7 @@ describe('runWindowsBridgeOneHop', () => {
     })
     await vi.advanceTimersByTimeAsync(90_000)
     expect(slowVerify.token.cancel).not.toHaveBeenCalled()
-    slowVerifyDownload.resolve(['C:\\tmp\\orca.exe'])
+    slowVerifyDownload.resolve(['C:\\tmp\\lany.exe'])
     expect(await slowVerifyPromise).toEqual({ action: 'installing', targetVersion: '1.4.308' })
 
     const hungVerify = makeRunnerHarness({
@@ -609,7 +609,7 @@ describe('runWindowsBridgeOneHop', () => {
 
 describe('NSIS installer hook contract', () => {
   it('deletes stale origin file unconditionally before writing on --updated installs', async () => {
-    const nshPath = resolve(import.meta.dirname, '../../../../config/nsis/orca-installer-hooks.nsh')
+    const nshPath = resolve(import.meta.dirname, '../../../../config/nsis/lany-installer-hooks.nsh')
     const nsh = await readFile(nshPath, 'utf8')
     expect(nsh).toContain('!macro customInit')
     expect(nsh).toContain('"DisplayVersion"')

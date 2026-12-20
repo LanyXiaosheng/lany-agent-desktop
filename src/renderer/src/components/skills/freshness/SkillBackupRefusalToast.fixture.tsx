@@ -11,8 +11,8 @@ import type { BundledSkillTarget } from '@/lib/skills/runtime/bundled-skill-targ
 import { reportPreservedEdits, reportUncertainOutcome } from './skill-freshness-auto-update'
 
 const SKILLS = '/Users/sam/.agents/skills'
-const BACKUPS = '/Users/sam/.agents/.orca-skill-backups'
-const ASIDE = `${SKILLS}/.electron.orca-old-7b1d44e0`
+const BACKUPS = '/Users/sam/.agents/.lany-skill-backups'
+const ASIDE = `${SKILLS}/.electron.lany-old-7b1d44e0`
 
 function result(ops: Record<string, BundledSkillOpOutcome>): BundledSkillInstallResult {
   return {
@@ -49,14 +49,14 @@ const movedAside = result({
   }
 })
 const putBack = result({
-  'orca-cli': {
-    path: `${SKILLS}/orca-cli`,
+  'lany-cli': {
+    path: `${SKILLS}/lany-cli`,
     kind: 'keep',
     status: 'failed',
     error: 'EXDEV',
     currentConfirmed: true,
     backupRefusal: {
-      path: '/Users/sam/.gemini/skills/orca-cli',
+      path: '/Users/sam/.gemini/skills/lany-cli',
       source: 'in-place',
       onlyNotice: true
     }

@@ -190,7 +190,7 @@
       "pasteCodeMessage": "Bilgisayarınızda QR kodunun altında gösterilen kodu kopyalayın.",
       "pasteCodePlaceholder": "orca://pair?code=... veya kodu yapıştırın",
       "pasteCodeTitle": "Eşleştirme kodunu yapıştır",
-      "runtimeAccessLink": "Bu bağlantı başka bir Lany Agent uygulaması için. Bilgisayarınızda Ayarlar → Mobil bölümündeki kodu tarayın veya sunucunuzda orca pair --mobile komutunu çalıştırın.",
+      "runtimeAccessLink": "Bu bağlantı başka bir Lany Agent uygulaması için. Bilgisayarınızda Ayarlar → Mobil bölümündeki kodu tarayın veya sunucunuzda lany pair --mobile komutunu çalıştırın.",
       "couldNotPair": "Eşleştirilemedi",
       "pasteCode": "Kodu yapıştır",
       "retry": "Yeniden deneyin",
@@ -1699,7 +1699,7 @@
       "repair": "Yeniden eşleştir"
     },
     "desktopLinkPairing": {
-      "message": "Bu telefon başka bir Lany Agent uygulaması için olan bir bağlantıyla eşleştirildiğinden sohbetleri gizli. Bilgisayarınızda Ayarlar → Mobil bölümündeki kodla yeniden eşleştirin veya sunucunuzda orca pair --mobile komutunu çalıştırın.",
+      "message": "Bu telefon başka bir Lany Agent uygulaması için olan bir bağlantıyla eşleştirildiğinden sohbetleri gizli. Bilgisayarınızda Ayarlar → Mobil bölümündeki kodla yeniden eşleştirin veya sunucunuzda lany pair --mobile komutunu çalıştırın.",
       "repair": "Yeniden eşleştir",
       "title": "Sohbetler bu telefonda gizli"
     },
@@ -2026,7 +2026,7 @@
       "clearSearch": "Aramayı temizle"
     },
     "setupHookTrustDrawer": {
-      "description": "Bu repository'deki orca.yaml, çalışma alanı başlamadan önce çalıştırılır. Yalnızca bu repository'ye güveniyorsanız çalıştırın.",
+      "description": "Bu repository'deki lany.yaml, çalışma alanı başlamadan önce çalıştırılır. Yalnızca bu repository'ye güveniyorsanız çalıştırın.",
       "dontRun": "Çalıştırma",
       "newScriptLabel": "Yeni kurulum betiği",
       "runHooks": "Hook'ları çalıştır",
@@ -2035,16 +2035,16 @@
       "scriptLabel": "Kurulum betiği",
       "runArchiveTitle": "{{repoName}} arşivleme betiği çalıştırılsın mı?",
       "archiveScriptChangedTitle": "{{repoName}} için arşivleme betiği değişti",
-      "archiveDescription": "Bu repository'nin orca.yaml betiği çalışma alanı silinmeden önce çalışır. Yalnızca bu repository'ye güveniyorsanız çalıştırın.",
-      "archiveSharedFolderDescription": "Bu projedeki tüm çalışma alanları {{folder}} klasörünü paylaşır. Bu projenin orca.yaml arşiv betiği, çalışma alanı silinmeden önce orada çalışır. Yalnızca bu projeye güveniyorsanız çalıştırın.",
-      "archiveSharedFolderUnnamedDescription": "Bu projedeki tüm çalışma alanları tek bir klasörü paylaşır. Bu projenin orca.yaml arşiv betiği, çalışma alanı silinmeden önce orada çalışır. Yalnızca bu projeye güveniyorsanız çalıştırın.",
+      "archiveDescription": "Bu repository'nin lany.yaml betiği çalışma alanı silinmeden önce çalışır. Yalnızca bu repository'ye güveniyorsanız çalıştırın.",
+      "archiveSharedFolderDescription": "Bu projedeki tüm çalışma alanları {{folder}} klasörünü paylaşır. Bu projenin lany.yaml arşiv betiği, çalışma alanı silinmeden önce orada çalışır. Yalnızca bu projeye güveniyorsanız çalıştırın.",
+      "archiveSharedFolderUnnamedDescription": "Bu projedeki tüm çalışma alanları tek bir klasörü paylaşır. Bu projenin lany.yaml arşiv betiği, çalışma alanı silinmeden önce orada çalışır. Yalnızca bu projeye güveniyorsanız çalıştırın.",
       "archiveScriptLabel": "Arşivleme betiği",
       "newArchiveScriptLabel": "Yeni arşivleme betiği",
       "runOnce": "Bir kez çalıştır",
       "alwaysTrust": "Her zaman güven",
-      "alwaysTrustScope": "Her zaman güven seçeneği, {{repoName}} içindeki orca.yaml dosyasında ileride yapılacak değişiklikleri sormadan çalıştırır.",
+      "alwaysTrustScope": "Her zaman güven seçeneği, {{repoName}} içindeki lany.yaml dosyasında ileride yapılacak değişiklikleri sormadan çalıştırır.",
       "branchDiffersTitle": "Bu çalışma alanının branch'inde farklı kurulum komutları var",
-      "branchDiffersDescription": "Çalışma alanı oluşturuldu ancak branch'teki orca.yaml dosyası onayladığınız dosyadan farklı olduğu için kurulum çalışmadı. Bu çalışma alanında yalnızca bu repository'ye güveniyorsanız çalıştırın.",
+      "branchDiffersDescription": "Çalışma alanı oluşturuldu ancak branch'teki lany.yaml dosyası onayladığınız dosyadan farklı olduğu için kurulum çalışmadı. Bu çalışma alanında yalnızca bu repository'ye güveniyorsanız çalıştırın.",
       "branchSetupLabel": "Branch'in kurulum betiği"
     },
     "smartWorkspaceAdvancedFields": {
@@ -3160,9 +3160,9 @@
       "failure": {
         "restartToInstallFailedMac": "Güncellemeyi yüklemek için yeniden başlatılamadı. Lany Agent’ten çıkıp yeniden açın, ardından tekrar deneyin.",
         "installerStartFailed": "Güncelleme yükleyicisi başlatılamadı. Lany Agent açık kalmaya devam ediyor.",
-        "runningInstancesCheckFailed": "Çalışan diğer Lany Agent örnekleri kontrol edilemedi. Lany Agent açık kalmaya devam ediyor. Tekrar deneyin. Kontrol başarısız olmaya devam ederse diğer Lany Agent örneklerini ve arka plandaki orca serve sunucularını kapatın, ardından güncellemenin çıkışta yüklenmesi için Lany Agent’ten çıkın. Sonrasında Lany Agent’i yeniden açın.",
+        "runningInstancesCheckFailed": "Çalışan diğer Lany Agent örnekleri kontrol edilemedi. Lany Agent açık kalmaya devam ediyor. Tekrar deneyin. Kontrol başarısız olmaya devam ederse diğer Lany Agent örneklerini ve arka plandaki lany serve sunucularını kapatın, ardından güncellemenin çıkışta yüklenmesi için Lany Agent’ten çıkın. Sonrasında Lany Agent’i yeniden açın.",
         "serveRestartPrepareFailed": "Denetlenen sunucu yeniden başlatması hazırlanamadı. Lany Agent çalışmaya devam ediyor.",
-        "serveNotSupervised": "Bu orca serve işlemi güncelleme destekli bir denetleyici tarafından başlatılmadı. Çalışır durumda bırakın ve Lany Agent’i servis yöneticisi üzerinden güncelleyin.",
+        "serveNotSupervised": "Bu lany serve işlemi güncelleme destekli bir denetleyici tarafından başlatılmadı. Çalışır durumda bırakın ve Lany Agent’i servis yöneticisi üzerinden güncelleyin.",
         "serveUpdateIncomplete": "Sunucu güncellemesi tamamlanamadı: {{reason}}"
       }
     },
@@ -3379,7 +3379,7 @@
     },
     "createdSetupReview": {
       "hostUnsupported": "Onaylandı. Mevcut çalışma alanında kurulumu çalıştırmak için alanın bulunduğu bilgisayarda Lany Agent’i güncelleyin.",
-      "changedAgain": "Kurulum çalıştırılmadı: Bu çalışma alanının orca.yaml dosyası, siz inceledikten sonra yeniden değişti.",
+      "changedAgain": "Kurulum çalıştırılmadı: Bu çalışma alanının lany.yaml dosyası, siz inceledikten sonra yeniden değişti.",
       "runFailed": "Kurulum başlatılamadı."
     },
     "groupProjects_one": "Grup · {{count}} proje",

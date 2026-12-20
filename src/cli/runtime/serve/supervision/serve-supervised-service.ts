@@ -1,6 +1,6 @@
 import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../../shared/app-lifecycle/launch/single-instance-exit-code'
 import { ORCAD_EXIT_TERMINALS_NOT_DURABLE } from '../../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
-import { orcadStaleLockReclaimCommand } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-stale-lock-reclaim'
+import { orcadStaleLockReclaimCommand } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stale-lock-reclaim'
 import {
   brakeForBuild,
   clearServeSupervisorBrake,
@@ -25,7 +25,7 @@ import {
 import type { ServeBundlePark } from '../../../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
 import { createSupervisedParkWatch } from './serve-supervised-park-watch'
 import type { AppImageBuildState } from '../updates/serve-appimage-update'
-import type { SupervisedOrcadUpdate } from '../updates/serve-orcad-update-controller'
+import type { SupervisedOrcadUpdate } from '../updates/serve-lanyd-update-controller'
 
 export const SERVE_INSTALL_HOLD_POLL_MS = 2_000
 /** A hold this long is reported as stuck; it still never times out into a spawn. */
@@ -81,7 +81,7 @@ export function getServeSuperviseValidationError(input: {
     return null
   }
   if ((input.platform ?? process.platform) === 'win32') {
-    return '--supervise is not supported on Windows yet. Run `orca serve` under your own service wrapper instead.'
+    return '--supervise is not supported on Windows yet. Run `lany serve` under your own service wrapper instead.'
   }
   if (input.recipeJson) {
     return '--recipe-json starts a detached server and returns; it cannot be combined with --supervise.'
@@ -266,9 +266,9 @@ export async function superviseServeService(options: SupervisedServeOptions): Pr
       const attempt = parkWatch
         ? await parkWatch.during(run)
         : { parked: false, settled: await settle(run) }
-      const orcad = options.orcadUpdate?.takeOutcome() ?? 'none'
+      const lanyd = options.orcadUpdate?.takeOutcome() ?? 'none'
       // Only a build that committed its cutover has earned a clean brake, stop or no stop.
-      if (orcad === 'activated') {
+      if (lanyd === 'activated') {
         resetBrake()
       }
       if (stopped) {
@@ -278,10 +278,10 @@ export async function superviseServeService(options: SupervisedServeOptions): Pr
         // Desktop update parks do not count against the crash brake.
         continue
       }
-      if (orcad === 'stop') {
+      if (lanyd === 'stop') {
         return 0
       }
-      if (orcad !== 'none') {
+      if (lanyd !== 'none') {
         standbyAttempt = 0
         continue
       }
@@ -303,7 +303,7 @@ export async function superviseServeService(options: SupervisedServeOptions): Pr
         }
         failure =
           code === ORCAD_EXIT_TERMINALS_NOT_DURABLE
-            ? `exited with code ${code}: the terminal daemon did not start, and terminals outside it would not survive a restart (orcad's log above has the cause)`
+            ? `exited with code ${code}: the terminal daemon did not start, and terminals outside it would not survive a restart (lanyd's log above has the cause)`
             : `exited with code ${code}`
       } else {
         const error: unknown = attempt.settled.reason

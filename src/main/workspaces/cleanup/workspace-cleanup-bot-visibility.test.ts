@@ -22,7 +22,7 @@ import {
 } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-bot-holds'
 import { WorkspaceCleanupScanCancelledError } from '../../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { readBotOrchestrationSnapshotOffThread } from './workspace-cleanup-bot-orchestration'
 import { readWorkspaceCleanupRunHistory } from './workspace-cleanup-run-history'
@@ -69,7 +69,7 @@ describe('PR 5 manual bot holds and kept-reason receipt visibility', () => {
       g(['commit', '-m', 'init'])
       const activePath = addWorktree('bot/active', join(root, 'a'))
       const sharedPath = addWorktree('bot/shared', join(root, 's'))
-      writeFileSync(join(repoPath, 'orca.yaml'), 'scripts:\n  archive: echo teardown\n')
+      writeFileSync(join(repoPath, 'lany.yaml'), 'scripts:\n  archive: echo teardown\n')
 
       const repo: Repo = { id: 'r1', path: repoPath, displayName: 'a', badgeColor: '', addedAt: 0 }
       const activeId = composeWorktreeId(repo.id, activePath)

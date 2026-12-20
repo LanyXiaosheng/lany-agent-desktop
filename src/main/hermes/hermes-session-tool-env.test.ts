@@ -190,7 +190,7 @@ describe('publishHermesSessionToolEnv', () => {
       providerSessionId: 'chat-a',
       values: {
         ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
-        ORCA_CLI_COMMAND: '/bin/orca',
+        ORCA_CLI_COMMAND: '/bin/lany',
         ORCA_CHAT_SCRATCH_DIR: '/scratch/a',
         orcaVisualsPrompt: '## Inline visuals\nUse /scratch/a'
       },
@@ -202,7 +202,7 @@ describe('publishHermesSessionToolEnv', () => {
       providerSessionId: 'chat-b',
       values: {
         ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
-        ORCA_CLI_COMMAND: '/bin/orca',
+        ORCA_CLI_COMMAND: '/bin/lany',
         ORCA_CHAT_SCRATCH_DIR: null
       },
       live: () => true,
@@ -279,12 +279,12 @@ describe('publishHermesSessionToolEnv', () => {
         mark_exists_after_prompt_error: true,
         env_a: {
           ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
-          ORCA_CLI_COMMAND: '/bin/orca',
+          ORCA_CLI_COMMAND: '/bin/lany',
           ORCA_CHAT_SCRATCH_DIR: '/scratch/a'
         },
         env_b: {
           ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
-          ORCA_CLI_COMMAND: '/bin/orca',
+          ORCA_CLI_COMMAND: '/bin/lany',
           ORCA_CHAT_SCRATCH_DIR: null
         },
         env_non_orca: {

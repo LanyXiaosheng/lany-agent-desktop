@@ -11,7 +11,7 @@ import type { RuntimeWorkspaceCatalog } from '../workspaces/catalog/workspace-ca
 import type { RuntimeTerminalAgentStatus } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { HostPRCache } from '../../github/pull-requests/refresh/host-pr-cache-backfill'
 import { repoIdsWithCachedOpenPR } from '../../github/pull-requests/refresh/host-pr-cache-read'
-import { RuntimeGitCommands } from '../integrations/git/orca-runtime-git'
+import { RuntimeGitCommands } from '../integrations/git/lany-runtime-git'
 import {
   LazyRuntimeGitHubRepositoryQueryCommands,
   LazyRuntimeHostedReviewCommands,
@@ -141,7 +141,7 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
     ...args: Parameters<RuntimeWorkspaceCatalog['resolveExplicitWorktreeIdScoped']>
   ): ReturnType<RuntimeWorkspaceCatalog['resolveExplicitWorktreeIdScoped']>
 
-  /** Set only on a renderer-less host (orcad), whose served PR reads must fill its own cache. */
+  /** Set only on a renderer-less host (lanyd), whose served PR reads must fill its own cache. */
   hostPRCache: HostPRCache | null = null
 
   /** Rows PR cache backfill reads; targeted calls resolve only the requested repos so slow unrelated repos cannot stall them. */

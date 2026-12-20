@@ -1,5 +1,5 @@
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
-import { isTeamFeatureBlocked } from '../orca-profiles/cloud-auth/active-team-capabilities'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
+import { isTeamFeatureBlocked } from '../lany-profiles/cloud-auth/active-team-capabilities'
 import {
   isAgentRpcCaller,
   type RpcCallerIdentity

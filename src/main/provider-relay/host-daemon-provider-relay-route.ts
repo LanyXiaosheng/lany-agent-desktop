@@ -1,6 +1,6 @@
 import type { Bot } from '../../shared/bot-types'
 import { nativeChatIdleStopMs } from '../../shared/native-chat/settings/native-chat-idle-stop'
-import { ORCAD_WSL_HOST_ENV } from '../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { ORCAD_WSL_HOST_ENV } from '../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 import { configureKeptToolGrants } from '../bots/tool-relay/kept-tool-grants'
 import type { DaemonClient } from '../daemon/transport/client/daemon-client'
 import { trackManagedProviderRelayOwnership } from './provider-relay-ownership'
@@ -25,7 +25,7 @@ export type HostDaemonProviderRelayRouteOptions = {
 }
 
 /**
- * Chats on a POSIX headless host (`orca serve` or SSH `orcad`) run under the host's terminal
+ * Chats on a POSIX headless host (`lany serve` or SSH `lanyd`) run under the host's terminal
  * daemon, so they outlive a restart or update of the host. Install before the chat journal opens:
  * with no route, every kept chat reads as gone. Windows headless hosts and WSL hosts stay gated
  * until their explicit host-chat stop paths are ready.

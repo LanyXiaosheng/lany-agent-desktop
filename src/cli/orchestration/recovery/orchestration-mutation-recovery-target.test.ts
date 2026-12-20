@@ -3,7 +3,7 @@ import { orchestrationMutationRecoveryError } from './orchestration-mutation-rec
 import { RuntimeClientError } from '../../runtime/connection/types'
 import { parseArgs } from '../../arguments/args'
 
-const SEND = ['orca', 'orchestration', 'send', '--type', 'worker_done', '--subject', 'done']
+const SEND = ['lany', 'orchestration', 'send', '--type', 'worker_done', '--subject', 'done']
 
 function recover(originalCommand: string[]) {
   const error = orchestrationMutationRecoveryError(
@@ -33,7 +33,7 @@ describe('recovery guidance inspects the Lany Agent the command chose', () => {
     expect(data).toMatchObject({
       recovery: {
         queryCommand: [
-          'orca',
+          'lany',
           'orchestration',
           'request-show',
           '--request',
@@ -49,7 +49,7 @@ describe('recovery guidance inspects the Lany Agent the command chose', () => {
   it('names no target when the command chose none', () => {
     expect(recover(SEND).data).toMatchObject({
       recovery: {
-        queryCommand: ['orca', 'orchestration', 'request-show', '--request', 'request_1', '--json']
+        queryCommand: ['lany', 'orchestration', 'request-show', '--request', 'request_1', '--json']
       }
     })
   })

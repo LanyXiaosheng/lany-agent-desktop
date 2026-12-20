@@ -1,4 +1,4 @@
-// `orca drive read`: any Drive file as text where Lany Agent can make it (Docs as Markdown, Sheets tab by
+// `lany drive read`: any Drive file as text where Lany Agent can make it (Docs as Markdown, Sheets tab by
 // tab, Slides as text, PDFs read off the main thread), paged, or the file itself to save.
 import type { DriveDownload, DriveReadView } from '../../shared/google/google-files-types'
 import { sheetTable, splitA1 } from '../../shared/google/sheets-a1'
@@ -110,8 +110,8 @@ async function fileText(
   }
   throw new GoogleToolError(
     file.mimeType === FOLDER_TYPE
-      ? 'That is a folder. `orca drive list <folder>` shows what is in it.'
-      : `Lany Agent can't show a ${file.mimeType} file as text. Save it with \`orca drive read ${link ? `"${link}"` : file.id} --download\`.`
+      ? 'That is a folder. `lany drive list <folder>` shows what is in it.'
+      : `Lany Agent can't show a ${file.mimeType} file as text. Save it with \`lany drive read ${link ? `"${link}"` : file.id} --download\`.`
   )
 }
 

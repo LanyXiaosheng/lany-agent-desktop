@@ -1,6 +1,6 @@
 /** Observable state for components panels: reads during a render subscribe that render. */
 
-const ATOM = Symbol.for('orca.declarative.atom')
+const ATOM = Symbol.for('lany.declarative.atom')
 
 /** Where a keyed atom's value survives: `memory` (this panel run), `plugin`, `workspace`, or
  *  `storage`: the plugin's own storage under the atom's key, shared with its worker. */
@@ -87,7 +87,7 @@ function create<T>(initial: T, fields: Partial<AtomState<T>> = {}): OrcaAtom<T> 
 
 /**
  * Puts every atom back to its initial value and forgets persisted snapshots. A guest installs one
- * runtime before the plugin loads, so this matters only to `orca/testing`, which mounts a module
+ * runtime before the plugin loads, so this matters only to `lany/testing`, which mounts a module
  * many times in one process.
  */
 export function resetAtoms(): void {
@@ -300,7 +300,7 @@ export function applyStorageValue(key: string, value: unknown): void {
 }
 
 /**
- * `orca plugin shot --act`: remembers every plugin-written atom's value; the returned function
+ * `lany plugin shot --act`: remembers every plugin-written atom's value; the returned function
  * sets them back as plugin code would, so persisted atoms store their old values again.
  */
 export function captureAtomValues(): () => void {

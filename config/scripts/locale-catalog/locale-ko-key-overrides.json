@@ -4785,7 +4785,7 @@
     "ko": "저장소 명령"
   },
   "auto.components.settings.repository.search.d42d1e49c0": {
-    "ko": "orca.yaml과 선택적인 로컬 재정의로 설정하는 파일 기반의 연결된 이슈 명령입니다."
+    "ko": "lany.yaml과 선택적인 로컬 재정의로 설정하는 파일 기반의 연결된 이슈 명령입니다."
   },
   "auto.components.settings.repository.search.cdfe398068": {
     "ko": "설정 스크립트 실행 시기"
@@ -4842,7 +4842,7 @@
     "ko": "명령 검색"
   },
   "settings.browser.userAgent.resetRequiredCommand": {
-    "ko": "명령줄에서 재설정하세요: orca browser identity set --mode <mode> --reset"
+    "ko": "명령줄에서 재설정하세요: lany browser identity set --mode <mode> --reset"
   },
   "auto.components.settings.BrowserUseEnableSwitch.aea3f45349": {
     "ko": "에이전트 브라우저 사용 활성화"
@@ -5073,7 +5073,7 @@
     "ko": "Linear"
   },
   "auto.components.settings.linear.agent.skill.search.orcaLinear": {
-    "ko": "orca-linear"
+    "ko": "lany-linear"
   },
   "auto.components.settings.bitbucket.integration.card.accountUnknown": {
     "ko": "Bitbucket Cloud"
@@ -5259,13 +5259,13 @@
     "ko": "필요하면 기본 명령을 재정의할 수 있습니다. 연결된 이슈 또는 PR의 URL에는 <artifactUrl>{{artifact_url}}</artifactUrl> 변수를 사용하세요."
   },
   "auto.components.settings.RepositoryHooksSection.issueCommandSharedDefault": {
-    "ko": "비워 두면 <yaml>orca.yaml</yaml>에 지정된 저장소 기본값을 사용합니다."
+    "ko": "비워 두면 <yaml>lany.yaml</yaml>에 지정된 저장소 기본값을 사용합니다."
   },
   "auto.components.settings.RepositoryHooksSection.issueCommandOptionalDefault": {
-    "ko": "비워 두면 <yaml>orca.yaml</yaml>에 지정된 저장소 기본값이 있는 경우 사용합니다."
+    "ko": "비워 두면 <yaml>lany.yaml</yaml>에 지정된 저장소 기본값이 있는 경우 사용합니다."
   },
   "auto.components.settings.RepositoryHooksSection.commandSourceDescription": {
-    "ko": "<yaml>orca.yaml</yaml>의 명령과 로컬 명령이 모두 있으면 실행할 명령을 선택하세요."
+    "ko": "<yaml>lany.yaml</yaml>의 명령과 로컬 명령이 모두 있으면 실행할 명령을 선택하세요."
   },
   "auto.components.settings.SshPane.syncedServerSingular": {
     "ko": "서버 {{count}}개를 동기화했습니다."

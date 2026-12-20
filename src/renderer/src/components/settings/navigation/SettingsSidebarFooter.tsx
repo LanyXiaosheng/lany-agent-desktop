@@ -1,11 +1,14 @@
+import { useEffect, useState } from 'react'
 import { Folders } from 'lucide-react'
 import { PROJECT_SETTINGS_SECTION_ID } from './settings-navigation-types'
 import { useTranslate } from '@/i18n/use-translate'
+import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
 import type { SettingsSetupGuideProgress } from '../setup-guide/settings-setup-guide-progress'
 
+const DOCS_URL = 'https://orca.dev/docs'
+
 export function SettingsSidebarFooter({
-  pinnedPages,
   count,
   activeSectionId,
   progress,
@@ -13,8 +16,6 @@ export function SettingsSidebarFooter({
   onPreload,
   navItemClassName
 }: {
-  /** Pages pinned above Projects, such as Usage & accounts. */
-  pinnedPages?: React.ReactNode
   count: number
   activeSectionId: string
   progress: SettingsSetupGuideProgress | null
@@ -25,9 +26,9 @@ export function SettingsSidebarFooter({
   const t = useTranslate()
   const projectsActive = activeSectionId === PROJECT_SETTINGS_SECTION_ID
   const setupActive = activeSectionId === 'setup-guide'
+  const version = useAppVersion()
   return (
-    <div className="flex shrink-0 flex-col gap-0.5 border-t border-worktree-sidebar-border px-3 py-2">
-      {pinnedPages}
+    <div className="flex shrink-0 flex-col gap-0.5 border-t border-worktree-sidebar-border px-2 py-2">
       <button
         type="button"
         aria-current={projectsActive ? 'page' : undefined}
@@ -76,6 +77,36 @@ export function SettingsSidebarFooter({
           </span>
         </button>
       ) : null}
+      <div className="mt-1 flex h-7 items-center justify-between border-t border-worktree-sidebar-border text-[11.5px] text-worktree-sidebar-foreground/60">
+        <span className="truncate font-mono tabular-nums">
+          {version ? `Lany Agent ${version}` : 'Lany Agent'}
+        </span>
+        <button
+          type="button"
+          onClick={() => void openSystemHttpLink(DOCS_URL)}
+          className="rounded px-1.5 py-0.5 outline-none transition-colors hover:bg-worktree-sidebar-accent/70 hover:text-worktree-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring"
+        >
+          {t('menu.help', 'Help')}
+        </button>
+      </div>
     </div>
   )
+}
+
+/** The running app's version, shown in the rail footer. */
+function useAppVersion(): string | null {
+  const [version, setVersion] = useState<string | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    // Tests and the web shell may build this rail without the desktop updater bridge.
+    void window.api?.updater?.getVersion().then((next) => {
+      if (!cancelled) {
+        setVersion(next)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return version
 }

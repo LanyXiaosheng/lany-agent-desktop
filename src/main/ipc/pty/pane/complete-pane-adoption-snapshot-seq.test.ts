@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../../runtime/lany-runtime'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import { clearProviderPtyState } from '../provider/state-cleanup'
 import { getLocalPtyProvider, setLocalPtyProvider } from '../provider/registry'

@@ -2,7 +2,7 @@
 import type { Bot } from '../../shared/bot-types'
 import type { ConnectorItemAnswerDelivery } from '../../shared/connector-item-ask-contract'
 import type { ConnectorDeliveryResult } from '../../shared/connectors/connector-cloud-contract'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { BotItemError } from './bot-item-error'
 import {
   botItemLinkMatchesOrigin,

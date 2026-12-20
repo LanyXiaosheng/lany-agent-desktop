@@ -6,7 +6,7 @@ import {
   createOrcaSessionId,
   formatOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../shared/agent-session/identity/lany-session-address'
 import { orchestrationMailNotice } from '../../../../../shared/agent-session/journal/agent-session-message-source'
 import type { AgentJournalMessageItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { WorkerApprovalPayload } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
@@ -127,7 +127,7 @@ describe('worker approval close coordinator wake suppression', () => {
         handle === runMailbox ? { sessionId: COORDINATOR_SESSION, dispatchId: null } : null,
       mailboxEnded: () => false,
       unresolvedCustody: () => 'elsewhere',
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'lany',
       senderSnapshot: () => ({ name: 'worker', agent: null }),
       host: chat.host()
     })

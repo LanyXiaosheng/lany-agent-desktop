@@ -1,4 +1,4 @@
-// Registered by the desktop main process; orcad has no window to open and leaves it unset.
+// Registered by the desktop main process; lanyd has no window to open and leaves it unset.
 let openWindowInBackground: (() => void) | null = null
 let openMobilePairingUi: ((environmentId?: string) => boolean) | null = null
 let pendingOpenMobilePairing: { webContentsId: number; environmentId?: string } | null = null

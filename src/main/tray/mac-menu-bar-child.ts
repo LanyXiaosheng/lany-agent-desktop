@@ -14,10 +14,10 @@ export function spawnMenuBarChild(
         dirname(process.execPath),
         '..',
         'Resources',
-        'Orca Menu Bar.app',
+        'Lany Menu Bar.app',
         'Contents',
         'MacOS',
-        'orca-menu-bar'
+        'lany-menu-bar'
       ),
     args: qa ? ['--qa'] : [],
     stdio: 'pipe'

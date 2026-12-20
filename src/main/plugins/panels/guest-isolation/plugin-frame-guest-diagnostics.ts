@@ -15,7 +15,7 @@ import {
 
 /**
  * Author diagnostics for plugin `<webview>` guests: console errors, warnings and uncaught
- * exceptions go to the plugin's log buffer (`orca plugin logs`), and `orca plugin dev inspect`
+ * exceptions go to the plugin's log buffer (`lany plugin logs`), and `lany plugin dev inspect`
  * opens DevTools for its live guests.
  */
 
@@ -54,7 +54,7 @@ export function setPluginFrameGuestLogSink(next: PluginFrameLogSink | null): voi
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** `orca-plugin-frame://<key>/src/panel.tsx?rev=…` becomes `src/panel.tsx`, in stack traces too. */
+/** `lany-plugin-frame://<key>/src/panel.tsx?rev=…` becomes `src/panel.tsx`, in stack traces too. */
 export function shortenPluginFrameUrls(text: string, frameKey: string): string {
   const origin = new RegExp(
     `${escapeRegExp(pluginFrameOrigin(frameKey))}/([^\\s?#):]*)(?:[?#][^\\s:)]*)?`,
@@ -89,7 +89,7 @@ const ORCA_STACK_FRAME = new RegExp(`^\\s+at (?:.*\\()?${PLUGIN_FRAME_RESERVED_S
 // `at Array.forEach (<anonymous>)`, `at new Promise (<anonymous>)`: engine frames with no source.
 const SOURCELESS_STACK_FRAME = /^\s+at (?:.*\((?:<anonymous>|native)\)|<anonymous>|native)\s*$/
 
-/** Drops stack lines inside Lany Agent's guest runtime (`__orca/orca-runtime.mjs`) and the engine's. */
+/** Drops stack lines inside Lany Agent's guest runtime (`__orca/lany-runtime.mjs`) and the engine's. */
 export function withoutOrcaStackFrames(text: string): string {
   return text
     .split('\n')
@@ -244,7 +244,7 @@ export function openPluginFrameGuestDevTools(pluginKey: string): number {
   return opened
 }
 
-/** The plugin's live guests, for `orca plugin shot` to wait on the one it captures. */
+/** The plugin's live guests, for `lany plugin shot` to wait on the one it captures. */
 export function livePluginFrameGuests(pluginKey: string): WebContents[] {
   return [...(guestsByPlugin.get(pluginKey) ?? [])].filter((guest) => !guest.isDestroyed())
 }

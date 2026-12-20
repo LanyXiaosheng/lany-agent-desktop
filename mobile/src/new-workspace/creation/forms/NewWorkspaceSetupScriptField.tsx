@@ -43,7 +43,7 @@ export function NewWorkspaceSetupScriptField({
         <Text style={styles.setupLabel}>
           {t('components.newWorkspaceSetupScriptField.label', 'Setup script')}
         </Text>
-        {source === 'orca.yaml' ? <Text style={styles.setupSource}>orca.yaml</Text> : null}
+        {source === 'lany.yaml' ? <Text style={styles.setupSource}>lany.yaml</Text> : null}
       </View>
       <ListGroup>
         {runPolicy === 'ask' ? (

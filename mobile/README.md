@@ -225,7 +225,7 @@ AAB and validates it with Play (`validate_only`); nothing is released.
 Play rejects a versionCode it has seen, so bump `expo.android.versionCode` for every release. The
 upload fails before anything is published when the bump is missing.
 
-The app checks who installed it at runtime (`modules/orca-play-store-presence`). Installed by the
+The app checks who installed it at runtime (`modules/lany-play-store-presence`). Installed by the
 Play Store, it shows no GitHub update card and no "Check for updates" row. Otherwise it checks
 GitHub for `android-v` releases. The retired `com.stably.orca.mobile` app checks `mobile-android-v`.
 

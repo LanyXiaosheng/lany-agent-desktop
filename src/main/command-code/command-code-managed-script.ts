@@ -28,7 +28,7 @@ export function buildCommandCodeManagedScript(
       ':sourceEndpointByPort',
       'if not defined APPDATA exit /b 0',
       // CALL reparses arguments, so pass paths through variables and read the port without a child cmd.
-      'set "ORCA_COMMAND_CODE_ENDPOINT_DIR=%APPDATA%\\orca-dev\\agent-hooks"',
+      'set "ORCA_COMMAND_CODE_ENDPOINT_DIR=%APPDATA%\\lany-dev\\agent-hooks"',
       'call :scanEndpointDir',
       // Per-worktree profiles live one level down; FOR /R needs a literal root.
       'if not defined ORCA_AGENT_HOOK_TOKEN if exist "%APPDATA%\\orca-dev-wt" for /d %%D in ("%APPDATA%\\orca-dev-wt\\*") do (',
@@ -113,10 +113,10 @@ export function buildCommandCodeManagedScript(
     '# Recover stripped token metadata by matching the preserved loopback port.',
     'if [ -z "$ORCA_AGENT_HOOK_TOKEN" ] && [ -n "$ORCA_AGENT_HOOK_PORT" ]; then',
     '  for endpoint in \\',
-    '    "$HOME/Library/Application Support/orca-dev/agent-hooks"/*/endpoint.env \\',
-    '    "$HOME/Library/Application Support/orca-dev/agent-hooks/endpoint.env" \\',
-    '    "${XDG_CONFIG_HOME:-$HOME/.config}/orca-dev/agent-hooks"/*/endpoint.env \\',
-    '    "${XDG_CONFIG_HOME:-$HOME/.config}/orca-dev/agent-hooks/endpoint.env" \\',
+    '    "$HOME/Library/Application Support/lany-dev/agent-hooks"/*/endpoint.env \\',
+    '    "$HOME/Library/Application Support/lany-dev/agent-hooks/endpoint.env" \\',
+    '    "${XDG_CONFIG_HOME:-$HOME/.config}/lany-dev/agent-hooks"/*/endpoint.env \\',
+    '    "${XDG_CONFIG_HOME:-$HOME/.config}/lany-dev/agent-hooks/endpoint.env" \\',
     '    "$HOME/Library/Application Support/orca-dev-wt"/*/agent-hooks/*/endpoint.env \\',
     '    "${XDG_CONFIG_HOME:-$HOME/.config}/orca-dev-wt"/*/agent-hooks/*/endpoint.env \\',
     '    "$HOME/Library/Application Support/orca/agent-hooks/endpoint.env" \\',

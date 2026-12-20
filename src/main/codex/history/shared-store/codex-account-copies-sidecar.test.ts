@@ -43,7 +43,7 @@ describe('codex account copies sidecar link safety', () => {
     store = join(root, 'codex')
     mkdirSync(home, { recursive: true })
     mkdirSync(store, { recursive: true })
-    writeFileSync(join(home, '.orca-managed-home'), 'acct-1\n')
+    writeFileSync(join(home, '.lany-managed-home'), 'acct-1\n')
   })
 
   afterEach(() => {
@@ -58,7 +58,7 @@ describe('codex account copies sidecar link safety', () => {
 
     symlinkSync(quietTarget, join(home, '.orca-history-copies-quiet'))
     symlinkSync(addedTarget, join(home, '.orca-history-copies-kept.added.jsonl'))
-    symlinkSync(keptTarget, join(home, '.orca-history-copies-kept.json'))
+    symlinkSync(keptTarget, join(home, '.lany-history-copies-kept.json'))
     symlinkSync(oversizedTarget, join(home, '.orca-history-copies-oversized.json'))
 
     expect(skipQuietHome(home)).toBe(false)
@@ -87,7 +87,7 @@ describe('codex account copies sidecar link safety', () => {
     expect(lstatSync(join(home, '.orca-history-copies-kept.added.jsonl')).isSymbolicLink()).toBe(
       true
     )
-    expect(lstatSync(join(home, '.orca-history-copies-kept.json')).isSymbolicLink()).toBe(true)
+    expect(lstatSync(join(home, '.lany-history-copies-kept.json')).isSymbolicLink()).toBe(true)
     expect(lstatSync(join(home, '.orca-history-copies-oversized.json')).isSymbolicLink()).toBe(true)
   })
 
@@ -99,7 +99,7 @@ describe('codex account copies sidecar link safety', () => {
 
     linkSync(quietTarget, join(home, '.orca-history-copies-quiet'))
     linkSync(addedTarget, join(home, '.orca-history-copies-kept.added.jsonl'))
-    linkSync(keptTarget, join(home, '.orca-history-copies-kept.json'))
+    linkSync(keptTarget, join(home, '.lany-history-copies-kept.json'))
     linkSync(oversizedTarget, join(home, '.orca-history-copies-oversized.json'))
 
     expect(skipQuietHome(home)).toBe(false)
@@ -131,7 +131,7 @@ describe('codex account copies sidecar link safety', () => {
   })
 
   it('uses random exclusive temp staging and leaves pre-existing temp files untouched', () => {
-    const recordPath = join(home, '.orca-history-copies-kept.json')
+    const recordPath = join(home, '.lany-history-copies-kept.json')
     const victim = put(join(root, 'temp-victim.txt'), 'do not overwrite')
     const predictableTmp = `${recordPath}.${process.pid}.tmp`
     symlinkSync(victim, predictableTmp)
@@ -142,14 +142,14 @@ describe('codex account copies sidecar link safety', () => {
     expect(lstatSync(predictableTmp).isSymbolicLink()).toBe(true)
     expect(readKeptCopies(home).differs).toEqual({ 'new/a.jsonl': 'key-a' })
 
-    const collidingTmp = put(join(home, '.orca-history-copies-kept.json.colliding.tmp'), 'existing')
+    const collidingTmp = put(join(home, '.lany-history-copies-kept.json.colliding.tmp'), 'existing')
     expect(replaceSidecarFile(recordPath, '{"version":2,"differs":{}}\n', collidingTmp)).toBe(false)
     expect(readFileSync(collidingTmp, 'utf8')).toBe('existing')
     expect(readKeptCopies(home).differs).toEqual({ 'new/a.jsonl': 'key-a' })
   })
 
   it('enforces maxBytes on read and does not block on a FIFO sidecar', () => {
-    const exact = put(join(home, '.orca-history-copies-kept.json'), '1234')
+    const exact = put(join(home, '.lany-history-copies-kept.json'), '1234')
     expect(readSidecarFile(exact, 4)).toBe('1234')
     expect(readSidecarFile(exact, 3)).toBeNull()
 

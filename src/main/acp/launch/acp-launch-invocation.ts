@@ -56,7 +56,7 @@ export type AcpStructuredLaunch = StructuredAgentCommand &
     orcaMcpServerNames?: readonly string[]
     /** Whether this launch runs in a bot home (tracks Antigravity MCP scope even when empty). */
     botScopedMcp?: true
-    /** True only when the non-bot host MCP config file and `.orca` directory are absent (`ENOENT`). */
+    /** True only when the non-bot host MCP config file and `.lany` directory are absent (`ENOENT`). */
     hostMcpConfigAbsent?: true
     /** Carries grants that end with this app (a bot's tool-relay token), so it can't outlive it. */
     appBoundGrants?: true

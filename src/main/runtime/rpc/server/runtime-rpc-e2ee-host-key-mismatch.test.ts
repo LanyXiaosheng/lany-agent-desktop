@@ -27,7 +27,7 @@ import { DesktopMobileE2EEV2Session } from '../mobile/e2ee/mobile-e2ee-v2-deskto
 import { writeNewE2EEKeypair } from './pairing/e2ee-keypair'
 import { defineStreamingMethod } from '../core'
 import { STATUS_METHODS } from '../methods/host-management/status'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 import { OrcaRuntimeRpcServer } from './runtime-rpc'
 
 const METHODS = [
@@ -115,7 +115,7 @@ it('classifies a rotated host key as host_key_mismatch across direct transports 
   const freshConnection = pairedRuntimeConnectionFromOffer(parsePairingCode(freshOffer.pairingUrl)!)
   const stalePinnedConnection = { ...savedConnection, endpoint: freshConnection.endpoint }
 
-  // 1. Latched client dialing rotated server via own-socket request (`orca status`).
+  // 1. Latched client dialing rotated server via own-socket request (`lany status`).
   expectHostKeyMismatch(
     await sendRemoteRuntimeRequestOnOwnSocket(
       stalePinnedConnection,

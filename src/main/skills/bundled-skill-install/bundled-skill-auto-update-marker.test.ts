@@ -93,7 +93,7 @@ describe('automatic update digest marker', () => {
       // stage left over (a recovery keep), and the canonical link that retires the former name.
       await writeCopy(home.shared, other)
       await writeCopy(former, NEW_TEXT)
-      await mkdir(join(dirname(home.claude), `.${ALIAS}.orca-stage-abc`), { recursive: true })
+      await mkdir(join(dirname(home.claude), `.${ALIAS}.lany-stage-abc`), { recursive: true })
       const input = {
         ...serviceInput(home, { agents: ['claude'], installedOnly: true }),
         sources: [{ ...NEW_SOURCE, aliases: [ALIAS] }]
@@ -145,7 +145,7 @@ describe('automatic update digest marker', () => {
       await linkDirectory(home.shared, home.claude)
     }
     await writeCopy(former, NEW_TEXT)
-    await mkdir(join(dirname(home.claude), `.${ALIAS}.orca-stage-abc`), { recursive: true })
+    await mkdir(join(dirname(home.claude), `.${ALIAS}.lany-stage-abc`), { recursive: true })
     const input = {
       ...serviceInput(home, { agents: ['claude'], installedOnly: true }),
       sources: [{ ...NEW_SOURCE, aliases: [ALIAS] }]

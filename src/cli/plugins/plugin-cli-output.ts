@@ -26,11 +26,11 @@ export function resolveLocalPluginPath(
   value: string,
   command: string
 ): string {
-  rejectRemoteSelectionFlags(ctx.flags, `orca plugin ${command}; it works on local files`)
+  rejectRemoteSelectionFlags(ctx.flags, `lany plugin ${command}; it works on local files`)
   if (process.env.ORCA_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
-      `orca plugin ${command} works on the files of the machine that runs it, but this shell forwards orca to the Lany Agent host. Write and check the plugin files on this machine directly, or run the command on the Lany Agent host.`
+      `lany plugin ${command} works on the files of the machine that runs it, but this shell forwards lany to the Lany Agent host. Write and check the plugin files on this machine directly, or run the command on the Lany Agent host.`
     )
   }
   return isAbsolute(value) ? value : resolve(ctx.cwd, value)

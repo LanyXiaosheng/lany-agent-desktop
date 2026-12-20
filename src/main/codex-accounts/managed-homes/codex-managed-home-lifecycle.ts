@@ -45,7 +45,7 @@ const KEEP_ON_REMOVAL_SCRIPT = [
   'home=$1',
   'kept() {',
   '  case "${1##*/}" in',
-  '    *.orca-profile-merge) return 0 ;;',
+  '    *.lany-profile-merge) return 0 ;;',
   `    ${KEPT_HISTORY.join(' | ')}) return 0 ;;`,
   `    *.sqlite | *.sqlite-wal | *.sqlite-shm) [ -f "$home/${HISTORY_CLEANUP_MANIFEST}" ] ;;`,
   '    *) return 1 ;;',
@@ -120,7 +120,7 @@ export class CodexManagedHomeLifecycle {
     const managedHomePath = join(this.paths.getRoot(), accountId, 'home')
     mkdirSync(managedHomePath, { recursive: true })
     // Cleanup requires this ownership marker before deleting the home.
-    writeFileSync(join(managedHomePath, '.orca-managed-home'), `${accountId}\n`, 'utf-8')
+    writeFileSync(join(managedHomePath, '.lany-managed-home'), `${accountId}\n`, 'utf-8')
     return {
       managedHomePath: await this.paths.assert(managedHomePath, accountId),
       managedHomeRuntime: 'host',
@@ -250,7 +250,7 @@ export class CodexManagedHomeLifecycle {
     }
 
     const linuxPath = `${home.replace(/\/$/, '')}/.local/share/orca/codex-accounts/${accountId}/home`
-    const markerPath = `${linuxPath}/.orca-managed-home`
+    const markerPath = `${linuxPath}/.lany-managed-home`
     const created = await runWslProcess({
       distro,
       loginPath: 'none',
@@ -296,8 +296,8 @@ export class CodexManagedHomeLifecycle {
           'test -n "$candidate_real"',
           'test -n "$managed_root_real"',
           'case "$candidate_real" in "$managed_root_real"/*/home) ;; *) exit 0 ;; esac',
-          'test -f "$candidate_real/.orca-managed-home"',
-          'test "$(cat "$candidate_real/.orca-managed-home")" = "$expected_marker"',
+          'test -f "$candidate_real/.lany-managed-home"',
+          'test "$(cat "$candidate_real/.lany-managed-home")" = "$expected_marker"',
           'rm -rf -- "$candidate_real"',
           'parent_dir=$(dirname -- "$candidate_real")',
           'case "$parent_dir" in "$managed_root_real"/*) rmdir -- "$parent_dir" 2>/dev/null || true ;; esac'

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { ORCA_CLOUD_LARK_CONNECTOR_FLAG } from '../../shared/orca-profiles/orca-cloud-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../shared/orca-profiles/orca-profiles'
+import { ORCA_CLOUD_LARK_CONNECTOR_FLAG } from '../../shared/lany-profiles/lany-cloud-capabilities'
+import { createDefaultLocalOrcaProfile } from '../../shared/lany-profiles/lany-profiles'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
-} from '../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../lany-profiles/cloud-auth/active-team-capabilities'
 import { larkConnectorOn, onLarkConnectorSwitched } from './lark-switch'
 
 const identity = {

@@ -1,5 +1,5 @@
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/lany-session-address'
+import type { OrcaRuntimeService } from '../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import {
   clearFollowUpMail,

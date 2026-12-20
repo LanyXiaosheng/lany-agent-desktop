@@ -23,7 +23,7 @@ import { structuredSessionSlashCommands } from '../../../../../../src/shared/age
 import {
   NATIVE_CHAT_RESUME_COMMAND,
   withNativeChatOrcaCommands
-} from '../../../../../../src/shared/native-chat/input/commands/native-chat-orca-commands'
+} from '../../../../../../src/shared/native-chat/input/commands/native-chat-lany-commands'
 import {
   isNativeChatSideChatCommand,
   withNativeChatSideChatCommands

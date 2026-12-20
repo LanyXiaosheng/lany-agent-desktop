@@ -1,6 +1,6 @@
 /** Classify legacy relay installs (≤1.4.224) left by older clients; Lany Agent no longer builds/deploys them. Retire this inventory with the host census. */
-import { ORCAD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
-import { OPENCODE_SQLITE_READER_FILENAME } from '../../../../shared/remote-runtime/orcad-distribution/remote-bundle-artifacts'
+import { ORCAD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { OPENCODE_SQLITE_READER_FILENAME } from '../../../../shared/remote-runtime/lanyd-distribution/remote-bundle-artifacts'
 
 type RelayArtifact = {
   filename: string

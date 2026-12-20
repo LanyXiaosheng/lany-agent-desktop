@@ -30,7 +30,7 @@ type Step = (attempt: SentAttempt) => unknown
 
 /** The command line a worker ran, as RuntimeClient records it for recovery. */
 const ORIGINAL_ARGV = [
-  '/usr/local/bin/orca',
+  '/usr/local/bin/lany',
   'orchestration',
   'send',
   '--from',
@@ -248,7 +248,7 @@ async function expectTimeoutGuidance(
       recovery: {
         disposition: 'outcome_unknown',
         queryCommand: [
-          '/usr/local/bin/orca',
+          '/usr/local/bin/lany',
           'orchestration',
           'request-show',
           '--request',

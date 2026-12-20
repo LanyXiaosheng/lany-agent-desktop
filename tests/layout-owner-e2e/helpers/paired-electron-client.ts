@@ -20,7 +20,7 @@ import {
   createElectronHomeIsolation
 } from './electron-home-isolation'
 import { retryTransientMainEvaluate } from './electron-main-evaluate-retry'
-import { forwardElectronProcessLogs } from './orca-app'
+import { forwardElectronProcessLogs } from './lany-app'
 import {
   replaceRuntimePairingInPlace,
   type SameIdPairingReplacement
@@ -196,7 +196,7 @@ export async function launchPairedElectronClient(
       ...completed,
       ui: { ...completed.ui, contextualToursSeenIds: seenContextualTourIds }
     }
-    writeFileSync(path.join(userDataDir, 'orca-data.json'), `${JSON.stringify(profile, null, 2)}\n`)
+    writeFileSync(path.join(userDataDir, 'lany-data.json'), `${JSON.stringify(profile, null, 2)}\n`)
   }
   const { ELECTRON_RUN_AS_NODE: _unused, ...cleanEnv } = process.env
   void _unused

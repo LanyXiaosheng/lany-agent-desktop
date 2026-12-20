@@ -1,5 +1,5 @@
 // Strict check of plugin manifests and catalogs, for authors and catalog CI.
-// Usage: node config/scripts/validate-plugin-files.mjs <plugin dir | orca-plugin.json | orca-catalog.json>...
+// Usage: node config/scripts/validate-plugin-files.mjs <plugin dir | lany-plugin.json | lany-catalog.json>...
 // For a plugin directory in a Git repository it also prints the catalog release entry for the
 // committed HEAD, with the `source.path` to list when the plugin is not the repository root.
 import { createHash } from 'node:crypto'
@@ -15,7 +15,7 @@ const { validatePluginFile, pluginManifestWarnings, parsePluginFileText } = load
   'installation/plugin-file-validation.ts'
 )
 const { parsePluginManifest } = loadPluginSchemaModule('manifest/plugin-manifest.ts')
-// Why the CLI's main entry: `orca plugin validate` and `release-entry` run these same checks, and
+// Why the CLI's main entry: `lany plugin validate` and `release-entry` run these same checks, and
 // the printed contentHash must be what Lany Agent computes at install.
 const { pluginCatalogReleaseForHead } = loadPluginSchemaModule(
   '../../main/plugins/catalog/plugin-catalog-release-entry.ts'
@@ -23,11 +23,11 @@ const { pluginCatalogReleaseForHead } = loadPluginSchemaModule(
 const { validateDeclaredPluginArtifacts, validatePluginInstallContent } = loadPluginSchemaModule(
   '../../main/plugins/artifacts/plugin-artifact-validation.ts'
 )
-// Why shared: `orca plugin validate` runs these same host-call checks.
+// Why shared: `lany plugin validate` runs these same host-call checks.
 const { validatePluginHostCalls } = loadPluginSchemaModule(
   '../../main/plugins/artifacts/plugin-host-call-validation.ts'
 )
-// Why shared: `orca plugin validate` runs these same strict artifact checks.
+// Why shared: `lany plugin validate` runs these same strict artifact checks.
 const { strictPluginArtifactErrors, strictPluginArtifactWarnings } = loadPluginSchemaModule(
   'authoring/plugin-strict-artifact-checks.ts'
 )
@@ -71,7 +71,7 @@ async function installContentErrors(root, manifest) {
 const targets = process.argv.slice(2)
 if (targets.length === 0) {
   console.error(
-    'usage: validate-plugin-files <plugin dir | orca-plugin.json | orca-catalog.json>...'
+    'usage: validate-plugin-files <plugin dir | lany-plugin.json | lany-catalog.json>...'
   )
   process.exit(2)
 }
@@ -83,12 +83,12 @@ for (const target of targets) {
     continue
   }
   const files = statSync(target).isDirectory()
-    ? ['orca-plugin.json', 'orca-catalog.json']
+    ? ['lany-plugin.json', 'lany-catalog.json']
         .map((name) => path.join(target, name))
         .filter((file) => existsSync(file))
     : [target]
   if (files.length === 0) {
-    console.error(`${target}: no orca-plugin.json or orca-catalog.json`)
+    console.error(`${target}: no lany-plugin.json or lany-catalog.json`)
     failed = true
   }
   let manifestOk = false
@@ -114,7 +114,7 @@ for (const target of targets) {
     }
     const errors = validatePluginFile(path.basename(file), raw, readCatalogFile)
     let hostCallWarnings = []
-    if (errors.length === 0 && path.basename(file) === 'orca-plugin.json') {
+    if (errors.length === 0 && path.basename(file) === 'lany-plugin.json') {
       const { manifest } = parsePluginManifest(raw)
       errors.push(...strictPluginArtifactErrors(manifest, readPluginText(root), englishLookup()))
       errors.push(...(await installContentErrors(root, manifest)))
@@ -126,7 +126,7 @@ for (const target of targets) {
     for (const error of errors) {
       console.error(`${file}: ${error}`)
     }
-    if (errors.length === 0 && path.basename(file) === 'orca-plugin.json') {
+    if (errors.length === 0 && path.basename(file) === 'lany-plugin.json') {
       const { manifest } = parsePluginManifest(raw)
       for (const warning of [
         ...pluginManifestWarnings(raw),
@@ -139,7 +139,7 @@ for (const target of targets) {
     failed ||= errors.length > 0
     if (errors.length === 0) {
       console.log(`${file}: ok`)
-      manifestOk ||= path.basename(file) === 'orca-plugin.json'
+      manifestOk ||= path.basename(file) === 'lany-plugin.json'
     }
   }
   if (manifestOk && statSync(target).isDirectory()) {

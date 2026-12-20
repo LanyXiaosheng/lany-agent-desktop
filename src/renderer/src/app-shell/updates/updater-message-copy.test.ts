@@ -33,7 +33,7 @@ const SENT_ENGLISH: [UpdaterFailureCode, string][] = [
   ['installerStartFailed', 'Could not start the update installer. Lany Agent remains open.'],
   [
     'runningInstancesCheckFailed',
-    'Could not check for other running Lany Agent instances. Lany Agent remains open. Try again. If the check keeps failing, close the other Lany Agent instances and background orca serve servers, then quit Lany Agent to let the update install on exit. Reopen Lany Agent afterwards.'
+    'Could not check for other running Lany Agent instances. Lany Agent remains open. Try again. If the check keeps failing, close the other Lany Agent instances and background lany serve servers, then quit Lany Agent to let the update install on exit. Reopen Lany Agent afterwards.'
   ],
   [
     'serveRestartPrepareFailed',
@@ -41,7 +41,7 @@ const SENT_ENGLISH: [UpdaterFailureCode, string][] = [
   ],
   [
     'serveNotSupervised',
-    'This orca serve process was not started by an update-capable supervisor. Keep it running and update Lany Agent through its service manager.'
+    'This lany serve process was not started by an update-capable supervisor. Keep it running and update Lany Agent through its service manager.'
   ],
   [
     'serveUpdateIncomplete',

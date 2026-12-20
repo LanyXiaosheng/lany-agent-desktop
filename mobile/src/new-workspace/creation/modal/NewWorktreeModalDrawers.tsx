@@ -18,7 +18,7 @@ import { PickerListDrawer } from '../../../components/sheets/PickerListDrawer'
 import {
   OrcaHookTrustDrawer,
   type OrcaHookTrustPrompt
-} from '../../../components/hook-trust/OrcaHookTrustDrawer'
+} from '../../../components/hook-trust/LanyHookTrustDrawer'
 import { SmartWorkspaceSourceDrawer } from '../../source-selection/presentation/SmartWorkspaceSourceDrawer'
 import type { JiraSite, JiraSiteSelection } from '../../../../../src/shared/jira/jira-types'
 import type { NewWorktreeDrawerView } from './use-new-worktree-drawer-navigation'

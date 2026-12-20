@@ -131,7 +131,7 @@ const launch = (agent: TuiAgent, command: string): TerminalMcpLaunchInput => ({
 describe('the host list in an agent terminal', () => {
   it('gives an Agent Teams lead the config after the args its claude-teams subcommand forwards to claude', async () => {
     const hostFolder = await hostList()
-    const input = launch('claude-agent-teams', 'orca claude-teams --foo')
+    const input = launch('claude-agent-teams', 'lany claude-teams --foo')
     const { command, pane } = await withTerminalMcpServers(input, { relay, hostFolder })
 
     const parsed = tokenizeStartupCommand(command!, 'posix')
@@ -216,7 +216,7 @@ describe('the host list in an agent terminal', () => {
     expect(JSON.stringify(input.env)).not.toContain('hunter2')
   })
 
-  it('gives a Codex terminal the secret-env server through orca mcp exec, never its value', async () => {
+  it('gives a Codex terminal the secret-env server through lany mcp exec, never its value', async () => {
     const folder = tempDir('mcp-host-list-')
     await changeBotToolEntries(folder, () => [
       {

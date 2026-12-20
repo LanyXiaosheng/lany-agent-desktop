@@ -211,9 +211,9 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
     expect(parentCompose).toBe('version: "3.9"\n')
   })
 
-  it('preserves user files in .orca after the last checkout is removed', async () => {
+  it('preserves user files in .lany after the last checkout is removed', async () => {
     const taskFolderRoot = await createTempDir('orca-plain-notes-')
-    const notes = path.join(taskFolderRoot, '.orca', 'notes.md')
+    const notes = path.join(taskFolderRoot, '.lany', 'notes.md')
     await fs.mkdir(path.dirname(notes))
     await fs.writeFile(notes, 'draft')
     await cleanupCompanionMembersForWorktree({

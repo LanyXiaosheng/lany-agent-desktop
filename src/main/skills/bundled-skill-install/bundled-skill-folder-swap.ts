@@ -1,6 +1,6 @@
-export const BUNDLED_SKILL_STAGE_MARKER = '.orca-stage-'
+export const BUNDLED_SKILL_STAGE_MARKER = '.lany-stage-'
 
-export const BUNDLED_SKILL_OLD_MARKER = '.orca-old-'
+export const BUNDLED_SKILL_OLD_MARKER = '.lany-old-'
 
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, join } from 'node:path'
@@ -34,10 +34,16 @@ export class BundledSkillReplaceRestoreError extends Error {
 }
 
 export function bundledSkillSiblingKind(name: string, entryName: string): 'stage' | 'old' | null {
-  if (entryName.startsWith(`.${name}${BUNDLED_SKILL_STAGE_MARKER}`)) {
+  if (
+    entryName.startsWith(`.${name}${BUNDLED_SKILL_STAGE_MARKER}`) ||
+    entryName.startsWith(`.${name}.orca-stage-`)
+  ) {
     return 'stage'
   }
-  return entryName.startsWith(`.${name}${BUNDLED_SKILL_OLD_MARKER}`) ? 'old' : null
+  return entryName.startsWith(`.${name}${BUNDLED_SKILL_OLD_MARKER}`) ||
+    entryName.startsWith(`.${name}.orca-old-`)
+    ? 'old'
+    : null
 }
 
 function siblingPath(target: string, marker: string): string {
@@ -104,7 +110,7 @@ async function putBackRefusedCopy(
 
 /** Backups stay outside skill roots (agents would load them) and projects (they would pollute repos). */
 export function bundledSkillBackupDirectory(homeDirectory: string): string {
-  return join(homeDirectory, '.agents', '.orca-skill-backups')
+  return join(homeDirectory, '.agents', '.lany-skill-backups')
 }
 
 export function bundledSkillBackupPath(homeDirectory: string, name: string): string {
@@ -118,7 +124,7 @@ export async function removeBundledSkillSibling(
   path: string
 ): Promise<void> {
   const name = basename(path)
-  const owner = /^\.(.+?)\.orca-(?:stage|old)-/u.exec(name)?.[1]
+  const owner = /^\.(.+?)\.(?:orca|lany)-(?:stage|old)-/u.exec(name)?.[1]
   if (!owner || !bundledSkillSiblingKind(owner, name)) {
     throw new Error(`bundled-skill-refused-delete: ${path}`)
   }
@@ -162,7 +168,7 @@ export async function putBundledSkillFolder(
   }
 }
 
-/** POSIX cannot replace a nonempty directory atomically; an interrupted two-rename update leaves .orca-old for the next plan to restore. Return old copy for rechecking. */
+/** POSIX cannot replace a nonempty directory atomically; an interrupted two-rename update leaves .lany-old for the next plan to restore. Return old copy for rechecking. */
 export async function swapBundledSkillFolder(
   filesystem: BundledSkillFilesystem,
   target: string,
@@ -188,7 +194,7 @@ export async function swapBundledSkillFolder(
   return old
 }
 
-/** Back up the foreign object itself before replacement; never put user content in disposable .orca-old siblings. */
+/** Back up the foreign object itself before replacement; never put user content in disposable .lany-old siblings. */
 export async function replaceBundledSkillPath(
   filesystem: BundledSkillFilesystem,
   target: string,

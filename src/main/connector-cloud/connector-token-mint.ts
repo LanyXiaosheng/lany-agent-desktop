@@ -3,15 +3,15 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { mainSessionFetch } from '../network/main-session-fetch'
 import { isBackgroundRefreshSuspended } from '../power/system-power-lifecycle'
-import type { OrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import type { OrcaCloudSession } from '../orca-profiles/cloud-session/profile-cloud-session-store'
+import type { OrcaCloudAuthConfig } from '../lany-profiles/cloud-auth/profile-cloud-auth-config'
+import type { OrcaCloudSession } from '../lany-profiles/cloud-session/profile-cloud-session-store'
 import {
   readFreshOrcaCloudSession,
   refreshAfterRejectedAccessToken,
   runWithFreshOrcaCloudSession
-} from '../orca-profiles/cloud-session/profile-cloud-session-refresh'
-import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
-import type { OrcaCloudWakeToken } from '../orca-profiles/cloud-session/profile-cloud-session-exchange'
+} from '../lany-profiles/cloud-session/profile-cloud-session-refresh'
+import { ensureActiveOrcaProfile } from '../lany-profiles/profile-index-store'
+import type { OrcaCloudWakeToken } from '../lany-profiles/cloud-session/profile-cloud-session-exchange'
 import { loadOrCreateHostInstallationId } from '../runtime/hosts/platform-probe/host-descriptor'
 import {
   requestConnector,

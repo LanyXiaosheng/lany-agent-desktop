@@ -11,11 +11,11 @@ import {
   isOrcaSessionId,
   parseOrcaSessionAddress,
   type OrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../shared/agent-session/identity/lany-session-address'
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
 import { botNotFound, isBotRequestPurpose } from '../../../../../bots/bot-request-policy'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../lany-runtime'
 import type { Bot } from '../../../../../../shared/bot-types'
 import { resolveItem } from '../../bots-items-write-support'
 import { botChatMailReach, botChatTakingMail } from '../../bots-chats'
@@ -135,7 +135,7 @@ async function chatForItem(
   if (record.ownerBotId !== bot.id) {
     throw new OrchestrationError(
       'invalid_argument',
-      `Item ${record.number} is not ${bot.name}'s, so pick one that \`orca bot item list --bot ${quotePosixDoubleQuotedUnlessPlain(bot.name)}\` lists.`
+      `Item ${record.number} is not ${bot.name}'s, so pick one that \`lany bot item list --bot ${quotePosixDoubleQuotedUnlessPlain(bot.name)}\` lists.`
     )
   }
   return (await botChatTakingMail(runtime, bot, record.chatId)) ? record.chatId : undefined
@@ -169,13 +169,13 @@ export async function botChatAddress(
 ): Promise<OrcaSessionAddress> {
   const bot = addressedBot(runtime, to, '--chat')
   await runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
-  // `orca bot chats` prints `chat:<id>`; the bare id and a session address name it too.
+  // `lany bot chats` prints `chat:<id>`; the bare id and a session address name it too.
   const id = chat.startsWith('chat:') ? chat.slice('chat:'.length) : chat
   const sessionId = parseOrcaSessionAddress(id) ?? (isOrcaSessionId(id) ? id : null)
   if (!sessionId || botOfSession(runtime.bots, sessionId)?.id !== bot.id) {
     return refuse({
       code: 'bot_chat_not_found',
-      message: `${bot.name} has no chat ${chat}, so pick one that \`orca bot chats --bot ${quotePosixDoubleQuotedUnlessPlain(bot.name)}\` lists.`
+      message: `${bot.name} has no chat ${chat}, so pick one that \`lany bot chats --bot ${quotePosixDoubleQuotedUnlessPlain(bot.name)}\` lists.`
     })
   }
   return formatOrcaSessionAddress(sessionId)

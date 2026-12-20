@@ -11,7 +11,7 @@ import {
   WORKSPACE_CLEANUP_RULE_KEYS
 } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 
-/** Repos whose checkouts this process owns; a host served by its own orcad is that server's to clean. */
+/** Repos whose checkouts this process owns; a host served by its own lanyd is that server's to clean. */
 export function listWorkspaceCleanupOwnedRepos(store: RuntimeStore): Map<string, Repo> {
   const repos = new Map<string, Repo>()
   for (const repo of runtimeVisibleRepos(store)) {

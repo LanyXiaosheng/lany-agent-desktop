@@ -193,7 +193,7 @@ export class PluginPanelBridge {
     return json.data
   }
 
-  /** `orca.panels.post`: dropped (and logged) past the plugin's size and rate budget. */
+  /** `lany.panels.post`: dropped (and logged) past the plugin's size and rate budget. */
   onWorkerPost(pluginKey: string, post: PluginWorkerPanelPost): void {
     const budget = this.postBudget(pluginKey)
     const size = measureStructuredCloneMessage(post.payload ?? null, PLUGIN_PANEL_POST_MAX_BYTES)
@@ -203,7 +203,7 @@ export class PluginPanelBridge {
         refusal === 'rate_limited'
           ? 'too many posts'
           : `payload ${panelRefusalReason(size.refusal) ?? `over ${PLUGIN_PANEL_POST_MAX_BYTES / 1024} KiB`}`
-      this.deps.log(pluginKey)(`orca.panels.post("${post.event}") dropped: ${reason}`)
+      this.deps.log(pluginKey)(`lany.panels.post("${post.event}") dropped: ${reason}`)
       return
     }
     const push: PluginPanelPush = {

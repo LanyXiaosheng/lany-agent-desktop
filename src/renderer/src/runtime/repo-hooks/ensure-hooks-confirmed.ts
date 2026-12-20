@@ -4,16 +4,16 @@ import type { AppState } from '@/store/types'
 import type {
   OrcaHooks,
   PersistedTrustedOrcaHooks
-} from '../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../shared/workspace-setup/lany-yaml-hook-types'
 import {
   isPairedRuntimeHostId,
   readPairedHostOrcaHookTrust,
   reposForPairedHookTrustHost
-} from './remote-orca-hook-trust'
+} from './remote-lany-hook-trust'
 import { resolveHookCommandSourcePolicy } from '../../../../shared/workspace-setup/hooks/hook-command-source-policy'
-import { getSetupTrustContent } from '../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
-import { hashOrcaHookScript } from './orca-hook-trust'
-import type { OrcaHookTrustKind } from '../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+import { getSetupTrustContent } from '../../../../shared/workspace-setup/hooks/lany-hook-setup-config'
+import { hashOrcaHookScript } from './lany-hook-trust'
+import type { OrcaHookTrustKind } from '../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 import { getVmRecipeTrustContent } from './vm-recipe-trust-content'
 import type { SetupHooksCreateSource } from '../../../../shared/worktree/setup-hooks-create-source'
 import { getIssueCommandTrustContent, isUserOwnedIssueCommand } from './issue-command-trust-content'
@@ -115,7 +115,7 @@ export function confirmCreatedWorktreeSetupContent(
   })
 }
 
-/** Prompt to review and approve a repo's orca.yaml script from a post-delete toast or settings. */
+/** Prompt to review and approve a repo's lany.yaml script from a post-delete toast or settings. */
 export function reviewOrcaYamlApproval(
   getState: () => AppState,
   repoId: string,
@@ -173,7 +173,7 @@ export function reviewOrcaYamlApproval(
       if (result === HOOK_TRUST_ABORTED || signal?.aborted) {
         return skipHookApproval('cancelled')
       }
-      // Why: malformed or empty orca.yaml returns status='ok' with hasHooks=true, hooks=null; fail closed on Approve.
+      // Why: malformed or empty lany.yaml returns status='ok' with hasHooks=true, hooks=null; fail closed on Approve.
       if (result.status === 'error' || (result.hasHooks && !result.hooks)) {
         return skipHookApproval('inspection-failed')
       }
@@ -214,7 +214,7 @@ export async function ensureHooksApproved(
   runtimeOwnerEnvironmentId?: string | null,
   isCancelled: () => boolean = NEVER_CANCEL_TRUST_CHECK,
   signal?: AbortSignal,
-  /** Setup for a create: read orca.yaml at the ref it checks out, not the project checkout. */
+  /** Setup for a create: read lany.yaml at the ref it checks out, not the project checkout. */
   createSource?: SetupHooksCreateSource,
   context: HookTrustContext = 'workspace'
 ): Promise<HookTrustApproval> {

@@ -50,9 +50,9 @@ describe('supervised pairing redaction', () => {
       written.push(String(chunk))
       return true
     })
-    redactingSpawn(spawn)({ program: 'orca', stdio: ['inherit', 'inherit', 'inherit', 'ipc'] })
+    redactingSpawn(spawn)({ program: 'lany', stdio: ['inherit', 'inherit', 'inherit', 'ipc'] })
     expect(spawn).toHaveBeenCalledWith({
-      program: 'orca',
+      program: 'lany',
       stdio: ['inherit', 'pipe', 'inherit', 'ipc']
     })
     const drained = once(stdout, 'end')

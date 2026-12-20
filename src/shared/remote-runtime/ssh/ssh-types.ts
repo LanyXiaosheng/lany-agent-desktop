@@ -1,5 +1,5 @@
 import type { SshPendingPtyKill } from './ssh-pending-pty-kill'
-import type { OrcadSshProvisioningIntent } from '../orcad-lifecycle/orcad-ssh-provisioning'
+import type { OrcadSshProvisioningIntent } from '../lanyd-lifecycle/lanyd-ssh-provisioning'
 import type { NodeDistMirrorAttempt } from '../../node-runtime/node-dist-mirror'
 
 export const MIN_SSH_RELAY_GRACE_PERIOD_SECONDS = 60
@@ -83,7 +83,7 @@ export type SshTarget = {
   generation?: number
   /** Main-owned provisioning intent; never fall back to a relay while it exists. */
   orcadProvisioning?: OrcadSshProvisioningIntent
-  /** Main-owned: managed orcad can't run on this host; retried once this app version changes. */
+  /** Main-owned: managed lanyd can't run on this host; retried once this app version changes. */
   managedServerUnavailable?: { reason: string; appVersion: string }
   /** Retired with the move offer (hosts convert on connect); kept so a downgraded build doesn't re-offer. */
   managedServerMoveOffered?: { appVersion: string }
@@ -287,7 +287,7 @@ export type SshManagedServerLinkedProject = {
   automations: number
 }
 
-/** A managed server that did not answer and was not proven serving, with why (and orcad.log's tail). */
+/** A managed server that did not answer and was not proven serving, with why (and lanyd.log's tail). */
 export type SshManagedServerServingNote = { state: 'unverifiable'; detail: string }
 
 export const SSH_MANAGED_SERVER_RELAY_REASONS = [
@@ -320,7 +320,7 @@ export type SshManagedServerStatus =
       launchSessionEnded?: true
     }
   | { kind: 'setting-up'; phase: (typeof SSH_MANAGED_SERVER_PHASES)[number] }
-  /** `detail` names the blocker for a refusal, or why orcad can't run on the host. */
+  /** `detail` names the blocker for a refusal, or why lanyd can't run on the host. */
   | {
       kind: 'relay'
       reason: SshManagedServerRelayReason

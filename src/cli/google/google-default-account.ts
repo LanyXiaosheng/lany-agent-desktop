@@ -1,4 +1,4 @@
-// `orca google default`: the account Google commands and automation rules use when they name none.
+// `lany google default`: the account Google commands and automation rules use when they name none.
 import type { GoogleStatusView } from '../../shared/google/google-connect-types'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getPresentStringFlag } from '../arguments/flags'
@@ -9,7 +9,7 @@ import { caller, prepare } from './google'
 
 export const GOOGLE_DEFAULT_HANDLERS: Record<string, CommandHandler> = {
   'google default': async (ctx) => {
-    prepare(ctx, 'orca google default')
+    prepare(ctx, 'lany google default')
     const account = getPresentStringFlag(ctx.flags, 'account')
     if (account) {
       const result = await ctx.client.call<{ defaultAccount: string }>('google.default.set', {

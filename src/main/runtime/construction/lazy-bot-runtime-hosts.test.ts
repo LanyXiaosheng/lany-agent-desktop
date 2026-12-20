@@ -18,7 +18,7 @@ const room: BotGroup = {
 }
 
 async function coldRuntime() {
-  const { OrcaRuntimeService } = await import('../orca-runtime')
+  const { OrcaRuntimeService } = await import('../lany-runtime')
   const slot = await import('./bot-subsystems-slot')
   const hosts = await import('./lazy-bot-runtime-hosts')
   const quit = await import('../../startup/quit/host-shutdown-state')

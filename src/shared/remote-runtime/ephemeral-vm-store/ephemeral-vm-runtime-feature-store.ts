@@ -23,7 +23,7 @@ const EphemeralVmRuntimeFeatureEntrySchema = lazyZodSchema(() =>
       id: z.string().min(1),
       recipeId: z.string().min(1),
       createdAt: z.number().finite(),
-      recipeCheckoutMode: z.enum(['orca-worktree', 'provisioned-root']).optional(),
+      recipeCheckoutMode: z.enum(['lany-worktree', 'provisioned-root']).optional(),
       resultCheckoutMode: z.literal('provisioned-root').optional()
     })
     .strict()

@@ -148,7 +148,7 @@ function getNodeOsTrustDispatcher(ca: readonly string[]): Promise<UndiciAgent> {
   return dispatcherP
 }
 
-/** Direct fetch that attaches per-request OS CA trust on HTTPS calls when enabled for orcad. */
+/** Direct fetch that attaches per-request OS CA trust on HTTPS calls when enabled for lanyd. */
 export async function directFetchWithOsTrust(
   input: string | URL,
   init?: RequestInit,

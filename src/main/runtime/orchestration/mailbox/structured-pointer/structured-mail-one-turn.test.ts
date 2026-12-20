@@ -14,7 +14,7 @@ import {
   type AgentMessageSource
 } from '../../../../../shared/agent-session/journal/agent-session-message-source'
 import type { ChatMailPlace } from '../../../../../shared/connectors/external-conversation-link'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { isConversationReport } from '../../../../external-conversations/external-conversation-turn-opener'
 import type {
   StructuredMailboxPointerHost,
@@ -171,7 +171,7 @@ function lane(
       handle === mailbox ? { sessionId: owner(), dispatchId: null } : null,
     mailboxEnded: () => false,
     unresolvedCustody: () => 'elsewhere',
-    getCliCommand: () => 'orca',
+    getCliCommand: () => 'lany',
     senderSnapshot: () => ({ name: 'peer', agent: null }),
     host: chat.host()
   })
@@ -196,7 +196,7 @@ async function olderBuild(db: OrchestrationDb, chat: Chat): Promise<void> {
         mailboxHandle: MAILBOX,
         dispatchId: null,
         message,
-        cliCommand: 'orca',
+        cliCommand: 'lany',
         senderSnapshot: () => ({ name: 'peer', agent: null }),
         followUp: undefined,
         sessionId: SESSION

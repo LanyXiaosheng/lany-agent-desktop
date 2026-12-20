@@ -43,7 +43,7 @@ describe.skipIf(process.platform !== 'win32')('native Windows provider relay exi
         args: [script],
         cwd: dir,
         env: {},
-        ownerExecutable: join(dir, 'orca-provider-exec')
+        ownerExecutable: join(dir, 'lany-provider-exec')
       },
       'chat'
     )

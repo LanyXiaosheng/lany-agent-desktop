@@ -235,7 +235,7 @@ describe('adoptSessionToolCaller', () => {
     try {
       await mkdir(join(appDataDir, 'orca-sessions'))
       for (const [id, publishedCommand] of [
-        ['conv-path', 'C:\\Users\\alice\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'],
+        ['conv-path', 'C:\\Users\\alice\\AppData\\Local\\Programs\\orca\\resources\\bin\\lany.exe'],
         ['conv-null', null]
       ] as const) {
         await writeFile(
@@ -251,10 +251,10 @@ describe('adoptSessionToolCaller', () => {
           ANTIGRAVITY_APP_DATA_DIR: appDataDir,
           ANTIGRAVITY_CONVERSATION_ID: id,
           ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER: '1',
-          ORCA_CLI_COMMAND: 'orca'
+          ORCA_CLI_COMMAND: 'lany'
         }
         await adoptSessionToolCaller(env, async () => ({ env: { ORCA_AGENT_SESSION_ID: id } }))
-        expect(env.ORCA_CLI_COMMAND).toBe('orca')
+        expect(env.ORCA_CLI_COMMAND).toBe('lany')
         expect(env.ORCA_USER_DATA_PATH).toBe('/orca-win')
       }
     } finally {

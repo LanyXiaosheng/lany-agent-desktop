@@ -8,7 +8,7 @@ import {
   encodeTerminalStreamJson,
   TerminalStreamOpcode
 } from '../../../../shared/terminal/stream/terminal-stream-protocol'
-import { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../../runtime/lany-runtime'
 import { TERMINAL_MULTIPLEX_METHODS } from '../../../runtime/rpc/methods/terminal/terminal-multiplex-method'
 import { TERMINAL_SUBSCRIBE_METHODS } from '../../../runtime/rpc/methods/terminal/terminal-subscribe-method'
 import { HeadlessEmulator } from '../../emulation/headless-emulator'

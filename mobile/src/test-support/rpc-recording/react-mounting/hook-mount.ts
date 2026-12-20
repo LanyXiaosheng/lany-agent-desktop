@@ -1,7 +1,7 @@
 import { createElement, type ReactElement } from 'react'
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
-import { createOrcaQueryClient } from '../../../query/orca-query-client'
+import { createOrcaQueryClient } from '../../../query/lany-query-client'
 
 // One query client per mounted document: `leave` keeps its cache for a return, `unmount` ends the document.
 export function documentQueryClient() {

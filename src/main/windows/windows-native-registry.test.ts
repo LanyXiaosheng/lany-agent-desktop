@@ -3,7 +3,7 @@ import Module, { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { readWindowsManagedPolicy } from '../orca-profiles/managed-policy/managed-policy-reader'
+import { readWindowsManagedPolicy } from '../lany-profiles/managed-policy/managed-policy-reader'
 import {
   loadWindowsNativeRegistry,
   type WindowsNativeRegistryModule
@@ -87,7 +87,7 @@ function loadRegistryPackageWithSeededAddon(addonExports: unknown): WindowsNativ
   copyFileSync(join(repoRoot, 'native/windows-registry/index.js'), join(packageDir, 'index.js'))
   const addonDir = join(packageDir, 'build', 'Release')
   mkdirSync(addonDir, { recursive: true })
-  const addonPath = join(addonDir, 'orca_windows_registry.node')
+  const addonPath = join(addonDir, 'lany_windows_registry.node')
   writeFileSync(addonPath, '')
   const resolvedAddonPath = nodeRequire.resolve(addonPath)
   const resolvedIndexPath = nodeRequire.resolve(join(packageDir, 'index.js'))
@@ -169,7 +169,7 @@ describe('windows native registry addon error contract', () => {
       tempDirs.push(packageDir)
       const releaseDir = join(packageDir, 'build', 'Release')
       mkdirSync(releaseDir, { recursive: true })
-      writeFileSync(join(releaseDir, 'orca_windows_registry.node'), bytes)
+      writeFileSync(join(releaseDir, 'lany_windows_registry.node'), bytes)
       return packageDir
     }
 
@@ -216,7 +216,7 @@ describe('windows native registry addon error contract', () => {
       'Release'
     )
     mkdirSync(packagedReleaseDir, { recursive: true })
-    writeFileSync(join(packagedReleaseDir, 'orca_windows_registry.node'), validX64Bytes)
+    writeFileSync(join(packagedReleaseDir, 'lany_windows_registry.node'), validX64Bytes)
     expect(() => assertPackagedWindowsRegistryAddon(resourcesDir, 1)).not.toThrow()
     expect(() => assertPackagedWindowsRegistryAddon(resourcesDir, 3)).toThrow(
       /expected win32-arm64/

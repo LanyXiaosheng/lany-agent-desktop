@@ -2,14 +2,14 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { vi } from 'vitest'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import { getDefaultWorkspaceSession } from '../../../../shared/lany-profiles/constants'
+import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 import type { RuntimeSyncWindowGraph } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { closeTerminalTabInWorkspaceSession } from '../../../../shared/workspace-session/workspace-session-terminal-tab-close'
 import { ProfileStateSqliteAuthority } from '../../../persistence/profile-state/profile-state-sqlite-authority'
 import { DelayedAuthority } from '../../../persistence/loading-store/profile-writing/profile-state-delayed-authority-fixture'
 import { Store } from '../../../persistence/loading-store/store'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 import { buildHeadlessMobileSessionTerminalTabs } from '../../terminal/surface/mobile-session-terminal-projection'
 import { setRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
 import { advanceTerminalTopologyRevision } from '../../../persistence/terminal-topology/pane-ownership/terminal-topology-membership'
@@ -36,7 +36,7 @@ export async function createAcknowledgedTabRetirementFixture(bound = false) {
     new ProfileStateSqliteAuthority(databasePath, 'ack-retirement')
   )
   const store = new Store({
-    dataFile: join(directory, 'orca-data.json'),
+    dataFile: join(directory, 'lany-data.json'),
     profileStateAuthority: authority
   })
   store.addRepo({

@@ -7,15 +7,15 @@ import {
   ORCAD_CLI_ENTRY_FILENAME,
   ORCAD_SERVER_ENTRY_FILENAME,
   ORCAD_VERSION_FILENAME
-} from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
+} from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
 import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
 import {
   ORCAD_PROFILE_PREFLIGHT_FLAG,
   parseOrcadProfilePreflight
-} from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-profile-preflight.ts'
-import { packagedNodeRuntimePath } from '../../orcad-distribution/prebuilds/build-orcad-node.mjs'
-import { ensurePinnedNodeExecutable } from '../../orcad-distribution/prebuilds/pinned-node-downloads.mjs'
-import { currentTarget } from '../../orcad-distribution/prebuilds/server-build-target.mjs'
+} from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-profile-preflight.ts'
+import { packagedNodeRuntimePath } from '../../lanyd-distribution/prebuilds/build-lanyd-node.mjs'
+import { ensurePinnedNodeExecutable } from '../../lanyd-distribution/prebuilds/pinned-node-downloads.mjs'
+import { currentTarget } from '../../lanyd-distribution/prebuilds/server-build-target.mjs'
 import { UNIT_INCLUDE } from './dependency-graph/ci-unit-files.mjs'
 import { runProcessSync } from '@orca/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
@@ -27,12 +27,12 @@ import {
 const root = resolve(import.meta.dirname, '../../../..')
 const target = currentTarget()
 const artifact = process.argv.includes('--artifact')
-// Lanes that provide the pinned Bun and the last Bun orcad slot (design D7 upgrade and rollback).
+// Lanes that provide the pinned Bun and the last Bun lanyd slot (design D7 upgrade and rollback).
 const crossRuntime = process.argv.includes('--cross-runtime')
 const testArgs = process.argv
   .slice(2)
   .filter((arg) => arg !== '--artifact' && arg !== '--cross-runtime')
-const packageDir = join(root, 'out', 'orcad')
+const packageDir = join(root, 'out', 'lanyd')
 const runtimePath = artifact
   ? packagedNodeRuntimePath(packageDir, target)
   : await ensurePinnedNodeExecutable({ target })
@@ -103,7 +103,7 @@ function defaultTestArgs() {
 /** The server's own CLI must plan an install of Lany Agent's bundled skills, offline and npx-free. */
 function assertBundledCliPlansSkillInstall() {
   // Why the real path: the planner reports real paths, and macOS tmpdir is a /var symlink.
-  const home = realpathSync(mkdtempSync(join(tmpdir(), 'orcad-skills-home-')))
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'lanyd-skills-home-')))
   const { ORCA_CLI_CWD: _forwarded, ...hostEnv } = env
   try {
     const cli = runProcessSync({
@@ -113,7 +113,7 @@ function assertBundledCliPlansSkillInstall() {
         'skills',
         'install',
         '--skill',
-        'orca-cli',
+        'lany-cli',
         '--agent',
         'universal',
         '--dry-run',
@@ -128,14 +128,14 @@ function assertBundledCliPlansSkillInstall() {
       throw new Error(`Bundled CLI skills dry-run failed: ${failure}`)
     }
     const result = JSON.parse(cli.stdout)
-    const ops = result.plan?.skills?.find((skill) => skill.name === 'orca-cli')?.ops ?? []
+    const ops = result.plan?.skills?.find((skill) => skill.name === 'lany-cli')?.ops ?? []
     if (
       result.executed !== false ||
       !/^[0-9a-f]{64}$/.test(result.planDigest) ||
       ops.length === 0 ||
       !ops.every((op) => op.path.startsWith(home))
     ) {
-      throw new Error(`Bundled CLI did not plan orca-cli into ${home}: ${cli.stdout}`)
+      throw new Error(`Bundled CLI did not plan lany-cli into ${home}: ${cli.stdout}`)
     }
     if (readdirSync(home).length > 0) {
       throw new Error(

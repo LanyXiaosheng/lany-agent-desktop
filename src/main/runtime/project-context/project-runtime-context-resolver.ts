@@ -8,7 +8,7 @@ import type {
   ProjectSecretDeclaration
 } from '../../../shared/project/project-config-types'
 import { getRepoRoutingConnectionId } from '../../../shared/execution-host/execution-host'
-import { parseOrcaYaml } from '../../../shared/workspace-setup/orca-yaml'
+import { parseOrcaYaml } from '../../../shared/workspace-setup/lany-yaml'
 import { getHostProjectSecretBindingStore } from '../../credentials/project-secrets/host-project-secret-binding-store'
 import {
   isAllowedProjectSecretEnvName,
@@ -120,7 +120,7 @@ async function readLocalOrcaYamlSecrets(
     return undefined
   }
   try {
-    const raw = await fs.readFile(path.join(repo.path, 'orca.yaml'), 'utf8')
+    const raw = await fs.readFile(path.join(repo.path, 'lany.yaml'), 'utf8')
     return parseOrcaYaml(raw)?.secrets
   } catch {
     return undefined

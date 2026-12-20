@@ -1,5 +1,5 @@
 // The hello says this machine takes share deliveries, and carries the key held messages are sealed to
-// as soon as the RPC server has one, even when the connector said hello before it started (orca serve).
+// as soon as the RPC server has one, even when the connector said hello before it started (lany serve).
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -8,7 +8,7 @@ import {
   CONNECTOR_CLOUD_BOT_SHARES_FEATURE,
   CONNECTOR_ITEM_ASK_CARD_FEATURE
 } from '../../shared/connector-cloud-features'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { connectorHello, connectorHelloSaid } from './connector-hello'
 import { fakeMachine } from './fake-connector-seam.test-fixture'

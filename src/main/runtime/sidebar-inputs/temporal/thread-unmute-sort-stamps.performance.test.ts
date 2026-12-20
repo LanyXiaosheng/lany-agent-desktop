@@ -13,8 +13,8 @@ import {
   createStore,
   testState
 } from '../../../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../../orca-runtime'
-import { sidebarFactsRuntime } from '../orca-runtime-sidebar-temporal'
+import { OrcaRuntimeService } from '../../lany-runtime'
+import { sidebarFactsRuntime } from '../lany-runtime-sidebar-temporal'
 
 // Exercise the main-owned sidebar build; the unit runner normally selects the window-owned build.
 vi.mock('../../../../shared/sidebar-list/feed/sidebar-inputs-switch', () => ({

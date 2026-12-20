@@ -55,7 +55,7 @@
     },
     {
       "file": "app/h/[hostId]/index.web.tsx",
-      "reason": "The shell renders this page for this route, so the page has no shell to mount inside itself. Its native file reaches OrcaMobileWebShellView, whose requireNativeViewManager call runs at import and throws in a browser."
+      "reason": "The shell renders this page for this route, so the page has no shell to mount inside itself. Its native file reaches LanyMobileWebShellView, whose requireNativeViewManager call runs at import and throws in a browser."
     },
     {
       "file": "src/platform/text-input/text-input-font-size.web.ts",
@@ -71,7 +71,7 @@
     },
     {
       "file": "app/h/[hostId]/files/[worktreeId].web.tsx",
-      "reason": "The shell renders this page for the file explorer, so the page has no shell to mount inside itself. Its native file reaches OrcaMobileWebShellView, whose requireNativeViewManager call runs at import and throws in a browser — reproduced in the render check, which painted that console error instead of the route."
+      "reason": "The shell renders this page for the file explorer, so the page has no shell to mount inside itself. Its native file reaches LanyMobileWebShellView, whose requireNativeViewManager call runs at import and throws in a browser — reproduced in the render check, which painted that console error instead of the route."
     },
     {
       "file": "app/h/[hostId]/files/preview/[worktreeId].web.tsx",
@@ -79,7 +79,7 @@
     },
     {
       "file": "app/h/[hostId]/agent-history/[worktreeId].web.tsx",
-      "reason": "The shell renders this page for this route, so the page has no shell to mount inside itself. Its native file reaches OrcaMobileWebShellView, whose requireNativeViewManager call runs at import and throws in a browser."
+      "reason": "The shell renders this page for this route, so the page has no shell to mount inside itself. Its native file reaches LanyMobileWebShellView, whose requireNativeViewManager call runs at import and throws in a browser."
     },
     {
       "file": "src/platform/external-links/external-link.web.ts",
@@ -95,15 +95,15 @@
     },
     {
       "file": "app/h/[hostId]/tasks.web.tsx",
-      "reason": "The shell renders this page for this route, so the page has no shell to mount inside itself. Its native file reaches OrcaMobileWebShellView, whose module calls requireNativeViewManager at import and throws in a browser, and one throwing route module takes the whole bundle down because the manifest imports them all."
+      "reason": "The shell renders this page for this route, so the page has no shell to mount inside itself. Its native file reaches LanyMobileWebShellView, whose module calls requireNativeViewManager at import and throws in a browser, and one throwing route module takes the whole bundle down because the manifest imports them all."
     },
     {
       "file": "app/h/[hostId]/accounts.web.tsx",
-      "reason": "The shell renders this page for the accounts screen, so the page has no shell to mount inside itself. Its native file reaches OrcaMobileWebShellView, whose module calls requireNativeViewManager at import and throws in a browser, and one throwing route module takes the whole bundle down because the manifest imports them all."
+      "reason": "The shell renders this page for the accounts screen, so the page has no shell to mount inside itself. Its native file reaches LanyMobileWebShellView, whose module calls requireNativeViewManager at import and throws in a browser, and one throwing route module takes the whole bundle down because the manifest imports them all."
     },
     {
       "file": "app/h/[hostId]/mcp.web.tsx",
-      "reason": "The shell renders this page for the MCP servers screen, so the page has no shell to mount inside itself. Its native file reaches OrcaMobileWebShellView, whose module calls requireNativeViewManager at import and throws in a browser, and one throwing route module takes the whole bundle down because the manifest imports them all."
+      "reason": "The shell renders this page for the MCP servers screen, so the page has no shell to mount inside itself. Its native file reaches LanyMobileWebShellView, whose module calls requireNativeViewManager at import and throws in a browser, and one throwing route module takes the whole bundle down because the manifest imports them all."
     },
     {
       "file": "app/h/[hostId]/automations.web.tsx",
@@ -111,7 +111,7 @@
     },
     {
       "file": "app/h/[hostId]/source-control/[worktreeId].web.tsx",
-      "reason": "The shell renders this page for the source-control hub, so the page has no shell to mount inside itself. Its native file reaches OrcaMobileWebShellView, whose module calls requireNativeViewManager at import and throws in a browser, and the route manifest imports every route, so one throwing module takes the whole bundle down. The tab, name and origin params are parsed here exactly as the native sibling parses them, because the page reads them back out of its own URL the way the native screen reads them out of the router."
+      "reason": "The shell renders this page for the source-control hub, so the page has no shell to mount inside itself. Its native file reaches LanyMobileWebShellView, whose module calls requireNativeViewManager at import and throws in a browser, and the route manifest imports every route, so one throwing module takes the whole bundle down. The tab, name and origin params are parsed here exactly as the native sibling parses them, because the page reads them back out of its own URL the way the native screen reads them out of the router."
     },
     {
       "file": "app/h/[hostId]/review/[worktreeId].web.tsx",
@@ -119,7 +119,7 @@
     },
     {
       "file": "app/h/[hostId]/session/[worktreeId].web.tsx",
-      "reason": "The shell renders this page for the session screen, so the page has no shell to mount inside itself. Its native file reaches OrcaMobileWebShellView, whose module calls requireNativeViewManager at import and throws in a browser, and the route manifest imports every route, so one throwing module takes the whole bundle down. Shorter than its siblings because the route body is MobileSessionRouteScreen, which the switch also needs as an element: useMobileSessionController opens the terminal, chat and tab subscriptions, and at the switch's top level it would open them behind the page too."
+      "reason": "The shell renders this page for the session screen, so the page has no shell to mount inside itself. Its native file reaches LanyMobileWebShellView, whose module calls requireNativeViewManager at import and throws in a browser, and the route manifest imports every route, so one throwing module takes the whole bundle down. Shorter than its siblings because the route body is MobileSessionRouteScreen, which the switch also needs as an element: useMobileSessionController opens the terminal, chat and tab subscriptions, and at the switch's top level it would open them behind the page too."
     },
     {
       "file": "src/browser/screencast/browser-frame-layer-paint.web.ts",

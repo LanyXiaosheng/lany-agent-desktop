@@ -7,9 +7,9 @@ export function resolveOrchestrationCliExecutable(
     return configured
   }
   if (env.ORCA_DEV_REPO_ROOT) {
-    return 'orca-dev'
+    return 'lany-dev'
   }
-  return platform === 'linux' ? 'orca-ide' : 'orca'
+  return platform === 'linux' ? 'lany-ide' : 'lany'
 }
 
 export function buildOrchestrationRecoveryCommand(

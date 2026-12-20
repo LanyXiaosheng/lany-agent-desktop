@@ -1,4 +1,4 @@
-import type { OrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
+import type { OrcaSessionId } from '../../../shared/agent-session/identity/lany-session-address'
 import type { AgentProviderKey } from './agent-provider-key'
 import type { AgentIdentityClient } from './agent-identity-worker-client'
 import type { RowAgentIdentity } from './pane-agent-identities'
@@ -42,7 +42,7 @@ export class AgentIdentityDemand {
   private readonly unresolved = new Set<string>()
   /** Keys a Copy click may send once despite the failure backoff. */
   private readonly bypass = new Set<string>()
-  /** Explicit read-only questions (membership, an `orca agent` read), unsent, in order. */
+  /** Explicit read-only questions (membership, an `lany agent` read), unsent, in order. */
   private readonly lookups = new AgentIdentityLookupQueue(CALLER_WAIT_MS)
 
   constructor(

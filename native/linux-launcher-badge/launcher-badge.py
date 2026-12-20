@@ -16,7 +16,7 @@ signal. Docks take the ``com.canonical.Unity`` bus name when they start, so the
 helper replays the current count each time that name gains an owner, the same
 way libunity does.
 
-Usage: launcher-badge.py <desktop-file-name>   (for example ``orca-ide.desktop``)
+Usage: launcher-badge.py <desktop-file-name>   (for example ``lany-ide.desktop``)
 Exit codes: 0 clean, 2 unsupported host (no python3-gi or no session bus), 64 usage.
 """
 

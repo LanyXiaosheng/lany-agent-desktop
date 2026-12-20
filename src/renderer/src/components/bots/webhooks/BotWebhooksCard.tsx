@@ -17,8 +17,8 @@ import { askBotInChat } from './ask-bot-in-chat'
 import { useBotWebhooks, WEBHOOK_AGO_TICK_MS } from './use-webhook-data'
 import { webhookSetUpDraft } from './use-webhooks-connector'
 import { WebhookHookRow } from './WebhookHookRow'
-import { signedOutConnectorFace } from '../orca-cloud-sign-in'
-import { useOrcaCloudSignedOut } from '../orca-cloud-signed-out'
+import { signedOutConnectorFace } from '../lany-cloud-sign-in'
+import { useOrcaCloudSignedOut } from '../lany-cloud-signed-out'
 
 function rowFace(
   hooks: readonly WebhookSummary[],

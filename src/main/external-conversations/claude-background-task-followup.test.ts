@@ -9,8 +9,8 @@ import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/ag
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
-import { ORCA_CLI_SHELL_LAUNCHER } from '../../shared/cli/orca-cli-display-command'
+import { testOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { ORCA_CLI_SHELL_LAUNCHER } from '../../shared/cli/lany-cli-display-command'
 import { createClaudeJournalTranslator } from '../claude/structured/journal/claude-structured-journal-translation'
 import { claudeTurnLifecycleIdentity } from '../claude/structured/turns/claude-turn-lifecycle-item'
 import type { ClaudeJournalSnapshot } from '../claude/subagents/claude-subagent-journaled-identities'
@@ -534,12 +534,12 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
         {
           toolUseId: 'toolu_ws_plain',
           taskId: 'bg_ws_plain',
-          command: "orca orchestration worker-start --worktree new-child --spec 'check'"
+          command: "lany orchestration worker-start --worktree new-child --spec 'check'"
         },
         {
           toolUseId: 'toolu_ws_wrapped',
           taskId: 'bg_ws_wrapped',
-          command: "timeout 30 orca orchestration worker-start --worktree new-child --spec 'wrap'"
+          command: "timeout 30 lany orchestration worker-start --worktree new-child --spec 'wrap'"
         },
         {
           toolUseId: 'toolu_ws_restart',
@@ -549,12 +549,12 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
         {
           toolUseId: 'toolu_cw_plain',
           taskId: 'bg_cw_plain',
-          command: 'orca orchestration check --wait'
+          command: 'lany orchestration check --wait'
         },
         {
           toolUseId: 'toolu_cw_wrapped',
           taskId: 'bg_cw_wrapped',
-          command: 'timeout 600 orca orchestration check --wait --timeout-ms 600000'
+          command: 'timeout 600 lany orchestration check --wait --timeout-ms 600000'
         },
         {
           toolUseId: 'toolu_echo_ws',

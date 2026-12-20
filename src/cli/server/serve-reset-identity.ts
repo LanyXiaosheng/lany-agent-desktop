@@ -8,9 +8,9 @@ const RESET_WARNING =
   'paired device. Desktops and phones paired with it must pair again.'
 
 export async function resetServeHostIdentity(userDataPath: string): Promise<void> {
-  // Lazy: only this command needs orcad's lock code.
+  // Lazy: only this command needs lanyd's lock code.
   const { resetHostIdentityUnderLock } =
-    await import('../../main/orcad/profile-state/orcad-host-identity-reset.js')
+    await import('../../main/lanyd/profile-state/lanyd-host-identity-reset.js')
   const result = resetHostIdentityUnderLock(userDataPath)
   if (result.status === 'missing') {
     throw new RuntimeClientError(
@@ -21,7 +21,7 @@ export async function resetServeHostIdentity(userDataPath: string): Promise<void
   if (result.status === 'running') {
     throw new RuntimeClientError(
       'runtime_running',
-      `Stop Lany Agent (the desktop app or \`orca serve\`) for ${userDataPath} first. ${result.message}`
+      `Stop Lany Agent (the desktop app or \`lany serve\`) for ${userDataPath} first. ${result.message}`
     )
   }
   if (result.status === 'failed') {
@@ -43,7 +43,7 @@ export const SERVE_RESET_IDENTITY_HANDLERS: Record<string, CommandHandler> = {
       if (!confirm) {
         throw new RuntimeClientError(
           'confirmation_required',
-          `${RESET_WARNING} Run \`orca serve reset-identity --yes\` to continue.`
+          `${RESET_WARNING} Run \`lany serve reset-identity --yes\` to continue.`
         )
       }
       if (!(await confirm(`${RESET_WARNING}\nReset ${userDataPath}? [y/N] `))) {

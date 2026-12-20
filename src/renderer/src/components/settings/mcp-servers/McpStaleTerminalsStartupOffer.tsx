@@ -23,7 +23,7 @@ function mcpStaleTerminalsToastIdForHost(hostKey: string): string {
   return `${MCP_STALE_TERMINALS_TOAST_PREFIX}${hostKey}`
 }
 
-// A host that just started can refuse until it has taken its terminals back (orcad waits 10 s).
+// A host that just started can refuse until it has taken its terminals back (lanyd waits 10 s).
 const RETRY_DELAYS_MS = [5_000, 15_000, 30_000] as const
 
 /** What each host was last asked: once per host run, however often its status changes. A run that

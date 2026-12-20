@@ -4,14 +4,14 @@ import {
   AGENT_PROMPT_SUBMIT,
   buildAgentPromptPasteBytes
 } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 import type { AgentPromptActivity } from './agent-prompt-submission-verification'
 import type { RuntimeAgentPromptWriteOptions } from './agent-prompt-write-options'
 
 const PTY_ID = 'pty_resubmit'
 const HANDLE = 'term_resubmit'
 const PROMPT =
-  'You are a worker started by Lany Agent, the multi-agent IDE you are running in. Get your task from Lany Agent by running `orca orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
+  'You are a worker started by Lany Agent, the multi-agent IDE you are running in. Get your task from Lany Agent by running `lany orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
 
 class ResubmitTestRuntime extends OrcaRuntimeService {
   draftReads: (string | undefined)[] = []

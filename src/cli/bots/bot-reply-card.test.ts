@@ -53,7 +53,7 @@ afterEach(async () => {
   }
 })
 
-describe('orca bot reply --card-file', () => {
+describe('lany bot reply --card-file', () => {
   it('returns undefined when --card-file is absent', async () => {
     expect(await readReplyCard(flags({ text: 'hello' }), process.cwd())).toBeUndefined()
   })

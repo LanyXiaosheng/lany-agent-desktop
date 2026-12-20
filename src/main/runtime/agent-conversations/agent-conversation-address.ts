@@ -1,9 +1,9 @@
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/lany-session-address-prefix'
 import {
   isOrcaSessionId,
   parseOrcaSessionAddress,
   type OrcaSessionId
-} from '../../../shared/agent-session/identity/orca-session-address'
+} from '../../../shared/agent-session/identity/lany-session-address'
 import { isTerminalHandle } from '../../../shared/terminal/terminal-handle-prefix'
 import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../shared/agent-conversations/agent-conversation-contracts'
@@ -13,7 +13,7 @@ import {
   readAgentSessionRecordStore,
   type AgentSessionRecordReader
 } from '../orchestration/addressing/session-lineage/structured-session-lineage'
-import { canonicalOrcaSessionId } from '../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { canonicalOrcaSessionId } from '../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import type { AgentSessionRecordStore } from '../agent-session/records/agent-session-record-store'
 import { AgentConversationRefusal } from './agent-conversation-refusal'
@@ -40,7 +40,7 @@ export async function resolveAgentConversation(
   if (isTerminalHandle(text)) {
     throw new AgentConversationRefusal(
       CODES.terminalHandle,
-      `${text} is a terminal handle, which changes when the terminal restarts. Use \`orca terminal …\` for it, or the agent's \`orca_session_id:\` from \`orca agent list\`.`
+      `${text} is a terminal handle, which changes when the terminal restarts. Use \`lany terminal …\` for it, or the agent's \`orca_session_id:\` from \`lany agent list\`.`
     )
   }
   const id = orcaSessionIdOf(text)
@@ -89,7 +89,7 @@ export async function resolveAgentConversation(
     // says nothing about whether the agent exists or where.
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Lany Agent can't tell what ${text} names: no agent here has that ID, and this identity file can't look up provider conversation ids in the current version. Copy the agent's ID with Copy Lany Agent Session ID, or find it with \`orca agent list\`.`
+      `Lany Agent can't tell what ${text} names: no agent here has that ID, and this identity file can't look up provider conversation ids in the current version. Copy the agent's ID with Copy Lany Agent Session ID, or find it with \`lany agent list\`.`
     )
   }
   if (Array.isArray(linked) && linked.length > 0) {
@@ -102,7 +102,7 @@ export async function resolveAgentConversation(
       )
     : new AgentConversationRefusal(
         CODES.invalidId,
-        `${text || 'That'} is not a Lany Agent session ID. Find agents' IDs with \`orca agent list\`, or copy one with Copy Lany Agent Session ID.`
+        `${text || 'That'} is not a Lany Agent session ID. Find agents' IDs with \`lany agent list\`, or copy one with Copy Lany Agent Session ID.`
       )
 }
 

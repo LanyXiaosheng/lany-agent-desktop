@@ -11,7 +11,7 @@ import { createBotMemoryRecord } from './bot-memory-record'
 import { createBotTurnContext } from './bot-turn-context'
 import { HELD_BOT_RULES, TAKEN } from './bot-turn-rules.test-fixture'
 
-const FOLDER = '/home/me/.orca/bots/scout'
+const FOLDER = '/home/me/.lany/bots/scout'
 const SOUL = join(FOLDER, 'SOUL.md')
 const MEMORY = join(FOLDER, 'MEMORY.md')
 const WRITE_SOUL = 'Then write SOUL.md'

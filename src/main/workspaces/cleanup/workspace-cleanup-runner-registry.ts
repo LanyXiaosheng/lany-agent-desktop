@@ -1,7 +1,7 @@
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import type { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
 
-// Keyed by runtime: desktop main and orcad each own one runner for their own repos.
+// Keyed by runtime: desktop main and lanyd each own one runner for their own repos.
 const runners = new WeakMap<OrcaRuntimeService, WorkspaceCleanupRunner>()
 const runnerLoaders = new WeakMap<
   OrcaRuntimeService,

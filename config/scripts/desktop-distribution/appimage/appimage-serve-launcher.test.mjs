@@ -22,9 +22,9 @@ describe.skipIf(process.platform === 'win32')('packaged AppImage serve entrypoin
         mkdirSync(dir, { recursive: true })
       }
       mkdirSync(join(appOutDir, 'resources/bin'), { recursive: true })
-      cpSync('resources/linux/bin/orca-ide', join(appOutDir, 'resources/bin/orca-ide'))
+      cpSync('resources/linux/bin/lany-ide', join(appOutDir, 'resources/bin/lany-ide'))
       writeFileSync(
-        join(appOutDir, 'orca-ide'),
+        join(appOutDir, 'lany-ide'),
         `#!/usr/bin/env node
 console.log(JSON.stringify({args:process.argv.slice(2),node:process.env.ELECTRON_RUN_AS_NODE,
   options:process.env.NODE_OPTIONS,saved:process.env.ORCA_NODE_OPTIONS,appimage:process.env.APPIMAGE}));
@@ -42,7 +42,7 @@ process.exit(17);
       writeAppImageServeLauncher({
         appOutDir,
         packager: {
-          executableName: 'orca-ide',
+          executableName: 'lany-ide',
           appInfo: { productName: 'Orca', productFilename: 'Orca' },
           config: { appImage: {} }
         }
@@ -53,7 +53,7 @@ process.exit(17);
         arch: Arch.x64,
         output: join(root, 'orca.AppImage'),
         options: {
-          executableName: 'orca-ide',
+          executableName: 'lany-ide',
           productName: 'Orca',
           productFilename: 'Orca',
           desktopEntry: '[Desktop Entry]\nType=Application\nName=Lany Agent\nExec=AppRun\n',

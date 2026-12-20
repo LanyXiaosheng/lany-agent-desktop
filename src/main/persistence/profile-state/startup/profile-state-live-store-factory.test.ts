@@ -62,7 +62,7 @@ function profileFixture(
   const root = mkdtempSync(join(tmpdir(), 'orca-live-corrupt-'))
   roots.push(root)
   const databaseFile = join(root, 'profile-state.db')
-  const dataFile = join(root, 'orca-data.json')
+  const dataFile = join(root, 'lany-data.json')
   const profileId = 'live-corrupt-test'
   const opened = openProfileStateDatabase(databaseFile, profileId)
   let pageSize: number

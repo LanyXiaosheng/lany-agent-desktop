@@ -8,7 +8,7 @@ import { DeviceRegistry } from '../../main/runtime/rpc/server/pairing/device-reg
 import {
   acquireOrcadInstanceLock,
   ORCAD_LOCK_FILE_NAME
-} from '../../main/orcad/instance-lock/orcad-instance-lock'
+} from '../../main/lanyd/instance-lock/lanyd-instance-lock'
 import {
   ensureHostInstanceIdentity,
   hostInstanceIdFromEnv
@@ -44,7 +44,7 @@ describe('resetServeHostIdentity', () => {
     await resetServeHostIdentity(before.dir)
     expect(existsSync(lockPath)).toBe(false)
 
-    // What an orcad killed before releasing its lock leaves behind; the pid is past any pid_max.
+    // What an lanyd killed before releasing its lock leaves behind; the pid is past any pid_max.
     const crashed = acquireOrcadInstanceLock(before.dir)
     crashed.release()
     writeFileSync(lockPath, JSON.stringify({ ...crashed.record, pid: 99_999_999 }))

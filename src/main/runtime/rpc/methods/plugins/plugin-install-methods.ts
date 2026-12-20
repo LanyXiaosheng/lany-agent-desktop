@@ -138,8 +138,8 @@ export const PLUGIN_INSTALL_METHODS = [
           {
             pluginKey: params.pluginKey,
             nextSteps: [
-              'Plugins bundled with Lany Agent cannot be removed; disable them with `orca plugin disable`.',
-              'Remove a development folder with `orca plugin dev unload`.'
+              'Plugins bundled with Lany Agent cannot be removed; disable them with `lany plugin disable`.',
+              'Remove a development folder with `lany plugin dev unload`.'
             ]
           }
         )

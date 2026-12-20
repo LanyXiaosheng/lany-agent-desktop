@@ -1,5 +1,5 @@
 import { closeRetriedFailedSetup } from './worker-bound-terminal-close'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { completeWorkerTerminalRelease } from './worker-release-completion'
 

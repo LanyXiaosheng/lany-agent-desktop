@@ -1,4 +1,4 @@
-// `orca bot item`: one short line per write, one row per item, and an item with its activity.
+// `lany bot item`: one short line per write, one row per item, and an item with its activity.
 import { botItemReference } from '../../shared/bots/bot-item-references'
 import { automationWaitLabel } from '../../shared/automations/automation-wait-label'
 import { itemWaitEndedText } from '../../shared/automations/item-wait-copy'

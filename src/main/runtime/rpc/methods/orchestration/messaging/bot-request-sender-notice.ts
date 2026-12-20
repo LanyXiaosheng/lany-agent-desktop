@@ -4,7 +4,7 @@
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { BotRequestOutcome } from '../../../../orchestration/db/bot-requests/bot-request-outcomes'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../lany-runtime'
 import {
   answeredOnCard,
   botRequestUnansweredText,
@@ -36,11 +36,11 @@ import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/lany-session-address-prefix'
 import {
   isOrcaSessionId,
   parseOrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../shared/agent-session/identity/lany-session-address'
 import { lookupOrcaAgentSession } from '../../../../orchestration/mailbox/routing/structured-session-mail-address'
 import { runLifecycleWriteTransaction } from '../../../../orchestration/db/lifecycle-write-transaction-runner'
 import { replySubject } from '../../../../../../shared/orchestration/mailbox/reply-subject'

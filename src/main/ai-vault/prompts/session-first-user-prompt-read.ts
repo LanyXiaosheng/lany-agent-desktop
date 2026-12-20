@@ -1,5 +1,5 @@
-import { parseOrcaJournalSessionViaWorker } from '../scanners/orca-journal/session-scanner-orca-journal-worker'
-import { splitOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { parseOrcaJournalSessionViaWorker } from '../scanners/lany-journal/session-scanner-lany-journal-worker'
+import { splitOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/lany-journal-session-path'
 import type {
   AiVaultAgent,
   AiVaultSession,

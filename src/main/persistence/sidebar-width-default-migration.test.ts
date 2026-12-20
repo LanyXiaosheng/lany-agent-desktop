@@ -9,7 +9,7 @@ import {
   testState,
   writeDataFile
 } from './persistence-test-harness'
-import { getDefaultPersistedState } from '../../shared/orca-profiles/constants'
+import { getDefaultPersistedState } from '../../shared/lany-profiles/constants'
 
 vi.mock('electron', () => ({
   app: { getPath: () => testState.dir },

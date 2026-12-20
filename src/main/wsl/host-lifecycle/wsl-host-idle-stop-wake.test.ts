@@ -6,7 +6,7 @@ import {
   noteWslHostIdleStop,
   withWslHostIdleStop
 } from './wsl-host-idle-stop'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../lanyd/wsl-lanyd-connection-types'
 
 const DISTRO = 'Ubuntu'
 const ENVIRONMENT_ID = 'wsl:ubuntu'
@@ -39,7 +39,7 @@ function portFor(connects: { count: number }, booted: Promise<void>) {
 describe('waking a WSL host Lany Agent stopped idle', () => {
   it('boots once for concurrent user calls, lets plain calls wait on it, refuses polls', async () => {
     noteWslHostIdleStop(ENVIRONMENT_ID)
-    // Liveness saw the old orcad exit, so the wake needn't wait for it.
+    // Liveness saw the old lanyd exit, so the wake needn't wait for it.
     withWslHostIdleStop(DISTRO, null, { state: 'idle', terminals: 'unverifiable' })
     const connects = { count: 0 }
     const boot = Promise.withResolvers<void>()

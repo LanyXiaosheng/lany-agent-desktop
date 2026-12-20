@@ -53,7 +53,7 @@ Options:
                            (--updated /S) instead of as a manual /S install
   --daemon-fallback        Launch the app with a LOCALAPPDATA too deep for the
                            relocated daemon host, so the terminal daemon runs
-                           from the install folder's Orca.exe
+                           from the install folder's Lany.exe
   -h, --help               Show this help
 `
 
@@ -109,7 +109,7 @@ function pathsOverlap(a, b) {
 
 /** A prior harness install directory carries both the app exe and its uninstaller. */
 function looksLikeHarnessInstall(dir) {
-  return existsSync(path.join(dir, 'Orca.exe')) && existsSync(path.join(dir, 'Uninstall Orca.exe'))
+  return existsSync(path.join(dir, 'Lany.exe')) && existsSync(path.join(dir, 'Uninstall Lany.exe'))
 }
 
 // Isolated /D must be last/unquoted, spaces-free, disjoint from the real install and not an unrelated nonempty directory.
@@ -147,7 +147,7 @@ export function validateInstallDir(installDir) {
     if (entries.length > 0 && !looksLikeHarnessInstall(installDir)) {
       errors.push(
         `--install-dir "${installDir}" is a non-empty directory that does not look like a ` +
-          `prior harness install (no Orca.exe + "Uninstall Orca.exe"). Refusing to overwrite ` +
+          `prior harness install (no Lany.exe + "Uninstall Lany.exe"). Refusing to overwrite ` +
           `unrelated files. Point at an empty or non-existent directory.`
       )
     }

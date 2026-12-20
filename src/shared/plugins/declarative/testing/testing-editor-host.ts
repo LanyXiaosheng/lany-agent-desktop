@@ -25,7 +25,7 @@ import {
 } from '../../frames/plugin-protocol'
 
 /**
- * A stand-in for Lany Agent's custom editor host: runs the frame shell's real `window.orca` (document
+ * A stand-in for Lany Agent's custom editor host: runs the frame shell's real `window.lany` (document
  * API and session included) against an in-memory file, so editor sync logic tests in plain Node.
  */
 
@@ -44,8 +44,8 @@ export type MockEditorEdit = {
   refused?: string
 }
 export type MockEditorHost = {
-  /** The frame API, also installed as `globalThis.orca`. */
-  readonly orca: MockEditorFrameApi
+  /** The frame API, also installed as `globalThis.lany`. */
+  readonly lany: MockEditorFrameApi
   /** The file as Lany Agent holds it now: text, or undefined for a bytes file. */
   readonly text: string | undefined
   readonly bytes: Uint8Array | undefined
@@ -93,14 +93,14 @@ function copy(content: CustomEditorContent): CustomEditorContent {
   return content.kind === 'text' ? content : { kind: 'bytes', bytes: content.bytes.slice(0) }
 }
 
-/** Installs `globalThis.orca` for a custom editor over `file`; one at a time, like `mount`. */
+/** Installs `globalThis.lany` for a custom editor over `file`; one at a time, like `mount`. */
 export function mockEditorHost(
   file: MockEditorFile,
   options: MockEditorHostOptions = {}
 ): MockEditorHost {
   current?.dispose()
   if (!SHELL_SCRIPT) {
-    throw new Error('orca/testing: the frame shell script is missing')
+    throw new Error('lany/testing: the frame shell script is missing')
   }
   let content = toContent('text' in file ? file.text : file.bytes)
   const kind = content.kind
@@ -116,7 +116,7 @@ export function mockEditorHost(
   const deliver = (message: Record<string, unknown>): void => {
     queueMicrotask(() => {
       if (!disposed) {
-        receive({ orca: PLUGIN_PROTOCOL_VERSION, ...message })
+        receive({ lany: PLUGIN_PROTOCOL_VERSION, ...message })
       }
     })
   }
@@ -227,14 +227,14 @@ export function mockEditorHost(
     `(function (window, document, navigator) {\n'use strict'\n${SHELL_SCRIPT}\n})`
   )
   run(frameWindow, frameDocument, { language: options.locale ?? 'en-US' })
-  const orca: unknown = Object.getOwnPropertyDescriptor(frameWindow, 'orca')?.value
-  if (!isMockEditorFrameApi(orca)) {
-    throw new Error('orca/testing: the frame shell did not define window.orca')
+  const lany: unknown = Object.getOwnPropertyDescriptor(frameWindow, 'lany')?.value
+  if (!isMockEditorFrameApi(lany)) {
+    throw new Error('lany/testing: the frame shell did not define window.lany')
   }
-  Object.defineProperty(globalThis, 'orca', { value: orca, configurable: true, writable: true })
+  Object.defineProperty(globalThis, 'lany', { value: lany, configurable: true, writable: true })
 
   const host: MockEditorHost = {
-    orca,
+    lany,
     get text() {
       return content.kind === 'text' ? content.text : undefined
     },
@@ -283,8 +283,8 @@ export function mockEditorHost(
     dispose() {
       disposed = true
       flushes.clear()
-      if (Object.getOwnPropertyDescriptor(globalThis, 'orca')?.value === orca) {
-        Reflect.deleteProperty(globalThis, 'orca')
+      if (Object.getOwnPropertyDescriptor(globalThis, 'lany')?.value === lany) {
+        Reflect.deleteProperty(globalThis, 'lany')
       }
       if (current === host) {
         current = null

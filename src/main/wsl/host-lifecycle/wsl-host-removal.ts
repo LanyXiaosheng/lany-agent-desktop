@@ -16,7 +16,7 @@ import type { WslHostConnector } from './wsl-host-connector-contract'
 import { noteWslHostUserAction } from './wsl-host-user-actions'
 import { forgetWslHostKeptForPeers, recordWslHostKeptForPeers } from './wsl-host-kept-for-peers'
 import { stopAsHostAccount } from './wsl-host-account-migration'
-import { isWslHostKeyChangedRefusal } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
+import { isWslHostKeyChangedRefusal } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
 
 export type WslHostRemoval = { serverStop: WslHostServerStop; removed: boolean }
 
@@ -62,7 +62,7 @@ export async function removeWslHostServer(
       )
     }
     await connector.disconnect(record.distro)
-    // Without its holder the distro stops once nothing started in it (a peer's orcad, user jobs) runs.
+    // Without its holder the distro stops once nothing started in it (a peer's lanyd, user jobs) runs.
     await connector.releaseHolder(record.distro)
   }
   serverStop = noteServerKeptForPeers(userDataPath, record.environmentId, serverStop)

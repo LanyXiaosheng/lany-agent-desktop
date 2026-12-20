@@ -27,7 +27,7 @@ export const ManagedServerUpdate = lazyZodSchema(() =>
   ManagedServerSelector.extend({
     // Restarts over live terminals when the update would otherwise defer.
     force: z.boolean().optional(),
-    // With force: the confirmed `--yes` that terminals orcad runs itself end when they cannot be counted.
+    // With force: the confirmed `--yes` that terminals lanyd runs itself end when they cannot be counted.
     endInProcessTerminals: z.boolean().optional(),
     // A phone's Update anyway, as the desktop's: past the terminals the server had on this version only,
     // keeping Update's version checks (unlike force). Sent only to hosts advertising managedServer.mobile.v1.

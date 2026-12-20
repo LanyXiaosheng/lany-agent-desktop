@@ -1,4 +1,4 @@
-// `orca bot reply --leave-thread`: the calling bot stops being woken in the Slack thread its chat
+// `lany bot reply --leave-thread`: the calling bot stops being woken in the Slack thread its chat
 // answers, until someone @mentions it. Lany Agent decides which bot, which thread and whether this turn
 // may, from its own records; the agent names nothing. The thread is then owed Lany Agent's own
 // confirmation, saved with the mute, which the turn's end posts.

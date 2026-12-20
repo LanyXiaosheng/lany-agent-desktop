@@ -1,4 +1,4 @@
-import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '../../../../shared/remote-runtime/orcad-distribution/local-build-compatibility-contract'
+import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '../../../../shared/remote-runtime/lanyd-distribution/local-build-compatibility-contract'
 import {
   buildDaemonScriptArgs,
   DAEMON_V8_FLAGS,

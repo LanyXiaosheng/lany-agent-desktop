@@ -39,7 +39,7 @@ import { useConfirmConnectorSignOut } from '../connector-sign-out-confirm'
 import { signedOutHere } from '../bot-host-copy'
 import { botErrorMessage } from '../bot-presentation'
 import type { useSetupStepAside } from '../connector-setup-surface'
-import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../orca-cloud-sign-in'
+import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../lany-cloud-sign-in'
 import { useBotHostLabel } from '../use-bot-host-label'
 import { botDiscordErrorMessage } from './bot-discord-copy'
 import {

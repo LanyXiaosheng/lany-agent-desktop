@@ -1,0 +1,117 @@
+/* ============================================================================
+ * Lany Obsidian Prism — App optics layer
+ *
+ * The part of Obsidian Prism that a Lany Agent plugin theme cannot express: plugin themes
+ * accept one plain color per token, so gradients, glass sheen and focus glow must live here.
+ *
+ * Opt-in. Nothing below applies unless <html data-lany-optics="prism">.
+ * Every color is derived from existing tokens with color-mix, so it follows the active theme
+ * (built-in or plugin) in both light and dark.
+ *
+ * Ported from Obsidian Prism (C) 2026 RMvdesi — https://github.com/RMvdesi/obsidian-prism
+ * Modified for Lany Agent, 2026-12-20. GPL-3.0-only; see NOTICE.
+ * ============================================================================ */
+
+:root {
+  --lany-prism-rim: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ring) 0%, transparent) 0%,
+    color-mix(in srgb, var(--ring) 55%, transparent) 18%,
+    color-mix(in srgb, var(--primary) 62%, transparent) 46%,
+    color-mix(in srgb, var(--ring) 55%, transparent) 74%,
+    color-mix(in srgb, var(--ring) 0%, transparent) 100%
+  );
+  --lany-prism-rim-opacity: 0.72;
+  --lany-prism-sheen: linear-gradient(
+    172deg,
+    color-mix(in srgb, var(--foreground) 3.2%, transparent) 0%,
+    transparent 38%
+  );
+  --lany-prism-glow: 0 0 0 3px color-mix(in srgb, var(--ring) 16%, transparent);
+}
+
+/* ── Rim: one lit top edge on the surfaces that read as "objects" ─────────── */
+
+:root[data-lany-optics='prism'] .pane-card,
+:root[data-lany-optics='prism'] .native-chat-composer-card {
+  position: relative;
+}
+
+:root[data-lany-optics='prism'] .pane-card::before,
+:root[data-lany-optics='prism'] .native-chat-composer-card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--lany-prism-rim);
+  opacity: var(--lany-prism-rim-opacity);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Sheen: light arrives from the upper left, so depth has a direction ───── */
+
+:root[data-lany-optics='prism'] .pane-card::after,
+:root[data-lany-optics='prism'] .native-chat-composer-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--lany-prism-sheen);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Why isolate: the sheen must sit above the surface but below every child. */
+:root[data-lany-optics='prism'] .pane-card > *,
+:root[data-lany-optics='prism'] .native-chat-composer-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Focus glow: the ring gains a halo instead of just a line ─────────────── */
+
+:root[data-lany-optics='prism']
+  :is(button, a, [role='button'], input, textarea, select):focus-visible {
+  box-shadow: var(--lany-prism-glow);
+}
+
+/* ── Ambient: the sidebar seam picks up the rim at its top edge ───────────── */
+
+:root[data-lany-optics='prism'] [data-app-left-column]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--lany-prism-rim);
+  opacity: calc(var(--lany-prism-rim-opacity) * 0.5);
+  pointer-events: none;
+}
+
+:root[data-lany-optics='prism'] [data-app-left-column] {
+  position: relative;
+}
+
+/* ── Bail-outs ───────────────────────────────────────────────────────────── */
+
+/* Forced colors and reduced transparency: decoration only, so drop it rather than fight the OS. */
+@media (forced-colors: active) {
+  :root[data-lany-optics='prism'] .pane-card::before,
+  :root[data-lany-optics='prism'] .pane-card::after,
+  :root[data-lany-optics='prism'] .native-chat-composer-card::before,
+  :root[data-lany-optics='prism'] .native-chat-composer-card::after,
+  :root[data-lany-optics='prism'] [data-app-left-column]::before {
+    content: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-lany-optics='prism'] .pane-card::after,
+  :root[data-lany-optics='prism'] .native-chat-composer-card::after {
+    content: none;
+  }
+}

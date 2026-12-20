@@ -26,7 +26,7 @@ export const WINDOWS_PROCESS_TREE_REQUIRED = [
 export const WINDOWS_REGISTRY_REQUIRED = [
   'package.json',
   'index.js',
-  'build/Release/orca_windows_registry.node'
+  'build/Release/lany_windows_registry.node'
 ] as const
 
 export type CopyOp = {
@@ -63,7 +63,7 @@ function daemonHostNodePtyDir(sources: DaemonHostSources): string {
 }
 
 export function daemonHostRustPtyBinPath(sources: DaemonHostSources): string {
-  return join(sources.resourcesPath, 'bin', 'orca-terminal-host.exe')
+  return join(sources.resourcesPath, 'bin', 'lany-terminal-host.exe')
 }
 
 /** Plain-path conpty.dll loading can fail past 250 characters even with Windows long paths enabled. */

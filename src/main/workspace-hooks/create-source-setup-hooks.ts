@@ -1,6 +1,6 @@
 import type { Repo } from '../../shared/repository/repo-types'
-import type { OrcaHooks } from '../../shared/workspace-setup/orca-yaml-hook-types'
-import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
+import type { OrcaHooks } from '../../shared/workspace-setup/lany-yaml-hook-types'
+import { parseOrcaYaml } from '../../shared/workspace-setup/lany-yaml'
 import { scopeHooksToRepoKind } from '../../shared/folder-workspaces/folder-workspace-hooks'
 import { isFolderRepo } from '../../shared/repository/repo-kind'
 import { resolveWorktreeAddBaseRef } from '../../shared/worktree/base-refs/base-ref'
@@ -44,7 +44,7 @@ export type CreateSourceSetupHooksRuntime = {
 class DeadlinePassed extends Error {}
 
 /**
- * The orca.yaml hooks at the ref a create will check out. Undefined when that ref can't be read in
+ * The lany.yaml hooks at the ref a create will check out. Undefined when that ref can't be read in
  * time; callers then read the project checkout, as before, and the host's created-worktree check stays the backstop.
  */
 export async function readCreateSourceSetupHooks(args: {
@@ -148,7 +148,7 @@ async function readOrcaYamlAtRef(
   gitOptions: LocalGitExecOptions
 ): Promise<{ hooks: OrcaHooks | null } | undefined> {
   const { stdout: entry } = await gitExecFileAsync(
-    ['ls-tree', '--end-of-options', ref, '--', 'orca.yaml'],
+    ['ls-tree', '--end-of-options', ref, '--', 'lany.yaml'],
     {
       cwd: repo.path,
       ...gitOptions

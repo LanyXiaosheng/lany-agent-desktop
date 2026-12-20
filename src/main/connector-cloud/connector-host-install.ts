@@ -1,4 +1,4 @@
-// The connector and what moves with it, on any host: the desktop app, Electron `orca serve` and orcad.
+// The connector and what moves with it, on any host: the desktop app, Electron `lany serve` and lanyd.
 import { BotAvatarSync } from './bot-avatar-sync'
 import { refreshLinearLoginsIfPresent } from './connector-linear-refresh'
 import { withBotsCloudClient } from './bots-cloud-client'
@@ -13,8 +13,8 @@ import { botAccessSeenFile, createBotAccessRequestWatch } from '../bots/bot-acce
 import { notifyBotCouldNotFinish, runtimeBotOwnerNotice } from '../bots/bot-could-not-finish'
 import { WebhookHostService } from '../webhooks/webhook-host-service'
 import { installComposioUpkeep } from '../runtime/rpc/methods/bots-composio-upkeep'
-import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { getOrcaCloudAuthConfig } from '../lany-profiles/cloud-auth/profile-cloud-auth-config'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { withGitHubMembersTagged } from '../../shared/bot-types'
 import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
@@ -22,8 +22,8 @@ import { imessageConnectorOn } from '../imessage/imessage-switch'
 import { installTelegramHost } from '../telegram/telegram-host-install'
 import { installLarkHost } from '../lark/lark-host-install'
 import { splitBotsByOlderBuildSupport } from '../../shared/bots/bot-older-build-support'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
-import { onTeamFeatureBlockChanged } from '../orca-profiles/cloud-auth/active-team-capabilities'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
+import { onTeamFeatureBlockChanged } from '../lany-profiles/cloud-auth/active-team-capabilities'
 
 const LINEAR_LOGIN_REFRESH_DELAY_MS = 30_000
 
@@ -77,7 +77,7 @@ export function installConnectorHost({
   const botFolder = (botId: string): string | null => {
     const bot = store.getBots().find((entry) => entry.id === botId)
     const folder = store.getFolderWorkspaces().find((entry) => entry.id === bot?.folderWorkspaceId)
-    // Bot homes live under this host's ~/.orca/bots; a remote path is never written as a local one.
+    // Bot homes live under this host's ~/.lany/bots; a remote path is never written as a local one.
     return folder && !folder.connectionId ? folder.folderPath : null
   }
   const webhooks = new WebhookHostService({

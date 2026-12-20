@@ -9,8 +9,8 @@ import {
   omitPairingLocalUiFields,
   type PairedUiState
 } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
-import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
-import { isWorkspaceHostScope } from '../../../../../shared/orcad-migration/orcad-migration-client-state-value-validation'
+import type { PersistedUIState } from '../../../../../shared/lany-profiles/persisted-ui-state-types'
+import { isWorkspaceHostScope } from '../../../../../shared/lanyd-migration/lanyd-migration-client-state-value-validation'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS } from '../../../../../shared/settings/host-owned-settings'
@@ -33,7 +33,7 @@ import { UiSetWorkspaceNotificationMuted } from '../../../../../shared/rpc-contr
 import {
   withOrcaHookRepoAlwaysTrusted,
   withOrcaHookScriptConfirmed
-} from '../../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+} from '../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 // Keep schema/PersistedUIState parity assertions in the typecheck graph so drift fails before reaching paired clients.
 
 import { TerminalQuickCommandsUpdate } from '../../../../../shared/rpc-contract/terminal/terminal-quick-command-params'
@@ -233,7 +233,7 @@ export const CLIENT_UI_METHODS = [
     // Keep pairing-local keys in the strict schema for older clients, then strip them here instead of rejecting their whole payload.
     handler: (params, context) => {
       if (params.trustedOrcaHooks !== undefined && (context.plugin || !isPersonCaller(context))) {
-        throw new InvalidArgumentError('Only a person can change orca.yaml hook trust.')
+        throw new InvalidArgumentError('Only a person can change lany.yaml hook trust.')
       }
       const ownPhoneFilter =
         isHostOwnPhone(context) && params.hideWorkspacesFromOtherDevices !== undefined
@@ -257,7 +257,7 @@ export const CLIENT_UI_METHODS = [
     params: UiMutateOrcaHookTrust,
     handler: (params, context) => {
       if (context.plugin || !isPersonCaller(context)) {
-        throw new InvalidArgumentError('Only a person can change orca.yaml hook trust.')
+        throw new InvalidArgumentError('Only a person can change lany.yaml hook trust.')
       }
       const current = context.runtime.getUIState().trustedOrcaHooks ?? {}
       let next = current

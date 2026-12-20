@@ -8,7 +8,7 @@ import {
 } from './codex-account-copies-sidecar'
 
 /** What later launches may skip or go straight to, by home-relative name; only ever a hint. */
-const KEPT_COPIES_FILE = '.orca-history-copies-kept.json'
+const KEPT_COPIES_FILE = '.lany-history-copies-kept.json'
 // Far past any real record (400k notes are ~150 MiB): a larger file is ignored, never read whole.
 const MAX_NOTES_BYTES = 256 * 1024 * 1024
 // Differing copies found since the record was last written, a `[name, keptKey]` line each:

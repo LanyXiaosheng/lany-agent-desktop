@@ -4,7 +4,7 @@ import { ORCHESTRATION_FEDERATION_CONTROL_METHODS } from './federation-control'
 import { stopRemoteAttachment } from './federated-worker-stop-host'
 import { releaseFederatedWorker } from '../legacy-remote-home/federated-worker-release'
 import { ORCHESTRATION_FEDERATION_RELEASE_ARCHIVE_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import type { WorkerTerminalReleaseRuntime } from '../terminal-authority/release/worker-terminal-release-runtime'
 import type { RpcContext } from '../../rpc/core'
 

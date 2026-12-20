@@ -18,7 +18,7 @@ export type ConnectorRuntimeKind = 'desktop' | 'serve'
 
 /** What the connector needs from this Lany Agent. */
 export type ConnectorMachine = {
-  /** The desktop app, or a server: Electron `orca serve` or orcad. */
+  /** The desktop app, or a server: Electron `lany serve` or lanyd. */
   runtime: ConnectorRuntimeKind
   orcaVersion: string
   /** Read per hello: the computer's display name (Settings, else macOS ComputerName), never the raw hostname. */

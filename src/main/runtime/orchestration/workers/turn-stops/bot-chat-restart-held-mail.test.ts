@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { OPENCODE_ACP_DIALECT } from '../../../../acp/acp-dialects/opencode-dialect'
 import { AcpStructuredLane } from '../../../../acp/journal/acp-structured-lane'
 import { providerTimelineSink } from '../../../../native-chat/agent-session-timeline/provider-timeline-plan'
@@ -99,7 +99,7 @@ async function botChatHoldingMail(quit: Quit = 'idle') {
       getMessageWaiters: () => undefined,
       resolveStructuredTarget: (handle) =>
         handle === MAILBOX ? { sessionId: SESSION, dispatchId: null } : null,
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'lany',
       senderSnapshot: () => ({ name: 'Other bot', agent: null }),
       host: createStructuredMailboxPointerHost()
     })

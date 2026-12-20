@@ -2,15 +2,15 @@ const { execFileSync } = require('node:child_process')
 const { basename, resolve } = require('node:path')
 const {
   ORCAD_TEMPLATE_MANIFEST_FILENAME
-} = require('../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts')
+} = require('../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts')
 const {
   isOrcadTemplateRequired
-} = require('../../orcad-distribution/template/packaged-orcad-template.cjs')
+} = require('../../lanyd-distribution/template/packaged-lanyd-template.cjs')
 const {
   listOrcadTemplateResourcePaths
-} = require('../../orcad-distribution/template/verify-packaged-orcad-template.cjs')
+} = require('../../lanyd-distribution/template/verify-packaged-lanyd-template.cjs')
 
-const ORCAD_TEMPLATE_MANIFEST_ARCHIVE_PATH = `resources/orcad-template/${ORCAD_TEMPLATE_MANIFEST_FILENAME}`
+const ORCAD_TEMPLATE_MANIFEST_ARCHIVE_PATH = `resources/lanyd-template/${ORCAD_TEMPLATE_MANIFEST_FILENAME}`
 
 // Codecs compiled into nsis-resources 3.4.1's nsis7z.dll (excludes 7-Zip 23+ ARM64/RISCV).
 const NSIS_DECODABLE_7Z_CODECS = new Set([
@@ -94,7 +94,7 @@ function findUnsupportedNsis7zEntries(entries) {
   return unsupported
 }
 
-/** Computes every installer-relative `resources/...` path referenced by `orcad-template.json`. */
+/** Computes every installer-relative `resources/...` path referenced by `lanyd-template.json`. */
 function expectedOrcadTemplatePayloadPaths(manifest) {
   return listOrcadTemplateResourcePaths(manifest).map((relPath) => `resources/${relPath}`)
 }
@@ -169,7 +169,7 @@ async function verifyWindowsInstallerArchive(installerPath, options = {}) {
   }
 
   const templateNote =
-    checkedTemplatePaths > 0 ? ` and ${checkedTemplatePaths} orcad-template path(s)` : ''
+    checkedTemplatePaths > 0 ? ` and ${checkedTemplatePaths} lanyd-template path(s)` : ''
   console.log(
     `[verify-windows-installer-archive] OK — verified ${fileEntries.length} NSIS payload file(s)${templateNote}`
   )

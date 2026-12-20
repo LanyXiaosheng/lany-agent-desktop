@@ -1,4 +1,4 @@
-// `orca mcp connect <id> --agent <agent>`: the entry Lany Agent keeps in Grok's, Cursor's and Droid's own
+// `lany mcp connect <id> --agent <agent>`: the entry Lany Agent keeps in Grok's, Cursor's and Droid's own
 // MCP file. It asks the Lany Agent its entry pins (ORCA_USER_DATA_PATH) which server that is for this
 // session and bridges the agent's stdio to it. It never opens Lany Agent, and never writes to stdout
 // anything but the protocol: a failure is one line on stderr.
@@ -95,7 +95,7 @@ const connect: CommandHandler = async ({ flags, client, cwd }) => {
   } catch (error) {
     // Lany Agent isn't running (or can't be reached): the agent shows this server as failed to start.
     const reason = error instanceof Error ? error.message : String(error)
-    process.stderr.write(`orca mcp connect: ${reason}\n`)
+    process.stderr.write(`lany mcp connect: ${reason}\n`)
     process.exitCode = 1
   }
 }

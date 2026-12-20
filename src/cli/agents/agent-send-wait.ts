@@ -12,9 +12,9 @@ import {
   type AgentSendResult,
   type AgentWaitResult
 } from '../../shared/agent-conversations/agent-conversation-contracts'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/lany-session-address-prefix'
 
-/** `orca agent send` and `orca agent wait`: one message into a chat, then the end of its turn. */
+/** `lany agent send` and `lany agent wait`: one message into a chat, then the end of its turn. */
 export const AGENT_SEND_WAIT_HANDLERS: Record<string, CommandHandler> = {
   'agent send': async ({ flags, client, json }) => {
     const retryRequest = readRetryRequestFlag(flags)
@@ -93,7 +93,7 @@ function agentMethodMissing(
     (error.code === 'method_not_found' || error.code === 'orchestration_migration_required')
     ? new RuntimeClientError(
         'incompatible_runtime',
-        `This Lany Agent host doesn't have \`orca agent ${verb}\` yet. Update Lany Agent on ${hostName(client)}.${tail}`
+        `This Lany Agent host doesn't have \`lany agent ${verb}\` yet. Update Lany Agent on ${hostName(client)}.${tail}`
       )
     : error
 }
@@ -142,7 +142,7 @@ function formatAgentSend(
   return [
     `Accepted by ${ORCA_SESSION_ADDRESS_PREFIX}${receipt.orcaSessionId} (${where}). That doesn't mean the agent has read it yet.`,
     `request ID: ${receipt.requestId}`,
-    `Wait for its turn: orca agent wait ${receipt.requestId}${environment}${pairingNote}`
+    `Wait for its turn: lany agent wait ${receipt.requestId}${environment}${pairingNote}`
   ].join('\n')
 }
 
@@ -170,7 +170,7 @@ function pairingCodeNote(flags: Map<string, string | boolean>): string {
 
 function formatAgentWait(result: AgentWaitResult, environment: string, pairingNote = ''): string {
   const read = result.orcaSessionId
-    ? `\`orca agent read ${ORCA_SESSION_ADDRESS_PREFIX}${result.orcaSessionId}${environment}\`${pairingNote}`
+    ? `\`lany agent read ${ORCA_SESSION_ADDRESS_PREFIX}${result.orcaSessionId}${environment}\`${pairingNote}`
     : null
   switch (result.status) {
     case 'done':
@@ -179,7 +179,7 @@ function formatAgentWait(result: AgentWaitResult, environment: string, pairingNo
       return `timed_out: ${result.stage === 'queued' ? 'the message is still queued' : result.stage === 'submitted' ? "the agent hasn't started a turn for it yet" : 'its turn is still running'}${result.blockedOn ? `, waiting for a person to answer a ${result.blockedOn === 'permission' ? 'permission request' : 'question'}` : ''}. Run the same wait again to keep waiting.`
     case 'unproven':
       if (result.reason === 'receipt_unavailable') {
-        return `unproven (${result.reason}): Lany Agent found no \`agent send\` receipt for ${result.requestId} on this host. Pass the request ID printed by \`orca agent send\` (not an agent's session ID), and the same \`--environment\` if it ran on another host.`
+        return `unproven (${result.reason}): Lany Agent found no \`agent send\` receipt for ${result.requestId} on this host. Pass the request ID printed by \`lany agent send\` (not an agent's session ID), and the same \`--environment\` if it ran on another host.`
       }
       return `unproven (${result.reason}): Lany Agent can't tell from this host's records whether the message's turn ended.${read ? ` Check with ${read}.` : ''}`
     case 'fenced':

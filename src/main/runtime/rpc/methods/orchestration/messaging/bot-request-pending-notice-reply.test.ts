@@ -10,7 +10,7 @@ import {
 } from './bot-recipient.test-fixture'
 import { tellSenderNotStarted } from './bot-request-sender-notice'
 import { replyFollowUp, chatReader } from './reply-follow-up'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 // The pending notice's advice must start the failed chat's turn when its sender follows it, from

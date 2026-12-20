@@ -2,8 +2,8 @@ import type {
   OrcaHooks,
   RepoHookSettings,
   SetupRunPolicy
-} from '../../workspace-setup/orca-yaml-hook-types'
-import type { SetupConfig } from '../../workspace-setup/hooks/orca-hook-setup-config'
+} from '../../workspace-setup/lany-yaml-hook-types'
+import type { SetupConfig } from '../../workspace-setup/hooks/lany-hook-setup-config'
 export type GroupHookCheckResult = {
   status?: 'ok' | 'error'
   hasHooks: boolean

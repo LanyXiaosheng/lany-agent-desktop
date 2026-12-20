@@ -4,7 +4,7 @@ import { parentPort } from 'node:worker_threads'
 import SyncDatabase from '../../sqlite/sync-database'
 import { SqliteIdleShrinkTimer } from '../../sqlite/row-cache/sqlite-idle-shrink-timer'
 import { hardenSqliteDatabaseFiles } from '../../sqlite/harden-database-files'
-import * as OrcaAddress from '../../../shared/agent-session/identity/orca-session-address'
+import * as OrcaAddress from '../../../shared/agent-session/identity/lany-session-address'
 import type { AgentProviderKey } from './agent-provider-key'
 import * as Protocol from './agent-identity-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS provider_links(
 
 const SELECT_LINK = `SELECT orca_session_id FROM provider_links
   WHERE execution_host = ? AND wsl_distro = ? AND agent = ? AND provider_session_id = ? AND locator = ?`
-// Reverse lookups for `orca agent` reads: indexes only, so older builds open the file unchanged.
+// Reverse lookups for `lany agent` reads: indexes only, so older builds open the file unchanged.
 const LOOKUP_INDEX_SQL = `CREATE INDEX IF NOT EXISTS provider_links_by_orca_session
   ON provider_links(orca_session_id);
 CREATE INDEX IF NOT EXISTS provider_links_by_provider_session

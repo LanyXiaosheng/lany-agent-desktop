@@ -9,7 +9,7 @@ import { ProviderAccountChatButton } from '@/components/status-bar/accounts/Prov
 import {
   NativeChatOrcaStopContext,
   type NativeChatOrcaStopView
-} from '../messages/notices/native-chat-orca-stop-context'
+} from '../messages/notices/native-chat-lany-stop-context'
 import { UsageLimitActionsContext, type UsageLimitActions } from './NativeChatUsageLimitActions'
 import type { NativeChatUsageLimitAutoContinueState } from './native-chat-usage-limit-auto-continue-setting'
 

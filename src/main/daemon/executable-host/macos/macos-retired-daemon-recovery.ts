@@ -156,7 +156,7 @@ export async function isRetiredMacDaemonEndpointRetired(
   }
 }
 
-/** Refuse sweeping a retired daemon whose descendant tree still parents the live detached orca-terminal-host. */
+/** Refuse sweeping a retired daemon whose descendant tree still parents the live detached lany-terminal-host. */
 async function snapshotContainsDetachedTerminalHost(
   runtimeDir: string,
   descendants: readonly { pid: number }[]

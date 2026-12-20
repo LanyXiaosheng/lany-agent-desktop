@@ -22,19 +22,19 @@ import {
 const projectDir = path.resolve(import.meta.dirname, '../../../..')
 const nodeExecutable = process.env.ORCA_TEST_NODE_EXECUTABLE ?? process.execPath
 const launcherFiles = [
-  'config/scripts/development/launch/orca-dev.mjs',
+  'config/scripts/development/launch/lany-dev.mjs',
   'config/scripts/development/launch/dev-cli-terminal-wrapper.mjs',
   'config/scripts/development/instance-isolation/dev-instance-isolation.mjs'
 ]
 
 function expectedSharedProfile(homeEnv, platform = process.platform) {
   if (platform === 'darwin') {
-    return path.join(homeEnv.HOME, 'Library', 'Application Support', 'orca-dev')
+    return path.join(homeEnv.HOME, 'Library', 'Application Support', 'lany-dev')
   }
   if (platform === 'win32') {
-    return path.join(homeEnv.APPDATA, 'orca-dev')
+    return path.join(homeEnv.APPDATA, 'lany-dev')
   }
-  return path.join(homeEnv.XDG_CONFIG_HOME, 'orca-dev')
+  return path.join(homeEnv.XDG_CONFIG_HOME, 'lany-dev')
 }
 
 function createFakeCheckout(root, name, { linkedWorktree = false } = {}) {
@@ -48,7 +48,7 @@ function createFakeCheckout(root, name, { linkedWorktree = false } = {}) {
   }
   return {
     dir: realpathSync.native(dir),
-    launcher: path.join(dir, 'config/scripts/development/launch/orca-dev.mjs')
+    launcher: path.join(dir, 'config/scripts/development/launch/lany-dev.mjs')
   }
 }
 
@@ -211,7 +211,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
     })
   })
 
-  it('honors ORCA_DEV_PROFILE, rejects invalid values before spawning, and exports canonical ORCA_DEV_REPO_ROOT across checkouts in orca-dev', () => {
+  it('honors ORCA_DEV_PROFILE, rejects invalid values before spawning, and exports canonical ORCA_DEV_REPO_ROOT across checkouts in lany-dev', () => {
     const wtProfile = path.join(root, 'session-wt-profile')
     mkdirSync(wtProfile, { recursive: true })
 
@@ -250,7 +250,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
     expect(bogusRun.status).not.toBe(0)
     expect(existsSync(stubMarker)).toBe(false)
 
-    // Launch A's orca-dev to get the ORCA_DEV_REPO_ROOT a serve runtime exports to its sessions.
+    // Launch A's lany-dev to get the ORCA_DEV_REPO_ROOT a serve runtime exports to its sessions.
     const serveProfile = path.join(root, 'serve-profile-a')
     mkdirSync(serveProfile, { recursive: true })
     const serveLaunch = spawnSync(nodeExecutable, [checkoutA.launcher, 'serve'], {

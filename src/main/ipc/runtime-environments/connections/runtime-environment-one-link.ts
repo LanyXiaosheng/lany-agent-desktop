@@ -4,12 +4,12 @@ import {
   setRemoteRuntimeOneLink
 } from '../../../../shared/remote-runtime/control/remote-runtime-one-link'
 import { isRuntimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
-import { ORCA_CLOUD_RELAY_ONE_LINK_FLAG } from '../../../../shared/orca-profiles/orca-cloud-capabilities'
-import { isActiveCloudFlagOn } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { ORCA_CLOUD_RELAY_ONE_LINK_FLAG } from '../../../../shared/lany-profiles/lany-cloud-capabilities'
+import { isActiveCloudFlagOn } from '../../../lany-profiles/cloud-auth/active-team-capabilities'
 import type { RemoteRuntimeSharedControlConnection } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
 import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { RUNTIME_BINARY_CHANNELS_CAPABILITY } from '../../../../shared/remote-runtime/protocol/runtime-binary-channel'
-import { isWslOrcadEnvironmentId } from '../../../wsl/orcad/wsl-orcad-environment-id'
+import { isWslOrcadEnvironmentId } from '../../../wsl/lanyd/wsl-lanyd-environment-id'
 
 /**
  * Whether a host gets one link for everything; the one place this is decided. Support's local off

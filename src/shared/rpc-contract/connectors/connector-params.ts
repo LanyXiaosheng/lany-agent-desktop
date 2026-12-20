@@ -78,7 +78,7 @@ export const ConnectorWakeReplyPlace = lazyZodSchema(() =>
   })
 )
 
-/** `orca bot reply --react`: an emoji on the message that woke the calling bot's run. */
+/** `lany bot reply --react`: an emoji on the message that woke the calling bot's run. */
 export const ConnectorReact = lazyZodSchema(() =>
   z.object({
     sessionId: z.string().min(1, 'Missing session id'),
@@ -111,7 +111,7 @@ export const ConnectorSlackMirrorPost = lazyZodSchema(() =>
 /** What the cloud says of the chat's thread for its menu. */
 export const ConnectorSlackMirrorStatus = lazyZodSchema(() => z.object(createMirrorChat()))
 
-/** `orca bot post --to owner`: post first to a bot's paired owner DM. */
+/** `lany bot post --to owner`: post first to a bot's paired owner DM. */
 export const ConnectorPostOwner = lazyZodSchema(() =>
   z.object({
     botId: z.string().min(1).optional(),

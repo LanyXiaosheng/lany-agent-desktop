@@ -11,8 +11,8 @@
       "tweetnacl": ["./node_modules/tweetnacl"],
       "ws": ["./node_modules/@types/ws"],
       "zod": ["./node_modules/zod"],
-      "@orca/test-mobile/*": ["./src/*"],
-      "@orca/test-host/*": ["../src/*"]
+      "@lany/test-mobile/*": ["./src/*"],
+      "@lany/test-host/*": ["../src/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],

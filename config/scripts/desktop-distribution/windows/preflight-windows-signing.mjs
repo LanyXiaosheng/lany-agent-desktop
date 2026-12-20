@@ -27,10 +27,10 @@ const DEFAULT_ARCH_LAYOUTS = [
 ]
 
 const REQUIRED_UNPACKED_FILES = [
-  'Orca.exe',
-  'resources/bin/orca.exe',
-  'resources/bin/orca-agent-hook.exe',
-  'resources/bin/orca-terminal-host.exe',
+  'Lany.exe',
+  'resources/bin/lany.exe',
+  'resources/bin/lany-agent-hook.exe',
+  'resources/bin/lany-terminal-host.exe',
   'resources/elevate.exe'
 ]
 
@@ -153,15 +153,15 @@ export function runWindowsSigningPreflight({
       const hasNew = existsSync(
         fromPosix(
           workspaceDir,
-          'config/scripts/orcad-distribution/template/packaged-orcad-template.cjs'
+          'config/scripts/lanyd-distribution/template/packaged-lanyd-template.cjs'
         )
       )
       const hasLegacy = existsSync(
-        fromPosix(workspaceDir, 'config/scripts/packaged-orcad-template.cjs')
+        fromPosix(workspaceDir, 'config/scripts/packaged-lanyd-template.cjs')
       )
       if (!hasNew && !hasLegacy) {
         errors.push(
-          'Missing packaged-orcad-template.cjs reseal script while ships_orcad_template=true'
+          'Missing packaged-lanyd-template.cjs reseal script while ships_orcad_template=true'
         )
       }
     }
@@ -192,10 +192,10 @@ export function runWindowsSigningPreflight({
     }
 
     if (shipsOrcadTemplate) {
-      const templateDir = fromPosix(absUnpackedDir, 'resources/orcad-template')
+      const templateDir = fromPosix(absUnpackedDir, 'resources/lanyd-template')
       if (!existsSync(templateDir)) {
         errors.push(
-          `[${arch}] Missing unpacked orcad-template directory: ${unpackedDir}/resources/orcad-template`
+          `[${arch}] Missing unpacked lanyd-template directory: ${unpackedDir}/resources/lanyd-template`
         )
       }
     }
@@ -207,8 +207,8 @@ export function runWindowsSigningPreflight({
     }
 
     const listedRelPaths = readSigningList(listPath)
-    if (!listedRelPaths.includes('Orca.exe')) {
-      errors.push(`[${arch}] inner-signing-list-${arch}.txt does not include Orca.exe`)
+    if (!listedRelPaths.includes('Lany.exe')) {
+      errors.push(`[${arch}] inner-signing-list-${arch}.txt does not include Lany.exe`)
     }
     if (!listedRelPaths.some((p) => p.endsWith('conpty_console_list.node'))) {
       errors.push(
@@ -300,7 +300,7 @@ if (isCliInvocation) {
   }
   const workspaceDir = resolve(getArg('--workspace') ?? process.cwd())
   const cacheDir = getArg('--cache-dir') ? resolve(getArg('--cache-dir')) : undefined
-  const shipsOrcadTemplate = getArg('--ships-orcad-template') === 'true'
+  const shipsOrcadTemplate = getArg('--ships-lanyd-template') === 'true'
   const archLayouts = resolveArchLayouts(getArg('--arches'))
 
   const result = runWindowsSigningPreflight({

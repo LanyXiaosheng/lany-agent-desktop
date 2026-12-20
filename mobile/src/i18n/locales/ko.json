@@ -190,7 +190,7 @@
       "pasteCodeMessage": "컴퓨터의 QR 코드 아래에 표시된 코드를 복사하세요.",
       "pasteCodePlaceholder": "orca://pair?code=... 또는 코드 붙여넣기",
       "pasteCodeTitle": "페어링 코드 붙여넣기",
-      "runtimeAccessLink": "이 링크는 다른 Lany Agent 앱용입니다. 컴퓨터의 설정 → 모바일에서 코드를 스캔하거나, 서버에서 orca pair --mobile을 실행하세요.",
+      "runtimeAccessLink": "이 링크는 다른 Lany Agent 앱용입니다. 컴퓨터의 설정 → 모바일에서 코드를 스캔하거나, 서버에서 lany pair --mobile을 실행하세요.",
       "couldNotPair": "페어링하지 못함",
       "pasteCode": "코드 붙여넣기",
       "retry": "다시 시도",
@@ -2017,7 +2017,7 @@
       "clearSearch": "검색 지우기"
     },
     "setupHookTrustDrawer": {
-      "description": "워크스페이스가 시작되기 전에 이 저장소의 orca.yaml이 실행됩니다. 이 저장소를 신뢰하는 경우에만 실행하세요.",
+      "description": "워크스페이스가 시작되기 전에 이 저장소의 lany.yaml이 실행됩니다. 이 저장소를 신뢰하는 경우에만 실행하세요.",
       "dontRun": "실행 안 함",
       "newScriptLabel": "새 설정 스크립트",
       "runHooks": "훅 실행",
@@ -2026,17 +2026,17 @@
       "scriptLabel": "설정 스크립트",
       "runArchiveTitle": "{{repoName}}의 아카이브 스크립트를 실행하시겠습니까?",
       "archiveScriptChangedTitle": "{{repoName}}의 아카이브 스크립트가 변경됨",
-      "archiveDescription": "워크스페이스가 삭제되기 전에 이 저장소의 orca.yaml이 실행됩니다. 이 저장소를 신뢰하는 경우에만 실행하세요.",
+      "archiveDescription": "워크스페이스가 삭제되기 전에 이 저장소의 lany.yaml이 실행됩니다. 이 저장소를 신뢰하는 경우에만 실행하세요.",
       "archiveScriptLabel": "아카이브 스크립트",
       "newArchiveScriptLabel": "새 아카이브 스크립트",
       "runOnce": "한 번만 실행",
       "alwaysTrust": "항상 신뢰",
-      "alwaysTrustScope": "항상 신뢰를 선택하면 앞으로 {{repoName}}의 orca.yaml이 바뀌어도 묻지 않고 실행합니다.",
+      "alwaysTrustScope": "항상 신뢰를 선택하면 앞으로 {{repoName}}의 lany.yaml이 바뀌어도 묻지 않고 실행합니다.",
       "branchDiffersTitle": "이 워크스페이스의 브랜치에 다른 설정 명령이 있습니다",
-      "branchDiffersDescription": "워크스페이스는 만들어졌지만 설정이 실행되지 않았습니다. 브랜치의 orca.yaml이 승인한 내용과 다릅니다. 이 저장소를 신뢰하는 경우에만 이 워크스페이스에서 실행하세요.",
+      "branchDiffersDescription": "워크스페이스는 만들어졌지만 설정이 실행되지 않았습니다. 브랜치의 lany.yaml이 승인한 내용과 다릅니다. 이 저장소를 신뢰하는 경우에만 이 워크스페이스에서 실행하세요.",
       "branchSetupLabel": "브랜치의 설정 스크립트",
-      "archiveSharedFolderDescription": "이 프로젝트의 모든 워크스페이스는 {{folder}} 폴더를 공유합니다. 이 프로젝트의 orca.yaml 아카이브 스크립트는 워크스페이스가 삭제되기 전에 그 폴더에서 실행됩니다. 이 프로젝트를 신뢰하는 경우에만 실행하세요.",
-      "archiveSharedFolderUnnamedDescription": "이 프로젝트의 모든 워크스페이스는 하나의 폴더를 공유합니다. 이 프로젝트의 orca.yaml 아카이브 스크립트는 워크스페이스가 삭제되기 전에 그 폴더에서 실행됩니다. 이 프로젝트를 신뢰하는 경우에만 실행하세요."
+      "archiveSharedFolderDescription": "이 프로젝트의 모든 워크스페이스는 {{folder}} 폴더를 공유합니다. 이 프로젝트의 lany.yaml 아카이브 스크립트는 워크스페이스가 삭제되기 전에 그 폴더에서 실행됩니다. 이 프로젝트를 신뢰하는 경우에만 실행하세요.",
+      "archiveSharedFolderUnnamedDescription": "이 프로젝트의 모든 워크스페이스는 하나의 폴더를 공유합니다. 이 프로젝트의 lany.yaml 아카이브 스크립트는 워크스페이스가 삭제되기 전에 그 폴더에서 실행됩니다. 이 프로젝트를 신뢰하는 경우에만 실행하세요."
     },
     "smartWorkspaceAdvancedFields": {
       "branchName": "브랜치 이름",
@@ -2397,7 +2397,7 @@
       "backToDiff": "차이점으로 돌아가기"
     },
     "desktopLinkPairing": {
-      "message": "이 휴대폰은 다른 Lany Agent 앱용 링크로 페어링되어 채팅이 숨겨져 있습니다. 컴퓨터의 설정 → 모바일에 있는 코드로 다시 페어링하거나, 서버에서 orca pair --mobile을 실행하세요.",
+      "message": "이 휴대폰은 다른 Lany Agent 앱용 링크로 페어링되어 채팅이 숨겨져 있습니다. 컴퓨터의 설정 → 모바일에 있는 코드로 다시 페어링하거나, 서버에서 lany pair --mobile을 실행하세요.",
       "repair": "다시 페어링",
       "title": "이 휴대폰에서는 채팅이 숨겨져 있습니다"
     },
@@ -3156,9 +3156,9 @@
       "failure": {
         "restartToInstallFailedMac": "업데이트를 설치하기 위해 다시 시작하지 못했습니다. Lany Agent를 종료한 뒤 다시 열고 다시 시도하세요.",
         "installerStartFailed": "업데이트 설치 프로그램을 시작하지 못했습니다. Lany Agent는 열려 있는 상태로 유지됩니다.",
-        "runningInstancesCheckFailed": "실행 중인 다른 Lany Agent 인스턴스를 확인하지 못했습니다. Lany Agent는 열려 있는 상태로 유지됩니다. 다시 시도하세요. 확인이 계속 실패하면 다른 Lany Agent 인스턴스와 백그라운드 orca serve 서버를 모두 닫은 다음 Lany Agent를 종료해 종료 시 업데이트가 설치되도록 하세요. 그 후 Lany Agent를 다시 여세요.",
+        "runningInstancesCheckFailed": "실행 중인 다른 Lany Agent 인스턴스를 확인하지 못했습니다. Lany Agent는 열려 있는 상태로 유지됩니다. 다시 시도하세요. 확인이 계속 실패하면 다른 Lany Agent 인스턴스와 백그라운드 lany serve 서버를 모두 닫은 다음 Lany Agent를 종료해 종료 시 업데이트가 설치되도록 하세요. 그 후 Lany Agent를 다시 여세요.",
         "serveRestartPrepareFailed": "관리되는 서버 재시작을 준비하지 못했습니다. Lany Agent는 계속 실행 중입니다.",
-        "serveNotSupervised": "이 orca serve 프로세스는 업데이트를 지원하는 슈퍼바이저로 시작되지 않았습니다. 실행 상태를 유지하고 서비스 관리자를 통해 Lany Agent를 업데이트하세요.",
+        "serveNotSupervised": "이 lany serve 프로세스는 업데이트를 지원하는 슈퍼바이저로 시작되지 않았습니다. 실행 상태를 유지하고 서비스 관리자를 통해 Lany Agent를 업데이트하세요.",
         "serveUpdateIncomplete": "서버 업데이트가 완료되지 않았습니다: {{reason}}"
       }
     },
@@ -3381,7 +3381,7 @@
     },
     "createdSetupReview": {
       "hostUnsupported": "승인했습니다. 기존 워크스페이스의 설정을 실행하려면 워크스페이스 호스트의 Lany Agent를 업데이트하세요.",
-      "changedAgain": "설정이 실행되지 않았습니다. 검토한 이후 이 워크스페이스의 orca.yaml이 다시 변경되었습니다.",
+      "changedAgain": "설정이 실행되지 않았습니다. 검토한 이후 이 워크스페이스의 lany.yaml이 다시 변경되었습니다.",
       "runFailed": "설정을 시작할 수 없습니다."
     },
     "groupProjects_one": "그룹 · 프로젝트 {{count}}개",

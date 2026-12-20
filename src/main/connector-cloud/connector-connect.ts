@@ -1,8 +1,8 @@
 // "Connect in one trip" for Linear and GitHub: listen on 127.0.0.1, let the cloud send the browser
 // through sign-in (and install), then redeem the one-time result it hands back to this computer.
 import { randomBytes } from 'node:crypto'
-import { serveLoopbackCallback } from '../orca-profiles/cloud-auth/loopback-callback'
-import { orcaCallbackSuccessPage } from '../orca-profiles/cloud-auth/profile-cloud-callback-page'
+import { serveLoopbackCallback } from '../lany-profiles/cloud-auth/loopback-callback'
+import { orcaCallbackSuccessPage } from '../lany-profiles/cloud-auth/profile-cloud-callback-page'
 import type { BotSlackResult } from '../../shared/connector-bot-slack-contract'
 import {
   CONNECT_ACCOUNT_CHANGED,

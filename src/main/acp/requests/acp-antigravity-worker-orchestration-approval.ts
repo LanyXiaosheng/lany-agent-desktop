@@ -121,8 +121,8 @@ function matchesPinnedBareStem(
   if (stem === pinnedStem) {
     return true
   }
-  // Packaged Linux desktops pin ORCA_CLI_COMMAND to `<shim>/orca` while worker prompts run `orca-ide`.
-  return platform === 'linux' && pinnedStem === 'orca' && stem === 'orca-ide'
+  // Packaged Linux desktops pin ORCA_CLI_COMMAND to `<shim>/orca` while worker prompts run `lany-ide`.
+  return platform === 'linux' && pinnedStem === 'orca' && stem === 'lany-ide'
 }
 
 function matchOrcaLauncher(

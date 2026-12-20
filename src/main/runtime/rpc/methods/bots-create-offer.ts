@@ -1,4 +1,4 @@
-// `orca bot create --offer`: a bot proposes a new bot, and Lany Agent puts a card in its chat. Nothing is
+// `lany bot create --offer`: a bot proposes a new bot, and Lany Agent puts a card in its chat. Nothing is
 // created until the owner presses Create bot on it.
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
@@ -35,7 +35,7 @@ import {
   boundPayload,
   PROVIDER_FRAME_PAYLOAD_LIMITS
 } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-payload-bounds'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import type { OrchestrationWorkerServer } from '../../orchestration/federation/environment-transport'
 import { defineMethod, InvalidArgumentError } from '../core'
 

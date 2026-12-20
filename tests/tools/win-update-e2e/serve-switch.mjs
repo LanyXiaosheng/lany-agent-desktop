@@ -1,10 +1,10 @@
 // Packaged-Windows D7: a terminal the installed desktop app opened (its daemon forked from the
-// relocated %LOCALAPPDATA%\Orca\daemon-host) survives `orca serve` taking the same profile on
-// orcad, and the desktop reattaches it afterwards. Also proves the desktop still writes its
-// settings once orcad has applied its data-root ACL. Windows-only; run on a disposable runner.
+// relocated %LOCALAPPDATA%\Orca\daemon-host) survives `lany serve` taking the same profile on
+// lanyd, and the desktop reattaches it afterwards. Also proves the desktop still writes its
+// settings once lanyd has applied its data-root ACL. Windows-only; run on a disposable runner.
 //
 //   node tests/tools/win-update-e2e/serve-switch.mjs --installer dist/orca-windows-setup.exe \
-//     --template out/orcad-template
+//     --template out/lanyd-template
 
 import { execFileSync, spawn } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync } from 'node:fs'
@@ -55,18 +55,18 @@ function killPid(pid, { tree = false } = {}) {
   }
 }
 
-/** `orca serve` through the installed app's own CLI, on the desktop's profile. */
+/** `lany serve` through the installed app's own CLI, on the desktop's profile. */
 async function startOrcaServe(exePath, userDataDir) {
   const cli = path.join(path.dirname(exePath), 'resources', 'app.asar', 'out', 'cli', 'index.js')
   const child = spawn(
     exePath,
     [cli, 'serve', '--json', '--port', '0', '--pairing-address', '127.0.0.1'],
     {
-      // orcad is opt-in on Windows until Electron serve can adopt a daemon orcad forked.
+      // lanyd is opt-in on Windows until Electron serve can adopt a daemon lanyd forked.
       env: {
         ...process.env,
         ELECTRON_RUN_AS_NODE: '1',
-        ORCA_SERVE_RUNTIME: 'orcad',
+        ORCA_SERVE_RUNTIME: 'lanyd',
         ORCA_USER_DATA_PATH: userDataDir
       },
       windowsHide: true
@@ -76,8 +76,8 @@ async function startOrcaServe(exePath, userDataDir) {
   let stderr = ''
   child.stderr.on('data', (chunk) => (stderr += chunk))
   const readiness = await new Promise((resolve, reject) => {
-    // A first run fetches and verifies the pinned Node before orcad starts.
-    const timer = setTimeout(() => reject(new Error(`orca serve not ready: ${stderr}`)), 300_000)
+    // A first run fetches and verifies the pinned Node before lanyd starts.
+    const timer = setTimeout(() => reject(new Error(`lany serve not ready: ${stderr}`)), 300_000)
     child.stdout.on('data', (chunk) => {
       stdout += chunk
       const line = stdout.split('\n').find((candidate) => candidate.trim().startsWith('{'))
@@ -88,19 +88,19 @@ async function startOrcaServe(exePath, userDataDir) {
     })
     child.once('exit', (code) => {
       clearTimeout(timer)
-      reject(new Error(`orca serve exited ${code}: ${stderr}`))
+      reject(new Error(`lany serve exited ${code}: ${stderr}`))
     })
   })
   return { child, readiness, stderr: () => stderr }
 }
 
-/** Windows cannot forward a stop: end the CLI, then orcad (the lock holder), never the daemon. */
+/** Windows cannot forward a stop: end the CLI, then lanyd (the lock holder), never the daemon. */
 function stopOrcaServe(serve, userDataDir) {
   killPid(serve.child.pid)
   try {
-    killPid(JSON.parse(readFileSync(path.join(userDataDir, 'orcad.lock'), 'utf8')).pid)
+    killPid(JSON.parse(readFileSync(path.join(userDataDir, 'lanyd.lock'), 'utf8')).pid)
   } catch {
-    /* orcad already released the profile */
+    /* lanyd already released the profile */
   }
 }
 
@@ -128,7 +128,7 @@ async function run(ctx) {
   const installed = silentInstall(installer)
   ctx.installDir = path.dirname(installed.exePath)
   // The per-target template packaging would verify in full; this leg needs only win32-x64.
-  cpSync(template, path.join(ctx.installDir, 'resources', 'orcad-template'), { recursive: true })
+  cpSync(template, path.join(ctx.installDir, 'resources', 'lanyd-template'), { recursive: true })
   log('install', `${installed.exePath} (${installed.version})`)
 
   const seedProfile = buildFreshProfile({ repo: createSeededRepo(path.join(runDir, 'repo')) })
@@ -171,15 +171,15 @@ async function run(ctx) {
   const orcadDaemonPid =
     daemon?.state === 'live' && typeof daemon.pid === 'number' ? daemon.pid : null
   ctx.orcadDaemonPid = orcadDaemonPid
-  // With same-protocol live handover enabled, orcad may either adopt desktop's relocated daemon or hand it over seamlessly.
+  // With same-protocol live handover enabled, lanyd may either adopt desktop's relocated daemon or hand it over seamlessly.
   const adoptedOk = orcadDaemonPid !== null && orcadDaemonPid > 0
   check(
-    'orcad adopted or handed over the relocated daemon',
+    'lanyd adopted or handed over the relocated daemon',
     adoptedOk,
     `${daemon?.state} pid ${daemon?.pid} (before ${before.pid})`
   )
   if (!adoptedOk) {
-    log('orcad-stderr', serve.stderr().slice(-1500))
+    log('lanyd-stderr', serve.stderr().slice(-1500))
     try {
       const daemonLog = readFileSync(path.join(userDataDir, 'logs', 'daemon.log'), 'utf8')
       log('daemon-log', daemonLog.slice(-1500))
@@ -187,12 +187,12 @@ async function run(ctx) {
       /* no daemon log */
     }
   }
-  check('terminal keeps running under orcad', await probeHeartbeatAdvancing(heartbeatFile))
+  check('terminal keeps running under lanyd', await probeHeartbeatAdvancing(heartbeatFile))
   log('acl', execFileSync('icacls', [userDataDir], { encoding: 'utf8' }).trim())
   stopOrcaServe(serve, userDataDir)
   ctx.serve = null
   const activeAfterOrcadPid = orcadDaemonPid ?? before.pid
-  check('daemon outlives orcad', isPidAlive(activeAfterOrcadPid), `pid ${activeAfterOrcadPid}`)
+  check('daemon outlives lanyd', isPidAlive(activeAfterOrcadPid), `pid ${activeAfterOrcadPid}`)
 
   ctx.session = await launchInstalledApp({ exePath: installed.exePath, userDataDir })
   await ensureTerminal(ctx.session.page, { allowCreate: false })
@@ -218,7 +218,7 @@ async function run(ctx) {
   const fontSize = await ctx.session.page.evaluate(
     async () => (await window.api.settings.get()).terminalFontSize
   )
-  check('desktop persists settings under the orcad data-root ACL', fontSize === 15, `${fontSize}`)
+  check('desktop persists settings under the lanyd data-root ACL', fontSize === 15, `${fontSize}`)
 }
 
 async function main() {

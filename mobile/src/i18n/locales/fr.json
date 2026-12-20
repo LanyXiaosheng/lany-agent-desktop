@@ -194,7 +194,7 @@
       "pasteCodeMessage": "Copiez le code affiché sous le QR code sur votre ordinateur.",
       "pasteCodePlaceholder": "orca://pair?code=... ou collez le code",
       "pasteCodeTitle": "Coller le code d'appairage",
-      "runtimeAccessLink": "Ce lien est destiné à une autre app Lany Agent. Scannez le code dans Paramètres → Mobile sur votre ordinateur, ou exécutez orca pair --mobile sur votre serveur.",
+      "runtimeAccessLink": "Ce lien est destiné à une autre app Lany Agent. Scannez le code dans Paramètres → Mobile sur votre ordinateur, ou exécutez lany pair --mobile sur votre serveur.",
       "couldNotPair": "Échec de l’appairage",
       "pasteCode": "Coller le code",
       "retry": "Réessayer",
@@ -1745,7 +1745,7 @@
       "repair": "Appairer à nouveau"
     },
     "desktopLinkPairing": {
-      "message": "Ce téléphone a été appairé avec un lien destiné à une autre app Lany Agent, ses discussions sont donc masquées. Appairez-le à nouveau avec le code dans Paramètres → Mobile sur votre ordinateur, ou exécutez orca pair --mobile sur votre serveur.",
+      "message": "Ce téléphone a été appairé avec un lien destiné à une autre app Lany Agent, ses discussions sont donc masquées. Appairez-le à nouveau avec le code dans Paramètres → Mobile sur votre ordinateur, ou exécutez lany pair --mobile sur votre serveur.",
       "repair": "Appairer à nouveau",
       "title": "Les discussions sont masquées sur ce téléphone"
     },
@@ -2079,20 +2079,20 @@
       "clearSearch": "Effacer la recherche"
     },
     "setupHookTrustDrawer": {
-      "description": "Le fichier orca.yaml de ce dépôt s'exécute avant le démarrage de l'espace de travail. Ne l'exécutez que si vous faites confiance à ce dépôt.",
+      "description": "Le fichier lany.yaml de ce dépôt s'exécute avant le démarrage de l'espace de travail. Ne l'exécutez que si vous faites confiance à ce dépôt.",
       "dontRun": "Ne pas exécuter",
       "runArchiveTitle": "Exécuter le script d'archivage de {{repoName}} ?",
       "archiveScriptChangedTitle": "Le script d'archivage de {{repoName}} a changé",
-      "archiveDescription": "Le fichier orca.yaml de ce dépôt s'exécute avant la suppression de l'espace de travail. Ne l'exécutez que si vous faites confiance à ce dépôt.",
-      "archiveSharedFolderDescription": "Tous les espaces de travail de ce projet partagent le dossier {{folder}}. Le script d'archivage du fichier orca.yaml de ce projet s'y exécute avant la suppression de l'espace de travail. Ne l'exécutez que si vous faites confiance à ce projet.",
-      "archiveSharedFolderUnnamedDescription": "Tous les espaces de travail de ce projet partagent un même dossier. Le script d'archivage du fichier orca.yaml de ce projet s'y exécute avant la suppression de l'espace de travail. Ne l'exécutez que si vous faites confiance à ce projet.",
+      "archiveDescription": "Le fichier lany.yaml de ce dépôt s'exécute avant la suppression de l'espace de travail. Ne l'exécutez que si vous faites confiance à ce dépôt.",
+      "archiveSharedFolderDescription": "Tous les espaces de travail de ce projet partagent le dossier {{folder}}. Le script d'archivage du fichier lany.yaml de ce projet s'y exécute avant la suppression de l'espace de travail. Ne l'exécutez que si vous faites confiance à ce projet.",
+      "archiveSharedFolderUnnamedDescription": "Tous les espaces de travail de ce projet partagent un même dossier. Le script d'archivage du fichier lany.yaml de ce projet s'y exécute avant la suppression de l'espace de travail. Ne l'exécutez que si vous faites confiance à ce projet.",
       "archiveScriptLabel": "Script d'archivage",
       "newArchiveScriptLabel": "Nouveau script d'archivage",
       "runOnce": "Exécuter une fois",
       "alwaysTrust": "Toujours faire confiance",
-      "alwaysTrustScope": "« Toujours faire confiance » exécute les futures modifications d'orca.yaml dans {{repoName}} sans demander.",
+      "alwaysTrustScope": "« Toujours faire confiance » exécute les futures modifications d'lany.yaml dans {{repoName}} sans demander.",
       "branchDiffersTitle": "La branche de cet espace de travail a des commandes de setup différentes",
-      "branchDiffersDescription": "L'espace de travail a été créé, mais son setup n'a pas été exécuté : le fichier orca.yaml de sa branche diffère de ce que vous avez approuvé. Ne l'exécutez dans cet espace de travail que si vous faites confiance à ce dépôt.",
+      "branchDiffersDescription": "L'espace de travail a été créé, mais son setup n'a pas été exécuté : le fichier lany.yaml de sa branche diffère de ce que vous avez approuvé. Ne l'exécutez dans cet espace de travail que si vous faites confiance à ce dépôt.",
       "branchSetupLabel": "Script de setup de la branche",
       "newScriptLabel": "Nouveau script de setup",
       "runHooks": "Exécuter les hooks",
@@ -3235,9 +3235,9 @@
       "failure": {
         "restartToInstallFailedMac": "Impossible de redémarrer pour installer la mise à jour. Quittez et rouvrez Lany Agent, puis réessayez.",
         "installerStartFailed": "Impossible de lancer le programme d’installation de la mise à jour. Lany Agent reste ouvert.",
-        "runningInstancesCheckFailed": "Impossible de vérifier si d’autres instances de Lany Agent sont en cours d’exécution. Lany Agent reste ouvert. Réessayez. Si la vérification échoue toujours, fermez les autres instances de Lany Agent et les serveurs orca serve en arrière-plan, puis quittez Lany Agent pour laisser la mise à jour s’installer à la fermeture. Rouvrez Lany Agent ensuite.",
+        "runningInstancesCheckFailed": "Impossible de vérifier si d’autres instances de Lany Agent sont en cours d’exécution. Lany Agent reste ouvert. Réessayez. Si la vérification échoue toujours, fermez les autres instances de Lany Agent et les serveurs lany serve en arrière-plan, puis quittez Lany Agent pour laisser la mise à jour s’installer à la fermeture. Rouvrez Lany Agent ensuite.",
         "serveRestartPrepareFailed": "Impossible de préparer le redémarrage supervisé du serveur. Lany Agent continue de fonctionner.",
-        "serveNotSupervised": "Ce processus orca serve n’a pas été démarré par un superviseur compatible avec les mises à jour. Laissez-le tourner et mettez à jour Lany Agent via son gestionnaire de services.",
+        "serveNotSupervised": "Ce processus lany serve n’a pas été démarré par un superviseur compatible avec les mises à jour. Laissez-le tourner et mettez à jour Lany Agent via son gestionnaire de services.",
         "serveUpdateIncomplete": "La mise à jour du serveur ne s’est pas terminée : {{reason}}"
       }
     },
@@ -3456,7 +3456,7 @@
     },
     "createdSetupReview": {
       "hostUnsupported": "Approuvé. Mettez à jour Lany Agent sur l'hôte de l'espace de travail pour exécuter le setup d'un espace de travail existant.",
-      "changedAgain": "Le setup n'a pas été exécuté : le fichier orca.yaml de cet espace de travail a de nouveau changé depuis que vous l'avez examiné.",
+      "changedAgain": "Le setup n'a pas été exécuté : le fichier lany.yaml de cet espace de travail a de nouveau changé depuis que vous l'avez examiné.",
       "runFailed": "Impossible de lancer le setup."
     },
     "groupProjects_one": "Groupe · {{count}} projet",

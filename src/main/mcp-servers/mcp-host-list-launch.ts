@@ -255,8 +255,8 @@ async function isLaunchBotToolsAbsent(launchDirectory: string): Promise<boolean>
   )
 }
 
-/** True only when `<hostFolder>`'s parent is reachable, `<hostFolder>/.orca` was never created,
- *  and `<launchDirectory>` has no `.orca/bot-tools.json`. Fails closed on any other error or symlink. */
+/** True only when `<hostFolder>`'s parent is reachable, `<hostFolder>/.lany` was never created,
+ *  and `<launchDirectory>` has no `.lany/bot-tools.json`. Fails closed on any other error or symlink. */
 export async function isHostMcpConfigDirAbsent(
   hostFolder: string,
   launchDirectory: string

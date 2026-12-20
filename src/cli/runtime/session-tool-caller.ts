@@ -139,7 +139,7 @@ function applyPublishedSessionCliEnv(
     return
   }
   for (const key of SHARED_TOOL_PROCESS_CLI_ENV) {
-    // The packaged Windows launcher owns ORCA_CLI_COMMAND ('orca' | 'orca-ide'); don't clobber or clear it.
+    // The packaged Windows launcher owns ORCA_CLI_COMMAND ('orca' | 'lany-ide'); don't clobber or clear it.
     if (key === 'ORCA_CLI_COMMAND' && env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER === '1') {
       continue
     }
@@ -175,7 +175,7 @@ function readNonEmptyString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null
 }
 
-/** Synced `orca mcp connect --agent antigravity` bridges stay inert inside `agy acp`, where Lany Agent delivers host servers directly. */
+/** Synced `lany mcp connect --agent antigravity` bridges stay inert inside `agy acp`, where Lany Agent delivers host servers directly. */
 export function isInertAntigravityMcpConnect(
   commandPath: readonly string[],
   flags: ReadonlyMap<string, string | boolean>,

@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../lany-runtime'
 import { OrchestrationError } from '../../orchestration-error'
 
 type QuestionState = {

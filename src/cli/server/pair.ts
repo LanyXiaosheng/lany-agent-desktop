@@ -117,7 +117,7 @@ export const PAIR_HANDLERS: Record<string, CommandHandler> = {
     if (client.isRemote) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Run `orca pair mobile [target-host]` against your local Lany Agent desktop (without --environment or --host) so the QR opens on screen.'
+        'Run `lany pair mobile [target-host]` against your local Lany Agent desktop (without --environment or --host) so the QR opens on screen.'
       )
     }
     const targetHost = getOptionalStringFlag(flags, 'target-host')?.trim() || undefined
@@ -142,7 +142,7 @@ export const PAIR_HANDLERS: Record<string, CommandHandler> = {
   'pair revoke': async ({ client, flags, json }) => {
     const deviceId = getOptionalStringFlag(flags, 'device-id')
     if (!deviceId) {
-      throw new RuntimeClientError('invalid_argument', 'Usage: orca pair revoke <id>')
+      throw new RuntimeClientError('invalid_argument', 'Usage: lany pair revoke <id>')
     }
     requirePairingOwner(client)
     const response = await client.call<PairingRevokeDeviceResult>(PAIRING_REVOKE_DEVICE_METHOD, {
@@ -151,7 +151,7 @@ export const PAIR_HANDLERS: Record<string, CommandHandler> = {
     if (response.result.status === 'not_found') {
       throw new RuntimeClientError(
         'device_not_found',
-        'No device or access link has that ID. Run `orca pair devices` to list IDs.'
+        'No device or access link has that ID. Run `lany pair devices` to list IDs.'
       )
     }
     if (response.result.status === 'cleanup_failed') {

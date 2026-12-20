@@ -10,11 +10,11 @@ export const UPDATER_FAILURE_COPY = {
     'Could not restart to install the update. Quit and reopen Lany Agent, then try again.',
   installerStartFailed: 'Could not start the update installer. Lany Agent remains open.',
   runningInstancesCheckFailed:
-    'Could not check for other running Lany Agent instances. Lany Agent remains open. Try again. If the check keeps failing, close the other Lany Agent instances and background orca serve servers, then quit Lany Agent to let the update install on exit. Reopen Lany Agent afterwards.',
+    'Could not check for other running Lany Agent instances. Lany Agent remains open. Try again. If the check keeps failing, close the other Lany Agent instances and background lany serve servers, then quit Lany Agent to let the update install on exit. Reopen Lany Agent afterwards.',
   serveRestartPrepareFailed:
     'Could not prepare the supervised server restart. Lany Agent remains running.',
   serveNotSupervised:
-    'This orca serve process was not started by an update-capable supervisor. Keep it running and update Lany Agent through its service manager.',
+    'This lany serve process was not started by an update-capable supervisor. Keep it running and update Lany Agent through its service manager.',
   serveUpdateIncomplete: 'The server update did not complete: {{reason}}',
   releaseNotReady: "A newer release isn't available for this device yet. Check again later.",
   updateServerUnreachable: "Couldn't reach the update server. Try again in a few minutes.",

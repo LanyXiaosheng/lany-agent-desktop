@@ -1,4 +1,4 @@
-/** @jsxImportSource orca */
+/** @jsxImportSource lany */
 import {
   atom,
   Badge,
@@ -19,7 +19,7 @@ import {
   Text,
   update,
   type PanelContext
-} from 'orca'
+} from 'lany'
 
 type Todo = { id: number; title: string; done: boolean }
 

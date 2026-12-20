@@ -7,12 +7,12 @@ import {
   DESKTOP_BROWSER_BRIDGE_UNROUTED_CODE
 } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../shared/remote-runtime/cli-agent-caller-capability'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-managed-launch-env'
-import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-managed-launch-env'
+import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 import { BROWSER_UNAVAILABLE_ERROR_CODE } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { BrowserError } from '../../browser/browser-error'
-import { orcadClientPageCommand } from '../../orcad/browser-providers/orcad-client-page-commands'
-import { explainMissingEngineTab } from '../../orcad/browser-providers/orcad-hidden-engine-refusal'
+import { orcadClientPageCommand } from '../../lanyd/browser-providers/lanyd-client-page-commands'
+import { explainMissingEngineTab } from '../../lanyd/browser-providers/lanyd-hidden-engine-refusal'
 import { BROWSER_HOST_WEBVIEW_CAPABILITY } from '../browser-host/leases/browser-host-capability-selection'
 import { getBrowserHostLeaseRegistry } from '../browser-host/leases/browser-host-lease-registry-instance'
 import { getBrowserHostRequestRegistry } from '../browser-host/leases/browser-host-request-registry'
@@ -21,7 +21,7 @@ import {
   setRuntimeBrowserCommandsFactory,
   setRuntimeBrowserUnavailableCause
 } from '../browser/installation/runtime-browser-commands-factory'
-import { OrcaRuntimeService } from '../orca-runtime'
+import { OrcaRuntimeService } from '../lany-runtime'
 import { LOCAL_CLI_RPC_CALLER } from '../rpc/callers/rpc-caller-identity'
 import { RpcDispatcher } from '../rpc/dispatcher'
 import { BROWSER_CORE_METHODS } from '../rpc/methods/browser/browser-core'
@@ -178,12 +178,12 @@ describe('WSL managed host browser routing (#52523)', () => {
   it('enables the desktop browser bridge only on managed SSH hosts, never WSL or user-started servers', () => {
     expect(
       isManagedDesktopBrowserBridgeHostEnv({
-        [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: '/home/user/.orca/orcad'
+        [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: '/home/user/.lany/lanyd'
       })
     ).toBe(true)
     expect(
       isManagedDesktopBrowserBridgeHostEnv({
-        [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: '/home/user/.orca/orcad',
+        [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: '/home/user/.lany/lanyd',
         [ORCAD_WSL_HOST_ENV]: '1'
       })
     ).toBe(false)
@@ -193,7 +193,7 @@ describe('WSL managed host browser routing (#52523)', () => {
   it('serves local WSL CLI browser commands through a connected volunteer desktop before any tab is opened', async () => {
     setDesktopBrowserBridgeHostEnabled(
       isManagedDesktopBrowserBridgeHostEnv({
-        [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: '/home/user/.orca/orcad',
+        [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: '/home/user/.lany/lanyd',
         [ORCAD_WSL_HOST_ENV]: '1'
       })
     )
@@ -327,7 +327,7 @@ describe('WSL managed host browser routing (#52523)', () => {
   it('preserves managed SSH bridge refusals when disabled and forwards when attached', async () => {
     setDesktopBrowserBridgeHostEnabled(
       isManagedDesktopBrowserBridgeHostEnv({
-        [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: '/home/user/.orca/orcad'
+        [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: '/home/user/.lany/lanyd'
       })
     )
     installEngineFreeOrcadCommands()
@@ -398,7 +398,7 @@ describe('WSL managed host browser routing (#52523)', () => {
   it('distinguishes This-device browser routing from denied permission without giving unrouted desktops command access', async () => {
     setDesktopBrowserBridgeHostEnabled(
       isManagedDesktopBrowserBridgeHostEnv({
-        [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: '/home/user/.orca/orcad'
+        [ORCAD_MANAGED_ACTIVATION_ROOT_ENV]: '/home/user/.lany/lanyd'
       })
     )
     installEngineFreeOrcadCommands()

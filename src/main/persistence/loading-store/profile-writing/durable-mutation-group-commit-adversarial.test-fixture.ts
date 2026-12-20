@@ -10,8 +10,8 @@ import {
   toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import { getDefaultWorkspaceSession } from '../../../../shared/lany-profiles/constants'
+import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 import { applyWorkspaceLayoutRecordChange } from '../../../../shared/workspace-layout/published-layout/workspace-layout-records'
 import type { PublishedWorkspaceLayout } from '../../../../shared/workspace-layout/published-layout/workspace-layout-published'
 import type { WorkspaceLayoutStreamEvent } from '../../../../shared/workspace-layout/published-layout/workspace-layout-stream-frames'
@@ -150,7 +150,7 @@ export async function createAdversarialHarness(): Promise<AdversarialHarness> {
     return gate
   }
   const store = new Store({
-    dataFile: join(directory, 'orca-data.json'),
+    dataFile: join(directory, 'lany-data.json'),
     profileStateAuthority: authority
   })
   const frames = attachLayoutStream(store)

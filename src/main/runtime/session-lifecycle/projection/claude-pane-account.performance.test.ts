@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../shared/lany-profiles/constants'
 import { ClaudeAccountService } from '../../../claude-accounts/service'
 import { claudeStateFile } from '../../../claude-accounts/sign-in/claude-account-folder'
 import {

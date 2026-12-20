@@ -6,7 +6,7 @@ import '../../db/contract-constants'
 import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
 import type { AgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import type { ChatMailPlace } from '../../../../../shared/connectors/external-conversation-link'
 import { isConversationReport } from '../../../../external-conversations/external-conversation-turn-opener'
 import {
@@ -82,7 +82,7 @@ describe('folded mail conversation-routing performance contract', () => {
         mailboxHandle,
         dispatchId: null,
         members: messages,
-        cliCommand: 'orca',
+        cliCommand: 'lany',
         senderSnapshot: () => ({ name: 'worker', agent: null }),
         sessionId: SESSION,
         conversationPlace: boundPlace
@@ -102,7 +102,7 @@ describe('folded mail conversation-routing performance contract', () => {
         mailboxHandle,
         dispatchId: null,
         members: messages.map((message) => ({ message, followUp: undefined })),
-        cliCommand: 'orca',
+        cliCommand: 'lany',
         senderSnapshot: () => ({ name: 'worker', agent: null }),
         sessionId: SESSION,
         conversationPlace: boundPlace
@@ -128,7 +128,7 @@ describe('folded mail conversation-routing performance contract', () => {
         mailboxHandle,
         dispatchId: null,
         members: messages,
-        cliCommand: 'orca',
+        cliCommand: 'lany',
         senderSnapshot: () => ({ name: 'worker', agent: null }),
         sessionId: SESSION,
         conversationPlace: boundPlace
@@ -147,7 +147,7 @@ describe('folded mail conversation-routing performance contract', () => {
         mailboxHandle,
         dispatchId: null,
         members: messages,
-        cliCommand: 'orca',
+        cliCommand: 'lany',
         senderSnapshot: () => ({ name: 'worker', agent: null }),
         sessionId: SESSION,
         conversationPlace: () => null
@@ -200,7 +200,7 @@ describe('folded mail conversation-routing performance contract', () => {
         mailboxHandle,
         dispatchId: null,
         members: messages,
-        cliCommand: 'orca',
+        cliCommand: 'lany',
         senderSnapshot,
         sessionId: SESSION,
         conversationPlace: boundPlace
@@ -243,7 +243,7 @@ describe('folded mail conversation-routing performance contract', () => {
             getDb: () => db,
             getMessageWaiters: () => undefined,
             resolveStructuredTarget: () => ({ sessionId: SESSION, dispatchId: null }),
-            getCliCommand: () => 'orca',
+            getCliCommand: () => 'lany',
             senderSnapshot,
             conversationPlace: (_sessionId, from) => boundPlace(from),
             host: {
@@ -332,7 +332,7 @@ describe('folded mail conversation-routing performance contract', () => {
             getDb: () => db,
             getMessageWaiters: () => undefined,
             resolveStructuredTarget: () => ({ sessionId: SESSION, dispatchId: null }),
-            getCliCommand: () => 'orca',
+            getCliCommand: () => 'lany',
             senderSnapshot,
             conversationPlace: (_sessionId, from) => boundPlace(from),
             host: {
@@ -423,7 +423,7 @@ describe('folded mail conversation-routing performance contract', () => {
         mailboxHandle,
         dispatchId: dispatch.id,
         members: messages,
-        cliCommand: 'orca',
+        cliCommand: 'lany',
         senderSnapshot,
         sessionId: SESSION,
         conversationPlace: boundPlace

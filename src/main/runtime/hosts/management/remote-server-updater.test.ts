@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { parseRawManagedPolicy } from '../../../../shared/orca-profiles/orca-managed-policy'
+import { parseRawManagedPolicy } from '../../../../shared/lany-profiles/lany-managed-policy'
 import {
   resetManagedPolicyStateForTests,
   setManagedPolicyStateForTests
-} from '../../../orca-profiles/managed-policy/managed-policy-state'
+} from '../../../lany-profiles/managed-policy/managed-policy-state'
 import {
   checkRemoteServerUpdater,
   configureRemoteServerUpdater,

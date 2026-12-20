@@ -4,7 +4,7 @@ import { resolveAutomaticUpdateMode } from '../../../shared/updater/automatic-up
 import { isReleaseChannel } from '../../../shared/updater/release-channel'
 import { normalizeUpdateDelayDays } from '../../../shared/updater/update-delay'
 import { awaitProxySessionApplication } from '../../network/proxy-settings'
-import { getActiveTeamCapabilities } from '../../orca-profiles/cloud-auth/active-team-capabilities'
+import { getActiveTeamCapabilities } from '../../lany-profiles/cloud-auth/active-team-capabilities'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import { mainProcessState as state } from '../../startup/main-process-state'
 import { isOrcadSidecarLaunch } from '../../window/activation/foreground-activation-policy'

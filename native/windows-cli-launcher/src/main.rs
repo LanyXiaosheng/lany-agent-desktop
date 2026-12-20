@@ -2,7 +2,7 @@
 //!
 //! Why a native binary rather than the `.cmd` alone: `cmd.exe` reparses `%*` and
 //! executes or truncates embedded newlines, so orchestration message bodies
-//! cannot survive it (#8374). `orca.cmd` refuses those subcommands and defers
+//! cannot survive it (#8374). `lany.cmd` refuses those subcommands and defers
 //! here.
 //!
 //! Why not a managed assembly: a small freshly-compiled MSIL image in a
@@ -10,7 +10,7 @@
 //! child process is the shape antivirus MSIL heuristics are trained on, and it
 //! was flagged as exactly that across several vendors (#23383).
 //!
-//! On a Windows server host, orcad copies this binary into its profile and
+//! On a Windows server host, lanyd copies this binary into its profile and
 //! writes `orca-launcher.cfg` beside it; that file selects the server mode.
 
 use std::env;
@@ -41,21 +41,21 @@ fn main() {
 
     let Some(resources_directory) = launcher.parent().and_then(Path::parent) else {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate Lany.exe next to \"{}\"",
             launcher.display()
         ))
     };
     let Some(app_directory) = resources_directory.parent() else {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate Lany.exe next to \"{}\"",
             resources_directory.display()
         ))
     };
 
-    let electron_path = app_directory.join("Orca.exe");
+    let electron_path = app_directory.join("Lany.exe");
     if !electron_path.is_file() {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate Lany.exe next to \"{}\"",
             resources_directory.display()
         ));
     }
@@ -82,8 +82,8 @@ fn main() {
     let requested_command = env::var("ORCA_CLI_COMMAND").unwrap_or_default();
     env::set_var(
         "ORCA_CLI_COMMAND",
-        if requested_command == "orca-ide" {
-            "orca-ide"
+        if requested_command == "lany-ide" {
+            "lany-ide"
         } else {
             "orca"
         },
@@ -179,7 +179,7 @@ fn resolve_desktop_bun_aot_runtime(resources_directory: &Path) -> Option<PathBuf
     )?;
     for root in roots {
         let aot_dir = root.join(&version);
-        let runtime = aot_dir.join("orca-runtime.exe");
+        let runtime = aot_dir.join("lany-runtime.exe");
         if aot_dir.join(".cli-enabled").is_file() && runtime.is_file() {
             return Some(runtime);
         }
@@ -218,7 +218,7 @@ fn run_server_cli(config_path: &Path) -> ! {
         "NODE_OPTIONS",
         "NODE_REPL_EXTERNAL_MODULE",
         "ELECTRON_RUN_AS_NODE",
-        // A server started by the desktop's `orca serve` inherits this marker, which would make
+        // A server started by the desktop's `lany serve` inherits this marker, which would make
         // orchestration demand a bare `orca` resume command.
         "ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER",
     ] {

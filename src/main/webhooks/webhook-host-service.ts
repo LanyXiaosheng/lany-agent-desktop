@@ -1,5 +1,5 @@
 // This host's webhooks: its hooks' lifecycle, its calls' runs, and the reads the card, row and
-// `orca webhooks` make. Everything runs here, on the bot's execution host, never on a viewer.
+// `lany webhooks` make. Everything runs here, on the bot's execution host, never on a viewer.
 import type { WebhookFilters } from '../../../cloud/packages/connector-contract/src/webhook-matcher'
 import {
   automationWebhookTrigger,
@@ -33,7 +33,7 @@ import {
 import { WebhookHooks } from './webhook-hooks'
 import { webhookNoticeText } from './webhook-notice-text'
 import { WebhookHostLedger } from './webhook-host-ledger'
-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
+import { orcaCloudNeedsSignIn } from '../../shared/bots/host-lany-sign-in'
 
 type TriggerDelivery = Extract<ConnectorDelivery, { kind: 'trigger' }>
 

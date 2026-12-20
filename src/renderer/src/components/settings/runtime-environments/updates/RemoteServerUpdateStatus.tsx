@@ -132,7 +132,7 @@ export function getRemoteServerManualUpdateHelp(
     return headless
       ? t(
           'auto.components.settings.RemoteServerUpdateStatus.nodeServerHelp',
-          'Install the newer Lany Agent release on the server, then restart orca serve.'
+          'Install the newer Lany Agent release on the server, then restart lany serve.'
         )
       : t(
           'auto.components.settings.RemoteServerUpdateStatus.updaterNotStartedHelp',
@@ -143,7 +143,7 @@ export function getRemoteServerManualUpdateHelp(
     return headless
       ? t(
           'auto.components.settings.RemoteServerUpdateStatus.headlessServeHelp',
-          'This server runs orca serve without an update supervisor. Update Lany Agent on the server, then restart its service.'
+          'This server runs lany serve without an update supervisor. Update Lany Agent on the server, then restart its service.'
         )
       : t(
           'auto.components.settings.RemoteServerUpdateStatus.systemPackageHelp',

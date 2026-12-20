@@ -1,5 +1,5 @@
 // Runtime wiring for Slack item-ask durable draining, answer admission, and legacy press handling.
-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
+import { orcaCloudNeedsSignIn } from '../../shared/bots/host-lany-sign-in'
 import type { ConnectorActionResponse } from '../../shared/connector-action-contract'
 import { ConnectorItemAskSyncResponse } from '../../shared/connector-item-ask-contract'
 import { CONNECTOR_PATHS } from '../../shared/connectors/connector-cloud-paths'
@@ -10,8 +10,8 @@ import {
 import { SIGNED_OUT, type ConnectorResult } from '../connector-cloud/connector-cloud-request'
 import type { ConnectorReplyBody } from '../connector-cloud/connector-replies'
 import { findLinkForSession } from '../external-conversations/external-conversation-links'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { botChatMailReach, botChatTakingMail } from '../runtime/rpc/methods/bots-chats'
 import { requireStructuredHost } from './bot-chat-session'
 import { resolveBotItemRuntimeHostId } from './bot-item-answer-format'

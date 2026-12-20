@@ -6,8 +6,8 @@ import type {
   AgentJournalToolCallItem
 } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import '../../db/contract-constants'
 import '../../db/messages/mailbox-routing-page'
@@ -17,7 +17,7 @@ import { createRootDispatch } from '../../db/root-dispatch-test-fixture'
 import { ChatWorkerModelWait, type ChatModelWaitJournal } from './chat-worker-model-wait'
 import { stopReportId } from './worker-turn-stop-report'
 import { readWorkerModelWaitStall, workerModelWaitStallCount } from './worker-model-wait-stalls'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../lany-runtime'
 import { RuntimeMessageWaiters } from '../../mailbox/runtime-message-waiters'
 import {
   deliverQuestionAnswer,
@@ -211,7 +211,7 @@ it('suppresses a quiet tool while ask waits on its question and resumes after th
   }
   worker.write('tool', {
     ...toolCall('running'),
-    input: { command: 'orca orchestration ask --wait' }
+    input: { command: 'lany orchestration ask --wait' }
   })
   const answer = waitForQuestionAnswer({
     runtime,
@@ -681,7 +681,7 @@ it('sends one 2-hour silence follow-up per running root turn through real runtim
     type: 'escalation',
     priority: 'high',
     subject: 'Worker has shown no new activity for 2 hours',
-    body: `Worker ${handle} has shown no new activity for 2 hours. Check its latest output with orca orchestration worker-read --dispatch ${dispatchId} and decide whether to intervene. The worker is still running. This is the last reminder for this turn.`
+    body: `Worker ${handle} has shown no new activity for 2 hours. Check its latest output with lany orchestration worker-read --dispatch ${dispatchId} and decide whether to intervene. The worker is still running. This is the last reminder for this turn.`
   })
   expect(firstFollowup?.id).not.toBe(mail()[0]?.id)
   expect(notifySpy).toHaveBeenLastCalledWith(`run:${runId}`, 'escalation', expectedFollowupId)

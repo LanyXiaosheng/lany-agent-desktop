@@ -1,11 +1,11 @@
 import type { RuntimeTerminalSend } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../../../../shared/agent-session/identity/orca-session-address'
-import { canonicalOrcaSessionId } from '../../../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+} from '../../../../../../../../shared/agent-session/identity/lany-session-address'
+import { canonicalOrcaSessionId } from '../../../../../../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import {
   orcaSessionIdOrHandle,
   resolveDispatchAssigneeParty

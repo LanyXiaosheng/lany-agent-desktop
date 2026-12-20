@@ -10,7 +10,7 @@ describe('Claude PreToolUse hook timeout', () => {
 
   // Claude refuses the tool call when the entry times out, so it must outlast the script's wait for Lany Agent.
   it('leaves at least 10 s past the POSIX script wait for Lany Agent to answer', () => {
-    const scriptPath = '/home/u/.orca/agent-hooks/claude-hook.sh'
+    const scriptPath = '/home/u/.lany/agent-hooks/claude-hook.sh'
 
     expect(getManagedEventHook('PreToolUse', scriptPath).timeout).toBeGreaterThanOrEqual(
       CLAUDE_PRE_TOOL_USE_ANSWER_WAIT_SECONDS + 10

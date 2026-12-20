@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
-import { getActiveTeamProfileScope } from '../../orca-profiles/cloud-auth/active-team-capabilities'
-import type { OrcaCloudSessionIdentity } from '../../orca-profiles/cloud-session/profile-cloud-session-store'
+import { getActiveTeamProfileScope } from '../../lany-profiles/cloud-auth/active-team-capabilities'
+import type { OrcaCloudSessionIdentity } from '../../lany-profiles/cloud-session/profile-cloud-session-store'
 
 type TeamProfile = NonNullable<ReturnType<typeof getActiveTeamProfileScope>>
 

@@ -12,7 +12,7 @@ import {
   ORCAD_IDLE_STOP_CLOSE_CODE,
   RUNTIME_IDLE_STOPPED_ERROR_CODE,
   RUNTIME_IDLE_STOPPED_MESSAGE
-} from '../orcad-lifecycle/orcad-idle-stop-signal'
+} from '../lanyd-lifecycle/lanyd-idle-stop-signal'
 import {
   openRemoteRuntimeWebSocket,
   type RemoteRuntimeWebSocket
@@ -183,7 +183,7 @@ export async function openPreparedSharedControlChannel(
       ...args.events,
       onClosed: (error, cause, close) => {
         // Before the close is handled, so the retry it schedules already sees the hold. A 1012
-        // "orcad stopping" is the same idle stop with a request still running: its requests fail
+        // "lanyd stopping" is the same idle stop with a request still running: its requests fail
         // as possibly run (above), but the host is held down all the same.
         if (isOrcadIdleStopClose(close?.code, close?.reason)) {
           options.onIdleStop?.()

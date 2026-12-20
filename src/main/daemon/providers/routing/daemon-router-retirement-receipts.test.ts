@@ -18,13 +18,13 @@ import {
 } from '../lifecycle/daemon-provider-state'
 import { DaemonPtyRouter } from './daemon-pty-router'
 import { DrainedLegacyRetirementMonitor } from './daemon-legacy-idle-retirement'
-import { createRelayCensusDaemon } from '../../../orcad/daemon/orcad-relay-census.test-fixture'
-import { retireOrcadDaemonIfIdle } from '../../../orcad/daemon/orcad-daemon-retirement'
+import { createRelayCensusDaemon } from '../../../lanyd/daemon/lanyd-relay-census.test-fixture'
+import { retireOrcadDaemonIfIdle } from '../../../lanyd/daemon/lanyd-daemon-retirement'
 import {
   countOrcadTerminals,
   describeOrcadLiveWork,
   OrcadTerminalCensusSchema
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+} from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 
 const cleanups: (() => Promise<void>)[] = []
 async function daemon(...options: Parameters<typeof createRelayCensusDaemon>) {
@@ -56,7 +56,7 @@ afterEach(async () => {
 })
 
 describe.skipIf(process.platform === 'win32')('daemon retirement receipts and relay counts', () => {
-  it.each(['Lany Agent quit', 'orcad host stop'] as const)(
+  it.each(['Lany Agent quit', 'lanyd host stop'] as const)(
     'retires a Windows-retained legacy generation on %s',
     async (stop) => {
       const current = await (await daemon()).start()

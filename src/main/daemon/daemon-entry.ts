@@ -1,5 +1,5 @@
 import '../memory/host-malloc-tunables-claim'
-import { dropInheritedOrcaIdentityEnv } from '../ipc/pty/host-env/inherited-orca-identity-env'
+import { dropInheritedOrcaIdentityEnv } from '../ipc/pty/host-env/inherited-lany-identity-env'
 import { parseArgs } from './launch/daemon-command-arguments'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -91,7 +91,7 @@ async function main(): Promise<void> {
   const runtimeDir = dirname(tokenPath)
   const ownerFilePath = terminalHostOwnerFilePath(runtimeDir)
   startDaemonScopeDeathWatch({ daemonScope, ownerFilePath, log })
-  // Detached orca-terminal-host lives alongside daemon endpoints in its own scope so PTYs survive upgrades.
+  // Detached lany-terminal-host lives alongside daemon endpoints in its own scope so PTYs survive upgrades.
   const hostScopeController = createTerminalHostScopeController({
     daemonScope,
     ownerId: process.platform === 'linux' ? null : launchNonce,
@@ -309,7 +309,7 @@ async function main(): Promise<void> {
   }
 }
 
-// Tests and build-orcad.mjs load checks import this module without starting a daemon.
+// Tests and build-lanyd.mjs load checks import this module without starting a daemon.
 const isDirectExecution = !process.env.VITEST && !process.env.ORCA_DAEMON_ENTRY_LOAD_CHECK
 if (isDirectExecution) {
   main().catch((err) => {

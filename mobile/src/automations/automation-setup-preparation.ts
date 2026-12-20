@@ -1,17 +1,17 @@
-import { EMPTY_ORCA_HOOK_CONTENT_HASH } from '../../../src/shared/hashing/orca-hook-content-hash'
-import { isOrcaHookRepoTrusted } from '../../../src/shared/workspace-setup/hooks/orca-hook-trust-entries'
+import { EMPTY_ORCA_HOOK_CONTENT_HASH } from '../../../src/shared/hashing/lany-hook-content-hash'
+import { isOrcaHookRepoTrusted } from '../../../src/shared/workspace-setup/hooks/lany-hook-trust-entries'
 import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../src/shared/execution-host/execution-host'
 import { findAutomationRepo } from '../../../src/shared/automations/ownership/automation-repo-target'
 import { getAutomationSetupDefaultDecision } from '../../../src/shared/automations/launch/automation-setup-decision'
-import type { PersistedTrustedOrcaHooks } from '../../../src/shared/workspace-setup/orca-yaml-hook-types'
+import type { PersistedTrustedOrcaHooks } from '../../../src/shared/workspace-setup/lany-yaml-hook-types'
 import {
   newWorkspaceSetupHooksRead,
   newWorkspaceUiStateRead
 } from '../new-workspace/creation/runtime/new-workspace-operations'
-import type { OrcaHookTrustPrompt } from '../components/hook-trust/OrcaHookTrustDrawer'
+import type { OrcaHookTrustPrompt } from '../components/hook-trust/LanyHookTrustDrawer'
 import { newTabRepoListRead } from '../session/agent-launch/mobile-runtime-repo-operations'
 import {
   isOrcaHookTrusted,

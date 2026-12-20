@@ -1,3 +1,10 @@
 {
-  "orca-computer-use": ["computer-use"]
+  "lany-cli": ["orca-cli"],
+  "lany-computer-use": ["computer-use", "orca-computer-use"],
+  "lany-emulator": ["orca-emulator"],
+  "lany-emulator-android": ["orca-emulator-android"],
+  "lany-jira": ["orca-jira"],
+  "lany-linear": ["orca-linear"],
+  "lany-per-workspace-env": ["orca-per-workspace-env"],
+  "lany-plugin-authoring": ["orca-plugin-authoring"]
 }

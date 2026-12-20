@@ -20,8 +20,8 @@ import {
   Switch,
   Text,
   update
-} from "orca";
-import { jsx, jsxs } from "orca/jsx-runtime";
+} from "lany";
+import { jsx, jsxs } from "lany/jsx-runtime";
 var todos = atom(
   "todos",
   [

@@ -56,8 +56,8 @@ import {
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
-import { OrcadMigrationBlobChunkRequestSchema } from '../orcad-migration/orcad-migration-blob-transfer'
-import { OrcadMigrationSnapshotChunkRequestSchema } from '../orcad-migration/orcad-migration-scrollback'
+import { OrcadMigrationBlobChunkRequestSchema } from '../lanyd-migration/lanyd-migration-blob-transfer'
+import { OrcadMigrationSnapshotChunkRequestSchema } from '../lanyd-migration/lanyd-migration-scrollback'
 import {
   WorkerDockAcknowledge,
   WorkerDockRead,
@@ -73,8 +73,8 @@ import { PeerRunCancelParams } from '../orchestration/remote-owned-wire'
 import {
   OrcadDeclareClientParamsSchema,
   OrcadPeerDesktopsParamsSchema
-} from '../remote-runtime/orcad-lifecycle/orcad-peer-desktops-contract'
-import { OrcadTerminalCensusParamsSchema } from '../remote-runtime/orcad-lifecycle/orcad-terminal-census'
+} from '../remote-runtime/lanyd-lifecycle/lanyd-peer-desktops-contract'
+import { OrcadTerminalCensusParamsSchema } from '../remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import { DelegatedMobileDeviceSyncParamsSchema } from '../remote-runtime/pairing/delegated-mobile-device-contract'
 import { DelegatedPhoneServerOfferParamsSchema } from '../remote-runtime/pairing/delegated-phone-server-offer-contract'
 import { RegisterDeviceKeyParamsSchema } from '../remote-runtime/pairing/device-key-registration-contract'
@@ -683,7 +683,7 @@ import {
   OrcadMigrationCatalogParams,
   OrcadMigrationCatalogReferenceParams,
   OrcadMigrationCommitCatalogParams
-} from './host-management/orcad-migration-params'
+} from './host-management/lanyd-migration-params'
 import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
 import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
 import { StatusGetParams } from './host-management/status-params'
@@ -789,7 +789,7 @@ import {
   OrcaAccountSignInStartParams,
   OrcaAccountSignInWaitParams,
   OrcaAccountUnsubscribeParams
-} from './orca-account-params'
+} from './lany-account-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
   FederationDispatchParams,
@@ -2256,14 +2256,14 @@ export const RPC_PARAMS_BY_METHOD = {
   'orcaAccount.status': null,
   'orcaAccount.subscribe': null,
   'orcaAccount.unsubscribe': OrcaAccountUnsubscribeParams,
-  'orcad.migration.abortCatalog': OrcadMigrationCatalogParams,
-  'orcad.migration.abortCatalogByReference': OrcadMigrationCatalogReferenceParams,
-  'orcad.migration.catalogState': OrcadMigrationCatalogParams,
-  'orcad.migration.commitCatalog': OrcadMigrationCommitCatalogParams,
-  'orcad.migration.stageBlobChunk': OrcadMigrationBlobChunkRequestSchema,
-  'orcad.migration.stageCatalog': OrcadMigrationCatalogParams,
-  'orcad.migration.stageSnapshotChunk': OrcadMigrationSnapshotChunkRequestSchema,
-  'orcad.terminalCensus': OrcadTerminalCensusParamsSchema,
+  'lanyd.migration.abortCatalog': OrcadMigrationCatalogParams,
+  'lanyd.migration.abortCatalogByReference': OrcadMigrationCatalogReferenceParams,
+  'lanyd.migration.catalogState': OrcadMigrationCatalogParams,
+  'lanyd.migration.commitCatalog': OrcadMigrationCommitCatalogParams,
+  'lanyd.migration.stageBlobChunk': OrcadMigrationBlobChunkRequestSchema,
+  'lanyd.migration.stageCatalog': OrcadMigrationCatalogParams,
+  'lanyd.migration.stageSnapshotChunk': OrcadMigrationSnapshotChunkRequestSchema,
+  'lanyd.terminalCensus': OrcadTerminalCensusParamsSchema,
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
   'orchestration.brief': BriefParams,

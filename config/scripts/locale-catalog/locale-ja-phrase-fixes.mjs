@@ -3,7 +3,7 @@
 
 const JA_SENTENCE_CHAR = '[぀-ヿ一-龯、。・「」（）]'
 
-// Two-word commands (`git commit`, `orca terminal`) must keep their second word in Latin.
+// Two-word commands (`git commit`, `lany terminal`) must keep their second word in Latin.
 const COMMAND_HEAD = '(?<!\\b(?:git|gh|glab|orca|npm|pnpm|npx|yarn|docker|kubectl) )'
 
 // #12113 stopped new damage; ~700 values still read "terminal を閉じる" and are healed here.

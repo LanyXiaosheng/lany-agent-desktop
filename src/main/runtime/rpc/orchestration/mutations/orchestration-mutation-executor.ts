@@ -6,7 +6,7 @@ import {
   beginAtomicWorkerReceipt,
   openMutationReceiptAccess
 } from './orchestration-mutation-admission'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../lany-runtime'
 import type { OrchestrationEntryCaller } from '../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import {
@@ -244,7 +244,7 @@ export class OrchestrationMutationExecutor {
             ? {
                 requestId,
                 dispatchId: recovery.dispatchId,
-                recoveryCommand: `orca orchestration worker-show --dispatch ${recovery.dispatchId} --json`
+                recoveryCommand: `lany orchestration worker-show --dispatch ${recovery.dispatchId} --json`
               }
             : { requestId }
         )

@@ -6,14 +6,14 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 import { callerScopeOf } from './pairing/device-principal'
 import { droppedDelegatedPhones } from './pairing/delegated-mobile-devices'
 import { EPHEMERAL_DEVICE_IDLE_MS } from './pairing/ephemeral-device-rows'
 import { OrcaRuntimeRpcServer } from './runtime-rpc'
 
 const wslOrcad = vi.hoisted(() => ({ is: true }))
-vi.mock('./pairing/wsl-orcad-runtime-children', () => ({
+vi.mock('./pairing/wsl-lanyd-runtime-children', () => ({
   hostsRuntimeChildren: () => wslOrcad.is
 }))
 beforeEach(() => {
@@ -110,7 +110,7 @@ describe('a relayed desktop/web client on the WSL host', () => {
     ).toEqual([asPhone!.deviceId])
   })
 
-  it('is minted only by an orcad deployed in WSL; any other host drops it', () => {
+  it('is minted only by an lanyd deployed in WSL; any other host drops it', () => {
     const { registry, windows, sync } = wslHost()
     const [child] = sync(windows.deviceId, [client]).devices
     wslOrcad.is = false

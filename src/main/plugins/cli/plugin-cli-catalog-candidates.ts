@@ -69,8 +69,8 @@ export function matchesCatalogSelector(
 
 function catalogNextSteps(): string[] {
   return [
-    '`orca plugin catalog list` shows the catalogs on this Lany Agent host.',
-    'Install straight from the repository instead: `orca plugin install <owner>/<repo>`.'
+    '`lany plugin catalog list` shows the catalogs on this Lany Agent host.',
+    'Install straight from the repository instead: `lany plugin install <owner>/<repo>`.'
   ]
 }
 
@@ -90,7 +90,7 @@ async function findListing(
       {
         catalog: selector,
         nextSteps: [
-          '`orca plugin catalog list` shows the catalogs; `orca plugin catalog add <url>` adds one.'
+          '`lany plugin catalog list` shows the catalogs; `lany plugin catalog add <url>` adds one.'
         ]
       }
     )

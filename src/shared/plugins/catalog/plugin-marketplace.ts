@@ -14,13 +14,13 @@ import { parseGitRepositoryIdentity } from './plugin-git-repository-identity'
 const NEXT = PLUGIN_MANIFEST_V2_SINCE
 
 // Why frozen: v1 entries are strict, so shipped clients reject any new field. New catalogs live
-// in orca-catalog.json (plugin-catalog.ts); this file is generated from it for old clients.
-export const PLUGIN_MARKETPLACE_FILENAME = 'orca-marketplace.json'
+// in lany-catalog.json (plugin-catalog.ts); this file is generated from it for old clients.
+export const PLUGIN_MARKETPLACE_FILENAME = 'lany-marketplace.json'
 export const PLUGIN_MARKETPLACE_ENTRY_LIMIT = 2_048
 export const PLUGIN_MARKETPLACE_CATEGORY_LIMIT = 16
 
 export const OFFICIAL_PLUGIN_PUBLISHER = 'stablyai'
-export const OFFICIAL_PLUGIN_ID_PREFIX = 'orca-'
+export const OFFICIAL_PLUGIN_ID_PREFIX = 'lany-'
 export const OFFICIAL_MARKETPLACE_OWNER = 'stablyai'
 export const OFFICIAL_MARKETPLACE_REPOSITORY = 'orca-plugins'
 
@@ -55,7 +55,7 @@ const gitSourceFields = {
     .refine(isAllowedPluginGitUrl, 'git URL must use HTTPS or SSH')
     .meta(
       pluginFieldDoc('HTTPS or SSH URL of the plugin repository.', NEXT, [
-        'https://github.com/acme/orca-gleam-syntax.git'
+        'https://github.com/acme/lany-gleam-syntax.git'
       ])
     ),
   // Why: marketplace installs must first resolve a named ref to an exact
@@ -90,7 +90,7 @@ const catalogGitSourceFields = {
     .optional()
     .meta(
       pluginFieldDoc(
-        'Directory inside the repository that holds `orca-plugin.json`, so one repository can publish many plugins. Use `/` separators, with no leading `/`, `.` or `..`. Omit when the plugin is the repository root.',
+        'Directory inside the repository that holds `lany-plugin.json`, so one repository can publish many plugins. Use `/` separators, with no leading `/`, `.` or `..`. Omit when the plugin is the repository root.',
         NEXT,
         ['plugins/gleam-syntax']
       )

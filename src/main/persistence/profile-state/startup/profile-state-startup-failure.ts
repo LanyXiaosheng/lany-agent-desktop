@@ -97,7 +97,7 @@ export function formatProfileStateStartupFailure(
           'profileState.startupFailure.repairCommand',
           'Stop Lany Agent, then run `{{command}}` to repair only the damaged parts and keep everything else. Lany Agent keeps a copy of the damaged file.',
           {
-            command: `orca profile state rollback --repair --profile-id ${error.profileId}`
+            command: `lany profile state rollback --repair --profile-id ${error.profileId}`
           }
         ),
         sqlitePath,
@@ -105,8 +105,8 @@ export function formatProfileStateStartupFailure(
           'profileState.startupFailure.restoreWholeBackup',
           'To restore a whole backup instead, run `{{exportsCommand}}`, then `{{rollbackCommand}}`.',
           {
-            exportsCommand: 'orca profile state exports',
-            rollbackCommand: 'orca profile state rollback --backup <id>'
+            exportsCommand: 'lany profile state exports',
+            rollbackCommand: 'lany profile state rollback --backup <id>'
           }
         )
       ].join('\n')
@@ -127,14 +127,14 @@ export function formatProfileStateStartupFailure(
       translate(
         'profileState.startupFailure.chooseRecoveryArtifact',
         'Stop Lany Agent, then run `{{command}}` and choose a known-good recovery artifact.',
-        { command: 'orca profile state exports' }
+        { command: 'lany profile state exports' }
       ),
       translate(
         'profileState.startupFailure.restoreCommands',
         'Restore SQLite with `{{backupCommand}}`, or restore a JSON export with `{{revisionCommand}}`.',
         {
-          backupCommand: 'orca profile state rollback --backup <id>',
-          revisionCommand: 'orca profile state rollback --revision <revision>'
+          backupCommand: 'lany profile state rollback --backup <id>',
+          revisionCommand: 'lany profile state rollback --revision <revision>'
         }
       )
     ].join('\n')
@@ -158,19 +158,19 @@ export function formatProfileStateStartupFailure(
       translate(
         'profileState.startupFailure.authorityKeepJson',
         'To keep the current JSON, including edits from an older build, run `{{command}}`. This archives both copies and does not merge their contents.',
-        { command: 'orca profile state rollback --current-json' }
+        { command: 'lany profile state rollback --current-json' }
       ),
       translate(
         'profileState.startupFailure.authorityInspect',
         'Run `{{command}}` to inspect retained recovery points.',
-        { command: 'orca profile state exports' }
+        { command: 'lany profile state exports' }
       ),
       translate(
         'profileState.startupFailure.authorityRestore',
         'Use `{{backupCommand}}` or `{{revisionCommand}}` only after selecting the state you want to restore.',
         {
-          backupCommand: 'orca profile state rollback --backup <id>',
-          revisionCommand: 'orca profile state rollback --revision <revision>'
+          backupCommand: 'lany profile state rollback --backup <id>',
+          revisionCommand: 'lany profile state rollback --revision <revision>'
         }
       )
     ].join('\n')
@@ -229,7 +229,7 @@ export function profileStatePublicationFailureText(
     ),
     translate(
       'profileState.startupFailure.publicationMoveData',
-      'Close Lany Agent and orcad before checking folder permissions or moving the complete Lany Agent data directory to a writable local filesystem that supports hard links, such as APFS, NTFS, or ext4.'
+      'Close Lany Agent and lanyd before checking folder permissions or moving the complete Lany Agent data directory to a writable local filesystem that supports hard links, such as APFS, NTFS, or ext4.'
     ),
     translate(
       'profileState.startupFailure.publicationKeepFiles',
@@ -258,7 +258,7 @@ export function profileStateWalFailureText(
     ),
     translate(
       'profileState.startupFailure.walDirectorySettings',
-      'Set {{cliSetting}} for the Lany Agent CLI or {{serverSetting}} when starting orcad directly.',
+      'Set {{cliSetting}} for the Lany Agent CLI or {{serverSetting}} when starting lanyd directly.',
       { cliSetting: 'ORCA_USER_DATA_PATH', serverSetting: 'ORCA_USER_DATA' }
     )
   ].join('\n')

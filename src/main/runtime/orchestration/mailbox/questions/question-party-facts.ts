@@ -8,8 +8,8 @@ import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../addressing/session-lineage/structured-session-lineage'
-import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
+import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/lany-session-address-prefix'
 
 export type QuestionPartyReads = {
   /** The chat running this lineage root's conversation now. */

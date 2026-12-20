@@ -214,7 +214,7 @@ export function evaluateOrcaTree(
     } else if (typeof type === 'string') {
       out.push(hostNode(type, props, key, parentPath, depth))
     } else {
-      throw new TypeError('invalid element type; import components from "orca"')
+      throw new TypeError('invalid element type; import components from "lany"')
     }
   }
 

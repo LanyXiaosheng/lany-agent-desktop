@@ -26,7 +26,7 @@ import type {
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { isEquivalentPaneKey } from '../../../../orchestration/db/pane-key-match'
-import { currentRunCoordinatorOrcaSessionId } from '../../../../orchestration/db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionId } from '../../../../orchestration/db/runs/run-coordinator-lany-session'
 import {
   runBoundToCoordinator,
   sessionCallerOf
@@ -37,7 +37,7 @@ import { workerApprovalAccess, type WorkerApprovalAccess } from '../access/worke
 import {
   formatOrcaSessionAddress,
   parseOrcaSessionAddress
-} from '../../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../../shared/agent-session/identity/lany-session-address'
 import { replaceWrappedDispatchCapabilities } from '../../../../orchestration/terminal-authority/views/worker-terminal-redaction'
 
 export type WorkerApprovalAnswerReceipt = {

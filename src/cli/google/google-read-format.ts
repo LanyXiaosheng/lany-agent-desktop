@@ -1,4 +1,4 @@
-// How `orca gmail|calendar|contacts` print their answers: Lany Agent's own lines plain, everything a
+// How `lany gmail|calendar|contacts` print their answers: Lany Agent's own lines plain, everything a
 // sender, organizer or author wrote fenced as content, the content capped, and paging lines after it.
 import type {
   CalendarEventSummary,

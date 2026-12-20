@@ -1,5 +1,5 @@
 /**
- * The signed manifest a local WSL move carries into the distro's orcad (mover design, section 2).
+ * The signed manifest a local WSL move carries into the distro's lanyd (mover design, section 2).
  *
  * Reads only. The same dormant-state collectors the SSH conversion uses, through a local-WSL scope,
  * then the UNC→Linux rewrite. Anything those collectors cannot carry comes back as a blocker: a move
@@ -16,24 +16,24 @@ import type {
   OrcadMigrationCatalogPayload,
   OrcadMigrationLocalWslManifestSource,
   OrcadMigrationManifest
-} from '../../../../shared/orcad-migration/orcad-migration-manifest'
+} from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import {
   ORCAD_MIGRATION_MANIFEST_VERSION,
   parseOrcadMigrationManifest
-} from '../../../../shared/orcad-migration/orcad-migration-manifest-validation'
-import { withoutOrcadRetainedMarker } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-retained-marker'
+} from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
+import { withoutOrcadRetainedMarker } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-retained-marker'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { getRepoIdFromWorktreeId, getRepoMainWorktreeId } from '../../../../shared/worktree/id'
-import { computeOrcadMigrationManifestSha256 } from '../../../orcad/migration/orcad-migration-manifest-digest'
-import { hasDormantState } from '../../migrating-orcad-catalog/source/dormancy/orcad-migration-dormant-state'
+import { computeOrcadMigrationManifestSha256 } from '../../../lanyd/migration/lanyd-migration-manifest-digest'
+import { hasDormantState } from '../../migrating-lanyd-catalog/source/dormancy/lanyd-migration-dormant-state'
 import {
   rewriteOrcadMigrationPayloadPaths,
   rewriteOrcadMigrationWorktreeId
-} from '../../migrating-orcad-catalog/path-rewrite/orcad-migration-path-rewrite'
+} from '../../migrating-lanyd-catalog/path-rewrite/lanyd-migration-path-rewrite'
 import type { Store } from '../../loading-store/store'
-import { compareKeys } from '../../migrating-orcad-catalog/source/catalog/orcad-source-key-order'
+import { compareKeys } from '../../migrating-lanyd-catalog/source/catalog/lanyd-source-key-order'
 import {
   wslMoveSourcePathToLinux,
   type WslMappedDrive

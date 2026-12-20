@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
 import { memoizeSuccessfulLoad } from '../../../shared/concurrency/memoize-successful-load'

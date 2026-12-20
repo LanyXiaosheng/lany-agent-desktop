@@ -120,7 +120,7 @@ describe('deferred desktop daemon startup and lazy single-flight initialization'
     await rm(userDataDir, { recursive: true, force: true })
   })
 
-  it('defers orcad on clean idle boot and coalesces concurrent lazy starts into one init', async () => {
+  it('defers lanyd on clean idle boot and coalesces concurrent lazy starts into one init', async () => {
     const fakeProvider = createFakeDaemonProvider()
     let releaseInit!: () => void
     const initGate = new Promise<void>((resolve) => {

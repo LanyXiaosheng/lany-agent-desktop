@@ -19,7 +19,7 @@ import {
 import {
   buildOrcaInternalChildArgs,
   resolveOrcaInternalChildName
-} from '../../../shared/runtime/orcad-internal-child'
+} from '../../../shared/runtime/lanyd-internal-child'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { hostMallocTunablesDaemonEnv } from '../../memory/host-malloc-tunables'
 import {
@@ -72,7 +72,7 @@ export type DaemonChildSpawnOptions = {
   startupTimeoutMs?: number
   /** Linux: the helper that execs the outermost command with only stdio and the IPC fd. */
   fdClosingExec?: string
-  /** Resolved `orca-terminal-host` path passed to external Bun AOT daemons (which lack Electron's resourcesPath). */
+  /** Resolved `lany-terminal-host` path passed to external Bun AOT daemons (which lack Electron's resourcesPath). */
   rustPtyHostBin?: string
   /** Opt out of the desktop Bun AOT binary (used by fail-open fallback when AOT startup fails). */
   disableDesktopBunAot?: boolean
@@ -128,7 +128,7 @@ export async function resolveAotDaemonRustPtyHostBin(
       dirname(relocatedExecPath),
       'resources',
       'bin',
-      'orca-terminal-host.exe'
+      'lany-terminal-host.exe'
     )
     try {
       await access(relocatedBin)
@@ -217,7 +217,7 @@ export function spawnDaemonChildProcess(
       ...childOptions,
       modulePath: forkEntryPath,
       args: scriptArgs,
-      // Keep the byte-identical Orca.exe outside the updater's kill zone.
+      // Keep the byte-identical Lany.exe outside the updater's kill zone.
       ...(relocatedExecPath ? { execPath: relocatedExecPath } : {}),
       execArgv: [...process.execArgv, ...daemonV8Flags],
       env: daemonEnv

@@ -9,7 +9,7 @@ import {
   registerTerminalPreviewHandlers,
   type PreviewHandler
 } from '../ipc/terminal-views/terminal-preview'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 
 type PreviewSender = {
   id: number

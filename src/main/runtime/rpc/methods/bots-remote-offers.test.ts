@@ -17,7 +17,7 @@ import {
   readPersistedState
 } from '../../../persistence/persistence-test-harness'
 import type { StructuredSessionTurnOutcome } from '../../orchestration/turn-delivery/send-agent-turn'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 import { RpcDispatcher } from '../dispatcher'
 import { DESKTOP_RPC_CALLER, LOCAL_CLI_RPC_CALLER } from '../callers/rpc-caller-identity'
 import type { RpcDispatchStreamingOptions } from '../dispatch/dispatcher-stream-options'
@@ -75,7 +75,7 @@ afterEach(async () => {
 function host(role: 'source' | 'destination', filesystem = localBotHomeFilesystem) {
   const dir = join(root, role)
   const home = join(dir, 'Bots')
-  const store = createSqliteTestStore(Store, { dataFile: join(dir, 'orca-data.json') })
+  const store = createSqliteTestStore(Store, { dataFile: join(dir, 'lany-data.json') })
   const runtime = new OrcaRuntimeService(store)
   const id = role === 'source' ? SOURCE_ID : DESTINATION_ID
   vi.spyOn(runtime, 'readStoreInstallationId').mockResolvedValue(id)
@@ -175,7 +175,7 @@ describe('paired bot offer acceptance', () => {
     const { source, destination, reserve } = await pairedHosts()
     const [reservation, duplicate] = await Promise.all([reserve(template), reserve(template)])
     expect(duplicate).toEqual(reservation)
-    const savedProposer = readPersistedState(join(dirname(source.home), 'orca-data.json')).bots?.[0]
+    const savedProposer = readPersistedState(join(dirname(source.home), 'lany-data.json')).bots?.[0]
     expect(savedProposer?.acceptedOffers).toEqual([
       { offerId: offer.offerId, botId: reservation.attemptId }
     ])
@@ -193,7 +193,7 @@ describe('paired bot offer acceptance', () => {
         sessionId: 'first-run-home',
         agent: 'claude'
       })
-      const saved = readPersistedState(join(dirname(destination.home), 'orca-data.json'))
+      const saved = readPersistedState(join(dirname(destination.home), 'lany-data.json'))
       persistedHome.resolve(saved.bots?.find((bot) => bot.id === id)?.chatSessionId)
       return admitted
     })
@@ -342,7 +342,7 @@ describe('paired bot offer acceptance', () => {
     const markers: (string | undefined)[] = []
     const stop = source.runtime.onClientEvent((event) => {
       if (event.type === 'botsChanged' && event.botIds?.includes(offer.botId)) {
-        const saved = readPersistedState(join(dirname(source.home), 'orca-data.json'))
+        const saved = readPersistedState(join(dirname(source.home), 'lany-data.json'))
         const proposer = saved.bots?.find(({ id }) => id === offer.botId)
         markers.push(
           proposer?.acceptedOffers?.find(({ offerId }) => offerId === offer.offerId)?.botId

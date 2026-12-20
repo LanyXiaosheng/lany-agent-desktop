@@ -15,7 +15,7 @@ import {
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../../src/shared/agent-session/identity/orca-session-address'
+} from '../../../../../../src/shared/agent-session/identity/lany-session-address'
 
 const NONE: readonly WorkerDockEntry[] = []
 

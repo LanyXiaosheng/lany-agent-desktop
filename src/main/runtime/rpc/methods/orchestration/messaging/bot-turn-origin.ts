@@ -2,7 +2,7 @@
 // turn by index alone and Lany Agent's request records by id, so a person's thread or a handed-over
 // request's place. Nothing reads the chat's history, its automation runs or its earlier record; an
 // automation's prompt names no place here (its record can't say which thread its results answer).
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { BotRequestAsker } from '../../../../../../shared/bots/bot-acts-for'
 import { readBotActingTurnWithin, type BotWakingPlace } from '../../../../../bots/bot-request-asker'
@@ -19,7 +19,7 @@ import {
   turnMessages
 } from '../../../../../bots/bot-turn-messages'
 import { chatPaneKey } from '../../../../../external-conversations/external-conversation-chat'
-import { getProfileUserDataPath } from '../../../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../../../lany-profiles/profile-storage-paths'
 import {
   knownHostInstallationId,
   loadOrCreateHostInstallationId

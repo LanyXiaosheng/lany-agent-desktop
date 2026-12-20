@@ -7,7 +7,7 @@ import {
   AGENT_SESSION_PHONE_DELETE_RUNTIME_CAPABILITY,
   orcaChatDeleteRefusalText,
   type OrcaChatDeleteResult
-} from '../../../src/shared/agent-session/chat-deletion/orca-chat-delete'
+} from '../../../src/shared/agent-session/chat-deletion/lany-chat-delete'
 import { botChatOffersDelete, type BotChatTreeChat } from '../../../src/shared/bots/bot-chat-tree'
 import type { PresentAutomationSheet } from '../automations/AutomationSheets'
 import { PullDownMenu } from '../components/nav-bar/PullDownMenu'

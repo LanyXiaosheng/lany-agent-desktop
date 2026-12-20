@@ -1,5 +1,5 @@
 import { readActingSessionWorkspaceKey } from '../../rpc/orchestration/callers/orchestration-session-caller'
-import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import {
   clearedInto,
   readAgentSessionRecordStore
@@ -16,7 +16,7 @@ import {
   groupHomeMemberBot
 } from '../../../bots/bot-group-runtime-registry'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import {
   botCreatedLineage,
   resolveBotCaller,

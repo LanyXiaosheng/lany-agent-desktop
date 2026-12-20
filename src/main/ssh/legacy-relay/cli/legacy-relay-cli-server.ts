@@ -1,5 +1,5 @@
 /**
- * Serves the `orca orchestration` commands a relay-era terminal still runs, on this desktop's
+ * Serves the `lany orchestration` commands a relay-era terminal still runs, on this desktop's
  * runtime, where that terminal's Dispatch and Run records live.
  * COMPAT(legacy-relay-bridge): revisit 2027-01-15.
  *
@@ -10,7 +10,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { DESKTOP_BROWSER_BRIDGE_SETTING_LABEL } from '../../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../runtime/lany-runtime'
 import type { RpcResponse } from '../../../runtime/rpc/core'
 import {
   assertLegacyRelayCliScope,
@@ -52,16 +52,16 @@ const COMMANDS: ReadonlySet<string> = new Set(
 )
 
 export const LEGACY_RELAY_CLI_CONTROL_OFF =
-  'This terminal was started by an older version of Lany Agent. Its orca orchestration commands reach ' +
+  'This terminal was started by an older version of Lany Agent. Its lany orchestration commands reach ' +
   `this desktop only when "${DESKTOP_BROWSER_BRIDGE_SETTING_LABEL}" is on for this host in ` +
   'Settings > SSH. Otherwise, run them in a new terminal on this host.'
 
 export const LEGACY_RELAY_CLI_UNSUPPORTED =
-  'This terminal was started by an older version of Lany Agent, so only orca orchestration check, ' +
+  'This terminal was started by an older version of Lany Agent, so only lany orchestration check, ' +
   'inbox, send, ask and reply work in it. Run other orca commands in a new terminal on this host.'
 
 const LEGACY_RELAY_CLI_HELP =
-  'This terminal was started by an older version of Lany Agent. It runs orca orchestration check, ' +
+  'This terminal was started by an older version of Lany Agent. It runs lany orchestration check, ' +
   'inbox, send, ask and reply; open a new terminal on this host for full orca help.'
 
 type LegacyRelayCliServerDeps = {

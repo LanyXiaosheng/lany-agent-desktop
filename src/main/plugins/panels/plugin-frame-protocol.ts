@@ -64,7 +64,7 @@ export type PluginFrameProtocolDependencies = {
   now?: () => number
   /** The host's current theme, baked into each document so the first paint matches. */
   currentTheme?: () => PluginFrameTheme | null
-  /** Bytes of resources/plugins/declarative/orca-runtime.mjs, the guest `orca` module. */
+  /** Bytes of resources/plugins/declarative/lany-runtime.mjs, the guest `lany` module. */
   readDeclarativeRuntime?: () => Promise<Uint8Array>
   /** Transpiles `.ts/.tsx/.mts/.jsx`; shared across sessions so its cache is too. */
   compileSourceModule?: PluginSourceModuleCompiler
@@ -116,7 +116,7 @@ type FrameAsset = {
 }
 
 /**
- * Serves `orca-plugin-frame://<key>/<path>` from the plugin root with the same containment and
+ * Serves `lany-plugin-frame://<key>/<path>` from the plugin root with the same containment and
  * content-integrity checks as panel entries. Anything else, including `__orca/`, is 404.
  */
 export function createPluginFrameRequestHandler(

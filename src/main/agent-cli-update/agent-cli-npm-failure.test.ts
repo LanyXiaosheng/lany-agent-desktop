@@ -14,7 +14,7 @@ const npm = vi.hoisted(() => {
     probeEnvs
   }
 })
-vi.mock('../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../lany-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => npm.userData
 }))
 vi.mock('@orca/process-host', () => ({

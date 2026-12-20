@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { BackendDocumentPeers } from './backend-document-peers'
 import { createBackendTerminalIpcHost } from './backend-terminal-ipc-host'
 import { BackendTerminalPreview } from './backend-terminal-preview'

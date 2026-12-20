@@ -4,7 +4,7 @@ import { FolderOpen, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import type { CliInstallStatus } from '../../../../../../shared/cli/cli-install-types'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
-import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
+import { LANY_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import {
   GLOBAL_AGENT_SKILL_SOURCE_KINDS,
   useInstalledAgentSkill
@@ -48,7 +48,7 @@ function getInstallDescription(platform: string, t: Translate = translate): stri
   if (platform === 'linux') {
     return t(
       'auto.components.settings.CliSection.installDescription.linux',
-      'Register `orca-ide` in ~/.local/bin.'
+      'Register `lany-ide` in ~/.local/bin.'
     )
   }
   if (platform === 'win32') {
@@ -64,7 +64,7 @@ function getInstallDescription(platform: string, t: Translate = translate): stri
 }
 
 function getFallbackCommandName(platform: string): string {
-  return platform === 'linux' ? 'orca-ide' : 'orca'
+  return platform === 'linux' ? 'lany-ide' : 'lany'
 }
 
 export function CliSection({
@@ -98,7 +98,7 @@ export function CliSection({
     loading: cliSkillLoading,
     error: cliSkillError,
     refresh: refreshCliSkill
-  } = useInstalledAgentSkill(ORCA_CLI_SKILL_NAME, {
+  } = useInstalledAgentSkill(LANY_CLI_SKILL_NAME, {
     discoveryTarget: skillRuntime.discoveryTarget,
     runtimeTarget: skillRuntime.discoveryRuntimeTarget,
     sourceKinds: GLOBAL_AGENT_SKILL_SOURCE_KINDS
@@ -315,9 +315,9 @@ export function CliSection({
                 'auto.components.settings.CliSection.e8012c03a1',
                 'Enables agents to use Lany Agent workspace, terminal, and progress commands.'
               )}
-              skillNames={[ORCA_CLI_SKILL_NAME]}
+              skillNames={[LANY_CLI_SKILL_NAME]}
               target={skillRuntime.bundledSkillTarget}
-              // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+              // COMPAT(wsl-bridge): removed when WSL runs as an lanyd host.
               terminalRuntime={agentRuntime}
               installed={cliSkillDetected}
               loading={cliSkillLoading}

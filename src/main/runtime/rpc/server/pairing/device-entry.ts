@@ -20,7 +20,7 @@ export type PairedDeviceAccountLookup = (
 export type DeviceEntry = {
   deviceId: string
   name: string
-  // Legacy plaintext bearer read from older orca-devices.json files; never written back to disk.
+  // Legacy plaintext bearer read from older lany-devices.json files; never written back to disk.
   token?: string
   // SHA-256 hex digest of the bearer token; keyed rows have neither token nor tokenHash.
   tokenHash?: string
@@ -73,7 +73,7 @@ export type DeviceEntry = {
   ticketFirstSeenAt?: number
   // A plain-http browser re-registers a session-only key from this link on each page load.
   servesSessionBrowsers?: true
-  // Minted by `orca pair` in a terminal this paired client opened; revoking that client revokes this.
+  // Minted by `lany pair` in a terminal this paired client opened; revoking that client revokes this.
   createdByDeviceId?: string
   // A phone's desktop installation (the one relaying it, or whose terminal minted its offer), whose
   // current account claim names its messages; a shared parent row's last claim may be another's.
@@ -84,7 +84,7 @@ export type PendingOfferOptions = {
   // Desktop UI only; absent keeps headless offers valid until scanned.
   offerTtlMs?: number
   createdByDeviceId?: string
-  // Caller-chosen id so Relay invites can mint before any pending row touches orca-devices.json.
+  // Caller-chosen id so Relay invites can mint before any pending row touches lany-devices.json.
   deviceId?: string
 }
 

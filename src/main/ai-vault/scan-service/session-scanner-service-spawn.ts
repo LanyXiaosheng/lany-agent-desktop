@@ -6,7 +6,7 @@ import {
   desktopAppResourcesPathEnv,
   resolveDesktopBunAotRuntimePath
 } from '../../../shared/runtime/desktop-bun-aot-runtime'
-import { buildOrcaInternalChildArgs } from '../../../shared/runtime/orcad-internal-child'
+import { buildOrcaInternalChildArgs } from '../../../shared/runtime/lanyd-internal-child'
 import { startBunAotHelperHealthProbe } from '../../runtime/bun-aot-runtime-health'
 import { existsSync } from 'node:fs'
 import { totalmem } from 'node:os'

@@ -76,7 +76,7 @@ describe('vitest-shared-worker-file-reset', () => {
 
   it('invalidates evaluated modules when dropping a late global between files', async () => {
     const setupModule = makeNode({ evaluated: true, exports: { readiness: true } })
-    const mocker = createFakeMocker([['/app/orcad-readiness.ts', setupModule]])
+    const mocker = createFakeMocker([['/app/lanyd-readiness.ts', setupModule]])
     globalThis.__vitest_mocker__ = mocker
 
     // First file initializes per-worker state and records baseline globalKeys and setupModuleIds.

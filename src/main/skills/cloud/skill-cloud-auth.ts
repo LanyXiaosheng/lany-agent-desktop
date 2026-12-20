@@ -2,9 +2,9 @@ import type {
   SkillCloudOperation,
   SkillCloudOptions
 } from '../../../shared/skills/sharing/skill-cloud-contract'
-import { ensureActiveOrcaProfile } from '../../orca-profiles/profile-index-store'
-import { getOrcaCloudAuthConfig } from '../../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import { runWithFreshOrcaCloudSession } from '../../orca-profiles/cloud-session/profile-cloud-session-refresh'
+import { ensureActiveOrcaProfile } from '../../lany-profiles/profile-index-store'
+import { getOrcaCloudAuthConfig } from '../../lany-profiles/cloud-auth/profile-cloud-auth-config'
+import { runWithFreshOrcaCloudSession } from '../../lany-profiles/cloud-session/profile-cloud-session-refresh'
 import {
   allowsArtifactCloudAuthOverride,
   resolveArtifactCloudApiUrl

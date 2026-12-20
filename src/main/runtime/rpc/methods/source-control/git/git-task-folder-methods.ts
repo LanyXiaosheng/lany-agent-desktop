@@ -8,7 +8,7 @@ import {
   GitTaskFolderMember,
   GitTaskFolderMemberDiff
 } from '../../../../../../shared/rpc-contract/source-control/git-task-folder-params'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../lany-runtime'
 import { collectAuthorizedMultiRepoStatus } from '../../../../workspaces/source-control/task-folder-workspace-status'
 import {
   commitCompanionMember,

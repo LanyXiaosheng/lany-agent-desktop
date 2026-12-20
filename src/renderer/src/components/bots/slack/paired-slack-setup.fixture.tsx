@@ -6,7 +6,7 @@ import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { ConnectorBotSlackState } from '../../../../../shared/connector-bot-slack-contract'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/lany-profiles/constants'
 import { BotSlackSetupDialog } from './BotSlackSetupDialog'
 
 // A bot on build-box (its own Lany Agent account), set up from a desktop signed in as alex@example.com,

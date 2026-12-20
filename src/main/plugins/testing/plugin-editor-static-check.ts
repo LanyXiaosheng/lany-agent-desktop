@@ -1,7 +1,7 @@
 /**
- * `orca plugin check` for custom editors, without a running Lany Agent: every file an editor entry
+ * `lany plugin check` for custom editors, without a running Lany Agent: every file an editor entry
  * loads (its local `<script src>`, inline module scripts, and their relative imports) is
- * transpiled and resolved exactly as the frame loader does. Shipped in orca-test-hooks.mjs.
+ * transpiled and resolved exactly as the frame loader does. Shipped in lany-test-hooks.mjs.
  */
 import { realpathSync } from 'node:fs'
 import { posix } from 'node:path'
@@ -292,6 +292,6 @@ export async function checkPluginEditorEntry(
     }
   }
 
-  await visit(entryPath, 'orca-plugin.json')
+  await visit(entryPath, 'lany-plugin.json')
   return { files: [...seen].sort(), issues, warnings }
 }

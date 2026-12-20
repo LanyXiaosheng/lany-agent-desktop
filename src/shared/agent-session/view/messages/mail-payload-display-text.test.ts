@@ -17,7 +17,7 @@ function banner(id: string, payload: string): { text: string; mail: Orchestratio
     'Subject: Where is the guide',
     'Please answer.',
     `[Payload: ${payload}]`,
-    `[Reply: orca orchestration reply --id ${id} --body '...']`,
+    `[Reply: lany orchestration reply --id ${id} --body '...']`,
     '─'.repeat(60)
   ].join('\n')
   const range = (value: string): readonly [number, number] => {

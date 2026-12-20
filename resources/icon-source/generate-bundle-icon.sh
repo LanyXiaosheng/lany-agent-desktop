@@ -11,7 +11,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")"
 BUILD_DIR="$PROJECT_DIR/resources/build"
-SOURCE_PNG="$PROJECT_DIR/resources/app-icons/orca-watercolor-mac.png"
+SOURCE_PNG="$PROJECT_DIR/resources/app-icons/lany-watercolor-mac.png"
 TMP_DIR=$(mktemp -d)
 
 trap 'rm -rf "$TMP_DIR"' EXIT

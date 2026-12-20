@@ -21,7 +21,7 @@ import { NativeChatNoticeRow } from '../../messages/notices/NativeChatNoticeRow'
 import {
   NativeChatOrcaStopContext,
   type NativeChatOrcaStopView
-} from '../../messages/notices/native-chat-orca-stop-context'
+} from '../../messages/notices/native-chat-lany-stop-context'
 import {
   NativeChatAntigravityAuthContext,
   type NativeChatAntigravityAuth

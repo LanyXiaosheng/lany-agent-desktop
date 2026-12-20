@@ -177,7 +177,15 @@ export function AppearancePane({
 
   return (
     <>
-      {lanyStudioMatches ? <LanyAppearanceStudioSection /> : null}
+      {lanyStudioMatches ? (
+        <LanyAppearanceStudioSection
+          theme={settings.theme}
+          onThemeChange={(theme) => {
+            updateSettings({ theme })
+            applyTheme(theme)
+          }}
+        />
+      ) : null}
       {interfaceMatches ? (
         <SettingsGroup title={interfaceTitle}>
           <AppearanceInterfaceSection
@@ -193,38 +201,9 @@ export function AppearancePane({
         </SettingsGroup>
       ) : null}
 
-      {terminalMatches ? (
-        <SettingsGroup title={terminalTitle}>
-          <TerminalAppearanceSection
-            settings={settings}
-            updateSettings={updateSettings}
-            systemPrefersDark={systemPrefersDark}
-            terminalFontSuggestions={terminalFontSuggestions}
-            onRequestFontSuggestions={onRequestFontSuggestions}
-            terminalConfigImport={terminalConfigImport}
-            warpThemes={warpThemes}
-            forceVisiblePrimary={terminalLabelMatches}
-            hostScope={hostScope}
-          />
-        </SettingsGroup>
-      ) : null}
-
-      {windowMatches ? (
-        <SettingsGroup title={windowSidebarTitle}>
-          <AppearanceWindowSidebarSection
-            settings={settings}
-            updateSettings={updateSettings}
-            tilingWindowModeEntry={tilingWindowModeEntry}
-            worktreeCardStyleEntry={worktreeCardStyleEntry}
-            workspaceCardLayoutEntry={workspaceCardLayoutEntry}
-            forceVisiblePrimary={windowLabelMatches}
-          />
-        </SettingsGroup>
-      ) : null}
-
-      {/* Keep the App Icon easter egg at the bottom instead of inside Interface advanced. */}
+      {/* Keep the App Icon easter egg after Interface, before window chrome, as in the v5 spec. */}
       {appIconMatches ? (
-        <SettingsGroup>
+        <SettingsGroup title={t('auto.components.settings.AppearancePane.907888cd09', 'App icon')}>
           <SearchableSetting
             title={t('auto.components.settings.AppearancePane.907888cd09', 'App icon')}
             description={t(
@@ -243,6 +222,35 @@ export function AppearancePane({
               onChange={(appIcon) => updateSettings({ appIcon })}
             />
           </SearchableSetting>
+        </SettingsGroup>
+      ) : null}
+
+      {windowMatches ? (
+        <SettingsGroup title={windowSidebarTitle}>
+          <AppearanceWindowSidebarSection
+            settings={settings}
+            updateSettings={updateSettings}
+            tilingWindowModeEntry={tilingWindowModeEntry}
+            worktreeCardStyleEntry={worktreeCardStyleEntry}
+            workspaceCardLayoutEntry={workspaceCardLayoutEntry}
+            forceVisiblePrimary={windowLabelMatches}
+          />
+        </SettingsGroup>
+      ) : null}
+
+      {terminalMatches ? (
+        <SettingsGroup title={terminalTitle}>
+          <TerminalAppearanceSection
+            settings={settings}
+            updateSettings={updateSettings}
+            systemPrefersDark={systemPrefersDark}
+            terminalFontSuggestions={terminalFontSuggestions}
+            onRequestFontSuggestions={onRequestFontSuggestions}
+            terminalConfigImport={terminalConfigImport}
+            warpThemes={warpThemes}
+            forceVisiblePrimary={terminalLabelMatches}
+            hostScope={hostScope}
+          />
         </SettingsGroup>
       ) : null}
     </>

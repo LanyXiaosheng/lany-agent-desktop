@@ -15,9 +15,9 @@ import { createBackendChildIpcParent, type BackendParentChannel } from './backen
 import { createDesktopBackendEnvironment } from './node-service-environment'
 import { BackendDocumentPeers } from './backend-document-peers'
 import { BackendServiceLifetime, activateBackendServices } from './service-composition'
-import { acquireOrcadInstanceLock } from '../orcad/instance-lock/orcad-instance-lock'
-import { OrcadInstanceLockError } from '../orcad/instance-lock/orcad-data-root-privacy'
-import { ORCAD_SHUTDOWN_DEADLINE_MS } from '../orcad/host-lifecycle/managed-stop/orcad-stop-deadlines'
+import { acquireOrcadInstanceLock } from '../lanyd/instance-lock/lanyd-instance-lock'
+import { OrcadInstanceLockError } from '../lanyd/instance-lock/lanyd-data-root-privacy'
+import { ORCAD_SHUTDOWN_DEADLINE_MS } from '../lanyd/host-lifecycle/managed-stop/lanyd-stop-deadlines'
 import { clearWindowsStdHandleInheritance } from '../startup/windows-startup/windows-std-handle-inheritance'
 import { installWindowsIsolatedSpawner } from '../startup/windows-startup/windows-isolated-spawner'
 import { dropE2eSpawnLogOutsideE2e } from '../startup/testing/e2e-spawn-log-env'
@@ -103,7 +103,7 @@ async function acquireServiceLock(userDataPath: string) {
   while (!abort.signal.aborted) {
     try {
       return acquireOrcadInstanceLock(join(userDataPath, 'backend-service'), {
-        role: 'orcad',
+        role: 'lanyd',
         enforcePrivateDataRoot: false,
         onExclusivityLost: () => {
           void stop()

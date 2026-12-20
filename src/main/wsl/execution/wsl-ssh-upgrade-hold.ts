@@ -4,7 +4,7 @@ import { spawnProcess } from '@orca/process-host'
 import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
 import { buildPosixStdoutFence } from '../../../shared/shell/launch/posix-stdout-fence'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
-import type { OrcadRemoteContext } from '../../managed-server/install/orcad-remote-context'
+import type { OrcadRemoteContext } from '../../managed-server/install/lanyd-remote-context'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {
   listConfirmedRunningWslDistros,

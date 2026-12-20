@@ -13,7 +13,7 @@ const packageWrapper: { REQUIRED_CONTRACT_VERSION: number; HK: { CU: number; LM:
     resolve(import.meta.dirname, '../../../native/windows-registry/index.js')
   )
 
-describe("orcad's staged registry binding", () => {
+describe("lanyd's staged registry binding", () => {
   it('reads keys as the package wrapper does, by value name', () => {
     const getKey = vi.fn(() => [{ name: 'Path', type: 1, value: 'C:\\bin' }])
     const registry = wrapStagedWindowsRegistry({

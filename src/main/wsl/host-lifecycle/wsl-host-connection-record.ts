@@ -11,10 +11,10 @@ import type {
   WslHostAddProgress,
   WslHostStatus
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
-import type { WslLivenessUnverifiableReason } from '../orcad/wsl-orcad-liveness-verdict'
-import { pinWslHostLinuxUsers } from '../orcad/wsl-orcad-host-user'
+import type { WslOrcadConnection } from '../lanyd/wsl-lanyd-connection-types'
+import type { WslOrcadConnectionStatus } from '../lanyd/wsl-lanyd-connection-status'
+import type { WslLivenessUnverifiableReason } from '../lanyd/wsl-lanyd-liveness-verdict'
+import { pinWslHostLinuxUsers } from '../lanyd/wsl-lanyd-host-user'
 
 /** Saves an explicit re-pair or a moved bridge; true when the pairing changed. */
 export async function persistWslHostConnection(
@@ -91,7 +91,7 @@ function runsAsOtherUserDetail(
 const UNVERIFIABLE_DETAIL_CODES: Record<WslLivenessUnverifiableReason, WslHostStatusDetailCode> = {
   'running-list-unavailable': 'runningListUnavailable',
   'guest-unanswered': 'guestUnanswered',
-  'orcad-unanswered': 'orcadUnanswered'
+  'lanyd-unanswered': 'orcadUnanswered'
 }
 
 type WslHostStatusDetail = Pick<WslHostStatus, 'detail' | 'detailCode' | 'detailParams'>

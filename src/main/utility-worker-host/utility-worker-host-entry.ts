@@ -37,7 +37,7 @@ type UtilityParentPort = {
   ): unknown
   postMessage(message: UtilityWorkerHostEvent): void
 }
-// Electron sets process.parentPort; Bun AOT (`orca-runtime`) talks over child_process IPC.
+// Electron sets process.parentPort; Bun AOT (`lany-runtime`) talks over child_process IPC.
 const isIpcParent = !process.parentPort
 const parent: UtilityParentPort | undefined =
   process.parentPort ??

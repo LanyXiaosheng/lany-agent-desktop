@@ -6,7 +6,7 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { windowAcknowledgedSessionEntries } from './workspace-session-acknowledged-entries'
-import { getDefaultWorkspaceSession } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../../shared/lany-profiles/constants'
 import { isLayoutSessionField } from '../../../../../shared/workspace-layout/persistence/workspace-layout-beside'
 import type {
   WorkspaceSessionPatch,

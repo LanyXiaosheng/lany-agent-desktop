@@ -1,5 +1,5 @@
 // Grok's, Cursor's and Droid's terminal CLIs read MCP servers only from their own file, so once the
-// user allows it per agent, Lany Agent keeps one `orca mcp connect` entry per server there (on for that
+// user allows it per agent, Lany Agent keeps one `lany mcp connect` entry per server there (on for that
 // agent), and takes them back out when the server goes, is turned off for the agent, or the consent
 // is withdrawn. Entries another Lany Agent or the user owns are never touched.
 import { mkdir } from 'node:fs/promises'
@@ -11,7 +11,7 @@ import {
   isCrashBlankedFileContent
 } from '../../../shared/file-content/blank-file-content'
 import { MCP_FILE_AGENTS, type McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
-import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
+import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-lany-cli-launcher'
 import {
   createAgentConfig,
   readAgentConfigBackupText,
@@ -313,7 +313,7 @@ export function startMcpAgentFileSync(): () => void {
     userDataPath,
     launcher,
     context: { homeDir: homedir(), env: process.env, platform: process.platform },
-    ledger: new McpAgentFileLedger(join(folder, '.orca', 'agent-files-ledger.json')),
+    ledger: new McpAgentFileLedger(join(folder, '.lany', 'agent-files-ledger.json')),
     log: (message) => console.warn(message)
   })
   let running = false

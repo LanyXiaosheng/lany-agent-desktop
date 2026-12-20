@@ -195,7 +195,7 @@ describe('RuntimeTerminalPathResolver taskFolderRoot fallback', () => {
   beforeEach(() => {
     invalidateAuthorizedRootsCache()
     rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-terminal-path-resolver-')))
-    installFakeAppEnvironment({ getPath: (name) => join(rootDir, '.orca-app', name) })
+    installFakeAppEnvironment({ getPath: (name) => join(rootDir, '.lany-app', name) })
     taskRoot = join(rootDir, 'improve-mobile-chat-ui')
     repoDir = join(taskRoot, 'orca')
     mkdirSync(join(taskRoot, 'mobile-chat-review'), { recursive: true })

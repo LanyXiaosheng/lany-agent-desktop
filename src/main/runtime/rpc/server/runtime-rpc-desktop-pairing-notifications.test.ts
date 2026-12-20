@@ -6,7 +6,7 @@ import type { DesktopPairingNotification } from '../../../../shared/remote-runti
 import { RemoteRuntimeSharedControlConnection } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 import { OrcaRuntimeRpcServer } from './runtime-rpc'
 import { readRuntimeMetadata } from './runtime-metadata'
 import { sendRequest } from './runtime-rpc-test-harness'
@@ -64,7 +64,7 @@ describe('desktop pairing notifications', () => {
       expect(desktopOffer.available).toBe(true)
       expect(notifications).toEqual([])
 
-      // Owner CLI offers (`orca pair`) emit cli-offer-created.
+      // Owner CLI offers (`lany pair`) emit cli-offer-created.
       const metadata = readRuntimeMetadata(userDataPath)!
       const rpcResponse = await sendRequest(metadata.transports[0]!.endpoint, {
         id: 'create-offer',

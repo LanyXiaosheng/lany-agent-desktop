@@ -385,9 +385,9 @@
       "failure": {
         "restartToInstallFailedMac": "Could not restart to install the update. Quit and reopen Lany Agent, then try again.",
         "installerStartFailed": "Could not start the update installer. Lany Agent remains open.",
-        "runningInstancesCheckFailed": "Could not check for other running Lany Agent instances. Lany Agent remains open. Try again. If the check keeps failing, close the other Lany Agent instances and background orca serve servers, then quit Lany Agent to let the update install on exit. Reopen Lany Agent afterwards.",
+        "runningInstancesCheckFailed": "Could not check for other running Lany Agent instances. Lany Agent remains open. Try again. If the check keeps failing, close the other Lany Agent instances and background lany serve servers, then quit Lany Agent to let the update install on exit. Reopen Lany Agent afterwards.",
         "serveRestartPrepareFailed": "Could not prepare the supervised server restart. Lany Agent remains running.",
-        "serveNotSupervised": "This orca serve process was not started by an update-capable supervisor. Keep it running and update Lany Agent through its service manager.",
+        "serveNotSupervised": "This lany serve process was not started by an update-capable supervisor. Keep it running and update Lany Agent through its service manager.",
         "serveUpdateIncomplete": "The server update did not complete: {{reason}}"
       }
     },
@@ -434,7 +434,7 @@
       "pasteCodeMessage": "Copy the code shown under the QR on your computer.",
       "pasteCodePlaceholder": "orca://pair?code=... or paste the code",
       "connecting": "Connecting…",
-      "runtimeAccessLink": "This link is for another Lany Agent app. Scan the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.",
+      "runtimeAccessLink": "This link is for another Lany Agent app. Scan the code in Settings → Mobile on your computer, or run lany pair --mobile on your server.",
       "couldNotPair": "Couldn’t pair",
       "pasteCode": "Paste code",
       "retry": "Try again",
@@ -1498,7 +1498,7 @@
       "repair": "Re-pair"
     },
     "desktopLinkPairing": {
-      "message": "This phone was paired with a link for another Lany Agent app, so its chats are hidden. Pair again with the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.",
+      "message": "This phone was paired with a link for another Lany Agent app, so its chats are hidden. Pair again with the code in Settings → Mobile on your computer, or run lany pair --mobile on your server.",
       "repair": "Pair again",
       "title": "Chats are hidden on this phone"
     },
@@ -1789,23 +1789,23 @@
     "setupHookTrustDrawer": {
       "scriptChangedTitle": "{{repoName}}'s setup script changed",
       "runSetupTitle": "Run setup from {{repoName}}?",
-      "description": "This repository's orca.yaml runs before the workspace starts. Only run it if you trust this repository.",
+      "description": "This repository's lany.yaml runs before the workspace starts. Only run it if you trust this repository.",
       "newScriptLabel": "New setup script",
       "scriptLabel": "Setup script",
       "runHooks": "Run hooks",
       "dontRun": "Don't run",
       "runArchiveTitle": "Run archive script from {{repoName}}?",
       "archiveScriptChangedTitle": "{{repoName}}'s archive script changed",
-      "archiveDescription": "This repository's orca.yaml runs before the workspace is deleted. Only run it if you trust this repository.",
-      "archiveSharedFolderDescription": "Every workspace in this project shares the folder {{folder}}. This project's orca.yaml archive script runs there before the workspace is deleted. Only run it if you trust this project.",
-      "archiveSharedFolderUnnamedDescription": "Every workspace in this project shares one folder. This project's orca.yaml archive script runs there before the workspace is deleted. Only run it if you trust this project.",
+      "archiveDescription": "This repository's lany.yaml runs before the workspace is deleted. Only run it if you trust this repository.",
+      "archiveSharedFolderDescription": "Every workspace in this project shares the folder {{folder}}. This project's lany.yaml archive script runs there before the workspace is deleted. Only run it if you trust this project.",
+      "archiveSharedFolderUnnamedDescription": "Every workspace in this project shares one folder. This project's lany.yaml archive script runs there before the workspace is deleted. Only run it if you trust this project.",
       "archiveScriptLabel": "Archive script",
       "newArchiveScriptLabel": "New archive script",
       "runOnce": "Run once",
       "alwaysTrust": "Always trust",
-      "alwaysTrustScope": "Always trust runs future orca.yaml changes in {{repoName}} without asking.",
+      "alwaysTrustScope": "Always trust runs future lany.yaml changes in {{repoName}} without asking.",
       "branchDiffersTitle": "This workspace's branch has different setup commands",
-      "branchDiffersDescription": "The workspace was created, but its setup didn't run: its branch's orca.yaml differs from what you approved. Run it in this workspace only if you trust this repository.",
+      "branchDiffersDescription": "The workspace was created, but its setup didn't run: its branch's lany.yaml differs from what you approved. Run it in this workspace only if you trust this repository.",
       "branchSetupLabel": "Branch's setup script"
     },
     "smartWorkspaceAdvancedFields": {
@@ -5859,7 +5859,7 @@
     },
     "createdSetupReview": {
       "hostUnsupported": "Approved. Update Lany Agent on the workspace host to run setup for an existing workspace.",
-      "changedAgain": "Setup didn't run: this workspace's orca.yaml changed again since you reviewed it.",
+      "changedAgain": "Setup didn't run: this workspace's lany.yaml changed again since you reviewed it.",
       "runFailed": "Could not start setup."
     },
     "groupProjects_one": "Group · {{count}} project",

@@ -1,18 +1,18 @@
 import {
   ORCAD_WSL_HOLDER_BLOCKED_FILENAME,
   ORCAD_WSL_HOLDER_RELEASE_FILENAME
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-exit'
+} from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
 import { spawnDetachedWithoutInheritance } from '@orca/process-host/isolated-detached-spawn'
 import { resolveWslInteropSpawnCwd } from '../execution/wsl-interop-spawn-directory'
 import { resolveWslExecutablePath } from '../execution/wsl-executable-path'
-import { pinnedWslHostLinuxUser } from '../orcad/wsl-orcad-host-user'
+import { pinnedWslHostLinuxUser } from '../lanyd/wsl-lanyd-host-user'
 import type { WslDistroHolderChild } from './wsl-distro-holder-types'
 
 /** `$0` of the holder's shell; the token that identifies our holder in a process command line. */
 export const WSL_DISTRO_HOLDER_MARKER = 'orca-wsl-distro-holder'
 
-/** How often the holder looks for orcad's release request; also the floor on how soon it ends. */
+/** How often the holder looks for lanyd's release request; also the floor on how soon it ends. */
 export const WSL_DISTRO_HOLDER_POLL_SECONDS = 15
 
 /**
@@ -31,16 +31,16 @@ const LOGIN_SHELL_NAMES = ['bash', 'zsh', 'sh', 'dash', 'ksh', 'mksh', 'ash', 'f
 export const WSL_DISTRO_HOLDER_BLOCKED_NAMES_MAX = 5
 
 // Why short sleeps: busybox `sleep` (Alpine) rejects `infinity`. Why `rm` without -f: it claims the
-// request atomically, so an orcad that starts and clears it first keeps the holder (and the distro).
-// `~/.orca` is the WSL host's data root (orcad-remote-context); without HOME the path never exists.
+// request atomically, so an lanyd that starts and clears it first keeps the holder (and the distro).
+// `~/.lany` is the WSL host's data root (lanyd-remote-context); without HOME the path never exists.
 export function buildWslDistroHolderScript(
   pollSeconds = WSL_DISTRO_HOLDER_POLL_SECONDS,
   procRoot = '/proc'
 ): string {
   const ignored = WSL_DISTRO_HOLDER_IGNORED_PROCESS_NAMES.map((name) => `'${name}'`).join('|')
   return [
-    `f="$HOME/.orca/${ORCAD_WSL_HOLDER_RELEASE_FILENAME}"; b="$HOME/.orca/${ORCAD_WSL_HOLDER_BLOCKED_FILENAME}"; me=$(id -u)`,
-    // A new holder means a client wants the distro: an older orcad's request no longer stands.
+    `f="$HOME/.lany/${ORCAD_WSL_HOLDER_RELEASE_FILENAME}"; b="$HOME/.lany/${ORCAD_WSL_HOLDER_BLOCKED_FILENAME}"; me=$(id -u)`,
+    // A new holder means a client wants the distro: an older lanyd's request no longer stands.
     // Also any note half-written by a holder killed mid-write.
     'rm -f "$f" "$b" "$b".*',
     // Fails toward holding: any live process of this user outside the holder itself counts, so a
@@ -87,7 +87,7 @@ export function buildWslDistroHolderScript(
 }
 
 /** `wsl.exe` argv for a holder. WSL keeps a distro up while a Windows-side client or anything started
- * through one still runs (orcad, its terminals); the holder covers the gaps when nothing does. */
+ * through one still runs (lanyd, its terminals); the holder covers the gaps when nothing does. */
 export function buildWslDistroHolderArgs(distro: string, user?: string): string[] {
   return buildWslExecArgs(
     distro,

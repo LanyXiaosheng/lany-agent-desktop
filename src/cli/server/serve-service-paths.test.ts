@@ -16,7 +16,7 @@ describe.skipIf(process.platform !== 'linux')('serve systemd unit paths', () => 
     env: {
       ORCA_USER_DATA_PATH: '/tmp/orca-test-profile',
       XDG_CONFIG_HOME: '/tmp/orca-shell-config',
-      XDG_RUNTIME_DIR: '/tmp/orca-runtime'
+      XDG_RUNTIME_DIR: '/tmp/lany-runtime'
     },
     homeDir,
     uid: 1000,
@@ -30,7 +30,7 @@ describe.skipIf(process.platform !== 'linux')('serve systemd unit paths', () => 
       ['/srv/orca config/systemd/user', '/srv/orca config/systemd/user'],
       ['/home/orca-test/.config/systemd/user', fallbackDir],
       ['/run/user/1000/systemd/user', fallbackDir],
-      ['/tmp/orca-runtime/systemd/user', fallbackDir],
+      ['/tmp/lany-runtime/systemd/user', fallbackDir],
       ['/srv/config/systemd/user', '/srv/config/systemd/user', '/opt/extra/systemd/user.control']
     ]
     for (const [directory, expected, ...earlierPaths] of directories) {

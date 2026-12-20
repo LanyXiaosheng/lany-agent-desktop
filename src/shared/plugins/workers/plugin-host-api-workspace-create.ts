@@ -14,7 +14,7 @@ import {
 } from './plugin-host-api-workspace-methods'
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
 
-/** Host API 1.8: create workspaces and resume agents, as `orca worktree create` and a resume do. */
+/** Host API 1.8: create workspaces and resume agents, as `lany worktree create` and a resume do. */
 
 const workspaceCreateParams = lazyZodSchema(() =>
   z

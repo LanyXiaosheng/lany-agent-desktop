@@ -8,7 +8,7 @@ import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { agentSessionRecordFixture } from '../native-chat/testing/agent-session-record-test-fixture'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { botItemMailId, sendBotItemMail } from '../runtime/rpc/methods/bots-items-mail'
 import { BOT_ITEMS_METHODS } from '../runtime/rpc/methods/bots-items'
 import { botItemEventsForClient } from '../runtime/rpc/methods/bots-items-waiting-compat'
@@ -176,7 +176,7 @@ describe('bot item reassignment', () => {
     const wakeText = botItemChangeMail(mails[0]!.changes)
     expect(wakeText?.subject).toContain('reassigned it to you')
     expect(wakeText?.body).toContain('Release team owns this check.')
-    expect(wakeText?.body).toContain('orca bot item show 1')
+    expect(wakeText?.body).toContain('lany bot item show 1')
     store.markMailSent(mails[0]!.changes.map(({ event }) => event.id))
 
     // Old bot can no longer mutate the item; new bot can.

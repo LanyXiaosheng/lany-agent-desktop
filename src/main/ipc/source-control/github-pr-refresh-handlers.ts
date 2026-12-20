@@ -3,7 +3,7 @@ import type {
   GitHubPRRefreshEnqueueResult,
   GitHubPRRefreshReason
 } from '../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import type { GitHubPRBranchLookupOptions } from '../../github/client/lookup/pull-request-lookup-data'
 import {
   clearVisiblePRRefreshWindow,
@@ -45,7 +45,7 @@ export function registerGitHubPRRefreshHandlers(
 ): void {
   // The windows these handlers serve are the renderers the coordinator reports to.
   setPRRefreshRendererPort(rendererPort)
-  // Only the desktop drives the coordinator; serve and orcad have no publisher, so phones keep polling there.
+  // Only the desktop drives the coordinator; serve and lanyd have no publisher, so phones keep polling there.
   addPRRefreshOutcomeObserver(
     pullRequestChangeObserver((change) => runtime.notifyPullRequestChangedForRemoteClients(change))
   )

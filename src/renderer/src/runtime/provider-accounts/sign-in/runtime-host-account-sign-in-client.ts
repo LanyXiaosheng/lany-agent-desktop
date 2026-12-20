@@ -97,7 +97,7 @@ async function follow(attempt: Attempt): Promise<HostAccountSignInStatus> {
     throw new Error(
       attempt.accountId
         ? 'This server runs an older Lany Agent that cannot re-authenticate accounts from here. Update Lany Agent on that server, or remove the account and add it again.'
-        : 'This server runs an older Lany Agent that cannot add accounts from here. Update Lany Agent on that server, or run `orca account add` in a terminal there.'
+        : 'This server runs an older Lany Agent that cannot add accounts from here. Update Lany Agent on that server, or run `lany account add` in a terminal there.'
     )
   }
   if (attempt.cancelRequested) {

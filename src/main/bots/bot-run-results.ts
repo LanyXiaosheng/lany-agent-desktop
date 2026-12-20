@@ -19,7 +19,7 @@ import type { ConversationKey } from '../external-conversations/external-convers
 import { missedItsThread, type AutomationLaunch } from '../automations/launch/automation-launch'
 import { automationRunOperationId } from '../automations/launch/automation-run-operation'
 import type { BotRunResults } from '../automations/bot-automation-launch'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import {
   alertBotCouldNotStart,
   BOT_COULD_NOT_FINISH_COPY,
@@ -39,7 +39,7 @@ import * as resultNote from './bot-run-result-note'
 import { BOT_RUN_RESULT_COPY as COPY } from './bot-run-result-note'
 import type { BotHomeOf } from '../../shared/bots/bot-home-of'
 import { automationHome } from './bot-conversation-acts-for'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
+import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
 import { resultPlaceValue } from '../automations/bot-automation-place-refs'
 import { botTurnFailureFields } from './bot-turn-failure-fields'
 import { watchBotTurnEnds, type BotTurnEnd } from './bot-run-turn-watch'
@@ -48,8 +48,8 @@ import {
   type PostToOwnerInput,
   type PostToOwnerResult
 } from '../local-connectors/post-to-owner'
-import { orcaSignInServer } from './orca-sign-in-server'
-import { orcaCloudNeedsSignIn, type OrcaSignInServer } from '../../shared/bots/host-orca-sign-in'
+import { orcaSignInServer } from './lany-sign-in-server'
+import { orcaCloudNeedsSignIn, type OrcaSignInServer } from '../../shared/bots/host-lany-sign-in'
 
 export type BotRunCompletion = Awaited<NonNullable<AutomationLaunch['completion']>>
 

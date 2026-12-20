@@ -1,4 +1,4 @@
-import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
+import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/lany-journal-session-path'
 import {
   throwIfAiVaultScanCancelled,
   waitForAiVaultScan
@@ -40,7 +40,7 @@ import {
   requestWholeTranscriptRead,
   type TranscriptReadStats
 } from '../transcripts/session-transcript-reader'
-import { readOrcaJournalTranscript } from '../scanners/orca-journal/session-scanner-orca-journal-reader'
+import { readOrcaJournalTranscript } from '../scanners/lany-journal/session-scanner-lany-journal-reader'
 
 export type SessionParseStats = TranscriptReadStats & {
   reused: number

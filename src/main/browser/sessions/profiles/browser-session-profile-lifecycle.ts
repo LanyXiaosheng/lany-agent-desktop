@@ -1,7 +1,7 @@
 import { session } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { isManagedBrowserProfileOf } from '../../../../shared/browser/profiles/browser-profile-scope'
-import { getOrcaProfileBrowserSessionPartition } from '../../../../shared/orca-profiles/orca-profiles'
+import { getOrcaProfileBrowserSessionPartition } from '../../../../shared/lany-profiles/lany-profiles'
 import type {
   BrowserSessionProfile,
   BrowserSessionProfileScope

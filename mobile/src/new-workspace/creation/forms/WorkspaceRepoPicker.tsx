@@ -2,7 +2,7 @@ import type { MobileComposerCreateSelection } from '../../source-selection/mobil
 import { useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, View, Text, TextInput } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
-import { createOrcaQueryClient } from '../../../query/orca-query-client'
+import { createOrcaQueryClient } from '../../../query/lany-query-client'
 import * as z from 'zod'
 import {
   getRepoExecutionHostId,

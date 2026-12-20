@@ -8,7 +8,7 @@ import {
   nonBlankPromptRows
 } from './antigravity-permission-prompt-context'
 
-// Why String.raw: the orcad bundle must stay ASCII, and oxfmt unescapes \uXXXX in regex literals.
+// Why String.raw: the lanyd bundle must stay ASCII, and oxfmt unescapes \uXXXX in regex literals.
 const OPTION_LINE_RE = new RegExp(String.raw`^([>\u276F]\s+)?([1-9])\.\s+(.+)$`)
 const FOOTER_HINT_RE = new RegExp(
   String.raw`\u2191\/\u2193|esc to cancel|enter\s+(?:select|confirm)`,

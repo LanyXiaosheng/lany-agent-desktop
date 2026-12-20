@@ -103,7 +103,7 @@ export function localReplyAccount(key: ConversationKey): string | null {
     : null
 }
 
-/** `orca bot reply` in a local connector's chat: a report row its own drainer posts, once per reply id. */
+/** `lany bot reply` in a local connector's chat: a report row its own drainer posts, once per reply id. */
 export async function queueLocalReply(
   journal: ConnectorReplyJournal | null | undefined,
   { paneKey, replyId, key, text, turnId }: LocalReply

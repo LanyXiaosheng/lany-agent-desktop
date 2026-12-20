@@ -1,4 +1,4 @@
-// Drive built Electron/orcad server through public pairing/RPC, create terminal and require real command output, then shutdown; --browser also checks provider actions.
+// Drive built Electron/lanyd server through public pairing/RPC, create terminal and require real command output, then shutdown; --browser also checks provider actions.
 // Boot/port/host.platform can pass with dead PTYs when renderer fallback times out; both targets must satisfy the same end-to-end contract.
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -10,18 +10,18 @@ import process from 'node:process'
 import {
   ORCAD_CLI_ENTRY_FILENAME,
   ORCAD_SERVER_ENTRY_FILENAME
-} from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
-import { packagedNodeRuntimePath } from '../../orcad-distribution/prebuilds/build-orcad-node.mjs'
-import { currentTarget } from '../../orcad-distribution/prebuilds/server-build-target.mjs'
+} from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
+import { packagedNodeRuntimePath } from '../../lanyd-distribution/prebuilds/build-lanyd-node.mjs'
+import { currentTarget } from '../../lanyd-distribution/prebuilds/server-build-target.mjs'
 
 const projectDir = resolve(import.meta.dirname, '../../../..')
 const serveEntry = join(projectDir, 'out', 'main', 'index.js')
-const ORCAD_DIR = join(projectDir, 'out', 'orcad')
+const ORCAD_DIR = join(projectDir, 'out', 'lanyd')
 const ORCAD_ENTRY = join(ORCAD_DIR, ORCAD_SERVER_ENTRY_FILENAME)
 const READY_TIMEOUT_MS = 120_000
 const OUTPUT_TIMEOUT_MS = 30_000
 const SHUTDOWN_TIMEOUT_MS = 15_000
-// Offset the port when a developer's own `orca serve` is already using it.
+// Offset the port when a developer's own `lany serve` is already using it.
 const PORT = 6800 + Math.floor(Number(process.env.ORCA_SMOKE_PORT_OFFSET ?? '0'))
 
 function log(message) {
@@ -33,13 +33,13 @@ function fail(message) {
   process.exitCode = 1
 }
 
-// Use packaged Node/CLI for orcad and checkout desktop CLI for Electron.
+// Use packaged Node/CLI for lanyd and checkout desktop CLI for Electron.
 export function resolveCli(target, root = projectDir) {
-  if (target === 'orcad') {
-    const directory = join(root, 'out', 'orcad')
+  if (target === 'lanyd') {
+    const directory = join(root, 'out', 'lanyd')
     const built = join(directory, ORCAD_CLI_ENTRY_FILENAME)
     if (!existsSync(built)) {
-      throw new Error(`Missing packaged Orcad CLI at ${built}; run pnpm build:orcad`)
+      throw new Error(`Missing packaged Orcad CLI at ${built}; run pnpm build:lanyd`)
     }
     return {
       command: packagedNodeRuntimePath(directory, currentTarget()),
@@ -165,9 +165,9 @@ function smokeTarget() {
 
 function resolveLaunch(userDataDir) {
   const target = smokeTarget()
-  if (target === 'orcad') {
+  if (target === 'lanyd') {
     return {
-      label: `orcad (${ORCAD_ENTRY})`,
+      label: `lanyd (${ORCAD_ENTRY})`,
       command: packagedNodeRuntimePath(ORCAD_DIR, currentTarget()),
       args: [ORCAD_ENTRY, '--port', String(PORT), '--json'],
       env: { ORCA_USER_DATA: userDataDir }
@@ -175,7 +175,7 @@ function resolveLaunch(userDataDir) {
   }
   if (target !== 'electron') {
     throw new Error(
-      `--target (or ORCA_SMOKE_TARGET) must be 'electron' or 'orcad', got '${target}'`
+      `--target (or ORCA_SMOKE_TARGET) must be 'electron' or 'lanyd', got '${target}'`
     )
   }
   const serveArgs = [
@@ -342,7 +342,7 @@ async function main() {
         '--terminal',
         terminal.handle,
         '--text',
-        `orca status && orca worktree ps --json && printf 'ORCA_CLI_%s\\n' '${cliNonce}'`,
+        `lany status && lany worktree ps --json && printf 'ORCA_CLI_%s\\n' '${cliNonce}'`,
         '--enter'
       ])
       if (!(await waitForNonce(pairingCode, terminal.handle, `ORCA_CLI_${cliNonce}`))) {

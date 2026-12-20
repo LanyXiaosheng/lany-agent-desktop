@@ -21,7 +21,7 @@ export async function savedEnvironmentNamedLocal(): Promise<{ id: string } | und
   )
 }
 
-/** `orca environment …` takes --environment as a saved entry to act on; local is not one. */
+/** `lany environment …` takes --environment as a saved entry to act on; local is not one. */
 export async function refuseLocalManagementSelector(
   commandPath: readonly string[],
   flags: Map<string, string | boolean>
@@ -32,13 +32,13 @@ export async function refuseLocalManagementSelector(
   const named = await savedEnvironmentNamedLocal()
   throw new RuntimeClientError(
     'invalid_argument',
-    `--environment local names this machine's own Lany Agent, not a saved environment, so \`orca ${commandPath.join(' ')}\` cannot act on it.`,
+    `--environment local names this machine's own Lany Agent, not a saved environment, so \`lany ${commandPath.join(' ')}\` cannot act on it.`,
     {
       nextSteps: [
         ...(named
           ? [`A saved environment named local is reached by its id: --environment ${named.id}.`]
           : []),
-        'Run `orca environment list` to see saved environments.'
+        'Run `lany environment list` to see saved environments.'
       ]
     }
   )
@@ -66,8 +66,8 @@ export function assertLocalCwdWorktreeSelector(selector: string, client: Runtime
     {
       nextSteps: [
         environment
-          ? `List that environment's workspaces: \`orca worktree ps --environment ${quoteCliCommandArgument(environment)} --json\`, then copy a row's address.`
-          : 'Save this connection with `orca environment add --name <name> --pairing-code <code>`, then list its workspaces with `orca worktree ps --environment <name> --json`.',
+          ? `List that environment's workspaces: \`lany worktree ps --environment ${quoteCliCommandArgument(environment)} --json\`, then copy a row's address.`
+          : 'Save this connection with `lany environment add --name <name> --pairing-code <code>`, then list its workspaces with `lany worktree ps --environment <name> --json`.',
         `For this machine's own workspace, rerun with --environment local.`
       ]
     }

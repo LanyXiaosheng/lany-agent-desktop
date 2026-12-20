@@ -118,7 +118,7 @@ export function SettingsSidebarPageGroups({
       {groups.map((group) => (
         <div key={group.id} className="space-y-1">
           {group.title ? (
-            <p className="px-3 text-xs font-medium text-worktree-sidebar-foreground/65">
+            <p className="px-2 pt-1 pb-0.5 text-[11.5px] font-medium text-worktree-sidebar-foreground/60">
               {group.title}
             </p>
           ) : null}

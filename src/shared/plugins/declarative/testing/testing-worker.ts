@@ -8,7 +8,7 @@ import type { PluginWorkerPanelPost } from '../../workers/plugin-panel-bridge-pr
 import {
   createPluginWorkerApiTables,
   createPluginWorkerOrcaApi
-} from '../../workers/plugin-worker-orca-api'
+} from '../../workers/plugin-worker-lany-api'
 import type { MockHost } from './testing-host'
 import { hostError } from './testing-host-error'
 
@@ -45,7 +45,7 @@ function messageOf(error: unknown): string {
 }
 
 /**
- * Runs a worker's `activate(orca)` with the same `orca` object Lany Agent builds, over the mock host:
+ * Runs a worker's `activate(lany)` with the same `lany` object Lany Agent builds, over the mock host:
  * events arrive only when listed, payloads are checked against Lany Agent's schemas, and commands and
  * panel requests run with an abort signal as Lany Agent runs them.
  */
@@ -68,8 +68,8 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
   if (typeof activate !== 'function') {
     throw new TypeError(
       typeof module.activate === 'function'
-        ? 'mountWorker: the module exports activate by name, but Lany Agent calls the default export: write `export default function activate(orca)`'
-        : 'mountWorker: the module has no default-exported activate(orca) function'
+        ? 'mountWorker: the module exports activate by name, but Lany Agent calls the default export: write `export default function activate(lany)`'
+        : 'mountWorker: the module has no default-exported activate(lany) function'
     )
   }
   const deactivateExport = module.deactivate
@@ -77,7 +77,7 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
     throw new TypeError('mountWorker: the module exports a deactivate that is not a function')
   }
 
-  const orca = createPluginWorkerOrcaApi({
+  const lany = createPluginWorkerOrcaApi({
     tables,
     hostCall: (method, params) => host.worker.call(method, params),
     postToPanels: (post) => void posts.push(post),
@@ -91,7 +91,7 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
     }
   })
 
-  await activate(orca)
+  await activate(lany)
   const undeclared = options.commands
     ? [...tables.commands.keys()].find((id) => !options.commands?.includes(id))
     : undefined
@@ -112,9 +112,9 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
 
   return {
     host,
-    /** What the worker passed to `orca.log`, in order. */
+    /** What the worker passed to `lany.log`, in order. */
     logs,
-    /** What the worker sent with `orca.panels.post`, in order. */
+    /** What the worker sent with `lany.panels.post`, in order. */
     posts,
     /** Calls Lany Agent would refuse, even ones the worker caught. */
     get refusals() {
@@ -170,7 +170,7 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
           : { kind: 'continue', event: outcome.payload }
       }
     },
-    /** Runs a registered command, as the palette or `orca plugin` would. */
+    /** Runs a registered command, as the palette or `lany plugin` would. */
     async command(commandId: string, args?: unknown): Promise<unknown> {
       const handler = tables.commands.get(commandId)
       if (!handler) {
@@ -180,7 +180,7 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
       await host.idle()
       return result
     },
-    /** A panel's `plugin.request(name, input)`, answered by the worker's `orca.panels.handle`. */
+    /** A panel's `plugin.request(name, input)`, answered by the worker's `lany.panels.handle`. */
     async request(
       name: string,
       input?: unknown,

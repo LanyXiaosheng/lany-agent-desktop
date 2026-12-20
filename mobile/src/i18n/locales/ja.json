@@ -190,7 +190,7 @@
       "pasteCodeMessage": "コンピュータの QR コードの下に表示されているコードをコピーしてください。",
       "pasteCodePlaceholder": "orca://pair?code=... またはコードを貼り付け",
       "pasteCodeTitle": "ペアリングコードを貼り付け",
-      "runtimeAccessLink": "このリンクは別の Lany Agent アプリ用です。コンピュータの「設定」→「モバイル」にあるコードをスキャンするか、サーバーで orca pair --mobile を実行してください。",
+      "runtimeAccessLink": "このリンクは別の Lany Agent アプリ用です。コンピュータの「設定」→「モバイル」にあるコードをスキャンするか、サーバーで lany pair --mobile を実行してください。",
       "couldNotPair": "ペアリングできませんでした",
       "pasteCode": "コードを貼り付け",
       "retry": "再試行",
@@ -1695,7 +1695,7 @@
       "repair": "再ペアリング"
     },
     "desktopLinkPairing": {
-      "message": "このスマートフォンは別の Lany Agent アプリ用のリンクでペアリングされているため、チャットが非表示になっています。コンピュータの「設定」→「モバイル」にあるコードで再ペアリングするか、サーバーで orca pair --mobile を実行してください。",
+      "message": "このスマートフォンは別の Lany Agent アプリ用のリンクでペアリングされているため、チャットが非表示になっています。コンピュータの「設定」→「モバイル」にあるコードで再ペアリングするか、サーバーで lany pair --mobile を実行してください。",
       "repair": "再ペアリング",
       "title": "このスマートフォンではチャットが非表示です"
     },
@@ -2022,20 +2022,20 @@
       "clearSearch": "検索をクリア"
     },
     "setupHookTrustDrawer": {
-      "description": "このリポジトリの orca.yaml は、ワークスペースの起動前に実行されます。このリポジトリを信頼できる場合にのみ実行してください。",
+      "description": "このリポジトリの lany.yaml は、ワークスペースの起動前に実行されます。このリポジトリを信頼できる場合にのみ実行してください。",
       "dontRun": "実行しない",
       "runArchiveTitle": "{{repoName}} のアーカイブスクリプトを実行しますか？",
       "archiveScriptChangedTitle": "{{repoName}} のアーカイブスクリプトが変更されました",
-      "archiveDescription": "このリポジトリの orca.yaml は、ワークスペースの削除前に実行されます。このリポジトリを信頼できる場合にのみ実行してください。",
-      "archiveSharedFolderDescription": "このプロジェクトのすべてのワークスペースはフォルダー {{folder}} を共有しています。このプロジェクトの orca.yaml のアーカイブスクリプトは、ワークスペースの削除前にそこで実行されます。このプロジェクトを信頼できる場合にのみ実行してください。",
-      "archiveSharedFolderUnnamedDescription": "このプロジェクトのすべてのワークスペースは 1 つのフォルダーを共有しています。このプロジェクトの orca.yaml のアーカイブスクリプトは、ワークスペースの削除前にそこで実行されます。このプロジェクトを信頼できる場合にのみ実行してください。",
+      "archiveDescription": "このリポジトリの lany.yaml は、ワークスペースの削除前に実行されます。このリポジトリを信頼できる場合にのみ実行してください。",
+      "archiveSharedFolderDescription": "このプロジェクトのすべてのワークスペースはフォルダー {{folder}} を共有しています。このプロジェクトの lany.yaml のアーカイブスクリプトは、ワークスペースの削除前にそこで実行されます。このプロジェクトを信頼できる場合にのみ実行してください。",
+      "archiveSharedFolderUnnamedDescription": "このプロジェクトのすべてのワークスペースは 1 つのフォルダーを共有しています。このプロジェクトの lany.yaml のアーカイブスクリプトは、ワークスペースの削除前にそこで実行されます。このプロジェクトを信頼できる場合にのみ実行してください。",
       "archiveScriptLabel": "アーカイブスクリプト",
       "newArchiveScriptLabel": "新規アーカイブスクリプト",
       "runOnce": "今回だけ実行",
       "alwaysTrust": "常に信頼",
-      "alwaysTrustScope": "「常に信頼」を選ぶと、今後 {{repoName}} の orca.yaml が変更されても確認なしで実行します。",
+      "alwaysTrustScope": "「常に信頼」を選ぶと、今後 {{repoName}} の lany.yaml が変更されても確認なしで実行します。",
       "branchDiffersTitle": "このワークスペースのブランチには異なるセットアップコマンドがあります",
-      "branchDiffersDescription": "ワークスペースは作成されましたが、セットアップは実行されませんでした。ブランチの orca.yaml が承認した内容と異なります。このリポジトリを信頼できる場合にのみ、このワークスペースで実行してください。",
+      "branchDiffersDescription": "ワークスペースは作成されましたが、セットアップは実行されませんでした。ブランチの lany.yaml が承認した内容と異なります。このリポジトリを信頼できる場合にのみ、このワークスペースで実行してください。",
       "branchSetupLabel": "ブランチのセットアップスクリプト",
       "newScriptLabel": "新しいセットアップスクリプト",
       "runHooks": "フックを実行する",
@@ -3156,9 +3156,9 @@
       "failure": {
         "restartToInstallFailedMac": "アップデートをインストールするための再起動に失敗しました。Lany Agent を終了して再度開いてから、もう一度お試しください。",
         "installerStartFailed": "アップデートインストーラーを起動できませんでした。Lany Agent は開いたままです。",
-        "runningInstancesCheckFailed": "他の実行中の Lany Agent インスタンスを確認できませんでした。Lany Agent は開いたままです。もう一度お試しください。確認が引き続き失敗する場合は、他の Lany Agent インスタンスとバックグラウンドの orca serve サーバーを閉じてから Lany Agent を終了し、終了時にアップデートをインストールさせてください。その後、Lany Agent を再度開いてください。",
+        "runningInstancesCheckFailed": "他の実行中の Lany Agent インスタンスを確認できませんでした。Lany Agent は開いたままです。もう一度お試しください。確認が引き続き失敗する場合は、他の Lany Agent インスタンスとバックグラウンドの lany serve サーバーを閉じてから Lany Agent を終了し、終了時にアップデートをインストールさせてください。その後、Lany Agent を再度開いてください。",
         "serveRestartPrepareFailed": "監視対象サーバーの再起動を準備できませんでした。Lany Agent は引き続き実行中です。",
-        "serveNotSupervised": "この orca serve プロセスはアップデート対応のスーパーバイザーによって起動されていません。このまま実行を続け、サービスマネージャーから Lany Agent を更新してください。",
+        "serveNotSupervised": "この lany serve プロセスはアップデート対応のスーパーバイザーによって起動されていません。このまま実行を続け、サービスマネージャーから Lany Agent を更新してください。",
         "serveUpdateIncomplete": "サーバーのアップデートが完了しませんでした: {{reason}}"
       }
     },
@@ -3375,7 +3375,7 @@
     },
     "createdSetupReview": {
       "hostUnsupported": "承認しました。既存のワークスペースでセットアップを実行するには、ワークスペースのホストの Lany Agent を更新してください。",
-      "changedAgain": "セットアップは実行されませんでした。確認した後に、このワークスペースの orca.yaml が再度変更されています。",
+      "changedAgain": "セットアップは実行されませんでした。確認した後に、このワークスペースの lany.yaml が再度変更されています。",
       "runFailed": "セットアップを開始できませんでした。"
     },
     "groupProjects_one": "グループ · {{count}} 件のプロジェクト",

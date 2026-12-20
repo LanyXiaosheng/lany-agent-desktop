@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
 import { worktreeIdentityKey } from '../../../../shared/worktree/id'
 import { foldWorktreeSessionDestination } from '../../../persistence/tracking-repos/worktree-identity-session-merge'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import { getDefaultWorkspaceSession } from '../../../../shared/lany-profiles/constants'
 import {
   closeTestStores,
   createStore,
@@ -147,7 +147,7 @@ it('lets an automation pinned to the old id resolve the re-keyed worktree', () =
   )
 })
 
-// A runtime or orcad store is not the authority over this profile, so startup never writes to it.
+// A runtime or lanyd store is not the authority over this profile, so startup never writes to it.
 it('re-keys only for the authoritative desktop store on Windows', async () => {
   const store = await upgradedStore()
 

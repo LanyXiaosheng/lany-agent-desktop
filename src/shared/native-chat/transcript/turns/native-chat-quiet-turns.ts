@@ -4,7 +4,7 @@ import {
   extendTaskTeardown,
   type TaskTeardownSuffix
 } from '../../../agent-session/requests/turn-reply-task-teardown'
-import { isNativeChatOrcaCard } from '../../native-chat-orca-card'
+import { isNativeChatOrcaCard } from '../../native-chat-lany-card'
 import { isNativeChatAskCall } from '../../input/questions/native-chat-ask-row'
 import { nativeChatRowRunsPullRequestCreate } from '../../tools/native-chat-opened-pull-requests'
 import {

@@ -53,7 +53,7 @@ export function RightSidebarTopActivityBar({
 }): React.JSX.Element {
   const contextPlugin = useActivityBarContextPlugin()
   const [contextMenuOpen, setContextMenuOpen] = useState(false)
-  const pillGap = topActivityLayout.visibleItems.some((item) => item.labeledTab) && 'gap-0.5'
+  const pillGap = topActivityLayout.visibleItems.some((item) => item.labeledTab) && 'gap-2'
   const visibleItemIds = useMemo(
     () => topActivityLayout.visibleItems.map((item) => item.id),
     [topActivityLayout.visibleItems]

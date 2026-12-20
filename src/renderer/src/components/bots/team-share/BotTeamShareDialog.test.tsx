@@ -17,7 +17,7 @@ vi.mock('./bot-team-share-rpc', () => ({
   removeBotTeamShare: vi.fn(async () => ({})),
   resendBotTeamShare: vi.fn(async () => ({ emailed: true }))
 }))
-vi.mock('@/lib/bot-host-orca-account', () => ({
+vi.mock('@/lib/bot-host-lany-account', () => ({
   useBotHostOrcaAccount: () => ({ state: 'signed-in', email: 'jo@acme.co', displayName: 'Jo' }),
   useBotHostOnOwnAccount: () => true
 }))
@@ -40,7 +40,7 @@ vi.mock('../slack/use-slack-who-can-ask', () => ({
   })
 }))
 vi.mock('../use-bot-host-label', () => ({ useBotHostLabel: () => 'Jo’s Mac' }))
-vi.mock('../orca-cloud-signed-out', () => ({ useOrcaCloudSignedOut: () => false }))
+vi.mock('../lany-cloud-signed-out', () => ({ useOrcaCloudSignedOut: () => false }))
 vi.mock('../sharing/use-shared-bot-request-answer', () => ({
   useSharedBotRequestAnswer: () => ({ answering: false, answer: async () => {} })
 }))

@@ -1,11 +1,11 @@
 import { findLastVisitedLiveWorkspaceId } from './workspace-navigation-history'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { getSetupScriptPromptDismissalKey } from '../../../runtime/repo-hooks/setup-script-prompt'
-import { syncPairedHostOrcaHookTrustMutation } from '../../../runtime/repo-hooks/remote-orca-hook-trust'
+import { syncPairedHostOrcaHookTrustMutation } from '../../../runtime/repo-hooks/remote-lany-hook-trust'
 import {
   withOrcaHookRepoAlwaysTrusted,
   withOrcaHookScriptConfirmed
-} from '../../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+} from '../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 
 export function createUiTrustActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {

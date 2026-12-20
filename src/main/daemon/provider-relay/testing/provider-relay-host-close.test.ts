@@ -132,7 +132,7 @@ describe('ProviderRelayHost.close', () => {
         args: ['app-server'],
         cwd: dir,
         env: {},
-        ownerExecutable: '/usr/local/bin/orca-provider-exec'
+        ownerExecutable: '/usr/local/bin/lany-provider-exec'
       },
       'chat-tree-proof',
       undefined,
@@ -208,7 +208,7 @@ describe('ProviderRelayHost.close', () => {
         args: ['app-server'],
         cwd: dir,
         env: {},
-        ownerExecutable: '/usr/local/bin/orca-provider-exec'
+        ownerExecutable: '/usr/local/bin/lany-provider-exec'
       },
       'chat-already-dead',
       undefined,
@@ -278,7 +278,7 @@ describe('ProviderRelayHost.close', () => {
         args: ['app-server'],
         cwd: dir,
         env: {},
-        ownerExecutable: '/usr/local/bin/orca-provider-exec'
+        ownerExecutable: '/usr/local/bin/lany-provider-exec'
       },
       'chat-overlap-close',
       undefined,
@@ -368,7 +368,7 @@ describe('ProviderRelayHost.close', () => {
         args: ['app-server'],
         cwd: dir,
         env: {},
-        ownerExecutable: '/usr/local/bin/orca-provider-exec'
+        ownerExecutable: '/usr/local/bin/lany-provider-exec'
       },
       chatKey,
       undefined,
@@ -609,7 +609,7 @@ describe('ProviderRelayHost.close', () => {
           args: ['acp'],
           cwd: dir,
           env: {},
-          ownerExecutable: '/usr/local/bin/orca-provider-exec',
+          ownerExecutable: '/usr/local/bin/lany-provider-exec',
           spawnFence: { instance: 'reserved-start', deadlineAtMs: Date.now() + 30_000 }
         },
         'acp-shared:antigravity:attempt-retire-race',
@@ -670,7 +670,7 @@ describe('ProviderRelayHost.close', () => {
           args: ['acp'],
           cwd: '/unused',
           env: {},
-          ownerExecutable: '/usr/local/bin/orca-provider-exec',
+          ownerExecutable: '/usr/local/bin/lany-provider-exec',
           spawnFence: { instance: 'reserved-start', deadlineAtMs: now + 100 }
         },
         'reserved-chat'

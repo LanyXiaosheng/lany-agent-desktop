@@ -3,7 +3,7 @@ import {
   AGENT_PROMPT_EFFECT_TIMEOUT_MS,
   ORCHESTRATION_WORKER_START_CLIENT_GRACE_MS
 } from '../../../../../../../../shared/orchestration/orchestration-timing-budgets'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import type { RunRow, TaskRow } from '../../../../../../orchestration/db/orchestration-records'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
@@ -160,7 +160,7 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
       timeoutMs: args.timeoutMs,
       effects,
       residualResources: [],
-      nextCommands: [`orca orchestration worker-show --dispatch ${args.dispatchId} --json`],
+      nextCommands: [`lany orchestration worker-show --dispatch ${args.dispatchId} --json`],
       next: `Worker ${terminalHandle} (Dispatch ${args.dispatchId}) is live, but its agent hasn't finished starting. Lany Agent holds the task and hands it over once the agent is up; the worker then runs it and reports as usual. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, Lany Agent sends you an error report. Sending the task again would run it twice once the agent is up.`,
       ...(warning ? { warning } : {})
     }
@@ -207,12 +207,12 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
       ...(deliveredPrompt ? { prompt: deliveredPrompt } : {}),
       residualResources: JSON.parse(worker.residual_resources) as unknown[],
       nextCommands: [
-        `orca orchestration worker-show --dispatch ${args.dispatchId} --json`,
+        `lany orchestration worker-show --dispatch ${args.dispatchId} --json`,
         // A structured worker or a chat has no screen to read.
         ...(structuredSession || chatAssigneeSessionId(terminalHandle)
           ? []
-          : [`orca terminal read --terminal ${terminalHandle} --screen`]),
-        `orca orchestration worker-abandon --dispatch ${args.dispatchId} --json`
+          : [`lany terminal read --terminal ${terminalHandle} --screen`]),
+        `lany orchestration worker-abandon --dispatch ${args.dispatchId} --json`
       ],
       ...(warning ? { warning } : {})
     }

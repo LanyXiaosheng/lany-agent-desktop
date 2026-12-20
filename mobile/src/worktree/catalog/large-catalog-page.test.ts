@@ -14,22 +14,22 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   }
 }))
 
-import { parsePairingCode } from '@orca/test-host/shared/remote-runtime/pairing/pairing'
-import { MOBILE_BRIDGE_MAX_REPLY_BYTES } from '@orca/test-host/shared/mobile-bridge/mobile-bridge-frame-bytes'
-import { OrcaRuntimeService } from '@orca/test-host/main/runtime/orca-runtime'
-import { OrcaRuntimeRpcServer } from '@orca/test-host/main/runtime/rpc/server/runtime-rpc'
-import { STATUS_METHODS } from '@orca/test-host/main/runtime/rpc/methods/host-management/status'
-import { RUNTIME_CLIENT_CAPABILITY_METHODS } from '@orca/test-host/main/runtime/rpc/methods/client-events/runtime-client-capabilities'
-import { WORKTREE_CATALOG_METHODS } from '@orca/test-host/main/runtime/rpc/methods/workspaces/worktree-catalog-methods'
-import { createStableLogicalRpcClient } from '@orca/test-mobile/transport/connection/stable-logical-rpc-client'
-import { connect } from '@orca/test-mobile/transport/rpc/direct-rpc-connect'
-import type { RpcClient } from '@orca/test-mobile/transport/rpc/rpc-client-contract'
-import type { RpcResponse } from '@orca/test-mobile/transport/rpc/rpc-wire-types'
-import { readWorktreeCatalogSnapshot } from '@orca/test-mobile/worktree/catalog/worktree-catalog-snapshot-client'
+import { parsePairingCode } from '@lany/test-host/shared/remote-runtime/pairing/pairing'
+import { MOBILE_BRIDGE_MAX_REPLY_BYTES } from '@lany/test-host/shared/mobile-bridge/mobile-bridge-frame-bytes'
+import { OrcaRuntimeService } from '@lany/test-host/main/runtime/lany-runtime'
+import { OrcaRuntimeRpcServer } from '@lany/test-host/main/runtime/rpc/server/runtime-rpc'
+import { STATUS_METHODS } from '@lany/test-host/main/runtime/rpc/methods/host-management/status'
+import { RUNTIME_CLIENT_CAPABILITY_METHODS } from '@lany/test-host/main/runtime/rpc/methods/client-events/runtime-client-capabilities'
+import { WORKTREE_CATALOG_METHODS } from '@lany/test-host/main/runtime/rpc/methods/workspaces/worktree-catalog-methods'
+import { createStableLogicalRpcClient } from '@lany/test-mobile/transport/connection/stable-logical-rpc-client'
+import { connect } from '@lany/test-mobile/transport/rpc/direct-rpc-connect'
+import type { RpcClient } from '@lany/test-mobile/transport/rpc/rpc-client-contract'
+import type { RpcResponse } from '@lany/test-mobile/transport/rpc/rpc-wire-types'
+import { readWorktreeCatalogSnapshot } from '@lany/test-mobile/worktree/catalog/worktree-catalog-snapshot-client'
 import {
   createBridgePortPair,
   disposeBridgePortPair
-} from '@orca/test-mobile/mobile-web-shell/bridge/test-support/bridge-port-pair-test-harness'
+} from '@lany/test-mobile/mobile-web-shell/bridge/test-support/bridge-port-pair-test-harness'
 
 const cleanups: (() => Promise<void> | void)[] = []
 afterEach(async () => {

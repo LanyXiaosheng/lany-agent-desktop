@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { HeadlessEmulator } from '../../../../daemon/emulation/headless-emulator'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../lany-runtime'
 import {
   TerminalStreamOpcode,
   decodeTerminalStreamText

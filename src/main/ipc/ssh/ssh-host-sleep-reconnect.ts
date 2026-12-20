@@ -1,4 +1,4 @@
-import { loadedManagedOrcadTunnels } from '../../managed-server/lifecycle/orcad-managed-loaded-state'
+import { loadedManagedOrcadTunnels } from '../../managed-server/lifecycle/lanyd-managed-loaded-state'
 import { getSshConnectionManager } from '../../ssh/targets/ssh-target-registry'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { sshDesktopHost } from '../../ssh/application/ssh-desktop-host'

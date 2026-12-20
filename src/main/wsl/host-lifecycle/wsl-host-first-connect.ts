@@ -1,17 +1,17 @@
 /** Before Add persists its record, removal/disable/startup cannot find the connection or detached holder. Every unsuccessful Add must release both here. */
 import { errorMessage } from '../../../shared/errors/error-message'
 import type { WslHostAddResult } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import { OrcadHostUnsupportedError } from '../../orcad/diagnostics/orcad-host-unavailable'
+import { OrcadHostUnsupportedError } from '../../lanyd/diagnostics/lanyd-host-unavailable'
 import type { WslHostConnector } from './wsl-host-connector-contract'
-import { WslOrcadLaunchDeferredError } from '../orcad/wsl-orcad-connection-errors'
+import { WslOrcadLaunchDeferredError } from '../lanyd/wsl-lanyd-connection-errors'
 import {
   WslDistroNotRegisteredError,
   WslDistroVersion1Error,
   wslUnsupportedDistroFixMessage
 } from '../discovery/wsl-distro-unsupported'
 import { wslHostAddRefusal } from './wsl-host-add-admission'
-import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/orcad-remote-node-runtime-report'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/lanyd-remote-node-runtime-report'
+import type { WslOrcadConnection } from '../lanyd/wsl-lanyd-connection-types'
 
 type WslHostAddRefusal = Extract<WslHostAddResult, { ok: false }>
 type AddConnector = Pick<WslHostConnector, 'connect' | 'disconnect' | 'releaseHolder'>

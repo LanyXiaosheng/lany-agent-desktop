@@ -133,7 +133,7 @@ export function resolveArchiveHookWarningCopy(
       return {
         message: translate(
           'worktree.archiveWarning.unapproved',
-          "Archive script didn't run: orca.yaml hasn't been approved."
+          "Archive script didn't run: lany.yaml hasn't been approved."
         ),
         description: input.onReviewAndApprove
           ? translate(
@@ -147,7 +147,7 @@ export function resolveArchiveHookWarningCopy(
       return {
         message: translate(
           'worktree.archiveWarning.trustCheckFailed',
-          "Archive script didn't run: Lany Agent couldn't verify orca.yaml trust before deletion."
+          "Archive script didn't run: Lany Agent couldn't verify lany.yaml trust before deletion."
         ),
         description: manualHowToRun()
       }

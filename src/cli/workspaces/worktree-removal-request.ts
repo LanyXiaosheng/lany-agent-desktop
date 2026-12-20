@@ -79,7 +79,7 @@ export async function requestWorktreeRemoval(
     if (dispatched && error instanceof RuntimeClientError && error.code === 'runtime_timeout') {
       throw new RuntimeClientError(
         'worktree_removal_in_progress',
-        `Stopped waiting, but Lany Agent may still be deleting the checkout. Check \`orca worktree show --worktree ${quoteCliCommandArgument(request.worktree)}${serverFlag ? ` ${serverFlag}` : ''}\` before retrying.`
+        `Stopped waiting, but Lany Agent may still be deleting the checkout. Check \`lany worktree show --worktree ${quoteCliCommandArgument(request.worktree)}${serverFlag ? ` ${serverFlag}` : ''}\` before retrying.`
       )
     }
     throw error

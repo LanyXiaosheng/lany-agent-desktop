@@ -7,9 +7,9 @@ plugin `Image`, `KeyValue`, `Callout` and `Skeleton`. It needs Lany Agent 1.4.24
 (`Box` is catalog 4).
 
 ```sh
-orca plugin dev load .   # also writes .orca/types, the typings tsconfig.json extends
-orca plugin test .       # runs src/panel.test.tsx in Node with orca/testing
-orca plugin check .      # renders the panel once and reports errors with file:line
+lany plugin dev load .   # also writes .lany/types, the typings tsconfig.json extends
+lany plugin test .       # runs src/panel.test.tsx in Node with lany/testing
+lany plugin check .      # renders the panel once and reports errors with file:line
 ```
 
 `src/files.ts` stands in for a data source: the Table asks for the next page with `onLoadMore`

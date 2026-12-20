@@ -20,7 +20,7 @@ export function isPairedRelayedWslSelector(
     {
       knownEnvironments: environments,
       nextSteps: [
-        'Run `orca host list --include-wsl` to see every WSL host you can target and its flag.'
+        'Run `lany host list --include-wsl` to see every WSL host you can target and its flag.'
       ]
     }
   )

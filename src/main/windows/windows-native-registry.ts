@@ -1,5 +1,5 @@
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path'
-import { ORCAD_WINDOWS_REGISTRY_FILENAME } from '../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { ORCAD_WINDOWS_REGISTRY_FILENAME } from '../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import { isBunCompiledExecutable } from '../../shared/runtime/bun-compiled-executable'
 import {
   installSiblingDir,
@@ -37,7 +37,7 @@ type RawWindowsRegistryBinding = {
   getKey?: (root: number, path: string) => (WindowsNativeRegistryValue & { name: string })[] | null
 }
 
-/** The package's own wrapper, for the raw binding an orcad slot stages beside its entry. */
+/** The package's own wrapper, for the raw binding an lanyd slot stages beside its entry. */
 export function wrapStagedWindowsRegistry(
   raw: RawWindowsRegistryBinding
 ): WindowsNativeRegistryModule {
@@ -74,7 +74,7 @@ function isModuleNotFound(error: unknown): boolean {
 function loadStagedWindowsRegistry(): WindowsNativeRegistryModule | null {
   if (staged === undefined) {
     try {
-      // An orcad slot ships the binding beside its entry, and no node_modules/@orca package.
+      // An lanyd slot ships the binding beside its entry, and no node_modules/@orca package.
       const path = join(installSiblingDir(__dirname), ORCAD_WINDOWS_REGISTRY_FILENAME)
       staged = { registry: wrapStagedWindowsRegistry(requireFromMain(path)) }
     } catch (error) {
@@ -152,7 +152,7 @@ export function loadWindowsNativeRegistry(): WindowsNativeRegistryModule {
     process.env.ORCA_ORCAD_SLOT_BUNDLE === '1' ||
     (isBunCompiledExecutable() && !appResourcesPathFromEnv())
   ) {
-    throw new Error(`This orcad slot is missing ${ORCAD_WINDOWS_REGISTRY_FILENAME}; reinstall it`)
+    throw new Error(`This lanyd slot is missing ${ORCAD_WINDOWS_REGISTRY_FILENAME}; reinstall it`)
   }
   // Non-Windows installs omit this optional dependency; resolve it only when called.
   if (!packaged) {

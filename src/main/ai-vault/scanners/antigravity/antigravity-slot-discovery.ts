@@ -27,7 +27,7 @@ import type {
   FileWithMtime,
   SessionFileDiscovery
 } from '../../session-scanner-types'
-import type { PreparedOrcaJournalDiscovery } from '../orca-journal/session-scanner-orca-journal-sources'
+import type { PreparedOrcaJournalDiscovery } from '../lany-journal/session-scanner-lany-journal-sources'
 import {
   resolveCachedConversationLogs,
   resolveCachedSlotBrain,

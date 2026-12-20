@@ -1,14 +1,14 @@
-import { WslOrcadBridgeActivity, wslHostBridgeEvents } from '../orcad/wsl-orcad-bridge-activity'
+import { WslOrcadBridgeActivity, wslHostBridgeEvents } from '../lanyd/wsl-lanyd-bridge-activity'
 import { isWslHostIdleStopped, waitForIdleStoppedOrcadExit } from './wsl-host-idle-stop'
-import { listenWslOrcadStdioBridge } from '../orcad/wsl-orcad-stdio-bridge'
-import { createWslOrcadPairingRecovery } from '../orcad/wsl-orcad-pairing-repair'
+import { listenWslOrcadStdioBridge } from '../lanyd/wsl-lanyd-stdio-bridge'
+import { createWslOrcadPairingRecovery } from '../lanyd/wsl-lanyd-pairing-repair'
 import {
   readSettledConfirmedRunningWslDistros,
   wasWslDistroLastSeenRunningSettled
 } from '../discovery/wsl-background-distro-gate'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { verifyOrcadPairingIdentity } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
+import { verifyOrcadPairingIdentity } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
 import { resolveEnvironmentPairingOffer } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { findWslHostDeployment } from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
 import { createWslDistroHolder } from '../discovery/wsl-distro-holder'
@@ -16,25 +16,25 @@ import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { listWslHostDistros } from './wsl-host-distro-list'
 import { resolveWslDistroName } from '../discovery/wsl-distro-registry-id'
 import type { WslHostConnector, WslHostReachability } from './wsl-host-connector-contract'
-import { readWslDistroOrcadPublicKey } from './wsl-host-ssh-orcad-conflict'
-import { WslOrcadConnectionManager } from '../orcad/wsl-orcad-connection'
+import { readWslDistroOrcadPublicKey } from './wsl-host-ssh-lanyd-conflict'
+import { WslOrcadConnectionManager } from '../lanyd/wsl-lanyd-connection'
 import type {
   WslOrcadConnection,
   WslOrcadConnectionDependencies
-} from '../orcad/wsl-orcad-connection-types'
-import { defaultWslOrcadEnvironmentId, deployAndLaunchWslOrcad } from '../orcad/wsl-orcad-deploy'
-import { createWslOrcadHostTransport } from '../orcad/wsl-orcad-host-transport'
-import type { WslOrcadHostTarget } from '../orcad/wsl-orcad-host-target'
+} from '../lanyd/wsl-lanyd-connection-types'
+import { defaultWslOrcadEnvironmentId, deployAndLaunchWslOrcad } from '../lanyd/wsl-lanyd-deploy'
+import { createWslOrcadHostTransport } from '../lanyd/wsl-lanyd-host-transport'
+import type { WslOrcadHostTarget } from '../lanyd/wsl-lanyd-host-target'
 import {
   decommissionWslHostOrcad,
   stopWslHostServer,
   wslHostRuntimeStopSteps,
   type WslHostRuntimeAccess
 } from './wsl-host-server-stop'
-import { createWslOrcadLivenessSupervisor } from '../orcad/wsl-orcad-liveness-wiring'
-import type { WslOrcadLivenessSupervisor } from '../orcad/wsl-orcad-liveness-supervisor'
-import { confirmsRunning } from '../orcad/wsl-orcad-liveness-evidence'
-import { requireConfirmedRunning } from '../orcad/wsl-orcad-connection-errors'
+import { createWslOrcadLivenessSupervisor } from '../lanyd/wsl-lanyd-liveness-wiring'
+import type { WslOrcadLivenessSupervisor } from '../lanyd/wsl-lanyd-liveness-supervisor'
+import { confirmsRunning } from '../lanyd/wsl-lanyd-liveness-evidence'
+import { requireConfirmedRunning } from '../lanyd/wsl-lanyd-connection-errors'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { wslHostSwitchedOffRefusal } from './wsl-host-add-admission'
 import { wslHostServerStopReason } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
@@ -195,7 +195,7 @@ export function createWslHostConnector(options: {
         options.intent || options.freshPairing || options.requireVerifiedIdentity
       )
       if (pending && !pending.intent && !ownConnect && (noBoot || !pending.noBoot)) {
-        // While the pending connect waits out an idle-stopped orcad's exit, `get` still names the
+        // While the pending connect waits out an idle-stopped lanyd's exit, `get` still names the
         // fenced server and no bridge connect runs yet: share that connect's replacement.
         if (isWslHostIdleStopped(defaultWslOrcadEnvironmentId(distro))) {
           return pending.promise
@@ -205,7 +205,7 @@ export function createWslHostConnector(options: {
           ? manager.ensure(distro, options)
           : Promise.resolve(manager.get(distro) ?? manager.ensure(distro, options))
       }
-      // Start, a due automation and a wake all wait out an idle-stopped orcad's exit (#46567).
+      // Start, a due automation and a wake all wait out an idle-stopped lanyd's exit (#46567).
       const connected = waitForIdleStoppedOrcadExit(defaultWslOrcadEnvironmentId(distro))
         .then(() => {
           // A connect in flight when the switch turned off must not arm a liveness watch after

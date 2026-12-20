@@ -99,9 +99,9 @@ function instance(folder: string, homeDir: string, userDataPath: string): McpAge
   return {
     folder,
     userDataPath,
-    launcher: join(userDataPath, 'bin', 'orca'),
+    launcher: join(userDataPath, 'bin', 'lany'),
     context: { homeDir, env: {}, platform: 'darwin' },
-    ledger: new McpAgentFileLedger(join(folder, '.orca', 'agent-files-ledger.json')),
+    ledger: new McpAgentFileLedger(join(folder, '.lany', 'agent-files-ledger.json')),
     log: () => {}
   }
 }
@@ -294,7 +294,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     const agy = JSON.parse(read(path))
     const [name] = serverKeys(agy, 'postgres')
     expect(agy.mcpServers[name!]).toEqual({
-      command: join(homeDir, 'orca', 'bin', 'orca'),
+      command: join(homeDir, 'orca', 'bin', 'lany'),
       args: ['mcp', 'connect', expect.any(String), '--agent', 'antigravity'],
       env: { ORCA_USER_DATA_PATH: join(homeDir, 'orca') }
     })
@@ -311,7 +311,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     await syncMcpAgentFiles(app)
     // What the earlier naming left: the same entry, and the ledger's record of it, as `postgres`.
     const [name] = serverKeys(parse(read(paths.cursor)), 'postgres')
-    const ledgerPath = join(folder, '.orca', 'agent-files-ledger.json')
+    const ledgerPath = join(folder, '.lany', 'agent-files-ledger.json')
     writeFileSync(paths.cursor, read(paths.cursor).replace(`"${name}"`, '"postgres"'))
     writeFileSync(ledgerPath, read(ledgerPath).replaceAll(`\\"${name}\\"`, '\\"postgres\\"'))
     writeFileSync(ledgerPath, read(ledgerPath).replace(`"${name}"`, '"postgres"'))
@@ -405,7 +405,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
     expect(serverKeys(parse(read(paths.cursor)), 'postgres')).toHaveLength(1)
 
     // Simulate a crash between file publish and ledger write, then withdrawing consent.
-    rmSync(join(folder, '.orca', 'agent-files-ledger.json'), { force: true })
+    rmSync(join(folder, '.lany', 'agent-files-ledger.json'), { force: true })
     await setMcpAgentFileAllowed('cursor', false, folder)
     await syncMcpAgentFiles(app)
 
@@ -477,7 +477,7 @@ describe("Lany Agent's servers in agents' own MCP files", () => {
 
     // A crash NUL-fills the file and takes the ledger with it.
     writeFileSync(paths.cursor, '\0'.repeat(300))
-    rmSync(join(folder, '.orca', 'agent-files-ledger.json'), { force: true })
+    rmSync(join(folder, '.lany', 'agent-files-ledger.json'), { force: true })
     await syncMcpAgentFiles(app)
     const cursor = parse(read(paths.cursor))
     expect(serverKeys(cursor, 'postgres')).toHaveLength(1)

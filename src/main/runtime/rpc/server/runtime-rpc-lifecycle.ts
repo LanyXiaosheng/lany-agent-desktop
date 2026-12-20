@@ -101,7 +101,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       if (pairingIdentity.ok) {
         // Servers that came into contact before the phone list was readable are checked now.
         this.queueRelayPhonesChanged()
-        // A connector that said hello before this (orca serve) says it again, now with hostKey.
+        // A connector that said hello before this (lany serve) says it again, now with hostKey.
         this.runtime.notifyBotShareHostKeyReady()
         // Phone credential removals a quit left queued go to Lany Agent Cloud again.
         void this.phoneCredentialOutbox.drain()

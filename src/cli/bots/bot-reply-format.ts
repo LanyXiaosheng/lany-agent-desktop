@@ -1,4 +1,4 @@
-// What `orca bot reply` prints for each thing it did.
+// What `lany bot reply` prints for each thing it did.
 import type { ActionResult } from '../slack/slack-action-format'
 
 // Each says what was true and what to do instead; a Home chat or automation run is the common case.

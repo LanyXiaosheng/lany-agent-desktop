@@ -13,7 +13,7 @@ import {
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { slackActionArgs } from '../connector-cloud/connector-slack-text'
 import type { Delivery } from '../external-conversations/external-conversation-types'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { BotItemError } from './bot-item-error'
 import {
   botItemLinkMatchesOrigin,

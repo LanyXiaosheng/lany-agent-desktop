@@ -29,7 +29,7 @@ import {
   observeSlackAction,
   slackActionAcknowledgement
 } from '../../../external-conversations/connector-acknowledgement'
-import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
+import { orcaSignInServer } from '../../../bots/lany-sign-in-server'
 import {
   ConnectorActError,
   localConnectorTextOnly,
@@ -41,7 +41,7 @@ import {
   orcaCloudNeedsSignIn,
   serverSignInSteps,
   type OrcaSignInServer
-} from '../../../../shared/bots/host-orca-sign-in'
+} from '../../../../shared/bots/host-lany-sign-in'
 
 export { ConnectorActError } from './connector-act-error'
 
@@ -53,7 +53,7 @@ function searchedWorkspace(target: ReplyTarget | null | undefined): string {
   if (!workspace) {
     throw new ConnectorActError(
       'connector_invalid_request',
-      "Name the Slack workspace to search: `orca slack find --search '<words>' --workspace <name>` (`orca bot connectors` lists them)."
+      "Name the Slack workspace to search: `lany slack find --search '<words>' --workspace <name>` (`lany bot connectors` lists them)."
     )
   }
   return `slack:${workspace}:workspace`
@@ -163,7 +163,7 @@ export async function actAsBot(
     throw new ConnectorActError(
       'connector_not_connected',
       cloudStatus === 'ok' && cloud?.isIdle()
-        ? 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `orca bot connectors --offer <slack|linear|github>` to link one.'
+        ? 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `lany bot connectors --offer <slack|linear|github>` to link one.'
         : "Lany Agent isn't connected to Lany Agent Cloud: sign in to Lany Agent Cloud and connect a bot to Slack, Linear or GitHub, then try again."
     )
   }
@@ -176,7 +176,7 @@ export async function actAsBot(
   if (verb === 'places' && !features.has('places' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_places',
-      "Lany Agent Cloud can't list the bot's workspaces yet. Update Lany Agent, and find Slack channels with `orca slack find <name|link>`."
+      "Lany Agent Cloud can't list the bot's workspaces yet. Update Lany Agent, and find Slack channels with `lany slack find <name|link>`."
     )
   }
   // A titled post is an issue; a canvas or a list is titled too, and needs only Slack's verbs.
@@ -195,7 +195,7 @@ export async function actAsBot(
   if (args.search && !features.has('find.search' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_search',
-      "Lany Agent Cloud can't search yet. Find a channel by its name or link with `orca slack find`."
+      "Lany Agent Cloud can't search yet. Find a channel by its name or link with `lany slack find`."
     )
   }
   if (
@@ -318,7 +318,7 @@ export async function actAsBot(
     : answer.value
 }
 
-// `orca slack ...`, `orca bot connectors` and `orca bot reply --react`: the calling chat names its bot; the cloud acts as it.
+// `lany slack ...`, `lany bot connectors` and `lany bot reply --react`: the calling chat names its bot; the cloud acts as it.
 export const CONNECTOR_ACT_METHOD = defineMethod({
   name: 'connector.act',
   permission: 'workspace',

@@ -21,10 +21,10 @@ function seedValidWorkspace(
   ].filter(([arch]) => arches.includes(arch))) {
     const unpacked = join(rootDir, 'dist', unpackedName)
     for (const rel of [
-      'Orca.exe',
-      'resources/bin/orca.exe',
-      'resources/bin/orca-agent-hook.exe',
-      'resources/bin/orca-terminal-host.exe',
+      'Lany.exe',
+      'resources/bin/lany.exe',
+      'resources/bin/lany-agent-hook.exe',
+      'resources/bin/lany-terminal-host.exe',
       'resources/elevate.exe',
       'resources/node_modules/node-pty/build/Release/conpty_console_list.node'
     ]) {
@@ -40,10 +40,10 @@ function seedValidWorkspace(
     )
 
     const listRelPaths = [
-      'Orca.exe',
-      'resources/bin/orca.exe',
-      'resources/bin/orca-agent-hook.exe',
-      'resources/bin/orca-terminal-host.exe',
+      'Lany.exe',
+      'resources/bin/lany.exe',
+      'resources/bin/lany-agent-hook.exe',
+      'resources/bin/lany-terminal-host.exe',
       'resources/elevate.exe',
       'resources/node_modules/node-pty/build/Release/conpty_console_list.node'
     ]
@@ -61,7 +61,7 @@ function seedValidWorkspace(
           stagedPath,
           cacheFile: `${'a'.repeat(64)}.node`
         }
-      } else if (needsSigning && rel === 'resources/bin/orca.exe') {
+      } else if (needsSigning && rel === 'resources/bin/lany.exe') {
         const stagedPath = `${arch}/${rel}`
         const fullStage = join(rootDir, 'combined-inner-stage', ...stagedPath.split('/'))
         mkdirSync(join(fullStage, '..'), { recursive: true })
@@ -254,10 +254,10 @@ describe('preflight-windows-signing', () => {
       const cacheDir = join(dir, 'pe-cache')
       mkdirSync(cacheDir, { recursive: true })
       const files = {
-        'Orca.exe': makePe('orca-'.repeat(200)),
-        'resources/bin/orca.exe': makePe('cli'),
-        'resources/bin/orca-agent-hook.exe': makePe('hook'),
-        'resources/bin/orca-terminal-host.exe': makePe('host'),
+        'Lany.exe': makePe('orca-'.repeat(200)),
+        'resources/bin/lany.exe': makePe('cli'),
+        'resources/bin/lany-agent-hook.exe': makePe('hook'),
+        'resources/bin/lany-terminal-host.exe': makePe('host'),
         'resources/elevate.exe': makePe('el'),
         'resources/node_modules/node-pty/build/Release/conpty_console_list.node': makePe('node'),
         'uninstaller/orca-uninstaller.exe': makePe('uninstaller')
@@ -273,7 +273,7 @@ describe('preflight-windows-signing', () => {
         writeFileSync(stagePath, buf)
         const isMiss =
           (missOnly === 'node' && rel.endsWith('.node')) ||
-          (missOnly === 'exe' && rel === 'resources/bin/orca.exe')
+          (missOnly === 'exe' && rel === 'resources/bin/lany.exe')
         if (!isMiss) {
           const ext = rel.endsWith('.node') ? '.node' : '.exe'
           writeFileSync(join(cacheDir, `${sha(buf)}${ext}`), signPe(buf))

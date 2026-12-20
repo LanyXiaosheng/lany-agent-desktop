@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
-import { profileStateDatabaseFile } from '../../shared/orca-profiles/profile-state-storage-paths'
-import { getOrcaProfileDataFile } from '../orca-profiles/profile-storage-paths'
-import { initializeNewOrcaProfileState } from '../orca-profiles/storage/new-profile-state'
+import { profileStateDatabaseFile } from '../../shared/lany-profiles/profile-state-storage-paths'
+import { getOrcaProfileDataFile } from '../lany-profiles/profile-storage-paths'
+import { initializeNewOrcaProfileState } from '../lany-profiles/storage/new-profile-state'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
 import { experimentCohortProps } from '../telemetry/experiment-cohort-props'
 import { commonPropsSchema, validate } from '../telemetry/validator'
@@ -69,7 +69,7 @@ function profile(): ProfileStateStartupAuthorityOptions {
   return {
     userDataPath,
     profileId: 'onboarding-cohort',
-    dataFile: join(userDataPath, 'orca-data.json'),
+    dataFile: join(userDataPath, 'lany-data.json'),
     databaseFile: profileStateDatabaseFile(userDataPath),
     runtime: 'desktop',
     storageAuthority: 'desktop',
@@ -156,7 +156,7 @@ it('commits an ordinary renderer setting with the original telemetry identity an
   expect(settings.telemetry).toEqual(original)
 })
 
-it.each(['cli', 'orcad', 'serve', 'legacy JSON', 'legacy JSON recovery'])(
+it.each(['cli', 'lanyd', 'serve', 'legacy JSON', 'legacy JSON recovery'])(
   'leaves %s first profiles unassigned on interactive startup',
   async (firstWriter) => {
     const options = profile()
@@ -175,7 +175,7 @@ it.each(['cli', 'orcad', 'serve', 'legacy JSON', 'legacy JSON recovery'])(
     } else {
       const first = await start({
         ...options,
-        runtime: firstWriter === 'orcad' ? 'orcad' : 'desktop',
+        runtime: firstWriter === 'lanyd' ? 'lanyd' : 'desktop',
         storageAuthority: 'runtime'
       })
       expect(first.getSettings().telemetry?.onboardingAgentSurfaceCohort).toBeUndefined()

@@ -31,7 +31,7 @@ import {
   antigravityOrcaHomeFolder,
   ANTIGRAVITY_AGY_CHAT_HOME_FOLDER,
   prepareAntigravityOverrideAuth
-} from './antigravity-agy-orca-home'
+} from './antigravity-agy-lany-home'
 import {
   resumeInvocationFromOptions,
   type StructuredAgentSessionHistory
@@ -41,8 +41,8 @@ import { forgetReconcileCacheEntry } from './antigravity-transcript-reconcile-ca
 import { ANTIGRAVITY_ACCOUNT_TYPE_UNSUPPORTED } from '../../shared/agent-accounts/antigravity/antigravity-launch-messages'
 import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { deliverAntigravityInstructions } from '../acp/launch/acp-instructions'
-import { antigravityOrcaHostSessionMeta } from './antigravity-orca-host-prompt'
-import { scrubAgyOrcaHomeEnvironment } from './antigravity-agy-orca-home-environment'
+import { antigravityOrcaHostSessionMeta } from './antigravity-lany-host-prompt'
+import { scrubAgyOrcaHomeEnvironment } from './antigravity-agy-lany-home-environment'
 import { ANTIGRAVITY_LAUNCH_GATE } from './antigravity-chat-account'
 import { AGY_HOST_SELECTION } from './agy-account-selection'
 import {

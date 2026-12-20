@@ -1,4 +1,4 @@
-// Writes a minimal valid out/mobile-web bundle for non-qualification CI test lanes that never ship orcad.
+// Writes a minimal valid out/mobile-web bundle for non-qualification CI test lanes that never ship lanyd.
 import { createRequire } from 'node:module'
 import {
   MOBILE_WEB_BUNDLE_ENTRYPOINT,

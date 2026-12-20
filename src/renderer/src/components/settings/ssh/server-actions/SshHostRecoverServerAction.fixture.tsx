@@ -1,10 +1,10 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { OrcadManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import type { OrcadManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import type { SshManagedServerStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { SshHostRecoverServerDialog } from './SshHostRecoverServerAction'
 
 const DETAIL =
-  'orcad holds the data root. If it is not running anywhere, run `/opt/bun /slot/orcad.js --reclaim-stale-lock --data-root /home/dev/.orca` on the machine it ran on.'
+  'lanyd holds the data root. If it is not running anywhere, run `/opt/bun /slot/lanyd.js --reclaim-stale-lock --data-root /home/dev/.lany` on the machine it ran on.'
 
 const status: SshManagedServerStatus = {
   kind: 'managed',
@@ -15,7 +15,7 @@ const status: SshManagedServerStatus = {
 const eligible: OrcadManagedStaleLockReclaimResult = {
   status: 'eligible',
   message: 'The lock was written before this host last restarted.',
-  lockPath: '/home/dev/.orca/orcad.lock',
+  lockPath: '/home/dev/.lany/lanyd.lock',
   evidence: {
     pid: 4182,
     host: 'devbox-2',

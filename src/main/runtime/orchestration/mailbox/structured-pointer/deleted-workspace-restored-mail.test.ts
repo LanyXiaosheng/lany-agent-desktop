@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { orchestrationMailNotice } from '../../../../../shared/agent-session/journal/agent-session-message-source'
 import type { AgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
 import { dispatchRejectedByTransientStartFailure } from '../../../../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
@@ -12,7 +12,7 @@ import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-ses
 import { resolveAgentSessionLaunchDirectory } from '../../../agent-session/launch/agent-session-launch-directory'
 import { workspaceRecordGone } from '../../../workspaces/catalog/workspace-record-gone'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-lany-session'
 import { canResumeEvictedIdleChat, mailStartBlock } from './restored-mail-admission'
 import { OrchestrationStructuredMailboxPointerDelivery } from './structured-mailbox-pointer-delivery'
 
@@ -114,7 +114,7 @@ function goneChatMailbox({ rejectStart = false } = {}) {
         const owner = currentRunCoordinatorOrcaSessionId(db.getRun(handle.slice(4))!)
         return owner ? { sessionId: owner, dispatchId: null } : null
       },
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'lany',
       senderSnapshot: () => ({ name: 'Worker', agent: null }),
       escalationAdmission: state.escalations,
       startRetryDelaysMs: [50, 100],

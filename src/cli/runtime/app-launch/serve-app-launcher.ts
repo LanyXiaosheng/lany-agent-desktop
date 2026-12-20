@@ -12,9 +12,9 @@ export function canStartOrcaServer(env: NodeJS.ProcessEnv): boolean {
   )
 }
 
-/** Linux installs the app's CLI as `orca-ide`: a bare `orca` there is often the screen reader. */
+/** Linux installs the app's CLI as `lany-ide`: a bare `orca` there is often the screen reader. */
 export function appCliName(platform: NodeJS.Platform): string {
-  return platform === 'linux' ? 'orca-ide' : 'orca'
+  return platform === 'linux' ? 'lany-ide' : 'lany'
 }
 
 const NOT_AN_APP_CLI =
@@ -34,7 +34,7 @@ function isVersionScopedDir(dir: string, userData: string): boolean {
   return (
     inside === '' ||
     (!inside.startsWith('..') && !isAbsolute(inside)) ||
-    dir.includes('orcad-artifacts') ||
+    dir.includes('lanyd-artifacts') ||
     appImageEphemeralRootOf(dir) !== null
   )
 }

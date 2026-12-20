@@ -109,10 +109,10 @@ it('scans archived roots only where they are real directories', () => {
   mkdirSync(systemArchived, { recursive: true })
   const accountHome = join(userDataDir, 'codex-accounts', 'acct-1', 'home')
   mkdirSync(join(accountHome, 'archived_sessions'), { recursive: true })
-  writeFileSync(join(accountHome, '.orca-managed-home'), 'acct-1\n')
+  writeFileSync(join(accountHome, '.lany-managed-home'), 'acct-1\n')
   const linkedHome = join(userDataDir, 'codex-accounts', 'acct-2', 'home')
   mkdirSync(linkedHome, { recursive: true })
-  writeFileSync(join(linkedHome, '.orca-managed-home'), 'acct-2\n')
+  writeFileSync(join(linkedHome, '.lany-managed-home'), 'acct-2\n')
   symlinkSync(systemArchived, join(linkedHome, 'archived_sessions'), linkType)
 
   const directories = getCodexSessionDirectories()

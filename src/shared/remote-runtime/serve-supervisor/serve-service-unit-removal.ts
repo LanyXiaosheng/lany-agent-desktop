@@ -4,7 +4,7 @@ import { runProcess } from '@orca/process-host'
 import { SERVE_LAUNCHD_LABEL_PREFIX } from './serve-bundle-coordination'
 import { resolveSystemdServeUnitDirectory } from './systemd-serve-unit-directory'
 
-/** One `orca serve service install` unit; profiles other than the default carry a hash suffix. */
+/** One `lany serve service install` unit; profiles other than the default carry a hash suffix. */
 export type InstalledServeServiceUnit = {
   manager: 'launchd' | 'systemd'
   name: string

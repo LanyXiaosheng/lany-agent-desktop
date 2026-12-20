@@ -1,0 +1,9 @@
+import { isOrcaSessionId, type OrcaSessionId } from './lany-session-address'
+
+/** A literal Lany Agent session id for a test, checked by the same predicate production uses. */
+export function testOrcaSessionId(id: string): OrcaSessionId {
+  if (!isOrcaSessionId(id)) {
+    throw new Error(`Not a Lany Agent session id: ${id}`)
+  }
+  return id
+}

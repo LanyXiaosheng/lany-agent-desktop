@@ -2,7 +2,7 @@
 import { act, createElement } from 'react'
 import { create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createOrcaSessionId } from '../../../../../../src/shared/agent-session/identity/orca-session-address'
+import { createOrcaSessionId } from '../../../../../../src/shared/agent-session/identity/lany-session-address'
 import type { AgentMessageSender } from '../../../../../../src/shared/agent-session/journal/agent-session-message-source'
 import { workerMailFixture } from '../../../../../../src/shared/agent-session/orchestration-mail.test-fixture'
 import type { AgentSenderPublication } from '../../../../../../src/shared/orchestration/mailbox/agent-sender-associations'

@@ -1,7 +1,7 @@
 // P3 baseline: pinned released desktop/CLI split and close server panes, then reconnect to current serve after restart.
 // Requires ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE (the switch-on lane's servers job downloads the pinned release).
 import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/lany-app'
 import {
   cliClient,
   orcadNodeExecutable,
@@ -14,7 +14,7 @@ import {
   packagedExecutableMissing,
   PACKAGED_EXECUTABLE_ENV,
   runPackagedOrcaCli
-} from './helpers/packaged-old-orca'
+} from './helpers/packaged-old-lany'
 import {
   expectLayoutCompatBaseline,
   expectReconnectedPaneEcho,
@@ -29,7 +29,7 @@ import {
 import type { RuntimeTerminalCreate } from '../../src/shared/terminal/runtime/runtime-terminal-create-contract'
 
 const scenario = (name: string, kind: HeadlessHostKind): string =>
-  `${name}${kind === 'orcad' ? '.orcad' : ''}.layout-owner`
+  `${name}${kind === 'lanyd' ? '.lanyd' : ''}.layout-owner`
 
 // Panes of the shown tab; other tabs keep theirs mounted but hidden.
 const PANE = '.pane[data-leaf-id]:visible'
@@ -40,10 +40,10 @@ const SPLIT_RIGHT = process.platform === 'darwin' ? 'Meta+d' : 'Control+Shift+D'
 
 const SERVERS: { kind: HeadlessHostKind; name: string }[] = [
   { kind: 'electron', name: 'new-server' },
-  { kind: 'orcad', name: 'orcad' }
+  { kind: 'lanyd', name: 'lanyd' }
 ]
 
-/** The current server, Electron serve or orcad, on a pinned port so restarts keep its clients. */
+/** The current server, Electron serve or lanyd, on a pinned port so restarts keep its clients. */
 async function startServer(kind: HeadlessHostKind) {
   const host = await startHeadlessOracleHost(kind)
   return {
@@ -73,7 +73,7 @@ test.describe('layout compat: released desktop and CLI on the current server', (
     test(`old-desktop-on-${server.name}: split, close pane, server restart`, async ({
       testRepoPath
     }, testInfo) => {
-      test.skip(server.kind === 'orcad' && !orcadNodeExecutable(), 'out/orcad is not built')
+      test.skip(server.kind === 'lanyd' && !orcadNodeExecutable(), 'out/lanyd is not built')
       test.setTimeout(300_000)
       const host = await startServer(server.kind)
       try {
@@ -178,7 +178,7 @@ test.describe('layout compat: released desktop and CLI on the current server', (
             leafId: firstLeaf!,
             host: host.client,
             worktree,
-            // The packaged client draws with the DOM renderer (packaged-old-orca.ts), so rows are text.
+            // The packaged client draws with the DOM renderer (packaged-old-lany.ts), so rows are text.
             readDrawn: () =>
               client.page.locator(`${PANE}[data-leaf-id="${firstLeaf}"] .xterm-rows`).textContent()
           })
@@ -211,7 +211,7 @@ test.describe('layout compat: released desktop and CLI on the current server', (
     test(`old-cli-terminal-create on ${server.name}: the released CLI creates a terminal`, async ({
       testRepoPath
     }, testInfo) => {
-      test.skip(server.kind === 'orcad' && !orcadNodeExecutable(), 'out/orcad is not built')
+      test.skip(server.kind === 'lanyd' && !orcadNodeExecutable(), 'out/lanyd is not built')
       test.setTimeout(180_000)
       const host = await startServer(server.kind)
       try {

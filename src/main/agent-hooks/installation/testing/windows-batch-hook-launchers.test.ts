@@ -104,7 +104,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
 
   it('silently skips a disappearing endpoint and delivers once with the later token', async () => {
     const appData = join(root, 'AppData')
-    const staleDir = join(appData, 'orca-dev', 'agent-hooks')
+    const staleDir = join(appData, 'lany-dev', 'agent-hooks')
     const stalePath = join(staleDir, 'endpoint.cmd')
     const liveDir = join(appData, 'orca', 'agent-hooks')
     const fields = { port, env: 'fixture', version: '1' }

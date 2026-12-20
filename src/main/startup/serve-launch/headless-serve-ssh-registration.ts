@@ -1,5 +1,5 @@
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import { registerSshHandlers } from '../../ipc/ssh/ssh'
 import { mainWindow } from '../../window/app-window-registry'
 

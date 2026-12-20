@@ -1,4 +1,4 @@
-import type { OrcaProfileAuthState } from '../../../../shared/orca-profiles/orca-profiles'
+import type { OrcaProfileAuthState } from '../../../../shared/lany-profiles/lany-profiles'
 import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 
 /**

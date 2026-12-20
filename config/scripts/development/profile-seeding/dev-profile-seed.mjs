@@ -39,11 +39,11 @@ export const SEEDED_PROFILE_STATE_DOMAINS = [
 const SEEDED_PROFILE_FILES = ['account-session.json.enc']
 // Why Local State: on Windows it holds the DPAPI-wrapped key that decrypts safeStorage secrets.
 const SEEDED_ROOT_FILES = ['Local State']
-const PROFILE_INDEX_FILE = 'orca-profile-index.json'
-const LEGACY_DATA_FILE = 'orca-data.json'
+const PROFILE_INDEX_FILE = 'lany-profile-index.json'
+const LEGACY_DATA_FILE = 'lany-data.json'
 const PROFILE_STATE_DATABASE_FILE = 'profile-state.db'
 const PROFILE_ID_PATTERN = /^[A-Za-z0-9._-]+$/
-export const SEED_RECEIPT_FILE = 'orca-dev-seed.json'
+export const SEED_RECEIPT_FILE = 'lany-dev-seed.json'
 
 export function profileHasState(userDataPath) {
   return (
@@ -53,7 +53,7 @@ export function profileHasState(userDataPath) {
   )
 }
 
-/** Prefer orca-dev: dev builds share its safeStorage key, so its account session stays decryptable. */
+/** Prefer lany-dev: dev builds share its safeStorage key, so its account session stays decryptable. */
 export function getDefaultSeedSource(env = process.env, platform = process.platform) {
   const devProfile = getSharedDevUserDataPath(env, platform)
   if (profileHasState(devProfile)) {
@@ -153,7 +153,7 @@ export async function seedDevProfile({ sourceDir, targetDir, report = console.er
     }
     writePrivateJson(path.join(targetDir, PROFILE_INDEX_FILE), index)
   } else {
-    // Pre-profile layout: Lany Agent migrates a root orca-data.json itself.
+    // Pre-profile layout: Lany Agent migrates a root lany-data.json itself.
     const domains = JSON.parse(readFileSync(path.join(sourceDir, LEGACY_DATA_FILE), 'utf8'))
     writePrivateJson(path.join(targetDir, LEGACY_DATA_FILE), pickSeededDomains(domains))
   }
@@ -167,7 +167,7 @@ export async function seedDevProfile({ sourceDir, targetDir, report = console.er
     profiles: seededProfiles
   })
   report(
-    `[orca-dev] Seeded ${targetDir} from ${sourceDir} (${seededProfiles.length || 'legacy'} profile(s))`
+    `[lany-dev] Seeded ${targetDir} from ${sourceDir} (${seededProfiles.length || 'legacy'} profile(s))`
   )
 }
 
@@ -213,7 +213,7 @@ async function main() {
         'Usage: pnpm dev:seed-profile [--from=<profile dir>] [--to=<profile dir>] [--reset]',
         '',
         'Copies projects, workspaces, settings, SSH targets, and the Lany Agent account session into an empty',
-        "dev profile. Default --from: orca-dev, else the installed app's profile. Default --to: this",
+        "dev profile. Default --from: lany-dev, else the installed app's profile. Default --to: this",
         "worktree's `pnpm dev` profile. --reset first deletes an existing per-worktree profile."
       ].join('\n')
     )
@@ -234,7 +234,7 @@ async function main() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
   main().catch((error) => {
-    console.error(`[orca-dev] ${error.message}`)
+    console.error(`[lany-dev] ${error.message}`)
     process.exitCode = 1
   })
 }

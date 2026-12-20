@@ -58,9 +58,9 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
 
   it('never sets setuid through a planted chrome-sandbox symlink', () => {
     const root = runRelocated((r) => {
-      mkdirSync(join(r, 'opt/orca-ide'))
+      mkdirSync(join(r, 'opt/lany-ide'))
       writeFileSync(join(r, 'victim-bin'), '#!/bin/sh\n')
-      symlinkSync(join(r, 'victim-bin'), join(r, 'opt/orca-ide/chrome-sandbox'))
+      symlinkSync(join(r, 'victim-bin'), join(r, 'opt/lany-ide/chrome-sandbox'))
     })
     expect(mode(join(root, 'victim-bin')) & 0o4000).toBe(0)
   })
@@ -68,8 +68,8 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
   it('still strips group/world write bits and registers the CLI shim on a real tree', () => {
     const root = runRelocated((r) => {
       mkdirSync(join(r, 'opt/orca/resources/bin'), { recursive: true })
-      writeFileSync(join(r, 'opt/orca/resources/bin/orca-ide'), '#!/bin/sh\n')
-      execFileSync('chmod', ['755', join(r, 'opt/orca/resources/bin/orca-ide')])
+      writeFileSync(join(r, 'opt/orca/resources/bin/lany-ide'), '#!/bin/sh\n')
+      execFileSync('chmod', ['755', join(r, 'opt/orca/resources/bin/lany-ide')])
       writeFileSync(join(r, 'opt/orca/resources/loose-file'), 'x')
       execFileSync('chmod', ['777', join(r, 'opt/orca/resources')])
       execFileSync('chmod', ['666', join(r, 'opt/orca/resources/loose-file')])
@@ -77,8 +77,8 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
     expect(mode(join(root, 'opt/orca/resources')) & 0o022).toBe(0)
     expect(mode(join(root, 'opt/orca/resources/loose-file')) & 0o022).toBe(0)
     // Case-insensitive: on macOS dev machines the /opt/Orca candidate matches this opt/orca tree first.
-    expect(readlinkSync(join(root, 'usr/bin/orca-ide')).toLowerCase()).toBe(
-      join(root, 'opt/orca/resources/bin/orca-ide').toLowerCase()
+    expect(readlinkSync(join(root, 'usr/bin/lany-ide')).toLowerCase()).toBe(
+      join(root, 'opt/orca/resources/bin/lany-ide').toLowerCase()
     )
   })
 

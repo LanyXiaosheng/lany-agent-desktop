@@ -13,7 +13,7 @@ import {
   CONNECTOR_REPLY_HTML_PAGE_AS_FILE
 } from '../../../../../shared/rpc-contract/connectors/connector-params'
 import type { ExternalConversationSeam } from '../../../../external-conversations/external-conversation-seam'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../lany-runtime'
 import { defineMethod, InvalidArgumentError } from '../../core'
 import { readBotTurnOrigin } from '../orchestration/messaging/bot-turn-origin'
 import { wakeReplyPlace } from '../../../../bots/bot-wake-reply-place'
@@ -56,7 +56,7 @@ export function requireSeam(
 }
 
 export const CONNECTOR_METHODS = [
-  // `orca bot reply`: the calling pane names its cloud conversation and turn; Lany Agent Cloud posts it.
+  // `lany bot reply`: the calling pane names its cloud conversation and turn; Lany Agent Cloud posts it.
   defineMethod({
     name: 'connector.reply',
     permission: 'workspace',
@@ -192,7 +192,7 @@ export const CONNECTOR_METHODS = [
       return { ...sent.value, place: target.place }
     }
   }),
-  // `orca orchestration worker-start`: the thread a later turn of its own may tell, if it wants to.
+  // `lany orchestration worker-start`: the thread a later turn of its own may tell, if it wants to.
   defineMethod({
     name: 'connector.wakeReplyPlace',
     permission: 'workspace',
@@ -221,7 +221,7 @@ export const CONNECTOR_METHODS = [
       return placed ?? { place: null }
     }
   }),
-  // `orca bot post --to owner`: proactive post to the bot's paired owner DM on a desktop connector.
+  // `lany bot post --to owner`: proactive post to the bot's paired owner DM on a desktop connector.
   defineMethod({
     name: 'connector.postOwner',
     permission: 'workspace',

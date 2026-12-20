@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as WslTranscriptFsAccess from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
-import type * as OrcaJournalWorker from '../orca-journal/session-scanner-orca-journal-worker'
+import type * as OrcaJournalWorker from '../lany-journal/session-scanner-lany-journal-worker'
 
 const counts = vi.hoisted(() => ({
   slotReaddirs: 0,
@@ -29,10 +29,10 @@ vi.mock('../../../native-chat/transcript-filesystem/wsl-transcript-fs-access', a
   return { ...actual, wslGatedReaddir }
 })
 
-vi.mock('../orca-journal/session-scanner-orca-journal-worker', async (importOriginal) => {
+vi.mock('../lany-journal/session-scanner-lany-journal-worker', async (importOriginal) => {
   const actual = await importOriginal<typeof OrcaJournalWorker>()
   const { handleOrcaJournalSqliteRequest } =
-    await import('../orca-journal/session-scanner-orca-journal-sqlite-dispatch')
+    await import('../lany-journal/session-scanner-lany-journal-sqlite-dispatch')
   const { inProcessWorker } = await import('../../../worker-threads/in-process-worker.test-fixture')
   const client = new actual.OrcaJournalSqliteWorkerClient({
     workerFactory: inProcessWorker(handleOrcaJournalSqliteRequest).factory
@@ -82,7 +82,7 @@ import {
   acpHandle,
   makeRecord,
   seedJournalDb
-} from '../orca-journal/session-scanner-orca-journal-seed.test-fixture'
+} from '../lany-journal/session-scanner-lany-journal-seed.test-fixture'
 
 // Fixed quiet timestamps far in the past so directory/DB mtime granularity guards pass without wall-clock calls.
 const BASE_TIME = 1_750_000_000_000

@@ -34,7 +34,7 @@ import {
   requireSetupCaller,
   startComposioSetupHome
 } from './bots-setup-home'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import {
   InvalidArgumentError,
   notShared,

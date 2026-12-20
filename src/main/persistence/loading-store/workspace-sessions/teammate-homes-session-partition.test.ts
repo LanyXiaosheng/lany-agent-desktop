@@ -23,9 +23,9 @@ import { dropInvalidWorkspaceLayoutsAtLoad } from '../../restoring-sessions/inva
 import { RuntimeWorkspaceSessionController } from '../../../runtime/workspaces/session-hosts/runtime-workspace-session-controller'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
 import { registerSessionHandlers } from '../../../ipc/session'
-import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
-import { sessionPartitions } from '../../migrating-orcad-catalog/source/sessions/orcad-source-workspace-session-fragments'
-import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
+import type { OrcaRuntimeService } from '../../../runtime/lany-runtime'
+import { sessionPartitions } from '../../migrating-lanyd-catalog/source/sessions/lanyd-source-workspace-session-fragments'
+import { getDefaultWorkspaceSession } from '../../../../shared/lany-profiles/constants'
 import { personWorkspaceKey } from '../../../../shared/workspace/identity/person-workspace-key'
 import { TEAMMATE_HOMES_SESSION_PARTITION as TEAM } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 
@@ -83,7 +83,7 @@ describe("the teammates' session partition", () => {
     expect(store.getWorkspaceSession(TEAM)).toEqual(team)
   })
 
-  it("stays behind when the profile's sessions migrate to orcad", async () => {
+  it("stays behind when the profile's sessions migrate to lanyd", async () => {
     const store = await storeWithTeammateTab()
     const state = {
       workspaceSession: store.getWorkspaceSession('local'),

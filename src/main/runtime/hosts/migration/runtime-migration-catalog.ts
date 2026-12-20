@@ -4,23 +4,23 @@ import type {
   OrcadMigrationCatalogReferenceAbortResult,
   OrcadMigrationCatalogState,
   OrcadMigrationManifest
-} from '../../../../shared/orcad-migration/orcad-migration-manifest'
+} from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type {
   OrcadMigrationSnapshotChunkRequest,
   OrcadMigrationSnapshotChunkResult
-} from '../../../../shared/orcad-migration/orcad-migration-scrollback'
+} from '../../../../shared/lanyd-migration/lanyd-migration-scrollback'
 import type {
   OrcadMigrationBlobChunkRequest,
   OrcadMigrationBlobChunkResult,
   OrcadMigrationBlobDescriptor
-} from '../../../../shared/orcad-migration/orcad-migration-blob-transfer'
+} from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
 import {
   abortStagedOrcadMigrationCatalogByReferenceDurably,
   abortStagedOrcadMigrationCatalogDurably,
   commitStagedOrcadMigrationCatalogDurably,
   getOrcadMigrationCatalogState,
   stageOrcadMigrationCatalogDurably
-} from './orcad-migration-catalog-import'
+} from './lanyd-migration-catalog-import'
 import { OrcaRuntimeWithTerminalTurnStops } from '../../terminal/stop/terminal-turn-stop-request'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
@@ -139,7 +139,7 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
         ...(await this.getResolvedWorktreeMap()).values()
       ]))
     ) {
-      console.warn('[orcad-migration] shell history waits: the terminal inventory did not answer')
+      console.warn('[lanyd-migration] shell history waits: the terminal inventory did not answer')
       return
     }
     store.installPendingOrcadMigrationReceivedBlobs({
@@ -158,7 +158,7 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
           worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
         })
       } catch (error) {
-        console.error('[orcad-migration] installing deferred shell history failed:', error)
+        console.error('[lanyd-migration] installing deferred shell history failed:', error)
       }
     }
     return result

@@ -1,5 +1,5 @@
 // No build step: Lany Agent transpiles these files when the panel loads.
-import { atom, read, set, Tab, Tabs } from 'orca'
+import { atom, read, set, Tab, Tabs } from 'lany'
 import { ContentTab } from './content'
 import { DataTab } from './data'
 import { FormsTab } from './forms'

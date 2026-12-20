@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { MobileSocketWiring } from '../../rpc/mobile/mobile-socket-wiring'
-import type { OrcaCloudAuthConfig } from '../../../orca-profiles/cloud-auth/profile-cloud-auth-config'
+import type { OrcaCloudAuthConfig } from '../../../lany-profiles/cloud-auth/profile-cloud-auth-config'
 import type { RelayOriginPoolOptions } from '../origin-lifecycle/relay-origin-pool-options'
 import type * as HttpClientModule from '../director/relay-http-client'
 import type * as RenewalOriginModule from './relay-renewal-origin'

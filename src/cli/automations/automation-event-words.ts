@@ -69,13 +69,13 @@ export const SOURCE_NOTES: Partial<Record<AutomationEventSource, string>> = {
 }
 
 /** How a bot waits on a GitHub Actions run it started, where its Lany Agent Cloud sends workflow_finished. */
-export const WORKFLOW_WAIT_RECIPE = workflowWaitRecipe('orca')
+export const WORKFLOW_WAIT_RECIPE = workflowWaitRecipe('lany')
 
 export const PLACE_WORDS: Record<ConnectorEventSource, string> = {
   slack: 'Slack channels: a #name, a pasted channel link, a channel id (C0123ABCD) or a ref',
   github: 'repos: owner/name, a link or a ref',
   linear:
-    'Linear teams or whole workspaces: a team key (ENG), a team or workspace name, or a ref from `orca bot connectors`'
+    'Linear teams or whole workspaces: a team key (ENG), a team or workspace name, or a ref from `lany bot connectors`'
 }
 
 export const SUBJECT_WORDS: Record<ConnectorEventSource, string> = {

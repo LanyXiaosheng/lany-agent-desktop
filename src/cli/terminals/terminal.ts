@@ -222,7 +222,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
     if (typeof handle !== 'string' || !handle.trim()) {
       throw new RuntimeClientError(
         'invalid_runtime_response',
-        'The host returned no usable terminal handle. The terminal may exist. Check `orca terminal list` on the same host before retrying.'
+        'The host returned no usable terminal handle. The terminal may exist. Check `lany terminal list` on the same host before retrying.'
       )
     }
     printResult(result, json, formatTerminalCreate)
@@ -262,7 +262,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
       ) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This Lany Agent host does not support --retry-split and would split again. Nothing was split; check `orca terminal list --json` for the pane instead.'
+          'This Lany Agent host does not support --retry-split and would split again. Nothing was split; check `lany terminal list --json` for the pane instead.'
         )
       }
     }

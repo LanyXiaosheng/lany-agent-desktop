@@ -76,13 +76,13 @@ index 452e93f..1039ce8 100644
 +        }
 +        let fdClosingExec = null;
 +        if (typeof process.resourcesPath === "string" && process.resourcesPath.length > 0) {
-+            const candidate = path.join(process.resourcesPath, "bin", "orca-provider-exec");
++            const candidate = path.join(process.resourcesPath, "bin", "lany-provider-exec");
 +            try {
 +                (0, fs_1.accessSync)(candidate, fs_1.constants.X_OK);
 +                fdClosingExec = candidate;
 +            }
 +            catch {
-+                // Fall back to shell-side /proc/self/fd closing when orca-provider-exec is unavailable.
++                // Fall back to shell-side /proc/self/fd closing when lany-provider-exec is unavailable.
 +            }
 +        }
          if (options.isForceRunAfter) {

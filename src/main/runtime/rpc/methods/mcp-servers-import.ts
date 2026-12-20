@@ -21,12 +21,12 @@ import {
 } from '../../../mcp-servers/agent-configs/agent-mcp-import'
 import { AgentMcpConfigEditError } from '../../../mcp-servers/agent-configs/agent-mcp-config-removal'
 import { hasMcpAgentProblem } from '../../../mcp-servers/mcp-agent-problems'
-import { thisAppOrcaCliLauncher } from '../../../cli/launchers/this-app-orca-cli-launcher'
+import { thisAppOrcaCliLauncher } from '../../../cli/launchers/this-app-lany-cli-launcher'
 import { terminalMcpAdapterFor } from '../../../mcp-servers/terminal/terminal-mcp-adapters'
 import { addMcpServers } from '../../../mcp-servers/mcp-host-list-add'
 import { findOwnMcpServer, readMcpAgentFiles } from '../../../mcp-servers/mcp-host-list-file-reads'
 import { McpServersError } from '../../../mcp-servers/mcp-servers-error'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import type { RpcContext } from '../core'
 
 export { copyAgentMcpServer, listAgentMcpServers, moveAgentMcpServer }

@@ -2,9 +2,9 @@
 // fleet's recovery admitted every pass together (#52857).
 
 import { afterEach, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-lany-session'
 import {
   offerMailToAnyAgent,
   offerRestoredMailOnlyToRunningAgent,
@@ -359,7 +359,7 @@ it('bounds concurrent restored coordinator wakes when an ordinary startup repoin
       const owner = run ? currentRunCoordinatorOrcaSessionId(run) : null
       return owner ? { sessionId: owner, dispatchId: null } : null
     },
-    getCliCommand: () => 'orca',
+    getCliCommand: () => 'lany',
     senderSnapshot: () => ({ name: 'Worker', agent: null }),
     host: {
       send: async () => ({ kind: 'queued' }),

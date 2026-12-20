@@ -76,7 +76,7 @@ import { resolveWorktreeCreateBase } from '../../workspaces/creation/worktree-cr
 import type { ForgeProviderId } from '../../source-control/forge-provider'
 import { validateGitPushTarget } from '../../git/remotes/push-target-validation'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import type {
   RemoteFetchResult,
   RemoteTrackingBase
@@ -102,7 +102,7 @@ import { notifyWorktreesChanged } from './worktree-change-notifications'
 import {
   extendOrcaWorktreeSettle,
   runOrcaWorktreeMutation
-} from './listing/orca-worktree-mutation-echo'
+} from './listing/lany-worktree-mutation-echo'
 
 type CreateWorktreeArgsWithSystemProvenance = CreateWorktreeArgs & {
   automationProvenance?: AutomationWorkspaceProvenance

@@ -3,35 +3,35 @@
 import PackageDescription
 
 let package = Package(
-    name: "OrcaComputerUseMacOS",
+    name: "LanyComputerUseMacOS",
     platforms: [
         // Keep equal to MACOS_DEPLOYMENT_TARGET, the helper's LSMinimumSystemVersion (#20418).
         .macOS("13.4")
     ],
     products: [
         .library(
-            name: "OrcaComputerUseMacOSCore",
-            targets: ["OrcaComputerUseMacOSCore"]
+            name: "LanyComputerUseMacOSCore",
+            targets: ["LanyComputerUseMacOSCore"]
         ),
         .executable(
-            name: "orca-computer-use-macos",
-            targets: ["OrcaComputerUseMacOS"]
+            name: "lany-computer-use-macos",
+            targets: ["LanyComputerUseMacOS"]
         )
     ],
     targets: [
         .target(
-            name: "OrcaComputerUseMacOSCore",
-            path: "Sources/OrcaComputerUseMacOSCore"
+            name: "LanyComputerUseMacOSCore",
+            path: "Sources/LanyComputerUseMacOSCore"
         ),
         .executableTarget(
-            name: "OrcaComputerUseMacOS",
-            dependencies: ["OrcaComputerUseMacOSCore"],
-            path: "Sources/OrcaComputerUseMacOS"
+            name: "LanyComputerUseMacOS",
+            dependencies: ["LanyComputerUseMacOSCore"],
+            path: "Sources/LanyComputerUseMacOS"
         ),
         .testTarget(
-            name: "OrcaComputerUseMacOSTests",
-            dependencies: ["OrcaComputerUseMacOSCore"],
-            path: "Tests/OrcaComputerUseMacOSTests"
+            name: "LanyComputerUseMacOSTests",
+            dependencies: ["LanyComputerUseMacOSCore"],
+            path: "Tests/LanyComputerUseMacOSTests"
         )
     ]
 )

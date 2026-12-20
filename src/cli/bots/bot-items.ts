@@ -1,4 +1,4 @@
-// `orca bot item …`: a bot's items over `bots.items.*`. Writes run from the bot's own chat, which the
+// `lany bot item …`: a bot's items over `bots.items.*`. Writes run from the bot's own chat, which the
 // host checks.
 import { access } from 'node:fs/promises'
 import { z } from 'zod'

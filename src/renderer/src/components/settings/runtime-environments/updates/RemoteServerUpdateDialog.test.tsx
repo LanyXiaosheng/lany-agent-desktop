@@ -242,14 +242,14 @@ it('keeps Update all and the restart warning while a held row sits beside an upd
   expect(onlyHeld.showRestartWarning).toBe(false)
 })
 
-it('shows the one-time manual update tip only for old Linux orcad servers', () => {
+it('shows the one-time manual update tip only for old Linux lanyd servers', () => {
   const manualEntry = (overrides: Partial<RemoteServerUpdateEntry>): RemoteServerUpdateEntry => ({
     ...server,
     phase: 'manual',
     ...overrides
   })
 
-  // Old Linux orcad (too old to have remote updater): shows the plain one-time manual update tip.
+  // Old Linux lanyd (too old to have remote updater): shows the plain one-time manual update tip.
   expect(
     getRemoteServerManualUpdateHelp(
       manualEntry({
@@ -265,7 +265,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
     "This server is on an older version that doesn't support cross-machine updates. Update it once on the server itself, then you can update it from here."
   )
 
-  // Supervised-but-ineligible Linux orcad (arm64, Bun, AppImage): keeps Node server copy, no tip, no apt/dnf, no "Remote updates are off:".
+  // Supervised-but-ineligible Linux lanyd (arm64, Bun, AppImage): keeps Node server copy, no tip, no apt/dnf, no "Remote updates are off:".
   const manualOnlyText = getRemoteServerManualUpdateHelp(
     manualEntry({
       isLinuxOrcad: true,
@@ -278,12 +278,12 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
     })
   )
   expect(manualOnlyText).toBe(
-    'Install the newer Lany Agent release on the server, then restart orca serve.'
+    'Install the newer Lany Agent release on the server, then restart lany serve.'
   )
   expect(manualOnlyText).not.toContain('Remote updates are off')
   expect(manualOnlyText).not.toContain('apt or dnf')
 
-  // Unsupervised Linux orcad: keeps headless serve copy, no tip, no "Remote updates are off:".
+  // Unsupervised Linux lanyd: keeps headless serve copy, no tip, no "Remote updates are off:".
   const unsupText = getRemoteServerManualUpdateHelp(
     manualEntry({
       isLinuxOrcad: true,

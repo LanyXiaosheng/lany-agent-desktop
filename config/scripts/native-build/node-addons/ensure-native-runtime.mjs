@@ -65,8 +65,8 @@ if (runtime === 'node') {
 } else if (runtime === 'electron') {
   ensureElectronRuntime()
   if (process.platform === 'darwin') {
-    ensureMacNativeAddon('macos-menu-dead-key', 'menu-dead-key.m', 'orca_menu_dead_key.node')
-    ensureMacNativeAddon('macos-history-swipe', 'history-swipe-lift.m', 'orca_history_swipe.node')
+    ensureMacNativeAddon('macos-menu-dead-key', 'menu-dead-key.m', 'lany_menu_dead_key.node')
+    ensureMacNativeAddon('macos-history-swipe', 'history-swipe-lift.m', 'lany_history_swipe.node')
   }
 } else {
   console.error(

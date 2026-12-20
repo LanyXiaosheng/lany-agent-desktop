@@ -5,7 +5,7 @@ import type { SkillDiscoverySource } from '../../../../shared/skills/discovery/s
 import { hostCopyDataCode } from '../../../../shared/host-copy/host-copy-error'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { antigravityHostCopyText } from '@/components/settings/accounts/antigravity-host-copy-text'
-import { orcaAccountRefusalText } from '@/components/orca-profiles/orca-account-refusal-copy'
+import { orcaAccountRefusalText } from '@/components/lany-profiles/lany-account-refusal-copy'
 import { googleHostCopyText } from '@/components/bots/google/google-host-copy-text'
 
 /** A host's fixed sentence in the UI language; any other text is shown as the host sent it. */

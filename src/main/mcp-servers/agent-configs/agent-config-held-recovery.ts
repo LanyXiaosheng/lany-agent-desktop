@@ -29,7 +29,7 @@ function isPidAlive(pid: number): boolean {
   }
 }
 
-/** Puts a held file back at `target`, or beside it as `<target>.orca-kept-<hash>` if replaced. */
+/** Puts a held file back at `target`, or beside it as `<target>.lany-kept-<hash>` if replaced. */
 export async function restoreHeldAgentConfigAt(held: string, target: string): Promise<boolean> {
   let bytes: Buffer
   try {
@@ -40,7 +40,7 @@ export async function restoreHeldAgentConfigAt(held: string, target: string): Pr
     }
     throw error
   }
-  const kept = `${target}.orca-kept-${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}`
+  const kept = `${target}.lany-kept-${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}`
   for (const dest of [target, kept]) {
     const there = await readFile(dest).catch(() => null)
     if (there?.equals(bytes) || (there === null && (await linkWithoutReplacing(held, dest)))) {

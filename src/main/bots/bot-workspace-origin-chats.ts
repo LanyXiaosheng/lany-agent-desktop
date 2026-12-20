@@ -5,7 +5,7 @@ import {
 } from '../../shared/bots/bot-activity-handed-agents'
 import type { BotChatTreeWorker } from '../../shared/bots/bot-chat-tree'
 import type { BotChatTreeExtra, BotChatTreePlaced } from '../../shared/bots/bot-chat-tree-model'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 
 /** A worker started in the bot's home runs in a chat there too; it lists once, as the worker row under
  *  the chat that started it, unless workers of its own sit under it. The omitted chats are kept for search. */

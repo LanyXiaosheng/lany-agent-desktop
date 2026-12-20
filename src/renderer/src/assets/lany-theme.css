@@ -197,6 +197,9 @@
   --app-header-height: 42px;
   --shell-card-radius: 0px;
   --shell-card-inset: 0px;
+  /* Settings keeps the app's 42px header row and 244px rail so the two shells line up. */
+  --settings-header-height: 42px;
+  --settings-nav-width: 244px;
 }
 
 :root[data-lany-clean-mode='true'] .app-shell-frame[data-shell-card] {
@@ -228,6 +231,53 @@
   height: var(--app-header-height);
   min-height: var(--app-header-height);
   border-bottom: 1px solid var(--sidebar-border);
+}
+
+/* Settings owns the top row on macOS: its header row becomes the window's drag strip, so it takes the
+   traffic-light clearance the removed titlebar provided and drops the card's top hairline. */
+:root[data-lany-clean-mode='true'] [data-settings-owns-top-row] [data-settings-card] {
+  border-top: none;
+}
+
+:root[data-lany-clean-mode='true'] [data-settings-owns-top-row] [data-settings-back-row],
+:root[data-lany-clean-mode='true'] [data-settings-owns-top-row] [data-settings-header] {
+  -webkit-app-region: drag;
+}
+
+/* Draggable rows ignore pointer events; every control inside them opts back out. */
+:root[data-lany-clean-mode='true']
+  [data-settings-owns-top-row]
+  :is([data-settings-back-row], [data-settings-header])
+  :is(button, a, input, [role='button'], [data-slot='breadcrumb-button']) {
+  -webkit-app-region: no-drag;
+}
+
+:root[data-lany-clean-mode='true'] [data-settings-traffic-lights] [data-settings-back-row] {
+  padding-left: calc(var(--mac-traffic-lights-width, 80px) + 8px);
+}
+
+/* Compact settings has no inline rail, so the header itself starts at the window edge under the lights. */
+:root[data-lany-clean-mode='true']
+  [data-settings-traffic-lights]
+  .settings-view-shell:not(:has(> [data-settings-sidebar]))
+  [data-settings-header] {
+  padding-left: calc(var(--mac-traffic-lights-width, 80px) + 8px);
+}
+
+/* While the page loads there is no header row yet, so the loading surface keeps the window draggable. */
+:root[data-lany-clean-mode='true']
+  [data-settings-owns-top-row]
+  .settings-view-shell:not(:has([data-settings-header])) {
+  -webkit-app-region: drag;
+}
+
+/* One continuous hairline under the top row, replacing the removed titlebar's border. */
+:root[data-lany-clean-mode='true'] [data-settings-owns-top-row] [data-settings-back-row] {
+  border-bottom: 1px solid var(--sidebar-border);
+}
+
+:root[data-lany-clean-mode='true'] [data-settings-owns-top-row] [data-settings-header]::after {
+  opacity: 1;
 }
 
 /* Titlebar-left cluster: 28px rounded-7px buttons right-aligned against the seam, like the v4 prototype. */

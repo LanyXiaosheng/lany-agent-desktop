@@ -105,7 +105,7 @@ export const BotCreate = lazyZodSchema(() =>
   })
 )
 
-/** `orca bot create --offer`: a card in the calling bot's chat proposing a new bot; Lany Agent picks its mascot. */
+/** `lany bot create --offer`: a card in the calling bot's chat proposing a new bot; Lany Agent picks its mascot. */
 export const BotCreateOfferRequest = lazyZodSchema(() =>
   BotProposalSchema.omit({ mascot: true, destination: true })
     .extend({

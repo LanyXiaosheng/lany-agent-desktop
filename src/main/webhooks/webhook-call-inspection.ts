@@ -1,4 +1,4 @@
-// What `orca webhooks calls --call` and `orca webhooks check` read of a hook's calls in the cloud.
+// What `lany webhooks calls --call` and `lany webhooks check` read of a hook's calls in the cloud.
 import {
   matchesWebhookCall,
   type WebhookFilters

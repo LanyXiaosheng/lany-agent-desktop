@@ -24,7 +24,7 @@ export function getInstalledBunAotRuntimePath(): string | null {
 }
 
 /**
- * Resolves the compiled multi-dispatch `orca-runtime` Bun AOT binary for Desktop helper processes
+ * Resolves the compiled multi-dispatch `lany-runtime` Bun AOT binary for Desktop helper processes
  * (`daemon-entry`, `daemon-relay-entry`, `session-scanner-service-entry`, `computer-sidecar`,
  * `backend-entry`). Respects `ORCA_DISABLE_BUN_AOT_RUNTIME=1` as an instant kill-switch.
  */
@@ -50,7 +50,7 @@ export function resolveDesktopBunAotRuntimePath(
 
 /**
  * Physical directory holding Electron's packaged resources (or checkout root in dev) so external
- * `orca-runtime` children in userData can resolve packaged native addons and bundled assets.
+ * `lany-runtime` children in userData can resolve packaged native addons and bundled assets.
  */
 export function resolveDesktopAppResourcesPath(
   relocatedExecPath?: string,

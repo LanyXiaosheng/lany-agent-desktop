@@ -5,9 +5,9 @@ export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   selfPairingCode:
     'This pairing code is for this Lany Agent itself. Generate the code on the other computer instead.',
   managedDeployment:
-    'Lany Agent runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `orca environment stop --environment <name> --yes` or use Settings > Lany Agent on your SSH hosts; for a host that is gone, run `orca environment forget --environment <name> --yes`.',
+    'Lany Agent runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `lany environment stop --environment <name> --yes` or use Settings > Lany Agent on your SSH hosts; for a host that is gone, run `lany environment forget --environment <name> --yes`.',
   wslHostDeployment:
-    'Lany Agent runs this server in a WSL distro for you; its pairing cannot be replaced or removed here. Remove the WSL host in Lany Agent, or run `orca environment forget --environment <name> --yes` to remove it without contacting its distro.',
+    'Lany Agent runs this server in a WSL distro for you; its pairing cannot be replaced or removed here. Remove the WSL host in Lany Agent, or run `lany environment forget --environment <name> --yes` to remove it without contacting its distro.',
   sshAccessChangePending:
     "This server's SSH access change didn't finish. Retry or cancel it under Settings > Remote Lany Agent Servers > SSH access for paired servers before replacing its pairing or removing it.",
   sshAccessLinked:
@@ -19,7 +19,7 @@ export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   alreadyPairedWslHost:
     'This server is already paired as "{{name}}". Lany Agent manages it as a WSL host, so its pairing cannot be replaced here.',
   alreadyPairedManagedDeployment:
-    'This server is already paired as "{{name}}". Lany Agent runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `orca environment stop --environment <name> --yes` or use Settings > Lany Agent on your SSH hosts; for a host that is gone, run `orca environment forget --environment <name> --yes`.',
+    'This server is already paired as "{{name}}". Lany Agent runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `lany environment stop --environment <name> --yes` or use Settings > Lany Agent on your SSH hosts; for a host that is gone, run `lany environment forget --environment <name> --yes`.',
   alreadyPairedSshAccessChangePending:
     'This server is already paired as "{{name}}". This server\'s SSH access change didn\'t finish. Retry or cancel it under Settings > Remote Lany Agent Servers > SSH access for paired servers before replacing its pairing or removing it.',
   alreadyPairedSshAccessLinked:

@@ -6,7 +6,7 @@ import { CONNECTOR_PATHS } from '../../shared/connectors/connector-cloud-contrac
 import { makeTestBot } from '../bots/bot.test-fixture'
 import { BotSlackIconShownRecords } from '../bots/bot-slack-icon-shown'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type { ConnectorCloud } from './connector-cloud'
 import { ConnectorTurnEvents } from './connector-turn-events'
 import { FakeConnectorCloud } from './fake-connector-cloud.test-fixture'
@@ -35,7 +35,7 @@ const fetchWithAvatarRoute: typeof globalThis.fetch = async (input, init) => {
   return await state.fake.fetch(input, init)
 }
 
-vi.mock('../orca-profiles/cloud-auth/profile-cloud-auth-config', () => ({
+vi.mock('../lany-profiles/cloud-auth/profile-cloud-auth-config', () => ({
   getOrcaCloudAuthConfig: () => ({
     configured: true,
     config: { connectorTokenEndpoint: 'https://auth.test/token' }
@@ -64,7 +64,7 @@ vi.mock('../runtime/rpc/methods/bots-composio-upkeep', () => ({
 vi.mock('../lark/lark-host-install', () => ({
   installLarkHost: () => ({ stop: () => {}, ensureStarted: async () => null })
 }))
-vi.mock('../orca-profiles/cloud-auth/active-team-capabilities', () => ({
+vi.mock('../lany-profiles/cloud-auth/active-team-capabilities', () => ({
   isActiveCloudFlagOff: () => false,
   onTeamCapabilitiesInvalidated: () => () => {},
   onTeamFeatureBlockChanged: () => () => {}

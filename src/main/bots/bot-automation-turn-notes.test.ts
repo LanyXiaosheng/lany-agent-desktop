@@ -1,7 +1,7 @@
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { OWNER_ACTS_FOR } from '../../shared/bots/bot-acts-for'
 import { loadBotSubsystems } from '../runtime/construction/bot-subsystems-slot'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { botMessageBody } from './bot-run-message-body'
 import { createBotTurnContext } from './bot-turn-context'

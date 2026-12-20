@@ -12,8 +12,8 @@ import {
   isAntigravityChunkFileName
 } from '../ai-vault/scanners/antigravity/session-scanner-antigravity-paths'
 import type { StructuredAgentSessionGoneRun } from '../native-chat/agent-session-wire/host/structured-agent-session-conversation-open'
-import { isAntigravityAgyOrcaAccountHome } from './antigravity-agy-orca-home'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { isAntigravityAgyOrcaAccountHome } from './antigravity-agy-lany-home'
+import { getProfileUserDataPath } from '../lany-profiles/profile-storage-paths'
 import {
   antigravitySessionSlotDir,
   resolveAntigravitySessionSlot

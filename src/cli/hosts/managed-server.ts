@@ -6,12 +6,12 @@ import type {
   OrcadManagedRollbackResult,
   OrcadManagedRuntimeStatus,
   OrcadManagedStopResult
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+} from '../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import {
   ORCAD_RECOVERY_CHANGED_STATE_CODE,
   isOrcadUncountedTerminalsDeferral,
   isOrcadUpdateChatsDeferral
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+} from '../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import { MANAGED_SERVER_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/host-runtime-capabilities'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
@@ -127,7 +127,7 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
   },
   'environment update': async (context) => {
     const force = context.flags.get('force') === true
-    // Like the desktop's confirm: force alone never ends terminals orcad runs itself when they cannot be counted.
+    // Like the desktop's confirm: force alone never ends terminals lanyd runs itself when they cannot be counted.
     const endInProcessTerminals = force && context.flags.get('yes') === true
     const params = {
       ...selectorOf(context),
@@ -240,8 +240,8 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
     )
     report(response, context.json, ['forgotten'], (result) =>
       result.sshTargetId
-        ? `Unlinked ${params.selector} from this machine and disconnected its SSH host. The host was not contacted, so orcad may still be running there; connect the host to set its server up again.`
-        : `Removed the WSL host ${params.selector} from this machine. Its distro was not contacted, so orcad may still be running there; add the distro again to set its server up again.`
+        ? `Unlinked ${params.selector} from this machine and disconnected its SSH host. The host was not contacted, so lanyd may still be running there; connect the host to set its server up again.`
+        : `Removed the WSL host ${params.selector} from this machine. Its distro was not contacted, so lanyd may still be running there; add the distro again to set its server up again.`
     )
   },
   'environment cancel-stop': async (context) => {
@@ -255,7 +255,7 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
         case 'canceled':
           return `Stop withdrawn; the server keeps serving ${result.activeVersion}.`
         case 'already-stopped':
-          return `orcad had already exited. Run \`${resolveInvokedCliCommand()} environment stop --yes\` to unlink it.`
+          return `lanyd had already exited. Run \`${resolveInvokedCliCommand()} environment stop --yes\` to unlink it.`
         case 'none':
           return 'No stop is pending.'
       }

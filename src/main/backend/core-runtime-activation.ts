@@ -1,5 +1,5 @@
 import type { BackendCoreHost } from './core-runtime'
-import type { OrcadHandle } from '../orcad/serve-startup/orcad-start-contract'
+import type { OrcadHandle } from '../lanyd/serve-startup/lanyd-start-contract'
 import type { BackendCoreProfileShutdown } from './core-profile-shutdown'
 import { prepareBackendDaemon } from './core-daemon-startup'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
@@ -8,33 +8,33 @@ import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
   describeOrcadBindExposure,
   resolveOrcadBindHost
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
+} from '../../shared/remote-runtime/lanyd-lifecycle/lanyd-bind-address'
 import {
   startOrcadAgentSessionRecordStoreOpen,
   stopOrcadStructuredAgentSessions
-} from '../orcad/host-lifecycle/orcad-lifecycle'
+} from '../lanyd/host-lifecycle/lanyd-lifecycle'
 import type { BackendServiceCleanup } from './service-composition'
 import { closeRemoteServerUpdater } from '../runtime/hosts/management/remote-server-updater'
-import { bindOrcadStopTerminalAdmission } from '../orcad/host-lifecycle/managed-stop/orcad-stop-terminal-admission'
-import { beginOrcadIdleExit } from '../orcad/host-lifecycle/idle-exit/orcad-managed-idle-exit-host'
+import { bindOrcadStopTerminalAdmission } from '../lanyd/host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
+import { beginOrcadIdleExit } from '../lanyd/host-lifecycle/idle-exit/lanyd-managed-idle-exit-host'
 import {
   orcadSchedulersKeepHostBusy,
   startOrcadSchedulers
-} from '../orcad/host-runtime/orcad-schedulers'
+} from '../lanyd/host-runtime/lanyd-schedulers'
 import {
   changedAiVaultSearchSettings,
   type AiVaultSearchSettings
 } from '../../shared/ai-vault/search/ai-vault-search-settings'
-import { adoptWslHostLoginEnvironmentLogged } from '../orcad/host-runtime/orcad-wsl-host-login-environment'
-import { createOrcadStartupTimingForHost } from '../orcad/diagnostics/orcad-startup-timing'
-import { restoreOrcadTerminalAuthority } from '../orcad/host-runtime/orcad-restored-terminal-authority'
-import { installOrcadFeatureReadiness } from '../runtime/rpc/startup/orcad-readiness'
+import { adoptWslHostLoginEnvironmentLogged } from '../lanyd/host-runtime/lanyd-wsl-host-login-environment'
+import { createOrcadStartupTimingForHost } from '../lanyd/diagnostics/lanyd-startup-timing'
+import { restoreOrcadTerminalAuthority } from '../lanyd/host-runtime/lanyd-restored-terminal-authority'
+import { installOrcadFeatureReadiness } from '../runtime/rpc/startup/lanyd-readiness'
 import { isAgentStatusHooksEnabled } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import {
   commitOrcadCandidateWithHealth,
   orcadCandidateUncommitted
-} from '../orcad/host-lifecycle/orcad-supervisor-channel'
-import { installOrcadConnectorHost } from '../orcad/orcad-orca-account'
+} from '../lanyd/host-lifecycle/lanyd-supervisor-channel'
+import { installOrcadConnectorHost } from '../lanyd/lanyd-lany-account'
 import {
   attachOrcadRuntimeServices,
   installOrcadDaemonProviderRelayRoute,
@@ -44,7 +44,7 @@ import {
   repairOrcadDuplicatePtyPanes,
   startOrcadHostSearchAndModels,
   startOrcadManagedRuntimeReleases
-} from '../orcad/host-runtime/orcad-runtime-attachments'
+} from '../lanyd/host-runtime/lanyd-runtime-attachments'
 
 export async function activateBackendRuntime(
   host: BackendCoreHost,
@@ -62,27 +62,27 @@ export async function activateBackendRuntime(
   )
   const { attachSharedRuntimeHostPorts, bindSharedRuntimeAgentHooks, createSharedOrcaRuntime } =
     await import('./shared-runtime-construction')
-  const { createOrcadRuntimeRpcServer } = await import('../orcad/host-runtime/orcad-runtime-rpc')
+  const { createOrcadRuntimeRpcServer } = await import('../lanyd/host-runtime/lanyd-runtime-rpc')
   const { registerHeadlessPtyRuntime } = await import('../ipc/pty/register-headless-runtime')
   const { getLocalPtyProvider } = await import('../ipc/pty/provider/registry')
-  const { installOrcadObservability } = await import('../orcad/diagnostics/orcad-observability')
+  const { installOrcadObservability } = await import('../lanyd/diagnostics/lanyd-observability')
   setObservabilityCleanup(installOrcadObservability())
   const { ServeReadinessPublisher } = await import('../server/serve-readiness')
   const { servePublishMode } = await import('../server/serve-pairing-readiness')
-  const { buildOrcadServeReadiness } = await import('../orcad/serve-startup/orcad-serve-readiness')
+  const { buildOrcadServeReadiness } = await import('../lanyd/serve-startup/lanyd-serve-readiness')
   const { createOrcadProfileStateStartup } =
-    await import('../orcad/profile-state/orcad-profile-state-startup')
+    await import('../lanyd/profile-state/lanyd-profile-state-startup')
   const { daemonOwnsFreshPersistentPtys, getDaemonProvider } =
     await import('../daemon/providers/lifecycle/daemon-provider-state')
   const { resolveDaemonSessionScrollbackRows } =
     await import('../daemon/sessions/daemon-session-scrollback-window')
-  const { collectOrcadHealth } = await import('../orcad/diagnostics/orcad-health')
+  const { collectOrcadHealth } = await import('../lanyd/diagnostics/lanyd-health')
   const { agentHookServer } = await import('../agent-hooks/server/agent-hook-server')
   await import('../agent-hooks/installation/managed-agent-hook-controls')
   const { installHookStatusSessionTabsRepublish } =
     await import('../agent-hooks/runtime/hook-status-session-tabs-republish')
   const { startOrcadAgentHookServer, startOrcadManagedAgentHooks, stopOrcadAgentListeners } =
-    await import('../orcad/host-runtime/orcad-managed-agent-hooks')
+    await import('../lanyd/host-runtime/lanyd-managed-agent-hooks')
   const { AgentStatusObservedPaneIdentities, AgentStatusObservedPaneIdentityCapture } =
     await import('../runtime/terminal/identity/agent-status-observed-pane-identity')
 
@@ -105,17 +105,17 @@ export async function activateBackendRuntime(
   registerCleanup(() => disposeWatcherProcessAndWait())
   // An update's download, staging and collection must not outlive the host that started them.
   registerCleanup(closeRemoteServerUpdater)
-  const { startOrcadDesktopPushService } = await import('../orcad/host-runtime/orcad-desktop-push')
+  const { startOrcadDesktopPushService } = await import('../lanyd/host-runtime/lanyd-desktop-push')
 
   const runtimeUserDataPath = getAppEnvironment().getPath('userData')
   const { startEventLoopDelayProbe } = await import('../diagnostics/event-loop-delay-probe')
-  startEventLoopDelayProbe('orcad', runtimeUserDataPath)
+  startEventLoopDelayProbe('lanyd', runtimeUserDataPath)
   await timed('cli-launcher', () => host.prepareCliLauncher()).catch((error: unknown) => {
-    console.warn('[orcad] Could not prepare the profile CLI launcher', error)
+    console.warn('[lanyd] Could not prepare the profile CLI launcher', error)
   })
   const idleExitStartup = beginOrcadIdleExit(runtimeUserDataPath)
   const { applyOrcadSessionScannerIdleTimeout } =
-    await import('../orcad/host-runtime/orcad-session-scanner-idle')
+    await import('../lanyd/host-runtime/lanyd-session-scanner-idle')
   await applyOrcadSessionScannerIdleTimeout()
   // Initialize sealing before Store load unseals protected settings.
   await timed('secret-store', () => host.prepareSecrets(runtimeUserDataPath))
@@ -125,14 +125,14 @@ export async function activateBackendRuntime(
   profileShutdown.store = profileStore
   await host.prepareFirstRunEducation?.(profileStore)
   installOrcadDaemonProviderRelayRoute(daemonStartup, profileStore)
-  const { installOrcadUsageService } = await import('../orcad/host-runtime/orcad-usage-service')
+  const { installOrcadUsageService } = await import('../lanyd/host-runtime/lanyd-usage-service')
   const usageClients = installOrcadUsageService(profileStore, runtimeUserDataPath, registerCleanup)
   registerCleanup(() => worktreeRemovalLifetime.close())
   await timed('worktree-removals', () => prepareWorktreeRemovalsForStore(profileStore))
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()
   const observedStatusCapture = new AgentStatusObservedPaneIdentityCapture(observedPaneIdentities)
   uninstallObservedStatusIdentity = observedStatusCapture.subscribe(agentHookServer)
-  const { startOrcadStats } = await import('../orcad/host-runtime/orcad-stats')
+  const { startOrcadStats } = await import('../lanyd/host-runtime/lanyd-stats')
   const stats = startOrcadStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
   await startOrcadAgentHookServer(agentHookServer, {
     env: host.agentHookEnv ?? 'production',
@@ -162,14 +162,14 @@ export async function activateBackendRuntime(
   // Runtime constructor callbacks use this index only after it is installed.
   let sessionSearch: { apply(settings: AiVaultSearchSettings): void; dispose(): void } | null = null
   const { orcadCodexAccountHomes } =
-    await import('../orcad/account-launch/orcad-codex-account-homes')
+    await import('../lanyd/account-launch/lanyd-codex-account-homes')
   const getSettings = () => profileStore.getSettings()
   const codexAccountHomes = orcadCodexAccountHomes(getSettings, registerCleanup)
 
   // Gates open where each phase finishes today; RPC starts after all of them.
   const featureReadiness = installOrcadFeatureReadiness()
   const { createOrcadAccountServices } =
-    await import('../orcad/account-launch/orcad-account-services')
+    await import('../lanyd/account-launch/lanyd-account-services')
   const accountLaunch = createOrcadAccountServices({
     store: profileStore,
     setClaudeStatusLineListener: (listener) =>
@@ -180,7 +180,7 @@ export async function activateBackendRuntime(
   const { loadAgentSessionClaimSigner } =
     await import('../runtime/agent-session/ownership/agent-session-claim-identity')
   const { createOrcadPairedEnvironmentOptions } =
-    await import('../orcad/host-runtime/orcad-paired-environment-options')
+    await import('../lanyd/host-runtime/lanyd-paired-environment-options')
   const pairedEnvironments = createOrcadPairedEnvironmentOptions()
   // A headless host runs its connectors and automations from startup.
   await (await import('../runtime/construction/bot-subsystems-slot')).loadBotSubsystems()
@@ -223,7 +223,7 @@ export async function activateBackendRuntime(
   })
   // Restore prior desktop-pushed account selection before automations or CLI launches.
   const { restoreOrcadHostAccountLaunchEnv } =
-    await import('../orcad/account-launch/orcad-host-account-launch-env-store')
+    await import('../lanyd/account-launch/lanyd-host-account-launch-env-store')
   restoreOrcadHostAccountLaunchEnv(runtime, runtimeUserDataPath)
   featureReadiness.open('accounts')
   sessionSearch = await startOrcadHostSearchAndModels(profileStore, runtimeUserDataPath)
@@ -311,7 +311,7 @@ export async function activateBackendRuntime(
   connector.connect()
   relay.start(rpc)
   startOrcadDesktopPushService(runtime, rpc)
-  console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)
+  console.error(`[lanyd] ${describeOrcadBindExposure(bindHost)}`)
 
   const readiness = await buildOrcadServeReadiness({
     options: host.options,

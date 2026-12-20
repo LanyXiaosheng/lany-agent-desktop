@@ -1,7 +1,7 @@
 import {
   runsOrcaOrchestrationWait,
   runsOrcaOrchestrationWorkerStart
-} from '../../cli/orca-cli-invocations'
+} from '../../cli/lany-cli-invocations'
 import type { AgentChildWorkRecord } from './agent-status-child-work'
 import { isLiveChildWork } from './agent-status-child-work-liveness'
 

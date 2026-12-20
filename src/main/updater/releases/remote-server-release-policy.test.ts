@@ -247,7 +247,7 @@ describe('resolveRemoteServerReleaseTarget', () => {
     expect(atMinDisabled).toEqual({ kind: 'disabled' })
   })
 
-  it('passes headless checksum requirement for supervised Linux orcad servers', async () => {
+  it('passes headless checksum requirement for supervised Linux lanyd servers', async () => {
     let seenRequiredAsset: string | undefined
     const result = await resolveRemoteServerReleaseTarget(
       {

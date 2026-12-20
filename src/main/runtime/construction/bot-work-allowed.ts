@@ -1,5 +1,5 @@
 import { isHostShuttingDown, pendingHostQuitVeto } from '../../startup/quit/host-shutdown-state'
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { OrcaRuntimeService } from '../lany-runtime'
 import { pendingWindowOwnershipResume } from '../window-ownership/window-ownership-resume'
 
 /** Installer staging can freeze ownership before the host starts a quit attempt. */

@@ -15,6 +15,7 @@ import { RepoIconGlyph } from '../../repo/repo-icon'
 import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'
 import { useTranslate } from '@/i18n/use-translate'
+import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import { HighlightedText } from '../../worktree-jump/rows/worktree-jump-palette-row-content'
 import {
   getSettingsSearchTitleMatchRanges,
@@ -46,10 +47,13 @@ export function SettingsSearchField({
   // The focus Settings opens with gets no ring; focus that comes back later from the keyboard does.
   const [showFocusRing, setShowFocusRing] = useState(!searchAutoFocus)
 
+  const searchCombos = useShortcutKeyComboDetails('settings.search')
+  const searchHint = query === '' ? searchCombos[0] : undefined
+
   return (
-    <div className="px-3 pt-1 pb-3">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+    <div className="px-2 pt-2 pb-1">
+      <div className="group/settings-search relative">
+        <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
           ref={searchInputRef}
           autoFocus={searchAutoFocus}
@@ -57,9 +61,10 @@ export function SettingsSearchField({
           onChange={(event) => onQueryChange(event.target.value)}
           onKeyDown={onKeyDown}
           variant="sidebarSearch"
-          className="h-8"
-          inset="sidebarSearchIcon"
-          adornment={query === '' ? 'none' : 'clearButton'}
+          className="h-[30px] rounded-lg border-border bg-background pl-7 text-[12.5px] shadow-none md:text-[12.5px]"
+          inset="default"
+          // Both states reserve the same 36px for the clear button or the shortcut chip.
+          adornment="clearButton"
           focusFeedback={showFocusRing ? 'default' : 'border'}
           onPointerDown={() => setShowFocusRing(false)}
           // Leaving the app also blurs the field; coming back is not a new keyboard focus.
@@ -88,10 +93,21 @@ export function SettingsSearchField({
               searchInputRef?.current?.focus()
             }}
             aria-label={t('settings.search.clear', 'Clear search')}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2"
+            className="absolute right-1 top-1/2 size-5 -translate-y-1/2"
           >
             <X />
           </Button>
+        ) : searchHint ? (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center group-focus-within/settings-search:hidden"
+          >
+            <ShortcutKeyCombo
+              keys={searchHint.keys}
+              doubleTap={searchHint.doubleTap}
+              size="compact"
+            />
+          </span>
         ) : null}
       </div>
     </div>

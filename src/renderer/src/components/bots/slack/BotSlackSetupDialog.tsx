@@ -51,7 +51,7 @@ import {
   slackReconnectOffer,
   slackReconnectTitle
 } from './SlackReconnectStep'
-import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../orca-cloud-sign-in'
+import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../lany-cloud-sign-in'
 
 const SLACK = { id: 'slack', Icon: SlackIcon } as const
 

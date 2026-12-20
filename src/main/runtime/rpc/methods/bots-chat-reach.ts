@@ -1,15 +1,15 @@
 // Whether one of a bot's chats takes mail, is confirmed closed, or is unavailable/unverifiable.
 import type { Bot } from '../../../../shared/bot-types'
 import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
-import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
-import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+import { isOrcaSessionId } from '../../../../shared/agent-session/identity/lany-session-address'
+import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../orchestration/addressing/session-lineage/structured-session-lineage'
 import { structuredSessionMailReach } from '../../orchestration/mailbox/routing/structured-session-mail-address'
 import { isBotBackgroundRun } from '../../../bots/bot-background-run-records'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 
 export type BotChatMailReach =
   | { kind: 'reachable'; title: string | null; sessionId: string }
@@ -65,7 +65,7 @@ export function botChatMailReachNow(
   return { kind: 'reachable', title: live.conversationName ?? null, sessionId: live.sessionId }
 }
 
-/** One of a bot's chats that takes mail, by the id `orca bot chats` prints, with the session running
+/** One of a bot's chats that takes mail, by the id `lany bot chats` prints, with the session running
  *  it now (a /clear moves it on); null when the bot has no such chat or it was closed. */
 export async function botChatTakingMail(
   runtime: Pick<

@@ -6,33 +6,33 @@ export const AGENT_HOOK_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['agent', 'hooks', 'prepare-codex'],
     summary: "Prepare a WSL pane's Lany Agent-managed Codex home before a shell launch",
-    usage: 'orca agent hooks prepare-codex',
+    usage: 'lany agent hooks prepare-codex',
     allowedFlags: [...LOCAL_COMMAND_FLAGS]
   },
   {
     path: ['agent', 'hooks', 'status'],
     summary:
       'Show whether Lany Agent-managed agent status hooks are enabled locally and on SSH hosts',
-    usage: 'orca agent hooks status [--environment <name>] [--json]',
+    usage: 'lany agent hooks status [--environment <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     examples: [
-      'orca agent hooks status',
-      'orca agent hooks status --environment my-ssh-host',
-      'orca agent hooks status --json'
+      'lany agent hooks status',
+      'lany agent hooks status --environment my-ssh-host',
+      'lany agent hooks status --json'
     ]
   },
   {
     path: ['agent', 'hooks', 'off'],
     summary: 'Disable Lany Agent-managed agent status hooks and remove local hook entries',
-    usage: 'orca agent hooks off [--json]',
+    usage: 'lany agent hooks off [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS],
-    examples: ['orca agent hooks off']
+    examples: ['lany agent hooks off']
   },
   {
     path: ['agent', 'hooks', 'on'],
     summary: 'Enable Lany Agent-managed agent status hooks',
-    usage: 'orca agent hooks on [--json]',
+    usage: 'lany agent hooks on [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS],
-    examples: ['orca agent hooks on']
+    examples: ['lany agent hooks on']
   }
 ]

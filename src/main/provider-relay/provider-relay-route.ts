@@ -5,7 +5,7 @@ import {
 import { assertProviderSpawnAllowed } from '../startup/quit/host-shutdown-state'
 import { connectedRelayClient } from './provider-relay-connected-client'
 import type { DaemonClient } from '../daemon/transport/client/daemon-client'
-import { orcadProviderSpawnAdmission } from '../orcad/host-lifecycle/managed-stop/orcad-stop-terminal-admission'
+import { orcadProviderSpawnAdmission } from '../lanyd/host-lifecycle/managed-stop/lanyd-stop-terminal-admission'
 import type { ManagedProviderProcess } from '../provider-process/managed-provider-process'
 import { awaitProviderChildSpawn } from '../provider-process/provider-child'
 import { listKeptProviderRelays, providerRelayMayKeep } from './provider-relay-launch-inventory'

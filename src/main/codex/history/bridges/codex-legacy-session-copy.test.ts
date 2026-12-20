@@ -130,7 +130,7 @@ beforeEach(() => {
   systemHome = join(root, 'real-codex-home')
   sourcePath = join(systemHome, 'sessions', RELATIVE_PATH)
   copyPath = join(runtimeHome(), 'sessions', RELATIVE_PATH)
-  markerPath = join(runtimeHome(), '.orca-session-copies', `${RELATIVE_PATH}.json`)
+  markerPath = join(runtimeHome(), '.lany-session-copies', `${RELATIVE_PATH}.json`)
   renameHook.beforeAside = null
   renameHook.failAsideStat = false
   // A Codex that keeps thread-writer locks ran in both homes, and holds none now.
@@ -198,7 +198,7 @@ describe('legacy session copy swap', () => {
       onTestFinished(letGo)
       const blocked = lstatSync(blockedCopy)
       writeFile(
-        join(runtimeHome(), '.orca-session-copies', `${blockedRelative}.json`),
+        join(runtimeHome(), '.lany-session-copies', `${blockedRelative}.json`),
         JSON.stringify({
           sourcePath: blockedSource,
           sourceSize: blocked.size,
@@ -231,7 +231,7 @@ describe('legacy session copy swap', () => {
     truncateSync(largeSource, 65 * 1024 * 1024)
     const large = lstatSync(largeCopy)
     writeFile(
-      join(runtimeHome(), '.orca-session-copies', `${largeRelative}.json`),
+      join(runtimeHome(), '.lany-session-copies', `${largeRelative}.json`),
       JSON.stringify({
         sourcePath: largeSource,
         sourceSize: large.size,

@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { readCrewAssignmentIds } from './crew-query'
 import type { OrchestrationDb } from '../db/orchestration-db'
-import { currentRunCoordinatorOrcaSessionIdSql } from '../db/runs/run-coordinator-orca-session'
+import { currentRunCoordinatorOrcaSessionIdSql } from '../db/runs/run-coordinator-lany-session'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { potentiallyLiveRemoteAttachmentSql } from '../db/federation/remote-attachment-liveness'
 import {

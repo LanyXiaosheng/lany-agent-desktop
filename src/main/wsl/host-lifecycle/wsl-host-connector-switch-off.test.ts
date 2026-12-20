@@ -1,4 +1,4 @@
-// Decision 4 with the bridge offline: a connect already waiting out an idle-stopped orcad's exit
+// Decision 4 with the bridge offline: a connect already waiting out an idle-stopped lanyd's exit
 // when the WSL hosts switch turns off must not arm a liveness watch once the wait ends.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -16,7 +16,7 @@ const liveness = vi.hoisted(() => ({
   noteHolderExit: vi.fn(),
   isSettling: () => false
 }))
-vi.mock('../orcad/wsl-orcad-liveness-wiring', () => ({
+vi.mock('../lanyd/wsl-lanyd-liveness-wiring', () => ({
   createWslOrcadLivenessSupervisor: () => liveness
 }))
 vi.mock('../discovery/wsl-distro-holder', () => ({

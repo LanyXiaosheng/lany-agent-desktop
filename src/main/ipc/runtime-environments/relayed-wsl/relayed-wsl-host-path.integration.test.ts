@@ -16,7 +16,7 @@ import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runt
 import { RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/relay/mobile-desktop-relay-contract'
 import { relayedWslExecutionHost } from '../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 import { sendRemoteRuntimeRequestOnOwnSocket } from '../../../../shared/remote-runtime/requests/remote-runtime-request-own-socket'
-import { OrcaRuntimeService } from '../../../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../../../runtime/lany-runtime'
 import { defineMethod, defineStreamingMethod } from '../../../runtime/rpc/core'
 import { STATUS_METHODS } from '../../../runtime/rpc/methods/host-management/status'
 import { PAIRING_METHODS } from '../../../runtime/rpc/methods/pairing/pairing'
@@ -29,8 +29,8 @@ import {
 } from './relayed-wsl-host-connection'
 import { subscribeRelayedWslHost } from './relayed-wsl-host-calls'
 
-// The host is the desktop's own WSL orcad, so it mints this client's runtime child.
-vi.mock('../../../runtime/rpc/server/pairing/wsl-orcad-runtime-children', () => ({
+// The host is the desktop's own WSL lanyd, so it mints this client's runtime child.
+vi.mock('../../../runtime/rpc/server/pairing/wsl-lanyd-runtime-children', () => ({
   hostsRuntimeChildren: () => true
 }))
 

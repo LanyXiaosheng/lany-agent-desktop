@@ -5,7 +5,7 @@ import {
   persistSetupHookTrustApproval,
   type CreateSetupApproval
 } from '../../new-workspace/creation/setup-hook-trust'
-import type { OrcaHookTrustPrompt } from '../../components/hook-trust/OrcaHookTrustDrawer'
+import type { OrcaHookTrustPrompt } from '../../components/hook-trust/LanyHookTrustDrawer'
 import { useCallback, useLayoutEffect, useState } from 'react'
 import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
 import type { GitHubPreset, TaskResumeState } from '../mobile-tasks-view-state-types'

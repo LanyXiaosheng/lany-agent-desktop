@@ -19,7 +19,7 @@ import {
   type GoogleSetupChange
 } from '../../../google/google-setup-runs'
 import { rewriteGoogleSetupWaitingCard } from '../../../google/google-setup-chat-cards'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import { InvalidArgumentError } from '../core'
 import { setupChatOf } from './bots-setup-home'
 
@@ -121,7 +121,7 @@ export async function refuseClientDoneWithoutKey(
 export function requireUnchangedRun(botId: string, checked: GoogleSetupRun | null): void {
   if (checked && googleSetupRuns().get(botId)?.id !== checked.id) {
     throw new InvalidArgumentError(
-      'This Google setup changed while Lany Agent checked it. Run `orca bot google-setup show` and carry on from there.'
+      'This Google setup changed while Lany Agent checked it. Run `lany bot google-setup show` and carry on from there.'
     )
   }
 }

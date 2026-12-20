@@ -1,4 +1,4 @@
-import { test } from '../desktop/electron-fixtures/orca-app'
+import { test } from '../desktop/electron-fixtures/lany-app'
 import { expect } from '@stablyai/playwright-test'
 import {
   configureGoldenStubAgent,

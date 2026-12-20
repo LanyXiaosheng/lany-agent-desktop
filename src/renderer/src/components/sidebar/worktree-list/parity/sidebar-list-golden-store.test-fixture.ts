@@ -1,4 +1,4 @@
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../../shared/lany-profiles/constants'
 import type { Project, ProjectHostSetup } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { DetectedWorktree, Worktree } from '../../../../../../shared/worktree/types'
@@ -17,7 +17,7 @@ import {
 } from './sidebar-list-golden-factories.test-fixture'
 
 const orca = repo('orca', 'orca', { projectGroupId: 'pg-work' })
-const orcaSsh = repo('orca-ssh', 'orca', { connectionId: 'gpu-vm' })
+const orcaSsh = repo('lany-ssh', 'orca', { connectionId: 'gpu-vm' })
 const api = repo('api', 'api', { executionHostId: 'runtime:env-1' })
 const lab = repo('lab', 'lab', { projectGroupId: 'pg-nested' })
 const shared = repo('shared', 'shared')

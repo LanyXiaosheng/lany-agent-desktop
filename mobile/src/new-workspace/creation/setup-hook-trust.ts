@@ -1,4 +1,4 @@
-import type { PersistedTrustedOrcaHooks } from '../../../../src/shared/workspace-setup/orca-yaml-hook-types'
+import type { PersistedTrustedOrcaHooks } from '../../../../src/shared/workspace-setup/lany-yaml-hook-types'
 import {
   isOrcaHookContentApproved,
   isOrcaHookRepoIdOnSeveralHosts,
@@ -6,11 +6,11 @@ import {
   type OrcaHookTrustKind,
   withOrcaHookRepoAlwaysTrusted,
   withOrcaHookScriptConfirmed
-} from '../../../../src/shared/workspace-setup/hooks/orca-hook-trust-entries'
-import { EMPTY_ORCA_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/orca-hook-content-hash'
+} from '../../../../src/shared/workspace-setup/hooks/lany-hook-trust-entries'
+import { EMPTY_ORCA_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/lany-hook-content-hash'
 import type { SetupHooksCreateSource } from '../../../../src/shared/worktree/setup-hooks-create-source'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { OrcaHookTrustPrompt } from '../../components/hook-trust/OrcaHookTrustDrawer'
+import type { OrcaHookTrustPrompt } from '../../components/hook-trust/LanyHookTrustDrawer'
 import { taskUiStateWrite } from '../../tasks/screen-state/mobile-task-runtime-operations'
 import { repoSetupHooksRead } from './mobile-workspace-source-operations'
 
@@ -167,7 +167,7 @@ export function normalizeSetupHookTrust(
   return { ...setupTrust, contentHash, scriptContent }
 }
 
-// New hosts send setupConfig (orca.yaml setup plus defaultTabs commands); older ones only the effective setup script.
+// New hosts send setupConfig (lany.yaml setup plus defaultTabs commands); older ones only the effective setup script.
 export function readRepoHooksSetupCommand(reply: {
   hooks?: { scripts?: { setup?: string } } | null
   setupConfig?: { command: string } | null

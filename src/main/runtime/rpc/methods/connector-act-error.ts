@@ -34,7 +34,7 @@ export function requireCardCapability(
     throw proactive
       ? new ConnectorActError(
           'cloud_lacks_post_card',
-          "This connector service doesn't support cards on `orca slack post` yet. Nothing was posted."
+          "This connector service doesn't support cards on `lany slack post` yet. Nothing was posted."
         )
       : new ConnectorActError(
           'cloud_lacks_reply_card',
@@ -73,6 +73,6 @@ export function localConnectorTextOnly(
 export function localTextOnlyRefusal(source: ConnectorSource): ConnectorActError {
   return new ConnectorActError(
     'local_connector_text_only',
-    `Nothing was posted: in ${CONNECTOR_SOURCE_NAMES[source]}, \`orca bot reply\` takes --text and --file. Cards, buttons, reactions and line notes work in Slack, GitHub and Linear.`
+    `Nothing was posted: in ${CONNECTOR_SOURCE_NAMES[source]}, \`lany bot reply\` takes --text and --file. Cards, buttons, reactions and line notes work in Slack, GitHub and Linear.`
   )
 }

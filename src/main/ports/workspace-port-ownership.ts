@@ -11,7 +11,7 @@ import {
   LOCAL_EXECUTION_HOST_ID
 } from '../../shared/execution-host/execution-host'
 import { createRepoRowExecutionHostLookup } from '../../shared/execution-host/worktree-execution-host-resolution'
-import { parseLinuxStartTicks } from '../orcad/instance-lock/parse-linux-start-ticks'
+import { parseLinuxStartTicks } from '../lanyd/instance-lock/parse-linux-start-ticks'
 import { readAllWorktreeMetaForHost } from '../persistence/host-qualified-worktree-meta'
 import { isFolderRepo } from '../../shared/repository/repo-kind'
 import type {

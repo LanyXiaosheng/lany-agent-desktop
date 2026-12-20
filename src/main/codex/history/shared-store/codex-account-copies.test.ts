@@ -167,7 +167,7 @@ beforeEach(() => {
   home = join(root, 'codex-accounts', 'acct-1', 'home')
   store = join(root, 'codex')
   mkdirSync(home, { recursive: true })
-  writeFileSync(join(home, '.orca-managed-home'), 'acct-1\n')
+  writeFileSync(join(home, '.lany-managed-home'), 'acct-1\n')
 })
 
 afterEach(() => {
@@ -414,7 +414,7 @@ describe('cleanUpCodexAccountCopies', () => {
       Array.from({ length: 1000 }, (_, n) => [`old/${n}.jsonl`, `key-${n}`])
     )
     writeKeptCopies(home, { differs: many, oversized: [] })
-    const record = join(home, '.orca-history-copies-kept.json')
+    const record = join(home, '.lany-history-copies-kept.json')
     const added = join(home, '.orca-history-copies-kept.added.jsonl')
     const before = lstatSync(record)
     // An append torn by a crash: the next one still keeps its first note.
@@ -441,7 +441,7 @@ describe('cleanUpCodexAccountCopies', () => {
     put(storeFile(), LINE_1)
     put(conflictCopy(), LINE_1)
     const second = join(root, 'codex-accounts', 'acct-2', 'home')
-    put(join(second, '.orca-managed-home'), 'acct-2\n')
+    put(join(second, '.lany-managed-home'), 'acct-2\n')
     const budgets: number[] = []
 
     await run({
@@ -461,7 +461,7 @@ describe('cleanUpCodexAccountCopies', () => {
   })
 
   it('removes a notes file too large to be real, unread, so later notes are kept', () => {
-    truncateSync(put(join(home, '.orca-history-copies-kept.json'), ''), 300 * 1024 ** 2)
+    truncateSync(put(join(home, '.lany-history-copies-kept.json'), ''), 300 * 1024 ** 2)
     truncateSync(put(join(home, '.orca-history-copies-kept.added.jsonl'), ''), 300 * 1024 ** 2)
     const read: string[] = []
     lstatHook.beforeReadFile = (path) => read.push(path)
@@ -559,7 +559,7 @@ describe('cleanUpCodexAccountCopies', () => {
       chmodSync(locked, 0o000)
       writeKeptCopies(home, { differs: { 'old/a.jsonl': 'key-a' }, oversized: [] })
       writeOversizedCopies(home, [`sessions.orca-profile-merge/${otherThread(7)}`])
-      const notes = lstatSync(join(home, '.orca-history-copies-kept.json')).ino
+      const notes = lstatSync(join(home, '.lany-history-copies-kept.json')).ino
 
       try {
         listCodexAccountCopies({
@@ -576,7 +576,7 @@ describe('cleanUpCodexAccountCopies', () => {
       }
 
       expect(readKeptCopies(home).oversized).toEqual([])
-      expect(lstatSync(join(home, '.orca-history-copies-kept.json')).ino).toBe(notes)
+      expect(lstatSync(join(home, '.lany-history-copies-kept.json')).ino).toBe(notes)
     }
   )
 
@@ -627,7 +627,7 @@ describe('cleanUpCodexAccountCopies', () => {
 
   it('offers the oversized turn to the next home when the first remembers no such pair', async () => {
     const second = join(root, 'codex-accounts', 'acct-2', 'home')
-    put(join(second, '.orca-managed-home'), 'acct-2\n')
+    put(join(second, '.lany-managed-home'), 'acct-2\n')
     const turns: boolean[] = []
 
     await run({
@@ -782,7 +782,7 @@ describe('cleanUpCodexAccountCopies', () => {
   })
 
   it('touches nothing in a folder that is not a Lany Agent account home', async () => {
-    rmSync(join(home, '.orca-managed-home'))
+    rmSync(join(home, '.lany-managed-home'))
     put(storeFile(), LINE_1)
     const copy = put(conflictCopy(), LINE_1)
 

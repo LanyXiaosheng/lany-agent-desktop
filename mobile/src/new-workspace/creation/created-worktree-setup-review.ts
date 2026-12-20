@@ -1,10 +1,10 @@
-import type { PersistedTrustedOrcaHooks } from '../../../../src/shared/workspace-setup/orca-yaml-hook-types'
+import type { PersistedTrustedOrcaHooks } from '../../../../src/shared/workspace-setup/lany-yaml-hook-types'
 import {
   PROJECT_GROUP_FOLDER_SETUP_RUNTIME_CAPABILITY,
   WORKTREE_RUN_APPROVED_SETUP_RUNTIME_CAPABILITY
 } from '../../../../src/shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import type { SetupTrustMismatch } from '../../../../src/shared/worktree/create-types'
-import type { OrcaHookTrustPrompt } from '../../components/hook-trust/OrcaHookTrustDrawer'
+import type { OrcaHookTrustPrompt } from '../../components/hook-trust/LanyHookTrustDrawer'
 import { translate } from '../../i18n/mobile-i18n'
 import type { CreatedWorkspaceWarning } from '../../host-new-worktree-session-route'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -82,7 +82,7 @@ export async function runReviewedCreatedSetup(
       ? {
           text: translate(
             'newWorkspace.createdSetupReview.changedAgain',
-            "Setup didn't run: this workspace's orca.yaml changed again since you reviewed it."
+            "Setup didn't run: this workspace's lany.yaml changed again since you reviewed it."
           )
         }
       : undefined

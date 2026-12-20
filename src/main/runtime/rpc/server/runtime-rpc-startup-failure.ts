@@ -119,7 +119,7 @@ export function createRuntimeRpcStartupFailureDialogOptions(
     ),
     detail: translateMain(
       'runtimeRpc.startupFailure.detail',
-      'Lany Agent will continue to work, but commands such as orca status, orca terminal, and orchestration are unavailable for this session.\n\n{{guidance}}\n\nCause: {{cause}}',
+      'Lany Agent will continue to work, but commands such as lany status, lany terminal, and orchestration are unavailable for this session.\n\n{{guidance}}\n\nCause: {{cause}}',
       { cause, guidance: translateMain(key, fallback) }
     )
   }

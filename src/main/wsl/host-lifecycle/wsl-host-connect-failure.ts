@@ -1,15 +1,15 @@
 import { errorMessage } from '../../../shared/errors/error-message'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
-import { OrcadHostUnsupportedError } from '../../orcad/diagnostics/orcad-host-unavailable'
+import { OrcadHostUnsupportedError } from '../../lanyd/diagnostics/lanyd-host-unavailable'
 import {
   WslDistroNotRunningError,
   WslOrcadLaunchDeferredError
-} from '../orcad/wsl-orcad-connection-errors'
+} from '../lanyd/wsl-lanyd-connection-errors'
 import {
   OrcadManagedIdentityError,
   OrcadManagedPairingRejectedError
-} from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
-import { OrcadManagedPairingRepairFailedError } from '../../managed-server/lifecycle/orcad-managed-pairing-repair-failure'
+} from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
+import { OrcadManagedPairingRepairFailedError } from '../../managed-server/lifecycle/lanyd-managed-pairing-repair-failure'
 
 /**
  * Liveness keeps reconnecting a running host whose connect failed, so a call that met the failure

@@ -13,7 +13,7 @@ import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-ho
 import {
   getManagedOrcadSshTargetId,
   isMergedAwayExecutionHost
-} from '../../../../../shared/execution-host/managed-orcad-execution-host'
+} from '../../../../../shared/execution-host/managed-lanyd-execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { SshConnectionState } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { RuntimeEnvironmentStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
@@ -64,7 +64,7 @@ export function selectHasDefaultWorktreeHostChoice(state: AppState): boolean {
   })
 }
 
-/** Only managed-orcad relay fallback affects which route row is shown; ignore all other SSH status updates. */
+/** Only managed-lanyd relay fallback affects which route row is shown; ignore all other SSH status updates. */
 function selectRelayManagedSshTargetKey(state: AppState): string {
   const relayTargetIds: string[] = []
   for (const environment of state.runtimeEnvironments) {

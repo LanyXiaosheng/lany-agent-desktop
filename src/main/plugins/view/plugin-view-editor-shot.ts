@@ -117,7 +117,7 @@ export async function shootPluginEditor(
   // Why a copy: acts are real input, and a shot must never change the author's file.
   const scratchDir =
     acts && !params.inPlace
-      ? await mkdtemp(join(deps.shotScratchRoot?.() ?? tmpdir(), 'orca-editor-shot-'))
+      ? await mkdtemp(join(deps.shotScratchRoot?.() ?? tmpdir(), 'lany-editor-shot-'))
       : null
   const shotPath = scratchDir ? join(scratchDir, basename(filePath)) : filePath
   const captureId = randomUUID()
@@ -151,7 +151,7 @@ export async function shootPluginEditor(
         throw new PluginCliError('invalid_argument', reply.message, {
           reason: reply.code,
           nextSteps: [
-            `\`orca plugin logs ${pluginKey}\` shows what the editor reported; fix it, then shoot again.`
+            `\`lany plugin logs ${pluginKey}\` shows what the editor reported; fix it, then shoot again.`
           ]
         })
       }

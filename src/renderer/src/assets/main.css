@@ -5,6 +5,7 @@
 @import './terminal.css';
 @import './text-shimmer.css';
 @import './lany-theme.css';
+@import './lany-optics.css';
 @import '../../../shared/styles/scrollbar-sleek.css';
 
 @font-face {
@@ -307,6 +308,12 @@
   --divider-grab-reach: 7px;
   --divider-hover-delay: 200ms;
   --app-header-height: 36px;
+  /* The settings header row; clean mode matches it to the app header (42px). */
+  --settings-header-height: 48px;
+  /* The settings nav column; clean mode matches it to the app sidebar (244px). */
+  --settings-nav-width: 16rem;
+  /* The editorial column the settings pages read in. */
+  --settings-content-max-width: 42.5rem;
   /* The app-rail shell: header row, rail, list, right sidebar, gutter and status bar share the sidebar color;
      the workspace panel floats on it as a rounded card. */
   --shell-frame: var(--worktree-sidebar);
@@ -4327,6 +4334,11 @@ html.native-shell body > .status-bar-change-notice-card {
   animation: settings-shell-enter 180ms ease-out;
 }
 
+/* With the shell owning the window's top row, a slide-in would visibly detach the header from the titlebar edge. */
+[data-settings-owns-top-row] .settings-view-shell {
+  animation: none;
+}
+
 .settings-content-scroll {
   container: settings-content / inline-size scroll-state;
 }
@@ -4395,7 +4407,7 @@ html.native-shell body > .status-bar-change-notice-card {
 }
 
 .settings-view-shell > :not(aside) [data-settings-group-heading] {
-  font-size: var(--text-settings-heading);
+  font-size: var(--text-settings-detail);
 }
 
 .settings-view-shell > :not(aside) [data-settings-group-description] {

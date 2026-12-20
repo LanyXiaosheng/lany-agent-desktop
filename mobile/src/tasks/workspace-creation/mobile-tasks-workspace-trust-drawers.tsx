@@ -11,7 +11,7 @@ import { TASK_SECONDARY_DRAWER_Z_INDEX } from '../task-list/mobile-tasks-options
 import { setupSourceLabel } from '../repositories/mobile-tasks-repository-presentation'
 import { LIST_LEADING_INSET, ListGroup, ListRow } from '../../components/list/ListGroup'
 import { translate } from '../../i18n/mobile-i18n'
-import { OrcaHookTrustDrawer } from '../../components/hook-trust/OrcaHookTrustDrawer'
+import { OrcaHookTrustDrawer } from '../../components/hook-trust/LanyHookTrustDrawer'
 import type { CreateSetupApproval } from '../../new-workspace/creation/setup-hook-trust'
 import {
   createdSetupRunFailed,

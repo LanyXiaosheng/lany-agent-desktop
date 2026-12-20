@@ -8,8 +8,8 @@ import {
   orcadMigrationBlobIdentity,
   sameOrcadMigrationBlob,
   type OrcadMigrationBlobDescriptor
-} from '../../../../shared/orcad-migration/orcad-migration-blob-transfer'
-import type { OrcadMigrationBlobSource } from '../../../managed-server/migration/transfers/orcad-migration-blob-coordinator'
+} from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
+import type { OrcadMigrationBlobSource } from '../../../managed-server/migration/transfers/lanyd-migration-blob-coordinator'
 import { getHistoryRootWsl } from '../../../pty/history/terminal-history-paths'
 import { hashWorktreeId } from '../../../pty/history/terminal-history-id'
 import {
@@ -18,7 +18,7 @@ import {
   encodeOrcadMigrationShellHistoryHeader,
   orcadMigrationShellHistoryKey,
   shellHistoryFileName
-} from '../../migrating-orcad-catalog/terminal-history/orcad-migration-shell-history-format'
+} from '../../migrating-lanyd-catalog/terminal-history/lanyd-migration-shell-history-format'
 
 export type WslMoveShellHistoryWorktree = {
   /** UNC identity used by desktop history. */

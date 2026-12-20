@@ -1,8 +1,8 @@
 /**
- * Node module hooks for running a plugin's own tests in plain Node: `orca` and `orca/testing`
+ * Node module hooks for running a plugin's own tests in plain Node: `lany` and `lany/testing`
  * resolve to the files Lany Agent ships beside this one, and plugin sources (.ts, .tsx, .mts, .jsx) are
  * transpiled and resolved exactly as Lany Agent's build-less loader does, so a test runs the code Lany Agent
- * runs. Bundled to resources/plugins/declarative/orca-test-hooks.mjs (see orca-test-register.mjs).
+ * runs. Bundled to resources/plugins/declarative/lany-test-hooks.mjs (see lany-test-register.mjs).
  */
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -19,7 +19,7 @@ import { transformPluginSource } from '../source-loading/plugin-source-sucrase-t
 import {
   isOrcaSpecifier,
   pluginWorkerOrcaImportMessage
-} from '../workers/child-runtime/plugin-worker-orca-import'
+} from '../workers/child-runtime/plugin-worker-lany-import'
 
 type ResolveResult = { url: string; shortCircuit?: boolean; format?: string }
 type NextResolve = (specifier: string, context: ResolveContext) => Promise<ResolveResult>
@@ -32,10 +32,10 @@ type LoadResult = {
 type NextLoad = (url: string, context: unknown) => Promise<LoadResult>
 
 const ORCA_FILES: Record<string, string> = {
-  orca: './orca-runtime.mjs',
-  'orca/jsx-runtime': './orca-runtime.mjs',
-  'orca/jsx-dev-runtime': './orca-runtime.mjs',
-  'orca/testing': './orca-testing.mjs'
+  lany: './lany-runtime.mjs',
+  'lany/jsx-runtime': './lany-runtime.mjs',
+  'lany/jsx-dev-runtime': './lany-runtime.mjs',
+  'lany/testing': './lany-testing.mjs'
 }
 const SOURCE_EXTENSION = /\.(?:tsx?|mts|jsx)$/i
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/i
@@ -62,7 +62,7 @@ const isFile = (path: string): boolean => existsSync(path) && statSync(path).isF
 function workerEntryUrl(): string | null {
   try {
     const manifest = parseJsonWithoutByteOrderMark(
-      readFileSync(`${pluginRoot}${sep}orca-plugin.json`, 'utf8')
+      readFileSync(`${pluginRoot}${sep}lany-plugin.json`, 'utf8')
     )
     const main =
       typeof manifest === 'object' && manifest !== null && 'main' in manifest ? manifest.main : null
@@ -75,7 +75,7 @@ function workerEntryUrl(): string | null {
 }
 
 /** The worker's module graph: its files load and resolve as Lany Agent's worker host does, not as
- *  frame modules (Node resolution, packages allowed, `.ts`/`.mts` only, no `orca` at run time). */
+ *  frame modules (Node resolution, packages allowed, `.ts`/`.mts` only, no `lany` at run time). */
 const workerModules = new Set<string>()
 const workerEntry = workerEntryUrl()
 if (workerEntry) {
@@ -171,10 +171,10 @@ export async function load(url: string, context: unknown, nextLoad: NextLoad): P
   return { format: 'module', source: transpiled.code, shortCircuit: true }
 }
 
-// `orca plugin check` imports this bundle for its static editor check; Node's hooks ignore it.
+// `lany plugin check` imports this bundle for its static editor check; Node's hooks ignore it.
 export { checkPluginEditorEntry } from './plugin-editor-static-check'
 
-/** The same transform, for a Vite plugin (`orca plugin test` with the plugin's own vitest). */
+/** The same transform, for a Vite plugin (`lany plugin test` with the plugin's own vitest). */
 export function transformPluginSourceForTest(path: string, source: string): string {
   const transpiled = transpilePluginSource(path, source)
   if (!transpiled.ok) {

@@ -14,7 +14,7 @@ import {
   DesktopSecretsSealParamsSchema,
   DesktopSecretsUnsealParamsSchema
 } from '../../shared/backend/desktop-secrets-contract'
-import { createOrcadSecretStore } from '../orcad/credentials/orcad-secret-store'
+import { createOrcadSecretStore } from '../lanyd/credentials/lanyd-secret-store'
 import {
   CredentialDecryptionError,
   readStoredCredentialToken,

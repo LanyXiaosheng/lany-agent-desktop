@@ -30,12 +30,12 @@ import {
   restartHostOrcaUpdate,
   settleHostOrcaUpdate,
   type HostOrcaUpdate
-} from './host-orca-update'
-import { HostOrcaUpdateSheet } from './HostOrcaUpdateSheet'
+} from './host-lany-update'
+import { HostOrcaUpdateSheet } from './HostLanyUpdateSheet'
 import { HostServerUpdateFailedRow } from './HostServerUpdateFailedRow'
-import { hostOrcaUpdateKey } from './host-orca-update-transport'
-import { offeredOrcaVersion } from './host-orca-update-snapshot'
-import { useDueHostOrcaUpdateKeys, useHostOrcaUpdate } from './use-host-orca-update'
+import { hostOrcaUpdateKey } from './host-lany-update-transport'
+import { offeredOrcaVersion } from './host-lany-update-snapshot'
+import { useDueHostOrcaUpdateKeys, useHostOrcaUpdate } from './use-host-lany-update'
 import {
   environmentIdOf,
   relaysServerUpdates,
