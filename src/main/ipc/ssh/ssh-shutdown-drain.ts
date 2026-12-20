@@ -4,7 +4,7 @@ import {
   testConnectionProbes
 } from './ssh-connect-attempt-registry'
 import { connectionManager, portForwardManager } from './ssh-ipc-context'
-import { loadedManagedOrcadTunnels } from '../../managed-server/lifecycle/orcad-managed-loaded-state'
+import { loadedManagedOrcadTunnels } from '../../managed-server/lifecycle/lanyd-managed-loaded-state'
 import { closeAllPlainSshTerminals } from '../../ssh/plain-ssh-terminal/plain-ssh-terminal-sessions'
 
 // One absolute deadline bounds all phases, including connects stuck before their next cancellation checkpoint.

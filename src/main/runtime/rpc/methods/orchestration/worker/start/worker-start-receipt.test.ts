@@ -8,7 +8,7 @@ import { dispatchReportMailbox } from '../../../../../orchestration/workers/repo
 import { reportFailedWorkerStart } from '../../../../../orchestration/workers/turn-stops/failed-worker-start-report'
 import { settleRestartCutStart } from '../../../../../orchestration/workers/turn-stops/awaiting-worker-start-report'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../lany-runtime'
 import { GitCommandTimeoutError } from '../../../../../../../shared/git/commands/git-command-timeout'
 import { failWorkerStartWithReceipt } from './worker-start-receipt'
 import { TerminalHostCapError } from '../../../../../../../shared/terminal/pty/lifecycle/terminal-host-cap-refusal'
@@ -124,7 +124,7 @@ describe('a worker start cut before its agent ran', () => {
       lastError: expect.stringContaining(
         "Lany Agent refused the worker's terminal because this host is at its terminal limit (256 of 256 terminals in use)."
       ),
-      nextCommands: ['orca orchestration worker-list --terminal-state reclaimable --json']
+      nextCommands: ['lany orchestration worker-list --terminal-state reclaimable --json']
     })
     const mailbox = dispatchReportMailbox(db, db.getDispatchContextById(dispatch.id)!)
     const told = db

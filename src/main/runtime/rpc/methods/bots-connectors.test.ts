@@ -81,13 +81,13 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('orca bot connectors', () => {
+describe('lany bot connectors', () => {
   it.each([
     {
       state: 'a signed-in host with no linked bots',
       account: 'owner',
       linked: false,
-      note: 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `orca bot connectors --offer <slack|linear|github>` to link one.'
+      note: 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `lany bot connectors --offer <slack|linear|github>` to link one.'
     },
     {
       state: 'a signed-out host',

@@ -5,12 +5,12 @@ import {
   parseWslMoveCutover,
   type WslMoveCutover
 } from '../../../../shared/wsl-move/wsl-move-cutover'
-import { isRecord } from '../../../../shared/orcad-migration/orcad-migration-manifest-fields'
-import { assertOrcadMigrationManifestDigest } from '../../../orcad/migration/orcad-migration-manifest-digest'
+import { isRecord } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-fields'
+import { assertOrcadMigrationManifestDigest } from '../../../lanyd/migration/lanyd-migration-manifest-digest'
 import {
   createMigrationJournalDirectory,
   orderMigrationJournalChain
-} from '../../migrating-orcad-catalog/cutover-journals/migration-journal-directory'
+} from '../../migrating-lanyd-catalog/cutover-journals/migration-journal-directory'
 import { assertWslMoveManifestFits } from '../manifest-scope/wsl-move-manifest-budget'
 import {
   isWslMoveDesktopRewriteRegistryComplete,
@@ -33,7 +33,7 @@ export function onWslMoveJournalChange(listener: (userDataPath: string) => void)
 }
 
 const journals = createMigrationJournalDirectory({
-  directoryName: 'orcad-migration-cutovers-wsl',
+  directoryName: 'lanyd-migration-cutovers-wsl',
   // Journals embed catalog/session manifests; blobs use a separate channel.
   maxFileBytes: 16 * 1024 * 1024,
   parse: parseVerifiedWslMoveCutover,

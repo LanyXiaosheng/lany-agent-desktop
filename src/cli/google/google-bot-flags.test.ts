@@ -10,7 +10,7 @@ const OlderHostParams = z.object({ botId: z.string(), on: z.boolean() })
 
 // Hints name the invoked CLI; pin the default name.
 beforeEach(() => {
-  vi.stubEnv('ORCA_CLI_COMMAND', 'orca')
+  vi.stubEnv('ORCA_CLI_COMMAND', 'lany')
 })
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -51,7 +51,7 @@ function run(
   return { done: GOOGLE_HANDLERS['google bot']!(ctx), call }
 }
 
-describe('orca google bot', () => {
+describe('lany google bot', () => {
   it('sends --accounts as a list with Google on, and --on/--off without one', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const accounts = run({ accounts: ' Me@Work.com,me@gmail.com,me@work.com ' })
@@ -100,7 +100,7 @@ describe('orca google bot', () => {
     expect(widened.call).not.toHaveBeenCalled()
   })
 
-  it('names an agent with no chosen accounts plainly in orca google status', () => {
+  it('names an agent with no chosen accounts plainly in lany google status', () => {
     const status = formatGoogleStatus({
       client: null,
       accounts: [],
@@ -112,7 +112,7 @@ describe('orca google bot', () => {
     expect(status).toContain('Scout (no Google accounts chosen), CoS (every account)')
   })
 
-  it('marks the default in orca google status whatever the email case', () => {
+  it('marks the default in lany google status whatever the email case', () => {
     const status = formatGoogleStatus({
       client: null,
       accounts: [{ email: 'Me@Gmail.com', status: 'connected', services: [], connectedAt: 0 }],
@@ -121,7 +121,7 @@ describe('orca google bot', () => {
     })
     expect(status).toContain('Me@Gmail.com (default): connected')
   })
-  it('says Reconnect once for an ended account in orca google status', () => {
+  it('says Reconnect once for an ended account in lany google status', () => {
     const status = formatGoogleStatus({
       client: null,
       accounts: [
@@ -137,7 +137,7 @@ describe('orca google bot', () => {
       bots: []
     })
     expect(status).toContain(
-      'me@work.com: Reconnect. Google access ended (revoked, expired, or the password changed). Google said: Token has been expired or revoked. (invalid_grant). Run `orca google connect --account me@work.com`.'
+      'me@work.com: Reconnect. Google access ended (revoked, expired, or the password changed). Google said: Token has been expired or revoked. (invalid_grant). Run `lany google connect --account me@work.com`.'
     )
   })
 })

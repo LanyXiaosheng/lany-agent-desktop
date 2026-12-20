@@ -8,7 +8,7 @@ import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../shared/status-bar/status-b
 import { DEFAULT_WORKTREE_CARD_PROPERTIES } from '../../../../shared/worktree/row-display/card-properties'
 import { DEFAULT_LEFT_SIDEBAR_WIDTH } from '../../../../shared/ui-chrome/window-chrome-ui-state-parse'
 import { isMainWindow, isTabWindow } from '@/lib/workspace/ownership/window-ownership-client'
-import type { PersistedUIState } from '../../../../shared/orca-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '../../../../shared/lany-profiles/persisted-ui-state-types'
 
 export function hydratePersistedUIAfterStartupRead({
   persistedUI,

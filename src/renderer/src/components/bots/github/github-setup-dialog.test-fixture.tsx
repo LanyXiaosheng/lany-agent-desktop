@@ -7,7 +7,7 @@ import { stopAwaitingGitHub } from '@/lib/bot-github-state'
 import { cancelConnectorConnect } from '@/lib/connector-connect-state'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { makeRepo } from '../../worktree-jump/worktree-jump-palette-test-fixtures'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/lany-profiles/constants'
 import type { Bot } from '../../../../../shared/bot-types'
 import type {
   ConnectorGitHubInstallation,
@@ -112,7 +112,7 @@ export function stubGitHub(
         : {
             ok: true,
             value: {
-              installUrl: 'https://github.com/apps/orca-ide/installations/new',
+              installUrl: 'https://github.com/apps/lany-ide/installations/new',
               account,
               ...(accounts ? { accounts } : {}),
               installations,

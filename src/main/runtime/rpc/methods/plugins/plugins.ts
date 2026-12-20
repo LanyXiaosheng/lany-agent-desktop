@@ -267,7 +267,7 @@ export const PLUGIN_METHODS = [
     handler: async (params) => {
       const service = await requirePluginServiceReady()
       await service.whenReady()
-      // Why `cursor` even without `after`: `orca plugin dev watch` takes a baseline, then follows.
+      // Why `cursor` even without `after`: `lany plugin dev watch` takes a baseline, then follows.
       const { lines, cursor } = service.getLogsSince(params.pluginKey, params.after)
       return { pluginKey: params.pluginKey, lines, cursor }
     }

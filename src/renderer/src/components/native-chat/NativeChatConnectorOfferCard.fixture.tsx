@@ -99,7 +99,7 @@ export const githubConnectedGhSignedOut = defineFixture({
       state: async () => ({
         ok: true,
         value: {
-          installUrl: 'https://github.com/apps/orca-ide/installations/new',
+          installUrl: 'https://github.com/apps/lany-ide/installations/new',
           account: { userId: '42', login: 'cos-orca' },
           installations: [{ installationId: '1', accountLogin: 'stablyai', repositories: null }],
           defaultBotId: null,

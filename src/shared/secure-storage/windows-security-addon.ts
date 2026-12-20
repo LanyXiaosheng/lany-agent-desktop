@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { basename, dirname, isAbsolute, join, relative, toNamespacedPath } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type * as WindowsSecurityModule from '@orca/windows-security'
-import { ORCAD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/orcad-distribution/orcad-artifacts'
+import { ORCAD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/lanyd-distribution/lanyd-artifacts'
 import { isBunCompiledExecutable } from '../runtime/bun-compiled-executable'
 import { installSiblingDir } from '../runtime/install-sibling-require'
 
@@ -54,7 +54,7 @@ const requireFromHere = createRequire(
 
 let loaded: WindowsSecurity | { error: string } | null = null
 
-/** Load orcad’s staged binary at its slot root; desktop/CLI packages must resolve inside the app.
+/** Load lanyd’s staged binary at its slot root; desktop/CLI packages must resolve inside the app.
  * Bare package lookup could escape to C:\node_modules, which another local user can create. */
 export function loadWindowsSecurity(): WindowsSecurity | { error: string } {
   loaded ??= loadOnce()
@@ -235,7 +235,7 @@ function prepare(raw: RawWindowsSecurityBinding): WindowsSecurity {
         }
         return raw.dpapiProtectData(data)
       },
-      // Staged orcad binaries are loaded directly (.node) without index.js's hasNativeExport wrapper.
+      // Staged lanyd binaries are loaded directly (.node) without index.js's hasNativeExport wrapper.
       hasNativeExport: (name) =>
         typeof raw.hasNativeExport === 'function'
           ? raw.hasNativeExport(name)

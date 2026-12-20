@@ -16,7 +16,7 @@ import {
   makeRepo,
   testState
 } from '../persistence/persistence-test-harness'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../runtime/lany-runtime'
 import * as cleanupScan from '../ipc/workspace-cleanup/workspace-cleanup-scan'
 import { WorkspaceCleanupScanCancelledError } from '../ipc/workspace-cleanup/workspace-cleanup-scan-primitives'
 import * as spaceAnalysis from '../workspaces/space-analysis/workspace-space-analysis'

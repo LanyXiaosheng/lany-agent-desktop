@@ -10,7 +10,7 @@ import {
   hydrateShellPath,
   type HydrationResult
 } from '../../../../startup/shell-environment/hydrate-shell-path'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../lany-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import { PREFLIGHT_METHODS } from './preflight'
 

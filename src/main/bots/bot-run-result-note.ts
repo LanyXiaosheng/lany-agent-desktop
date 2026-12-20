@@ -4,8 +4,8 @@ import type { AgentMessageSource } from '../../shared/agent-session/journal/agen
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+} from '../../shared/agent-session/identity/lany-session-address'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type { AutomationBotTarget } from '../../shared/automations/automation-definition'
 import { hasAutomationSchedule } from '../../shared/automation-event-triggers'
 import {
@@ -14,7 +14,7 @@ import {
   makeAutomationResultNote,
   type AutomationResultNote
 } from '../../shared/bots/bot-automation-result-note'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
+import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
 import { requireStructuredHost, type runtimeBotChats } from './bot-chat-session'
 import type { Bot } from '../../shared/bot-types'
 import type { BotRunResult } from './bot-run-results'
@@ -29,7 +29,7 @@ import {
   hostNotSignedIn,
   serverSignInSteps,
   type OrcaSignInServer
-} from '../../shared/bots/host-orca-sign-in'
+} from '../../shared/bots/host-lany-sign-in'
 import type { BotRunUnavailable } from './bot-run-turn-watch'
 import type { ConversationKey } from '../external-conversations/external-conversation-types'
 import { localReplyAccount } from '../external-conversations/local-connector-replies'

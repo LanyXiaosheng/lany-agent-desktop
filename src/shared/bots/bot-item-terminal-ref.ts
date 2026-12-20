@@ -1,4 +1,4 @@
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../agent-session/identity/orca-session-address-prefix'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../agent-session/identity/lany-session-address-prefix'
 import { isTerminalHandle } from '../terminal/terminal-handle-prefix'
 
 const TERMINAL_PREFIX = 'terminal:'
@@ -25,7 +25,7 @@ export function terminalWorkerTargetOfRef(ref: string): string | null {
 }
 
 export function terminalWorkerStartCommand(handle: string, item: number | string = '<n>'): string {
-  return `orca orchestration worker-start --terminal ${handle} --item ${item} --spec '...'`
+  return `lany orchestration worker-start --terminal ${handle} --item ${item} --spec '...'`
 }
 
 export function terminalItemLinkRefusal(handle: string, item: number | string = '<n>'): string {

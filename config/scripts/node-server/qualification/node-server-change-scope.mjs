@@ -7,13 +7,13 @@ import { classifyNativeCompatChanges } from './node-server-native-compat-scope.m
 
 const ROOT = resolve(import.meta.dirname, '../../../..')
 const BUILD_SCRIPTS = [
-  'config/scripts/orcad-distribution/prebuilds/build-orcad-node.mjs',
-  'config/scripts/orcad-distribution/prebuilds/server-build-target.mjs',
-  'config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs',
-  'config/scripts/orcad-distribution/server-bundle/build-orcad.mjs',
-  'config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs',
-  'config/scripts/orcad-distribution/prebuilds/orcad-windows-prebuild-cache.mjs',
-  'config/scripts/orcad-distribution/prebuilds/orcad-prebuild-smoke-child.cjs',
+  'config/scripts/lanyd-distribution/prebuilds/build-lanyd-node.mjs',
+  'config/scripts/lanyd-distribution/prebuilds/server-build-target.mjs',
+  'config/scripts/lanyd-distribution/prebuilds/pinned-node-downloads.mjs',
+  'config/scripts/lanyd-distribution/server-bundle/build-lanyd.mjs',
+  'config/scripts/lanyd-distribution/prebuilds/build-lanyd-prebuilds.mjs',
+  'config/scripts/lanyd-distribution/prebuilds/lanyd-windows-prebuild-cache.mjs',
+  'config/scripts/lanyd-distribution/prebuilds/lanyd-prebuild-smoke-child.cjs',
   'config/scripts/native-build/windows/build-windows-process-tree-addon.mjs',
   'config/scripts/native-build/windows/build-windows-cli-launcher.mjs',
   'config/scripts/native-build/windows/build-windows-security-addon.mjs',
@@ -52,11 +52,11 @@ const ALWAYS_PREFIXES = [
   '.github/actions/restore-pnpm-verification/',
   '.github/actions/prepare-headless-compiler/',
   '.github/actions/prepare-native-runtime/',
-  '.github/actions/prepare-orcad-prebuilds/',
+  '.github/actions/prepare-lanyd-prebuilds/',
   // These areas also contain worker paths and fixtures opened without an import.
   'src/main/persistence/',
   'src/main/sqlite/',
-  'src/main/orcad/',
+  'src/main/lanyd/',
   'src/main/runtime/',
   'src/main/claude/',
   'src/main/daemon/pty-subprocess/conpty-startup-input-reader.ts',
@@ -97,7 +97,7 @@ export async function collectNodeServerInputs({ root = ROOT, entryPoints } = {})
     { createWorkspaceSourceResolver }
   ] = await Promise.all([
     import('esbuild'),
-    import('../../orcad-distribution/server-bundle/orcad-entry-build.mjs'),
+    import('../../lanyd-distribution/server-bundle/lanyd-entry-build.mjs'),
     import('../../workspace/source-exports/workspace-source-exports.mjs')
   ])
   const workspace = createWorkspaceSourceResolver(root)
@@ -115,7 +115,7 @@ export async function collectNodeServerInputs({ root = ROOT, entryPoints } = {})
       })
     }
   }
-  // General src/main/ bundle/boot regressions are covered by pr.yml's orcad terminal smoke;
+  // General src/main/ bundle/boot regressions are covered by pr.yml's lanyd terminal smoke;
   // trace the launcher, child workers, build scripts, and node-server test suites here.
   const entries = entryPoints ?? [
     ORCAD_LAUNCHER_ENTRY_POINT,
@@ -185,7 +185,7 @@ export async function classifyNodeServerChanges(
     (file) =>
       ALWAYS_FILES.has(file) ||
       (ALWAYS_PREFIXES.some((prefix) => file.startsWith(prefix)) && !isSourceUnitTest(file)) ||
-      /^config\/scripts\/(?:release\/workflow-contracts\/|orcad-distribution\/qualification\/)?(?:orcad-distribution\/prebuilds\/|orcad-distribution\/template\/|orcad-distribution\/server-bundle\/|orcad-distribution\/qualification\/)?(?:test-runtime\/environment\/)?[^/]*orcad[^/]*$/.test(
+      /^config\/scripts\/(?:release\/workflow-contracts\/|lanyd-distribution\/qualification\/)?(?:lanyd-distribution\/prebuilds\/|lanyd-distribution\/template\/|lanyd-distribution\/server-bundle\/|lanyd-distribution\/qualification\/)?(?:test-runtime\/environment\/)?[^/]*lanyd[^/]*$/.test(
         file
       ) ||
       selectors.some((selector) => file.includes(selector))

@@ -1,4 +1,4 @@
-import type { OrcaVmRecipeLifecycleMode } from '../../workspace-setup/orca-yaml-hook-types'
+import type { OrcaVmRecipeLifecycleMode } from '../../workspace-setup/lany-yaml-hook-types'
 import { formatEphemeralVmRecipeTimeout } from './ephemeral-vm-recipe-timeouts'
 
 // One English table for ephemeral VM failures: main builds the wire/persisted English, the renderer translates by code.
@@ -29,7 +29,7 @@ export const EPHEMERAL_VM_FAILURE_COPY = {
   resumeExited: 'Resume exited with code {{exitCode}}.',
   resumeExitedWithoutCode: 'Resume exited with code unknown.',
   recipeTimedOut:
-    'The recipe {{mode}} step did not finish within {{timeout}}, so Lany Agent stopped it. Check the recipe output, or raise timeoutSeconds in orca.yaml if it needs longer.',
+    'The recipe {{mode}} step did not finish within {{timeout}}, so Lany Agent stopped it. Check the recipe output, or raise timeoutSeconds in lany.yaml if it needs longer.',
   destroyExited: 'Destroy exited with code {{exitCode}}.',
   destroyExitedWithoutCode: 'Destroy exited with code unknown.',
   destroyFailed: 'Destroy failed.',

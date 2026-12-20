@@ -76,8 +76,8 @@ import { publishShellKeyboardSource } from '../src/platform/keyboard/keyboard-oc
 import { startKeepingArrowKeysInTextFields } from '../src/platform/keyboard/text-field-arrow-keys.web'
 // Select the page-client provider explicitly; the builder aliases extensionless screen imports to this same web module.
 import { RpcClientProvider } from '../src/transport/connection/client-context.web'
-import { OrcaQueryProvider } from '../src/query/orca-query-provider.web'
-import { createOrcaQueryClient } from '../src/query/orca-query-client'
+import { OrcaQueryProvider } from '../src/query/lany-query-provider.web'
+import { createOrcaQueryClient } from '../src/query/lany-query-client'
 import {
   awaitFirstPaintRestore,
   startPageQueryPersistence

@@ -1,6 +1,6 @@
 import type { RuntimePtyWorktreeRecord } from '../../../terminal/records/runtime-terminal-state-records'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
 import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '../../../../../shared/worktree/id'
@@ -8,7 +8,7 @@ import {
   getAppEnvironment,
   hasAppEnvironment
 } from '../../../../../shared/app-lifecycle/app-environment'
-import { skipsLinuxOrcaCliRename } from '../../../../../shared/cli/orca-cli-command-name'
+import { skipsLinuxOrcaCliRename } from '../../../../../shared/cli/lany-cli-command-name'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
 import {
@@ -17,19 +17,19 @@ import {
   structuredWorkerSession
 } from '../../terminal-authority/structured-sessions/structured-worker-authority'
 
-export type OrchestrationCliCommand = 'orca' | 'orca-dev' | 'orca-ide'
+export type OrchestrationCliCommand = 'lany' | 'lany-dev' | 'lany-ide'
 
-/** Dev builds run the CLI as `orca-dev`; a packaged app, or a process with no app, must not advertise it. */
+/** Dev builds run the CLI as `lany-dev`; a packaged app, or a process with no app, must not advertise it. */
 export function runtimeOrchestrationCliCommand(): OrchestrationCliCommand | undefined {
-  return hasAppEnvironment() && !getAppEnvironment().isPackaged() ? 'orca-dev' : undefined
+  return hasAppEnvironment() && !getAppEnvironment().isPackaged() ? 'lany-dev' : undefined
 }
 
 function nativeHostOrchestrationCliCommand(
   hostPlatform: NodeJS.Platform = process.platform,
   skipLinuxRename: boolean = skipsLinuxOrcaCliRename(false)
-): 'orca' | 'orca-ide' {
-  // GNOME's screen reader installs `/usr/bin/orca` on Linux desktops; headless Linux servers keep `orca`.
-  return hostPlatform === 'linux' && !skipLinuxRename ? 'orca-ide' : 'orca'
+): 'lany' | 'lany-ide' {
+  // GNOME's screen reader installs `/usr/bin/lany` on Linux desktops; headless Linux servers keep `orca`.
+  return hostPlatform === 'linux' && !skipLinuxRename ? 'lany-ide' : 'lany'
 }
 
 /** What a local, non-WSL terminal is told to run; a structured session is always one. */
@@ -54,13 +54,13 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   skipLinuxRename?: boolean
 }): OrchestrationCliCommand {
   if (args.connectionId) {
-    return 'orca'
+    return 'lany'
   }
   if (args.runtimeCliCommand) {
     return args.runtimeCliCommand
   }
   if (args.isWsl === true) {
-    return 'orca-ide'
+    return 'lany-ide'
   }
   const hostCliCommand = nativeHostOrchestrationCliCommand(args.hostPlatform, args.skipLinuxRename)
   if (args.isWsl !== null && args.isWsl !== undefined) {
@@ -68,11 +68,11 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   }
   const projectRuntime = args.getProjectRuntime?.()
   if (projectRuntime?.status === 'resolved' && projectRuntime.runtime.kind === 'wsl') {
-    return 'orca-ide'
+    return 'lany-ide'
   }
 
   const worktreePath = splitWorktreeIdForFilesystem(args.worktreeId)?.worktreePath
-  return worktreePath && isWslUncPath(worktreePath) ? 'orca-ide' : hostCliCommand
+  return worktreePath && isWslUncPath(worktreePath) ? 'lany-ide' : hostCliCommand
 }
 
 export type OrchestrationCliTarget = {
@@ -200,13 +200,13 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
   const terminalAgent = pty.foregroundAgent ?? pty.launchAgent ?? pty.launchCommandAgent
   return {
     cliCommand,
-    // Native means this host, not SSH or WSL; dev builds name every pane orca-dev, so WSL is resolved without it.
+    // Native means this host, not SSH or WSL; dev builds name every pane lany-dev, so WSL is resolved without it.
     runsOnNativeWindows:
       process.platform === 'win32' &&
       !pty.connectionId &&
-      (cliCommand === 'orca-dev'
+      (cliCommand === 'lany-dev'
         ? resolveTerminalOrchestrationCliCommand(terminal)
-        : cliCommand) === 'orca',
+        : cliCommand) === 'lany',
     ...(terminalAgent
       ? { agent: terminalAgent, runsInAntigravity: terminalAgent === 'antigravity' }
       : {})

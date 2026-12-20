@@ -2,10 +2,10 @@
 import type {
   OrcadManagedConversionResult,
   OrcadManagedDeployResult
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+} from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { HostServerOnConnectResult } from './ssh-host-server-on-connect'
-import { classifyOrcadHostUnavailable } from '../../orcad/diagnostics/orcad-host-unavailable'
+import { classifyOrcadHostUnavailable } from '../../lanyd/diagnostics/lanyd-host-unavailable'
 
 export type HostServerConnectEvent =
   | {

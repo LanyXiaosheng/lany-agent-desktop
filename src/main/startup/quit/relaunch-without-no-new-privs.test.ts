@@ -78,9 +78,9 @@ afterEach(() => {
 
 it.each<[NodeJS.Platform, Electron.RelaunchOptions?]>([
   ['darwin'],
-  ['win32', { execPath: 'C:\\Orca\\Orca.exe', args: ['--admin'] }]
+  ['win32', { execPath: 'C:\\Orca\\Lany.exe', args: ['--admin'] }]
 ])('keeps app.relaunch on %s', (platform, options) => {
-  simulate(platform, `${MOUNT}/orca-ide`, { APPIMAGE: '/home/u/orca.AppImage' })
+  simulate(platform, `${MOUNT}/lany-ide`, { APPIMAGE: '/home/u/orca.AppImage' })
   relaunch.mockReturnValue(false)
 
   expect(relaunchWithoutNoNewPrivs(options)).toBe(false)
@@ -108,13 +108,13 @@ describe.skipIf(process.platform !== 'linux')('Linux', () => {
 
   beforeEach(() => {
     appImage = join(scratch, 'orca.AppImage')
-    installed = join(scratch, 'opt', 'Lany Agent', 'orca-ide')
+    installed = join(scratch, 'opt', 'Lany Agent', 'lany-ide')
     output = join(scratch, 'relaunched')
     thisProcessPidFile = join(scratch, 'this-process.pid')
-    // Stands in for orca-provider-exec exec'd in place in this Lany Agent process: the helper runs as the
+    // Stands in for lany-provider-exec exec'd in place in this Lany Agent process: the helper runs as the
     // child of a stand-in process whose own parent never reaps it, so it stays a zombie once killed.
     mkdirSync(join(scratch, 'bin'))
-    fdClosingExec = join(scratch, 'bin', 'orca-provider-exec')
+    fdClosingExec = join(scratch, 'bin', 'lany-provider-exec')
     Object.defineProperty(process, 'resourcesPath', { value: scratch, configurable: true })
     writeRecorder(appImage)
     writeRecorder(installed)
@@ -147,7 +147,7 @@ describe.skipIf(process.platform !== 'linux')('Linux', () => {
   }
 
   it('runs a FUSE-mounted AppImage file through the fd-closing exec with the original args and a clean env only after this process exits', async () => {
-    simulate('linux', `${MOUNT}/orca-ide`, {
+    simulate('linux', `${MOUNT}/lany-ide`, {
       APPIMAGE: appImage,
       APPDIR: MOUNT,
       PATH: `${MOUNT}/usr/bin:/usr/bin:/bin`
@@ -203,7 +203,7 @@ describe.skipIf(process.platform !== 'linux')('Linux', () => {
     expect(relaunch).toHaveBeenCalledExactlyOnceWith(undefined)
 
     relaunch.mockClear()
-    simulate('linux', `${MOUNT}/orca-ide`, { APPIMAGE: appImage })
+    simulate('linux', `${MOUNT}/lany-ide`, { APPIMAGE: appImage })
     expect(relaunchWithoutNoNewPrivs()).toBe(false)
     expect(relaunch).not.toHaveBeenCalled()
   })

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   createOrcaSessionId,
   formatOrcaSessionAddress
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../shared/agent-session/identity/lany-session-address'
 import type { AgentSessionExecutionLocation } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { OrchestrationDb } from '../../db/orchestration-db'
@@ -156,7 +156,7 @@ describe('post-reply idle-stop dedupe for open chat workers', () => {
     completeTurn(reporter, 'turn-user')
     expect(stopEscalations()).toEqual([])
 
-    // Second coordinator message answered via threaded reply (orca orchestration reply / --thread-id).
+    // Second coordinator message answered via threaded reply (lany orchestration reply / --thread-id).
     const followUp = sendCoordinatorMail('step 2')
     db.insertMessage({
       from: `dispatch:${dispatchId}`,

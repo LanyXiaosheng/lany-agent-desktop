@@ -1,6 +1,6 @@
 import { isOrchestrationRetryRequestId } from '../../../../../shared/orchestration/orchestration-retry-request-id'
 import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../lany-runtime'
 import type { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import { retryNotReplayable } from '../../../orchestration/db/mutation-receipts/replay-only-request'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
@@ -58,7 +58,7 @@ async function refuseUnsupportedFreshAgentSend(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Lany Agent host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.orcaSessionId} is a terminal agent. This Lany Agent host can't send to terminal agents by ID yet; message it with \`lany orchestration send\` to its terminal handle, which \`lany agent show\` lists. Nothing was sent.`
     )
   }
 }

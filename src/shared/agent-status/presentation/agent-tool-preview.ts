@@ -1,5 +1,5 @@
 import { CODEX_ASYNC_QUESTION_TOOL } from '../../native-chat/input/questions/codex-async-question-input'
-import { orcaCliDisplayToolInput } from '../../cli/orca-cli-display-command'
+import { orcaCliDisplayToolInput } from '../../cli/lany-cli-display-command'
 
 // Share the `tool: input` line across agent rows, child rows and activity threads.
 

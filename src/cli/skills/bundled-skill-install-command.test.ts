@@ -24,10 +24,10 @@ vi.mock('../../main/skills/bundled-skill-install/bundled-skill-local-host', () =
 
 const HOME = '/fixture-home'
 const PROFILE = `${HOME}/orca-profile`
-const NAME = 'orca-computer-use'
+const NAME = 'lany-computer-use'
 const SHARED = `${HOME}/.agents/skills/${NAME}`
 const CLAUDE = `${HOME}/.claude/skills/${NAME}`
-const BACKUP = `${HOME}/.agents/.orca-skill-backups/${NAME}-backup`
+const BACKUP = `${HOME}/.agents/.lany-skill-backups/${NAME}-backup`
 const FORMER = `${HOME}/.agents/skills/computer-use`
 const RELEASED_FOLDER = {
   kind: 'folder',

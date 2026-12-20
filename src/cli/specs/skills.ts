@@ -7,57 +7,57 @@ const SKILL_UPDATE_NOTE =
   'A copy with extra files or other differences may be skipped.'
 const SKILL_REPLACE_NOTE =
   'Use --force to replace skipped copies where possible. ' +
-  'Lany Agent moves each copy it replaces, including any extra files, to ~/.agents/.orca-skill-backups first, ' +
+  'Lany Agent moves each copy it replaces, including any extra files, to ~/.agents/.lany-skill-backups first, ' +
   'and prints where each one went.'
 
 export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'installed'],
     summary: 'List installed skill selectors',
-    usage: 'orca skills installed [--json]',
+    usage: 'lany skills installed [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       'Lists discovery IDs and names without reading skill contents into the CLI.',
       'Package metadata is validated when the selected skills are shared.',
-      'Use an exact ID or an unambiguous name with `orca skills share --skill <selector>`.'
+      'Use an exact ID or an unambiguous name with `lany skills share --skill <selector>`.'
     ]
   },
   {
     path: ['skills', 'share'],
     summary: 'Publish explicitly selected installed skills behind one unlisted link',
     usage:
-      'orca skills share --skill <selector> [--skill <selector> ...] --bundle-name <name> ' +
+      'lany skills share --skill <selector> [--skill <selector> ...] --bundle-name <name> ' +
       '[--release-notes <text>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'skill', 'bundle-name', 'release-notes'],
     repeatableFlags: ['skill'],
     notes: [
       'Requires the default-off permission in Settings → Share Skills.',
       'The bundle name may be human-readable; Lany Agent converts it to a portable lowercase package name.',
-      'Selectors are exact discovery IDs or unambiguous names from `orca skills installed`.',
+      'Selectors are exact discovery IDs or unambiguous names from `lany skills installed`.',
       'Only discovered skill directories can be selected; arbitrary paths and --all are not supported.',
       'The resulting link is unlisted. Anyone with it can inspect and install the bundle.'
     ],
     examples: [
-      'orca skills share --skill frontend --bundle-name "Frontend Skills"',
-      'orca skills share --skill frontend --skill testing --bundle-name "Team Toolkit" --json'
+      'lany skills share --skill frontend --bundle-name "Frontend Skills"',
+      'lany skills share --skill frontend --skill testing --bundle-name "Team Toolkit" --json'
     ]
   },
   {
     path: ['skills', 'list'],
     summary: 'List version-matched skill guides bundled with this Lany Agent CLI',
-    usage: 'orca skills list [--json]',
+    usage: 'lany skills list [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       'Reads bundled guide metadata locally without contacting the Lany Agent runtime.',
       'With --json, prints a topics array of canonical names and one-line descriptions.',
-      'Use `orca skills get <name>` for the compact guide, `--full` for its full reference package, or `orca skills install` to install skills.'
+      'Use `lany skills get <name>` for the compact guide, `--full` for its full reference package, or `lany skills install` to install skills.'
     ]
   },
   {
     path: ['skills', 'get'],
     aliases: [['skills', 'show']],
     summary: 'Print a version-matched skill guide as Markdown',
-    usage: 'orca skills get <topic> [--full | --reference <name>] [--json]',
+    usage: 'lany skills get <topic> [--full | --reference <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'topic', 'full', 'reference', 'references'],
     positionalArgs: ['topic'],
     notes: [
@@ -68,17 +68,17 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
       'Use --json for a deterministic object containing canonical topic metadata and content.'
     ],
     examples: [
-      'orca skills get orca-cli',
-      'orca skills get orchestration --full',
-      'orca skills get orchestration --references',
-      'orca skills get orchestration --reference recovery-and-cleanup'
+      'lany skills get lany-cli',
+      'lany skills get orchestration --full',
+      'lany skills get orchestration --references',
+      'lany skills get orchestration --reference recovery-and-cleanup'
     ]
   },
   {
     path: ['skills', 'install'],
     summary: 'Install bundled Lany Agent skills on this machine',
     usage:
-      'orca skills install [--skill <name>]... [--all] [--agent <name>[,<name>]] ' +
+      'lany skills install [--skill <name>]... [--all] [--agent <name>[,<name>]] ' +
       '[--local] [--force] [--dry-run] [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'skill', 'all', 'agent', 'local', 'force', 'dry-run'],
     repeatableFlags: ['skill'],
@@ -100,35 +100,35 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
       'Omit --skill and --all to list installable skill names.'
     ],
     examples: [
-      'orca skills install --skill orca-cli --skill orchestration',
-      'orca skills install --skill orca-cli --local',
-      'orca skills install --skill orca-cli --agent claude,codex',
-      'orca skills install --all --dry-run'
+      'lany skills install --skill lany-cli --skill orchestration',
+      'lany skills install --skill lany-cli --local',
+      'lany skills install --skill lany-cli --agent claude,codex',
+      'lany skills install --all --dry-run'
     ]
   },
   {
     path: ['skills', 'update'],
     summary: 'Update Lany Agent skills to the version this Lany Agent build ships',
     usage:
-      'orca skills update [--skill <name>]... [--all] [--agent <name>[,<name>]] ' +
+      'lany skills update [--skill <name>]... [--all] [--agent <name>[,<name>]] ' +
       '[--local] [--force] [--dry-run] [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'skill', 'all', 'agent', 'local', 'force', 'dry-run'],
     repeatableFlags: ['skill'],
     notes: [
-      'Runs the same planner as `orca skills install`, but only at locations that already ' +
+      'Runs the same planner as `lany skills install`, but only at locations that already ' +
         'hold the skill; it never adds a skill, or an existing skill for another agent.',
       SKILL_UPDATE_NOTE,
       SKILL_REPLACE_NOTE,
-      'Use `orca skills install` to add a skill for a newly detected agent.',
+      'Use `lany skills install` to add a skill for a newly detected agent.',
       'Updates the global install by default. Use --local to update the current project.',
       'Use --dry-run to print what would change and the plan digest without writing.',
       'With --json, both dry runs and real runs print the plan, and real runs the result.',
       'Omit --skill and --all to list updatable skill names.'
     ],
     examples: [
-      'orca skills update --all',
-      'orca skills update --skill orca-cli --dry-run',
-      'orca skills update --all --force'
+      'lany skills update --all',
+      'lany skills update --skill lany-cli --dry-run',
+      'lany skills update --all --force'
     ]
   }
 ]

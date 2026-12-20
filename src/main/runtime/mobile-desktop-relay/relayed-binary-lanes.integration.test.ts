@@ -22,7 +22,7 @@ import {
   type TerminalStreamFrame
 } from '../../../shared/terminal/stream/terminal-stream-protocol'
 import { setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { OrcaRuntimeService } from '../orca-runtime'
+import { OrcaRuntimeService } from '../lany-runtime'
 import { defineMethod, defineStreamingMethod } from '../rpc/core'
 import { STATUS_METHODS } from '../rpc/methods/host-management/status'
 import { PAIRING_METHODS } from '../rpc/methods/pairing/pairing'
@@ -31,8 +31,8 @@ import { OrcaRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import type { MobileDesktopRelayHosts } from './mobile-desktop-relay-hosts'
 import { connectPhone, pair, TARGET } from './mobile-desktop-relay-phone.test-fixture'
 
-// The host is this desktop's own WSL orcad, so it mints the client's runtime child.
-vi.mock('../rpc/server/pairing/wsl-orcad-runtime-children', () => ({
+// The host is this desktop's own WSL lanyd, so it mints the client's runtime child.
+vi.mock('../rpc/server/pairing/wsl-lanyd-runtime-children', () => ({
   hostsRuntimeChildren: () => true
 }))
 

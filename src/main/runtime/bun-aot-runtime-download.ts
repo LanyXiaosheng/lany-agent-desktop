@@ -56,7 +56,7 @@ export function bunAotRuntimeInstallPath(
   platform: NodeJS.Platform = process.platform
 ): string {
   const exeSuffix = platform === 'win32' ? '.exe' : ''
-  return join(userDataPath, 'runtime', 'bun-aot', appVersion, `orca-runtime${exeSuffix}`)
+  return join(userDataPath, 'runtime', 'bun-aot', appVersion, `lany-runtime${exeSuffix}`)
 }
 
 export function bunAotCliEnabledMarkerPath(userDataPath: string, appVersion: string): string {

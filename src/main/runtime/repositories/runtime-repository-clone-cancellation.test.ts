@@ -108,14 +108,14 @@ it('stops the owning device’s stalled Git clone before releasing its destinati
     ])
     await expect(controller.cancelForDevice('phone-b', 'clone-a')).resolves.toBe(false)
     expect(
-      (await readdir(parent)).filter((entry) => entry.startsWith('.orca-clone-'))
+      (await readdir(parent)).filter((entry) => entry.startsWith('.lany-clone-'))
     ).toHaveLength(1)
 
     await expect(controller.cancelForDevice('phone-a', 'clone-a')).resolves.toBe(true)
     expect(await cloneOutcome).toBeInstanceOf(RepositoryCloneCancelled)
     await stopped
     await expect(stat(target)).rejects.toMatchObject({ code: 'ENOENT' })
-    expect((await readdir(parent)).filter((entry) => entry.startsWith('.orca-clone-'))).toEqual([])
+    expect((await readdir(parent)).filter((entry) => entry.startsWith('.lany-clone-'))).toEqual([])
     await expect(readFile(join(sibling, 'keep'), 'utf8')).resolves.toBe('existing data')
     expect(repos).toEqual([])
 
@@ -164,7 +164,7 @@ it('keeps a path reserved after cancelling a waiter behind the active clone', as
 
 it('reports a Git failure when cancel arrives during failed clone cleanup', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'orca-failed-clone-'))
-  const stagingPrefix = join(parent, '.orca-clone-')
+  const stagingPrefix = join(parent, '.lany-clone-')
   const { controller } = createCloneController(parent)
   const startedCleanup = Promise.withResolvers<void>()
   const finishCleanup = Promise.withResolvers<void>()
@@ -217,7 +217,7 @@ it('refuses to delete a pre-existing directory when a cancellable clone races wi
 
 it('waits for verified Git termination before cleaning up a cancelled clone', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'orca-term-wait-'))
-  const stagingPrefix = join(parent, '.orca-clone-')
+  const stagingPrefix = join(parent, '.lany-clone-')
   const { controller } = createCloneController(parent)
   const startedGit = Promise.withResolvers<void>()
   const childTerminated = Promise.withResolvers<void>()
@@ -250,7 +250,7 @@ it('waits for verified Git termination before cleaning up a cancelled clone', as
     await Promise.resolve()
     await Promise.resolve()
     expect(
-      (await readdir(parent)).filter((entry) => entry.startsWith('.orca-clone-'))
+      (await readdir(parent)).filter((entry) => entry.startsWith('.lany-clone-'))
     ).toHaveLength(1)
 
     terminatedYet = true
@@ -259,7 +259,7 @@ it('waits for verified Git termination before cleaning up a cancelled clone', as
     await expect(cancel).resolves.toBe(true)
     expect(cleanedBeforeTermination).toBe(false)
     expect(await cloneOutcome).toBeInstanceOf(RepositoryCloneCancelled)
-    expect((await readdir(parent)).filter((entry) => entry.startsWith('.orca-clone-'))).toEqual([])
+    expect((await readdir(parent)).filter((entry) => entry.startsWith('.lany-clone-'))).toEqual([])
   } finally {
     childTerminated.resolve()
     vi.mocked(gitExecFileAsync).mockImplementation(realGitExecFileAsync)
@@ -328,7 +328,7 @@ it.skipIf(process.platform === 'win32')(
 it('preserves independent files placed at destination during active clone cancellation and allows retry after failed staging cleanup', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'orca-isolated-staging-'))
   const target = join(parent, 'incoming')
-  const stagingPrefix = join(parent, '.orca-clone-')
+  const stagingPrefix = join(parent, '.lany-clone-')
   const { controller, repos } = createCloneController(parent)
   const started = Promise.withResolvers<void>()
 
@@ -444,7 +444,7 @@ it('defers staging cleanup on non-cancel failure until tree termination is prove
   })
   vi.mocked(rm).mockImplementation(async (path, options) => {
     const result = await realRm(path, options)
-    if (typeof path === 'string' && path.startsWith(join(parent, '.orca-clone-'))) {
+    if (typeof path === 'string' && path.startsWith(join(parent, '.lany-clone-'))) {
       cleanupDone.resolve()
     }
     return result
@@ -454,13 +454,13 @@ it('defers staging cleanup on non-cancel failure until tree termination is prove
       controller.clone('https://example.invalid/repo.git', parent, undefined, 'incoming')
     ).rejects.toThrow(/Clone failed:/)
     expect(
-      (await readdir(parent)).filter((entry) => entry.startsWith('.orca-clone-'))
+      (await readdir(parent)).filter((entry) => entry.startsWith('.lany-clone-'))
     ).toHaveLength(1)
 
     treeVerified.resolve()
     await cleanupDone.promise
     await vi.waitFor(async () => {
-      expect((await readdir(parent)).filter((entry) => entry.startsWith('.orca-clone-'))).toEqual(
+      expect((await readdir(parent)).filter((entry) => entry.startsWith('.lany-clone-'))).toEqual(
         []
       )
     })

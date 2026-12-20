@@ -26,7 +26,7 @@ afterEach(() => {
 })
 
 describe('orchestration CLI command resolution', () => {
-  it('uses orca-ide on native Linux desktops and keeps orca on headless Linux, SSH, macOS, and native Windows', () => {
+  it('uses lany-ide on native Linux desktops and keeps lany on headless Linux, SSH, macOS, and native Windows', () => {
     expect(
       resolveTerminalOrchestrationCliCommand({
         connectionId: null,
@@ -35,7 +35,7 @@ describe('orchestration CLI command resolution', () => {
         hostPlatform: 'linux',
         skipLinuxRename: false
       })
-    ).toBe('orca-ide')
+    ).toBe('lany-ide')
 
     expect(
       resolveTerminalOrchestrationCliCommand({
@@ -45,7 +45,7 @@ describe('orchestration CLI command resolution', () => {
         hostPlatform: 'linux',
         skipLinuxRename: true
       })
-    ).toBe('orca')
+    ).toBe('lany')
 
     expect(
       resolveTerminalOrchestrationCliCommand({
@@ -55,18 +55,18 @@ describe('orchestration CLI command resolution', () => {
         hostPlatform: 'linux',
         skipLinuxRename: false
       })
-    ).toBe('orca')
+    ).toBe('lany')
 
     expect(
       resolveTerminalOrchestrationCliCommand({
         connectionId: null,
         isWsl: false,
         worktreeId: 'repo::/home/alice/repo',
-        runtimeCliCommand: 'orca-dev',
+        runtimeCliCommand: 'lany-dev',
         hostPlatform: 'linux',
         skipLinuxRename: false
       })
-    ).toBe('orca-dev')
+    ).toBe('lany-dev')
 
     expect(
       resolveTerminalOrchestrationCliCommand({
@@ -75,7 +75,7 @@ describe('orchestration CLI command resolution', () => {
         worktreeId: 'repo::/Users/alice/repo',
         hostPlatform: 'darwin'
       })
-    ).toBe('orca')
+    ).toBe('lany')
 
     expect(
       resolveTerminalOrchestrationCliCommand({
@@ -84,7 +84,7 @@ describe('orchestration CLI command resolution', () => {
         worktreeId: 'repo::\\\\wsl.localhost\\Ubuntu\\home\\alice\\repo',
         hostPlatform: 'win32'
       })
-    ).toBe('orca-ide')
+    ).toBe('lany-ide')
 
     const baseAppEnv: AppEnvironment = originalAppEnv ?? {
       getPath: () => '/tmp',
@@ -101,13 +101,13 @@ describe('orchestration CLI command resolution', () => {
       isPackaged: () => true,
       getCliLauncherPath: () => null
     })
-    expect(localOrchestrationCliCommand('linux')).toBe('orca-ide')
+    expect(localOrchestrationCliCommand('linux')).toBe('lany-ide')
 
     setAppEnvironment({
       ...baseAppEnv,
       isPackaged: () => true,
-      getCliLauncherPath: () => '/usr/local/bin/orca'
+      getCliLauncherPath: () => '/usr/local/bin/lany'
     })
-    expect(localOrchestrationCliCommand('linux')).toBe('orca')
+    expect(localOrchestrationCliCommand('linux')).toBe('lany')
   })
 })

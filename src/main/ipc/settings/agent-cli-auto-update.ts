@@ -1,6 +1,6 @@
-import { captureAgentCliPolicy } from '../../orca-profiles/cloud-auth/active-team-capabilities'
+import { captureAgentCliPolicy } from '../../lany-profiles/cloud-auth/active-team-capabilities'
 import { BrowserWindow, ipcMain } from 'electron'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 
 export function registerAgentCliAutoUpdate(runtime: OrcaRuntimeService): void {
   const service = runtime.agentCliAutoUpdate()

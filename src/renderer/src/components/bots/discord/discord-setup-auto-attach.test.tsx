@@ -24,7 +24,7 @@ import type {
   ConnectorDiscordState
 } from '../../../../../shared/connector-bot-discord-contract'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/lany-profiles/constants'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { DiscordSetupMount, useOwnedDiscordSetup } from './DiscordSetupMount'
 

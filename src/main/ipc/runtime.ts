@@ -1,6 +1,6 @@
 import type { RendererStatusPublication } from '../../shared/agent-status/renderer-status-publication'
 import { BrowserWindow, ipcMain } from 'electron'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type {
   RuntimeRendererSyncWindowGraph,
   RuntimeStatus,

@@ -87,7 +87,7 @@ function parseStat(stat: string): LinuxProcess {
   }
 }
 
-// Linux keeps 15 characters of a process name, so `orca-provider-exec` reads `orca-provider-e`.
+// Linux keeps 15 characters of a process name, so `lany-provider-exec` reads `orca-provider-e`.
 const isLauncherName = (name: string | undefined): boolean =>
   (name ?? '').startsWith('orca-provider-e')
 

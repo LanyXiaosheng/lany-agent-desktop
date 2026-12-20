@@ -16,7 +16,7 @@ export type WorktreeRemovalRecord = {
   repoId: string
   repoPath: string
   worktreePath: string
-  /** Unique sibling `.orca-trash-<uuid>` path already moved aside; retries delete only this path. */
+  /** Unique sibling `.lany-trash-<uuid>` path already moved aside; retries delete only this path. */
   trashPath?: string
   /** Short branch name the checkout had; empty when detached. */
   branch: string

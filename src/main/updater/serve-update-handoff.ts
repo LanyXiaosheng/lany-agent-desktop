@@ -27,7 +27,7 @@ function getConfiguredHandoffPath(): string | null {
     : null
 }
 
-// Read once and cleared so agents and nested `orca serve` launches do not inherit the claim.
+// Read once and cleared so agents and nested `lany serve` launches do not inherit the claim.
 const appImageRelaunchTarget = process.env[SERVE_APPIMAGE_RELAUNCH_ENV]
 delete process.env[SERVE_APPIMAGE_RELAUNCH_ENV]
 // electron-updater replaces APPIMAGE; only the file the supervisor watches leads to a restart.

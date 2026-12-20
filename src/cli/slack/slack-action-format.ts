@@ -1,4 +1,4 @@
-// How `orca slack` prints each verb's answer.
+// How `lany slack` prints each verb's answer.
 import { inlineUntrusted, untrustedContent } from '../../shared/quoted-text-fence'
 import { formatFileSize } from '../../shared/text/format-bytes'
 import type { SlackVerb } from './slack-action-args'

@@ -1,4 +1,4 @@
-/** Only orcad-local CLI browser calls forward to desktops; paired clients must never bounce back. */
+/** Only lanyd-local CLI browser calls forward to desktops; paired clients must never bounce back. */
 import { stat } from 'node:fs/promises'
 import path from 'node:path'
 import { BrowserError } from '../../browser/browser-error'
@@ -109,7 +109,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
     assertClientOpenableUrl(String(params.url))
   }
   let workspaceId: string | undefined
-  // Only orcad can resolve its host's path/branch/active selectors.
+  // Only lanyd can resolve its host's path/branch/active selectors.
   if (typeof params.worktree === 'string' && params.worktree.length > 0) {
     workspaceId = (await options.resolveWorkspace(params.worktree)).id
     params.worktree = `id:${workspaceId}`
@@ -184,7 +184,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   return { handled: true, result }
 }
 
-// The desktop never sees a path on this host: it reads named files from orcad and streams downloads back.
+// The desktop never sees a path on this host: it reads named files from lanyd and streams downloads back.
 async function hostFileTransfer(
   method: string,
   params: Record<string, unknown>
@@ -252,7 +252,7 @@ function notForwardedReason(method: string): string {
     return "An SSH host can't use the desktop clipboard. Use orca type or orca fill instead."
   }
   if (method === 'browser.exec') {
-    return "An SSH host can't run raw agent-browser commands on the desktop. Use the named orca browser commands instead."
+    return "An SSH host can't run raw agent-browser commands on the desktop. Use the named lany browser commands instead."
   }
   if (method === 'browser.certificate.proceed') {
     return 'Only someone at the desktop can accept a certificate warning in its browser.'

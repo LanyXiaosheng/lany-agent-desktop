@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../orca-runtime'
+import type { OrcaRuntimeService } from '../lany-runtime'
 
 const resumes = new WeakMap<WeakKey, PromiseWithResolvers<void>>()
 

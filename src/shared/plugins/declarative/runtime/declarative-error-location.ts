@@ -14,7 +14,7 @@ function pageBase(): string | null {
 type PluginFrame = { path: string; line: number; column: number }
 
 /** The plugin file a stack line runs in, at its source position; null for Lany Agent's or foreign code. */
-function pluginFrame(stackLine: string, base: string): PluginFrame | 'orca' | null {
+function pluginFrame(stackLine: string, base: string): PluginFrame | 'lany' | null {
   const match = STACK_FRAME_URL.exec(stackLine)
   const url = match?.[1]
   if (!match || !url?.startsWith(base)) {
@@ -22,7 +22,7 @@ function pluginFrame(stackLine: string, base: string): PluginFrame | 'orca' | nu
   }
   const path = `/${url.slice(base.length).split(/[?#]/)[0] ?? ''}`
   if (path.startsWith(ORCA_RESERVED_PATH_PREFIX)) {
-    return 'orca'
+    return 'lany'
   }
   const generated = { line: Number(match[2]), column: Number(match[3]) }
   const at = originalPluginPosition(url, generated.line, generated.column) ?? generated
@@ -39,7 +39,7 @@ const formatFrame = (frame: PluginFrame): string => `${frame.path}:${frame.line}
 export function pluginErrorLocation(stack: string, base: string): string | null {
   for (const line of stack.split('\n')) {
     const frame = pluginFrame(line, base)
-    if (frame && frame !== 'orca') {
+    if (frame && frame !== 'lany') {
       return formatFrame(frame)
     }
   }
@@ -48,7 +48,7 @@ export function pluginErrorLocation(stack: string, base: string): string | null 
 
 /**
  * The error's message, prefixed with where in the plugin it was thrown, at the source position
- * (as `orca plugin check` reports it); a message that already names its file is kept.
+ * (as `lany plugin check` reports it); a message that already names its file is kept.
  */
 export function describePluginError(error: unknown, base = pageBase()): string {
   const message = error instanceof Error ? error.message : String(error)
@@ -62,7 +62,7 @@ export function describePluginError(error: unknown, base = pageBase()): string {
 }
 
 /**
- * What `orca plugin logs` shows: the located message, then the stack's frames at source positions
+ * What `lany plugin logs` shows: the located message, then the stack's frames at source positions
  * with Lany Agent's runtime frames left out. A message that already names its location stands alone.
  */
 export function describePluginErrorForLog(error: unknown, base = pageBase()): string {
@@ -77,7 +77,7 @@ export function describePluginErrorForLog(error: unknown, base = pageBase()): st
       return []
     }
     const frame = pluginFrame(line, base)
-    if (frame === 'orca') {
+    if (frame === 'lany') {
       return []
     }
     const closing = line.trimEnd().endsWith(')') ? ')' : ''

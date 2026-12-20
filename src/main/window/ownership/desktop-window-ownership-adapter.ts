@@ -7,7 +7,7 @@ import {
   type MainHeldPtyInputSegment
 } from '../../ipc/pty/delivery/pty-window-holder'
 import { scheduleRebuildAppMenu } from '../../menu/app-menu-rebuild-scheduler'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import { appWindowByKey } from '../app-window-registry'
 import { ownerWindow } from '../app-window-routing'
 import { setWorkspaceOwnerWindowResolver } from '../workspace-window-owner'

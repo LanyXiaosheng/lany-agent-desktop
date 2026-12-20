@@ -15,7 +15,7 @@ import {
   host,
   RelativeTime,
   ui
-} from 'orca'
+} from 'lany'
 
 // When this panel module loaded: RelativeTime keeps "…ago" current with no timer of our own.
 const loadedAt = Date.now()

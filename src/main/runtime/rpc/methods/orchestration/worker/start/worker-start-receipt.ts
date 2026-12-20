@@ -5,7 +5,7 @@ import {
 } from '../../../../../../../shared/terminal/pty/lifecycle/terminal-host-cap-refusal'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type { WorkerDispatchRow } from '../../../../../orchestration/db/orchestration-records'
-import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../lany-runtime'
 import { tearDownFailedWorkerStart } from './readiness/failed-worker-start-teardown'
 import { reportFailedWorkerStart } from '../../../../../orchestration/workers/turn-stops/failed-worker-start-report'
 import {
@@ -163,18 +163,18 @@ function failedWorkerStartReceipt(args: WorkerStartFailureArgs): unknown {
     ...(warning ? { warning } : {}),
     ...(releasable
       ? {
-          recovery: `This start left a worker session open. Close it with: orca orchestration worker-release --dispatch ${args.dispatchId}`
+          recovery: `This start left a worker session open. Close it with: lany orchestration worker-release --dispatch ${args.dispatchId}`
         }
       : {}),
     ...(unknown
       ? {
           nextCommands: [
-            `orca orchestration worker-show --dispatch ${args.dispatchId} --json`,
-            `orca orchestration worker-abandon --dispatch ${args.dispatchId} --json`
+            `lany orchestration worker-show --dispatch ${args.dispatchId} --json`,
+            `lany orchestration worker-abandon --dispatch ${args.dispatchId} --json`
           ]
         }
       : hostCap
-        ? { nextCommands: ['orca orchestration worker-list --terminal-state reclaimable --json'] }
+        ? { nextCommands: ['lany orchestration worker-list --terminal-state reclaimable --json'] }
         : {})
   }
 }

@@ -81,9 +81,9 @@ export function SettingsSection({
     <h2
       id={`settings-heading-${id}`}
       className={cn(
-        'flex min-w-0 flex-wrap items-center gap-2 text-2xl font-semibold leading-tight wrap-anywhere text-foreground',
+        'flex min-w-0 flex-wrap items-center gap-2 text-lg font-semibold leading-tight wrap-anywhere text-foreground',
         fullWidthDescriptionOnNarrow &&
-          '@max-lg/settings-section:text-xl @max-xs/settings-section:text-settings-heading @max-[14rem]/settings-section:text-sm wrap-anywhere'
+          '@max-lg/settings-section:text-base @max-xs/settings-section:text-settings-heading @max-[14rem]/settings-section:text-sm wrap-anywhere'
       )}
       onClick={onTitleClick}
     >
@@ -131,7 +131,7 @@ export function SettingsSection({
           {description ? (
             <p
               className={cn(
-                'max-w-3xl text-sm leading-5 wrap-anywhere text-muted-foreground',
+                'max-w-3xl text-settings-detail leading-5 wrap-anywhere text-muted-foreground',
                 fullWidthDescriptionOnNarrow &&
                   '@max-lg/settings-section:col-span-2 @max-lg/settings-section:row-start-2 @max-xs/settings-section:text-settings-detail'
               )}
@@ -160,7 +160,7 @@ export function SettingsSection({
           !pageSectionIds ||
           pageSectionIds.indexOf(id) <= pageSectionIds.indexOf(activeFromContext ?? id)
         }
-        className={cn('flex flex-col gap-10', bodyClassName)}
+        className={cn('flex flex-col gap-7', bodyClassName)}
       >
         <SettingsSectionSearchProvider entries={searchEntries}>
           {children}

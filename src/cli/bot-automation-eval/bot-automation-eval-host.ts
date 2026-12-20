@@ -29,11 +29,11 @@ export type EvalHostState = {
   automations: Automation[]
   /** Whether the host's Lany Agent Cloud takes webhooks, as bots.list says. */
   webhooks?: boolean
-  /** What `orca slack find` and automations' place lookups match: Slack channels, Linear teams and issues, GitHub repos. */
+  /** What `lany slack find` and automations' place lookups match: Slack channels, Linear teams and issues, GitHub repos. */
   places?: {
     ref: string
     label: string
-    /** What `orca slack read` returns there; a Linear issue in `linear` reads as its description. */
+    /** What `lany slack read` returns there; a Linear issue in `linear` reads as its description. */
     messages?: {
       author: string
       text: string
@@ -47,7 +47,7 @@ export type EvalHostState = {
   timezone: string
   /** Orchestration stand-in state (see bot-orchestration-eval); shaped like the runtime's replies. */
   worktrees?: Record<string, unknown>[]
-  /** What `orca terminal read` shows for an agent's terminal, by handle. */
+  /** What `lany terminal read` shows for an agent's terminal, by handle. */
   terminalTranscripts?: Record<string, string>
   workers?: StandInWorker[]
   /** Unread mail for the bot's run, what it already read, and what it sent. */
@@ -109,7 +109,7 @@ export type EvalHostState = {
   items?: { number: number; title: string }[]
   /** The GitHub repository each project tracks, by project id. */
   githubRepos?: Record<string, { id: number; fullName: string }>
-  /** The owner's `gh` (signed in unless `signedOut`), and whether `orca linear` has no login or key. */
+  /** The owner's `gh` (signed in unless `signedOut`), and whether `lany linear` has no login or key. */
   github?: EvalGithub
   linearSignedOut?: true
   /** A recurring look; suggestions use the real look-around state transitions. */
@@ -165,13 +165,13 @@ function assertZshLoginShell(): void {
   }
 }
 
-/** Bundles the stand-in once; `bin/orca` runs it. */
+/** Bundles the stand-in once; `bin/lany` runs it. */
 export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Promise<void> }> {
   assertZshLoginShell()
   const dir = await mkdtemp(join(tmpdir(), 'orca-bot-eval-cli-'))
   await build({
     entryPoints: {
-      orca: join(__dirname, 'bot-automation-eval-orca.ts'),
+      orca: join(__dirname, 'bot-automation-eval-lany.ts'),
       'owner-slack': join(__dirname, 'bot-automation-eval-owner-slack.ts'),
       gh: join(__dirname, 'bot-automation-eval-gh-cli.ts')
     },
@@ -184,7 +184,7 @@ export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Pr
     external: ['electron']
   })
   await mkdir(join(dir, 'bin'))
-  const bin = join(dir, 'bin', 'orca')
+  const bin = join(dir, 'bin', 'lany')
   await writeFile(bin, `#!/bin/sh\nexec node "${join(dir, 'orca.cjs')}" "$@"\n`)
   await chmod(bin, 0o755)
   // A login shell's profile puts the owner's tools back ahead of the shims; this one re-prepends them.
@@ -211,12 +211,12 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
     ...env,
     PATH: `${join(standIn, 'bin')}${delimiter}${env.PATH ?? ''}`,
     ZDOTDIR: join(standIn, 'zdot'),
-    ORCA_CLI_COMMAND: join(standIn, 'bin', 'orca'),
+    ORCA_CLI_COMMAND: join(standIn, 'bin', 'lany'),
     ORCA_EVAL_STATE: join(evalFolder(home), 'state.json'),
     ORCA_EVAL_LOG: join(evalFolder(home), 'log.jsonl'),
     // A real gh reached past the stand-in (by absolute path) finds no login of the owner's.
     GH_CONFIG_DIR: join(evalFolder(home), 'no-gh'),
-    // `orca status` reads the app's metadata directly, past the stand-in; point it at nothing.
+    // `lany status` reads the app's metadata directly, past the stand-in; point it at nothing.
     ORCA_USER_DATA_PATH: join(evalFolder(home), 'no-orca'),
     // A bot is a native chat; without these, chat-only commands refuse before the stand-in.
     ORCA_AGENT_SESSION_ID: randomUUID(),

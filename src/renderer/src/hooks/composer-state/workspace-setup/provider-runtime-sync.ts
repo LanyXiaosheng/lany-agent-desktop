@@ -24,7 +24,7 @@ import { useEffect, useCallback, useRef } from 'react'
 import type {
   SetupAgentStartupPolicy,
   OrcaHooks
-} from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../../shared/workspace-setup/lany-yaml-hook-types'
 import { useAppStore } from '@/store/index'
 import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
 import { toast } from 'sonner'

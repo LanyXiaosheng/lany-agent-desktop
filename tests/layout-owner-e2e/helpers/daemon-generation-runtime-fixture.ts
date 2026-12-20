@@ -55,7 +55,7 @@ function knownOrcaUserDataDirs(): string[] {
     const appSupport = path.join(homedir(), 'Library', 'Application Support')
     return [
       path.join(appSupport, 'orca'),
-      path.join(appSupport, 'orca-dev'),
+      path.join(appSupport, 'lany-dev'),
       path.join(appSupport, 'orca-dev-wt')
     ]
   }
@@ -63,14 +63,14 @@ function knownOrcaUserDataDirs(): string[] {
     const roaming = process.env.APPDATA ?? path.join(homedir(), 'AppData', 'Roaming')
     return [
       path.join(roaming, 'orca'),
-      path.join(roaming, 'orca-dev'),
+      path.join(roaming, 'lany-dev'),
       path.join(roaming, 'orca-dev-wt')
     ]
   }
   const config = process.env.XDG_CONFIG_HOME ?? path.join(homedir(), '.config')
   return [
     path.join(config, 'orca'),
-    path.join(config, 'orca-dev'),
+    path.join(config, 'lany-dev'),
     path.join(config, 'orca-dev-wt')
   ]
 }

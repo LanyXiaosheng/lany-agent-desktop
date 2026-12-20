@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 import { WorktreeSet } from '../../../../shared/rpc-contract/workspaces/worktree-params'
 import {
   MOVED_REPO_PATH,
@@ -17,7 +17,7 @@ import {
   openTopologyStore
 } from '../../../persistence/terminal-topology/testing/terminal-topology-profile-fixture'
 import { WORKTREE_SET_METHOD } from '../../rpc/methods/workspaces/worktree-set-method'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 
 class LocationProbe extends OrcaRuntimeService {
   location(selector: string) {

@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
-import { WslHostAccountChangedError } from '../orcad/wsl-orcad-account-facts'
-import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../orcad/wsl-orcad-host-user'
-import { recoverWslOrcad } from '../orcad/wsl-orcad-liveness-recovery'
-import { WslOrcadReconnectBackoff } from '../orcad/wsl-orcad-reconnect-backoff'
-import type { WslOrcadConnectionStatus } from '../orcad/wsl-orcad-connection-status'
-import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import { WslHostAccountChangedError } from '../lanyd/wsl-lanyd-account-facts'
+import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../lanyd/wsl-lanyd-host-user'
+import { recoverWslOrcad } from '../lanyd/wsl-lanyd-liveness-recovery'
+import { WslOrcadReconnectBackoff } from '../lanyd/wsl-lanyd-reconnect-backoff'
+import type { WslOrcadConnectionStatus } from '../lanyd/wsl-lanyd-connection-status'
+import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import { retryableConnectFailure } from './wsl-host-connect-failure'
-import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
+import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
 import {
   accountHoldingKey,
   connectAsPairedWslAccount,
@@ -55,7 +55,7 @@ describe('a WSL host whose default account no longer serves its pairing', () => 
         arm: async () => {},
         readRunning: async () => ({ status: 'confirmed', distros: ['Ubuntu-24.04'] })
       },
-      'orcad-exited'
+      'lanyd-exited'
     )
     expect(attempts).toBe(1)
     expect(published.at(-1)).toMatchObject({ state: 'failed', reason: changed.message })
@@ -80,7 +80,7 @@ describe('a WSL host whose default account no longer serves its pairing', () => 
           arm: async () => {},
           readRunning: async () => ({ status: 'confirmed', distros: ['Ubuntu-24.04'] })
         },
-        'orcad-exited'
+        'lanyd-exited'
       )
       return attempts
     }
@@ -100,7 +100,7 @@ describe('pinning the account behind an unpinned host', () => {
     expect(() => execFileSync('sh', ['-n', '-c', WSL_ACCOUNT_KEYS_COMMAND])).not.toThrow()
   })
 
-  it('pins only the one account whose orcad holds the paired key', () => {
+  it('pins only the one account whose lanyd holds the paired key', () => {
     const keys = 'root AAAA\nqauser BBBB\n'
     expect(accountHoldingKey(keys, 'AAAA')).toBe('root')
     expect(accountHoldingKey(keys, 'CCCC')).toBeNull()

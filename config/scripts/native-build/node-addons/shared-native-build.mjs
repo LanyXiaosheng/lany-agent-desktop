@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { runProcessSync } from '@orca/process-host'
 import { disableMsbuildFileTrackingOnWindows } from '../windows/msbuild-file-tracking.mjs'
-import { stageNodeAddonApi } from '../../orcad-distribution/prebuilds/orcad-prebuild-node-gyp.mjs'
+import { stageNodeAddonApi } from '../../lanyd-distribution/prebuilds/lanyd-prebuild-node-gyp.mjs'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
 import {
   publishSharedTree,

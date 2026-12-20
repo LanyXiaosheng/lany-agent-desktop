@@ -1431,11 +1431,11 @@
       "userAgent": {
         "title": "瀏覽器識別設定",
         "descriptionPageKinds": "設定在此呈現之頁面的使用者代理程式，包括 SSH 頁面與設為「此裝置」的遠端頁面。重新啟動後生效。",
-        "serverPagesNote": "「伺服器（串流）」頁面使用該伺服器的設定；請在伺服器上執行 orca browser identity set 變更。",
+        "serverPagesNote": "「伺服器（串流）」頁面使用該伺服器的設定；請在伺服器上執行 lany browser identity set 變更。",
         "remoteUnsupported": "使用 Orca CLI 管理遠端主機上的瀏覽器識別設定。",
         "loading": "載入中…",
         "resetRequired": "變更瀏覽器識別設定前，必須先手動重設識別資料。",
-        "resetRequiredCommand": "透過命令列重設：orca browser identity set --mode <mode> --reset",
+        "resetRequiredCommand": "透過命令列重設：lany browser identity set --mode <mode> --reset",
         "optionClean": "精簡",
         "optionCleanTooltip": "移除 Orca 與 Electron 標記，以符合匯入的 Chrome 工作階段。",
         "optionNative": "原生",
@@ -2364,7 +2364,7 @@
     "groupHooks": {
       "example": "範例：在每個存放庫中建立工作樹（僅限這台電腦）",
       "useExample": "使用此範例",
-      "description": "建立工作區時在共用資料夾中執行。本機指令碼保留在這裡。`orca.yaml` 與團隊共用。",
+      "description": "建立工作區時在共用資料夾中執行。本機指令碼保留在這裡。`lany.yaml` 與團隊共用。",
       "invalidSetup": "檔案存在，但 Orca 找不到有效的設定指令碼。",
       "supportedKeys": "只定義支援的鍵：`scripts` 和 `setup`。",
       "supportedArchiveKeys": "只定義支援的鍵：`scripts`、`setup` 和 `archive`。",
@@ -2373,7 +2373,7 @@
     "uninstall": {
       "groupTitle": "解除安裝",
       "title": "解除安裝 Orca",
-      "searchDescription": "移除代理程式鉤子、orca 指令、orca serve 伺服器，以及 SSH 主機上的鉤子。",
+      "searchDescription": "移除代理程式鉤子、orca 指令、lany serve 伺服器，以及 SSH 主機上的鉤子。",
       "keywords": {
         "uninstall": "解除安裝",
         "remove": "移除",
@@ -2404,7 +2404,7 @@
       "rows": {
         "hooksIn": "{{targets}} 中的鉤子",
         "cliCommand": "PATH 中的 <cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> 伺服器",
+        "service": "<cmd>lany serve</cmd> 伺服器",
         "hookScripts": "鉤子指令碼",
         "terminalDaemon": "終端機背景行程"
       },
@@ -2428,7 +2428,7 @@
       "summary": {
         "hooksIn": "{{targets}} 中的鉤子",
         "cliCommand": "<cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> 伺服器",
+        "service": "<cmd>lany serve</cmd> 伺服器",
         "terminalDaemon": "終端機背景行程",
         "hookScripts": "鉤子指令碼",
         "nothing": "應用程式以外沒有需要移除的項目。",
@@ -3247,7 +3247,7 @@
         "notSet": "未設定",
         "savedOnThisDevice": "儲存在此裝置",
         "hostEnvPrefix": "主機環境變數",
-        "yamlSourceBadge": "orca.yaml",
+        "yamlSourceBadge": "lany.yaml",
         "statusReady": "已就緒",
         "statusFailed": "失敗",
         "setValue": "設定值",
@@ -3258,7 +3258,7 @@
         "removePartialHosts": "已移除 {{name}}，但無法清除以下主機上已儲存的值：{{hosts}}",
         "saveFailed": "無法儲存機密 {{name}}。請再試一次。",
         "providerDisconnected": "已中斷連線",
-        "declaredInYaml": "宣告於 orca.yaml",
+        "declaredInYaml": "宣告於 lany.yaml",
         "secretsTitle": "機密",
         "descriptionShort": "在終端機或代理程式啟動時於各主機解析。",
         "readySummary": "{{ready}} / {{total}} 已就緒",
@@ -3290,7 +3290,7 @@
         "membersDesc": "此專案包含的 Git 存放庫與非 Git 資料夾",
         "secretsDesc": "已宣告的機密名稱與主機本機保險庫繫結",
         "mcpDesc": "繼承全域 MCP 伺服器；切換此專案的覆寫設定",
-        "hooksDesc": "設定與封存指令碼、orca.yaml 與工作區清理",
+        "hooksDesc": "設定與封存指令碼、lany.yaml 與工作區清理",
         "workspaceHostsGroup": "工作區與主機",
         "workspaceHostsGroupDesc": "各主機專屬的檢出、工作樹預設值與本機偏好設定。",
         "worktreesDesc": "共用路徑、稀疏檢出預設與格式化工具",
@@ -5329,12 +5329,12 @@
         "dccd26d4e4": "選擇專案",
         "d6b0a96f32": "新增專案",
         "969a8bff66": "專案",
-        "23bb365554": "orca.yaml",
+        "23bb365554": "lany.yaml",
         "a239038146": "SSH 連線錯誤",
         "9a70e4859e": "選擇是否在建立此工作區前執行設定。",
         "803b7fe72f": "正在檢查設定…",
         "92e34f0311": "本機設定",
-        "326a578923": "orca.yaml + 本機",
+        "326a578923": "lany.yaml + 本機",
         "ac3748dcda": "建立來源",
         "f660aa1454": "連線中",
         "runOn": "執行於",
@@ -9047,19 +9047,19 @@
           "archiveRunTitle": "執行 {{repo}} 的封存指令碼？",
           "issueCommandRunTitle": "執行 {{repo}} 的議題命令？",
           "vmRecipeRunTitle": "執行 {{repo}} 的虛擬機器環境範本？",
-          "setupChangedBody": "<code>orca.yaml</code> 自你上次核准後已變更。它會在建立此工作區時執行，請在執行前重新審查。",
-          "archiveChangedBody": "<code>orca.yaml</code> 自你上次核准後已變更。它會在移除此工作區時執行，請在執行前重新審查。",
-          "issueCommandChangedBody": "<code>orca.yaml</code> 自你上次核准後已變更。它會在啟動已連結議題的此工作區時執行，請在執行前重新審查。",
-          "vmRecipeChangedBody": "<code>orca.yaml</code> 自你上次核准後已變更。它會在佈建虛擬機器前執行，請在執行前重新審查。",
-          "setupRunBody": "此存放庫的 <code>orca.yaml</code> 會在建立此工作區時於你的電腦上執行。僅在信任 <repo/> 時執行。",
-          "setupRunOnHostBody": "此存放庫的 <code>orca.yaml</code> 會在建立此工作區時於 <host/> 上執行。僅在信任 <repo/> 時執行。",
-          "archiveRunBody": "此存放庫的 <code>orca.yaml</code> 會在移除此工作區時於你的電腦上執行。僅在信任 <repo/> 時執行。",
-          "archiveRunOnHostBody": "此存放庫的 <code>orca.yaml</code> 會在移除此工作區時於 <host/> 上執行。僅在信任 <repo/> 時執行。",
-          "archiveSharedFolderRunBody": "此專案的所有工作區共用資料夾 <folder/>。此專案 <code>orca.yaml</code> 中的封存指令碼會在移除此工作區時於該資料夾執行。僅在信任 <repo/> 時執行。",
-          "archiveSharedFolderChangedBody": "<code>orca.yaml</code> 自你上次核准後已變更。此專案的所有工作區共用資料夾 <folder/>，封存指令碼會在移除此工作區時於該資料夾執行。",
-          "issueCommandRunBody": "此存放庫的 <code>orca.yaml</code> 會在啟動已連結議題的此工作區時於你的電腦上執行。僅在信任 <repo/> 時執行。",
-          "issueCommandRunOnHostBody": "此存放庫的 <code>orca.yaml</code> 會在啟動已連結議題的此工作區時於 <host/> 上執行。僅在信任 <repo/> 時執行。",
-          "vmRecipeRunBody": "此存放庫的 <code>orca.yaml</code> 會在佈建虛擬機器前於你的電腦上執行。僅在信任 <repo/> 時執行。",
+          "setupChangedBody": "<code>lany.yaml</code> 自你上次核准後已變更。它會在建立此工作區時執行，請在執行前重新審查。",
+          "archiveChangedBody": "<code>lany.yaml</code> 自你上次核准後已變更。它會在移除此工作區時執行，請在執行前重新審查。",
+          "issueCommandChangedBody": "<code>lany.yaml</code> 自你上次核准後已變更。它會在啟動已連結議題的此工作區時執行，請在執行前重新審查。",
+          "vmRecipeChangedBody": "<code>lany.yaml</code> 自你上次核准後已變更。它會在佈建虛擬機器前執行，請在執行前重新審查。",
+          "setupRunBody": "此存放庫的 <code>lany.yaml</code> 會在建立此工作區時於你的電腦上執行。僅在信任 <repo/> 時執行。",
+          "setupRunOnHostBody": "此存放庫的 <code>lany.yaml</code> 會在建立此工作區時於 <host/> 上執行。僅在信任 <repo/> 時執行。",
+          "archiveRunBody": "此存放庫的 <code>lany.yaml</code> 會在移除此工作區時於你的電腦上執行。僅在信任 <repo/> 時執行。",
+          "archiveRunOnHostBody": "此存放庫的 <code>lany.yaml</code> 會在移除此工作區時於 <host/> 上執行。僅在信任 <repo/> 時執行。",
+          "archiveSharedFolderRunBody": "此專案的所有工作區共用資料夾 <folder/>。此專案 <code>lany.yaml</code> 中的封存指令碼會在移除此工作區時於該資料夾執行。僅在信任 <repo/> 時執行。",
+          "archiveSharedFolderChangedBody": "<code>lany.yaml</code> 自你上次核准後已變更。此專案的所有工作區共用資料夾 <folder/>，封存指令碼會在移除此工作區時於該資料夾執行。",
+          "issueCommandRunBody": "此存放庫的 <code>lany.yaml</code> 會在啟動已連結議題的此工作區時於你的電腦上執行。僅在信任 <repo/> 時執行。",
+          "issueCommandRunOnHostBody": "此存放庫的 <code>lany.yaml</code> 會在啟動已連結議題的此工作區時於 <host/> 上執行。僅在信任 <repo/> 時執行。",
+          "vmRecipeRunBody": "此存放庫的 <code>lany.yaml</code> 會在佈建虛擬機器前於你的電腦上執行。僅在信任 <repo/> 時執行。",
           "newSetupScript": "新的設定指令碼",
           "setupScript": "設定指令碼",
           "newArchiveScript": "新的封存指令碼",
@@ -9075,12 +9075,12 @@
           "initializeRunTitle": "執行 {{repo}} 的初始化指令碼？",
           "refreshRunTitle": "執行 {{repo}} 的重新整理指令碼？",
           "commandsRunTitle": "執行 {{repo}} 的專案指令？",
-          "initializeChangedBody": "<code>orca.yaml</code> 自你上次核准後已變更。在它初始化新檢出前，請重新審查。",
-          "refreshChangedBody": "<code>orca.yaml</code> 自你上次核准後已變更。在它重新整理此檢出前，請重新審查。",
-          "commandsChangedBody": "<code>orca.yaml</code> 自你上次核准後已變更。請在執行專案指令前重新審查。",
-          "initializeRunBody": "此存放庫的 <code>orca.yaml</code> 會在你的電腦上初始化新檢出。僅在信任 <repo/> 時執行。",
-          "refreshRunBody": "此存放庫的 <code>orca.yaml</code> 會在你的電腦上重新整理已更新的檢出。僅在信任 <repo/> 時執行。",
-          "commandsRunBody": "此存放庫的 <code>orca.yaml</code> 定義了會在你的電腦上執行的指令。僅在信任 <repo/> 時執行。",
+          "initializeChangedBody": "<code>lany.yaml</code> 自你上次核准後已變更。在它初始化新檢出前，請重新審查。",
+          "refreshChangedBody": "<code>lany.yaml</code> 自你上次核准後已變更。在它重新整理此檢出前，請重新審查。",
+          "commandsChangedBody": "<code>lany.yaml</code> 自你上次核准後已變更。請在執行專案指令前重新審查。",
+          "initializeRunBody": "此存放庫的 <code>lany.yaml</code> 會在你的電腦上初始化新檢出。僅在信任 <repo/> 時執行。",
+          "refreshRunBody": "此存放庫的 <code>lany.yaml</code> 會在你的電腦上重新整理已更新的檢出。僅在信任 <repo/> 時執行。",
+          "commandsRunBody": "此存放庫的 <code>lany.yaml</code> 定義了會在你的電腦上執行的指令。僅在信任 <repo/> 時執行。",
           "newInitializeScript": "新的初始化指令碼",
           "initializeScript": "初始化指令碼",
           "newRefreshScript": "新的重新整理指令碼",
@@ -9177,7 +9177,7 @@
           "fdbc6cb064": "已偵測的設定指令碼",
           "822ff300ad": "關閉",
           "5bfd5c8779": "關閉設定指令碼",
-          "ignoresSharedSetup": "此存放庫會忽略共用的 <yaml>orca.yaml</yaml> 設定指令碼。請新增本機命令，或在「設定」中變更來源。",
+          "ignoresSharedSetup": "此存放庫會忽略共用的 <yaml>lany.yaml</yaml> 設定指令碼。請新增本機命令，或在「設定」中變更來源。",
           "reviewSetupScript": "檢查設定指令碼",
           "foundSetupScriptIn": "在 <file>{{source}}</file> 中找到設定指令碼。",
           "7275f674cc": "已偵測的設定",
@@ -9472,8 +9472,8 @@
           "automationRunMissing": "執行歷史已不可用。",
           "automationAvailabilityUnavailable": "無法檢查自動化可用性。",
           "cliHeader": "Orca CLI",
-          "cliCreatedFromAgent": "由代理程式透過 `orca worktree create` 建立",
-          "cliCreatedFromShell": "透過 `orca worktree create` 建立",
+          "cliCreatedFromAgent": "由代理程式透過 `lany worktree create` 建立",
+          "cliCreatedFromShell": "透過 `lany worktree create` 建立",
           "cliStartupAgent": "以 {{value0}} 啟動",
           "cliCreated": "由 Orca CLI 建立",
           "linkedJira": "已關聯 Jira {{value0}}"
@@ -10758,7 +10758,7 @@
           "removeFailed": "無法刪除設定檔「{{value0}}」。"
         },
         "BrowserUseComputerUseNotice": {
-          "79209b37b9": "電腦操控可控制本機應用程式，並使用現有瀏覽器工作階段。請安裝 Orca Computer Use 技能，並在 macOS 上授予隱私權限。",
+          "79209b37b9": "電腦操控可控制本機應用程式，並使用現有瀏覽器工作階段。請安裝 Lany Computer Use 技能，並在 macOS 上授予隱私權限。",
           "333984cf90": "使用現有的瀏覽器工作階段",
           "9895ed44de": "開啟電腦使用"
         },
@@ -10822,7 +10822,7 @@
           "71e5d9feae": "在檔案總管中顯示",
           "installDescription": {
             "darwin": "在 /usr/local/bin 中註冊 `orca`。",
-            "linux": "在 ~/.local/bin 中註冊 `orca-ide`。",
+            "linux": "在 ~/.local/bin 中註冊 `lany-ide`。",
             "unsupported": "此平台尚未提供 CLI 註冊功能。",
             "win32": "在你的使用者 PATH 中註冊 `orca`。"
           }
@@ -10863,7 +10863,7 @@
         },
         "ComputerUsePane": {
           "1735461723": "使代理程式能夠檢查和操作本機桌面應用程式。",
-          "93255aaf18": "Orca Computer Use 技能",
+          "93255aaf18": "Lany Computer Use 技能",
           "45f8e22c2e": "開啟",
           "d95d1cfab8": "重新整理",
           "0c29da5805": "就緒",
@@ -11410,7 +11410,7 @@
           "05f5c5ab50": "代理程式需要輸入"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "本機執行階段金鑰使用 Electron 加密儲存（如果可用）儲存在 ~/.orca 中。",
+          "d246b2bdb3": "本機執行階段金鑰使用 Electron 加密儲存（如果可用）儲存在 ~/.lany 中。",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "API 金鑰已設定",
           "07ed3e512e": "僅當選擇 OpenAI 語音模型時，音訊才會傳送到 OpenAI。",
@@ -11555,10 +11555,10 @@
         },
         "RepositoryHooksSection": {
           "af49e2a19e": "該檔案存在，但 Orca 找不到有效的 `scripts` 或 `issueCommand` 定義。",
-          "39da2ae12f": "orca.yaml",
-          "bbbd6e0bc4": "命令來源 & orca.yaml",
+          "39da2ae12f": "lany.yaml",
+          "bbbd6e0bc4": "命令來源 & lany.yaml",
           "c9bc1bfd8f": "進階",
-          "610d90fdbd": "命令來源和 orca.yaml 詳細資訊。",
+          "610d90fdbd": "命令來源和 lany.yaml 詳細資訊。",
           "4084720f47": "完成 {{artifact_url}}",
           "2cc27dc12b": "可為個別使用者覆寫關聯議題命令。",
           "b91a0f297d": "在封存工作樹之前執行的本機和共用指令碼。",
@@ -11566,7 +11566,7 @@
           "793dcee97d": "何時執行",
           "63e1783173": "當設定指令碼可用時選擇預設行為。",
           "30d555acd2": "建立新工作樹後執行的本機和共用指令碼。",
-          "8567127a40": "建立或封存工作樹時執行。本機指令碼保留在這台電腦上。`orca.yaml` 與團隊共用。",
+          "8567127a40": "建立或封存工作樹時執行。本機指令碼保留在這台電腦上。`lany.yaml` 與團隊共用。",
           "5d940bde5c": "新增本機指令碼",
           "8c2893fae0": "以單一殼層指令碼執行。儲存在本機上。",
           "40a446ae16": "- 只為你，在這台機器上",
@@ -11578,7 +11578,7 @@
           "5426ecbdcb": "本機指令碼將不會執行",
           "95a0411b3e": "範本",
           "175daba180": "例子",
-          "623e0c9f31": "無法解析 `orca.yaml`",
+          "623e0c9f31": "無法解析 `lany.yaml`",
           "07ba35bc68": "檢查 `scripts:` 下的縮排。掛鉤鍵應使用兩個空格，命令列應使用四個空格。",
           "787ca433ef": "僅定義支援的鍵：`scripts`、`setup`、`archive` 和 `issueCommand`。",
           "ecc73d9125": "將你的檔案與下面可用的範本進行比較，並在需要時複製該結構。",
@@ -11593,11 +11593,11 @@
           "6f90ebe3fd": "在封存或刪除工作樹之前執行。",
           "a3fc966677": "# e.g. pnpm install cp \"$ORCA_ROOT_PATH/.env\" \"$ORCA_WORKTREE_PATH/.env\"",
           "f0710e1c83": "建立新工作樹後執行；安裝相依套件，複製環境變數檔案，執行移轉。",
-          "8561b0665f": "首先是 orca.yaml，然後是本機命令。",
-          "0e8b2a520d": "忽略 orca.yaml；僅執行本機命令。",
+          "8561b0665f": "首先是 lany.yaml，然後是本機命令。",
+          "0e8b2a520d": "忽略 lany.yaml；僅執行本機命令。",
           "83dc78202a": "僅限本機",
           "29397e8bbc": "僅執行已提交的存放庫命令；忽略本機命令。",
-          "d88b6ff88f": "僅 orca.yaml",
+          "d88b6ff88f": "僅 lany.yaml",
           "99e3264a49": "僅在選取時執行設定指令碼。",
           "15debc1fd9": "預設跳過",
           "022ba10cf2": "自動執行設定指令碼。",
@@ -11609,17 +11609,17 @@
           "d2b3016c20": "共用",
           "4611b78617": "命令來源",
           "c5a55a2d2e": "進階",
-          "0ce113fd7b": "本機指令碼已儲存，但指令碼來源僅設定為 orca.yaml。",
-          "7f78e5eea6": "本機指令碼已儲存。Orca 仍在檢查 orca.yaml，完成後才能建議使用哪個指令碼來源。",
+          "0ce113fd7b": "本機指令碼已儲存，但指令碼來源僅設定為 lany.yaml。",
+          "7f78e5eea6": "本機指令碼已儲存。Orca 仍在檢查 lany.yaml，完成後才能建議使用哪個指令碼來源。",
           "2b6356e744": "已儲存",
           "81057d5f71": "儲存中...",
           "da37d6f10e": "複製",
           "3149964b66": "已複製",
           "waitForSetupBeforeAgent": "等待設定完成後再啟動代理程式",
           "issueCommandDescription": "此覆寫設定為選用。使用 <artifactUrl>{{artifact_url}}</artifactUrl> 表示關聯議題或 PR 的 URL。",
-          "issueCommandSharedDefault": "留空則使用 <yaml>orca.yaml</yaml> 中的存放庫預設值。",
-          "issueCommandOptionalDefault": "留空則使用 <yaml>orca.yaml</yaml> 中的存放庫預設值（如果有）。",
-          "commandSourceDescription": "當 <yaml>orca.yaml</yaml> 和本機命令同時存在時，選擇要執行哪些命令。",
+          "issueCommandSharedDefault": "留空則使用 <yaml>lany.yaml</yaml> 中的存放庫預設值。",
+          "issueCommandOptionalDefault": "留空則使用 <yaml>lany.yaml</yaml> 中的存放庫預設值（如果有）。",
+          "commandSourceDescription": "當 <yaml>lany.yaml</yaml> 和本機命令同時存在時，選擇要執行哪些命令。",
           "issueCommandWslStopped": "WSL 發行版 {{distro}} 已停止。請在其中開啟終端機以檢視或編輯此命令。",
           "bfdb1266ce": "封存指令碼",
           "1c17e751c4": "何時執行設定指令碼",
@@ -11627,8 +11627,8 @@
           "88c6d1e54a": "命令來源",
           "01bdba296f": "工作樹掛鉤",
           "1ecf0b115a": "設定指令碼",
-          "yamlDetected": "已偵測到 <yaml>orca.yaml</yaml>",
-          "yamlNotDetected": "未偵測到 <yaml>orca.yaml</yaml>",
+          "yamlDetected": "已偵測到 <yaml>lany.yaml</yaml>",
+          "yamlNotDetected": "未偵測到 <yaml>lany.yaml</yaml>",
           "yamlNotDetectedDescription": "新增一個即可與你的團隊共用指令碼。",
           "copyTemplate": "複製範本",
           "saveIssueCommandFailed": "無法儲存 GitHub 議題命令。"
@@ -11999,7 +11999,7 @@
           "25b0004fbf": "終端機作用中",
           "781cb74d22": "從終端機窗格執行。",
           "cb02e00202": "終端機",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "~/.lany/keybindings.json",
           "shortcutUnavailable": "此快速鍵已不再可用。",
           "9a3a3ca03d": "鍵盤快速鍵",
           "errors": {
@@ -12500,7 +12500,7 @@
           "d8216eb22e": "這會刪除 WSL shell 命令。Orca 本身仍安裝在 Windows 上。",
           "e49688f67f": "在 WSL 中註冊 `{{value0}}`？",
           "61ac55278e": "從 WSL 中刪除 `{{value0}}`？",
-          "7aa456a460": "在 WSL 內的 ~/.local/bin 中註冊 `orca-ide`。",
+          "7aa456a460": "在 WSL 內的 ~/.local/bin 中註冊 `lany-ide`。",
           "0307677bb9": "正在檢查 WSL CLI 註冊..."
         },
         "accounts": {
@@ -13054,7 +13054,7 @@
               "2fb24d17db": "從 Chrome、Edge 或其他瀏覽器匯入 Cookie，以便代理程式可以重複使用你的登入資訊。",
               "cee44fb442": "自動化",
               "a57c2172dc": "agent-browser",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "lany-cli",
               "e5a784bc54": "安裝",
               "9d97446873": "代理程式",
               "a2d489263e": "技能",
@@ -13802,13 +13802,13 @@
         },
         "repository": {
           "search": {
-            "bc7e504b8e": ".orca/issue-command",
-            "603c68b68c": "orca.yaml",
+            "bc7e504b8e": ".lany/issue-command",
+            "603c68b68c": "lany.yaml",
             "9dc60d7f6d": "GitHub",
             "ec70364df2": "工作流程",
             "66b584bd6c": "議題命令",
             "2011a6a4f2": "GitHub 議題命令",
-            "d42d1e49c0": "以檔案為基礎的關聯議題命令，透過 orca.yaml 和選用的本機覆寫來設定。",
+            "d42d1e49c0": "以檔案為基礎的關聯議題命令，透過 lany.yaml 和選用的本機覆寫來設定。",
             "c5e8bdbcbb": "預設跳過",
             "a69c5cbe90": "預設執行",
             "80c490b012": "問",
@@ -13821,10 +13821,10 @@
             "0432d2fb7c": "本機",
             "ed269fad69": "命令來源",
             "19f58d6d89": "進階",
-            "d141897c90": "命令來源和 orca.yaml 詳細資訊。",
+            "d141897c90": "命令來源和 lany.yaml 詳細資訊。",
             "cc11699c3d": "進階",
             "bf460fded8": "yaml",
-            "9cad92fe77": "orca.yaml 掛鉤",
+            "9cad92fe77": "lany.yaml 掛鉤",
             "6b80f7d3c8": "本機設定指令碼",
             "a1a4c51d58": "封存命令",
             "fbfd2386e8": "封存指令碼",
@@ -14412,7 +14412,7 @@
           "3c4d5e6f7a": "覆寫用戶端預設值",
           "4d5e6f7a8b": "繼承用戶端預設值",
           "5e6f7a8b9c": "重設",
-          "6f7a8b9cad": "使用 .orca/worktrees 等相對路徑讓各專案使用獨立位置，或使用絕對路徑共用資料夾。"
+          "6f7a8b9cad": "使用 .lany/worktrees 等相對路徑讓各專案使用獨立位置，或使用絕對路徑共用資料夾。"
         },
         "agent-awake-copy": {
           "modeTitle": "保持電腦處於喚醒狀態",
@@ -14790,13 +14790,13 @@
           "copy": "複製",
           "copied": "已複製",
           "recipes": "環境範本",
-          "recipesHelp": "使用 orca.yaml 或已啟用外掛中的環境範本啟動工作區。",
+          "recipesHelp": "使用 lany.yaml 或已啟用外掛中的環境範本啟動工作區。",
           "checking": "正在檢查環境範本...",
           "none": "還沒有找到環境範本。",
           "cloudVmSkillTitle": "雲端虛擬機器設定技能",
           "cloudVmRefresh": "重新整理雲端虛擬機器環境範本",
           "setUpWithAgent": "透過代理程式設定",
-          "setUpWithAgentHint": "在 {{repo}} 中啟動你的預設代理程式。它會編輯 orca.yaml、反覆執行 doctor 檢查直到通過，然後建立 PR。",
+          "setUpWithAgentHint": "在 {{repo}} 中啟動你的預設代理程式。它會編輯 lany.yaml、反覆執行 doctor 檢查直到通過，然後建立 PR。",
           "setUpWithAgentNoRepo": "請先新增專案。"
         },
         "ephemeralVmsExperimentalSetting": {
@@ -14838,7 +14838,7 @@
                 "tickets": "議題",
                 "issues": "議題",
                 "skill": "技能",
-                "orcaLinear": "orca-linear"
+                "orcaLinear": "lany-linear"
               }
             }
           }
@@ -14915,7 +14915,7 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "瀏覽議題、啟動關聯工作區，並使用 /orca-linear 更新議題。",
+          "description": "瀏覽議題、啟動關聯工作區，並使用 /lany-linear 更新議題。",
           "howToUse": "提示詞範例",
           "howToUseDescription": "點選以複製提示詞，供已安裝 Linear 技能的關聯工作樹使用。",
           "manageConnectionHint": "檢視已連線的 Linear 工作區和 API 金鑰，請前往",
@@ -14974,9 +14974,9 @@
           "restarting": "正在重新啟動…",
           "updated": "已更新",
           "failed": "更新失敗",
-          "nodeServerHelp": "請在伺服器上安裝較新的 Orca 版本，然後重新啟動 orca serve。",
+          "nodeServerHelp": "請在伺服器上安裝較新的 Orca 版本，然後重新啟動 lany serve。",
           "updaterNotStartedHelp": "此伺服器上的 Orca 尚未啟動更新程式。請在伺服器上重新啟動 Orca 後再檢查一次，或直接在伺服器上更新。",
-          "headlessServeHelp": "此伺服器執行 orca serve 時沒有更新監督程式。請在伺服器上更新 Orca，然後重新啟動其服務。",
+          "headlessServeHelp": "此伺服器執行 lany serve 時沒有更新監督程式。請在伺服器上更新 Orca，然後重新啟動其服務。",
           "systemPackageHelp": "請使用伺服器的套件管理員更新 Orca，例如 .deb 或 .rpm 使用 apt 或 dnf。",
           "disabledByHostPolicyHelp": "此伺服器的管理員已關閉 Orca 更新。",
           "devBuildHelp": "此伺服器執行的是開發版本。請從其原始碼目錄更新。",
@@ -15083,7 +15083,7 @@
           "gitTab": "Git URL",
           "localLabel": "外掛資料夾路徑",
           "localPlaceholder": "外掛資料夾的路徑",
-          "localHelp": "包含 orca-plugin.json 的資料夾",
+          "localHelp": "包含 lany-plugin.json 的資料夾",
           "gitLabel": "存放庫 URL",
           "gitPlaceholder": "https://github.com/acme/orca-notes",
           "gitHelp": "貼上存放庫、發行版本或標籤連結。未指定 #tag 或 #commit 時，Orca 會使用最新的版本標籤。",
@@ -15135,7 +15135,7 @@
           "title": "目錄來源",
           "description": "列出外掛的 Git 存放庫",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS 或 SSH，含 orca-catalog.json",
+          "urlDescription": "HTTPS 或 SSH，含 lany-catalog.json",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git 引用",
           "refDescription": "分支、標籤或提交",
@@ -15204,19 +15204,19 @@
           "commandLabel": "{{value0}} · {{value1}} 命令"
         },
         "pluginError": {
-          "installManifestMissing": "未找到可讀的 orca-plugin.json。請選擇外掛的根資料夾。",
-          "installManifestInvalid": "orca-plugin.json 無效。請要求外掛作者修復清單。",
+          "installManifestMissing": "未找到可讀的 lany-plugin.json。請選擇外掛的根資料夾。",
+          "installManifestInvalid": "lany-plugin.json 無效。請要求外掛作者修復清單。",
           "incompatible": "此外掛需要不同版本的 Orca。",
           "installUnsafePath": "外掛包含不安全的檔案路徑或符號連結，未安裝。",
           "installLimit": "外掛超過 Orca 的安裝大小或檔案數量限制。",
           "installGit": "無法取得此 Git 版本。請檢查 URL、#ref 和存取權限。",
-          "invalidManifestMissing": "外掛根目錄缺少 orca-plugin.json。請新增它，然後重新整理外掛。",
-          "invalidManifest": "orca-plugin.json 無效。請修復它，然後重新整理外掛。",
+          "invalidManifestMissing": "外掛根目錄缺少 lany-plugin.json。請新增它，然後重新整理外掛。",
+          "invalidManifest": "lany-plugin.json 無效。請修復它，然後重新整理外掛。",
           "installedManifestUnloadable": "此版本無法在這個 Orca 中載入。請更新或重新安裝。",
           "invalidArtifact": "工作行程或面板檔案缺失或不安全。請修正後重新整理。",
           "consentChanged": "此外掛在你審查期間已變更。請重新審查。",
           "installGitMoved": "Orca 檢查後存放庫已變更。請再試一次。",
-          "installReservedIdentity": "此外掛使用了保留給 Orca 官方外掛的名稱，官方外掛只能從 Orca 外掛目錄安裝。若是你自己的副本或 fork，請將 orca-plugin.json 中的「id」改成不以「orca-」開頭，並將「publisher」設為你自己的名稱。"
+          "installReservedIdentity": "此外掛使用了保留給 Orca 官方外掛的名稱，官方外掛只能從 Orca 外掛目錄安裝。若是你自己的副本或 fork，請將 lany-plugin.json 中的「id」改成不以「orca-」開頭，並將「publisher」設為你自己的名稱。"
         },
         "plugins": {
           "search": {
@@ -15235,7 +15235,7 @@
           "manageKeys": "管理金鑰",
           "addAccess": "新增存取權限",
           "setupSkillTitle": "2. 安裝代理程式技能",
-          "setupSkillBody": "代理程式會使用 /orca-linear 分類議題、張貼更新，並連結 PR 或合併要求。",
+          "setupSkillBody": "代理程式會使用 /lany-linear 分類議題、張貼更新，並連結 PR 或合併要求。",
           "setupVisibleTitle": "3. 在任務中顯示 Linear",
           "setupVisibleBody": "在任務來源選擇器和側邊欄捷徑中保留 Linear。",
           "setupTitle": "設定清單",
@@ -15246,8 +15246,8 @@
           "notesIntro": "連線 Linear 並安裝技能後的一些快速提示。",
           "noteLinkedTitle": "從 Linear 議題開始",
           "noteLinkedBody": "從任務建立的工作樹會將議題保留為關聯上下文，因此議題操作最順暢。",
-          "noteSlashTitle": "提及 /orca-linear",
-          "noteSlashBody": "在聊天中使用 /orca-linear（或用自然語言提出請求），代理程式會在該輪載入此技能。",
+          "noteSlashTitle": "提及 /lany-linear",
+          "noteSlashBody": "在聊天中使用 /lany-linear（或用自然語言提出請求），代理程式會在該輪載入此技能。",
           "noteKeysTitle": "金鑰按執行環境儲存",
           "noteKeysBody": "API 金鑰和工作區儲存在目前執行環境中。",
           "noteVisibilityTitle": "隱藏不等於中斷連線",
@@ -15264,7 +15264,7 @@
           "connectedHint": "工作區和金鑰儲存在目前執行環境中。你可以隨時新增更多存取權限。",
           "recheck": "重新檢查連線",
           "skillTitle": "安裝 Linear 代理程式技能",
-          "skillDescription": "允許代理程式使用 /orca-linear 讀取及更新議題，並連結 PR 或合併要求。",
+          "skillDescription": "允許代理程式使用 /lany-linear 讀取及更新議題，並連結 PR 或合併要求。",
           "skillBlocked": "請先連線 Linear，然後為代理程式安裝技能。",
           "skillPanelTitle": "Linear 技能",
           "showDescription": "在任務來源選擇器和側邊欄捷徑中顯示 Linear。"
@@ -15762,8 +15762,8 @@
             "unverifiable": "未完成：Orca 無法確認此伺服器上正在執行什麼。請在可連線至主機時重試。",
             "migration": "未完成：遷移到此伺服器的操作尚未完成。請先繼續該操作。",
             "deferred": "尚未完成：伺服器尚未準備好執行此操作。請稍後重試。",
-            "stopIncomplete": "未完成：Orca 無法確認目前的伺服器已結束，因此沒有開始更新。請先檢查主機上 ~/.orca-remote 中伺服器安裝資料夾內的 orcad.log，再重試。",
-            "rollbackStopIncomplete": "未完成：Orca 無法確認目前的伺服器已結束，因此沒有回復舊版。請先檢查主機上 ~/.orca-remote 中伺服器安裝資料夾內的 orcad.log，再重試。",
+            "stopIncomplete": "未完成：Orca 無法確認目前的伺服器已結束，因此沒有開始更新。請先檢查主機上 ~/.lany-remote 中伺服器安裝資料夾內的 lanyd.log，再重試。",
+            "rollbackStopIncomplete": "未完成：Orca 無法確認目前的伺服器已結束，因此沒有回復舊版。請先檢查主機上 ~/.lany-remote 中伺服器安裝資料夾內的 lanyd.log，再重試。",
             "failed": "Orca 無法在伺服器上完成此操作。請重試。",
             "wslMoveRunning": "未完成：有專案正在移至此伺服器。移動完成後，Orca 會更新它。",
             "recoveryRequired": "未完成：中斷的更新或停止作業正佔用此主機。如果 Orca 提供「恢復」或「取消停止」，請使用後再重試。",
@@ -15821,7 +15821,7 @@
           "behindNoTemplate": "正在執行的 Orca 伺服器版本無法由此應用程式更新；此建置版本未提供適用於此主機的伺服器。",
           "behindMigrating": "正在執行 Orca 伺服器，將在專案遷移完成後更新。",
           "behindCheckFailed": "正在執行 Orca 伺服器，但 Orca 無法檢查其版本是否比此應用程式舊。",
-          "runtimeNoexec": "此主機不允許執行 ~/.orca-remote 中的程式，因此 Orca 無法在該處啟動伺服器。通常是因為家目錄以 noexec 選項掛載。請洽主機管理員，允許在該處執行程式後再重新連線。",
+          "runtimeNoexec": "此主機不允許執行 ~/.lany-remote 中的程式，因此 Orca 無法在該處啟動伺服器。通常是因為家目錄以 noexec 選項掛載。請洽主機管理員，允許在該處執行程式後再重新連線。",
           "setupContactLost": "Orca 在設定伺服器時與此主機失去連線。主機上的程式均未停止。請重新連線以繼續。",
           "nodeDownloadBlocked": "這臺電腦與此主機都無法下載 Orca 伺服器所需的 Node.js。請使用 Node.js 鏡像站，或檢查兩臺電腦的網路。",
           "nodeDownloadBlockedNoMirror": "這臺電腦與此主機都無法下載 Orca 伺服器所需的 Node.js。請檢查兩臺電腦的網路或代理伺服器設定，再重新連線。",
@@ -15987,7 +15987,7 @@
           "success": "已與 {{name}} 重新配對",
           "failed": "重新配對失敗",
           "descriptionShareComputer": "{{name}} 已不再接受這臺電腦連線。請在 {{name}} 上開啟「設定 → 遠端 Orca 伺服器 → 共用這臺電腦」，建立供另一個 Orca 使用的連結，再貼到這裡。",
-          "accessLinkHelp": "在沒有螢幕的伺服器上，請在該伺服器上執行 `orca pair` 以取得連結。"
+          "accessLinkHelp": "在沒有螢幕的伺服器上，請在該伺服器上執行 `lany pair` 以取得連結。"
         },
         "usageCredentialHost": {
           "outdated": "請更新 {{host}} 上的 Orca，才能將此金鑰儲存在該主機上。",
@@ -18992,7 +18992,7 @@
           "cliBadge": "CLI",
           "localBadge": "此電腦",
           "relayBadge": "Relay",
-          "cliBody": "由這台電腦的命令列建立。如果你並未執行 <code>orca pair</code>，請將其撤銷。",
+          "cliBody": "由這台電腦的命令列建立。如果你並未執行 <code>lany pair</code>，請將其撤銷。",
           "pairedLoopbackBody": "{{deviceName}} 已從這台電腦連線。若非你預期的連線，請撤銷存取權限。",
           "pairedPublicBody": "{{deviceName}} 已從外部網路連線。若非你預期的連線，請撤銷存取權限。",
           "pairedRelayBody": "{{deviceName}} 已透過 Orca Relay 連線。",
@@ -19603,7 +19603,7 @@
           },
           "MobileEmulatorAgentSetupGuideSteps": {
             "21f5687c07": "Orca CLI 技能",
-            "64fb057667": "教導代理程式使用此工作樹的 orca emulator 命令。"
+            "64fb057667": "教導代理程式使用此工作樹的 lany emulator 命令。"
           },
           "MobileEmulatorTabIntroCallout": {
             "1924982130": "關閉",
@@ -21284,7 +21284,7 @@
           "rowActions": "自動化操作",
           "tableLastRun": "最後一次執行",
           "ownerChanged": "此自動化已切換主機。請重新整理後再試。",
-          "setupSkippedChanged": "未執行設定：此次執行所用分支的 orca.yaml 設定指令，與儲存自動化時核准的指令不同。請再次儲存自動化，以審查目前的指令。",
+          "setupSkippedChanged": "未執行設定：此次執行所用分支的 lany.yaml 設定指令，與儲存自動化時核准的指令不同。請再次儲存自動化，以審查目前的指令。",
           "deleteAutomationDescription": "刪除 <name/> 及其執行歷程。不會刪除先前執行所建立的工作區。",
           "deleteExternalAutomationDescription": "從 <host/> 上的 <provider/> 中刪除 <name/>。",
           "runUsageSummaryTokens_other": "預估 {{cost}} · {{tokens}} token",
@@ -26254,20 +26254,20 @@
       },
       "RepositoryHooksSection": {
         "approveOrcaYaml": "核准",
-        "approveOrcaYamlAria": "核准 orca.yaml 指令碼",
+        "approveOrcaYamlAria": "核准 lany.yaml 指令碼",
         "keywordApproval": "核准",
         "keywordApprove": "允許",
         "keywordRevoke": "撤銷",
         "keywordTrust": "信任",
         "orcaYamlApprovalDescription": "核准共用的儲存庫指令碼，讓它們無需再次確認即可執行。",
-        "orcaYamlApprovalTitle": "orca.yaml 指令碼",
+        "orcaYamlApprovalTitle": "lany.yaml 指令碼",
         "orcaYamlApproved": "已核准",
         "orcaYamlNeedsApproval": "需要核准",
         "revokeOrcaYamlApproval": "撤銷核准",
-        "revokeOrcaYamlApprovalAria": "撤銷核准：orca.yaml 指令碼",
+        "revokeOrcaYamlApprovalAria": "撤銷核准：lany.yaml 指令碼",
         "folderRunPolicyDescription": "建立新工作區時的預設行為。",
         "folderTitle": "工作區掛鉤",
-        "folderDescription": "建立或移除工作區時在共用資料夾中執行。本機指令碼保留在這裡。`orca.yaml` 與團隊共用。",
+        "folderDescription": "建立或移除工作區時在共用資料夾中執行。本機指令碼保留在這裡。`lany.yaml` 與團隊共用。",
         "folderSetupDescription": "建立新工作區後執行的本機和共用指令碼。",
         "folderArchiveDescription": "移除工作區前執行的本機和共用指令碼。",
         "folderSetupFieldDescription": "在建立新工作區後執行；可建立子工作樹、安裝相依套件、複製環境變數檔案。",
@@ -26339,7 +26339,7 @@
         "server": {
           "sectionDescription": "{{host}} 執行時使用的 Orca 帳戶，供其機器人的 Slack、GitHub、Linear 和 webhook 使用。",
           "unread": "無法讀取 {{host}} 的 Orca 帳戶。請更新或重新連線 {{host}}。",
-          "signInThere": "在 {{host}} 上執行 `orca auth login` 來登入。",
+          "signInThere": "在 {{host}} 上執行 `lany auth login` 來登入。",
           "wslConnecting": "正在連線至 {{host}}…",
           "wslNotConnected": "請在「設定 → 遠端 Orca 伺服器」中連線至 {{host}}，以檢視或登入其 Orca 帳戶。"
         }
@@ -26479,8 +26479,8 @@
         "askRunSetup": "立即執行設定？",
         "askRunDefaultTabs": "立即執行預設分頁指令？",
         "askRunSetupAndDefaultTabs": "立即執行設定及預設分頁指令？",
-        "yamlSource": "orca.yaml",
-        "bothSources": "orca.yaml + 本機",
+        "yamlSource": "lany.yaml",
+        "bothSources": "lany.yaml + 本機",
         "localSource": "本機設定"
       }
     },
@@ -26858,7 +26858,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "若要將手機與此伺服器配對，請開啟終端機並執行 `orca pair --mobile`。"
+        "pairFromTerminal": "若要將手機與此伺服器配對，請開啟終端機並執行 `lany pair --mobile`。"
       }
     }
   },
@@ -26952,7 +26952,7 @@
       "continueButton": "不使用 CLI 繼續",
       "title": "Orca CLI 不可用",
       "message": "Orca 無法啟動其本機命令傳輸通道。",
-      "detail": "Orca 仍可正常運作，但在此工作階段中無法使用 orca status、orca terminal 和 orchestration 等命令。\n\n{{guidance}}\n\n原因：{{cause}}",
+      "detail": "Orca 仍可正常運作，但在此工作階段中無法使用 lany status、lany terminal 和 orchestration 等命令。\n\n{{guidance}}\n\n原因：{{cause}}",
       "guidance": {
         "permissionDenied": "Orca 無法寫入其執行階段檔案。請檢查 Orca 存放資料的資料夾權限，然後重新啟動。",
         "storageUnavailable": "磁碟可能已滿或為唯讀。請釋放空間，然後重新啟動 Orca。",
@@ -28453,17 +28453,17 @@
   },
   "worktree": {
     "setupTrust": {
-      "createdBranchSkipped": "設定指令碼未執行：此工作區分支中的 orca.yaml 設定命令與你核准的命令不同。",
+      "createdBranchSkipped": "設定指令碼未執行：此工作區分支中的 lany.yaml 設定命令與你核准的命令不同。",
       "runFailed": "無法執行設定指令碼。",
-      "changedAgain": "設定指令碼未執行：你審查後，此工作區的 orca.yaml 又有變更。",
+      "changedAgain": "設定指令碼未執行：你審查後，此工作區的 lany.yaml 又有變更。",
       "hostUnsupported": "已核准。請更新工作區主機上的 Orca，才能為既有工作區執行設定指令碼。",
       "reviewAction": "審查設定指令碼",
       "branchDiffersTitle": "此工作區分支的設定命令不同",
-      "branchDiffersBody": "工作區已建立，但設定指令碼未執行：此工作區分支中的 <code>orca.yaml</code> 與你核准的內容不同。只有在你信任 <repo/> 時，才為此工作區執行這些命令。",
+      "branchDiffersBody": "工作區已建立，但設定指令碼未執行：此工作區分支中的 <code>lany.yaml</code> 與你核准的內容不同。只有在你信任 <repo/> 時，才為此工作區執行這些命令。",
       "branchSetupScript": "分支的設定指令碼",
       "runOnce": "執行一次",
       "alwaysTrust": "一律信任",
-      "alwaysTrustScope": "選擇「一律信任」後，即使 <repo/> 的 <code>orca.yaml</code> 日後變更，Orca 執行其中的命令前也不會再詢問。"
+      "alwaysTrustScope": "選擇「一律信任」後，即使 <repo/> 的 <code>lany.yaml</code> 日後變更，Orca 執行其中的命令前也不會再詢問。"
     },
     "nestedRemoval": {
       "refreshFailed": "無法重新整理工作區清單",
@@ -28545,8 +28545,8 @@
     "archiveTrust": {
       "deletedApproveTitle": "要核准 {{repo}} 的封存指令碼嗎？",
       "deletedApproveBody": "工作區已刪除，封存指令碼並未執行。核准後，日後移除工作區時即可執行這個指令碼。只有在信任 <repo/> 存放庫時才核准。",
-      "inspectionFailed": "無法載入 orca.yaml 以供核准。",
-      "inspectionFailedDescription": "請確認可連線至存放庫所在的主機，且 orca.yaml 有效，再試一次。"
+      "inspectionFailed": "無法載入 lany.yaml 以供核准。",
+      "inspectionFailedDescription": "請確認可連線至存放庫所在的主機，且 lany.yaml 有效，再試一次。"
     },
     "archiveWarning": {
       "orManualHowToRun": "也可以從存放庫手動執行封存指令碼。",
@@ -28559,9 +28559,9 @@
       "checkoutMissingHowToRun": "若仍需清理，請從存放庫手動執行封存指令碼。",
       "hostUnsupported": "封存指令碼未執行：工作區主機需要更新才能執行封存指令碼。",
       "hostUnsupportedHowToRun": "請更新工作區主機上的 Orca，或從存放庫手動執行封存指令碼。",
-      "unapproved": "封存指令碼未執行：orca.yaml 尚未核准。",
+      "unapproved": "封存指令碼未執行：lany.yaml 尚未核准。",
       "reviewHowToRun": "請在「專案設定 › 掛鉤」中審查，或從存放庫手動執行封存指令碼。",
-      "trustCheckFailed": "封存指令碼未執行：Orca 在刪除前無法驗證 orca.yaml 的信任狀態。",
+      "trustCheckFailed": "封存指令碼未執行：Orca 在刪除前無法驗證 lany.yaml 的信任狀態。",
       "undecided": "封存指令碼未執行：刪除前尚未完成掛鉤核准。",
       "notAttempted": "封存指令碼未執行：刪除期間未嘗試執行。",
       "openSettings": "專案設定"
@@ -28894,9 +28894,9 @@
       "rateLimitedInMinutesSignedOut_one": "已達 GitHub 速率限制。請約 {{count}} 分鐘後再試，或執行 `gh auth login`，讓 Orca 使用你帳戶的較高額度。",
       "restartToInstallFailedMac": "無法重新啟動以安裝更新。請結束並重新開啟 Orca，然後再試一次。",
       "installerStartFailed": "無法啟動更新安裝程式。Orca 會保持開啟。",
-      "runningInstancesCheckFailed": "無法檢查是否有其他正在執行的 Orca 執行個體。Orca 會保持開啟，請再試一次。如果檢查一直失敗，請關閉其他 Orca 執行個體和在背景執行的 orca serve 伺服器，然後結束 Orca，讓更新在結束時安裝。完成後再重新開啟 Orca。",
+      "runningInstancesCheckFailed": "無法檢查是否有其他正在執行的 Orca 執行個體。Orca 會保持開啟，請再試一次。如果檢查一直失敗，請關閉其他 Orca 執行個體和在背景執行的 lany serve 伺服器，然後結束 Orca，讓更新在結束時安裝。完成後再重新開啟 Orca。",
       "serveRestartPrepareFailed": "無法準備由監管程式重新啟動伺服器。Orca 會繼續執行。",
-      "serveNotSupervised": "這個 orca serve 行程不是由可處理更新的監管程式啟動的。請讓它繼續執行，並透過它的服務管理員更新 Orca。",
+      "serveNotSupervised": "這個 lany serve 行程不是由可處理更新的監管程式啟動的。請讓它繼續執行，並透過它的服務管理員更新 Orca。",
       "serveUpdateIncomplete": "伺服器更新未完成：{{reason}}"
     },
     "automatic": {
@@ -29567,13 +29567,13 @@
       "newerSchema": "此設定檔是由較新版的 Orca 儲存。請使用該版本或更新版本開啟。設定檔未經變更。",
       "revisionConflict": "Orca 啟動期間，目前使用的設定檔發生變更。請關閉使用此設定檔的其他 Orca 行程，然後重新啟動 Orca。",
       "writerUnavailable": "Orca 無法啟動設定檔儲存功能。請重新啟動 Orca；若問題持續發生，請修復或重新安裝此版本。",
-      "walDirectorySettings": "使用 Orca CLI 時，請設定 {{cliSetting}}。直接啟動 orcad 時，請設定 {{serverSetting}}。",
+      "walDirectorySettings": "使用 Orca CLI 時，請設定 {{cliSetting}}。直接啟動 lanyd 時，請設定 {{serverSetting}}。",
       "walLocalDirectory": "請在能永久保存資料的本機磁碟上使用只有自己能存取且可寫入的目錄。使用空目錄會建立新的設定檔。",
       "walSharedMemoryUnavailable": "Orca 無法在 {{directory}} 中使用 SQLite WAL 共用記憶體。",
       "walUnsupportedMounts": "使用 NFS、SMB、SSHFS 或其他 FUSE 掛載時，可能會發生這種情況。這並不表示資料庫已損毀。",
       "publicationUnavailable": "Orca 無法將設定檔狀態安全地儲存至 {{directory}}。",
       "publicationNeedsHardLinks": "此位置必須支援硬連結，且 Orca 需要建立硬連結的權限。",
-      "publicationMoveData": "在檢查資料夾權限，或將整個 Orca 資料目錄移至支援硬連結的可寫入本機檔案系統（例如 APFS、NTFS 或 ext4）之前，請關閉 Orca 和 orcad。",
+      "publicationMoveData": "在檢查資料夾權限，或將整個 Orca 資料目錄移至支援硬連結的可寫入本機檔案系統（例如 APFS、NTFS 或 ext4）之前，請關閉 Orca 和 lanyd。",
       "publicationKeepFiles": "請保留原始目錄和所有復原檔案。"
     }
   },
@@ -29722,14 +29722,14 @@
     "remoteServerPairingErrors": {
       "invalidPairingCode": "配對碼無效。需要 orca://pair?... URL 或原始配對資料。",
       "selfPairingCode": "此配對碼是給目前這個 Orca 用的。請改在另一臺電腦上產生配對碼。",
-      "managedDeployment": "Orca 會在 SSH 主機上為你執行此伺服器；無法在此取代或移除其配對。若要停用，請執行 `orca environment stop --environment <name> --yes`，或使用設定 > SSH 主機上的 Orca；若主機已不存在，請執行 `orca environment forget --environment <name> --yes`。",
-      "wslHostDeployment": "Orca 會在 WSL 發行版中為你執行此伺服器；無法在此取代或移除其配對。請在 Orca 中移除該 WSL 主機，或執行 `orca environment forget --environment <name> --yes`，在不連線至其發行版的情況下將其移除。",
+      "managedDeployment": "Orca 會在 SSH 主機上為你執行此伺服器；無法在此取代或移除其配對。若要停用，請執行 `lany environment stop --environment <name> --yes`，或使用設定 > SSH 主機上的 Orca；若主機已不存在，請執行 `lany environment forget --environment <name> --yes`。",
+      "wslHostDeployment": "Orca 會在 WSL 發行版中為你執行此伺服器；無法在此取代或移除其配對。請在 Orca 中移除該 WSL 主機，或執行 `lany environment forget --environment <name> --yes`，在不連線至其發行版的情況下將其移除。",
       "sshAccessChangePending": "此伺服器的 SSH 存取變更未完成。取代配對或移除此伺服器前，請在設定 > 遠端 Orca 伺服器 > 已配對伺服器的 SSH 存取中重試或取消變更。",
       "sshAccessLinked": "取代配對或移除此伺服器前，請在設定 > 遠端 Orca 伺服器 > 已配對伺服器的 SSH 存取中解除此伺服器的 SSH 存取連結。",
       "alreadyPairedCloudWorkspace": "此伺服器已配對為「{{name}}」。它屬於雲端工作區，該工作區恢復執行時會再次與其配對。",
       "alreadyPairedCloudIdentity": "此伺服器已配對為「{{name}}」。雲端工作區的伺服器重複使用了該伺服器的身分，因此未儲存。",
       "alreadyPairedWslHost": "此伺服器已配對為「{{name}}」。Orca 將其作為 WSL 主機管理，因此無法在此取代其配對。",
-      "alreadyPairedManagedDeployment": "此伺服器已配對為「{{name}}」。Orca 會在 SSH 主機上為你執行此伺服器；無法在此取代或移除其配對。若要停用，請執行 `orca environment stop --environment <name> --yes`，或使用設定 > SSH 主機上的 Orca；若主機已不存在，請執行 `orca environment forget --environment <name> --yes`。",
+      "alreadyPairedManagedDeployment": "此伺服器已配對為「{{name}}」。Orca 會在 SSH 主機上為你執行此伺服器；無法在此取代或移除其配對。若要停用，請執行 `lany environment stop --environment <name> --yes`，或使用設定 > SSH 主機上的 Orca；若主機已不存在，請執行 `lany environment forget --environment <name> --yes`。",
       "alreadyPairedSshAccessChangePending": "此伺服器已配對為「{{name}}」。此伺服器的 SSH 存取變更未完成。取代配對或移除此伺服器前，請在設定 > 遠端 Orca 伺服器 > 已配對伺服器的 SSH 存取中重試或取消變更。",
       "alreadyPairedSshAccessLinked": "此伺服器已配對為「{{name}}」。取代配對或移除此伺服器前，請在設定 > 遠端 Orca 伺服器 > 已配對伺服器的 SSH 存取中解除此伺服器的 SSH 存取連結。",
       "alreadyPairedAddAgain": "此伺服器已配對為「{{name}}」。若要更新其連線，請在設定 > 遠端 Orca 伺服器中重新新增。",
@@ -30230,13 +30230,13 @@
     },
     "setupTrust": {
       "reviewTitle": "要核准此自動化的新設定命令嗎？",
-      "reviewBody": "由於分支的 <code>orca.yaml</code> 設定命令已變更，某次執行略過了設定。核准後，之後的執行將使用這些命令。僅在你信任 <repo/> 時核准。",
+      "reviewBody": "由於分支的 <code>lany.yaml</code> 設定命令已變更，某次執行略過了設定。核准後，之後的執行將使用這些命令。僅在你信任 <repo/> 時核准。",
       "approved": "已核准設定。此自動化之後的執行將執行它。",
-      "skippedSinceApproved": "由於分支的 orca.yaml 設定命令已變更，此次執行未執行設定。這些命令此後已獲核准，之後的執行將執行它們。",
-      "skippedReview": "設定未執行：此次執行分支中的 orca.yaml 設定命令與此自動化已核准的命令不同。請審查它們，以便之後的執行執行設定。",
+      "skippedSinceApproved": "由於分支的 lany.yaml 設定命令已變更，此次執行未執行設定。這些命令此後已獲核准，之後的執行將執行它們。",
+      "skippedReview": "設定未執行：此次執行分支中的 lany.yaml 設定命令與此自動化已核准的命令不同。請審查它們，以便之後的執行執行設定。",
       "reviewAction": "檢查設定",
       "listSkipped": "已略過設定",
-      "listSkippedTitle": "由於分支的 orca.yaml 設定命令已變更，上次執行略過了設定。請從動作選單中審查。"
+      "listSkippedTitle": "由於分支的 lany.yaml 設定命令已變更，上次執行略過了設定。請從動作選單中審查。"
     },
     "botTarget": {
       "chat": "{{name}} 的聊天",
@@ -30622,7 +30622,7 @@
       "suspendExitedWithoutCode": "暫停作業已結束，結束代碼未知。",
       "resumeExited": "恢復作業已結束，結束代碼為 {{exitCode}}。",
       "resumeExitedWithoutCode": "恢復作業已結束，結束代碼未知。",
-      "recipeTimedOut": "環境範本的 {{mode}} 步驟未在 {{timeout}} 內完成，因此 Orca 已將其停止。請檢查環境範本的輸出；如果它需要更長時間，請在 orca.yaml 中調高 timeoutSeconds。",
+      "recipeTimedOut": "環境範本的 {{mode}} 步驟未在 {{timeout}} 內完成，因此 Orca 已將其停止。請檢查環境範本的輸出；如果它需要更長時間，請在 lany.yaml 中調高 timeoutSeconds。",
       "provisionInterrupted": "建立此虛擬機器時，Orca 已停止執行。請銷毀此虛擬機器，以釋放供應商可能已為它配置的資源。"
     }
   },
@@ -31754,7 +31754,7 @@
       "wslSetup": {
         "waiting": "正在等待 {{distro}}…",
         "starting": "啟動 {{distro}}",
-        "installing": "將 Orca 的伺服器安裝到 ~/.orca-remote",
+        "installing": "將 Orca 的伺服器安裝到 ~/.lany-remote",
         "connecting": "連線",
         "findingAgents": "在 {{distro}} 中尋找代理程式",
         "installingHint": "第一次還會下載它的 Linux Node 執行環境。",

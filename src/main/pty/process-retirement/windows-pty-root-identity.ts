@@ -1,5 +1,5 @@
 import { queryWindowsProcessLinksFresh } from '../../providers/foreground/windows/process-rows'
-import { readOrcaChromiumProcessPids } from './orca-chromium-process-pids'
+import { readOrcaChromiumProcessPids } from './lany-chromium-process-pids'
 
 /** `own` proves ancestry, not PTY identity: a recycled PID under another Lany Agent child still qualifies. */
 export type WindowsTreeKillTarget = 'own' | 'absent' | 'foreign' | 'unknown'

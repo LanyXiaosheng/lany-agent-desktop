@@ -20,7 +20,7 @@ import {
 // Sync file calls on purpose: this runs on the copies cleanup's own worker thread.
 
 // Where a copy may go back: the folders sharing left copies in, never elsewhere in the home.
-const RESTORE_ROOT = /^(?:sessions|archived_sessions)(?:\.\d+)?\.orca-profile-merge$/
+const RESTORE_ROOT = /^(?:sessions|archived_sessions)(?:\.\d+)?\.lany-profile-merge$/
 
 export const homePath = (accountHome: string, path: string): string =>
   relative(accountHome, path).split(/[\\/]/).join('/')

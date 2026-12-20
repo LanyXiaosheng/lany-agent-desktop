@@ -70,10 +70,10 @@ async function readInstallManifest(
     const incompatible = pluginManifestCompatibilityError(raw, hostVersion)
     return { ok: false, error: incompatible ?? `invalid manifest: ${parsed.error}` }
   }
-  if (!satisfiesOrcaEngineRange(hostVersion, parsed.manifest.engines.orca)) {
+  if (!satisfiesOrcaEngineRange(hostVersion, parsed.manifest.engines.lany)) {
     return {
       ok: false,
-      error: `plugin requires Lany Agent ${parsed.manifest.engines.orca} (this is ${hostVersion})`
+      error: `plugin requires Lany Agent ${parsed.manifest.engines.lany} (this is ${hostVersion})`
     }
   }
   return { ok: true, manifest: parsed.manifest }

@@ -1,6 +1,6 @@
 import { isBackgroundRefreshSuspended } from '../../../power/system-power-lifecycle'
 import { mainSessionFetch } from '../../../network/main-session-fetch'
-import { OrcaCloudRequestError } from '../../../orca-profiles/cloud-auth/profile-cloud-client'
+import { OrcaCloudRequestError } from '../../../lany-profiles/cloud-auth/profile-cloud-client'
 import {
   exchangeRelayAuthorization,
   RelayHttpError,

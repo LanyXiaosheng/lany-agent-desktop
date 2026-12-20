@@ -8,7 +8,7 @@ import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-
 import { getDefaultUserDataPath } from '../runtime/profile/metadata'
 import { ensureCliAppEnvironment } from '../runtime/profile/cli-app-environment'
 import type { AgentHooksStatusResult } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../shared/orca-profiles/orca-profiles'
+import { DEFAULT_LOCAL_ORCA_PROFILE_ID } from '../../shared/lany-profiles/lany-profiles'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { ProfileStateOfflineLocation } from '../../main/persistence/profile-state/offline-access/profile-state-offline-settings'
 import { formatAgentHookCommandResult, type AgentHookCommandResult } from './agent-hooks-format'
@@ -32,7 +32,7 @@ async function getProfileStateLocation(): Promise<ProfileStateOfflineLocation | 
 function legacyProfileStateLocation(): ProfileStateOfflineLocation {
   const userDataPath = getDefaultUserDataPath()
   return {
-    dataFile: join(userDataPath, 'orca-data.json'),
+    dataFile: join(userDataPath, 'lany-data.json'),
     databaseFile: join(userDataPath, 'profile-state.db'),
     profileId: DEFAULT_LOCAL_ORCA_PROFILE_ID
   }
@@ -97,7 +97,7 @@ async function updateAdmittedEnabledOnDisk(enabled: boolean): Promise<{
     // Validate retained recovery evidence and source bytes before creating the index.
     readAgentHookSettingsFromProfileState(legacy)
     const { ensureActiveOrcaProfile } =
-      await import('../../main/orca-profiles/profile-index-store.js')
+      await import('../../main/lany-profiles/profile-index-store.js')
     const profile = ensureActiveOrcaProfile(getDefaultUserDataPath())
     location = {
       dataFile: profile.dataFile,

@@ -1,4 +1,4 @@
-// The Sign in card a bot asks for with `orca bot connectors --offer <source> --sign-in` (and a webhook
+// The Sign in card a bot asks for with `lany bot connectors --offer <source> --sign-in` (and a webhook
 // offer): this computer's own sign-in, or a paired server's, and Continue once the bot's events can
 // reach it.
 import { Check } from 'lucide-react'
@@ -17,7 +17,7 @@ import { useBotHostVerified } from '@/lib/bot-host-status'
 import {
   useBotHostOrcaAccountReading,
   useBotHostOrcaAccountSettled
-} from '@/lib/bot-host-orca-account'
+} from '@/lib/bot-host-lany-account'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import type { Bot } from '../../../../shared/bot-types'
 import {
@@ -25,9 +25,9 @@ import {
   type ConnectorOffer
 } from '../../../../shared/bots/bot-connector-offer'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { OrcaCloudSignInLine } from '../bots/orca-cloud-sign-in'
-import { readOrcaCloudSignedOut, useOrcaCloudNeedsSignIn } from '../bots/orca-cloud-signed-out'
-import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orca-profiles'
+import { OrcaCloudSignInLine } from '../bots/lany-cloud-sign-in'
+import { readOrcaCloudSignedOut, useOrcaCloudNeedsSignIn } from '../bots/lany-cloud-signed-out'
+import type { OrcaProfileAuthStatus } from '../../../../shared/lany-profiles/lany-profiles'
 import { BotConnectorsHostNotice, useServerNoticeState } from '../bots/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../bots/use-bot-host-label'
 import { useNativeChatOffer } from './NativeChatOfferActions'

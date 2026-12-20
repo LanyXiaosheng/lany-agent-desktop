@@ -3,7 +3,7 @@ import { buildWindowsDispatchBriefPointer } from '../../orchestration/workers/di
 import {
   compactDispatchPromptForStatus,
   getOrcaDispatchBriefPointerDispatchId
-} from '../../orchestration/workers/orca-dispatch-status-prompt'
+} from '../../orchestration/workers/lany-dispatch-status-prompt'
 import { AGENT_STATUS_MAX_FIELD_LENGTH } from '../contracts/agent-status-field-normalization'
 import type { AgentStatusOrchestrationContext } from '../contracts/agent-status-types'
 import { generatedTabTitleForStatus } from './agent-generated-tab-title-rules'
@@ -31,8 +31,8 @@ function makeOrchestration(
 }
 
 describe('sidebar and tab labels for brief-pointer prompts and legacy saved prompts', () => {
-  it('recognizes brief-pointer prompts (orca and orca-dev) and matches on dispatchId', () => {
-    for (const cli of ['orca', 'orca-dev'] as const) {
+  it('recognizes brief-pointer prompts (orca and lany-dev) and matches on dispatchId', () => {
+    for (const cli of ['lany', 'lany-dev'] as const) {
       const pointer = buildWindowsDispatchBriefPointer('ctx_7a1e3c9b4d2f', cli)
       expect(getOrcaDispatchBriefPointerDispatchId(pointer)).toBe('ctx_7a1e3c9b4d2f')
       expect(isOrcaDispatchPrompt(pointer)).toBe(true)
@@ -72,7 +72,7 @@ describe('sidebar and tab labels for brief-pointer prompts and legacy saved prom
     }
 
     // Ordinary prompts that merely quote the brief command must not be treated as dispatch pointers.
-    const quoted = 'Explain "orca orchestration brief --dispatch ctx_7a1e3c9b4d2f"; do not run it.'
+    const quoted = 'Explain "lany orchestration brief --dispatch ctx_7a1e3c9b4d2f"; do not run it.'
     expect(getOrcaDispatchBriefPointerDispatchId(quoted)).toBeNull()
     expect(isOrcaDispatchPrompt(quoted)).toBe(false)
     expect(getAgentRowPrimaryText({ prompt: quoted, orchestration: makeOrchestration() })).toBe(
@@ -81,7 +81,7 @@ describe('sidebar and tab labels for brief-pointer prompts and legacy saved prom
   })
 
   it('recognizes brief-pointer prompts carrying a same-line trailing hint for sidebar and tab titles', () => {
-    const hinted = `${buildWindowsDispatchBriefPointer('ctx_7a1e3c9b4d2f', 'orca')} On Windows, re-run with escalated permissions.`
+    const hinted = `${buildWindowsDispatchBriefPointer('ctx_7a1e3c9b4d2f', 'lany')} On Windows, re-run with escalated permissions.`
     expect(getOrcaDispatchBriefPointerDispatchId(hinted)).toBe('ctx_7a1e3c9b4d2f')
     expect(isOrcaDispatchPrompt(hinted)).toBe(true)
     const compacted = compactDispatchPromptForStatus(
@@ -100,7 +100,7 @@ describe('sidebar and tab labels for brief-pointer prompts and legacy saved prom
   })
 
   it('preserves --dispatch <id> when compacting pointer prompts wrapped in pasted_content tags', () => {
-    const pointer = buildWindowsDispatchBriefPointer('ctx_7a1e3c9b4d2f', 'orca')
+    const pointer = buildWindowsDispatchBriefPointer('ctx_7a1e3c9b4d2f', 'lany')
     const wrapped = `${'<pasted_content id="1"> '.repeat(6)}${pointer}</pasted_content>`
     const compacted = compactDispatchPromptForStatus(
       wrapped,

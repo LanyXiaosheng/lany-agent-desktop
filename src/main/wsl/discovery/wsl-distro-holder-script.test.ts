@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   ORCAD_WSL_HOLDER_BLOCKED_FILENAME,
   ORCAD_WSL_HOLDER_RELEASE_FILENAME
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-exit'
+} from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
 import { buildWslDistroHolderScript, WSL_DISTRO_HOLDER_MARKER } from './wsl-distro-holder-command'
 
 // The script runs inside the distro; any POSIX sh here runs the same text. A fake /proc stands in
@@ -22,7 +22,7 @@ const RELEASE_BOUND_MS = 15_000
 
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'orca-holder-script-'))
-  mkdirSync(join(home, '.orca'))
+  mkdirSync(join(home, '.lany'))
   proc = join(home, 'proc')
   mkdirSync(proc)
   children = []
@@ -46,11 +46,11 @@ function fakeProcess(pid: number, fields: { name: string; ppid?: number; uid?: n
   )
 }
 
-const blockedPath = (): string => join(home, '.orca', ORCAD_WSL_HOLDER_BLOCKED_FILENAME)
+const blockedPath = (): string => join(home, '.lany', ORCAD_WSL_HOLDER_BLOCKED_FILENAME)
 const readBlocked = (): string =>
   existsSync(blockedPath()) ? readFileSync(blockedPath(), 'utf8') : ''
 
-/** A holder past its start-up cleanup, then a release request from an orcad that has exited. */
+/** A holder past its start-up cleanup, then a release request from an lanyd that has exited. */
 async function holderWithRequest(): Promise<{ exited: Promise<number | null> }> {
   const started = `${blockedPath()}.started`
   writeFileSync(started, '')
@@ -65,9 +65,9 @@ async function holderWithRequest(): Promise<{ exited: Promise<number | null> }> 
   fakeProcess(holder.pid ?? 0, { name: 'sh' })
   // Its start-up `rm -f` of stale notes is done once the sentinel is gone.
   await expect.poll(() => existsSync(started), { timeout: RELEASE_BOUND_MS }).toBe(false)
-  const orcad = spawn('/bin/sh', ['-c', 'exit 0'], { stdio: 'ignore' })
-  await new Promise((resolve) => orcad.once('exit', resolve))
-  writeFileSync(join(home, '.orca', ORCAD_WSL_HOLDER_RELEASE_FILENAME), `${orcad.pid}\n`)
+  const lanyd = spawn('/bin/sh', ['-c', 'exit 0'], { stdio: 'ignore' })
+  await new Promise((resolve) => lanyd.once('exit', resolve))
+  writeFileSync(join(home, '.lany', ORCAD_WSL_HOLDER_RELEASE_FILENAME), `${lanyd.pid}\n`)
   return { exited }
 }
 

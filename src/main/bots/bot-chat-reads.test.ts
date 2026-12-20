@@ -7,7 +7,7 @@ import type {
   AgentJournalRenderItem
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/agent-session-journal-item-key'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { runJournalTransaction } from '../native-chat/agent-session-journal/database/journal-database'
 import { writeJournalDomainCurrentItem } from '../native-chat/agent-session-journal/journal-domain-current-item'
 import {

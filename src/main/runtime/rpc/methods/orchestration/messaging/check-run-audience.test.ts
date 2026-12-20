@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { createOrchestrationRpcHarness } from '../rpc-test-harness'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
-import { formatOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/lany-session-address'
 import { ExternalConversationSeam } from '../../../../../external-conversations/external-conversation-seam'
 import type { ExternalConversationLink } from '../../../../../../shared/connectors/external-conversation-link'
 import type { AgentJournalRenderItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
@@ -206,7 +206,7 @@ describe('orchestration.check audience isolation on bound external conversations
         dispatchId: null,
         message,
         allowWhole: false,
-        cliCommand: 'orca',
+        cliCommand: 'lany',
         senderSnapshot: runtime.orchestrationSenderNames.snapshotReader(),
         followUp: undefined,
         sessionId: SESSION

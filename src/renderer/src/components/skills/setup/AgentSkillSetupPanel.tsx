@@ -311,7 +311,7 @@ export function AgentSkillSetupPanel(props: AgentSkillSetupPanelProps): React.JS
   const activeRuntime = useActiveProjectSkillRuntime()
   const runtime =
     props.terminalRuntime ?? (props.target === undefined ? activeRuntime.agentRuntime : undefined)
-  // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+  // COMPAT(wsl-bridge): removed when WSL runs as an lanyd host.
   if (runtime?.runtime === 'wsl') {
     return (
       <WslAgentSkillSetupPanel

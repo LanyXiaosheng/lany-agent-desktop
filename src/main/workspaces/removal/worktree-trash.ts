@@ -57,7 +57,7 @@ type LegacyTrashCandidate = {
   chain: readonly VerifiedDirectoryStep[]
 }
 
-/** Delete legacy `.orca-worktree-trash/wt-*` entries from older releases; during startup, sibling `.orca-trash-*` folders are deleted only by recovery when durably recorded. */
+/** Delete legacy `.orca-worktree-trash/wt-*` entries from older releases; during startup, sibling `.lany-trash-*` folders are deleted only by recovery when durably recorded. */
 export async function sweepStaleWorktreeTrash(
   workspaceRoots: readonly WorktreeTrashSweepRootInput[],
   options: SweepWorktreeTrashOptions = {}

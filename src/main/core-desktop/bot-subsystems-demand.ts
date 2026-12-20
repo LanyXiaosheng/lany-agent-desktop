@@ -7,10 +7,10 @@ import {
 import { connectorStateFolder } from '../bots/profile-state-root'
 import { googleTriggerStatePath } from '../google/google-trigger-state-path'
 import { imessageConnectorOn } from '../imessage/imessage-switch'
-import { getActiveOrcaProfileAccount } from '../orca-profiles/cloud-auth/active-team-capabilities'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { getActiveOrcaProfileAccount } from '../lany-profiles/cloud-auth/active-team-capabilities'
+import { getProfileUserDataPath } from '../lany-profiles/profile-storage-paths'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import {
   loadBotSubsystems,
   loadedBotSubsystems,

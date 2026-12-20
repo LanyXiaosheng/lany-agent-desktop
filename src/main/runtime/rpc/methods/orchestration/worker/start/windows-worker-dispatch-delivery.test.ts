@@ -8,8 +8,8 @@ import { planStartupWithPromptCandidate } from '../../../../../../../shared/agen
 import { tokenizeStartupCommand } from '../../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import * as appEnvironment from '../../../../../../../shared/app-lifecycle/app-environment'
 import { buildWindowsDispatchBriefPointer } from '../../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
-import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../../../shared/orchestration/workers/orca-dispatch-status-prompt'
-import { OrcaRuntimeService } from '../../../../../orca-runtime'
+import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../../../shared/orchestration/workers/lany-dispatch-status-prompt'
+import { OrcaRuntimeService } from '../../../../../lany-runtime'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { buildDispatchPreamble } from '../../../../../orchestration/workers/launch/worker-dispatch-preamble'
 import { createWorkerLaunchReceipt } from './launch/worker-launch-preferences'
@@ -26,9 +26,9 @@ const FIXED_TEST_TIME_MS = 1_767_225_600_000
 
 const DISPATCH_ID = 'ctx_7a1e3c9b4d2f'
 const EXPECTED_POINTER =
-  'You are a worker started by Lany Agent, the multi-agent IDE you are running in. Get your task from Lany Agent by running `orca orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
+  'You are a worker started by Lany Agent, the multi-agent IDE you are running in. Get your task from Lany Agent by running `lany orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
 const EXPECTED_DEV_POINTER =
-  'You are a worker started by Lany Agent, the multi-agent IDE you are running in. Get your task from Lany Agent by running `orca-dev orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
+  'You are a worker started by Lany Agent, the multi-agent IDE you are running in. Get your task from Lany Agent by running `lany-dev orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
 
 const TERMINAL_MODE: AgentLaunchModeReceipt = {
   mode: 'terminal',
@@ -98,8 +98,8 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
   })
 
   it('builds the exact one-line pointer with intact backticks and quotes it safely for PowerShell and cmd.exe', () => {
-    expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'orca')).toBe(EXPECTED_POINTER)
-    expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'orca-dev')).toBe(EXPECTED_DEV_POINTER)
+    expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'lany')).toBe(EXPECTED_POINTER)
+    expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'lany-dev')).toBe(EXPECTED_DEV_POINTER)
 
     for (const agent of [
       'codex',
@@ -172,7 +172,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       return runtime
     }
 
-    // Fresh native Windows launch for claude (packaged build -> orca, dev build -> orca-dev)
+    // Fresh native Windows launch for claude (packaged build -> orca, dev build -> lany-dev)
     vi.spyOn(appEnvironment, 'hasAppEnvironment').mockReturnValue(true)
     vi.spyOn(appEnvironment, 'getAppEnvironment').mockReturnValue({
       ...appEnvironment.getAppEnvironment(),
@@ -366,7 +366,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
 
     // Native Windows paste path (reused terminal / stdin-after-start like Muse)
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-      cliCommand: 'orca',
+      cliCommand: 'lany',
       runsOnNativeWindows: true
     })
     await deliverWorkerDispatchPreamble({
@@ -385,7 +385,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       launchedAgent: 'muse'
     })
     expect(sentCalls).toHaveLength(1)
-    expect(sentCalls[0].prompt).toBe(buildWindowsDispatchBriefPointer(dispatch.id, 'orca'))
+    expect(sentCalls[0].prompt).toBe(buildWindowsDispatchBriefPointer(dispatch.id, 'lany'))
     expect(sentCalls[0].leadLine).toBeUndefined()
 
     // Non-Windows (macOS / Linux / WSL / SSH): output is byte-for-byte identical to buildDispatchPreamble
@@ -397,13 +397,13 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       coordinatorHandle: 'term_coord',
       workerHandle: 'term_worker',
       devMode: false,
-      cliCommand: 'orca',
+      cliCommand: 'lany',
       runsOnNativeWindows: false,
       runsInAntigravity: false,
       unreadMail: false
     })
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-      cliCommand: 'orca',
+      cliCommand: 'lany',
       runsOnNativeWindows: false
     })
     await deliverWorkerDispatchPreamble({
@@ -509,7 +509,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       onStage: () => undefined
     })
 
-    // Simulate the launched worker running `orca orchestration brief --dispatch <id>`.
+    // Simulate the launched worker running `lany orchestration brief --dispatch <id>`.
     queueMicrotask(() => {
       db.recordDispatchBriefFetched(dispatch.id)
     })

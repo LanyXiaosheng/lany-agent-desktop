@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { botGroupRoomOfSession } from './bot-group-runtime'
 import { botGroupRoomMembers, isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'

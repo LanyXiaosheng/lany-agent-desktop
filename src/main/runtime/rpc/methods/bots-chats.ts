@@ -17,8 +17,8 @@ import { LOOK_AROUND_REFUSAL } from '../../../bots/bot-look-around-policy'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
-import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
+} from '../../../../shared/agent-session/identity/lany-session-address'
+import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import {
   clearedInto,
@@ -48,7 +48,7 @@ import { refuseUndeliverableSessionRecipientWith } from './orchestration/messagi
 import { namedOrCallerBot } from './bots-caller-bot'
 import { botShareScopeOf } from '../../../bots/team-share/bot-share-chats'
 import { defineMethod, InvalidArgumentError, notShared } from '../core'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import {
   isBotBackgroundRun,
   type BotBackgroundRuns
@@ -128,7 +128,7 @@ const BOT_CHATS_OPEN_METHOD = defineMethod({
     const chat = await botChatForOpen(runtime, bot, chatId)
     if (!chat) {
       throw new InvalidArgumentError(
-        `${bot.name} has no chat ${chatId}. \`orca bot chats --bot ${quotePosixDoubleQuotedUnlessPlain(bot.name)} --all\` lists them.`
+        `${bot.name} has no chat ${chatId}. \`lany bot chats --bot ${quotePosixDoubleQuotedUnlessPlain(bot.name)} --all\` lists them.`
       )
     }
     // The window follows a listed chat only when asked (#5435); a paired device's own view isn't moved.

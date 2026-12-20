@@ -7,7 +7,7 @@ import { printResult } from '../../output/command-result-output'
 import { RuntimeClientError } from '../connection/types'
 import { serveOrcaApp } from '../launch'
 import { getOptionalServeBind } from './serve-bind-flag'
-import { stripElectronRunAsNode } from '../orca-app-executable'
+import { stripElectronRunAsNode } from '../lany-app-executable'
 import { resolveCliStatusCaller } from '../status/status-caller'
 import { getServeSuperviseValidationError } from '../serve/supervision/serve-supervised-service'
 import { getOptionalServePort } from './serve-port-flag'
@@ -98,7 +98,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
       if (hasTarget) {
         throw new RuntimeClientError(
           'invalid_argument',
-          'Pass --new-window to open a project, workspace, or bot in a new window. Usage: orca open --new-window [<project|workspace> | --bot <bot>]'
+          'Pass --new-window to open a project, workspace, or bot in a new window. Usage: lany open --new-window [<project|workspace> | --bot <bot>]'
         )
       }
       const result = await client.openOrca()
@@ -148,12 +148,12 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
           `--data-root expects a directory. Usage: ${resolveInvokedCliCommand()} serve --reclaim-stale-lock [--data-root <dir>] [--yes] [--json]`
         )
       }
-      // Why lazy: only this mode needs orcad's lock code, and every other command skips loading it.
+      // Why lazy: only this mode needs lanyd's lock code, and every other command skips loading it.
       const { printOrcadStaleLockReclaimResult, reclaimStaleOrcadInstanceLock } =
-        await import('../../../main/orcad/instance-lock/orcad-stale-lock-reclaim.js')
+        await import('../../../main/lanyd/instance-lock/lanyd-stale-lock-reclaim.js')
       const result = await reclaimStaleOrcadInstanceLock(
         typeof dataRoot === 'string' ? resolve(dataRoot) : resolveLaunchUserDataPath(),
-        // This CLI's own binary is no command to give a user; `orca serve` is.
+        // This CLI's own binary is no command to give a user; `lany serve` is.
         { yes: flags.get('yes') === true, hintRuntime: null }
       )
       printOrcadStaleLockReclaimResult(result, json)

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { decodePairingOffer } from '../../../../../shared/remote-runtime/pairing/pairing'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../lany-runtime'
 import { OrcaRuntimeRpcServer } from '../runtime-rpc'
 import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
 import { createOwnerPairingOffer } from './pairing-offer-requests'
@@ -43,7 +43,7 @@ describe('automatic mobile Relay pairing persistence', () => {
     vi.useRealTimers()
   })
 
-  it('writes no pending device to orca-devices.json while Relay minting is in flight or fails, and persists the minted deviceId once Relay succeeds', async () => {
+  it('writes no pending device to lany-devices.json while Relay minting is in flight or fails, and persists the minted deviceId once Relay succeeds', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relay-pairing-persistence-'))
@@ -60,7 +60,7 @@ describe('automatic mobile Relay pairing persistence', () => {
       let mintError = new Error('relay_signed_out')
       server.setMobileRelayPairingProvider({
         createPairingRelay: async () => {
-          // Simulates inspecting orca-devices.json or quitting mid-wait before Relay rejects.
+          // Simulates inspecting lany-devices.json or quitting mid-wait before Relay rejects.
           observedDevicesDuringFailure = readRegistryFile(userDataPath)
           throw mintError
         },
@@ -106,7 +106,7 @@ describe('automatic mobile Relay pairing persistence', () => {
           .map((d) => d.deviceId)
       ).toEqual([localDeviceId])
 
-      // `orca pair --mobile --relay --rotate` keeps the LAN offer too and names the real cause.
+      // `lany pair --mobile --relay --rotate` keeps the LAN offer too and names the real cause.
       mintError = new Error('relay_control_closed_4409')
       const ownerOffer = await createOwnerPairingOffer(
         server,

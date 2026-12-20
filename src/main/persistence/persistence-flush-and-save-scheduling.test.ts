@@ -14,8 +14,8 @@ import {
 import { hostWorktreeTarget } from '../../shared/worktree/host-qualified-identity'
 import { ProfileStateSqliteAuthority } from './profile-state/profile-state-sqlite-authority'
 import './persistence-session-fixtures'
-import '../../shared/orca-profiles/constants'
-import type { PersistedState } from '../../shared/orca-profiles/persisted-state-types'
+import '../../shared/lany-profiles/constants'
+import type { PersistedState } from '../../shared/lany-profiles/persisted-state-types'
 
 import '../observability/tracer'
 import { _resetPtyBindingSpanSamplingForTests } from './loading-store/terminal-bindings/pty-binding-span'
@@ -297,8 +297,8 @@ describe('Store', () => {
   it('keeps the GitHub cache scoped to explicit profile data files', async () => {
     const profileADir = join(testState.dir, 'profiles', 'a')
     const profileBDir = join(testState.dir, 'profiles', 'b')
-    const profileADataFile = join(profileADir, 'orca-data.json')
-    const profileBDataFile = join(profileBDir, 'orca-data.json')
+    const profileADataFile = join(profileADir, 'lany-data.json')
+    const profileBDataFile = join(profileBDir, 'lany-data.json')
     mkdirSync(profileADir, { recursive: true })
     mkdirSync(profileBDir, { recursive: true })
 

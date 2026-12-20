@@ -8,12 +8,12 @@ import {
   browserUnavailableError,
   setRuntimeBrowserCommandsFactory
 } from '../../runtime/browser/installation/runtime-browser-commands-factory'
-import { orcadClientPageCommand } from '../../orcad/browser-providers/orcad-client-page-commands'
+import { orcadClientPageCommand } from '../../lanyd/browser-providers/lanyd-client-page-commands'
 import type { rig } from './teammate-tabs.test-support'
 
 export type Rig = Awaited<ReturnType<typeof rig>>
 
-/** Pages as a headless host serves them (orcad's client-page commands, no engine of its own). Set
+/** Pages as a headless host serves them (lanyd's client-page commands, no engine of its own). Set
  *  before the runtime starts, which reads it once. */
 export function servePagesHeadless() {
   const refuse = (): never => {

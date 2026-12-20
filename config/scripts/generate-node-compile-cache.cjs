@@ -84,7 +84,7 @@ function resolvePackagedExecutablePath({ appOutDir, platform, productFilename, e
   if (platform === 'win32') {
     return join(appOutDir, `${executableName || productFilename}.exe`)
   }
-  return join(appOutDir, executableName || 'orca-ide')
+  return join(appOutDir, executableName || 'lany-ide')
 }
 
 function createGenerationEnv(scratchDir, parentEnv = process.env) {
@@ -152,7 +152,7 @@ function removeCompileCacheDir(cacheDir) {
   rmSync(cacheDir, { recursive: true, force: true })
 }
 
-// Wait for exiting Chromium child processes to release Orca.exe on Windows before resEdit rewrites PE resources.
+// Wait for exiting Chromium child processes to release Lany.exe on Windows before resEdit rewrites PE resources.
 async function waitForExecutableWritable(executablePath, timeoutMs = WIN_UNLOCK_TIMEOUT_MS) {
   const deadline = Date.now() + timeoutMs
   while (true) {

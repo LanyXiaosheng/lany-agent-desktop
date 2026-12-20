@@ -2,7 +2,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { expect, vi } from 'vitest'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
-import { OrcaRuntimeService } from '../../../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../../../lany-runtime'
 import { isStreamingMethod, eraseRpcMethods, type RpcContext } from '../../../../core'
 import { ORCHESTRATION_METHODS } from '../../orchestration'
 import { recordWorkerResumeSession } from '../../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
@@ -81,7 +81,7 @@ export function createWorkerReleaseFixture() {
     exitCode: null
   })
   vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-    cliCommand: 'orca',
+    cliCommand: 'lany',
     runsOnNativeWindows: false
   })
   vi.spyOn(runtime, 'sendTerminalAgentPrompt').mockResolvedValue({

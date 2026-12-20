@@ -4,9 +4,9 @@ import {
   listConfirmedRunningWslDistros,
   noteWslDistroMayHaveStopped
 } from './wsl-background-distro-gate'
-import { WslDistroNotRunningError } from '../orcad/wsl-orcad-connection-errors'
+import { WslDistroNotRunningError } from '../lanyd/wsl-lanyd-connection-errors'
 import { spawnDetachedHolder } from './wsl-distro-holder-command'
-import { knownWslHostLinuxUser } from '../orcad/wsl-orcad-host-user'
+import { knownWslHostLinuxUser } from '../lanyd/wsl-lanyd-host-user'
 import {
   listWslDistroHolderRecordDistros,
   readWslDistroHolderRecord,

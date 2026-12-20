@@ -4,7 +4,7 @@ import {
   AGENT_PROMPT_BRACKETED_PASTE_START,
   isHeldAgentPromptDraft
 } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import { waitForWorkerStartComposer } from './launched-agent-composer-readiness'
 import { evaluateTuiIdle } from './tui-idle-evidence'
@@ -274,7 +274,7 @@ describe('Antigravity early OSC 7501 idle and dropped-paste recovery (#63212)', 
     }
     internals.registerPty('pty-agy-repaste', 'wt-63212')
     const pty = internals.ptysById.get('pty-agy-repaste')!
-    // Match `orca terminal create --command "agy ..."` (no launchAgent, only launchCommandAgent).
+    // Match `lany terminal create --command "agy ..."` (no launchAgent, only launchCommandAgent).
     pty.launchCommandAgent = 'antigravity'
     const handle = internals.issuePtyHandle(pty)
     let slowTimer: NodeJS.Timeout | undefined

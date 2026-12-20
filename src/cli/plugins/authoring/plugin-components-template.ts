@@ -8,7 +8,7 @@ import {
 } from './plugin-template-files'
 import { PLUGIN_TYPES_DIR } from './plugin-type-files'
 
-const PANEL_TSX = `import { atom, Badge, Button, Heading, Row, Stack, Text, read, set, update } from 'orca'
+const PANEL_TSX = `import { atom, Badge, Button, Heading, Row, Stack, Text, read, set, update } from 'lany'
 
 const count = atom(0)
 
@@ -34,8 +34,8 @@ export default function Panel() {
 }
 `
 
-const PANEL_TEST_TSX = `// \`orca plugin test .\` runs this in Node with the same runtime and checks Lany Agent uses.
-import { assert, mount, test } from 'orca/testing'
+const PANEL_TEST_TSX = `// \`lany plugin test .\` runs this in Node with the same runtime and checks Lany Agent uses.
+import { assert, mount, test } from 'lany/testing'
 import * as panel from './panel'
 
 test('counts presses and resets', async () => {
@@ -59,7 +59,7 @@ export function components(input: PluginTemplateInput): PluginTemplate {
     description:
       'Right-sidebar panel written in TSX with Lany Agent components, no build step (needs --approve to load)',
     files: {
-      'orca-plugin.json': manifest(input, 'A sidebar panel built from Lany Agent components.', {
+      'lany-plugin.json': manifest(input, 'A sidebar panel built from Lany Agent components.', {
         execution: 'sandboxed-ui',
         pluginApi: 1,
         contributes: {
@@ -79,7 +79,7 @@ export function components(input: PluginTemplateInput): PluginTemplate {
       'tsconfig.json': json({ extends: `./${PLUGIN_TYPES_DIR}/tsconfig.json`, include: ['src'] }),
       'README.md': readme(
         input,
-        `A right-sidebar panel written in TSX. Lany Agent transpiles \`src/panel.tsx\` when the panel loads, so there is no build step and no build folder: edit, save, and the panel reloads. \`orca plugin types .\` (also run by \`orca plugin dev watch\`) writes the editor typings to \`${PLUGIN_TYPES_DIR}/\`, which \`tsconfig.json\` extends; run \`npx tsc -p .\` to type-check. \`orca plugin test .\` runs \`src/panel.test.tsx\` in Node with \`orca/testing\`, and \`orca plugin check .\` renders the panel once and reports errors with file:line. Import only \`orca\` and relative files.`
+        `A right-sidebar panel written in TSX. Lany Agent transpiles \`src/panel.tsx\` when the panel loads, so there is no build step and no build folder: edit, save, and the panel reloads. \`lany plugin types .\` (also run by \`lany plugin dev watch\`) writes the editor typings to \`${PLUGIN_TYPES_DIR}/\`, which \`tsconfig.json\` extends; run \`npx tsc -p .\` to type-check. \`lany plugin test .\` runs \`src/panel.test.tsx\` in Node with \`lany/testing\`, and \`lany plugin check .\` renders the panel once and reports errors with file:line. Import only \`lany\` and relative files.`
       ),
       ...COMMON_FILES
     }

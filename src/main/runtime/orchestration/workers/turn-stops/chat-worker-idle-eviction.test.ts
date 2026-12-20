@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import {
   WORKER_DOCK_UNVERIFIED_READY_MS,
   workerDockNeedsAttention
@@ -233,7 +233,7 @@ async function startWorker(options?: { asleep?: boolean }) {
               dispatchId: handle.startsWith('dispatch:') ? dispatch.id : null
             }
           : null,
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'lany',
       senderSnapshot: () => ({ name: 'Coordinator', agent: null }),
       host: createStructuredMailboxPointerHost()
     })

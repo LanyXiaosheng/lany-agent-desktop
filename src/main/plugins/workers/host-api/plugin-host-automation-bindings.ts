@@ -112,7 +112,7 @@ async function automationTarget(
 
 export const PLUGIN_AUTOMATION_HANDLERS = {
   'automation.list': bind(api['automation.list'], async (_params, ctx) => {
-    // No selector: every automation this Lany Agent stores, the list `orca automations list` prints.
+    // No selector: every automation this Lany Agent stores, the list `lany automations list` prints.
     const { automations } = automationListAnswer.parse(
       await rpc(ctx.services)('automation.list', {})
     )

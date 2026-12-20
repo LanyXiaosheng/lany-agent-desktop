@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { removeTempDirs } from '../../../shared/testing/remove-temp-dirs.test-support'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type { WslHostConnector } from './wsl-host-connector-contract'
-import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../orcad/wsl-orcad-host-user'
-import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/orcad-managed-tunnel-identity'
+import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../lanyd/wsl-lanyd-host-user'
+import { OrcadManagedIdentityError } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
 
 const store = vi.hoisted((): { removed: string[]; pending: string[] } => ({
   removed: [],

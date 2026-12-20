@@ -3,23 +3,23 @@ import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils'
 
 /**
  * Desktop plugin frames run as `<webview>` guests, one partition (session, process, storage) per
- * plugin, served from `orca-plugin-frame://<key>/<path>`. Main and renderer derive the same key.
+ * plugin, served from `lany-plugin-frame://<key>/<path>`. Main and renderer derive the same key.
  * See docs/reference/plugin-isolated-frames.md.
  */
 
-export const PLUGIN_FRAME_SCHEME = 'orca-plugin-frame'
-export const PLUGIN_FRAME_PARTITION_PREFIX = 'persist:orca-plugin-'
-/** `sendToHost` / `webview.send` channel carrying the `{orca:1, …}` envelopes. */
-export const PLUGIN_FRAME_IPC_CHANNEL = 'orca-plugin-frame'
+export const PLUGIN_FRAME_SCHEME = 'lany-plugin-frame'
+export const PLUGIN_FRAME_PARTITION_PREFIX = 'persist:lany-plugin-'
+/** `sendToHost` / `webview.send` channel carrying the `{lany:1, …}` envelopes. */
+export const PLUGIN_FRAME_IPC_CHANNEL = 'lany-plugin-frame'
 /** Preload → host only: modifier chords from trusted keydowns, the one source of a guest save. */
-export const PLUGIN_FRAME_KEY_CHANNEL = 'orca-plugin-frame-key'
+export const PLUGIN_FRAME_KEY_CHANNEL = 'lany-plugin-frame-key'
 /** One-shot main-world handoff from the guest preload to Lany Agent's injected frame shell. */
 export const PLUGIN_FRAME_TRANSPORT_GLOBAL = '__orcaPluginFrameTransport'
 /** One-shot main-world hook letting Lany Agent's declarative boot script post `ui.*` events. */
 export const PLUGIN_DECLARATIVE_POST_GLOBAL = '__orcaDeclarativePost'
 /** Lany Agent-served files under the reserved prefix (plugin-frame-protocol.ts). */
 export const PLUGIN_DECLARATIVE_HOST_FILE = 'declarative-host.html'
-export const PLUGIN_DECLARATIVE_RUNTIME_FILE = 'orca-runtime.mjs'
+export const PLUGIN_DECLARATIVE_RUNTIME_FILE = 'lany-runtime.mjs'
 /** Paths under this prefix are reserved for files Lany Agent ships; plugin files there are never served. */
 export const PLUGIN_FRAME_RESERVED_SEGMENT = '__orca'
 
@@ -38,7 +38,7 @@ export function pluginFramePartition(frameKey: string): string {
   return `${PLUGIN_FRAME_PARTITION_PREFIX}${frameKey}`
 }
 
-/** The frame key of an `orca-plugin-` partition, or null for any other partition. */
+/** The frame key of an `lany-plugin-` partition, or null for any other partition. */
 export function readPluginFramePartitionKey(partition: string): string | null {
   if (!partition.startsWith(PLUGIN_FRAME_PARTITION_PREFIX)) {
     return null

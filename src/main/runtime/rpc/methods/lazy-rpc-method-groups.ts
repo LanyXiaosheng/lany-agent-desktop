@@ -1,4 +1,4 @@
-import { ORCAD_TERMINAL_CENSUS_METHOD } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import { ORCAD_TERMINAL_CENSUS_METHOD } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import { ACCOUNT_STREAMING_METHOD_NAMES } from './accounts/account-streaming-method-names'
 import { AUTO_NAME_RPC_METHODS } from '../../../../shared/worktree/branch-auto-rename-attempt'
 import { AGENT_SESSION_AGENTS_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
@@ -114,7 +114,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     },
     { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
   ),
-  group(['orcaAccount.'], async () => (await import('./orca-account')).ORCA_ACCOUNT_METHODS, {
+  group(['orcaAccount.'], async () => (await import('./lany-account')).ORCA_ACCOUNT_METHODS, {
     streamingNames: ['orcaAccount.subscribe']
   }),
   group(['github.'], async () => (await import('./source-control/github/github')).GITHUB_METHODS),
@@ -137,8 +137,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { exactNames: ['worktree.archive', 'worktree.restore'] }
   ),
   group(
-    ['orcad.migration.'],
-    async () => (await import('./orcad/orcad-migration')).ORCAD_MIGRATION_METHODS
+    ['lanyd.migration.'],
+    async () => (await import('./lanyd/lanyd-migration')).ORCAD_MIGRATION_METHODS
   ),
   group(['files.'], async () => (await import('./files/files')).FILE_METHODS, {
     streamingNames: ['files.watch']
@@ -175,7 +175,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ),
   group(
     [],
-    async () => (await import('./orcad/orcad-terminal-census')).ORCAD_TERMINAL_CENSUS_METHODS,
+    async () => (await import('./lanyd/lanyd-terminal-census')).ORCAD_TERMINAL_CENSUS_METHODS,
     { exactNames: [ORCAD_TERMINAL_CENSUS_METHOD] }
   ),
   group(

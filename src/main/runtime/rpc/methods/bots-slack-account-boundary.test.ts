@@ -2,17 +2,17 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/orca-profiles/orca-profiles'
+import { createDefaultLocalOrcaProfile } from '../../../../shared/lany-profiles/lany-profiles'
 import { ConnectorCloud } from '../../../connector-cloud/connector-cloud'
 import { fakeMachine } from '../../../connector-cloud/fake-connector-seam.test-fixture'
 import { guardPairedSlackSetupDispatch } from '../../../connector-cloud/connector-transport'
-import { initializeActiveTeamProfile } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { initializeActiveTeamProfile } from '../../../lany-profiles/cloud-auth/active-team-capabilities'
 import {
   sessionFromExchange,
   signInCloudSession,
   signOutCloudSession,
   signOutRevokedCloudSession
-} from '../../../orca-profiles/cloud-session/profile-cloud-session-owner'
+} from '../../../lany-profiles/cloud-session/profile-cloud-session-owner'
 import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { prepareCurrentRuntimeRequest } from '../../../../shared/remote-runtime/requests/remote-runtime-request-preparation'
 import { BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD } from '../../../../shared/rpc-contract/bots-connector-setup-params'

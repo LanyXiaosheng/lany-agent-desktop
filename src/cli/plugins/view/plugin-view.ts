@@ -74,7 +74,7 @@ const SHOT_RPC_TIMEOUT_MS = 30_000
 // Above the host's 4s per act.
 const SHOT_RPC_ACT_TIMEOUT_MS = 5_000
 
-/** `.orca/` ignores itself in Git, so shots next to a plugin never get committed. */
+/** `.lany/` ignores itself in Git, so shots next to a plugin never get committed. */
 export function defaultPluginShotPath(dir: string, pluginKey: string, panelId: string): string {
   return join(dir, `${pluginKey}-${panelId}.png`)
 }
@@ -84,7 +84,7 @@ export function resolveLocalShotPath(ctx: HandlerContext, value: string): string
   if (process.env.ORCA_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
-      'orca plugin shot writes the PNG on the machine that runs it, but this shell forwards orca to the Lany Agent host. Run it on the machine that should keep the image.'
+      'lany plugin shot writes the PNG on the machine that runs it, but this shell forwards lany to the Lany Agent host. Run it on the machine that should keep the image.'
     )
   }
   return isAbsolute(value) ? value : resolve(ctx.cwd, value)

@@ -29,7 +29,7 @@ describe('Kimi hook config ownership', () => {
     homedirMock.mockReturnValue(home)
     vi.stubEnv('KIMI_CODE_HOME', '')
     // Forward slashes keep Windows temp paths free of TOML escape sequences.
-    command = `sh '${home.replaceAll('\\', '/')}/.orca/agent-hooks/kimi-hook.sh'`
+    command = `sh '${home.replaceAll('\\', '/')}/.lany/agent-hooks/kimi-hook.sh'`
     inline = `default_model = "k"\nhooks = [{ event = "Stop", command = "${command}" }]\n`
   })
 
@@ -43,7 +43,7 @@ describe('Kimi hook config ownership', () => {
     expect(kimiHookService.install().state).toBe('error')
     expect((await kimiHookService.installRemote(localDiskSftp(), home)).state).toBe('error')
     expect(readFileSync(configPath, 'utf-8')).toBe(inline)
-    expect(existsSync(join(home, '.orca'))).toBe(false)
+    expect(existsSync(join(home, '.lany'))).toBe(false)
   })
 
   it('leaves hidden blocks untouched until their TOML boundary is known', async () => {
@@ -54,7 +54,7 @@ describe('Kimi hook config ownership', () => {
     expect(kimiHookService.install().state).toBe('error')
     expect((await kimiHookService.installRemote(localDiskSftp(), home)).state).toBe('error')
     expect(readFileSync(configPath, 'utf-8')).toBe(ambiguous)
-    expect(existsSync(join(home, '.orca'))).toBe(false)
+    expect(existsSync(join(home, '.lany'))).toBe(false)
   })
 
   it('keeps reporting a managed command when the table cannot be safely rewritten', async () => {

@@ -1,4 +1,4 @@
-// `orca bot google-setup …`: the bot moves its Google setup run; Lany Agent draws the cards from it.
+// `lany bot google-setup …`: the bot moves its Google setup run; Lany Agent draws the cards from it.
 import {
   readInjectedAgentSessionId,
   readInjectedBotToken

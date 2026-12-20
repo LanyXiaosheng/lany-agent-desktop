@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { OrcaProfileCloudSummary } from '../../../../shared/orca-profiles/orca-profiles'
+import type { OrcaProfileCloudSummary } from '../../../../shared/lany-profiles/lany-profiles'
 import { appRailAccount } from './AppRailAccountMenu'
 
 const CLOUD: OrcaProfileCloudSummary = {

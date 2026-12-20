@@ -1,7 +1,7 @@
 import type { IpcMainInvokeEvent } from 'electron'
 import { expect, it, vi } from 'vitest'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import type { StatsCollector } from '../../stats/collector'
 import { registerLazySecondaryIpcHandlers } from './lazy-secondary-ipc-handlers'
 
@@ -17,7 +17,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-// #62078: `orca serve --supervise` can host the desktop window, so window handlers must own these channels in every mode.
+// #62078: `lany serve --supervise` can host the desktop window, so window handlers must own these channels in every mode.
 it('answers the Google setup file picker from the window handlers alone', async () => {
   registerLazySecondaryIpcHandlers(
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: registration and the picker never read these.

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../../core'
-import { OrcaRuntimeService } from '../../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../../lany-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { buildDispatchPreamble } from '../../../../orchestration/workers/launch/worker-dispatch-preamble'
 import { peerCoordinatorCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { ORCHESTRATION_METHODS } from '../orchestration'
 import { COORDINATOR_PANE_KEY } from '../rpc-test-harness'
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/lany-session-address'
 
 type BriefResult = {
   dispatchId: string
@@ -92,7 +92,7 @@ describe('orchestration.brief RPC and CLI command', () => {
       terminalOwnership: 'created'
     })
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-      cliCommand: 'orca',
+      cliCommand: 'lany',
       runsOnNativeWindows: true,
       runsInAntigravity: false
     })
@@ -133,7 +133,7 @@ describe('orchestration.brief RPC and CLI command', () => {
         coordinatorHandle: 'term_coord',
         workerHandle: 'term_worker',
         devMode: false,
-        cliCommand: 'orca',
+        cliCommand: 'lany',
         runsOnNativeWindows: true,
         runsInAntigravity: false,
         baseDrift,
@@ -378,7 +378,7 @@ describe('orchestration.brief RPC and CLI command', () => {
     })
     db.recordDispatchBriefContext(existingDispatch.id, { runsInAntigravity: true })
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-      cliCommand: 'orca',
+      cliCommand: 'lany',
       runsOnNativeWindows: true
     })
 

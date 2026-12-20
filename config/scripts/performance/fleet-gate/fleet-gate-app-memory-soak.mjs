@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { idleLiveChatCount, liveChatCount } from './fleet-gate-chat-memory.mjs'
 import { copyProfile } from './fleet-gate-copies.mjs'
-import { LinuxOrcaCensus, measureSample, stableLowest } from './fleet-gate-orca-process-census.mjs'
+import { LinuxOrcaCensus, measureSample, stableLowest } from './fleet-gate-lany-process-census.mjs'
 import {
   createChatBurst,
   pointClaudeAtStub,
@@ -60,10 +60,10 @@ async function sampleAppMb(electronApp, page, census) {
       mainPid: process.pid,
       // The path the app launches it from, as resolveProviderExecPath (provider-exec-path.ts) picks it.
       providerExe: !app.isPackaged
-        ? `${app.getAppPath()}/native/provider-exec/.build/${process.platform}-${process.arch}/orca-provider-exec`
+        ? `${app.getAppPath()}/native/provider-exec/.build/${process.platform}-${process.arch}/lany-provider-exec`
         : process.resourcesPath
-          ? `${process.resourcesPath}/bin/orca-provider-exec`
-          : `${app.getAppPath()}/bin/orca-provider-exec`,
+          ? `${process.resourcesPath}/bin/lany-provider-exec`
+          : `${app.getAppPath()}/bin/lany-provider-exec`,
       home: process.env.HOME ?? '',
       metrics: app.getAppMetrics().map((metric) => ({
         pid: metric.pid,

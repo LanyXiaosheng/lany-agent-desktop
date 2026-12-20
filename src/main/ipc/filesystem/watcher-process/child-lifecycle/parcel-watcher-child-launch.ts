@@ -16,7 +16,7 @@ import {
   isBunStandaloneRuntime
 } from '../../../../../shared/runtime/bun-compiled-executable'
 import { nodeModeEnv } from '../../../../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../../../../shared/runtime/orcad-internal-child'
+import { buildOrcaInternalChildArgs } from '../../../../../shared/runtime/lanyd-internal-child'
 import type { WatcherToHostMessage } from '../parcel-watcher-process-protocol'
 import { trackRustNativeDaemonLaunch } from '../../../../telemetry/rust-native-daemon-telemetry'
 import {
@@ -42,7 +42,7 @@ export type LaunchedWatcherChild = {
   canaryDir: string | null
 }
 
-// Planned stall-restart exit code shared with native/orca-sidecar/src/canary.rs and
+// Planned stall-restart exit code shared with native/lany-sidecar/src/canary.rs and
 // parcel-watcher-delivery-canary.ts; supervisor crash fuse bounds repeated restarts.
 export const WATCHER_CANARY_STALL_RESTART_EXIT_CODE = 2
 
@@ -102,7 +102,7 @@ export function launchWatcherChild(
         trackRustNativeDaemonLaunch({ daemon: 'file_watcher', outcome: 'launched', reason: 'ok' })
       } catch (spawnError) {
         console.error(
-          '[parcel-watcher-process] failed to spawn orca-sidecar, falling back to Node:',
+          '[parcel-watcher-process] failed to spawn lany-sidecar, falling back to Node:',
           spawnError
         )
         disableRustSidecarAfterFailure()
@@ -160,7 +160,7 @@ export function launchWatcherChild(
         return
       }
       try {
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: orca-sidecar emits the exact WatcherToHostMessage NDJSON schema.
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: lany-sidecar emits the exact WatcherToHostMessage NDJSON schema.
         onMessage(child, JSON.parse(line) as WatcherToHostMessage)
       } catch (parseError) {
         console.error('[parcel-watcher-process] malformed sidecar stdout line:', parseError)

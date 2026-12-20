@@ -139,7 +139,7 @@ beforeEach(() => {
   hostApp.version = '9.9.9'
   installHostApp()
   setProcessProp('platform', 'win32')
-  setProcessProp('execPath', join(installDir, 'Orca.exe'))
+  setProcessProp('execPath', join(installDir, 'Lany.exe'))
   setProcessProp('resourcesPath', join(installDir, 'resources'))
 })
 
@@ -258,7 +258,7 @@ describe('materializeRelocatedDaemonHost', () => {
         'windows-registry',
         'build',
         'Release',
-        'orca_windows_registry.node'
+        'lany_windows_registry.node'
       )
     )
 
@@ -418,7 +418,7 @@ describe('daemon-host copy with the production manifest', () => {
     const daemonChunks = [chunkAPath, chunkBPath]
     const sources = {
       appDir: installDir,
-      execPath: join(installDir, 'Orca.exe'),
+      execPath: join(installDir, 'Lany.exe'),
       resourcesPath: join(installDir, 'resources'),
       entrySourcePath,
       entryRelPath: toPosixRelative(installDir, entrySourcePath),
@@ -809,7 +809,7 @@ describe('pruneOldDaemonHosts', () => {
     expect(existsSync(join(root, '1.0.0'))).toBe(true)
   })
 
-  it('reclaims nothing for a packaged host with no asar root (orcad on win32)', async () => {
+  it('reclaims nothing for a packaged host with no asar root (lanyd on win32)', async () => {
     const root = getDaemonHostRootDir()
     mkdirSync(join(root, '1.0.0'), { recursive: true })
     hostApp.appPath = join(installDir, 'resources', 'app')
@@ -850,7 +850,7 @@ describe('collectPinnedDaemonVersions', () => {
       JSON.stringify({
         pid: process.pid,
         binaryPath:
-          'C:\\Users\\user\\AppData\\Local\\Lany Agent\\daemon-host-profiles\\0123456789abcdef\\1.4.307\\build-abc\\resources\\bin\\orca-terminal-host.exe'
+          'C:\\Users\\user\\AppData\\Local\\Lany Agent\\daemon-host-profiles\\0123456789abcdef\\1.4.307\\build-abc\\resources\\bin\\lany-terminal-host.exe'
       })
     )
     expect(collectPinnedDaemonVersions(runtimeDir)).toEqual({
@@ -862,7 +862,7 @@ describe('collectPinnedDaemonVersions', () => {
       JSON.stringify({
         pid: process.pid,
         binaryPath:
-          'C:\\Users\\user\\AppData\\Local\\Lany Agent\\daemon-host\\1.4.306\\build-def\\resources\\bin\\orca-terminal-host.exe'
+          'C:\\Users\\user\\AppData\\Local\\Lany Agent\\daemon-host\\1.4.306\\build-def\\resources\\bin\\lany-terminal-host.exe'
       })
     )
     expect(collectPinnedDaemonVersions(runtimeDir)).toEqual({

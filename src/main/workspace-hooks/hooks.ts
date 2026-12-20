@@ -3,21 +3,21 @@ import { windowsComSpec } from '@orca/process-host/windows-system-binary'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
 import { access, readFile } from 'node:fs/promises'
 import { isENOENT } from '../filesystem/local-file-io/filesystem-path-containment'
-import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
+import { parseOrcaYaml } from '../../shared/workspace-setup/lany-yaml'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
 import { getHookRuntimeTarget, getHookWslContext } from './hook-runtime-target'
 import { getSetupEnvVars, type HookWorkspaceIdentity } from './setup-hook-env-vars'
 import { buildPosixRunnerScript } from './setup-runner-script-text'
 import { resolveHookCommand } from './windows-hook-command'
-import { applyHostHookOrcaCliEnv, wslHookOrcaCliEnv } from './hook-orca-cli-env'
+import { applyHostHookOrcaCliEnv, wslHookOrcaCliEnv } from './hook-lany-cli-env'
 import { promptGuardShellEnv } from '../git/command-runner/git-environment/git-process-env'
 import { dropIncoherentCondaActivationEnv } from '../pty/shell-startup/conda-activation-env'
 import { toLinuxPath } from '../../shared/file-access/wsl-paths'
 import { runWslProcess } from '../wsl/execution/wsl-runner'
-import { orcaYamlPath } from './orca-yaml-path'
+import { orcaYamlPath } from './lany-yaml-path'
 import type { HookRuntimeTarget } from './hook-runtime-target'
-import type { OrcaHooks } from '../../shared/workspace-setup/orca-yaml-hook-types'
+import type { OrcaHooks } from '../../shared/workspace-setup/lany-yaml-hook-types'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { ProjectExecutionRuntimeResolution } from '../../shared/execution-host/project-execution-runtime'
 import { spawn } from 'node:child_process'
@@ -61,7 +61,7 @@ async function getHookShell(): Promise<string> {
 
 // A UNC drive-mount repo's file opens only through its drive path.
 export function loadHooks(repoPath: string): OrcaHooks | null {
-  // An offline bridge project's orca.yaml is reached only over 9P (slice 10): it has no hooks now.
+  // An offline bridge project's lany.yaml is reached only over 9P (slice 10): it has no hooks now.
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return null
   }
@@ -167,7 +167,7 @@ export async function runHook(
   // Failed hooks without an observed exit are unverifiable to the removal gate (#19334).
 ): Promise<{ success: boolean; output: string; exitCode?: number }> {
   const timeoutMs = options.timeoutMs ?? HOOK_TIMEOUT
-  // A caller that already resolved the hooks passes them, so orca.yaml is read once.
+  // A caller that already resolved the hooks passes them, so lany.yaml is read once.
   const hooks = options.hooks ?? (await getEffectiveHooksAsync(repo, hooksPath))
   const script = hooks?.scripts[hookName]
 

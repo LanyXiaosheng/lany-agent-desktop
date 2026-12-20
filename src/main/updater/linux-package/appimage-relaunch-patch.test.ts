@@ -63,7 +63,7 @@ describe.skipIf(process.platform === 'win32')('Linux AppImage relaunch helper pa
   })
 
   it.skipIf(process.platform !== 'linux')(
-    'closes inherited non-CLOEXEC descriptors without aborting on multi-digit fds when orca-provider-exec is absent',
+    'closes inherited non-CLOEXEC descriptors without aborting on multi-digit fds when lany-provider-exec is absent',
     () => {
       const root = mkdtempSync(join(tmpdir(), 'orca-appimage-shell-fd-'))
       tempRoots.push(root)
@@ -137,7 +137,7 @@ describe.skipIf(process.platform === 'win32')('Linux AppImage relaunch helper pa
       tempRoots.push(root)
       const resourcesDir = join(root, 'resources')
       mkdirSync(join(resourcesDir, 'bin'), { recursive: true })
-      const providerExec = join(resourcesDir, 'bin', 'orca-provider-exec')
+      const providerExec = join(resourcesDir, 'bin', 'lany-provider-exec')
       execFileSync('cc', [
         '-std=c11',
         '-O2',
@@ -316,7 +316,7 @@ function runAfterInstall(root: string): void {
     'utf8'
   )
     .replaceAll('/opt/', `${root}/opt/`)
-    .replaceAll('/usr/bin/orca-ide', `${root}/usr/bin/orca-ide`)
+    .replaceAll('/usr/bin/lany-ide', `${root}/usr/bin/lany-ide`)
   execFileSync('bash', ['-c', script], { encoding: 'utf8', stdio: 'pipe' })
 }
 
@@ -324,8 +324,8 @@ function installTree(directory: string): void {
   mkdirSync(join(directory, 'resources', 'bin'), { recursive: true })
   writeFileSync(join(directory, 'chrome-sandbox'), '')
   chmodSync(join(directory, 'chrome-sandbox'), 0o755)
-  writeFileSync(join(directory, 'resources', 'bin', 'orca-ide'), '#!/bin/sh\n')
-  chmodSync(join(directory, 'resources', 'bin', 'orca-ide'), 0o755)
+  writeFileSync(join(directory, 'resources', 'bin', 'lany-ide'), '#!/bin/sh\n')
+  chmodSync(join(directory, 'resources', 'bin', 'lany-ide'), 0o755)
 }
 
 function scratchRoot(): string {
@@ -346,7 +346,7 @@ describe.skipIf(process.platform === 'win32')('Linux after-install.sh packaging 
     runAfterInstall(root)
 
     expect(statSync(join(outside, 'chrome-sandbox')).mode & 0o7777).toBe(0o755)
-    expect(existsSync(join(root, 'usr', 'bin', 'orca-ide'))).toBe(false)
+    expect(existsSync(join(root, 'usr', 'bin', 'lany-ide'))).toBe(false)
   })
 
   it('never registers the CLI through a symlinked resources directory', () => {
@@ -359,6 +359,6 @@ describe.skipIf(process.platform === 'win32')('Linux after-install.sh packaging 
 
     runAfterInstall(root)
 
-    expect(existsSync(join(root, 'usr', 'bin', 'orca-ide'))).toBe(false)
+    expect(existsSync(join(root, 'usr', 'bin', 'lany-ide'))).toBe(false)
   })
 })

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
-import { signedInOrcaAccount } from './signed-in-orca-account'
+import { signedInOrcaAccount } from './signed-in-lany-account'
 import type { BotSlackResult } from '../../../shared/connector-bot-slack-contract'
 import {
   CONNECTOR_CONNECT_SOURCES,

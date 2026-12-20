@@ -14,7 +14,7 @@ type CapturedServerOptions = { onShutdownRequested?: () => void; onRpcShutdown?:
 let capturedServerOptions: CapturedServerOptions | null = null
 
 vi.mock('../memory/host-malloc-tunables-claim', () => ({}))
-vi.mock('../ipc/pty/host-env/inherited-orca-identity-env', () => ({
+vi.mock('../ipc/pty/host-env/inherited-lany-identity-env', () => ({
   dropInheritedOrcaIdentityEnv: vi.fn()
 }))
 vi.mock('../cli/appimage/appimage-generation-lease', () => ({

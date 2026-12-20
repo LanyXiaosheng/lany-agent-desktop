@@ -1,5 +1,5 @@
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
-import { getDefaultUIState } from '../../../shared/orca-profiles/constants'
+import type { PersistedState } from '../../../shared/lany-profiles/persisted-state-types'
+import { getDefaultUIState } from '../../../shared/lany-profiles/constants'
 import {
   parseRightSidebarExplorerView,
   parseRightSidebarTab

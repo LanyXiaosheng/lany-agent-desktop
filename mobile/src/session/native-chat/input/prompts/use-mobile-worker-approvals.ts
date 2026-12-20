@@ -21,7 +21,7 @@ import type { WorkerApprovalAnswerDecision } from '../../../../../../src/shared/
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId
-} from '../../../../../../src/shared/agent-session/identity/orca-session-address'
+} from '../../../../../../src/shared/agent-session/identity/lany-session-address'
 
 export type MobileWorkerApproval = OrchestrationWorkerApprovalEntry
 

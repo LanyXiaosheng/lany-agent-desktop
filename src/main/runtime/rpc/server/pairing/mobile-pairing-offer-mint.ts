@@ -132,7 +132,7 @@ export async function mintAutomaticMobilePairingOffer(
       message: 'Lany Agent Relay is not available on this host'
     })
   }
-  // Mint the Relay invite before writing to orca-devices.json so failed/aborted mints leave no pending rows.
+  // Mint the Relay invite before writing to lany-devices.json so failed/aborted mints leave no pending rows.
   let relayPairing: Awaited<ReturnType<MobileRelayPairingProvider['createPairingRelay']>>
   try {
     relayPairing = await relayProvider.createPairingRelay(candidateDeviceId)

@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { _electron as electron, expect, type Page } from '@stablyai/playwright-test'
-import { test } from '../../desktop/electron-fixtures/orca-app'
+import { test } from '../../desktop/electron-fixtures/lany-app'
 import {
   cleanupE2EDaemons,
   stopServeElectronAppForE2E
@@ -21,7 +21,7 @@ import {
   getTerminalContent,
   resolveActiveTabId
 } from '../../terminal/layout/terminal-pane-identity'
-import { isolatedServeProfile } from './client-hosts/orca-serve-cli-host'
+import { isolatedServeProfile } from './client-hosts/lany-serve-cli-host'
 import { launchPairedElectronClient } from './client-hosts/paired-electron-client'
 
 // A fixed port: the restarted server must answer at the address the desktop paired with.
@@ -36,7 +36,7 @@ async function freeLoopbackPort(): Promise<number> {
 
 type ServeHost = { pairingUrl: string; stop: () => Promise<void> }
 
-/** A headless `orca serve` host on a fixed port, launched like the CLI's Electron serve. */
+/** A headless `lany serve` host on a fixed port, launched like the CLI's Electron serve. */
 async function startServe(env: NodeJS.ProcessEnv, port: number): Promise<ServeHost> {
   const mainPath = path.join(process.cwd(), 'out', 'main', 'index.js')
   const app = await electron.launch({
@@ -56,11 +56,11 @@ async function startServe(env: NodeJS.ProcessEnv, port: number): Promise<ServeHo
   try {
     const stdout = app.process().stdout
     if (!stdout) {
-      throw new Error('orca serve has no stdout')
+      throw new Error('lany serve has no stdout')
     }
     let text = ''
     const pairingUrl = await new Promise<string>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(`orca serve not ready: ${text}`)), 120_000)
+      const timer = setTimeout(() => reject(new Error(`lany serve not ready: ${text}`)), 120_000)
       stdout.on('data', (chunk: Buffer) => {
         text += chunk.toString('utf8')
         const match = /"url"\s*:\s*"(orca:\/\/[^"]+)"/.exec(text)

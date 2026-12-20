@@ -237,11 +237,12 @@ export function ActivityBarButton({
         RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME,
         isPill
           ? cn(
-              'h-7 rounded-md text-xs font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring forced-colors:focus-visible:outline-solid! forced-colors:focus-visible:outline-2! forced-colors:focus-visible:outline-offset-1! forced-colors:focus-visible:outline-[Highlight]!',
-              showLabel ? 'min-w-0 shrink gap-1.5 px-2' : 'w-7 shrink-0',
+              // A quiet text tab, as the v4 prototype's drawer tabs: no pill, the active one just reads brighter.
+              'h-7 rounded-md px-1.5 text-[12.5px] font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring forced-colors:focus-visible:outline-solid! forced-colors:focus-visible:outline-2! forced-colors:focus-visible:outline-offset-1! forced-colors:focus-visible:outline-[Highlight]!',
+              showLabel ? 'min-w-0 shrink gap-1.5' : 'w-7 shrink-0',
               active
-                ? 'bg-pill-active-bg text-tab-active-foreground forced-colors:outline-solid forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
-                : 'bg-pill-bg text-tab-inactive-foreground hover:bg-pill-hover-bg hover:text-tab-active-foreground'
+                ? 'text-foreground forced-colors:outline-solid forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
+                : 'text-muted-foreground hover:text-foreground'
             )
           : cn(
               // The hit area keeps the strip's full size; the selected pill inside it matches a selected tab.
@@ -263,7 +264,7 @@ export function ActivityBarButton({
     >
       {showLabel ? (
         <>
-          <Icon size={14} className="shrink-0" />
+          {/* The prototype's drawer tabs are words only; the icon is for the collapsed form. */}
           <span className="min-w-0 truncate">{item.title}</span>
           {item.count ? <ActivityCount count={item.count} /> : null}
         </>

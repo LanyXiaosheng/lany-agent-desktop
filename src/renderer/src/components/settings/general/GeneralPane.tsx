@@ -23,7 +23,7 @@ import {
   getGeneralUpdatesCardSearchEntries
 } from './general-search'
 import { isUpdateDelaySettingVisible } from '../updates/updates-search'
-import { getOrcaCloudTeamCapabilities } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { getOrcaCloudTeamCapabilities } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
 import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
 import { getGeneralEditorSearchDescriptors } from '../editor/general-editor-search'
 import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'

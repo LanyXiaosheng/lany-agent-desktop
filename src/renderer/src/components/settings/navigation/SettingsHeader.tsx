@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
-import { ChevronRight, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { BreadcrumbButton } from '../../ui/breadcrumb-button'
@@ -39,14 +39,22 @@ export function SettingsHeader({
   const scrolled = useIsScrolledPastTop(scrollElement)
   const closeLabel = t('settings.breadcrumb.close', 'Close settings')
   const rootLabel = t('settings.breadcrumb.settings', 'Settings')
-  const separator = <ChevronRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+  const separator = (
+    <span aria-hidden className="shrink-0 select-none text-muted-foreground/70">
+      /
+    </span>
+  )
+  // A page's own 18px heading names it at rest; the crumb takes over once that heading scrolls away.
+  const showPageCrumb = Boolean(groupTitle || subPageTitle) || (scrolled && title !== rootLabel)
   return (
     <header
+      data-settings-header=""
       className={cn(
         // A border and padding round differently at fractional zoom.
-        '@container/header relative flex h-12 shrink-0 items-center gap-2 border-b border-transparent px-4 text-[13px] transition-colors',
-        // Start the divider layer at 40px so it lands on a device pixel at 125%, 150% and 175% scale.
-        'after:pointer-events-none after:absolute after:inset-x-0 after:top-10 after:h-2 after:border-b after:border-border after:transition-opacity after:will-change-[opacity]',
+        'relative flex h-(--settings-header-height) shrink-0 items-center gap-2 border-b border-transparent px-4 text-[13px] transition-colors @container/header',
+        // Start the divider layer 8px above the header's bottom so it lands on a device pixel at
+        // 125%, 150% and 175% scale.
+        'after:pointer-events-none after:absolute after:inset-x-0 after:top-[calc(var(--settings-header-height)-8px)] after:h-2 after:border-b after:border-border after:transition-opacity after:will-change-[opacity]',
         navigationToggle && 'px-3',
         !scrolled && 'after:opacity-0'
       )}
@@ -62,12 +70,18 @@ export function SettingsHeader({
             (subPageTitle || groupTitle) && '@max-2xl/header:hidden'
           )}
         >
+          {/* A top-level page keeps the crumb as its way back to the overview; its own 18px heading names it. */}
           {onRoot ? (
             <BreadcrumbButton onClick={onRoot}>{rootLabel}</BreadcrumbButton>
           ) : (
-            <span className="text-muted-foreground">{rootLabel}</span>
+            <span
+              aria-current={showPageCrumb ? undefined : 'page'}
+              className="font-medium text-foreground"
+            >
+              {rootLabel}
+            </span>
           )}
-          {separator}
+          {showPageCrumb ? separator : null}
         </span>
         {groupTitle ? (
           <span
@@ -92,9 +106,11 @@ export function SettingsHeader({
             {separator}
           </>
         ) : null}
-        <span aria-current="page" className="truncate font-medium">
-          {subPageTitle ?? title}
-        </span>
+        {showPageCrumb ? (
+          <span aria-current="page" className="truncate font-medium">
+            {subPageTitle ?? title}
+          </span>
+        ) : null}
       </nav>
       <div className="ml-auto flex min-w-0 items-center gap-2">{hostPicker}</div>
       <Tooltip>

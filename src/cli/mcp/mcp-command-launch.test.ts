@@ -22,7 +22,7 @@ describe('prepareMcpCommandLaunch ORCA_USER_DATA_PATH boundary', () => {
     expect(bridged.env.ELECTRON_RUN_AS_NODE).toBeUndefined()
     expect(bridged.env.ORCA_MCP_STDIO_TARGET).toBeUndefined()
 
-    // Default callers (orca mcp connect / exec) and non-structured shells still strip it.
+    // Default callers (lany mcp connect / exec) and non-structured shells still strip it.
     expect(
       prepareMcpCommandLaunch(server, process.cwd(), { platform: 'linux', baseEnv: sealedBase }).env
         .ORCA_USER_DATA_PATH
@@ -40,7 +40,7 @@ describe('prepareMcpCommandLaunch ORCA_USER_DATA_PATH boundary', () => {
     const server = { command: 'C:\\node\\node.exe', args: ['server.js'], env: {} }
     const winBase = {
       orca_structured_session: '1',
-      orca_user_data_path: 'C:\\Users\\alice\\AppData\\Roaming\\orca-dev',
+      orca_user_data_path: 'C:\\Users\\alice\\AppData\\Roaming\\lany-dev',
       orca_mcp_stdio_target_0: 'chunk'
     }
 
@@ -49,7 +49,7 @@ describe('prepareMcpCommandLaunch ORCA_USER_DATA_PATH boundary', () => {
       baseEnv: winBase,
       preserveUserDataPath: true
     })
-    expect(kept.env.orca_user_data_path).toBe('C:\\Users\\alice\\AppData\\Roaming\\orca-dev')
+    expect(kept.env.orca_user_data_path).toBe('C:\\Users\\alice\\AppData\\Roaming\\lany-dev')
     expect(kept.env.orca_mcp_stdio_target_0).toBeUndefined()
 
     const overridden = prepareMcpCommandLaunch(

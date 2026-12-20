@@ -6,25 +6,26 @@
 
 Choose the executable once and reuse it for every later command:
 
-- If the `ORCA_CLI_COMMAND` environment variable is set, use its value. Lany Agent exports it
-  in sessions it starts when it knows their executable, such as WSL terminals and agent
-  chats.
-- Otherwise, in a dev checkout whose session exposes `ORCA_DEV_REPO_ROOT`, use `orca-dev`.
-- Otherwise, on Linux outside a Lany Agent-managed terminal, use `orca-ide`. Never run bare
-  `orca` there — outside Lany Agent's terminals it normally resolves to the
-  GNOME Orca screen reader (`/usr/bin/orca`) and starts speech on the user's machine.
-- Otherwise, use `orca`.
+- If the `ORCA_CLI_COMMAND` environment variable is set, use its value.
+  Lany Agent exports it in sessions it starts when it knows their executable, such as WSL
+  terminals and agent chats.
+- Otherwise, in a dev checkout whose session exposes `ORCA_DEV_REPO_ROOT`, use `lany-dev`.
+- Otherwise, on Linux outside a Lany Agent-managed terminal, use `lany-ide`. Never run bare `orca` there — outside Lany Agent's
+  terminals it normally resolves to the GNOME Orca screen reader (`/usr/bin/lany`) and starts
+  speech on the user's machine. Only run bare `lany` when it is Lany Agent's CLI.
+- Otherwise, use `lany` when the installed Lany Agent provides it; otherwise use `orca`.
 
-Below, `ORCA` is a placeholder for the executable you resolved. Substitute it before
-running anything; do not create a shell variable or run `ORCA` literally. This works the
+Below, `LANY` is a placeholder for the executable you resolved. Substitute it before
+running anything; do not create a shell variable or run `LANY` literally. This works the
 same way in POSIX shells, PowerShell, and cmd.exe.
 
 If the selected executable cannot run, report its exact error and stop. Do not fall through
 to another executable, which could silently target a different Lany Agent build. Exception: on
-Windows, when `ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Lany Agent supplied the
-executable), a sandboxed shell that reports it as not recognized or access denied before
-Lany Agent itself runs cannot read Lany Agent's install. Re-run that command, and later Lany Agent commands,
-with escalated permissions before giving up.
+Windows, when `ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Lany Agent
+supplied the executable), a sandboxed shell that
+reports it as not recognized or access denied before Lany Agent itself runs cannot read Lany
+Agent's install. Re-run that command, and later Lany Agent commands, with escalated permissions
+before giving up.
 
 <!-- block: no-guessing -->
 
@@ -34,12 +35,12 @@ loading the whole guide again. Prefer `--json` for other commands. Use the selec
 executable's `--help` for commands or flags the guide does not cover. A
 `runtime_unavailable` error is usually transient while Lany Agent is busy or restarting: wait a
 few seconds and retry the command. Before retrying a command that changes something, check
-whether it already took effect, and reuse any request ID the error names. `ORCA open` can
+whether it already took effect, and reuse any request ID the error names. `LANY open` can
 bring Lany Agent's window to the front over the user's work, so never run it to retry a failed
 command. Run it only when the user asks, or when Lany Agent is really not running:
-`ORCA status --json` reports `result.app.running: false` and no `result.app.restarting`, or every command, `ORCA status`
+`LANY status --json` reports `result.app.running: false` and no `result.app.restarting`, or every command, `LANY status`
 included, still cannot connect after about 30 seconds of retries. If a command fails with
 `runtime_access_denied`, your sandbox blocked the connection: re-run it with escalated
-permissions, and do not run `ORCA open` or restart Lany Agent. If `skills get` is unknown, explain
+permissions, and do not run `LANY open` or restart Lany Agent. If `skills get` is unknown, explain
 that updating Lany Agent restores the guide; use `--help` for read-only discovery and do not guess
 unsupported commands.

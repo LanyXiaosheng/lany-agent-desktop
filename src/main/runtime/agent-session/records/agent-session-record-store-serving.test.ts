@@ -13,7 +13,7 @@ import {
   journalDomainDatabasePath
 } from '../../../native-chat/agent-session-journal/database/journal-host-database'
 import { openJournalDatabase } from '../../../native-chat/agent-session-journal/database/journal-database'
-import { acquireOrcadInstanceLock } from '../../../orcad/instance-lock/orcad-instance-lock'
+import { acquireOrcadInstanceLock } from '../../../lanyd/instance-lock/lanyd-instance-lock'
 import {
   setLegacyJournalRetirementHost,
   type LegacyJournalRetirementEvent
@@ -23,12 +23,12 @@ import { retireAgentSessionRecordStore } from './agent-session-record-store-slot
 import * as startupOpen from './local-agent-session-record-store-startup-open'
 import { chatJournalHostServing } from '../../../startup/runtime-startup/chat-journal-startup'
 import { mainProcessState } from '../../../startup/main-process-state'
-import { startOrcadAgentSessionRecordStoreOpen } from '../../../orcad/host-lifecycle/orcad-lifecycle'
+import { startOrcadAgentSessionRecordStoreOpen } from '../../../lanyd/host-lifecycle/lanyd-lifecycle'
 import { markHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { OrcaRuntimeWithGetWorktreePs } from '../../workspaces/process-listing/workspace-process-listing'
 
 const profile = vi.hoisted(() => ({ directory: '' }))
-vi.mock('../../../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../../../lany-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => profile.directory
 }))
 

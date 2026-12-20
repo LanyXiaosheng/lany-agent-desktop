@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { formatMessageBanner } from '../../../../orchestration/mailbox/formatting/message-formatting'
 import { mailTakerKey, sessionMailTaker } from '../../../../orchestration/db/messages/mail-taker'
 import { reconcileQuestions } from '../../../../orchestration/mailbox/questions/question-reconcile'
@@ -183,6 +183,6 @@ it('keeps thread posting for a cross-bot Slack handoff', async () => {
   journals[RANGER_THREAD] = [message('ask', askedBy('U_DANA', 'Dana', 'owner'))]
   const sent = await mail.sent(RANGER_THREAD, { to: 'bot:Docs', type: 'handoff', body: 'Review' })
   const handoff = mail.db.getMessageById(sent.message.id)!
-  expect(handoff.payload).toContain('orca slack post slack:T1:C1:1712.1')
+  expect(handoff.payload).toContain('lany slack post slack:T1:C1:1712.1')
   expect(handoff.payload).toContain(`orchestration reply --id ${handoff.id}`)
 })

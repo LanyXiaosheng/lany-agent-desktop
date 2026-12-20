@@ -356,7 +356,7 @@ it('fails closed without blind writeGenericCredential when a stale addon lacks c
   expect(readNative()).toBe(a)
 })
 
-it('supports raw staged .node bindings without index.js hasNativeExport (orcad) and fails closed when CAS export is missing', async () => {
+it('supports raw staged .node bindings without index.js hasNativeExport (lanyd) and fails closed when CAS export is missing', async () => {
   const {
     homeDir,
     fakeSecurity,

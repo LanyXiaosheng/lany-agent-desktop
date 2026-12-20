@@ -14,8 +14,8 @@ import {
   readManagedServerUpdate,
   settleManagedServerUpdate
 } from './host-managed-server-update'
-import { forgetHostOrcaUpdates, readHostOrcaUpdate, settleHostOrcaUpdate } from './host-orca-update'
-import { hostOrcaUpdateKey, hostOrcaUpdateKeyOwnedBy } from './host-orca-update-transport'
+import { forgetHostOrcaUpdates, readHostOrcaUpdate, settleHostOrcaUpdate } from './host-lany-update'
+import { hostOrcaUpdateKey, hostOrcaUpdateKeyOwnedBy } from './host-lany-update-transport'
 
 /** The computer forwards a server's `updater.*` to it: one too old to would refuse them. */
 export const relaysServerUpdates = (

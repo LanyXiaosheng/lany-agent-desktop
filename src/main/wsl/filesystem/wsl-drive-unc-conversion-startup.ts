@@ -7,12 +7,12 @@
 import {
   prepareProfileProjectDomainChanges,
   type ProfileProjectDomainChanges
-} from '../../orca-profiles/project-transfer/profile-project-domain-changes'
+} from '../../lany-profiles/project-transfer/profile-project-domain-changes'
 import {
   readProfileProjectTransferState,
   writeProfileProjectDomainChanges
-} from '../../orca-profiles/project-transfer/profile-project-domain-state'
-import { migrateProfileProjectTransferParticipant } from '../../orca-profiles/project-transfer/profile-project-transfer-migration'
+} from '../../lany-profiles/project-transfer/profile-project-domain-state'
+import { migrateProfileProjectTransferParticipant } from '../../lany-profiles/project-transfer/profile-project-transfer-migration'
 import {
   listWslDriveUncConversionsForProfile,
   removeWslDriveUncConversion,

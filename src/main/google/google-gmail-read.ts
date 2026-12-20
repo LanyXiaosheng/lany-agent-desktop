@@ -1,4 +1,4 @@
-// Gmail reads for `orca gmail search|read`: threads found with Gmail's own search syntax, and a
+// Gmail reads for `lany gmail search|read`: threads found with Gmail's own search syntax, and a
 // thread or message as text, paged by offset across its bodies. Mail is someone else's
 // words; the CLI shows it fenced as content.
 import { z } from 'zod'
@@ -232,7 +232,7 @@ export async function downloadGmailAttachment(
   const match = ATTACHMENT_REF.exec(ref.trim())
   if (!match?.[1]) {
     throw new GoogleToolError(
-      'Name an attachment as `orca gmail read` lists it: gmail:att:<message>:<part>.'
+      'Name an attachment as `lany gmail read` lists it: gmail:att:<message>:<part>.'
     )
   }
   const [, messageId] = match

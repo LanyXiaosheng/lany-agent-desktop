@@ -3,7 +3,7 @@ import { loadBotSubsystems, loadedBotSubsystems } from '../runtime/construction/
 import { botWorkAllowed } from '../runtime/construction/bot-work-allowed'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { isHostShuttingDown } from '../startup/quit/host-shutdown-state'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type { BotGroupRuntime } from './bot-group-runtime'
 
 export const botGroupRuntimes = new WeakMap<OrcaRuntimeService, BotGroupRuntime>()

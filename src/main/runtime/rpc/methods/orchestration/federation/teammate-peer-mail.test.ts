@@ -23,7 +23,7 @@ import { OrcaRuntimeRpcServer } from '../../../server/runtime-rpc'
 import type { RuntimeRpcResponse } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { createOrchestrationEnvironmentTransport } from '../../../../../ipc/runtime-environments/requests/orchestration-environment-transport'
 import { noteRemoteRuntimeConnectionReady } from '../../../../../ipc/runtime-environments/connections/runtime-environment-connection-ready'
-import { OrcaRuntimeService } from '../../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../../lany-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import {
@@ -658,7 +658,7 @@ describe("a teammate's bots and the agent shared with them", () => {
       environmentId: SHARED_ENVIRONMENT,
       state: 'allowed'
     })
-    // The pull loops start before the shared-agents owner registers (and `orca serve` never would).
+    // The pull loops start before the shared-agents owner registers (and `lany serve` never would).
     setSharedHosts(null)
     const gate = vi.mocked(sharedHostsReady)
     gate.mockClear()

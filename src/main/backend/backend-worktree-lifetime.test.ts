@@ -9,7 +9,7 @@ import {
   testState
 } from '../persistence/persistence-test-harness'
 import * as sources from '../runtime/window-ownership/window-ownership-quiesce-sources'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { createBackendCoreIpcHost } from './backend-core-ipc-host'
 import { registerBackendCatalogIpcHandlers } from './backend-catalog-ipc-registration'
 import { rescanWorktreesWhenWslDistroRuns } from '../ipc/worktrees/listing/wsl-stopped-worktree-listing'

@@ -6,7 +6,7 @@ import { botItemEventId } from '../../shared/bots/bot-items'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { ConnectorMessageAsker } from '../../shared/connector-message-asker'
 import { JournalWindowNotIndexed } from '../native-chat/agent-session-journal/journal-operation-window-sends'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import {
   readBotTurnStart,
@@ -43,7 +43,7 @@ vi.mock('./bot-chat-session', () => ({
     })
   })
 }))
-vi.mock('../orca-profiles/profile-storage-paths', () => ({ getProfileUserDataPath: () => '/tmp' }))
+vi.mock('../lany-profiles/profile-storage-paths', () => ({ getProfileUserDataPath: () => '/tmp' }))
 vi.mock('../runtime/hosts/platform-probe/host-descriptor', () => ({
   knownHostInstallationId: () => 'host-1',
   loadOrCreateHostInstallationId: async () => 'host-1'

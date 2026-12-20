@@ -30,7 +30,7 @@ vi.mock('../../shared/shell/command-resolution/node-cli-command-async-resolution
 vi.mock('../runtime/agent-session/launch/structured-agent-launch-support', () => ({
   resolveHostStructuredAgentLaunchEnvironment: async () => launchEnv
 }))
-vi.mock('../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../lany-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => join(tmpdir(), 'orca-profile')
 }))
 vi.mock('../acp/launch/acp-launch-registry', () => ({ acpLaunchSpecFor: () => null }))

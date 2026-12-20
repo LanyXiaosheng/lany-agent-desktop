@@ -13,14 +13,14 @@ import type {
 } from '../../src/shared/terminal/runtime/runtime-terminal-contracts'
 import { LAYOUT_INTENTS_RUNTIME_CAPABILITY } from '../../src/shared/workspace-layout/published-layout/layout-intents-capability'
 import { toHostSessionTabId } from '../../src/shared/workspace-layout/terminal-surface-id'
-import { expect, test } from './helpers/orca-app'
+import { expect, test } from './helpers/lany-app'
 import { readSessionTabs } from './helpers/layout-compat-baseline'
 import {
   launchPackagedServeHost,
   packagedExecutable,
   packagedExecutableMissing,
   PACKAGED_EXECUTABLE_ENV
-} from './helpers/packaged-old-orca'
+} from './helpers/packaged-old-lany'
 import { isFrameDrawn } from './helpers/paired-desktop-server-layout'
 import { waitForWorktree } from './helpers/paired-desktop-server-terminal-tab'
 import {
@@ -678,7 +678,7 @@ test.describe('paired current desktop on released server: end-to-end journey', (
       const openedExtraTabs = { ...openedEditor, browserTabId }
 
       // Record post-wake leaf->PTY bindings and terminal tab order before both restarts.
-      // Released `orca-ide --serve` hosts live PTYs in its detached daemon (`@@`), so both a
+      // Released `lany-ide --serve` hosts live PTYs in its detached daemon (`@@`), so both a
       // serve-process restart and a desktop restart preserve the exact same leaf->PTY ids
       // (no replacement shell) and host terminal tab order.
       const postWakeLeafToPty = await readLeafToPtyMap(host, worktree1)

@@ -11,8 +11,8 @@ import {
   getActiveTeamCapabilities,
   getActiveTeamProfileScope,
   onTeamCapabilitiesInvalidated
-} from '../../orca-profiles/cloud-auth/active-team-capabilities'
-import { getOrcaProfileDirectory } from '../../orca-profiles/profile-storage-paths'
+} from '../../lany-profiles/cloud-auth/active-team-capabilities'
+import { getOrcaProfileDirectory } from '../../lany-profiles/profile-storage-paths'
 import { loadUpdaterService } from '../updater-service-slot'
 import {
   markUpdaterSetupRegistered,
@@ -21,7 +21,7 @@ import {
 import { memoizeSuccessfulLoad } from '../../../shared/concurrency/memoize-successful-load'
 import type { PreQuitCleanupFailureMode, UpdateInstallMode } from './updater-state'
 import type { UpdaterSetupOptions } from './updater-setup'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import { hasWorkingUpdateAgents } from './update-agent-activity'
 import type {
   getEmergencyUpdateFloor,

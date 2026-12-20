@@ -8,7 +8,7 @@ import { botItemMakerCommentMail } from '../../../bots/bot-items-mail-text'
 import type { BotItemRecord } from '../../../bots/bot-items-schema'
 import type { BotItemCommentImage } from '../../../../shared/bots/bot-items'
 import type { RpcContext } from '../core'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import { sendItemRequest } from './bots-items-add'
 import type { BotItemWriter } from './bots-items-caller'
 import { botChatTakingMail } from './bots-chats'
@@ -24,7 +24,7 @@ export async function requireMakerCommentChat(
     // Never another chat: the comment is about this one's work.
     throw new BotItemError(
       'item_closed',
-      `The chat item ${item.number} is in was closed, so nothing was sent. Ask ${target?.name ?? 'its bot'} with \`orca orchestration send --to bot:<name>\` instead.`
+      `The chat item ${item.number} is in was closed, so nothing was sent. Ask ${target?.name ?? 'its bot'} with \`lany orchestration send --to bot:<name>\` instead.`
     )
   }
   return chat

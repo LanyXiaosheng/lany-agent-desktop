@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { botGroupRoomMembers, type BotGroup } from '../../shared/bots/bot-group'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { pendingBotWorkResume } from '../runtime/construction/bot-work-allowed'
 import { isHostShuttingDown } from '../startup/quit/host-shutdown-state'

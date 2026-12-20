@@ -2,12 +2,12 @@
 
 import { afterEach, expect, it, vi } from 'vitest'
 import { publishBots, stampBotHost } from '@/lib/bot-catalog-snapshot'
-import { refreshBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
+import { refreshBotHostOrcaAccount } from '@/lib/bot-host-lany-account'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
-import type { OrcaAccountServerStatus } from '../../../../../shared/orca-account-server-sign-in'
-import type { OrcaProfileAuthStatus } from '../../../../../shared/orca-profiles/orca-profiles'
+import type { OrcaAccountServerStatus } from '../../../../../shared/lany-account-server-sign-in'
+import type { OrcaProfileAuthStatus } from '../../../../../shared/lany-profiles/lany-profiles'
 import { initialSlackSetupStep } from './slack-setup-step'
 
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({ callRuntimeRpc: vi.fn() }))

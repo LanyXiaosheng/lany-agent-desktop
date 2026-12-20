@@ -1,4 +1,4 @@
-// `orca bot connectors --offer`: a bot that needs Slack, Linear, GitHub or Google asks Lany Agent to put a
+// `lany bot connectors --offer`: a bot that needs Slack, Linear, GitHub or Google asks Lany Agent to put a
 // Connect card in its chat, instead of telling its owner where to click.
 import { noWindowAnswersGoogleCards } from '../../../google/google-card-reach'
 import { randomUUID } from 'node:crypto'
@@ -16,9 +16,9 @@ import { botOfSession } from '../../../bots/bot-session-tabs'
 import { LOOK_AROUND_REFUSAL } from '../../../bots/bot-look-around-policy'
 import { refuseBotGroupRoomCard } from '../../../bots/bot-group-session-access'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
-import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
+import { orcaSignInServer } from '../../../bots/lany-sign-in-server'
 import {
   connectorOfferThreadNote,
   type ConnectorOfferCardKind

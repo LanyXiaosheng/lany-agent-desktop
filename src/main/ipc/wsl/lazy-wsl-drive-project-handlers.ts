@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 
 export const WSL_DRIVE_PROJECT_HANDLER_CHANNELS = [

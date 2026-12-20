@@ -228,7 +228,7 @@ export const BROWSER_INTERACT_HANDLERS: Record<string, CommandHandler> = {
     if (!runtimeCapabilities?.includes(BROWSER_MOUSE_CLICK_EXPECT_URL_CAPABILITY)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Lany Agent runtime is too old for atomic `orca mouse click`. Update Lany Agent on it or use `orca mouse move`, `mouse down`, and `mouse up`.'
+        'This Lany Agent runtime is too old for atomic `lany mouse click`. Update Lany Agent on it or use `lany mouse move`, `mouse down`, and `mouse up`.'
       )
     }
     const result = await client.call<unknown>('browser.mouseClick', {

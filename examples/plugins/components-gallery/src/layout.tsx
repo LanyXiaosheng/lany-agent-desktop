@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Heading, Text } from 'orca'
+import { Badge, Box, Button, Heading, Text } from 'lany'
 
 const SERVICES = [
   { name: 'api', state: 'Healthy', tone: 'success' },

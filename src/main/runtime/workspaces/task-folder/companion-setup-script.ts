@@ -5,7 +5,7 @@ import type { WorkspaceHookOwner } from '../../../../shared/workspace-setup/hook
 import type { SetupDecision, SetupTrustMismatch } from '../../../../shared/worktree/create-types'
 import type { ApprovedSetupHashes } from '../../../../shared/worktree/creation/approved-setup-hashes'
 import { resolveHookCommandSourcePolicy } from '../../../../shared/workspace-setup/hooks/hook-command-source-policy'
-import { parseOrcaYaml } from '../../../../shared/workspace-setup/orca-yaml'
+import { parseOrcaYaml } from '../../../../shared/workspace-setup/lany-yaml'
 import { hashOrcaHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
 
 export type CompanionSetupStep = {
@@ -39,7 +39,7 @@ function windowsCmdQuote(value: string): string {
 
 async function readCompanionSetupScript(checkoutPath: string): Promise<string | null> {
   try {
-    const raw = await fs.readFile(path.join(checkoutPath, 'orca.yaml'), 'utf8')
+    const raw = await fs.readFile(path.join(checkoutPath, 'lany.yaml'), 'utf8')
     const script = parseOrcaYaml(raw)?.scripts?.setup?.trim()
     return script || null
   } catch {
@@ -47,7 +47,7 @@ async function readCompanionSetupScript(checkoutPath: string): Promise<string | 
   }
 }
 
-/** Collect trust-checked `orca.yaml` setup scripts for companion primary git members. */
+/** Collect trust-checked `lany.yaml` setup scripts for companion primary git members. */
 export async function resolveTrustedCompanionSetupSteps(args: {
   anchorRepo: WorkspaceHookOwner
   anchorCheckoutPath: string
@@ -99,7 +99,7 @@ export async function resolveTrustedCompanionSetupSteps(args: {
       (contentHash === args.approved.approvedSetupHash ||
         args.approved.approvedSetupHashes?.includes(contentHash) === true)
     if (!approved) {
-      // Always fail closed: companion orca.yaml scripts require explicit hash approval.
+      // Always fail closed: companion lany.yaml scripts require explicit hash approval.
       return { steps: [], untrustedMismatch: { contentHash, scriptContent: script } }
     }
 

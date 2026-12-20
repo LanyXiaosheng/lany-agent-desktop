@@ -25,7 +25,7 @@ const REQUIRED_FILES = [
   'renderer/index.html',
   'renderer/.vite/manifest.json',
   // Release builds project only the manifest; packaged apps serve the web client from renderer/.
-  'renderer/.orca-web-client-files.json',
+  'renderer/.lany-web-client-files.json',
   'renderer/web-index.html',
   'mobile-web/manifest.json',
   'package.json'
@@ -92,7 +92,7 @@ export function javascriptInventory(directory, prefix = '', { excludeHostOutput 
     .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0))
     .flatMap((entry) => {
       const name = prefix ? `${prefix}/${entry.name}` : entry.name
-      const hostOutput = ['relay', 'orcad-template', 'orcad-prebuilds'].includes(name.split('/')[0])
+      const hostOutput = ['relay', 'lanyd-template', 'lanyd-prebuilds'].includes(name.split('/')[0])
       if (excludeHostOutput && hostOutput) {
         return []
       }

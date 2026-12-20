@@ -6,20 +6,20 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadHostTransport } from './orcad-host-transport'
-import { createLocalOrcadHostTransport } from './orcad-local-host-transport'
-import type * as RecordedProbe from './orcad-remote-node-runtime-recorded-probe'
-import { REMOTE_NODE_RUNTIME_READY } from './orcad-remote-node-runtime-report'
+import type { OrcadHostTransport } from './lanyd-host-transport'
+import { createLocalOrcadHostTransport } from './lanyd-local-host-transport'
+import type * as RecordedProbe from './lanyd-remote-node-runtime-recorded-probe'
+import { REMOTE_NODE_RUNTIME_READY } from './lanyd-remote-node-runtime-report'
 import {
   acquireInstallLockOrReuse,
   checkCachedSlotReuseBeforeLock,
   checkCompleteSlotReuseBeforeLock,
   type InstallOrcadBundleOptions
-} from './orcad-remote-stage-reuse'
+} from './lanyd-remote-stage-reuse'
 import { relayGcClaimPath } from './remote-install-gc-claim'
 import { ORCAD_INSTALL_MODEL, RELAY_INSTALL_MODEL } from './remote-install-model'
 
-vi.mock('./orcad-remote-node-runtime-recorded-probe', async (importOriginal) => ({
+vi.mock('./lanyd-remote-node-runtime-recorded-probe', async (importOriginal) => ({
   ...(await importOriginal<typeof RecordedProbe>()),
   // The pinned runtime reads as cached, so only the slot half of the combined probe decides.
   recordedRemoteNodeRuntimeProbeCommand: () => `echo ${REMOTE_NODE_RUNTIME_READY}`
@@ -40,7 +40,7 @@ afterEach(() => {
 function completeSlot(files: readonly string[]): { slot: string; claim: string } {
   const root = mkdtempSync(join(tmpdir(), 'gc-claim-reuse-'))
   dirs.push(root)
-  const slot = join(root, 'orcad-1.0.0')
+  const slot = join(root, 'lanyd-1.0.0')
   for (const file of files) {
     mkdirSync(join(slot, file, '..'), { recursive: true })
     writeFileSync(join(slot, file), '')

@@ -255,7 +255,7 @@ describe('Suspect 1 (#52836+#54375): Windows relay close after graceful stdin-en
         args: ['app-server'],
         cwd: dir,
         env: {},
-        ownerExecutable: '/usr/local/bin/orca-provider-exec'
+        ownerExecutable: '/usr/local/bin/lany-provider-exec'
       },
       CHAT_KEY,
       undefined,
@@ -330,7 +330,7 @@ describe('Suspect 1 (#52836+#54375): Windows relay close after graceful stdin-en
 describe('Windows relay forced close when taskkill cannot report the tree terminated', () => {
   const ROOT_PID = 42_421
   const ROOT_BORN = 1_000
-  const SELF = { pid: process.pid, ppid: 1, name: 'orca.exe', creationTimeMs: 1 }
+  const SELF = { pid: process.pid, ppid: 1, name: 'lany.exe', creationTimeMs: 1 }
   const ROOT = { pid: ROOT_PID, ppid: SELF.pid, name: 'claude.exe', creationTimeMs: ROOT_BORN }
   const BASH = { pid: 9_001, ppid: ROOT_PID, name: 'bash.exe', creationTimeMs: 1_001 }
   // Git Bash starts its commands outside the job, so ending the job leaves this running.
@@ -362,7 +362,7 @@ describe('Windows relay forced close when taskkill cannot report the tree termin
         args: [],
         cwd: dir,
         env: {},
-        ownerExecutable: '/usr/local/bin/orca-provider-exec'
+        ownerExecutable: '/usr/local/bin/lany-provider-exec'
       },
       'win32-forced-close',
       undefined,

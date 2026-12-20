@@ -102,7 +102,7 @@ it.each([
 it.each([
   [
     'darwin',
-    'at _i (file:///Users/alice/Orca.app/out/renderer/assets/Terminal-CHo8p2a1.js:1:7269)'
+    'at _i (file:///Users/alice/Lany Agent.app/out/renderer/assets/Terminal-CHo8p2a1.js:1:7269)'
   ],
   ['linux', 'at _i (file:///home/alice/.local/share/orca/assets/client-CXJwj0PF.js:8:27510)'],
   ['win32 URL', 'at _i (file:///C:/Users/alice/AppData/orca/assets/Terminal-CHo8p2a1.js:1:7269)'],

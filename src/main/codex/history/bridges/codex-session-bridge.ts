@@ -81,7 +81,7 @@ export async function syncSystemCodexSessionsIntoManagedHomeIncrementally(
     bytes: LEGACY_COPY_READ_BUDGET_BYTES,
     limit: LEGACY_COPY_READ_BUDGET_BYTES
   }
-  const hasLegacyCopies = existsSync(join(managedHome, '.orca-session-copies'))
+  const hasLegacyCopies = existsSync(join(managedHome, '.lany-session-copies'))
   try {
     for await (const systemSessionFilePath of listCodexSessionJsonlFilesIncrementally(
       systemSessionsRoot,

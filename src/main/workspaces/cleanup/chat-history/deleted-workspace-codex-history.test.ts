@@ -209,7 +209,7 @@ describe('sweepDeletedWorkspaceChatHistory with Codex rollouts', () => {
       const sharedArchived = write(join(account, 'archived_sessions', NAME('1')), rollout(gone))
       symlinkSync(join(root, 'missing'), join(managed, ...DATED, `${NAME('1')}.zst`))
       const marker = write(
-        join(managed, '.orca-session-copies', '2026', '11', '01', `${NAME('1')}.json`),
+        join(managed, '.lany-session-copies', '2026', '11', '01', `${NAME('1')}.json`),
         '{}'
       )
       const aside = write(

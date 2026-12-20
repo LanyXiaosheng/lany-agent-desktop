@@ -1,4 +1,4 @@
-// The Connect card a bot asks for with `orca bot connectors --offer`: connects in one click, and reads
+// The Connect card a bot asks for with `lany bot connectors --offer`: connects in one click, and reads
 // Connected however the connector got added, with the action that adds access to it.
 import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
@@ -25,8 +25,8 @@ import {
 import { NativeChatOfferActions, useNativeChatOffer } from './NativeChatOfferActions'
 import { NativeChatGoogleOfferCard } from './NativeChatGoogleOfferCard'
 import { notReaching, ServerSignInOffer, SignInOffer } from './NativeChatSignInOffer'
-import { OrcaCloudSignInLine, orcaCloudSignInReason } from '../bots/orca-cloud-sign-in'
-import { useOrcaCloudNeedsSignIn } from '../bots/orca-cloud-signed-out'
+import { OrcaCloudSignInLine, orcaCloudSignInReason } from '../bots/lany-cloud-sign-in'
+import { useOrcaCloudNeedsSignIn } from '../bots/lany-cloud-signed-out'
 import { BotConnectorsHostNotice, useServerNoticeState } from '../bots/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../bots/use-bot-host-label'
 import { GhSignedOutLine, useGhSignedOutHost } from '../bots/github/GhSignedOutLine'

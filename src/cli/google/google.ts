@@ -1,4 +1,4 @@
-// `orca google …`: the Google client and accounts kept by the Lany Agent on this computer, and which bots
+// `lany google …`: the Google client and accounts kept by the Lany Agent on this computer, and which bots
 // may use them. The host runs the sign-in; this command shows its link and relays a pasted address.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
@@ -129,7 +129,7 @@ export async function runGoogleConnect(
   interrupts: AuthInterruptSource = processInterrupts,
   input: NodeJS.ReadableStream = process.stdin
 ): Promise<void> {
-  prepare(ctx, 'orca google connect')
+  prepare(ctx, 'lany google connect')
   const account = getPresentNonBlankStringFlag(ctx.flags, 'account')
   const services = readServices(getPresentNonBlankStringFlag(ctx.flags, 'services'))
   const started = await ctx.client.call<GoogleSignInStatus>('google.signIn.start', {
@@ -187,7 +187,7 @@ export async function runGoogleConnect(
 
 export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
   'google status': async (ctx) => {
-    prepare(ctx, 'orca google status')
+    prepare(ctx, 'lany google status')
     const status = await ctx.client.call<GoogleStatusView>('google.status', {
       ...caller(),
       ...(ctx.flags.get('check') === true ? { check: true } : {})
@@ -195,7 +195,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
     printResult(status, ctx.json, formatGoogleStatus)
   },
   'google client import': async (ctx) => {
-    prepare(ctx, 'orca google client import')
+    prepare(ctx, 'lany google client import')
     const path = resolveCallerFilePath(getRequiredStringFlag(ctx.flags, 'file'), ctx.cwd)
     let bytes: Buffer
     try {
@@ -215,7 +215,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'google client export': async (ctx) => {
-    prepare(ctx, 'orca google client export')
+    prepare(ctx, 'lany google client export')
     const path = resolveCallerFilePath(getRequiredStringFlag(ctx.flags, 'out'), ctx.cwd)
     const result = await ctx.client.call<{ file: string }>('google.client.export', caller())
     writeFileSync(path, result.result.file, { mode: 0o600 })
@@ -228,7 +228,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
   },
   'google connect': (ctx) => runGoogleConnect(ctx),
   'google disconnect': async (ctx) => {
-    prepare(ctx, 'orca google disconnect')
+    prepare(ctx, 'lany google disconnect')
     const account = getPresentStringFlag(ctx.flags, 'account')
     const revoke = ctx.flags.get('revoke') === true
     const result = await ctx.client.call<{
@@ -252,7 +252,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'google bot': async (ctx) => {
-    prepare(ctx, 'orca google bot')
+    prepare(ctx, 'lany google bot')
     // An empty --accounts is refused, never read as absent (which --on would make every account).
     const accounts = readAccounts(getOptionalStringFlagAllowingEmpty(ctx.flags, 'accounts'))
     const picked = [

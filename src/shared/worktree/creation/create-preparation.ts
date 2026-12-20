@@ -1,4 +1,4 @@
-export const WORKTREE_CREATE_PREPARATION_DIRECTORY = '.orca-preparing'
+export const WORKTREE_CREATE_PREPARATION_DIRECTORY = '.lany-preparing'
 export const WORKTREE_CREATE_PREPARATION_MARKER_SUFFIX = '.orca-prep.json'
 export const WORKTREE_CREATE_PREPARATION_LOCK_PREFIX = 'orca-create-preparation:v1:'
 const WORKTREE_CREATE_PREPARATION_ID_PATTERN =

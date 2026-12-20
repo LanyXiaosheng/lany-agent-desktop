@@ -19,26 +19,26 @@ import {
   getAppEnvironment,
   hasAppEnvironment,
   setAppEnvironment
-} from '@orca/test-host/shared/app-lifecycle/app-environment'
-import type { Bot } from '@orca/test-host/shared/bot-types'
-import { parsePairingCode } from '@orca/test-host/shared/remote-runtime/pairing/pairing'
-import type { GlobalSettings } from '@orca/test-host/shared/settings/global-settings-types'
-import type { StructuredAgentSessionHost } from '@orca/test-host/main/native-chat/agent-session-wire/host/structured-agent-session-host'
-import { setStructuredAgentSessionHost } from '@orca/test-host/main/native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { RuntimeStore } from '@orca/test-host/main/runtime/construction/runtime-store-contract'
-import { OrcaRuntimeService } from '@orca/test-host/main/runtime/orca-runtime'
-import { CLIENT_UI_METHODS } from '@orca/test-host/main/runtime/rpc/methods/client-state/client-ui'
-import { RUNTIME_CLIENT_CAPABILITY_METHODS } from '@orca/test-host/main/runtime/rpc/methods/client-events/runtime-client-capabilities'
-import { STATUS_METHODS } from '@orca/test-host/main/runtime/rpc/methods/host-management/status'
-import { OrcaRuntimeRpcServer } from '@orca/test-host/main/runtime/rpc/server/runtime-rpc'
+} from '@lany/test-host/shared/app-lifecycle/app-environment'
+import type { Bot } from '@lany/test-host/shared/bot-types'
+import { parsePairingCode } from '@lany/test-host/shared/remote-runtime/pairing/pairing'
+import type { GlobalSettings } from '@lany/test-host/shared/settings/global-settings-types'
+import type { StructuredAgentSessionHost } from '@lany/test-host/main/native-chat/agent-session-wire/host/structured-agent-session-host'
+import { setStructuredAgentSessionHost } from '@lany/test-host/main/native-chat/agent-session-wire/host/structured-agent-session-registry'
+import type { RuntimeStore } from '@lany/test-host/main/runtime/construction/runtime-store-contract'
+import { OrcaRuntimeService } from '@lany/test-host/main/runtime/lany-runtime'
+import { CLIENT_UI_METHODS } from '@lany/test-host/main/runtime/rpc/methods/client-state/client-ui'
+import { RUNTIME_CLIENT_CAPABILITY_METHODS } from '@lany/test-host/main/runtime/rpc/methods/client-events/runtime-client-capabilities'
+import { STATUS_METHODS } from '@lany/test-host/main/runtime/rpc/methods/host-management/status'
+import { OrcaRuntimeRpcServer } from '@lany/test-host/main/runtime/rpc/server/runtime-rpc'
 import {
   createBridgePortPair,
   disposeBridgePortPair
-} from '@orca/test-mobile/mobile-web-shell/bridge/test-support/bridge-port-pair-test-harness'
-import { useMobileStructuredSelectionController } from '@orca/test-mobile/session/native-chat/input/session-options/use-mobile-structured-selection-controller'
-import { createStableLogicalRpcClient } from '@orca/test-mobile/transport/connection/stable-logical-rpc-client'
-import { connect } from '@orca/test-mobile/transport/rpc/direct-rpc-connect'
-import type { RpcClient } from '@orca/test-mobile/transport/rpc/rpc-client-contract'
+} from '@lany/test-mobile/mobile-web-shell/bridge/test-support/bridge-port-pair-test-harness'
+import { useMobileStructuredSelectionController } from '@lany/test-mobile/session/native-chat/input/session-options/use-mobile-structured-selection-controller'
+import { createStableLogicalRpcClient } from '@lany/test-mobile/transport/connection/stable-logical-rpc-client'
+import { connect } from '@lany/test-mobile/transport/rpc/direct-rpc-connect'
+import type { RpcClient } from '@lany/test-mobile/transport/rpc/rpc-client-contract'
 
 const BOT_HOME_WORKSPACE_ID = 'bot-home-1'
 const BOT_SESSION_ID = 'bot-session-1'

@@ -1,7 +1,7 @@
 export const ROOT_HELP_TEXT_PRIMARY = [
-  'orca',
+  'lany',
   '',
-  'Usage: orca <command> [options]',
+  'Usage: lany <command> [options]',
   '',
   'Startup:',
   '  open                      Launch Lany Agent and wait for the runtime to be reachable',

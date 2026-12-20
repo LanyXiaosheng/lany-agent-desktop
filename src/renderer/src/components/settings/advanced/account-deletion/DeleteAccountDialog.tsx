@@ -3,8 +3,8 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Trans } from 'react-i18next'
 import { toast } from 'sonner'
-import type { AccountDeletionPreview } from '../../../../../../shared/orca-profiles/account-deletion'
-import { openCloudConsoleHome } from '@/components/settings/accounts/orca/OrcaConsoleRow'
+import type { AccountDeletionPreview } from '../../../../../../shared/lany-profiles/account-deletion'
+import { openCloudConsoleHome } from '@/components/settings/accounts/lany/LanyConsoleRow'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

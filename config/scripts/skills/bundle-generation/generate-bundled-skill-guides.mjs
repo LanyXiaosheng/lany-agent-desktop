@@ -14,47 +14,47 @@ const SCRIPT_DIR = import.meta.dirname
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '../../..', '..')
 
 const CANONICAL_GUIDE_NAMES = [
-  'orca-computer-use',
+  'lany-computer-use',
   'jira-tickets',
   'linear-tickets',
-  'orca-cli',
-  'orca-emulator',
-  'orca-emulator-android',
-  'orca-jira',
-  'orca-linear',
-  'orca-per-workspace-env',
-  'orca-plugin-authoring',
+  'lany-cli',
+  'lany-emulator',
+  'lany-emulator-android',
+  'lany-jira',
+  'lany-linear',
+  'lany-per-workspace-env',
+  'lany-plugin-authoring',
   'orchestration'
 ]
 
 // Aliases preserve renamed discovery stubs; append ledger entries, never remove them.
 const GUIDE_ALIASES = {
-  'orca-computer-use': skillRenames['orca-computer-use'],
+  'lany-computer-use': skillRenames['lany-computer-use'],
   'jira-tickets': [],
   'linear-tickets': [],
-  'orca-cli': [],
-  'orca-emulator': [],
-  'orca-emulator-android': [],
-  'orca-jira': [],
-  'orca-linear': [],
-  'orca-per-workspace-env': [],
-  'orca-plugin-authoring': [],
+  'lany-cli': skillRenames['lany-cli'],
+  'lany-emulator': skillRenames['lany-emulator'],
+  'lany-emulator-android': skillRenames['lany-emulator-android'],
+  'lany-jira': skillRenames['lany-jira'],
+  'lany-linear': skillRenames['lany-linear'],
+  'lany-per-workspace-env': skillRenames['lany-per-workspace-env'],
+  'lany-plugin-authoring': skillRenames['lany-plugin-authoring'],
   orchestration: []
 }
 
 // Stubbed topics install thin projections but skills get serves full version-matched guides.
 // Only add topics so older full installs can migrate to stubs.
 const STUB_TOPICS = [
-  'orca-computer-use',
+  'lany-computer-use',
   'jira-tickets',
   'linear-tickets',
-  'orca-cli',
-  'orca-emulator',
-  'orca-emulator-android',
-  'orca-jira',
-  'orca-linear',
-  'orca-per-workspace-env',
-  'orca-plugin-authoring',
+  'lany-cli',
+  'lany-emulator',
+  'lany-emulator-android',
+  'lany-jira',
+  'lany-linear',
+  'lany-per-workspace-env',
+  'lany-plugin-authoring',
   'orchestration'
 ]
 

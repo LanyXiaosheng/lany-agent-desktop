@@ -2,7 +2,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../../shared/lany-profiles/constants'
 import { useAppStore } from '@/store/index'
 import { TerminalAppearanceSection } from '../appearance/TerminalAppearanceSection'
 import type { UseTerminalConfigImportReturn } from '../configuration/useTerminalConfigImport'

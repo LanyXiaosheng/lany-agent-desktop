@@ -327,7 +327,7 @@ export const hasOrcaBridgeWords = (words: readonly string[]): boolean =>
       (words[index + 2] === 'connect' || words[index + 2] === 'exec')
   )
 
-/** Whether the server runs Lany Agent's own `orca mcp connect` / `orca mcp exec` bridge command. */
+/** Whether the server runs Lany Agent's own `lany mcp connect` / `lany mcp exec` bridge command. */
 export function hasOrcaBridgeCommand(server: BotToolServer): boolean {
   if ('url' in server) {
     return false
@@ -336,7 +336,7 @@ export function hasOrcaBridgeCommand(server: BotToolServer): boolean {
 }
 
 /**
- * An entry Lany Agent keeps in an agent's file itself: the `orca mcp connect` / `orca mcp exec` bridge,
+ * An entry Lany Agent keeps in an agent's file itself: the `lany mcp connect` / `lany mcp exec` bridge,
  * possibly behind `cmd /c`, which pins Lany Agent's data folder. Never listed as the agent's own.
  */
 export function isOrcaOwnedAgentMcpServer(server: BotToolServer): boolean {

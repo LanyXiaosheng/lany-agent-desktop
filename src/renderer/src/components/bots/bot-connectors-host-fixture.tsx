@@ -182,7 +182,7 @@ export function stub(options: StubOptions): void {
     state: async () => ({
       ok: true,
       value: {
-        installUrl: 'https://github.com/apps/orca-ide/installations/new',
+        installUrl: 'https://github.com/apps/lany-ide/installations/new',
         account: { userId: '42', login: 'cos-orca' },
         installations: [
           ...(options.sameService

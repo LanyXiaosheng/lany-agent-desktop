@@ -49,7 +49,7 @@ function invalidError(report: PluginValidationReport): RuntimeClientError {
     ].join('\n'),
     {
       ...report,
-      nextSteps: ['Fix the listed problems, then run `orca plugin validate` again.']
+      nextSteps: ['Fix the listed problems, then run `lany plugin validate` again.']
     }
   )
 }
@@ -137,7 +137,7 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
       [
         `Wrote Lany Agent plugin typings into ${dir}:`,
         ...files.map((file) => `  ${file}`),
-        'Extend them from tsconfig.json: { "extends": "./.orca/types/tsconfig.json" }'
+        'Extend them from tsconfig.json: { "extends": "./.lany/types/tsconfig.json" }'
       ].join('\n')
     )
   },
@@ -152,7 +152,7 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
     if (files.length === 0) {
       throw new RuntimeClientError('invalid_argument', `No *.test.ts(x) files under ${dir}.`, {
         nextSteps: [
-          'Add one next to the panel, e.g. src/panel.test.tsx; see `orca plugin create --template components`.'
+          'Add one next to the panel, e.g. src/panel.test.tsx; see `lany plugin create --template components`.'
         ]
       })
     }

@@ -3,7 +3,7 @@
 import { expect, it, vi } from 'vitest'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type { WslHostConnector } from './wsl-host-connector-contract'
-import type { WslOrcadConnection } from '../orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../lanyd/wsl-lanyd-connection-types'
 import { WslHostService } from './wsl-host-service'
 import type * as ConnectionRecord from './wsl-host-connection-record'
 
@@ -39,7 +39,7 @@ it('lets a call reconnect a host that went idle after its stopped distro restart
   created.attach({
     get: () => null,
     isSettling: () => false,
-    // The distro runs again; orcad is not up yet.
+    // The distro runs again; lanyd is not up yet.
     reachability: async () => 'unreachable',
     connect
   } as unknown as WslHostConnector)

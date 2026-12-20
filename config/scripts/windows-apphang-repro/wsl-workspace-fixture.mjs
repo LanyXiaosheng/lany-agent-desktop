@@ -121,7 +121,7 @@ export function createCompletedOnboardingProfile(userDataDir) {
       projectOrderManualDefaultNoticeDismissed: true
     }
   }
-  writeFileSync(path.join(userDataDir, 'orca-data.json'), `${JSON.stringify(profile, null, 2)}\n`)
+  writeFileSync(path.join(userDataDir, 'lany-data.json'), `${JSON.stringify(profile, null, 2)}\n`)
 }
 
 export function safeRemoveLocalDirectory(dir, cleanupErrors) {

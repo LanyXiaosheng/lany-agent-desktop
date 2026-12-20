@@ -3,7 +3,7 @@ import { createWslDistroHolder } from '../../wsl/discovery/wsl-distro-holder'
 import type { WslDistroHolder } from '../../wsl/discovery/wsl-distro-holder-types'
 import { ensureWindowsAppDataPath } from '../windows-startup/windows-app-data-path'
 
-/** The NSIS uninstaller's flag (config/nsis/orca-installer-hooks.nsh); keep the two in sync. */
+/** The NSIS uninstaller's flag (config/nsis/lany-installer-hooks.nsh); keep the two in sync. */
 export const WSL_HOLDER_UNINSTALL_FLAG = '--orca-uninstall-release-wsl-holders'
 /** Added only by the last install for this user: its HKCU/HKLM twin shares these hosts' servers. */
 export const WSL_SERVER_UNINSTALL_FLAG = '--orca-uninstall-stop-wsl-servers'

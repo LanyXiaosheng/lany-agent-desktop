@@ -10,9 +10,9 @@ import {
 } from '../browser/hub/browser-hub-loader'
 import { hasBrowserRoutePartitionMaintenance } from '../browser/routing/partitions/browser-route-partition-files'
 import type { NativeSettingsProjection } from '../core-desktop/native-settings-projection'
-import { getOrcaProfileBrowserSessionMetaFile } from '../orca-profiles/profile-storage-paths'
+import { getOrcaProfileBrowserSessionMetaFile } from '../lany-profiles/profile-storage-paths'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { mainProcessState as state } from './main-process-state'
 
 /** Configures the hub's profile setup and loads it now only when saved browser state needs it. */

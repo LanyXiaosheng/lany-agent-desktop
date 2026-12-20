@@ -21,7 +21,7 @@ import { nativeChatToolRunOutcome } from '../../../../../../src/shared/native-ch
 import { agentJournalToolCallLifecycle } from '../../../../../../src/shared/agent-session/journal/agent-journal-tool-call-lifecycle'
 import { normalizeBackgroundTaskState } from '../../../../../../src/shared/native-chat/input/task-lists/native-chat-background-task-row'
 import { normalizeSubagentState } from '../../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-summary'
-import { isNativeChatOrcaCard } from '../../../../../../src/shared/native-chat/native-chat-orca-card'
+import { isNativeChatOrcaCard } from '../../../../../../src/shared/native-chat/native-chat-lany-card'
 import { isStoppedBeforeStartBlock } from '../../../../../../src/shared/native-chat/transcript/pending-sends/native-chat-stopped-before-start'
 import {
   nativeChatToolCategory,

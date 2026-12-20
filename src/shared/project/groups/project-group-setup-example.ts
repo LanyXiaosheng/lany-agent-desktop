@@ -1,6 +1,6 @@
 import type { Repo } from '../../repository/repo-types'
 import { quoteStartupArg } from '../../agent-launch/startup/tui-agent-startup-shell'
-import { ORCA_CLI_SHELL_LAUNCHER } from '../../cli/orca-cli-display-command'
+import { ORCA_CLI_SHELL_LAUNCHER } from '../../cli/lany-cli-display-command'
 
 export function projectGroupSetupExample(
   repos: readonly Pick<Repo, 'id' | 'displayName'>[],

@@ -9,9 +9,9 @@ import type {
 import { RuntimeRpcCallError, unwrapRuntimeRpcResult } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { isRuntimeEnvironmentPairingChangedError } from '@/runtime/rpc/environment-revisions/runtime-environment-pairing-refresh'
 import { remoteServerUpdateErrorMessage } from '@/runtime/hosts/updates/remote-server-update-errors'
-import { getManagedOrcadApi } from '@/runtime/hosts/installation/managed-orcad-api-availability'
+import { getManagedOrcadApi } from '@/runtime/hosts/installation/managed-lanyd-api-availability'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-import { orcadUpdateAnywayConfirmation } from '../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import { orcadUpdateAnywayConfirmation } from '../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import {
   forceUpdateMessage,
   managedServerOutcomeLabel

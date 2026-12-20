@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { isOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address'
+import { testOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/agent-session-journal-item-key'
 import type {
   AgentJournalMessageItem,
@@ -375,7 +375,7 @@ function createRealSeamHarness(bot: Bot, onFilled: () => void) {
       mailboxHandle: `run:${run.id}`,
       dispatchId: null,
       message: msg,
-      cliCommand: 'orca',
+      cliCommand: 'lany',
       senderSnapshot: () => ({ name: workerHandle, agent: bot.agent }),
       followUp: undefined,
       sessionId,

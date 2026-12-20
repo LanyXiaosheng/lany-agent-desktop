@@ -1,4 +1,4 @@
-// Drive an already-installed Orca.exe without installers; --exe-path defaults to per-user location and --expect is required.
+// Drive an already-installed Lany.exe without installers; --exe-path defaults to per-user location and --expect is required.
 
 import { existsSync } from 'node:fs'
 import path from 'node:path'
@@ -17,7 +17,7 @@ leaves the detached terminal daemon + its pwsh shell alive, with no pwsh FailFas
 the surviving daemon instead of forking a new one. See #7742.
 
 Usage:
-  node tests/tools/win-crash-survival-e2e/run.mjs --expect <profile> [--exe-path <Orca.exe>] [options]
+  node tests/tools/win-crash-survival-e2e/run.mjs --expect <profile> [--exe-path <Lany.exe>] [options]
 
 Required:
   --expect <profile>       Assertion profile:
@@ -30,7 +30,7 @@ Required:
                              on a fixed build this profile is EXPECTED to fail.
 
 Options:
-  --exe-path <path>        Installed Orca.exe to drive (default: the per-user
+  --exe-path <path>        Installed Lany.exe to drive (default: the per-user
                            install under %LOCALAPPDATA%\\Programs\\Orca). The
                            harness NEVER installs/uninstalls — it only launches
                            this exe against an isolated userData dir.
@@ -74,7 +74,7 @@ function validate(opts, exePathFlagPresent, argv) {
     errors.push('--exe-path requires a path value')
   } else if (!opts.exePath) {
     errors.push(
-      'No installed Orca.exe found under %LOCALAPPDATA%\\Programs — pass --exe-path <Orca.exe>'
+      'No installed Lany.exe found under %LOCALAPPDATA%\\Programs — pass --exe-path <Lany.exe>'
     )
   } else if (!existsSync(opts.exePath)) {
     errors.push(`--exe-path does not exist: ${opts.exePath}`)

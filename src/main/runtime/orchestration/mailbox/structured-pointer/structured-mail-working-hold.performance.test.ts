@@ -5,7 +5,7 @@ import { OrchestrationDb } from '../../db/orchestration-db'
 import '../../db/contract-constants'
 import '../../db/messages/mailbox-routing-page'
 import '../../db/dispatch-row-writer'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
 import { OrchestrationStructuredMailboxPointerDelivery } from './structured-mailbox-pointer-delivery'
 
@@ -36,7 +36,7 @@ describe('working-chat mail hold performance contract', () => {
         handle === MAILBOX ? { sessionId: SESSION, dispatchId: null } : null,
       mailboxEnded: () => false,
       unresolvedCustody: () => 'elsewhere',
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'lany',
       senderSnapshot: () => ({ name: 'peer', agent: null }),
       reportItem: async (_db, message) => {
         const turns = slowReads ? reads.size : 0

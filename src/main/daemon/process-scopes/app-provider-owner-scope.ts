@@ -168,7 +168,7 @@ export type StandaloneAppProviderScopeDeps = Omit<
 }
 
 /**
- * Resolves the unbound app-side provider scope without waiting for `orcad` to launch,
+ * Resolves the unbound app-side provider scope without waiting for `lanyd` to launch,
  * verifying via an async transient scope probe that the user manager accepts scopes.
  */
 export async function resolveStandaloneAppProviderOwnerScope(

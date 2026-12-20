@@ -3,7 +3,7 @@ import {
   formatOrcaSessionAddress,
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../shared/agent-session/identity/orca-session-address'
+} from '../../../shared/agent-session/identity/lany-session-address'
 import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { isLiveChildWork } from '../../../shared/agent-status/child-work/agent-status-child-work-liveness'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -112,8 +112,8 @@ export function hasAutomationRunBackgroundWork(
 
 function automationCommands(automationId: string, runId: string): string {
   return [
-    `Check status: orca automations runs --id ${automationId}`,
-    `Cancel run: orca automations cancel-run --id ${automationId} --run ${runId}`
+    `Check status: lany automations runs --id ${automationId}`,
+    `Cancel run: lany automations cancel-run --id ${automationId} --run ${runId}`
   ].join('\n')
 }
 

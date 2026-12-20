@@ -7,7 +7,7 @@ import type {
 const count = (n: number, noun: string, plural = `${noun}s`): string =>
   `${n} ${n === 1 ? noun : plural}`
 const listCommand = (runId: string, serverFlag?: string): string =>
-  `orca orchestration run-show --id ${runId} --removed${serverFlag ? ` ${serverFlag}` : ''}`
+  `lany orchestration run-show --id ${runId} --removed${serverFlag ? ` ${serverFlag}` : ''}`
 
 function partialNote(removed: RunRemovedWork): string {
   return removed.coverage === 'partial'

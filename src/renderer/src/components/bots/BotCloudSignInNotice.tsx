@@ -9,8 +9,8 @@ import { refreshBotSlack } from '@/lib/bot-slack-state'
 import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
 import { botLinearWorkspaces, botSlackApps, type Bot } from '../../../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { OrcaCloudSignInLine } from './orca-cloud-sign-in'
-import { useOrcaCloudSignedOut } from './orca-cloud-signed-out'
+import { OrcaCloudSignInLine } from './lany-cloud-sign-in'
+import { useOrcaCloudSignedOut } from './lany-cloud-signed-out'
 
 /** Reads again what a sign-in brings back: the bot's connectors, access requests and webhooks. */
 export async function refreshBotCloudReads(bot: Pick<Bot, 'id' | 'hostId'>): Promise<void> {

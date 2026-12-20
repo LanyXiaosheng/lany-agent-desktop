@@ -49,29 +49,29 @@ vi.mock('../persistence/profile-state/startup/profile-state-startup-authority', 
     return { store: {}, backend: 'sqlite', classification: 'established', migrated: false }
   }
 }))
-vi.mock('../orca-profiles/profile-index-store', () => ({
+vi.mock('../lany-profiles/profile-index-store', () => ({
   ensureActiveOrcaProfile: () => ({ profile: { id: 'p1' }, dataFile: 'd', stateDatabaseFile: 's' })
 }))
-vi.mock('../orca-profiles/cloud-auth/initialize-team-capabilities', () => ({
+vi.mock('../lany-profiles/cloud-auth/initialize-team-capabilities', () => ({
   initializeTeamCapabilities: async () => undefined
 }))
-vi.mock('../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../lany-profiles/profile-storage-paths', () => ({
   initOrcaProfilePaths: () => {},
   getProfileUserDataPath: () => '/profiles'
 }))
 vi.mock('../ssh/host-keys/ssh-host-key-store', () => ({ initSshHostKeyStoreFile: () => {} }))
-vi.mock('../managed-server/activation/orcad-held-fence-tokens', () => ({
+vi.mock('../managed-server/activation/lanyd-held-fence-tokens', () => ({
   initOrcadHeldFenceTokenFile: () => {}
 }))
-vi.mock('../orcad/profile-state/orcad-profile-state-telemetry', () => ({
+vi.mock('../lanyd/profile-state/lanyd-profile-state-telemetry', () => ({
   emitOrcadProfileStateAuthoritySelected: () => {}
 }))
-vi.mock('../orcad/orcad-served-profile', () => ({ recordOrcadServedProfile: () => {} }))
+vi.mock('../lanyd/lanyd-served-profile', () => ({ recordOrcadServedProfile: () => {} }))
 
 import {
   createOrcadProfileStateStartup,
   setDesktopCoreWslStartup
-} from '../orcad/profile-state/orcad-profile-state-startup'
+} from '../lanyd/profile-state/lanyd-profile-state-startup'
 import { createBackendWslStartup } from './backend-wsl-startup'
 
 const progress = (stage: string): void => {
@@ -104,7 +104,7 @@ describe("the desktop backend core's WSL startup", () => {
       'progress:wsl-move-startup',
       'move-startup'
     ])
-    // An orcad core is not the desktop's: it runs none of them, as on main.
+    // An lanyd core is not the desktop's: it runs none of them, as on main.
     steps.length = 0
     setDesktopCoreWslStartup(undefined)
     await createOrcadProfileStateStartup('/user-data')

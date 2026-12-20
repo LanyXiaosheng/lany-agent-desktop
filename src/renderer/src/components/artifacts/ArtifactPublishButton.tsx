@@ -6,8 +6,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { useOrcaTeamFeatureBlocked } from '@/lib/lany-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/lany-profiles/lany-cloud-team-policy'
 import { ArtifactPublishedLinkPanel } from './ArtifactPublishedLinkPanel'
 import { getPublishedArtifactLink } from './artifact-published-link-client'
 import {
@@ -15,7 +15,7 @@ import {
   type ArtifactRequestSource,
   type PreparedArtifactRequest
 } from './artifact-publish-flow'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
+import { OrcaSignInButton, OrcaSignInWaitNotice } from '../lany-profiles/LanySignInProgress'
 import { appStoreActions } from '@/store/actions'
 
 type PublishedLinkLookup = {

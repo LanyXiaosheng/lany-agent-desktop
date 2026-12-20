@@ -6,7 +6,7 @@ import type { BridgeInitRoute } from '../protocol/bridge-init-route'
 import {
   createOrcaBridgePageTransport,
   readOrcaBridgePageChannel
-} from './orca-bridge-page-channel'
+} from './lany-bridge-page-channel'
 
 // Stamp boot progress to distinguish no script, thrown startup and unanswered shell; unbridged and shell-too-old are terminal states.
 export type PageMountState = 'started' | 'unbridged' | 'shell-too-old' | 'shell-ready' | 'mounted'

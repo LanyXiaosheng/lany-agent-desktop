@@ -3,7 +3,7 @@ import type {
   TerminalPreviewConnectResult,
   TerminalPreviewSnapshot
 } from '../../../shared/terminal/replay/terminal-preview'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import {
   TERMINAL_PREVIEW_OUTPUT_BATCH_MAX_BYTES,
   TerminalPreviewOutputStream

@@ -1,7 +1,7 @@
-// E9: `orca status` on a relayed WSL host may wake a host Lany Agent stopped idle at most once per
+// E9: `lany status` on a relayed WSL host may wake a host Lany Agent stopped idle at most once per
 // interval. The desktop's own grant syncs for that CLI (on open, and again when it disconnects)
 // are bookkeeping, not a person's call: they must not reset that allowance, or every status probe
-// wakes the host again (QA: woken at 9 and 7 minute intervals by `orca status` alone).
+// wakes the host again (QA: woken at 9 and 7 minute intervals by `lany status` alone).
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,7 +19,7 @@ import {
   noteWslHostIdleStop,
   wakeWslHostAfterIdleStop
 } from '../../wsl/host-lifecycle/wsl-host-idle-stop'
-import type { WslOrcadConnection } from '../../wsl/orcad/wsl-orcad-connection-types'
+import type { WslOrcadConnection } from '../../wsl/lanyd/wsl-lanyd-connection-types'
 import { phoneWakeFor, WslHostPhoneGate } from '../../wsl/host-lifecycle/wsl-host-phone-reach'
 import type { RpcRequest } from '../rpc/core'
 import type { AuthenticatedMobileSocket } from '../rpc/mobile/mobile-socket-wiring'
@@ -81,7 +81,7 @@ function windowsDesktop() {
   const gate = new WslHostPhoneGate({
     statuses: () => [],
     records: () => [{ environmentId: ENVIRONMENT_ID, distro: 'Ubuntu' }],
-    // Its bridge serves while the host runs (its orcad's close on idle stop takes it down).
+    // Its bridge serves while the host runs (its lanyd's close on idle stop takes it down).
     connector: {
       get: () => (isWslHostIdleStopped(ENVIRONMENT_ID) ? null : bridge),
       reachability: async () => 'available'
@@ -148,7 +148,7 @@ function windowsDesktop() {
     phoneConnectionMode: () => 'automatic'
   })
 
-  /** One `orca status` run: a fresh CLI connection sends the probe, reads its answer and exits. */
+  /** One `lany status` run: a fresh CLI connection sends the probe, reads its answer and exits. */
   async function orcaStatus(connectionId: string): Promise<unknown> {
     const replies: string[] = []
     const syncsBefore = syncs.length
@@ -201,7 +201,7 @@ function windowsDesktop() {
   return { relay, wakes, syncs, orcaStatus }
 }
 
-describe('`orca status` on a relayed WSL host Lany Agent stopped idle', () => {
+describe('`lany status` on a relayed WSL host Lany Agent stopped idle', () => {
   it('wakes it at most once per interval, whatever the desktop syncs for the CLI', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-12T22:32:00Z'))
@@ -213,7 +213,7 @@ describe('`orca status` on a relayed WSL host Lany Agent stopped idle', () => {
     // The CLI was synced in when its link opened, and out again when it disconnected.
     expect(desktop.syncs).toEqual([1, 0])
 
-    // Five idle minutes later orcad stops the host again; the next probe comes at 22:41.
+    // Five idle minutes later lanyd stops the host again; the next probe comes at 22:41.
     noteWslHostIdleStop(ENVIRONMENT_ID)
     vi.setSystemTime(new Date('2026-12-12T22:41:00Z'))
     const refused = await desktop.orcaStatus('cli-2')

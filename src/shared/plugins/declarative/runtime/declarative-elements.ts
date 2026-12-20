@@ -1,10 +1,10 @@
-/** JSX element factory for the guest `orca` module. Elements are plain data until rendered. */
+/** JSX element factory for the guest `lany` module. Elements are plain data until rendered. */
 
-export const ORCA_ELEMENT = Symbol.for('orca.declarative.element')
-export const Fragment = Symbol.for('orca.declarative.fragment')
+export const ORCA_ELEMENT = Symbol.for('lany.declarative.element')
+export const Fragment = Symbol.for('lany.declarative.fragment')
 
 export type OrcaProps = Record<string, unknown>
-/** Loosely typed on purpose: author-facing prop types live in the published `orca` typings. */
+/** Loosely typed on purpose: author-facing prop types live in the published `lany` typings. */
 export type OrcaComponent = (props: OrcaProps) => unknown
 export type OrcaElementType = string | typeof Fragment | OrcaComponent
 

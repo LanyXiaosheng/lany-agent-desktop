@@ -196,7 +196,7 @@ async function downloadNodeRuntimeOnHost(args: {
     )
   }
   console.warn(
-    `[orcad] This computer couldn't download Node, so the host downloaded it: ${String(args.desktopError)}`
+    `[lanyd] This computer couldn't download Node, so the host downloaded it: ${String(args.desktopError)}`
   )
   return pinnedNodeRuntimeAsset(args.target).archive
 }

@@ -6,7 +6,7 @@ import type { BotAgent } from '../../shared/bot-types'
 import { BOT_CHAT_ID_PREFIX } from '../../shared/bots/bot-chat-row'
 import { botAddressArgument } from '../../shared/bot-roster'
 import { fenceQuotedText, inlineUntrusted, quotedFor } from '../../shared/quoted-text-fence'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { readBotChats } from '../runtime/rpc/methods/bots-chats'
 import { readSharedBotChatTreeParts } from './bot-chat-tree-host'
 import { BOT_ORCA_CLI } from './bot-preamble'
@@ -19,7 +19,7 @@ export const BOT_RECENT_CHATS = {
 } as const
 
 export type BotRecentChat = {
-  /** Its Lany Agent session id as `orca bot chats` lists it, which `--chat` takes. */
+  /** Its Lany Agent session id as `lany bot chats` lists it, which `--chat` takes. */
   id: string
   title: string | null
   lastActivityAt: number

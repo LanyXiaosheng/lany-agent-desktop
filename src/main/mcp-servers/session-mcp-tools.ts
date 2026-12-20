@@ -36,7 +36,7 @@ const relayed = (server: BotToolServer): server is BotToolServer & { credential:
 /** A session's servers ready for its CLI; only `SessionMcpTools.for` (or the empty singletons) makes one, so no saved value slips through. */
 export class SessionMcpTools {
   static readonly none = new SessionMcpTools([], {}, {}, false, new Set(), null, null, false)
-  /** Non-bot launch whose host MCP config file and `.orca` directory are absent (`ENOENT`). */
+  /** Non-bot launch whose host MCP config file and `.lany` directory are absent (`ENOENT`). */
   static readonly noneWithAbsentHostConfig = new SessionMcpTools(
     [],
     {},
@@ -68,7 +68,7 @@ export class SessionMcpTools {
     readonly front: string | null,
     /** Owning bot id when these tools belong to a bot session; null for non-bot sessions. */
     readonly botId: string | null,
-    /** True only when the non-bot host MCP config file and `.orca` directory are absent (`ENOENT`). */
+    /** True only when the non-bot host MCP config file and `.lany` directory are absent (`ENOENT`). */
     readonly hostMcpConfigAbsent: boolean = false
   ) {}
 

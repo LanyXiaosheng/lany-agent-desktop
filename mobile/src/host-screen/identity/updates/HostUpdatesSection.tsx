@@ -13,12 +13,12 @@ import {
   type AgentCliUpdateHostRow
 } from '../../../../../src/shared/agent-launch/installation/agent-cli-update-runs'
 import { REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY } from '../../../../../src/shared/remote-runtime/host-catalog/remote-server-update'
-import { canUpdateOrcaFromPhone } from '../../../host-descriptors/host-orca-update-support'
+import { canUpdateOrcaFromPhone } from '../../../host-descriptors/host-lany-update-support'
 import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
 import { useRpcClientContext } from '../../../transport/connection/client-context'
 import { useHostProtocolGates } from '../../../components/host-connection/host-protocol-gates-context'
 import { LIST_LEADING_INSET, ListRow } from '../../../components/list/ListGroup'
-import { OrcaLogo } from '../../../components/icons/OrcaLogo'
+import { OrcaLogo } from '../../../components/icons/LanyLogo'
 import { MobileBotTextButton } from '../../../bots/MobileBotTextButton'
 import { hostManualUpdateSteps } from '../../../host-descriptors/host-manual-update-steps'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
@@ -31,9 +31,9 @@ import {
   HostAgentCliUpdateFailureSheet,
   type HostAgentCliUpdateFailure
 } from './HostAgentCliUpdateFailureSheet'
-import { HostOrcaUpdateSheet } from './HostOrcaUpdateSheet'
+import { HostOrcaUpdateSheet } from './HostLanyUpdateSheet'
 import { useHostServerUpdates } from './HostServerUpdateRows'
-import { offeredOrcaVersion } from './host-orca-update-snapshot'
+import { offeredOrcaVersion } from './host-lany-update-snapshot'
 import {
   discardHostOrcaUpdate,
   downloadHostOrcaUpdate,
@@ -42,8 +42,8 @@ import {
   recheckHostOrcaUpdate,
   restartHostOrcaUpdate,
   settleHostOrcaUpdate
-} from './host-orca-update'
-import { useHostOrcaUpdate } from './use-host-orca-update'
+} from './host-lany-update'
+import { useHostOrcaUpdate } from './use-host-lany-update'
 import {
   checkHostAgentCliUpdates,
   forgetDoneHostAgentCliUpdates,

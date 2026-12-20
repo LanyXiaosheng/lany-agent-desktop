@@ -92,7 +92,7 @@ async function recordTaskFolderBranch(
   try {
     const identity = await assertRealTaskFolderRoot(taskFolder.root)
     if (identity) {
-      await patchRealManifestFile(identity, path.join(taskFolder.root, '.orca-task-folder.json'), {
+      await patchRealManifestFile(identity, path.join(taskFolder.root, '.lany-task-folder.json'), {
         branchName: newBranch,
         members
       })

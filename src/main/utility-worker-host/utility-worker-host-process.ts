@@ -8,7 +8,7 @@ import {
   resolveDesktopBunAotRuntimePath
 } from '../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../shared/runtime/orcad-internal-child'
+import { buildOrcaInternalChildArgs } from '../../shared/runtime/lanyd-internal-child'
 import { createBackendParentIpcBridge } from '../backend/backend-ipc-port'
 import { withInheritedWorkerCompileCacheEnv } from '../worker-threads/worker-compile-cache-env'
 import type { HostedWorker } from './hosted-worker'

@@ -11,11 +11,11 @@ import { join } from 'node:path'
 import {
   type OrcadMigrationBlobDescriptor,
   ORCAD_MIGRATION_BLOB_KIND_CONTRACTS
-} from '../../../../shared/orcad-migration/orcad-migration-blob-transfer'
+} from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
 import {
   ORCAD_MIGRATION_TERMINAL_HISTORY_VERSION,
   type OrcadMigrationTerminalHistoryDocument
-} from '../../../../shared/orcad-migration/orcad-migration-terminal-history'
+} from '../../../../shared/lanyd-migration/lanyd-migration-terminal-history'
 import {
   isTerminalLeafId,
   makePaneKey,
@@ -27,8 +27,8 @@ import { parsePtySessionId } from '../../../../shared/terminal/pty/lifecycle/pty
 import { collectLeafIds } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 import type { ColdRestoreInfo } from '../../../daemon/history/restoration/terminal-history-cold-restore-info'
 import type { TerminalCheckpointFile } from '../../../daemon/protocol/daemon-checkpoint-file'
-import type { OrcadMigrationBlobSource } from '../../../managed-server/migration/transfers/orcad-migration-blob-coordinator'
-import { orcadMigrationTerminalHistoryKey } from '../../migrating-orcad-catalog/terminal-history/orcad-terminal-history-installer'
+import type { OrcadMigrationBlobSource } from '../../../managed-server/migration/transfers/lanyd-migration-blob-coordinator'
+import { orcadMigrationTerminalHistoryKey } from '../../migrating-lanyd-catalog/terminal-history/lanyd-terminal-history-installer'
 import type { WslMoveDriverDeps } from '../execution/wsl-move-driver-ports'
 import {
   wslMoveHostLinuxCwd,

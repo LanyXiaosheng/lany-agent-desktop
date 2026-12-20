@@ -1,6 +1,6 @@
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 // A new bot, proposed before it exists: by a template or by a bot's
-// `orca bot create --offer` card. The prefilled New bot dialog edits one, and bots.create makes it.
+// `lany bot create --offer` card. The prefilled New bot dialog edits one, and bots.create makes it.
 import * as z from 'zod'
 import type {
   AgentJournalItemBody,
@@ -216,7 +216,7 @@ export function isProposalSoul(soul: string): boolean {
   return PROPOSAL_SOUL.test(soul.trim())
 }
 
-// ---- The card a bot shows with `orca bot create --offer` ----
+// ---- The card a bot shows with `lany bot create --offer` ----
 
 export const BOT_CREATE_OFFER_PRESENTATION = 'bot-create-offer'
 export const BOT_CREATE_OFFER_DESTINATION_FRAME_KIND = 'bot-create-offer:destination.v1'

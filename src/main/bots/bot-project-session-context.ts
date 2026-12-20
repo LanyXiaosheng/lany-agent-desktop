@@ -77,7 +77,7 @@ export function getBotMcpWorkspaceKey(
   return getBotPrimaryProjectRepoId(bot, store) ?? folderWorkspaceKey(bot.folderWorkspaceId)
 }
 
-/** Shared resolver for a bot's host-list MCP workspace key across launch, `orca mcp connect`, and MCP tray metadata. */
+/** Shared resolver for a bot's host-list MCP workspace key across launch, `lany mcp connect`, and MCP tray metadata. */
 export function resolveBotMcpWorkspaceKey(
   bot: Pick<Bot, 'projectId' | 'folderWorkspaceId'> | null | undefined,
   runtime: {

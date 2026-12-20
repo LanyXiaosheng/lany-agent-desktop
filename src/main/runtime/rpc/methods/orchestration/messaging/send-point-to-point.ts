@@ -1,10 +1,10 @@
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/lany-session-address'
 import type {
   MessagePriority,
   MessageType
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../lany-runtime'
 import {
   isFederatedRelaySender,
   reconcileLifecycleMessage
@@ -271,7 +271,7 @@ function lifecycleRefusal(args: {
       ? {
           code: 'sender_not_assignee',
           reason:
-            'No active Dispatch belongs to this message sender. Send --type status instead; `orca orchestration gate-create` only blocks a Task in a Run you coordinate.'
+            'No active Dispatch belongs to this message sender. Send --type status instead; `lany orchestration gate-create` only blocks a Task in a Run you coordinate.'
         }
       : null
   }

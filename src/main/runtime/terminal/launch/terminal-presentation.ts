@@ -11,7 +11,7 @@ export function createTerminalRevealWarning(handle: string, error?: unknown): st
       : `Lany Agent could not make it discoverable.${reason}`
   return [
     `Terminal ${handle} is running, but ${status}`,
-    `Run \`orca terminal switch --terminal ${handle}\` to ask Lany Agent to show it.`
+    `Run \`lany terminal switch --terminal ${handle}\` to ask Lany Agent to show it.`
   ].join(' ')
 }
 

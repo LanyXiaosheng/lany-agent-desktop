@@ -6,7 +6,7 @@ import {
   ORCAD_IDLE_STOP_CLOSE_CODE,
   ORCAD_STOPPING_CLOSE_CODE,
   ORCAD_STOPPING_CLOSE_REASON
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+} from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-stop-signal'
 
 const mocks = vi.hoisted(() => ({
   idleStopped: false,
@@ -77,7 +77,7 @@ it.each([true, false])(
 )
 
 it.each([
-  [ORCAD_IDLE_STOP_CLOSE_CODE, 'orcad stopped idle'],
+  [ORCAD_IDLE_STOP_CLOSE_CODE, 'lanyd stopped idle'],
   [ORCAD_STOPPING_CLOSE_CODE, ORCAD_STOPPING_CLOSE_REASON]
 ])('ends the lease, rather than reconnecting, on an idle-stop close (%s)', async (code, reason) => {
   const { lease, onFailure } = connection(false)

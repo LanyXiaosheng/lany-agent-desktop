@@ -36,8 +36,8 @@ describe('issue-command atomic write', () => {
 
   beforeEach(() => {
     repoDir = mkdtempSync(join(tmpdir(), 'orca-issue-cmd-atomic-'))
-    writeFileSync(join(repoDir, '.gitignore'), '.orca\n', 'utf8')
-    mkdirSync(join(repoDir, '.orca'))
+    writeFileSync(join(repoDir, '.gitignore'), '.lany\n', 'utf8')
+    mkdirSync(join(repoDir, '.lany'))
   })
 
   afterEach(() => {
@@ -52,7 +52,7 @@ describe('issue-command atomic write', () => {
     await expect(writeIssueCommand(repoDir, 'echo new')).rejects.toThrow('no space left on device')
 
     expect(readFileSync(commandPath(), 'utf8')).toBe('echo old\n')
-    expect(readdirSync(join(repoDir, '.orca'))).toEqual(['issue-command'])
+    expect(readdirSync(join(repoDir, '.lany'))).toEqual(['issue-command'])
   })
 
   it.skipIf(process.platform === 'win32')('keeps the override file mode', async () => {

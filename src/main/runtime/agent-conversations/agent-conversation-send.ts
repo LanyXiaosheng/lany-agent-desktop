@@ -29,7 +29,7 @@ import { AgentConversationRefusal } from './agent-conversation-refusal'
 
 type SendRequest = { id: string; text: string; now?: boolean }
 
-/** `orca agent send`: one message into the chat a Lany Agent session ID names, on this host, answered
+/** `lany agent send`: one message into the chat a Lany Agent session ID names, on this host, answered
  *  at admission with a receipt `agent wait` judges. Terminals are refused before any wake or write. */
 export async function sendToAgentConversation(
   ctx: RpcContext,
@@ -115,7 +115,7 @@ export function agentSendCallerKey(callerFingerprint: string): string {
 function unknownOutcome(requestId: string): OrchestrationError {
   return new OrchestrationError(
     'operation_unknown',
-    `Agent send ${requestId} may already have reached the chat; it was not sent again. Retry with the same request ID, or check the chat with \`orca agent read\`.`,
+    `Agent send ${requestId} may already have reached the chat; it was not sent again. Retry with the same request ID, or check the chat with \`lany agent read\`.`,
     { requestId }
   )
 }
@@ -152,7 +152,7 @@ async function admitTarget(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Lany Agent host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.orcaSessionId} is a terminal agent. This Lany Agent host can't send to terminal agents by ID yet; message it with \`lany orchestration send\` to its terminal handle, which \`lany agent show\` lists. Nothing was sent.`
     )
   }
   const { record, store, orcaSessionId } = resolved
@@ -185,7 +185,7 @@ async function admitTarget(
     const command = request.text.trimEnd().toLowerCase()
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `\`orca agent send\` can't run ${command} on a chat. Clear the conversation in Lany Agent instead. Nothing was sent.`
+      `\`lany agent send\` can't run ${command} on a chat. Clear the conversation in Lany Agent instead. Nothing was sent.`
     )
   }
   // Minted here on this host's clock: the chat admits only its own `<ms>-<hex>` operation shape.

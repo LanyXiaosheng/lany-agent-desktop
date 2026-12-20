@@ -1,4 +1,4 @@
-import type { OrcaHookTrustPrompt } from '../components/hook-trust/OrcaHookTrustDrawer'
+import type { OrcaHookTrustPrompt } from '../components/hook-trust/LanyHookTrustDrawer'
 import type { CreatedWorkspaceWarning } from '../host-new-worktree-session-route'
 import type {
   GitHubWorkItem,

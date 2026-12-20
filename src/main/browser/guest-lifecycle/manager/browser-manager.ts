@@ -1,6 +1,6 @@
 import { webContents } from 'electron'
 import { BrowserCertificateTrustController } from '../../certificate-trust/browser-certificate-trust-controller'
-import '../../../../shared/orca-profiles/constants'
+import '../../../../shared/lany-profiles/constants'
 import { ORCA_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank-page'
 import { normalizeBrowserNavigationUrl } from '../../../../shared/browser/navigation/browser-url'
 // oxlint-disable-next-line import/no-cycle -- browser subsystem singleton hub (browserManager); breaking it needs DI and test-mock updates, left for a human
@@ -42,7 +42,7 @@ export class BrowserManager extends BrowserManagerEventForwarding {
     return true
   }
 
-  /** Headless serve pages have no renderer tab model; the runtime opens tabs in their workspace. A page with no workspace (orcad's Electron browser) has no tab list to open into. */
+  /** Headless serve pages have no renderer tab model; the runtime opens tabs in their workspace. A page with no workspace (lanyd's Electron browser) has no tab list to open into. */
   private resolveOffscreenTabOpener(browserTabId: string): OpenLinkInTab | null {
     const opener = this.offscreenTabOpener
     const webContentsId = this.webContentsIdByTabId.get(browserTabId)

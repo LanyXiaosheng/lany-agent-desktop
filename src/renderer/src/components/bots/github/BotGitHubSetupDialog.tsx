@@ -35,7 +35,7 @@ import {
   OrcaCloudSignInDialogBody,
   OrcaCloudSignInGate,
   orcaCloudSignInReason
-} from '../orca-cloud-sign-in'
+} from '../lany-cloud-sign-in'
 import { ConnectWaiting, ConnectorSetupHeader, connectorSetupFor } from '../connector-connect-parts'
 import { useConfirmConnectorSignOut } from '../connector-sign-out-confirm'
 import { botGitHubErrorMessage, gitHubInstallMessage, gitHubPushesAs } from './bot-github-copy'

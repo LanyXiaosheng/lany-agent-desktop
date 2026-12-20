@@ -1,4 +1,4 @@
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../../shared/lany-profiles/constants'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { makeRepo, makeWorktree } from '../../../worktree-jump/worktree-jump-palette-test-fixtures'
 import WorktreeCard from '../surface/WorktreeCard'
@@ -46,7 +46,7 @@ const imageRepo = {
   }
 }
 
-const pinnedWorktree = makeWorktree('pinned-classic', 'orca worktree space', {
+const pinnedWorktree = makeWorktree('pinned-classic', 'lany worktree space', {
   repoId: imageRepo.id,
   branch: 'nwparker/tracked-source-clone-benchmark',
   isPinned: true

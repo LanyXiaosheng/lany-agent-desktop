@@ -7,8 +7,8 @@ import {
   ConnectorWakeOfferSchema
 } from '../../../cloud/packages/connector-contract/src/wake-messages'
 import { mainSessionFetch } from '../network/main-session-fetch'
-import type { OrcaCloudWakeToken } from '../orca-profiles/cloud-session/profile-cloud-session-exchange'
-import { OrcaCloudRequestError } from '../orca-profiles/cloud-auth/profile-cloud-client'
+import type { OrcaCloudWakeToken } from '../lany-profiles/cloud-session/profile-cloud-session-exchange'
+import { OrcaCloudRequestError } from '../lany-profiles/cloud-auth/profile-cloud-client'
 import {
   requestConnector,
   SIGNED_OUT,

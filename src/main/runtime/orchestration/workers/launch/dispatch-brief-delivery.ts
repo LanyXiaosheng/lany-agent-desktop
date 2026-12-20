@@ -1,9 +1,9 @@
 import { workerStartOptions } from './worker-launch-observation'
 import { workerSettings } from '../../../../../shared/orchestration/workers/worker-settings'
 import type { AgentLaunchProfileSettings } from '../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
+import { formatOrcaSessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
 import { buildWindowsDispatchBriefPointer } from '../../../../../shared/orchestration/workers/dispatch-brief-pointer'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../lany-runtime'
 import type { RpcContext } from '../../../rpc/core'
 import { orcaSessionIdOrHandle } from '../../addressing/orchestration-party'
 import { parseDispatchBriefContext } from '../../db/dispatch-context/dispatch-brief'
@@ -35,7 +35,7 @@ export function resolveBriefPointerCliCommand(
   cliTarget: Pick<OrchestrationCliTarget, 'cliCommand'>,
   devMode: boolean | undefined
 ): OrchestrationCliCommand {
-  return devMode ? 'orca-dev' : cliTarget.cliCommand
+  return devMode ? 'lany-dev' : cliTarget.cliCommand
 }
 
 function readRuntimeLaunchProfileSettings(
@@ -57,7 +57,7 @@ export function buildWindowsDispatchBriefPointerForTarget(
   devMode: boolean | undefined,
   runtime?: { requireStore?: () => { getSettings(): AgentLaunchProfileSettings } }
 ): string {
-  const cli = resolveBriefPointerCliCommand(cliTarget ?? { cliCommand: 'orca' }, devMode)
+  const cli = resolveBriefPointerCliCommand(cliTarget ?? { cliCommand: 'lany' }, devMode)
   const sandboxHint = resolveWindowsBriefPointerSandboxHint({
     agent: cliTarget?.agent,
     settings: readRuntimeLaunchProfileSettings(runtime)

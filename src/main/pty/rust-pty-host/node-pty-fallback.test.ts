@@ -25,7 +25,7 @@ const connect = (
   retireOrphanedHost: (hostPid: number, shutdownHost: () => Promise<void>) => Promise<boolean>
 ) =>
   connectCandidateRustPtyHost({
-    binaryPath: '/bin/orca-terminal-host',
+    binaryPath: '/bin/lany-terminal-host',
     detachedRuntimeDir: '/run/orca',
     retireOrphanedHost,
     skipPrivateFallback: false,

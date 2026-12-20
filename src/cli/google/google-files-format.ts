@@ -1,4 +1,4 @@
-// How `orca drive|docs|sheets` print their answers: Lany Agent's own lines plain, every file name and
+// How `lany drive|docs|sheets` print their answers: Lany Agent's own lines plain, every file name and
 // every text someone else wrote fenced as content, and the whole answer capped.
 import type {
   DocsComment,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 
 const WORKTREE_ID = 'repo::/tmp/wt-18191'
 const TAB_ID = 'tab-lost-18191'

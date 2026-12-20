@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { useShallow } from '@/store/shallow'
-import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
+import { LANY_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import { BROWSER_USE_ENABLED_STORAGE_KEY } from '@/lib/browser/browser-use-setup-state'
 import {
   GLOBAL_AGENT_SKILL_SOURCE_KINDS,
@@ -10,9 +10,9 @@ import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActivePr
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '../../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import '../../../../../../shared/orca-profiles/constants'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/orca-profiles/orca-cloud-team-policy'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import '../../../../../../shared/lany-profiles/constants'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/lany-profiles/lany-cloud-team-policy'
+import { useOrcaTeamFeatureBlocked } from '@/lib/lany-team-policy'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { BROWSER_FAMILY_LABELS } from '../../../../../../shared/browser/browser-family-labels'
 import { SettingsRow } from '../../form-controls/SettingsFormControls'
@@ -129,7 +129,7 @@ function BrowserUseSetupContent({
     loading: skillLoading,
     error: skillError,
     refresh: refreshSkill
-  } = useInstalledAgentSkill(ORCA_CLI_SKILL_NAME, {
+  } = useInstalledAgentSkill(LANY_CLI_SKILL_NAME, {
     enabled: browserUseEnabled,
     runtimeTarget: skillRuntime.discoveryRuntimeTarget,
     discoveryTarget: skillRuntime.discoveryTarget,

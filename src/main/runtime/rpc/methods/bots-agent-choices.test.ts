@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 import { hostBotAgentChoices, hostOffersNewChatAgent } from './bots-agent-choices'
 
 vi.mock('../../../preflight/workspace-agent-detection', async (original) => ({

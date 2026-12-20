@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { removeTempDirs } from '../../../shared/testing/remove-temp-dirs.test-support'
 import type { WindowsProcessEvidence } from '../../daemon/endpoint/identity/daemon-incarnation-evidence-types'
-import { pinWslHostLinuxUsers } from '../orcad/wsl-orcad-host-user'
+import { pinWslHostLinuxUsers } from '../lanyd/wsl-lanyd-host-user'
 import { buildWslDistroHolderArgs, WSL_DISTRO_HOLDER_MARKER } from './wsl-distro-holder-command'
 import { createWslDistroHolder } from './wsl-distro-holder'
 import { writeWslDistroHolderRecord } from './wsl-distro-holder-record'
@@ -16,7 +16,7 @@ const NEW_PID = 4200
 const commandLine = (user?: string): string =>
   `"C:\\Windows\\System32\\wsl.exe" ${buildWslDistroHolderArgs('Ubuntu', user).join(' ')} ${WSL_DISTRO_HOLDER_MARKER}`
 
-// #49180: the holder watches its account's ~/.orca, so it must run as the host's pinned account.
+// #49180: the holder watches its account's ~/.lany, so it must run as the host's pinned account.
 describe('WSL distro holder account', () => {
   const dirs: string[] = []
   afterEach(async () => {

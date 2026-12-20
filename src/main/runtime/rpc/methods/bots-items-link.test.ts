@@ -101,7 +101,7 @@ describe('bots.items.link from another agent', () => {
       /orca orchestration worker-start --terminal term_9f3c --item 1 --spec/
     )
     await expect(call([sessionRef])).rejects.toThrow(
-      new RegExp(`orca orchestration worker-start --terminal ${sessionRef} --item 1 --spec`)
+      new RegExp(`lany orchestration worker-start --terminal ${sessionRef} --item 1 --spec`)
     )
     await expect(call(['https://example.com/run', 'term_9f3c'])).rejects.toThrow(
       /orca orchestration worker-start --terminal term_9f3c --item 1 --spec/

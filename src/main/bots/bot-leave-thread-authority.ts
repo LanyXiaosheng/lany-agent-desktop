@@ -1,4 +1,4 @@
-// Whether a bot's running turn may leave its Slack thread (`orca bot reply --leave-thread`): read
+// Whether a bot's running turn may leave its Slack thread (`lany bot reply --leave-thread`): read
 // from Lany Agent's own record of that turn, never the model's say-so. Only the turn now running counts,
 // never an earlier one a worker's report would read back to, and every message it took must be a
 // person who can ask the bot in this thread, the owner typing in Lany Agent, or one of the bot's own
@@ -8,7 +8,7 @@ import type {
   AgentJournalSubmission
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { isRunningAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { personSendsOf, typedInOrcaByPerson, type PersonSends } from './bot-typed-in-orca'
+import { personSendsOf, typedInOrcaByPerson, type PersonSends } from './bot-typed-in-lany'
 import { isRootTurnRecord, turnMessages } from './bot-turn-messages'
 import { askedInThread } from '../external-conversations/external-conversation-leave-eligibility'
 import { readAutomationRunMessage } from '../../shared/automations/automation-run-message'

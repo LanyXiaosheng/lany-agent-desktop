@@ -6,7 +6,7 @@ import {
 import type { BackendPortRpc } from '../../shared/backend/backend-port-rpc'
 import type { BackendBootstrap } from '../../shared/backend/backend-service-contract'
 import type { BackendServiceCleanup } from './service-composition'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import type { BackendExposedCoreServices } from './core-runtime'
 
@@ -19,7 +19,7 @@ vi.mock('./backend-wsl-startup', () => ({
   configureBackendWslHostsGate: async () => {},
   createBackendWslStartup: () => () => {}
 }))
-vi.mock('../orcad/profile-state/orcad-profile-state-startup', () => ({
+vi.mock('../lanyd/profile-state/lanyd-profile-state-startup', () => ({
   setDesktopCoreWslStartup: () => {}
 }))
 vi.mock('../persistence/profile-state/access/profile-state-access', () => ({

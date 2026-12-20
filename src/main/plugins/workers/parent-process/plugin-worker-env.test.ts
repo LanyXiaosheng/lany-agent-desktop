@@ -102,9 +102,9 @@ describe('buildPluginWorkerEnv', () => {
     expect(env.PROGRAMDATA).toBe('D:\\System data')
   })
 
-  it("points a worker's orca CLI at the profile Lany Agent runs from", () => {
-    expect(buildPluginWorkerEnv(sessionEnv, 'linux', '/home/ada/.config/orca-dev')).toMatchObject({
-      ORCA_USER_DATA_PATH: '/home/ada/.config/orca-dev'
+  it("points a worker's lany CLI at the profile Lany Agent runs from", () => {
+    expect(buildPluginWorkerEnv(sessionEnv, 'linux', '/home/ada/.config/lany-dev')).toMatchObject({
+      ORCA_USER_DATA_PATH: '/home/ada/.config/lany-dev'
     })
     expect(
       buildPluginWorkerEnv({ ...sessionEnv, ORCA_USER_DATA_PATH: '/tmp/profile' }, 'linux')

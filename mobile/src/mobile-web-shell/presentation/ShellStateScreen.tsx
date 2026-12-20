@@ -1,6 +1,6 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { CircleAlert, WifiOff } from 'lucide-react-native'
-import { currentWebViewProvider } from '../../../modules/orca-mobile-web-shell/src/index'
+import { currentWebViewProvider } from '../../../modules/lany-mobile-web-shell/src/index'
 import { ProtocolBlockScreen } from '../../components/host-connection/ProtocolBlockScreen'
 import { feedback, radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'

@@ -11,7 +11,7 @@ import { composioUserOfBot } from '../../../../shared/composio/composio-apps'
 import { automationWebhookTrigger } from '../../../../shared/automation-event-triggers'
 import type { Automation } from '../../../../shared/automations/automation-definition'
 import type { WebhookWhere } from '../../../../shared/connector-webhook-contract'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { OrcaRuntimeService } from '../../lany-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
 import { composio, instanceOf, setupBot } from './bots-composio'
 import { webhooksOf } from './bots-composio-ingress'
@@ -34,7 +34,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
       const automation = webhooksOf(context.runtime).automationOf(params.hookId)
       if (automation.bot?.botId !== bot.id) {
         throw new InvalidArgumentError(
-          'That webhook isn’t one of yours. `orca webhooks list` lists them.'
+          'That webhook isn’t one of yours. `lany webhooks list` lists them.'
         )
       }
       const type = await bots.withKey((api) => api.triggerType(params.trigger))

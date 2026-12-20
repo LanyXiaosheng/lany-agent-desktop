@@ -54,7 +54,7 @@ export class RemoteRuntimeCompatGate {
     signal?: AbortSignal
     envelope?: RuntimeOrchestrationEnvelope
     requestSelection?: RuntimeRequestSelection
-    /** `orca status` on a relayed WSL host: a probe that never wakes it. */
+    /** `lany status` on a relayed WSL host: a probe that never wakes it. */
     relayedStatusProbe?: boolean
   }): Promise<RuntimeRpcResponse<TResult>> {
     // A recipe VM's server is gone while the VM sleeps; only the desktop that owns it can wake it.
@@ -160,7 +160,7 @@ export class RemoteRuntimeCompatGate {
     route: RelayedWslRoute,
     name: string
   ): Promise<RuntimeRpcResponse<TResult>> {
-    // `orca status`/`orca open` probe: tagged so the machine's relay never wakes the host for it.
+    // `lany status`/`lany open` probe: tagged so the machine's relay never wakes the host for it.
     const response = await this.sendVetted<TResult>(args, connection, route, name, {
       method: 'status.get',
       envelope: args.relayedStatusProbe ? { idlePassive: true } : undefined
@@ -233,7 +233,7 @@ function isHostUnreachable(response: RuntimeRpcResponse<unknown>): boolean {
   return response.ok === false && response.error.code === 'remote_runtime_unavailable'
 }
 
-/** `orca status` reads without waking, so it says the host may only be idle. */
+/** `lany status` reads without waking, so it says the host may only be idle. */
 function relayedProbeRefusal<TResult>(
   response: RuntimeRpcResponse<TResult>,
   machineName: string

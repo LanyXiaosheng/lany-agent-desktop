@@ -20,7 +20,7 @@ import {
   assessOrcadMigrationTerminals,
   terminalsRunElsewhere,
   type HostRelayTerminalProof
-} from '../../migration-source/orcad-migration-terminal-gate'
+} from '../../migration-source/lanyd-migration-terminal-gate'
 
 export async function relayTerminalsOnConnect(args: {
   store: Pick<Store, 'getSshRemotePtyLeases'>

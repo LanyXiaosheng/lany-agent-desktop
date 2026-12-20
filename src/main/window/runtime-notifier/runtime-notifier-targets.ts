@@ -6,7 +6,7 @@ import {
   type WorkspaceIdentity
 } from '../../../shared/window-ownership/window-claims'
 import { getLoadedBrowserHub } from '../../browser/hub/browser-hub-loader'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import { appWindowByKey, fullAppWindows } from '../app-window-registry'
 import type { RuntimeTrackedWindowSet } from '../runtime-tracked-windows'
 

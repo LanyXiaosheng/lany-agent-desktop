@@ -15,7 +15,7 @@ import {
   type ConnectorWait,
   createConnectorHostState
 } from './connector-host-state'
-import { hostConnectorAccount } from './signed-in-orca-account'
+import { hostConnectorAccount } from './signed-in-lany-account'
 
 /** `off`: the cloud has Discord off (404), so Discord surfaces stay hidden. */
 export type BotDiscordView =

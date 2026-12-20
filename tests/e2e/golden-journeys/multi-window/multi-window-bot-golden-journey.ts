@@ -7,7 +7,7 @@ import {
   type Page,
   type TestInfo
 } from '@stablyai/playwright-test'
-import { createRestartSession } from '../../desktop/electron-fixtures/orca-restart'
+import { createRestartSession } from '../../desktop/electron-fixtures/lany-restart'
 import { waitForSessionReady } from '../../desktop/renderer-probes/store'
 import { cleanupTestRepository } from '../../global-teardown'
 import { createSeededTestRepo } from '../../workspaces/repository-fixtures/seeded-test-repo'
@@ -191,7 +191,7 @@ export async function runMultiWindowBotPopoutJourney(testInfo: TestInfo): Promis
       sideTabWindowKey
     )
 
-    // 5. Run `orca bot chats open --focus` from a terminal in main for Home Chat and for the popped-out side chat.
+    // 5. Run `lany bot chats open --focus` from a terminal in main for Home Chat and for the popped-out side chat.
     await verifyCliBotChatsOpenFocusRouting({
       app: currentApp,
       mainPage,

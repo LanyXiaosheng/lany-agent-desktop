@@ -3,7 +3,7 @@ import type { BrowserWindow } from 'electron'
 import { ipcMain } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
 import { registerLazyIpcHandleGroup } from './lazy-ipc-handle-group'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { REPO_CATALOG_IPC_INVOKE_CHANNELS } from '../../shared/backend/backend-worktree-ipc-channels'
 import { registerCatalogHandlers } from '../backend/backend-catalog-ipc-registration'
 

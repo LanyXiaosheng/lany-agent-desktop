@@ -200,9 +200,9 @@ export function SettingsSidebar({
   ])
   const navItemClassName = (isActive: boolean): string =>
     cn(
-      'flex w-full items-center gap-2 min-h-8 rounded-md px-3 py-1 text-left text-[13px] leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring',
+      'relative flex w-full items-center gap-2.5 min-h-8 rounded-lg px-2 py-1 text-left text-[13px] leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring',
       isActive
-        ? 'bg-worktree-sidebar-accent font-medium text-worktree-sidebar-accent-foreground'
+        ? 'bg-worktree-sidebar-accent font-medium text-worktree-sidebar-accent-foreground before:absolute before:inset-y-[7px] before:left-0 before:w-[2.5px] before:rounded-full before:bg-(--lany-accent) before:content-[""]'
         : 'text-worktree-sidebar-foreground/80 hover:bg-worktree-sidebar-accent/70 hover:text-worktree-sidebar-foreground'
     )
   const pageNav = {
@@ -218,17 +218,26 @@ export function SettingsSidebar({
       aria-label={t('settings.breadcrumb.settings', 'Settings')}
       className={cn(
         '@container relative flex min-h-0 shrink-0 flex-col bg-worktree-sidebar',
-        inSheet ? 'w-full flex-1' : 'w-64 border-r border-worktree-sidebar-border'
+        inSheet
+          ? 'w-full flex-1'
+          : 'w-(--settings-nav-width) border-r border-worktree-sidebar-border'
       )}
       style={leftSidebarStyle}
     >
-      {/* Match SettingsHeader's 48px height so Back to app aligns across the sidebar edge. */}
-      <div className={cn('flex h-12 shrink-0 items-center px-3', inSheet && 'pr-12')}>
+      {/* Match SettingsHeader's height so Back to app aligns across the sidebar edge. */}
+      <div
+        data-settings-back-row=""
+        className={cn(
+          'flex h-(--settings-header-height) shrink-0 items-center px-3',
+          inSheet && 'pr-12'
+        )}
+      >
         <Button
           type="button"
           variant="ghost-muted-inset"
+          size="toolbar"
           onClick={onBack}
-          className="h-8 w-full justify-start"
+          className="-ml-1 w-fit justify-start gap-1.5 px-2 text-[12.5px]"
         >
           <ArrowLeft className="size-4 shrink-0" />
           <span className="truncate">
@@ -271,7 +280,7 @@ export function SettingsSidebar({
       {onSkipToContent ? (
         <Button
           size="sm"
-          className="absolute inset-x-3 top-13 z-10 not-focus-visible:sr-only"
+          className="absolute inset-x-2 top-[84px] z-10 not-focus-visible:sr-only"
           onClick={onSkipToContent}
         >
           {t('settings.navigation.skip', 'Skip to settings content')}
@@ -283,15 +292,15 @@ export function SettingsSidebar({
         <div
           ref={navScrollRef}
           className={cn(
-            'min-h-0 flex-1 overflow-y-auto scrollbar-sleek pt-3 pb-4',
+            'min-h-0 flex-1 overflow-y-auto scrollbar-sleek pt-1 pb-3',
             inSheet && 'scrollbar-sleek-persistent'
           )}
         >
-          <div className="space-y-5 ps-3 pe-[max(0px,calc(0.75rem_-_100cqi_+_100%))]">
+          <div className="space-y-3.5 ps-2 pe-[max(0px,calc(0.5rem_-_100cqi_+_100%))]">
             <SettingsSidebarPageGroups groups={pageGroups} {...pageNav} />
 
             <div className="space-y-1">
-              <p className="px-3 text-xs font-medium text-worktree-sidebar-foreground/65">
+              <p className="px-2 pt-1 pb-0.5 text-[11.5px] font-medium text-worktree-sidebar-foreground/60">
                 {t('auto.components.settings.SettingsSidebar.5c9669ff9c', 'Projects')}
               </p>
 
@@ -309,7 +318,7 @@ export function SettingsSidebar({
                   />
                 </div>
               ) : (
-                <p className="px-3 text-xs text-muted-foreground">
+                <p className="px-2 text-xs text-muted-foreground">
                   {t(
                     'auto.components.settings.SettingsSidebar.df38d612b7',
                     'No projects added yet.'
@@ -317,14 +326,20 @@ export function SettingsSidebar({
                 </p>
               )}
             </div>
+
+            {/* Pages pinned outside a group (Usage & accounts) close the rail's scroll, as in the v5 rail. */}
+            {pinnedPages.length > 0 ? (
+              <div className="flex flex-col gap-0.5">
+                {pinnedPages.map((page) => (
+                  <SettingsSidebarPageItem key={page.id} page={page} {...pageNav} />
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
       )}
       {isSearching ? null : (
         <SettingsSidebarFooter
-          pinnedPages={pinnedPages.map((page) => (
-            <SettingsSidebarPageItem key={page.id} page={page} {...pageNav} />
-          ))}
           count={repoSections.length}
           activeSectionId={activeSectionId}
           progress={showSetupGuide ? setupGuideProgress : null}

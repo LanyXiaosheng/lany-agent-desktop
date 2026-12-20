@@ -1,5 +1,5 @@
 import { botWorkAllowed } from '../runtime/construction/bot-work-allowed'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { loadedBotGroups, retireOrphanRoomMail } from './bot-group-runtime-registry'

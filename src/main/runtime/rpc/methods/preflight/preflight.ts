@@ -1,5 +1,5 @@
 import { defineMethod } from '../../core'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../lany-runtime'
 import {
   agentCommandOverrideDetectionOptions,
   type InstalledAgentDetectionOptions

@@ -18,7 +18,7 @@ import { isBrowserEngineSidecarLaunch } from '../rpc/callers/browser-engine-side
 import {
   hasOrcaServerSignInInstalled,
   orcaAccountRuntimeCapabilities
-} from '../../orca-profiles/orca-server-sign-in-slot'
+} from '../../lany-profiles/lany-server-sign-in-slot'
 import {
   googleRuntimeCapabilities,
   hasGoogleConnectInstalled
@@ -35,9 +35,9 @@ import { isBrowserIdentityModeStoreInitialized } from '../../browser/identity/mo
 import {
   ORCA_E2E_WSL_MOVE_DESTINATION_ENV,
   servesLocalWslMigrationSource
-} from '../../orcad/migration/orcad-migration-wsl-destination'
-import { ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
-import { advertisedOrcadMigrationDestinationCapabilities } from '../../orcad/migration/orcad-migration-destination-capabilities'
+} from '../../lanyd/migration/lanyd-migration-wsl-destination'
+import { ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/lanyd-runtime-capabilities'
+import { advertisedOrcadMigrationDestinationCapabilities } from '../../lanyd/migration/lanyd-migration-destination-capabilities'
 import {
   MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY,
   USAGE_POLLER_REQUIRED_CAPABILITIES
@@ -173,7 +173,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     if (capabilities === null || capabilitiesMask !== this.cachedCapabilitiesMask) {
       capabilities = RUNTIME_CAPABILITIES.filter(
         (capability) =>
-          // The browser engine (an orcad's sidecar app may be older) holds the profiles these clear.
+          // The browser engine (an lanyd's sidecar app may be older) holds the profiles these clear.
           (capability !== BROWSER_GOOGLE_COOKIE_CLEAR_CAPABILITY || supportsGoogleCookieClear) &&
           (capability !== BROWSER_PROFILE_COOKIE_CLEAR_CAPABILITY || supportsProfileCookieClear) &&
           (capability !== BROWSER_SCREENCAST_RUNTIME_CAPABILITY ||
@@ -209,7 +209,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
         ...(autoUpdate ? [host.AGENT_CLI_AUTO_UPDATE_CAPABILITY] : []),
         BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY,
         ...(hasOffscreen || hasHeadlessCommands ? [BROWSER_HEADLESS_RUNTIME_CAPABILITY] : []),
-        // Only initialized identity stores can serve this process-wide, pre-ready mode; orcad serves its engine's.
+        // Only initialized identity stores can serve this process-wide, pre-ready mode; lanyd serves its engine's.
         ...(hasBrowserIdentity ? [BROWSER_IDENTITY_RUNTIME_CAPABILITY] : []),
         // Only the daemon inside a distro can receive that distro's projects.
         ...(localWslSource ? [ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY] : []),

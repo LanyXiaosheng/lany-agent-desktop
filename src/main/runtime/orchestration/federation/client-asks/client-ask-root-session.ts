@@ -1,12 +1,12 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../lany-runtime'
 import { resolveOrchestrationParty } from '../../addressing/orchestration-party'
 import { botOfSession } from '../../../../bots/bot-session-tabs'
 import {
   formatOrcaSessionAddress,
   isOrcaSessionId,
   parseOrcaSessionAddress
-} from '../../../../../shared/agent-session/identity/orca-session-address'
+} from '../../../../../shared/agent-session/identity/lany-session-address'
 
 // Coordinator chains are a few levels deep; the bound only stops a corrupt cycle.
 const MAX_CHAIN = 32

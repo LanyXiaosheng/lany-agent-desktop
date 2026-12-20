@@ -32,7 +32,7 @@ vi.mock('node:os', async (importOriginal) => ({
   homedir: () => osHome.dir
 }))
 vi.mock('electron', () => ({ app: { getPath: () => testState.dir } }))
-vi.mock('../../../orca-profiles/profile-storage-paths', async (importOriginal) => ({
+vi.mock('../../../lany-profiles/profile-storage-paths', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getProfileUserDataPath: () => testState.dir
 }))

@@ -90,7 +90,7 @@ const KNOWN_CLI_DETAILS: {
     key: 'auto.lib.cli.detail.readlinkPermissionDenied',
     fallback:
       'Lany Agent does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.',
-    vars: (match) => ({ path: match?.[1] ?? 'orca' })
+    vars: (match) => ({ path: match?.[1] ?? 'lany' })
   },
   {
     test: /Registered at (.+)\.?$/,
@@ -135,13 +135,13 @@ const KNOWN_CLI_DETAILS: {
     test: /^(.+) cannot be read\. Register again to repair it\.?$/i,
     key: 'auto.lib.cli.detail.unreadableSymlink',
     fallback: '{{path}} cannot be read. Register again to repair it.',
-    vars: (match) => ({ path: match?.[1] ?? 'orca' })
+    vars: (match) => ({ path: match?.[1] ?? 'lany' })
   },
   {
     test: /^(.+) does not point to the current Lany Agent AppImage payload\.?$/,
     key: 'auto.lib.cli.detail.appImagePayloadStale',
     fallback: '{{commandPath}} does not point to the current Lany Agent AppImage payload.',
-    vars: (match) => ({ commandPath: match?.[1] ?? 'orca' })
+    vars: (match) => ({ commandPath: match?.[1] ?? 'lany' })
   },
   {
     test: /^(.+) is no longer an installed WSL distro, so nothing is registered in it\.?$/,

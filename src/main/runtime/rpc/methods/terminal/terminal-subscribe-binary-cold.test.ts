@@ -6,7 +6,7 @@ import {
   TerminalStreamOpcode
 } from '../../../../../shared/terminal/stream/terminal-stream-protocol'
 import * as emulatorLoader from '../../../../daemon/emulation/headless-emulator-loader'
-import { OrcaRuntimeService } from '../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../lany-runtime'
 import { TERMINAL_SUBSCRIBE_METHODS } from './terminal-subscribe-method'
 
 // Give the runtime a fresh loader, separate from the one Vitest preloads for direct PTY tests.

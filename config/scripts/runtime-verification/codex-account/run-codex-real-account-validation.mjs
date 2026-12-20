@@ -128,7 +128,7 @@ async function seedCompletedProfile(layout) {
     ui: { contextualToursAutoEligible: false, projectOrderManualDefaultNoticeDismissed: true }
   }
   await writeFile(
-    path.join(layout.userDataDir, 'orca-data.json'),
+    path.join(layout.userDataDir, 'lany-data.json'),
     `${JSON.stringify(profile, null, 2)}\n`
   )
 }
@@ -350,7 +350,7 @@ function validationCliCommand() {
   if (process.env.ORCA_CLI_COMMAND) {
     return process.env.ORCA_CLI_COMMAND
   }
-  return process.platform === 'linux' ? 'orca-ide' : 'orca'
+  return process.platform === 'linux' ? 'lany-ide' : 'lany'
 }
 
 async function probeTerminalEnvironment(terminalHandle, launchEnv) {

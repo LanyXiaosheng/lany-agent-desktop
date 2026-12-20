@@ -219,14 +219,35 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
   }
   const list = parseJson('skills list', runCli(absoluteOutDir, ['skills', 'list', '--json']))
   const topicNames = new Set(list.topics?.map((topic) => topic.name))
-  for (const topic of ['orca-cli', 'orca-computer-use']) {
+  // Every renamed skill must keep serving under its lany name, and its orca name must keep resolving.
+  const renamedTopics = [
+    ['lany-cli', 'orca-cli'],
+    ['lany-computer-use', 'orca-computer-use'],
+    ['lany-emulator', 'orca-emulator'],
+    ['lany-emulator-android', 'orca-emulator-android'],
+    ['lany-jira', 'orca-jira'],
+    ['lany-linear', 'orca-linear'],
+    ['lany-per-workspace-env', 'orca-per-workspace-env'],
+    ['lany-plugin-authoring', 'orca-plugin-authoring']
+  ]
+  for (const [topic, former] of renamedTopics) {
     if (!topicNames.has(topic)) {
       throw new Error(`[verify-skills-cli-runtime] skills list omitted ${topic}`)
     }
-    const guide = runCli(absoluteOutDir, ['skills', 'get', topic])
-    if (!guide.includes(`name: ${topic}`)) {
-      throw new Error(`[verify-skills-cli-runtime] skills get ${topic} returned the wrong guide`)
+    for (const lookup of [topic, former]) {
+      const guide = runCli(absoluteOutDir, ['skills', 'get', lookup])
+      if (!guide.includes(`name: ${topic}`)) {
+        throw new Error(
+          `[verify-skills-cli-runtime] skills get ${lookup} returned the wrong guide (expected ${topic})`
+        )
+      }
     }
+  }
+  const computerUse = runCli(absoluteOutDir, ['skills', 'get', 'computer-use'])
+  if (!computerUse.includes('name: lany-computer-use')) {
+    throw new Error(
+      '[verify-skills-cli-runtime] legacy alias computer-use returned the wrong guide (expected lany-computer-use)'
+    )
   }
 
   const install = parseJson(
@@ -235,7 +256,7 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
       'skills',
       'install',
       '--skill',
-      'orca-cli',
+      'lany-cli',
       '--agent',
       'codex',
       '--dry-run',
@@ -244,13 +265,13 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
   )
   const update = parseJson(
     'skills update --dry-run',
-    runCli(absoluteOutDir, ['skills', 'update', '--skill', 'orca-cli', '--dry-run', '--json'])
+    runCli(absoluteOutDir, ['skills', 'update', '--skill', 'lany-cli', '--dry-run', '--json'])
   )
   if (install.executed !== false || update.executed !== false) {
     throw new Error('[verify-skills-cli-runtime] a dry-run reported execution')
   }
 
-  return { closureFiles: closure.length, commands: 5 }
+  return { closureFiles: closure.length, commands: 18 }
 }
 
 if (require.main === module) {

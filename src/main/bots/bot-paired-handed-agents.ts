@@ -1,12 +1,12 @@
 // A workspace handed to a bot from a paired computer keeps its link in that computer's store, and its
-// agents run there: Activity asks that computer (its `worktree ps`, as `orca worktree ps --on` does)
+// agents run there: Activity asks that computer (its `worktree ps`, as `lany worktree ps --on` does)
 // which of them are still under the bot's home, and what their agents are doing.
 import type { Bot } from '../../shared/bot-types'
 import type { BotHandedAgentObservation } from '../../shared/bots/bot-activity-handed-agents'
 import type { RuntimeWorktreePsSummary } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import { toRuntimeExecutionHostId } from '../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 
 // Short: a slow or gone computer only leaves its rows out of this read.
 const PAIRED_READ_TIMEOUT_MS = 5_000

@@ -115,7 +115,7 @@ function lines(output: string): string[] {
     .filter((line) => line.length > 0)
 }
 
-/** `orca repo list` prints `id  name  path` per repo. */
+/** `lany repo list` prints `id  name  path` per repo. */
 function repoNamesFromText(output: string): string[] | undefined {
   if (output.startsWith('No repos found.')) {
     return []
@@ -131,7 +131,7 @@ function repoNamesFromText(output: string): string[] | undefined {
   return names
 }
 
-/** `orca linear list-issues` prints one issue per line, then `truncated: showing N` at its limit. */
+/** `lany linear list-issues` prints one issue per line, then `truncated: showing N` at its limit. */
 function issueCountFromText(output: string): Partial<FirstLookRow> {
   if (output.startsWith('No Linear issues found.')) {
     return { count: 0 }
@@ -141,12 +141,12 @@ function issueCountFromText(output: string): Partial<FirstLookRow> {
   return rows.length > count ? { count, more: true } : { count }
 }
 
-/** `orca worktree ps` prints a block per workspace; an open agent's line names its `--terminal`. */
+/** `lany worktree ps` prints a block per workspace; an open agent's line names its `--terminal`. */
 function agentWorkspacesFromText(output: string): number | undefined {
   if (output.startsWith('No worktrees found.')) {
     return 0
   }
-  // `orca worktree ps` quotes an id with spaces or backslashes (every Windows path).
+  // `lany worktree ps` quotes an id with spaces or backslashes (every Windows path).
   const blocks = output.split(/\n\s*\n/).filter((block) => /^--worktree ['"]?id:/m.test(block))
   if (blocks.length === 0) {
     return undefined

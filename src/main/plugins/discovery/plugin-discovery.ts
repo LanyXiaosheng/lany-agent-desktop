@@ -130,11 +130,11 @@ async function readManifestDir(
   )
   const pluginKey = qualifiedPluginKey(manifest)
   logPluginManifestWarnings(rootDir, pluginKey, parsed.warnings ?? [])
-  if (!satisfiesOrcaEngineRange(hostVersion, manifest.engines.orca)) {
+  if (!satisfiesOrcaEngineRange(hostVersion, manifest.engines.lany)) {
     return {
       pluginKey,
       rootDir,
-      error: `requires Lany Agent ${manifest.engines.orca} (this is ${hostVersion})`,
+      error: `requires Lany Agent ${manifest.engines.lany} (this is ${hostVersion})`,
       isDev
     }
   }

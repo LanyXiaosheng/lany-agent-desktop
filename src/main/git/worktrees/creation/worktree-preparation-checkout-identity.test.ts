@@ -53,7 +53,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     await writeFile(join(repo, 'src', 'app.ts'), 'export const value = 1\n')
     execFileSync('git', ['add', 'README.md', 'src/app.ts'], { cwd: repo })
     execFileSync('git', ['commit', '-m', 'init'], { cwd: repo })
-    await mkdir(join(root, '.orca-preparing'), { recursive: true })
+    await mkdir(join(root, '.lany-preparing'), { recursive: true })
     return { root, repo }
   }
 
@@ -61,7 +61,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const { root, repo } = await setupRepo()
     const prepared = join(
       root,
-      '.orca-preparing',
+      '.lany-preparing',
       `${process.pid}-11111111-1111-4111-8111-111111111111`
     )
     execFileSync('git', ['worktree', 'add', '--detach', prepared], { cwd: repo })
@@ -100,7 +100,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const { root, repo } = await setupRepo()
     const prepared = join(
       root,
-      '.orca-preparing',
+      '.lany-preparing',
       `${process.pid}-22222222-2222-4222-8222-222222222222`
     )
     const reason = createWorktreePreparationLockReason('session-modern')
@@ -127,7 +127,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const { root, repo } = await setupRepo()
     const prepared = join(
       root,
-      '.orca-preparing',
+      '.lany-preparing',
       `${process.pid}-33333333-3333-4333-8333-333333333333`
     )
     const reason = createWorktreePreparationLockReason('session-replaced')
@@ -159,7 +159,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const { root, repo } = await setupRepo()
     const prepared = join(
       root,
-      '.orca-preparing',
+      '.lany-preparing',
       `${process.pid}-44444444-4444-4444-8444-444444444444`
     )
     const reason = createWorktreePreparationLockReason('session-legacy-no-identity')
@@ -183,7 +183,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const deadPid = 999_999
     const prepared = join(
       root,
-      '.orca-preparing',
+      '.lany-preparing',
       `${deadPid}-55555555-5555-4555-8555-555555555555`
     )
     const machine = profileStateAccessMachineIdentity()
@@ -210,10 +210,10 @@ describe('prepared checkout identity guard when .git is missing', () => {
     ).not.toContain(prepared)
   })
 
-  it('reclaims orphaned dead-pid .orca-preparing checkouts backed by a durable ownership marker while preserving unowned, foreign-machine, repaired, and nested-worktree directories', async () => {
+  it('reclaims orphaned dead-pid .lany-preparing checkouts backed by a durable ownership marker while preserving unowned, foreign-machine, repaired, and nested-worktree directories', async () => {
     const { root, repo } = await setupRepo()
     const deadPid = 999_999
-    const prepRoot = join(root, '.orca-preparing')
+    const prepRoot = join(root, '.lany-preparing')
     const machine = profileStateAccessMachineIdentity()
     expect(machine).toBeTruthy()
     const deadReason = (id: string, host = machine) =>
@@ -296,7 +296,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
 
     // Exercise concurrent coalescing across an omitted root plus two distinct workspace roots.
     const secondRoot = join(root, 'second-workspace-root')
-    const secondPrepRoot = join(secondRoot, '.orca-preparing')
+    const secondPrepRoot = join(secondRoot, '.lany-preparing')
     await mkdir(secondPrepRoot, { recursive: true })
     const secondOrphanId = `${deadPid}-bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb`
     const secondOrphan = join(secondPrepRoot, secondOrphanId)

@@ -2,7 +2,7 @@ import type {
   OrcaVmRecipe,
   OrcaVmRecipeLifecycleMode,
   OrcaVmRecipeTimeoutSeconds
-} from '../../workspace-setup/orca-yaml-hook-types'
+} from '../../workspace-setup/lany-yaml-hook-types'
 
 const LIFECYCLE_MODES: readonly OrcaVmRecipeLifecycleMode[] = [
   'create',
@@ -26,7 +26,7 @@ export function getEphemeralVmRecipeTimeoutSeconds(
 
 /** Runtime records keep a recipe snapshot under a strict schema that current and older builds
  * share, so the snapshot never carries timeoutSeconds or passEnv; lifecycle calls re-read them
- * from the repo's orca.yaml instead (see getRuntimeRecipeContext). */
+ * from the repo's lany.yaml instead (see getRuntimeRecipeContext). */
 export function toEphemeralVmRuntimeRecipeSnapshot(
   recipe: OrcaVmRecipe
 ): Omit<OrcaVmRecipe, 'timeoutSeconds' | 'passEnv'> {

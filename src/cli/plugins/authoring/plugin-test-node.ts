@@ -13,7 +13,7 @@ export type PluginTestNode = {
   program: string
   /** Extra environment: Lany Agent's own runtime needs ELECTRON_RUN_AS_NODE to act as Node. */
   env: Record<string, string>
-  source: 'system' | 'orca'
+  source: 'system' | 'lany'
   version: string
 }
 
@@ -49,7 +49,7 @@ function supports(version: string): boolean {
 export async function selectPluginTestNode(
   deps: Dependencies = defaults()
 ): Promise<PluginTestNode> {
-  const empty = await mkdtemp(join(tmpdir(), 'orca-plugin-node-'))
+  const empty = await mkdtemp(join(tmpdir(), 'lany-plugin-node-'))
   const probe = await deps
     .run({
       program: 'node',
@@ -70,7 +70,7 @@ export async function selectPluginTestNode(
   return {
     program: deps.execPath,
     env: deps.electron ? { ELECTRON_RUN_AS_NODE: '1' } : {},
-    source: 'orca',
+    source: 'lany',
     version: deps.version
   }
 }

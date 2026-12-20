@@ -1,5 +1,5 @@
 import { createNoopWindowOwnershipPorts } from '../runtime/window-ownership/window-ownership-validation'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { broadcastToFullWindowsOrFallback } from '../host/full-window-broadcast-port'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'

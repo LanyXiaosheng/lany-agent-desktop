@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AgentPermissionChoice } from '../../../../../../../shared/agent-launch/permissions/tui-agent-permission-choice'
 import * as appEnvironment from '../../../../../../../shared/app-lifecycle/app-environment'
 import { windowsSandboxCliEscalationRule } from '../../../../../../../shared/cli/windows-sandbox-cli-escalation'
-import { OrcaRuntimeService } from '../../../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../../../lany-runtime'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { deliverWorkerDispatchPreamble } from './readiness/deliver-worker-dispatch-preamble'
 
@@ -70,7 +70,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
         return { handle, accepted: true, bytesWritten: prompt.length }
       })
       vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-        cliCommand: 'orca',
+        cliCommand: 'lany',
         runsOnNativeWindows: true,
         runsInAntigravity: false,
         agent: 'codex'
@@ -91,7 +91,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
         requestId: `req_win_codex_${permission}`,
         launchedAgent: 'codex'
       })
-      const pointer = `You are a worker started by Lany Agent, the multi-agent IDE you are running in. Get your task from Lany Agent by running \`orca orchestration brief --dispatch ${dispatch.id}\`, then follow it.`
+      const pointer = `You are a worker started by Lany Agent, the multi-agent IDE you are running in. Get your task from Lany Agent by running \`lany orchestration brief --dispatch ${dispatch.id}\`, then follow it.`
       expect(sent).toEqual([
         hinted ? `${pointer} ${windowsSandboxCliEscalationRule('orca', 'worker_done')}` : pointer
       ])

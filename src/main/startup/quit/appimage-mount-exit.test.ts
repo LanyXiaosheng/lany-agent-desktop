@@ -54,9 +54,9 @@ function defaultProcs(): Record<string, FakeProc> {
     },
     '40': { exe: `${MOUNT}/chrome_crashpad_handler` },
     '41': { exe: '/tmp/.mount_Orca-zzz999/chrome_crashpad_handler' },
-    '42': { exe: `${MOUNT}/orca-ide`, session: SESSION },
+    '42': { exe: `${MOUNT}/lany-ide`, session: SESSION },
     // Detached from main's session, like the mount-fallback daemon and provider supervisors.
-    '43': { exe: `${MOUNT}/orca-ide`, session: '900' },
+    '43': { exe: `${MOUNT}/lany-ide`, session: '900' },
     '44': { exe: '/usr/bin/bash', session: SESSION },
     // Sibling AppImage process without /dev/fuse must not be mistaken for the FUSE server.
     '49': {
@@ -148,7 +148,7 @@ describe('installAppImageMountExit', () => {
 
   async function installExitHook(
     isAppImage: boolean,
-    execPath = `${MOUNT}/orca-ide`
+    execPath = `${MOUNT}/lany-ide`
   ): Promise<(() => void) | undefined> {
     procs = defaultProcs()
     process.execPath = execPath
@@ -175,7 +175,7 @@ describe('installAppImageMountExit', () => {
 
   it('SIGKILLs Crashpad even if preflight exits synchronously before async discovery finishes', async () => {
     procs = defaultProcs()
-    process.execPath = `${MOUNT}/orca-ide`
+    process.execPath = `${MOUNT}/lany-ide`
     vi.mocked(resolveAppImageRuntimeIdentity).mockReturnValue({ appImagePath: APPIMAGE })
     const kill = vi.spyOn(process, 'kill').mockReturnValue(true)
     const once = vi.spyOn(process, 'once').mockReturnValue(process)
@@ -192,7 +192,7 @@ describe('installAppImageMountExit', () => {
 
   it('does not SIGKILL Crashpad on early synchronous exit under extract-and-run', async () => {
     procs = defaultProcs()
-    process.execPath = '/tmp/appimage_extracted_0123abcd/orca-ide'
+    process.execPath = '/tmp/appimage_extracted_0123abcd/lany-ide'
     vi.mocked(resolveAppImageRuntimeIdentity).mockReturnValue({ appImagePath: APPIMAGE })
     const kill = vi.spyOn(process, 'kill').mockReturnValue(true)
     const once = vi.spyOn(process, 'once').mockReturnValue(process)
@@ -213,21 +213,21 @@ describe('installAppImageMountExit', () => {
     ;(await installExitHook(true))?.()
 
     const [spec] = vi.mocked(spawnProcess).mock.calls[0]
-    expect(spec.args?.slice(4)).toEqual([`42=${MOUNT}/orca-ide`])
+    expect(spec.args?.slice(4)).toEqual([`42=${MOUNT}/lany-ide`])
     expect(spec.stdio).toEqual(['ignore', 'ignore', 'ignore', 6])
   })
 
-  it('closes unrelated descriptors through orca-provider-exec while keeping the keepalive pipe off stdin', async () => {
+  it('closes unrelated descriptors through lany-provider-exec while keeping the keepalive pipe off stdin', async () => {
     vi.spyOn(process, 'kill').mockReturnValue(true)
-    vi.mocked(resolveLinuxFdClosingExec).mockResolvedValueOnce('/opt/orca/bin/orca-provider-exec')
+    vi.mocked(resolveLinuxFdClosingExec).mockResolvedValueOnce('/opt/orca/bin/lany-provider-exec')
 
     ;(await installExitHook(true))?.()
 
     const [spec] = vi.mocked(spawnProcess).mock.calls[0]
-    expect(spec.program).toBe('/opt/orca/bin/orca-provider-exec')
+    expect(spec.program).toBe('/opt/orca/bin/lany-provider-exec')
     expect(spec.args?.slice(0, 3)).toEqual([...FD_CLOSING_EXEC_ARGS, '/bin/sh'])
     expect(spec.args?.[4]).toBe(`exec 3<&0 </dev/null\n${MOUNT_KEEPALIVE_SCRIPT}`)
-    expect(spec.args?.slice(7)).toEqual([`42=${MOUNT}/orca-ide`])
+    expect(spec.args?.slice(7)).toEqual([`42=${MOUNT}/lany-ide`])
     expect(spec.stdio).toEqual([6, 'ignore', 'ignore'])
   })
 
@@ -237,7 +237,7 @@ describe('installAppImageMountExit', () => {
   })
 
   it('does not hook exit under extract-and-run, whose dir is shared across launches', async () => {
-    expect(await installExitHook(true, '/tmp/appimage_extracted_0123abcd/orca-ide')).toBeUndefined()
+    expect(await installExitHook(true, '/tmp/appimage_extracted_0123abcd/lany-ide')).toBeUndefined()
   })
 })
 

@@ -126,7 +126,7 @@ function createRequireTargets(file, contents, sources) {
   return targets
 }
 
-/** Electron main, CLI, orcad and preload entries: guarded even when a worker happens to import one. */
+/** Electron main, CLI, lanyd and preload entries: guarded even when a worker happens to import one. */
 export function eventLoopEntryFiles(root) {
   // Fixtures lack build config; a renamed main entry must not disable root validation in the real repo.
   const realRepo =
@@ -166,7 +166,7 @@ export function eventLoopEntryFiles(root) {
   const preload = listTrackedFiles(root, ['src/preload']).filter(
     (file) => file.split('/').length === 3 && isMainBlockingSource(file)
   )
-  const entries = [...built, ...cli, 'src/main/index.ts', 'src/main/orcad/main.ts', ...preload]
+  const entries = [...built, ...cli, 'src/main/index.ts', 'src/main/lanyd/main.ts', ...preload]
   if (realRepo) {
     const tracked = new Set(listTrackedFiles(root, entries))
     const missing = entries.filter(

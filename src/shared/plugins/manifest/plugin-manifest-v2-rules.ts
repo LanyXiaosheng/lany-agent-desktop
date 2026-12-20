@@ -47,19 +47,19 @@ export function validatePluginManifestV2Rules(manifest: V2RuleSubject, ctx: Refi
 /** Why authoring only: Lany Agent before PLUGIN_DERIVED_PUBLISHER_SINCE requires `publisher`, so a
  *  manifest without it must say "requires Lany Agent X" there instead of failing to parse. */
 export function validateOmittedPublisherFloor(
-  manifest: { publisher?: string; engines: { orca: string } },
+  manifest: { publisher?: string; engines: { lany: string } },
   ctx: RefinementCtx
 ): void {
   if (
     manifest.publisher !== undefined ||
-    !orcaEngineRangeSchema.safeParse(manifest.engines.orca).success ||
-    satisfiesOrcaEngineRange(manifest.engines.orca.slice(2), `>=${PLUGIN_DERIVED_PUBLISHER_SINCE}`)
+    !orcaEngineRangeSchema.safeParse(manifest.engines.lany).success ||
+    satisfiesOrcaEngineRange(manifest.engines.lany.slice(2), `>=${PLUGIN_DERIVED_PUBLISHER_SINCE}`)
   ) {
     return
   }
   ctx.addIssue({
     code: 'custom',
-    path: ['engines', 'orca'],
+    path: ['engines', 'lany'],
     message: `must be at least >=${PLUGIN_DERIVED_PUBLISHER_SINCE} when publisher is left out, because older Lany Agent requires publisher`
   })
 }
@@ -71,7 +71,7 @@ const engineBelow = (range: string, version: string): boolean =>
 /** Why authoring only: older Lany Agent serves a `.tsx` entry as raw bytes, so it must not install it. */
 export function validateSourceModuleEntryFloor(
   manifest: {
-    engines: { orca: string }
+    engines: { lany: string }
     main?: string
     contributes: {
       panels: readonly { entry: string }[]
@@ -84,10 +84,10 @@ export function validateSourceModuleEntryFloor(
   const usesSource = [...panels, ...customEditors].some((item) =>
     isPluginSourceModulePath(item.entry)
   )
-  if (usesSource && engineBelow(manifest.engines.orca, PLUGIN_SOURCE_MODULES_SINCE)) {
+  if (usesSource && engineBelow(manifest.engines.lany, PLUGIN_SOURCE_MODULES_SINCE)) {
     ctx.addIssue({
       code: 'custom',
-      path: ['engines', 'orca'],
+      path: ['engines', 'lany'],
       message: `must be at least >=${PLUGIN_SOURCE_MODULES_SINCE} when a panel or editor entry is a .ts, .tsx, .mts or .jsx file, because older Lany Agent does not transpile it`
     })
   }
@@ -101,10 +101,10 @@ export function validateSourceModuleEntryFloor(
       path: ['main'],
       message: 'a worker runs in Node with no JSX; use a .ts, .mts, .js or .mjs file'
     })
-  } else if (engineBelow(manifest.engines.orca, PLUGIN_SOURCE_MODULES_SINCE)) {
+  } else if (engineBelow(manifest.engines.lany, PLUGIN_SOURCE_MODULES_SINCE)) {
     ctx.addIssue({
       code: 'custom',
-      path: ['engines', 'orca'],
+      path: ['engines', 'lany'],
       message: `must be at least >=${PLUGIN_SOURCE_MODULES_SINCE} when main is a .ts or .mts file, because older Lany Agent does not transpile it`
     })
   }

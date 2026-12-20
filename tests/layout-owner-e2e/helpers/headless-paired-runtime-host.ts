@@ -127,7 +127,7 @@ export async function launchHeadlessPairedRuntimeHost(
       ? mkdtempSync(path.join(options.agentBrowserSocketParent, 'orca-ab-'))
       : null
     writeFileSync(
-      path.join(userDataDir, 'orca-data.json'),
+      path.join(userDataDir, 'lany-data.json'),
       `${JSON.stringify(getE2ECompletedOnboardingProfile(), null, 2)}\n`
     )
     const { ELECTRON_RUN_AS_NODE: _unused, ...cleanEnv } = process.env

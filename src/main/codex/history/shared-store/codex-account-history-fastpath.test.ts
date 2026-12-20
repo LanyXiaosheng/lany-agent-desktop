@@ -34,7 +34,7 @@ function makeFixture(platform?: NodeJS.Platform) {
   mkdirSync(join(store, 'sessions', DAY), { recursive: true })
   mkdirSync(join(account, 'sessions', DAY), { recursive: true })
   if (!platform && process.platform === 'win32') {
-    writeFileSync(join(account, '.orca-managed-home'), 'account-1\n')
+    writeFileSync(join(account, '.lany-managed-home'), 'account-1\n')
   }
   const pending = join(root, 'index-pending')
   const warnings: unknown[] = []
@@ -91,7 +91,7 @@ describe('shareCodexAccountHistory fast-path', () => {
     const f = makeFixture()
     expect(await f.share()).toBe('shared')
 
-    // Case 1: pending .orca-profile-merge folder appears -> heals and moves rollout to store.
+    // Case 1: pending .lany-profile-merge folder appears -> heals and moves rollout to store.
     const mergeDay = join(f.account, 'sessions.orca-profile-merge', DAY)
     mkdirSync(mergeDay, { recursive: true })
     writeFileSync(join(mergeDay, ROLLOUT), 'pending rollout\n')
@@ -120,7 +120,7 @@ describe('shareCodexAccountHistory fast-path', () => {
     expect(await f.share()).toBe('shared')
     expect(lstatSync(join(f.account, 'memories')).isSymbolicLink()).toBe(false)
     expect(readFileSync(join(f.account, 'memories', 'MEMORY.md'), 'utf8')).toBe('store memory\n')
-    expect(existsSync(join(f.account, '.orca-memories-migration'))).toBe(false)
+    expect(existsSync(join(f.account, '.lany-memories-migration'))).toBe(false)
 
     const keepsSpy = vi.spyOn(lockHelpers, 'keepsThreadLock')
     expect(await f.share()).toBe('shared')
@@ -154,9 +154,9 @@ describe('shareCodexAccountHistory fast-path', () => {
 
     rmSync(join(f.account, '.orca-unshare-pending'))
 
-    // On win32, an unlinked .orca-managed-home marker must not hit the fast-path; once linked, repeat pass does.
+    // On win32, an unlinked .lany-managed-home marker must not hit the fast-path; once linked, repeat pass does.
     const win = makeFixture('win32')
-    writeFileSync(join(win.account, '.orca-managed-home'), 'account-1\n')
+    writeFileSync(join(win.account, '.lany-managed-home'), 'account-1\n')
     expect(await win.share()).toBe('shared')
     expect(lstatSync(join(win.account, '.orca-managed-home-linked')).isFile()).toBe(true)
 

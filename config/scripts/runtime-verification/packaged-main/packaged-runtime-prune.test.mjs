@@ -167,14 +167,14 @@ describe('packaged runtime node_modules prune', () => {
     const objDir = join(addonDir, 'build', 'Release', 'obj', 'windows_security')
     mkdirSync(objDir, { recursive: true })
     writeFileSync(join(addonDir, 'package.json'), '{"name":"@orca/windows-security"}')
-    writeFileSync(join(addonDir, 'build', 'Release', 'orca_windows_security.node'), 'addon-binary')
-    writeFileSync(join(addonDir, 'build', 'Release', 'orca_windows_security.pdb'), 'pdb')
+    writeFileSync(join(addonDir, 'build', 'Release', 'lany_windows_security.node'), 'addon-binary')
+    writeFileSync(join(addonDir, 'build', 'Release', 'lany_windows_security.pdb'), 'pdb')
     writeFileSync(join(objDir, 'security.obj'), 'msvc-object-file')
 
     prunePackagedRuntimeNodeModules(resourcesDir, 'win32', 'x64')
 
-    expect(existsSync(join(addonDir, 'build', 'Release', 'orca_windows_security.node'))).toBe(true)
-    expect(existsSync(join(addonDir, 'build', 'Release', 'orca_windows_security.pdb'))).toBe(false)
+    expect(existsSync(join(addonDir, 'build', 'Release', 'lany_windows_security.node'))).toBe(true)
+    expect(existsSync(join(addonDir, 'build', 'Release', 'lany_windows_security.pdb'))).toBe(false)
     expect(existsSync(join(objDir, 'security.obj'))).toBe(false)
   })
 

@@ -27,7 +27,7 @@ export function journalDomainDatabasePath(stateDirectory: string): string {
 /** The Lany Agent version that copied this profile; its original journal stays until a later version runs. */
 export const JOURNAL_LEGACY_CONVERTED_BY = 'journal.legacy-converted-by.v1'
 
-/** This host's own release: the desktop's, or the bundle orcad stamps for itself at start. */
+/** This host's own release: the desktop's, or the bundle lanyd stamps for itself at start. */
 export function journalRunningOrcaVersion(): string | null {
   return process.env.ORCA_APP_VERSION?.trim() || null
 }

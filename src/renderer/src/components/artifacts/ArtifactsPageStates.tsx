@@ -1,7 +1,7 @@
 import { ArrowRight, Files, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
+import { OrcaSignInButton, OrcaSignInWaitNotice } from '../lany-profiles/LanySignInProgress'
 
 export function ArtifactsPageErrorBanner({
   error,

@@ -1,6 +1,6 @@
 import { onTestFinished } from 'vitest'
 import type { BotGroup } from '../../shared/bots/bot-group'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { runtimeBotGroups } from './bot-group-runtime'
 

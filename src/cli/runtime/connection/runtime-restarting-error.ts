@@ -5,7 +5,7 @@ import {
 import { resolveInvokedCliCommand } from '../../orchestration/recovery/runtime-compatibility'
 import { RuntimeClientError } from './types'
 
-// Agents read this; it must not send them to `orca open` or make them abandon the CLI.
+// Agents read this; it must not send them to `lany open` or make them abandon the CLI.
 export function runtimeRestartingError(
   restart: RuntimeRestartMarker,
   now = Date.now()
@@ -37,7 +37,7 @@ export function runtimeRestartingError(
   )
 }
 
-/** The `restarting` field of errors and `orca status`; `overdue` means Lany Agent may be down. */
+/** The `restarting` field of errors and `lany status`; `overdue` means Lany Agent may be down. */
 export function runtimeRestartingData(
   restart: RuntimeRestartMarker,
   now: number

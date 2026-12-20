@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { agentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { agentSessionRecordFixture } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../shared/lany-profiles/constants'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { CLAUDE_STRUCTURED_AGENT } from '../../../claude/structured/claude-structured-agent-definition'
 import { CODEX_STRUCTURED_AGENT } from '../../../codex/structured/launch/codex-structured-agent-definition'
 import { resolveProviderChildEnv } from '../../../provider-process/provider-process-launch'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrcaRuntimeService } from '../../lany-runtime'
 import { structuredAgentLaunchEnv } from '../environment/structured-agent-launch-env'
 import {
   composeStructuredLaunch,
@@ -324,7 +324,7 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
     }
     await expect(desktopRuntime.prepareSelectedCodexHomeForChat()).resolves.toBeNull()
 
-    // WSL guest orcad (Linux, no local account services) reads the desktop-pushed Linux path.
+    // WSL guest lanyd (Linux, no local account services) reads the desktop-pushed Linux path.
     vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
     const wslRuntime = new OrcaRuntimeService(store)
     wslRuntime.setHostAccountLaunchEnv({

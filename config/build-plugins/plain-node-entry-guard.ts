@@ -21,13 +21,13 @@ const PLAIN_NODE_ENTRY_NAMES = [
   'daemon-entry',
   'daemon-relay-entry',
   'parcel-watcher-process-entry',
-  // Utility process on desktop, forked child in orcad.
+  // Utility process on desktop, forked child in lanyd.
   'stt-worker',
   'utility-worker-host-entry',
   'session-scanner-service-entry',
   'computer-sidecar',
   'wsl-transcript-fs-process-entry',
-  'orcad/orcad-local-serve-selection-entry',
+  'lanyd/lanyd-local-serve-selection-entry',
   // ELECTRON_RUN_AS_NODE plugin worker host; it now bundles sucrase for TypeScript workers.
   'plugin-host-entry',
   ...CLI_MAIN_ENTRY_NAMES

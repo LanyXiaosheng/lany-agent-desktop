@@ -9,7 +9,7 @@ type ActivationPolicyApp = {
 
 type PolicyEnv = Readonly<Record<string, string | undefined>>
 
-/** orcad's headless browser provider: a serve process on a throwaway profile that no user drives. */
+/** lanyd's headless browser provider: a serve process on a throwaway profile that no user drives. */
 export function isOrcadSidecarLaunch(env: PolicyEnv = process.env): boolean {
   return env.ORCA_ORCAD_SIDECAR === '1'
 }
@@ -41,7 +41,7 @@ type ActivationPolicyOptions = {
   app?: ActivationPolicyApp
   env?: PolicyEnv
   platform?: NodeJS.Platform
-  /** `orca serve` with no desktop window open: a server, not an app to switch to or quit (#16061). */
+  /** `lany serve` with no desktop window open: a server, not an app to switch to or quit (#16061). */
   serveWithoutDesktopWindow?: boolean
   warn?: (message: string, error: unknown) => void
 }

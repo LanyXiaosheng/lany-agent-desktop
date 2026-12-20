@@ -311,10 +311,12 @@ export function renderSettingsPage(
         >
           <div
             className={cn(
-              'mx-auto flex w-full flex-col px-3 pt-6 sm:px-8',
+              'mx-auto flex w-full flex-col px-6 pt-7 sm:px-8',
               navigation.activePageSectionIds.length > 1 ? 'gap-16' : 'gap-6',
               view.isFocusedShortcutsPane ? 'h-full pb-6' : 'pb-24',
-              view.isFocusedSetupGuidePane || view.isWidePluginsPane ? 'max-w-6xl' : 'max-w-[784px]'
+              view.isFocusedSetupGuidePane || view.isWidePluginsPane
+                ? 'max-w-6xl'
+                : 'max-w-(--settings-content-max-width)'
             )}
           >
             {navigation.visibleNavSections.length === 0 ? (

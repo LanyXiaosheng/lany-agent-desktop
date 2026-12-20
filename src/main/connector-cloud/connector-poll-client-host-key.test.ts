@@ -1,7 +1,7 @@
-// A machine whose host key loads after its first hello (orca serve starts its connector before its
+// A machine whose host key loads after its first hello (lany serve starts its connector before its
 // RPC server) says hello again at once, with the key, so teammates can hand messages off to it.
 import { describe, expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { OrcaRuntimeService } from '../runtime/lany-runtime'
 import { pollClientHarness, settle } from './connector-poll-client.test-fixture'
 import { fakeSeam } from './fake-connector-seam.test-fixture'
 

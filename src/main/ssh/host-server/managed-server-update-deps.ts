@@ -1,19 +1,19 @@
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { ManagedServerUpdateDeps } from './managed-server-update-check'
-import { requireManagedOrcadTargetStore } from '../../managed-server/lifecycle/orcad-managed-runtime-context'
+import { requireManagedOrcadTargetStore } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
 import {
   orcadUpdateFailedThisLaunch,
   recordOrcadUpdateFailedThisLaunch
-} from '../../managed-server/lifecycle/orcad-managed-update-failure-memory'
+} from '../../managed-server/lifecycle/lanyd-managed-update-failure-memory'
 
 export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpdateDeps {
   const registry = requireManagedOrcadTargetStore()
   const appVersion = getAppEnvironment().getVersion()
   return {
-    // Only managed orcad hosts update; keep the deploy/install stack out of eager main.
+    // Only managed lanyd hosts update; keep the deploy/install stack out of eager main.
     autoUpdate: async (environmentId, options) => {
       const { autoUpdateManagedOrcadEnvironment } =
-        await import('../../managed-server/lifecycle/orcad-managed-auto-update')
+        await import('../../managed-server/lifecycle/lanyd-managed-auto-update')
       return await autoUpdateManagedOrcadEnvironment(userDataPath, {
         environmentId,
         appVersion,

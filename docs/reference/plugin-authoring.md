@@ -8,17 +8,17 @@ live in the generated references: [manifest](plugin-manifest.md), [catalog](plug
 
 ## 1. Write
 
-A plugin is a folder (in practice its own Git repository) with `orca-plugin.json` at the root.
+A plugin is a folder (in practice its own Git repository) with `lany-plugin.json` at the root.
 Start from one of these, or scaffold one with `orca plugin create` (see [Validate](#3-validate)).
 Add the `$schema` line from `orca-gleam-syntax` to your manifest for editor completion.
 
 | Example                               | Execution        | Shows                                                                                                                     |
 | ------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `examples/plugins/orca-gleam-syntax`  | `data`           | A syntax, no code                                                                                                         |
+| `examples/plugins/lany-gleam-syntax`  | `data`           | A syntax, no code                                                                                                         |
 | `examples/plugins/hello-tsx`          | `sandboxed-ui`   | A [components](plugin-declarative-ui.md) TSX panel with no build step                                                     |
 | `examples/plugins/hello-worker-panel` | `trusted-worker` | A TSX panel with its own worker, storage atom, settings and events ([Panels, workers and data](#panels-workers-and-data)) |
 | `examples/plugins/hello-components`   | `sandboxed-ui`   | The same kind of [components](plugin-declarative-ui.md) panel, bundled first                                              |
-| `examples/plugins/hello-orca`         | `trusted-worker` | A panel, a worker command and events                                                                                      |
+| `examples/plugins/hello-lany`         | `trusted-worker` | A panel, a worker command and events                                                                                      |
 
 Leave `publisher` out. Orca names the publisher after where the plugin comes from, the way a
 [Go module path](https://go.dev/ref/mod#module-path) is its repository path: the owner of the
@@ -517,7 +517,7 @@ Ctrl-C unloads it.
 
 `orca plugin shot <plugin-key>` saves a PNG of a panel exactly as Orca draws it, cropped to the
 panel, to `.orca/shots/<plugin-key>-<panel>.png` (or `--out <file>`): in the plugin folder when
-you run it inside one (the nearest `orca-plugin.json`, up to the repository root), else in the
+you run it inside one (the nearest `lany-plugin.json`, up to the repository root), else in the
 current folder. It opens the panel in the
 right sidebar, waits until the current code has drawn (a components panel's first tree, an HTML
 panel's page loaded; up to 15 seconds) and, for a components panel, until its host calls such as
@@ -715,7 +715,7 @@ invalid (`plugin_invalid`), and `3` approval is needed.
 
 1. `orca plugin validate .` passes, and the plugin is committed and pushed to the GitHub
    repository whose owner matches `publisher`.
-2. Commit the new `version` in `orca-plugin.json`, then tag that commit and push the tag:
+2. Commit the new `version` in `lany-plugin.json`, then tag that commit and push the tag:
    `git tag -a v1.2.0 -m v1.2.0 && git push origin v1.2.0`.
 3. Add the `orca-plugin` topic to the repository: `gh repo edit <owner>/<repo> --add-topic orca-plugin`.
 4. Check its listing at `https://orca.dev/plugins/<owner>/<repo>`.
@@ -757,13 +757,13 @@ for. Plugins in Orca's official and community catalogs must follow the
    Orca still has something to install.
 
    **One repository can hold many plugins.** Put each in its own directory, such as
-   `plugins/gleam-syntax/orca-plugin.json`, and add `"path": "plugins/gleam-syntax"` to its
+   `plugins/gleam-syntax/lany-plugin.json`, and add `"path": "plugins/gleam-syntax"` to its
    `source`; validating that directory prints the `path` to use. Orca installs only that
    directory, and its `contentHash` covers only its files, so commits to sibling plugins never
    change it. Moving a plugin to another directory counts as a different repository.
 
 3. Run `pnpm validate:plugin path/to/catalog` and regenerate the older
-   `orca-marketplace.json` as described in the [catalog reference](plugin-catalog.md#clients-before-format-2).
+   `lany-marketplace.json` as described in the [catalog reference](plugin-catalog.md#clients-before-format-2).
 4. Users add the catalog under Settings → Plugins → ⋯ → **Catalog sources…** with its Git URL and ref.
 
 Users approve a plugin once per level of access. An update from the same repository that asks

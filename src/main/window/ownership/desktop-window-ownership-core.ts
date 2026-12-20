@@ -13,7 +13,7 @@ import {
   settleHeldPtyInput,
   type MainHeldPtyInputSegment
 } from '../../ipc/pty/delivery/pty-window-holder-bridge'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import { appWindowByKey } from '../app-window-registry'
 import type { SecondaryAppWindowKind } from '../window-list/window-list-types'
 import { waitUntilDesktopWindowReady } from './desktop-window-readiness'

@@ -9,7 +9,7 @@ import { WILL_QUIT_TEARDOWN_DEADLINE_MS } from '../../../shared/app-lifecycle/sh
 import { writeRuntimeRestartMarker } from '../../runtime/rpc/server/runtime-restart-marker-file'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import type { Store } from '../../persistence/loading-store/store'
-import { withinProfilePersistenceDeadline } from '../../orca-profiles/storage/profile-persistence-deadline'
+import { withinProfilePersistenceDeadline } from '../../lany-profiles/storage/profile-persistence-deadline'
 import { quitProcess } from './process-quit-request'
 
 let beforeRelaunchHook: (() => void | Promise<void>) | undefined
@@ -101,7 +101,7 @@ export function scheduleAppRelaunchExit(
   }, 150)
 }
 
-// The user restarted Lany Agent, so the new window comes forward even when `orca open` started this one.
+// The user restarted Lany Agent, so the new window comes forward even when `lany open` started this one.
 function defaultRelaunchOptions(): Electron.RelaunchOptions | undefined {
   const administrator = getWindowsAdministratorRelaunchOptions()
   if (!administrator && !process.argv.includes(BACKGROUND_OPEN_ARG)) {

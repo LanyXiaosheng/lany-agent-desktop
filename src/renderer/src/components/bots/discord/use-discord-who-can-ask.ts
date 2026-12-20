@@ -14,7 +14,7 @@ import { BOT_SLACK_DESKTOP_ERRORS } from '../../../../../shared/connector-bot-sl
 import { CONNECTOR_CLIENT_LIMITS } from '../../../../../shared/connectors/connector-cloud-contract'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { BotWhoCanAskFound, BotWhoCanAskService } from '../BotWhoCanAskList'
-import { signedOutConnectorFace } from '../orca-cloud-sign-in'
+import { signedOutConnectorFace } from '../lany-cloud-sign-in'
 import { useBotHostLabel } from '../use-bot-host-label'
 import { botDiscordErrorMessage } from './bot-discord-copy'
 

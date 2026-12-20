@@ -16,13 +16,13 @@ workspace.
 
 ```text
 # Child of the current worktree.
-ORCA orchestration worker-start --environment local --task <task_id> --worktree new-child --agent <agent> --setup run
+LANY orchestration worker-start --environment local --task <task_id> --worktree new-child --agent <agent> --setup run
 
 # On a connected server, nested under your workspace; the Run stays on yours.
-ORCA orchestration worker-start --task <task_id> --on <server> --worktree new-child --repo id:<repoId> --name <name> --agent <agent> --setup run
+LANY orchestration worker-start --task <task_id> --on <server> --worktree new-child --repo id:<repoId> --name <name> --agent <agent> --setup run
 
 # On a connected server, with no parent.
-ORCA orchestration worker-start --task <task_id> --on <server> --worktree new-top-level --repo id:<repoId> --name <name> --agent <agent> --setup run
+LANY orchestration worker-start --task <task_id> --on <server> --worktree new-top-level --repo id:<repoId> --name <name> --agent <agent> --setup run
 ```
 
 With `--on`, both `new-child` and `new-top-level` need `--repo` naming a
@@ -56,7 +56,7 @@ machine, stop and tell the user. Then record it (step 5).
 Only a coordinator places work on another machine. If you are a dispatched
 worker, do not pass `--on`: ask your coordinator to place it.
 
-1. Hosts. `ORCA host list --json`: `kind: local` is the machine your CLI runs
+1. Hosts. `LANY host list --json`: `kind: local` is the machine your CLI runs
    on, `kind: environment` is a paired server (`--on <name>`, or its id when
    two servers share a name). A name the user gave that matches more than one
    row, such as an SSH target and a server, is not resolved: ask which.
@@ -65,8 +65,8 @@ worker, do not pass `--on`: ask your coordinator to place it.
    each one, the servers together in one shell command:
 
    ```text
-   ORCA project setups --environment local --json      # this machine
-   ORCA project setups --environment <id> --json       # once per paired server
+   LANY project setups --environment local --json      # this machine
+   LANY project setups --environment <id> --json       # once per paired server
    ```
 
    `--environment local` pins a command to this machine whatever
@@ -162,7 +162,7 @@ To message an agent that already runs on a paired server, send with `--on`,
 using the same server names as `worker-start --on`:
 
 ```bash
-ORCA orchestration send --on <server> --to <term_…|orca_session_id:…|bot:<name>> --type status|handoff|question|dispatch|merge_ready --subject '<text>' --body '<text>'
+LANY orchestration send --on <server> --to <term_…|orca_session_id:…|bot:<name>> --type status|handoff|question|dispatch|merge_ready --subject '<text>' --body '<text>'
 ```
 
 `--on` carries ordinary mail only. `escalation`, `decision_gate`, `worker_done`
@@ -183,4 +183,4 @@ to you, so an agent never mails with it. Your mailbox stays on your own Lany Age
 `check` takes no `--environment`. Read-only commands such as `inbox` or
 `worker-list` with `--environment` show that server's records. A server whose Lany Agent
 is too old answers `server_mail_unsupported` and nothing is sent. Pair servers
-with `orca pair` or in Settings.
+with `lany pair` or in Settings.

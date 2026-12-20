@@ -19,7 +19,7 @@ describe('pluginInstallTrustee', () => {
       pluginInstallTrustee({
         url: MIRROR_URL,
         publisher: 'harsh97',
-        catalogUrl: 'https://github.com/mallory/orca-catalog.git'
+        catalogUrl: 'https://github.com/mallory/lany-catalog.git'
       })
     ).toBe('stablyai')
   })

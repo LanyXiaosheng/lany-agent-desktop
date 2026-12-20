@@ -71,6 +71,6 @@ can still have live or unverifiable resources.
 - The settled-worker sweep releases only on a proven process exit; a live or
   unverifiable process keeps its terminal.
 
-`ORCA orchestration worker-list --run <run_id> --include-remote` (paginated;
+`LANY orchestration worker-list --run <run_id> --include-remote` (paginated;
 remote coverage is capability-dependent) reports each worker's liveness
 (`live`, `exited`, `unverifiable`) and conditional `next` action; follow it.

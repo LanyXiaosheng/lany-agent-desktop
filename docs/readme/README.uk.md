@@ -181,7 +181,7 @@
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="Агент виконує команду orca worktree create, щоб запустити агента-виконавця в новому робочому дереві Git" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/lany-cli.webp" type="image/webp"><img src="../assets/readme-features/lany-cli.poster.jpg" alt="Агент виконує команду orca worktree create, щоб запустити агента-виконавця в новому робочому дереві Git" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>

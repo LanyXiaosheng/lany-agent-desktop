@@ -1,7 +1,7 @@
 import { BrowserError } from '../../../browser/browser-error'
 
 const STALE_PAGE =
-  'The page was reloaded, closed or moved on the desktop while this command ran. Check it with `orca tab list`, then retry.'
+  'The page was reloaded, closed or moved on the desktop while this command ran. Check it with `lany tab list`, then retry.'
 
 // Desktops and this host refuse client-page commands with bare codes; agents read these sentences instead.
 const BROWSER_CLIENT_PAGE_REFUSAL_COPY: Record<string, string> = {

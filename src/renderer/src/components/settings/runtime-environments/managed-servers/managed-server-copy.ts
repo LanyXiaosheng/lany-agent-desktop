@@ -3,9 +3,9 @@ import {
   ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
   type OrcadManagedPendingMigrationRow,
   type OrcadManagedRuntimeStatus
-} from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
-import { countOrcadTerminals } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
-import type { OrcadMigrationBlocker } from '../../../../../../shared/orcad-migration/orcad-migration-preflight'
+} from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import { countOrcadTerminals } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { OrcadMigrationBlocker } from '../../../../../../shared/lanyd-migration/lanyd-migration-preflight'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
@@ -264,13 +264,13 @@ export function managedServerOutcomeLabel(
   if (code === 'orcad_outgoing_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.stopIncomplete',
-      'Not done: Lany Agent couldn’t confirm the current server exited, so it did not start the update. Check orcad.log in the server’s install folder under ~/.orca-remote on the host before trying again.'
+      'Not done: Lany Agent couldn’t confirm the current server exited, so it did not start the update. Check lanyd.log in the server’s install folder under ~/.lany-remote on the host before trying again.'
     )
   }
   if (code === 'orcad_rollback_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.rollbackStopIncomplete',
-      'Not done: Lany Agent couldn’t confirm the current server exited, so it did not roll back. Check orcad.log in the server’s install folder under ~/.orca-remote on the host before trying again.'
+      'Not done: Lany Agent couldn’t confirm the current server exited, so it did not roll back. Check lanyd.log in the server’s install folder under ~/.lany-remote on the host before trying again.'
     )
   }
   if (result.outcome === 'deferred' || result.outcome === 'pending') {

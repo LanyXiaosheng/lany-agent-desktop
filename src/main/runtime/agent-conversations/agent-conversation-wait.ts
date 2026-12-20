@@ -36,7 +36,7 @@ export type AgentSendWaitHost = StructuredSendObservationHost &
 
 const JOURNAL_WAKE = { flushMs: 300, maxWaitMs: 2_000 }
 
-/** `orca agent wait`: whether the turn that took one `agent send` ended, judged from this host's
+/** `lany agent wait`: whether the turn that took one `agent send` ended, judged from this host's
  *  stored receipt for this caller and the accepting chat's own journal, never a later one. */
 export async function waitForAgentSend(
   ctx: RpcContext,

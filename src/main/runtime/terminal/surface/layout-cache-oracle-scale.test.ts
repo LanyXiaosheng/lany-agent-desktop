@@ -9,7 +9,7 @@ import {
 import {
   getDefaultSettings,
   getDefaultWorkspaceSession
-} from '../../../../shared/orca-profiles/constants'
+} from '../../../../shared/lany-profiles/constants'
 import {
   diffJsonValues,
   diffStringOrder,

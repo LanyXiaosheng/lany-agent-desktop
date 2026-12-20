@@ -5,12 +5,12 @@ import type {
   RepoHookSettings,
   SetupAgentStartupPolicy,
   SetupRunPolicy
-} from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+} from '../../../../../../shared/workspace-setup/lany-yaml-hook-types'
 import {
   isProjectGroupHookTrustKey,
   type WorkspaceHookOwner
 } from '../../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
-import { isOrcaHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
+import { isOrcaHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 import { Button } from '@/components/ui/button'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -36,7 +36,7 @@ import {
   RepositorySetupRunPolicySetting
 } from './RepositoryHookPolicySettings'
 import type { YamlHooksState } from './RepositoryHooksYamlStatus'
-import { OrcaYamlApprovalRow } from './OrcaYamlApprovalRow'
+import { OrcaYamlApprovalRow } from './LanyYamlApprovalRow'
 import { RepositoryIssueCommandSetting } from './RepositoryIssueCommandSetting'
 import { useRepositoryHookSettingsDraft } from './use-repository-hook-settings-draft'
 import { useRepositoryIssueCommand } from './use-repository-issue-command'
@@ -151,16 +151,16 @@ export function RepositoryHooksSection({
           !showArchive
             ? t(
                 'settings.groupHooks.description',
-                'Run in the shared folder when creating a workspace. Local scripts stay here. Your team shares `orca.yaml`.'
+                'Run in the shared folder when creating a workspace. Local scripts stay here. Your team shares `lany.yaml`.'
               )
             : isFolder
               ? t(
                   'components.settings.RepositoryHooksSection.folderDescription',
-                  'Run in the shared folder when creating or removing a workspace. Local scripts stay here. Your team shares `orca.yaml`.'
+                  'Run in the shared folder when creating or removing a workspace. Local scripts stay here. Your team shares `lany.yaml`.'
                 )
               : t(
                   'auto.components.settings.RepositoryHooksSection.8567127a40',
-                  'Run when creating or archiving worktrees. Local scripts stay on this computer. Your team shares `orca.yaml`.'
+                  'Run when creating or archiving worktrees. Local scripts stay on this computer. Your team shares `lany.yaml`.'
                 )
         }
       >
@@ -302,7 +302,7 @@ export function RepositoryHooksSection({
           title={t('auto.components.settings.RepositoryHooksSection.c9bc1bfd8f', 'Advanced')}
           description={t(
             'auto.components.settings.RepositoryHooksSection.610d90fdbd',
-            'Command source and orca.yaml details.'
+            'Command source and lany.yaml details.'
           )}
           className="py-4"
           forceVisible={forceVisible}

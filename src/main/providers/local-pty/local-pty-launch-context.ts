@@ -6,7 +6,7 @@ import { expandWindowsEnvironmentVariables } from '../../../shared/shell/launch/
 import { resolveSafePtyDefaultCwd } from '../working-directory/default-cwd'
 import { FIGTERM_SESSION_ENV_KEYS } from '../../pty/shell-startup/figterm-session-env'
 import { REMOTE_VIEWER_CLIPBOARD_ENV } from '../../../shared/clipboard/remote-viewer-clipboard-env'
-import { ORCAD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { ORCAD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 import { isLocalCounterPtyId } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 
 const PANE_IDENTITY_ENV_KEYS = [
@@ -18,7 +18,7 @@ const PANE_IDENTITY_ENV_KEYS = [
   ...FIGTERM_SESSION_ENV_KEYS,
   // Per-viewer: a Lany Agent started from a remote viewer's pane must not mark its own local panes.
   REMOTE_VIEWER_CLIPBOARD_ENV,
-  // A server's own launch env; a user's `orcad` in this shell is not that server.
+  // A server's own launch env; a user's `lanyd` in this shell is not that server.
   ...ORCAD_SERVER_LAUNCH_ENV_KEYS
 ] as const
 

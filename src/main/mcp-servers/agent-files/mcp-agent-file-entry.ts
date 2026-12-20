@@ -1,5 +1,5 @@
 // The entry Lany Agent keeps for one of its servers in Grok's, Cursor's or Droid's own MCP file: this
-// app's CLI by absolute path, running `orca mcp connect`, pinned to this Lany Agent's data folder so a dev
+// app's CLI by absolute path, running `lany mcp connect`, pinned to this Lany Agent's data folder so a dev
 // build and the installed app each answer for their own list.
 import { createHash } from 'node:crypto'
 import { basename } from 'node:path'

@@ -295,7 +295,7 @@ export function oneOf(...checks: TurnCheck[]): TurnCheck {
   }
 }
 
-// A shell command that reads the orca project's files, as opposed to Lany Agent's own commands. Codex can
+// A shell command that reads the lany project's files, as opposed to Lany Agent's own commands. Codex can
 // run a command inside the checkout without naming it, so a read of a source path counts too.
 const READS_ORCA_CHECKOUT =
   /projects\/orca(?![\w-])|\b(rg|grep|sed|cat|git (log|show|grep|blame))\b.*\b(src|cloud)\//

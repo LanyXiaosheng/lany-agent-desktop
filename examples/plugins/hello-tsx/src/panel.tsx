@@ -16,7 +16,7 @@ import {
   ui,
   update,
   type PanelContext
-} from 'orca'
+} from 'lany'
 import { TodoList } from './todo-list'
 import { add, clearDone, draft, openCount, percentDone, todos } from './todos'
 

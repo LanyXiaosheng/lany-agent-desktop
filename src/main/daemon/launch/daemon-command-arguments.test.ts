@@ -8,20 +8,20 @@ import { TerminalSpawnGate } from '../admission/terminal-spawn-gate'
 import { parseArgs } from './daemon-command-arguments'
 import { buildDaemonScriptArgs } from './daemon-launched-child-spawn'
 import { liveHandoverDeclineReason } from './daemon-live-handover'
-import { takeOrcadSupervisorChannel } from '../../orcad/host-lifecycle/orcad-supervisor-channel'
+import { takeOrcadSupervisorChannel } from '../../lanyd/host-lifecycle/lanyd-supervisor-channel'
 import {
   ORCA_SERVE_CANDIDATE_TXN_ENV,
   ORCA_SERVE_SUPERVISOR_IPC_ENV,
   ORCAD_SUPERVISOR_IPC_VERSION
-} from '../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
+} from '../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
 
 describe('daemon command arguments', () => {
   const baseOptions = {
     entryPath: '/app/out/main/daemon-entry.js',
     userDataPath: '/tmp/orca-user-data',
-    socketPath: '/tmp/orca-runtime/.ho-1234abcd.sock',
-    tokenPath: '/tmp/orca-runtime/.ho-1234abcd.tok',
-    pidPath: '/tmp/orca-runtime/.ho-1234abcd.pid',
+    socketPath: '/tmp/lany-runtime/.ho-1234abcd.sock',
+    tokenPath: '/tmp/lany-runtime/.ho-1234abcd.tok',
+    pidPath: '/tmp/lany-runtime/.ho-1234abcd.pid',
     launchNonce: 'nonce-handover-1',
     macosLoginSessionWatch: false
   }
@@ -231,7 +231,7 @@ describe('daemon command arguments', () => {
       expect(await liveHandoverDeclineReason('same-protocol', { platform: 'darwin' })).toBeNull()
       expect(await liveHandoverDeclineReason('cross-protocol', { platform: 'darwin' })).toBeNull()
 
-      // An uncommitted orcad update candidate must never migrate or retire the incumbent daemon.
+      // An uncommitted lanyd update candidate must never migrate or retire the incumbent daemon.
       takeOrcadSupervisorChannel({
         env: {
           [ORCA_SERVE_SUPERVISOR_IPC_ENV]: ORCAD_SUPERVISOR_IPC_VERSION,

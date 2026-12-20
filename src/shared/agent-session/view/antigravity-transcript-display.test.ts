@@ -11,7 +11,7 @@ import {
   latestStructuredAgentSessionPrompt,
   rootAssistantProse
 } from '../requests/structured-agent-session-latest-request'
-import { isAntigravityOrcaContextPrefix } from './messages/antigravity-orca-context-prefix'
+import { isAntigravityOrcaContextPrefix } from './messages/antigravity-lany-context-prefix'
 import { projectStructuredItemsToNativeChat } from './structured-agent-session-projection'
 
 const SEP = '─'.repeat(60)
@@ -100,8 +100,8 @@ it('unwraps echoed Antigravity orchestration mail envelopes while preserving fen
     '```',
     '[checks passed]',
     '[Payload: {"internal":"job-12"}]',
-    '[To give this worker more work: orca orchestration send --to dispatch:12]',
-    '[This worker was started for item 7. Update it with orca bot item done 7.]',
+    '[To give this worker more work: lany orchestration send --to dispatch:12]',
+    '[This worker was started for item 7. Update it with lany bot item done 7.]',
     SEP
   ].join('\n')
   const req = `<USER_REQUEST>\n${IDLE}${banner}\n[Agent mail. Report progress only if needed.]\n</USER_REQUEST>`
@@ -134,14 +134,14 @@ it('unwraps echoed Antigravity orchestration mail envelopes while preserving fen
     '```text',
     'partial',
     '[Payload: {"id":1}]',
-    '[Reply: orca orchestration send --to dispatch:1]',
+    '[Reply: lany orchestration send --to dispatch:1]',
     SEP,
     '──── From: W2 (w2) (worker_done) ────',
     'Subject: Second',
     'continued',
     '```',
     '[Payload: {"id":2}]',
-    '[Reply: orca orchestration send --to dispatch:2]',
+    '[Reply: lany orchestration send --to dispatch:2]',
     SEP,
     '</USER_REQUEST>'
   ].join('\n')

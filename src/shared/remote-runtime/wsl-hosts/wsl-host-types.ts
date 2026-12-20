@@ -24,7 +24,7 @@ export type WslHostDistro = {
   name: string
   /** 'unverifiable': WSL's running list couldn't be read, so Lany Agent can't say. */
   state: 'running' | 'stopped' | 'unverifiable'
-  /** WSL 1 runs no Linux kernel, so it cannot host orcad; null when the registry did not say. */
+  /** WSL 1 runs no Linux kernel, so it cannot host lanyd; null when the registry did not say. */
   version: 1 | 2 | null
   environmentId: string | null
 }
@@ -96,7 +96,7 @@ export type WslHostDeferredUpdate = {
 }
 
 export type WslHostCapability = {
-  /** False when the packaged orcad template is missing, so no WSL host can deploy or connect. */
+  /** False when the packaged lanyd template is missing, so no WSL host can deploy or connect. */
   serverFiles: boolean
   /** False in serve-only or after a live policy block: saved hosts work, but nothing is added or moved. Absent from older mains. */
   acceptsNewWork?: boolean

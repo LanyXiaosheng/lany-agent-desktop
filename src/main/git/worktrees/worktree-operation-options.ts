@@ -127,7 +127,7 @@ export function worktreeAddTimeoutMessage(timeoutMs: number): string {
   if (timeoutMs >= WORKTREE_ADD_TIMEOUT_MAX_MS) {
     return stopped
   }
-  return `${stopped} To allow more time, set ORCA_WORKTREE_ADD_TIMEOUT_MS (milliseconds, up to ${WORKTREE_ADD_TIMEOUT_MAX_MS}) in the environment that starts Lany Agent on the machine running Git (the remote host for SSH or \`orca serve\` workspaces), then restart Lany Agent there.`
+  return `${stopped} To allow more time, set ORCA_WORKTREE_ADD_TIMEOUT_MS (milliseconds, up to ${WORKTREE_ADD_TIMEOUT_MAX_MS}) in the environment that starts Lany Agent on the machine running Git (the remote host for SSH or \`lany serve\` workspaces), then restart Lany Agent there.`
 }
 
 export type GitExecOptionsForWorktree = {

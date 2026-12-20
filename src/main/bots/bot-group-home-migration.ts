@@ -4,7 +4,7 @@ import { pendingBotWorkResume } from '../runtime/construction/bot-work-allowed'
 import { isHostShuttingDown } from '../startup/quit/host-shutdown-state'
 import { releaseVerifiedGroupMail } from './bot-group-held-mail'
 import { removeBotGroupHome } from './bot-home-workspace'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { requireStructuredHost } from './bot-chat-session'
 

@@ -9,7 +9,7 @@ const SEALED = {
   ORCA_BOT_TOOLS_TOKEN: 'bot-a-secret',
   ORCA_STRUCTURED_SESSION: '1',
   ORCA_USER_DATA_PATH: '/orca-data',
-  ORCA_CLI_COMMAND: '/orca-data/cli/bin/orca',
+  ORCA_CLI_COMMAND: '/orca-data/cli/bin/lany',
   ORCA_ENVIRONMENT: ''
 }
 
@@ -46,7 +46,7 @@ describe('SharedToolProcessSession', () => {
       ORCA_BOT_TOOLS_TOKEN: null,
       ORCA_STRUCTURED_SESSION: '1',
       ORCA_USER_DATA_PATH: '/orca-data',
-      ORCA_CLI_COMMAND: '/orca-data/cli/bin/orca',
+      ORCA_CLI_COMMAND: '/orca-data/cli/bin/lany',
       ORCA_ENVIRONMENT: ''
     })
     expect(Object.values(tools)).not.toContain('bot-a-secret')

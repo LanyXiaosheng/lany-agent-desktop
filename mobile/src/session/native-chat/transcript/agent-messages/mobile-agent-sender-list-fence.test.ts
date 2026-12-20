@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   createOrcaSessionId,
   type OrcaSessionId
-} from '../../../../../../src/shared/agent-session/identity/orca-session-address'
+} from '../../../../../../src/shared/agent-session/identity/lany-session-address'
 import type { AgentMessageSender } from '../../../../../../src/shared/agent-session/journal/agent-session-message-source'
 import { chatPaneKey } from '../../../../../../src/shared/agent-session/view/structured-agent-session-projection'
 import type {

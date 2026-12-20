@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Model idle output backlog, sequential return/open and reconnect storms on large paired remotes.
-// restart-proxy uses orca open plus status/list storm; it does not kill desktop.
+// restart-proxy uses lany open plus status/list storm; it does not kill desktop.
 // Run: ORCA_FREEZE_ENV=paired-remote ORCA_FREEZE_SCENARIO=idle-backlog-open node config/scripts/diagnostics/remote-freeze/live-remote-realistic-freeze-repro.mjs
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -246,7 +246,7 @@ async function main() {
       maxJobMs: storm.maxJobMs
     })
   } else if (scenario === 'restart-proxy') {
-    console.log('[realistic-freeze] restart proxy: orca open + refresh storm (no process kill)')
+    console.log('[realistic-freeze] restart proxy: lany open + refresh storm (no process kill)')
     const restart = await runRestartProxy(notes)
     reconnectRefreshMs = Math.max(restart.wallMs, restart.storm.wallMs, restart.storm.maxJobMs)
     phases.push({

@@ -34,7 +34,7 @@ function candidatePaths(platform: string): string[] {
   }
   // Packaged apps must never execute checkout-provided binaries.
   if (isPackagedApp()) {
-    // Plain Node orcad lacks resourcesPath; its build places rg under the install root.
+    // Plain Node lanyd lacks resourcesPath; its build places rg under the install root.
     candidates.push(
       join(getAppEnvironment().getAppPath(), BUNDLED_RIPGREP_RESOURCE_DIR, platform, binaryName)
     )

@@ -5,7 +5,7 @@ import {
   toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import { getManagedOrcadSshTargetId } from '../../../../../../shared/execution-host/managed-orcad-execution-host'
+import { getManagedOrcadSshTargetId } from '../../../../../../shared/execution-host/managed-lanyd-execution-host'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type {
   PredictiveEchoMode,

@@ -4,7 +4,7 @@ import { setAppEnvironment } from '../../../shared/app-lifecycle/app-environment
 import { ElectronAppEnvironment } from '../../host/electron-app-environment'
 import { ensureWindowsAppDataPath } from '../windows-startup/windows-app-data-path'
 
-/** The NSIS uninstaller's flag (config/nsis/orca-installer-hooks.nsh); keep the two in sync. */
+/** The NSIS uninstaller's flag (config/nsis/lany-installer-hooks.nsh); keep the two in sync. */
 export const AGENT_HOOKS_UNINSTALL_FLAG = '--orca-uninstall-remove-agent-hooks'
 
 // Uninstall must finish even if an agent's config never answers.
@@ -43,7 +43,7 @@ export async function removeAgentHooksForUninstall(
 }
 
 /**
- * Uninstall only: Windows hook entries call the ~/.orca scripts by bare path, so once that folder
+ * Uninstall only: Windows hook entries call the ~/.lany scripts by bare path, so once that folder
  * is removed every agent would fail a hook per event; the last install takes them out. File edits
  * only; no window or shell.
  */

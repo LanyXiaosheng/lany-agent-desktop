@@ -10,7 +10,7 @@ import {
   getTuiAgentLaunchCommand,
   TUI_AGENT_CONFIG
 } from '../../../../shared/agent-launch/catalog/tui-agent-config'
-import { getOrcaCliCommandNameForPlatform } from '../../../../shared/cli/orca-cli-command-name'
+import { getOrcaCliCommandNameForPlatform } from '../../../../shared/cli/lany-cli-command-name'
 import { hasExplicitTuiLaunchCommand } from '../../../../shared/agent-launch/startup/tui-agent-launch-command-override'
 import {
   quoteStartupArg,
@@ -37,7 +37,7 @@ type WslHostAgentCommandArgs = {
 }
 
 /**
- * On a WSL-host orcad, launch the stock agent by its distro path, or refuse when only a Windows copy
+ * On a WSL-host lanyd, launch the stock agent by its distro path, or refuse when only a Windows copy
  * exists, as chat does; a bare name would reach the Windows shim through PATH interop. The PTY env is
  * untouched. Unchanged off a WSL host, for remote launches, and under an explicit Command setting.
  */
@@ -112,7 +112,7 @@ function resolveWslHostStockProgram(
       throw windowsOnlyRefusal(required, name, agent)
     }
   }
-  // Wrapper launches (Agent Teams runs Lany Agent's CLI as `orca` or `orca-ide`) keep their command.
+  // Wrapper launches (Agent Teams runs Lany Agent's CLI as `orca` or `lany-ide`) keep their command.
   if (
     program !== config.detectCmd ||
     getTuiAgentDetectCommands(config).includes(getOrcaCliCommandNameForPlatform(platform))

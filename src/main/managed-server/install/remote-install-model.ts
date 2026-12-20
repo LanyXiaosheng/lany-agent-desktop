@@ -9,14 +9,14 @@ import {
   ORCAD_INSTALL_COMPLETE_FILENAME,
   ORCAD_RUNTIMES_DIRNAME,
   ORCAD_VERSION_FILENAME
-} from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
-import { orcadStandaloneArtifactFilenames } from '../../../shared/remote-runtime/orcad-distribution/orcad-standalone-artifacts'
+} from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { orcadStandaloneArtifactFilenames } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts'
 import {
   isWindowsRemoteHost,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 
-type RemoteInstallModelId = 'relay' | 'orcad'
+type RemoteInstallModelId = 'relay' | 'lanyd'
 
 export type RemoteInstallModel = {
   readonly id: RemoteInstallModelId
@@ -40,12 +40,12 @@ export const RELAY_INSTALL_MODEL: RemoteInstallModel = {
 }
 
 export const ORCAD_INSTALL_MODEL: RemoteInstallModel = {
-  id: 'orcad',
-  dirPrefix: 'orcad',
-  nativeDepsPackageName: 'orca-orcad',
+  id: 'lanyd',
+  dirPrefix: 'lanyd',
+  nativeDepsPackageName: 'orca-lanyd',
   versionFilename: ORCAD_VERSION_FILENAME,
   installCompleteFilename: ORCAD_INSTALL_COMPLETE_FILENAME,
-  // Pass the full target when known so non-compat Linux glibc slots require bin/orca-terminal-host.
+  // Pass the full target when known so non-compat Linux glibc slots require bin/lany-terminal-host.
   requiredArtifacts: (host, target) =>
     orcadArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
 }
@@ -116,7 +116,7 @@ type RemoteInstallDirOwner = RemoteInstallModelId | 'runtimes'
 type RemoteInstallInventory = Record<RemoteInstallDirOwner | 'unknown', string[]>
 
 export function inventoryRemoteInstallDirs(dirNames: readonly string[]): RemoteInstallInventory {
-  const inventory: RemoteInstallInventory = { relay: [], orcad: [], runtimes: [], unknown: [] }
+  const inventory: RemoteInstallInventory = { relay: [], lanyd: [], runtimes: [], unknown: [] }
   for (const name of dirNames) {
     const owner = remoteInstallDirOwner(name)
     if (owner) {

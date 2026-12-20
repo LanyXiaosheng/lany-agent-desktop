@@ -192,13 +192,13 @@ export function BotPanelHeader({
   return (
     <div
       data-lany-bot-hero=""
-      className="flex items-center gap-2.5 px-1.5 py-1.5 @max-[284px]:gap-1.5"
+      className="flex items-center gap-2.5 px-0.5 py-1 @max-[284px]:gap-1.5"
     >
       <fieldset disabled={offline || readOnly} className="contents">
         <BotPictureButton
           bot={bot}
           picture={picture}
-          avatarClassName="size-9 rounded-lg text-base"
+          avatarClassName="size-8 rounded-lg text-sm"
           className="rounded-lg"
         >
           {/* A down server's bot shows no live state, as its sidebar row doesn't. */}

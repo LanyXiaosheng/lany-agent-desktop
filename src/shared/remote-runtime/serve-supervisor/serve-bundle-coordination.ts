@@ -2,11 +2,11 @@
 import { createHash } from 'node:crypto'
 import { dirname, join, win32 } from 'node:path'
 
-/** launchd label prefix `orca serve service install` writes; only those supervisors register. */
+/** launchd label prefix `lany serve service install` writes; only those supervisors register. */
 export const SERVE_LAUNCHD_LABEL_PREFIX = 'com.stablyai.orca.serve'
 export const SERVE_COORDINATION_PROTOCOL = 1
-/** orcad restarts its own browser helper; under the serve prefix so older installers park it too. */
-export const ORCAD_BROWSER_PARK_LABEL = `${SERVE_LAUNCHD_LABEL_PREFIX}.orcad-browser`
+/** lanyd restarts its own browser helper; under the serve prefix so older installers park it too. */
+export const ORCAD_BROWSER_PARK_LABEL = `${SERVE_LAUNCHD_LABEL_PREFIX}.lanyd-browser`
 /** A registration this stale belongs to a supervisor that is gone or wedged. */
 export const SERVE_SUPERVISOR_HEARTBEAT_STALE_MS = 15_000
 export const SERVE_SUPERVISOR_HEARTBEAT_MS = 3_000
@@ -184,7 +184,7 @@ export function formatBundleIdentity(stat: { size: number; mtimeMs: number } | n
   return stat ? `${stat.size}:${Math.trunc(stat.mtimeMs)}` : 'missing'
 }
 
-/** Match NSIS's current-user `$LOCALAPPDATA\Lany Agent\install.lock` (config/nsis/orca-process-check.nsh). */
+/** Match NSIS's current-user `$LOCALAPPDATA\Lany Agent\install.lock` (config/nsis/lany-process-check.nsh). */
 export function windowsLocalAppDataRoot(
   homeDir: string,
   env: NodeJS.ProcessEnv = process.env

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formatOrcaSessionAddress } from '../../../shared/agent-session/identity/orca-session-address'
-import { testOrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { formatOrcaSessionAddress } from '../../../shared/agent-session/identity/lany-session-address'
+import { testOrcaSessionId } from '../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type {
   AgentJournalRenderItem,
@@ -10,7 +10,7 @@ import type { AgentSessionStatusSummary } from '../../../shared/agent-session/ag
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import {
@@ -266,8 +266,8 @@ describe('automation run owner notices', () => {
         'run-42',
         RUN_CHAT_SESSION,
         'Run rm -rf build',
-        'orca automations runs --id auto-1',
-        'orca automations cancel-run --id auto-1 --run run-42'
+        'lany automations runs --id auto-1',
+        'lany automations cancel-run --id auto-1 --run run-42'
       ]) {
         expect(sent?.body).toContain(expected)
       }
@@ -310,8 +310,8 @@ describe('automation run owner notices', () => {
         priority: 'high'
       })
       expect(quiet?.body).toContain('10 min')
-      expect(quiet?.body).toContain('orca automations runs --id auto-1')
-      expect(quiet?.body).toContain('orca automations cancel-run --id auto-1 --run run-42')
+      expect(quiet?.body).toContain('lany automations runs --id auto-1')
+      expect(quiet?.body).toContain('lany automations cancel-run --id auto-1 --run run-42')
       expect(harness.notified).toHaveLength(2)
       afterRestart.abort()
     })

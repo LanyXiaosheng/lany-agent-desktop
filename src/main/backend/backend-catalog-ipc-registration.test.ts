@@ -18,8 +18,8 @@ import {
   withPlatform
 } from '../persistence/persistence-test-harness'
 import { getCompletedNestedRepoScan } from '../ipc/repos/nested-repo-scan-ipc'
-import { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { getDefaultPersistedState } from '../../shared/orca-profiles/constants'
+import { OrcaRuntimeService } from '../runtime/lany-runtime'
+import { getDefaultPersistedState } from '../../shared/lany-profiles/constants'
 import { prepareWindowsHostGitEnvironment } from '../git/command-runner/host-routing/windows-host-git-environment'
 import * as windowsShell from '../startup/shell-environment/windows-shell-path-hydration'
 import {

@@ -21,9 +21,9 @@ import { APPEARANCE_STORAGE_KEY, startMobileAppearance } from '../src/theme/mobi
 import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import { useMobileColorScheme, useMobileColors } from '../src/theme/use-mobile-color-scheme'
 import { navigationThemeForScheme } from '../src/theme/navigation-theme'
-import { OrcaLogo } from '../src/components/icons/OrcaLogo'
+import { OrcaLogo } from '../src/components/icons/LanyLogo'
 import { RpcClientProvider } from '../src/transport/connection/client-context'
-import { OrcaQueryProvider } from '../src/query/orca-query-provider'
+import { OrcaQueryProvider } from '../src/query/lany-query-provider'
 import { getNotificationNavigationTarget } from '../src/notifications/navigation/notification-routing'
 import { useOpenNotificationRoute } from '../src/notifications/navigation/use-open-notification-route'
 import {

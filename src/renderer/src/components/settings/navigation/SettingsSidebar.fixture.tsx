@@ -21,7 +21,7 @@ import {
   Terminal,
   Wrench
 } from 'lucide-react'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../../shared/lany-profiles/constants'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { SettingsSetupGuideProgress } from '../setup-guide/settings-setup-guide-progress'
 import { useTranslate } from '@/i18n/use-translate'
@@ -250,12 +250,13 @@ export const rest = defineFixture({
         throw new Error(`${name} rail mismatch: got ${actual.toFixed(1)}px, expected ${expected}px`)
       }
     }
-    assertRail('Back icon', backIcon.getBoundingClientRect().left - asideLeft, 24)
-    assertRail('Search icon', searchIcon.getBoundingClientRect().left - asideLeft, 24)
-    assertRail('Nav icon', navIcon.getBoundingClientRect().left - asideLeft, 24)
-    assertRail('Back label', backLabel.getBoundingClientRect().left - asideLeft, 48)
-    assertRail('Nav label', navLabel.getBoundingClientRect().left - asideLeft, 48)
-    assertRail('Search box', searchInput.getBoundingClientRect().left - asideLeft, 12)
+    // v5 rail: 8px row inset, 16px icon, 42px label, 8px search field.
+    assertRail('Back icon', backIcon.getBoundingClientRect().left - asideLeft, 16)
+    assertRail('Search icon', searchIcon.getBoundingClientRect().left - asideLeft, 16)
+    assertRail('Nav icon', navIcon.getBoundingClientRect().left - asideLeft, 16)
+    assertRail('Back label', backLabel.getBoundingClientRect().left - asideLeft, 38)
+    assertRail('Nav label', navLabel.getBoundingClientRect().left - asideLeft, 42)
+    assertRail('Search box', searchInput.getBoundingClientRect().left - asideLeft, 8)
   }
 })
 
@@ -294,12 +295,12 @@ export const onboardingRest = defineFixture({
     const asideLeft = frame.querySelector('aside')!.getBoundingClientRect().left
     const ring = onboardingBtn.querySelector('svg') ?? onboardingBtn.firstElementChild
     const label = onboardingBtn.querySelector('span.truncate')
-    if (ring && Math.abs(ring.getBoundingClientRect().left - asideLeft - 24) > 1) {
+    if (ring && Math.abs(ring.getBoundingClientRect().left - asideLeft - 16) > 1) {
       throw new Error(
         `Onboarding icon rail mismatch: ${ring.getBoundingClientRect().left - asideLeft}`
       )
     }
-    if (label && Math.abs(label.getBoundingClientRect().left - asideLeft - 48) > 1) {
+    if (label && Math.abs(label.getBoundingClientRect().left - asideLeft - 42) > 1) {
       throw new Error(
         `Onboarding label rail mismatch: ${label.getBoundingClientRect().left - asideLeft}`
       )

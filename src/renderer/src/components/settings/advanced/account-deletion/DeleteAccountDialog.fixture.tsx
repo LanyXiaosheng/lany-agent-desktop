@@ -1,12 +1,12 @@
 import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
-} from '../../../../../../shared/orca-profiles/account-deletion'
-import type { OrcaProfileAuthStatus } from '../../../../../../shared/orca-profiles/orca-profiles'
+} from '../../../../../../shared/lany-profiles/account-deletion'
+import type { OrcaProfileAuthStatus } from '../../../../../../shared/lany-profiles/lany-profiles'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { OrcaUninstallPanel } from '../uninstall/OrcaUninstallSection'
-import type { OrcaUninstallModel } from '../uninstall/use-orca-uninstall'
+import { OrcaUninstallPanel } from '../uninstall/LanyUninstallSection'
+import type { OrcaUninstallModel } from '../uninstall/use-lany-uninstall'
 import { DeleteAccountDialog } from './DeleteAccountDialog'
 import { DeleteAccountSection } from './DeleteAccountSection'
 
@@ -56,7 +56,7 @@ const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
     ],
     cliCommand: {
       commandName: 'orca',
-      location: '/usr/local/bin/orca',
+      location: '/usr/local/bin/lany',
       state: 'present',
       detail: null
     },
@@ -69,7 +69,7 @@ const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
       detail: null
     },
     otherOrcaBuildName: null,
-    appPath: '/Applications/Orca.app',
+    appPath: '/Applications/Lany Agent.app',
     removeAppCommand: null
   },
   loadFailed: false,

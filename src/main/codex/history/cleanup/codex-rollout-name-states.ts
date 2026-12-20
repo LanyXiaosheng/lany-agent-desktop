@@ -155,7 +155,7 @@ export async function finalizeDeletedRollout(args: {
   }
   const marker = join(
     resolveOrcaManagedCodexHomePath(),
-    '.orca-session-copies',
+    '.lany-session-copies',
     `${args.stem}.json`
   )
   await removeRolloutCopyMarker(marker, args.protectedRoots).catch(() => undefined)

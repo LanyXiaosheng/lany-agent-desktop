@@ -9,7 +9,7 @@ export type TabReferenceKind = 'terminal' | 'chat' | 'editor' | 'browser'
 export type TabReference = {
   unifiedTabId: string
   kind: TabReferenceKind
-  /** Page id accepted by `orca tab` `--page` (the remote page id for paired-server tabs). */
+  /** Page id accepted by `lany tab` `--page` (the remote page id for paired-server tabs). */
   browserPageId?: string | null
   filePath?: string | null
   /** Terminal entity id (`parentTabId` in `session.tabs.listAll`) when it differs from `unifiedTabId`. */

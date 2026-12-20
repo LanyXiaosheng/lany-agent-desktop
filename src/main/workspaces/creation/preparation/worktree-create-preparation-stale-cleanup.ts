@@ -7,7 +7,7 @@ import {
   parseWorktreePreparationOwnerPid,
   parseWorktreePreparationPathOwnerPid
 } from '../../../../shared/worktree/creation/create-preparation'
-import { orcadDataRootIsOnLocalDisk } from '../../../orcad/instance-lock/orcad-data-root-locality'
+import { orcadDataRootIsOnLocalDisk } from '../../../lanyd/instance-lock/lanyd-data-root-locality'
 import { profileStateAccessMachineIdentity } from '../../../persistence/profile-state/access/profile-state-access-identity'
 import type { AddWorktreeOptions } from '../../../git/worktrees/worktree-operation-options'
 import { listWorktreeGraph } from '../../../git/worktrees/catalog/worktree-scan-cache'
@@ -109,7 +109,7 @@ export async function startStalePreparationCleanup(
   const pendingRoots = workspaceRoot ? [workspaceRoot] : []
   const cleanup = scan.then(async (worktrees) => {
     const staleWorktrees = worktrees.filter(isWorktreeCreatePreparation)
-    // Collect candidate .orca-preparing roots unconditionally so orphaned stages are reaped even without a dead lock.
+    // Collect candidate .lany-preparing roots unconditionally so orphaned stages are reaped even without a dead lock.
     const candidatePreparationRoots = new Set<string>()
     if (workspaceRoot) {
       candidatePreparationRoots.add(join(workspaceRoot, WORKTREE_CREATE_PREPARATION_DIRECTORY))
@@ -189,7 +189,7 @@ export async function startStalePreparationCleanup(
         defaultOwnerProbe
       ).catch(() => {})
     }
-    // Reap orphaned CoW staging dirs in .orca-preparing, verifying machine ownership or prepRoot locality.
+    // Reap orphaned CoW staging dirs in .lany-preparing, verifying machine ownership or prepRoot locality.
     const currentMachineTag = hashMachineIdentityTag(defaultOwnerProbe.machineIdentity())
     for (const prepRoot of candidatePreparationRoots) {
       const rootIsLocal =

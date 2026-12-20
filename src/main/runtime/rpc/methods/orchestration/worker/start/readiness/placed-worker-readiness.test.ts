@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
+import type { OrcaRuntimeService } from '../../../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import type { WorkerEffect, WorkerSetupReceipt } from '../placement/worker-placement-topology'
 import { handOverWhenReady } from './placed-worker-readiness'
@@ -124,7 +124,7 @@ describe('a structured worker start behind wait-for-setup', () => {
     expect(await worker.start).toMatchObject({
       state: 'starting',
       stage: 'awaiting_agent',
-      nextCommands: expect.arrayContaining(['orca terminal read --terminal term_setup --screen'])
+      nextCommands: expect.arrayContaining(['lany terminal read --terminal term_setup --screen'])
     })
     expect(await worker.start).not.toHaveProperty('readyBy')
     expect(worker.handOver).not.toHaveBeenCalled()

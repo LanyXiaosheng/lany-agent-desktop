@@ -1,5 +1,5 @@
 import type { DesktopCore } from './desktop-core'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../runtime/lany-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { registerLazyIpcHandleGroup } from '../ipc/lazy-ipc-handle-group'
 import { memoizeSuccessfulLoad } from '../../shared/concurrency/memoize-successful-load'
@@ -138,10 +138,10 @@ export function scheduleDeferredMaintenance(
     })
   }
   afterFirstWindow(() => {
-    void import('../orcad/artifact-slots/orcad-artifact-cache-retention')
+    void import('../lanyd/artifact-slots/lanyd-artifact-cache-retention')
       .then(({ pruneDesktopOrcadArtifactCache }) => pruneDesktopOrcadArtifactCache(paths.userData))
       .catch((error) => {
-        console.warn('[orcad-artifacts] Failed to bound the slot cache:', error)
+        console.warn('[lanyd-artifacts] Failed to bound the slot cache:', error)
       })
   })
   // The startup pass ran before browser sessions and any window existed, so `browser-cookies` paused.

@@ -28,20 +28,20 @@ import {
   resolveAppRoot,
   resolveForegroundOrcaExecutable,
   appLaunchEnv
-} from './orca-app-executable'
+} from './lany-app-executable'
 import {
   SERVE_RUNTIME_ELECTRON,
   SERVE_RUNTIME_ENV,
   type ServeRuntimeSelection
-} from '../../shared/remote-runtime/serve-supervisor/orcad-local-serve-selection'
+} from '../../shared/remote-runtime/serve-supervisor/lanyd-local-serve-selection'
 import {
   loadSupervisedOrcadUpdate,
   serveSelectedOrcadRuntime
-} from './serve/startup/serve-orcad-launch'
+} from './serve/startup/serve-lanyd-launch'
 import {
   serveOptionArgs,
   type ServeOrcaAppArgs
-} from '../../shared/remote-runtime/serve-supervisor/orcad-serve-argv'
+} from '../../shared/remote-runtime/serve-supervisor/lanyd-serve-argv'
 import { waitForRecipeJson } from './serve/startup/serve-recipe-json'
 import {
   preflightElectronServe,
@@ -150,7 +150,7 @@ export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
   reexecThisServeUnderInitReaper()
   noteServeSupervisorStart()
   const executable = resolveForegroundOrcaExecutable()
-  // Runtime selection, orcad, and Electron must use the same profile.
+  // Runtime selection, lanyd, and Electron must use the same profile.
   const userDataPath = resolveLaunchUserDataPath()
   if (args.supervise) {
     // Successful relocation replaces this process and never resolves.
@@ -193,7 +193,7 @@ function serveOnce(
   args: ServeOrcaAppArgs,
   userDataPath: string,
   ownedBy?: { onChild: (child: ChildProcess) => void },
-  selectedSlot?: Extract<ServeRuntimeSelection, { kind: 'orcad' }>
+  selectedSlot?: Extract<ServeRuntimeSelection, { kind: 'lanyd' }>
 ): Promise<number> {
   if (!selectedSlot && process.env[SERVE_RUNTIME_ENV] === SERVE_RUNTIME_ELECTRON) {
     return serveWithElectron(executable, args, userDataPath)

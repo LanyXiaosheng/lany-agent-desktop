@@ -5,12 +5,12 @@ import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-re
 import {
   ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY,
   ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
-} from '../../shared/orca-account-runtime-capabilities'
+} from '../../shared/lany-account-runtime-capabilities'
 import {
   isOrcaAccountApprovalPrompt,
   type OrcaAccountServerStatus,
   type OrcaAccountSignInStatus
-} from '../../shared/orca-account-server-sign-in'
+} from '../../shared/lany-account-server-sign-in'
 import { type AuthInterruptSource, processInterrupts } from './auth-interrupts'
 import { assertHostCapability, driveHostSignIn } from './host-sign-in-driver'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
@@ -86,7 +86,7 @@ export async function runAuthLogin(
   ctx: HandlerContext,
   interrupts: AuthInterruptSource = processInterrupts
 ): Promise<void> {
-  rejectRemoteFlags(ctx, 'orca auth login')
+  rejectRemoteFlags(ctx, 'lany auth login')
   const orgFlag = ctx.flags.get('org')
   if (orgFlag === true) {
     throw new RuntimeClientError('invalid_argument', 'Missing a value for --org.')
@@ -159,7 +159,7 @@ export async function runAuthLogin(
 export const AUTH_HANDLERS: Record<string, CommandHandler> = {
   'auth login': (ctx) => runAuthLogin(ctx),
   'auth status': async (ctx) => {
-    rejectRemoteFlags(ctx, 'orca auth status')
+    rejectRemoteFlags(ctx, 'lany auth status')
     await assertHostSupportsSignIn(ctx)
     const status = await ctx.client.call<OrcaAccountServerStatus>('orcaAccount.status')
     printResult(status, ctx.json, formatStatus)
@@ -168,7 +168,7 @@ export const AUTH_HANDLERS: Record<string, CommandHandler> = {
     }
   },
   'auth logout': async (ctx) => {
-    rejectRemoteFlags(ctx, 'orca auth logout')
+    rejectRemoteFlags(ctx, 'lany auth logout')
     await assertHostSupportsSignIn(ctx)
     const status = await ctx.client.call<OrcaAccountServerStatus>('orcaAccount.signOut')
     printResult(status, ctx.json, formatStatus)

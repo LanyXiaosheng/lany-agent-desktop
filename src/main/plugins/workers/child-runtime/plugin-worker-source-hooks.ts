@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { isPluginWorkerSourcePath } from '../../../../shared/plugins/frames/plugin-frame-source-modules'
 import { pluginModuleCandidatePaths } from '../../source-loading/plugin-module-candidate-paths'
 import { transformPluginSource } from '../../source-loading/plugin-source-sucrase-transform'
-import { isOrcaSpecifier, pluginWorkerOrcaImportMessage } from './plugin-worker-orca-import'
+import { isOrcaSpecifier, pluginWorkerOrcaImportMessage } from './plugin-worker-lany-import'
 
 // Plain-Node entry code: runs in the plugin host process, so no Electron imports.
 
@@ -150,9 +150,9 @@ export function registerPluginWorkerSourceHooks(pluginRoot: string): void {
     return
   }
   bunApi.plugin({
-    name: 'orca-plugin-worker-source-hooks',
+    name: 'lany-plugin-worker-source-hooks',
     setup(build) {
-      build.onResolve({ filter: /^orca(\/|$)/ }, (args) => {
+      build.onResolve({ filter: /^lany(\/|$)/ }, (args) => {
         throw new Error(pluginWorkerOrcaImportMessage(args.path))
       })
       build.onLoad({ filter: /\.tsx$/ }, (args) => {

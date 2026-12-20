@@ -117,7 +117,7 @@ function waitForJsonLines(
   })
 }
 
-describe('shared Antigravity orca mcp connect boundary', () => {
+describe('shared Antigravity lany mcp connect boundary', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
     process.exitCode = undefined

@@ -19,11 +19,11 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       const home = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cli-')))
       onTestFinished(() => rmSync(home, { recursive: true, force: true }))
       const mac = platform === 'darwin'
-      const app = join(home, 'Orca.app', 'Contents')
+      const app = join(home, 'Lany Agent.app', 'Contents')
       const resources = join(app, mac ? 'Resources' : 'resources')
-      const name = mac ? 'orca' : 'orca-ide'
+      const name = mac ? 'lany' : 'lany-ide'
       const launcher = join(resources, 'bin', name)
-      const electron = join(app, mac ? 'MacOS/Lany Agent' : 'orca-ide')
+      const electron = join(app, mac ? 'MacOS/Lany Agent' : 'lany-ide')
       const metadata = join(resources, 'app.asar.unpacked/out/package.json')
       for (const file of [launcher, electron, metadata]) {
         mkdirSync(dirname(file), { recursive: true })
@@ -60,7 +60,7 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       const runtime = join(profile, 'runtime/bun-aot/1.2.3')
       mkdirSync(runtime, { recursive: true })
       writeFileSync(join(runtime, '.cli-enabled'), '1\n')
-      writeFileSync(join(runtime, 'orca-runtime'), `#!/bin/sh\necho "${output}"\n`, { mode: 0o755 })
+      writeFileSync(join(runtime, 'lany-runtime'), `#!/bin/sh\necho "${output}"\n`, { mode: 0o755 })
     }
 
     it('reads the version once and falls back to the capital-Lany Agent runtime', () => {

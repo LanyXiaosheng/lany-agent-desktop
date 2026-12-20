@@ -10,11 +10,14 @@ export type LanyPreferencesSnapshot = {
   botDensity: LanyBotDensity
   /** Codex / Antigravity style clean single-sidebar mode: hides VS Code rail & bottom status bar. */
   cleanMode: boolean
+  /** Obsidian Prism optics: lit rim, directional sheen and focus halo (lany-optics.css). */
+  prismOptics: boolean
 }
 
 const THEME_PRESET_KEY = 'lany.ui.themePreset'
 const SIDEBAR_SEGMENT_KEY = 'lany.ui.sidebarSegment'
 const BOT_DENSITY_KEY = 'lany.ui.botDensity'
+const PRISM_OPTICS_KEY = 'lany.ui.prismOptics'
 const CLEAN_MODE_MIGRATED_KEY = 'lany.ui.cleanModeMigrated.v1'
 
 const listeners = new Set<() => void>()
@@ -55,11 +58,16 @@ function parseBotDensity(value: string | null): LanyBotDensity {
   return value === 'compact' ? 'compact' : 'standard'
 }
 
+function parsePrismOptics(value: string | null): boolean {
+  return value === '1'
+}
+
 let cachedSnapshot: LanyPreferencesSnapshot = {
   themePreset: parseThemePreset(readStorage(THEME_PRESET_KEY)),
   sidebarSegment: parseSidebarSegment(readStorage(SIDEBAR_SEGMENT_KEY)),
   botDensity: parseBotDensity(readStorage(BOT_DENSITY_KEY)),
-  cleanMode: true
+  cleanMode: true,
+  prismOptics: parsePrismOptics(readStorage(PRISM_OPTICS_KEY))
 }
 
 function emitChange(): void {
@@ -78,6 +86,11 @@ export function applyLanyPreferencesToDocument(
   root.dataset.lanyPreset = snapshot.themePreset
   root.dataset.lanyBotDensity = snapshot.botDensity
   root.dataset.lanyCleanMode = snapshot.cleanMode ? 'true' : 'false'
+  if (snapshot.prismOptics) {
+    root.dataset.lanyOptics = 'prism'
+  } else {
+    delete root.dataset.lanyOptics
+  }
 }
 
 export function getLanyPreferencesSnapshot(): LanyPreferencesSnapshot {
@@ -115,6 +128,16 @@ export function setLanyBotDensity(botDensity: LanyBotDensity): void {
 
 export function toggleLanyBotDensity(): void {
   setLanyBotDensity(cachedSnapshot.botDensity === 'compact' ? 'standard' : 'compact')
+}
+
+export function setLanyPrismOptics(prismOptics: boolean): void {
+  if (cachedSnapshot.prismOptics === prismOptics) {
+    return
+  }
+  cachedSnapshot = { ...cachedSnapshot, prismOptics }
+  writeStorage(PRISM_OPTICS_KEY, prismOptics ? '1' : '0')
+  applyLanyPreferencesToDocument(cachedSnapshot)
+  emitChange()
 }
 
 export function hasAppliedLanyCleanModeMigration(): boolean {

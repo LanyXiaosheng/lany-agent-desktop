@@ -9,7 +9,7 @@ import {
   ORCAD_STOPPING_CLOSE_CODE,
   ORCAD_STOPPING_CLOSE_REASON,
   ORCAD_IDLE_STOP_CLOSE_REASON
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+} from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-stop-signal'
 
 export type RuntimeRpcClientActivity = {
   openConnections: number

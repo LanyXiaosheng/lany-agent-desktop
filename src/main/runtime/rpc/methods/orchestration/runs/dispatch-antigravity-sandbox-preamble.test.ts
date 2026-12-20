@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { OrcaRuntimeService } from '../../../../orca-runtime'
+import { OrcaRuntimeService } from '../../../../lany-runtime'
 import { partialRuntimeStore } from '../../../../construction/test-context/runtime-store-partial-fixture'
 import { registerBoundPty } from '../../../../terminal/layout/bind-first-pane.test-fixture'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -184,11 +184,11 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
       receipt.preamble.indexOf('```sh')
     )
     expect(bypassSection).toContain(
-      'Run only these `orca-dev orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
+      'Run only these `lany-dev orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
     )
     expect(bypassSection).toContain('with the terminal sandbox bypassed (`BypassSandbox: true`)')
     expect(bypassSection).not.toContain('such as')
-    expect(bypassSection).not.toContain('Run `orca-dev` commands')
+    expect(bypassSection).not.toContain('Run `lany-dev` commands')
     expect(bypassSection).not.toContain('Run `orca` commands')
   })
 
@@ -241,7 +241,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(agy.delivered).toHaveLength(1)
     expect(agy.delivered[0]).toBe(
       'You are a worker started by Lany Agent, the multi-agent IDE you are running in. Get your task ' +
-        `from Lany Agent by running \`orca-dev orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
+        `from Lany Agent by running \`lany-dev orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
         'then follow it.'
     )
     expect(getOrcaDispatchBriefPointerDispatchId(agy.delivered[0])).toBe(agyReceipt.dispatchId)
@@ -327,7 +327,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
 
   it('does not let the shared process basename `orca` override cached antigravity', async () => {
     const { db, ctx, activeRunId } = setupReusedTerminal({
-      foregroundProcess: 'orca',
+      foregroundProcess: 'lany',
       cachedLaunchAgent: 'antigravity'
     })
     const task = db.createTask({ spec: 'Reply with hello', runId: activeRunId })
@@ -485,7 +485,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
       packaged.indexOf('```sh')
     )
     expect(bypassSection).toContain(
-      'Run only these `orca orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
+      'Run only these `lany orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
     )
     expect(bypassSection).not.toContain('such as')
     expect(bypassSection).not.toContain('Run `orca` commands')
@@ -526,8 +526,8 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
       runsInAntigravity: true
     })
     expect(dev).toContain(
-      'Run only these `orca-dev orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
+      'Run only these `lany-dev orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
     )
-    expect(dev).not.toContain('Run `orca-dev` commands')
+    expect(dev).not.toContain('Run `lany-dev` commands')
   })
 })

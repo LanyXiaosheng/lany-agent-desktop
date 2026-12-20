@@ -30,13 +30,13 @@ vi.mock('../wsl/host-lifecycle/wsl-host-gate', () => ({
   wslHostsGateOpen: () => false,
   wslHostsServing: () => false
 }))
-vi.mock('../orca-profiles/profile-index-store', () => ({
+vi.mock('../lany-profiles/profile-index-store', () => ({
   ensureActiveOrcaProfile: () => ({ profile: { id: 'profile' }, profileDirectory: '/profile' })
 }))
-vi.mock('../orca-profiles/cloud-auth/initialize-team-capabilities', () => ({
+vi.mock('../lany-profiles/cloud-auth/initialize-team-capabilities', () => ({
   initializeTeamCapabilities: async () => {}
 }))
-vi.mock('../orca-profiles/profile-storage-paths', () => ({
+vi.mock('../lany-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => '/profile-data'
 }))
 vi.mock('../browser/client-hosts/lifecycle/browser-client-host-id', () => ({
@@ -76,7 +76,7 @@ describe('the ready foundation’s WSL mapped drive load', () => {
   })
 
   // The bridge offline rollout is decided there only for a desktop main that isn't serving; a
-  // missing flag reads as a backend or orcad core, which never decides it.
+  // missing flag reads as a backend or lanyd core, which never decides it.
   it.each([false, true])('tells it whether this launch serves (serve: %s)', async (serve) => {
     fixture.state.isServeMode = serve
     await expect(initializeReadyFoundation()).rejects.toBe(STOP)

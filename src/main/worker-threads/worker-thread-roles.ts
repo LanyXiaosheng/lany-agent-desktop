@@ -37,4 +37,4 @@ export type WorkerThreadRole =
   | 'orca-workspace-space-scan'
   | 'orca-worktree-catalog'
   | 'orca-worktree-stat'
-  | 'orcad-event-loop-watchdog'
+  | 'lanyd-event-loop-watchdog'

@@ -325,7 +325,7 @@ async function spawnTestRelay(
       args: [],
       cwd: dir,
       env: {},
-      ownerExecutable: '/usr/local/bin/orca-provider-exec'
+      ownerExecutable: '/usr/local/bin/lany-provider-exec'
     },
     chatKey,
     undefined,

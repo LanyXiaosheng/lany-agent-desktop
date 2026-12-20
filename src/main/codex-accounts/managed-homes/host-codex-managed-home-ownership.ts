@@ -12,7 +12,7 @@ type HostCodexManagedHomeOwnershipOptions = {
 
 export const MISSING_MANAGED_HOME_MESSAGE = 'Managed Codex home directory does not exist on disk.'
 
-export const MANAGED_HOME_MARKER = '.orca-managed-home'
+export const MANAGED_HOME_MARKER = '.lany-managed-home'
 /**
  * Replaces the marker before a Windows home gets junctions: older builds refuse to use or delete
  * a home without the first one, and their recursive delete would follow a junction into ~/.codex.

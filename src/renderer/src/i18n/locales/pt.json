@@ -1193,7 +1193,7 @@
       "continueButton": "Continuar sem CLI",
       "title": "CLI do Orca indisponível",
       "message": "O Orca não conseguiu iniciar seu transporte local de comandos.",
-      "detail": "O Orca continuará funcionando, mas comandos como orca status, orca terminal e orquestração ficam indisponíveis nesta sessão.\n\n{{guidance}}\n\nCausa: {{cause}}",
+      "detail": "O Orca continuará funcionando, mas comandos como lany status, lany terminal e orquestração ficam indisponíveis nesta sessão.\n\n{{guidance}}\n\nCausa: {{cause}}",
       "guidance": {
         "permissionDenied": "O Orca não conseguiu gravar seu arquivo de runtime. Verifique as permissões da pasta de dados do Orca e reinicie.",
         "storageUnavailable": "Seu disco pode estar cheio ou somente leitura. Libere espaço e reinicie o Orca.",
@@ -2352,11 +2352,11 @@
       "userAgent": {
         "title": "Identidade do navegador",
         "descriptionPageKinds": "Defina o user agent de páginas renderizadas aqui, incluindo páginas SSH e remotas definidas como Este dispositivo. Reinicie para aplicar.",
-        "serverPagesNote": "Páginas em Servidor (transmitido) usam a identidade desse servidor; altere-a lá com orca browser identity set.",
+        "serverPagesNote": "Páginas em Servidor (transmitido) usam a identidade desse servidor; altere-a lá com lany browser identity set.",
         "remoteUnsupported": "Gerencie a identidade do navegador no host remoto com a CLI do Orca.",
         "loading": "Carregando…",
         "resetRequired": "Os dados de identidade precisam ser redefinidos explicitamente antes de poderem ser alterados.",
-        "resetRequiredCommand": "Redefina pela linha de comando: orca browser identity set --mode <mode> --reset",
+        "resetRequiredCommand": "Redefina pela linha de comando: lany browser identity set --mode <mode> --reset",
         "optionClean": "Limpo",
         "optionCleanTooltip": "Remove os tokens do Orca e do Electron para corresponder às sessões importadas do Chrome.",
         "optionNative": "Nativo",
@@ -3245,14 +3245,14 @@
       "supportedKeys": "Defina apenas as chaves compatíveis: `scripts` e `setup`.",
       "example": "Exemplo: criar uma worktree em cada repositório (somente nesta máquina)",
       "useExample": "Usar este exemplo",
-      "description": "Execute na pasta compartilhada ao criar um espaço de trabalho. Scripts locais ficam aqui. Sua equipe compartilha o `orca.yaml`.",
+      "description": "Execute na pasta compartilhada ao criar um espaço de trabalho. Scripts locais ficam aqui. Sua equipe compartilha o `lany.yaml`.",
       "supportedArchiveKeys": "Defina apenas as chaves suportadas: `scripts`, `setup` e `archive`.",
       "invalidArchive": "O arquivo existe, mas o Orca não encontrou um script de configuração ou de arquivamento válido."
     },
     "uninstall": {
       "groupTitle": "Desinstalar",
       "title": "Desinstalar o Orca",
-      "searchDescription": "Remover os hooks de agentes, o comando orca, o servidor orca serve e os hooks em hosts SSH.",
+      "searchDescription": "Remover os hooks de agentes, o comando orca, o servidor lany serve e os hooks em hosts SSH.",
       "keywords": {
         "uninstall": "desinstalar",
         "remove": "remover",
@@ -3283,7 +3283,7 @@
       "rows": {
         "hooksIn": "Hooks em {{targets}}",
         "cliCommand": "CLI <cmd>{{name}}</cmd> no seu PATH",
-        "service": "Servidor <cmd>orca serve</cmd>",
+        "service": "Servidor <cmd>lany serve</cmd>",
         "hookScripts": "Scripts de hooks",
         "terminalDaemon": "Processo do terminal em segundo plano"
       },
@@ -3309,7 +3309,7 @@
       "summary": {
         "hooksIn": "hooks em {{targets}}",
         "cliCommand": "a CLI <cmd>{{name}}</cmd>",
-        "service": "o servidor <cmd>orca serve</cmd>",
+        "service": "o servidor <cmd>lany serve</cmd>",
         "terminalDaemon": "o processo do terminal em segundo plano",
         "hookScripts": "scripts de hooks",
         "nothing": "Nada fora do app para remover.",
@@ -4337,7 +4337,7 @@
         "notSet": "Não definido",
         "savedOnThisDevice": "Salvo neste dispositivo",
         "hostEnvPrefix": "Env do host",
-        "yamlSourceBadge": "orca.yaml",
+        "yamlSourceBadge": "lany.yaml",
         "statusReady": "Pronto",
         "statusFailed": "Falhou",
         "setValue": "Definir valor",
@@ -4348,7 +4348,7 @@
         "removePartialHosts": "{{name}} removido, mas não foi possível limpar os valores armazenados em: {{hosts}}",
         "saveFailed": "Não foi possível salvar o segredo {{name}}. Tente novamente.",
         "providerDisconnected": "Desconectado",
-        "declaredInYaml": "Declarado em orca.yaml",
+        "declaredInYaml": "Declarado em lany.yaml",
         "secretsTitle": "Segredos",
         "descriptionShort": "Resolvidos em cada host quando um terminal ou agente é iniciado.",
         "readySummary": "{{ready}} de {{total}} prontos",
@@ -4380,7 +4380,7 @@
         "membersDesc": "Repositórios Git e pastas sem Git incluídos neste projeto",
         "secretsDesc": "Nomes de segredos declarados e vínculos locais do cofre no host",
         "mcpDesc": "Herda servidores MCP globais; alterne sobrescritas para este projeto",
-        "hooksDesc": "Scripts de configuração e arquivamento, orca.yaml e limpeza de espaços de trabalho",
+        "hooksDesc": "Scripts de configuração e arquivamento, lany.yaml e limpeza de espaços de trabalho",
         "workspaceHostsGroup": "Espaço de trabalho e hosts",
         "workspaceHostsGroupDesc": "Checkouts específicos do host, padrões de worktree e preferências locais.",
         "worktreesDesc": "Caminhos compartilhados, predefinições de sparse checkout e formatador",
@@ -7666,13 +7666,13 @@
         },
         "repository": {
           "search": {
-            "bc7e504b8e": ".orca/issue-command",
-            "603c68b68c": "orca.yaml",
+            "bc7e504b8e": ".lany/issue-command",
+            "603c68b68c": "lany.yaml",
             "9dc60d7f6d": "github",
             "ec70364df2": "fluxo de trabalho",
             "66b584bd6c": "comando de issue",
             "2011a6a4f2": "comando de issue do github",
-            "d42d1e49c0": "Comando de issue vinculada baseado em arquivo, configurado via orca.yaml com substituição local opcional.",
+            "d42d1e49c0": "Comando de issue vinculada baseado em arquivo, configurado via lany.yaml com substituição local opcional.",
             "c5e8bdbcbb": "pular por padrão",
             "a69c5cbe90": "executar por padrão",
             "80c490b012": "perguntar",
@@ -7685,10 +7685,10 @@
             "0432d2fb7c": "local",
             "ed269fad69": "origem do comando",
             "19f58d6d89": "avançado",
-            "d141897c90": "Origem do comando e detalhes do orca.yaml.",
+            "d141897c90": "Origem do comando e detalhes do lany.yaml.",
             "cc11699c3d": "Avançado",
             "bf460fded8": "yaml",
-            "9cad92fe77": "hooks do orca.yaml",
+            "9cad92fe77": "hooks do lany.yaml",
             "6b80f7d3c8": "scripts de configurações locais",
             "a1a4c51d58": "comando de arquivamento",
             "fbfd2386e8": "script de arquivamento",
@@ -7926,7 +7926,7 @@
               "2fb24d17db": "Importe cookies do Chrome, Edge ou outros navegadores para que os agentes possam reutilizar seus logins.",
               "cee44fb442": "automação",
               "a57c2172dc": "agente-navegador",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "lany-cli",
               "e5a784bc54": "instalar",
               "9d97446873": "agente",
               "a2d489263e": "skill",
@@ -8213,10 +8213,10 @@
         },
         "RepositoryHooksSection": {
           "af49e2a19e": "O arquivo está presente, mas o Orca não conseguiu encontrar definições válidas de `scripts` ou `issueCommand`.",
-          "39da2ae12f": "orca.yaml",
-          "bbbd6e0bc4": "Origem do comando e orca.yaml",
+          "39da2ae12f": "lany.yaml",
+          "bbbd6e0bc4": "Origem do comando e lany.yaml",
           "c9bc1bfd8f": "Avançado",
-          "610d90fdbd": "Origem do comando e detalhes do orca.yaml.",
+          "610d90fdbd": "Origem do comando e detalhes do lany.yaml.",
           "4084720f47": "Complete {{artifact_url}}",
           "2cc27dc12b": "Substituição opcional por usuário para o comando de issue vinculada.",
           "b91a0f297d": "Scripts locais e compartilhados executados antes de uma worktree ser arquivada.",
@@ -8224,7 +8224,7 @@
           "793dcee97d": "Quando executar",
           "63e1783173": "Escolha o comportamento padrão quando um script de configuração está disponível.",
           "30d555acd2": "Scripts locais e compartilhados executados após a criação de uma nova worktree.",
-          "8567127a40": "Execute ao criar ou arquivar worktrees. Scripts locais ficam neste computador. Sua equipe compartilha o `orca.yaml`.",
+          "8567127a40": "Execute ao criar ou arquivar worktrees. Scripts locais ficam neste computador. Sua equipe compartilha o `lany.yaml`.",
           "5d940bde5c": "Adicionar script local",
           "8c2893fae0": "Executa como um único script de shell. Salvo nesta máquina.",
           "40a446ae16": "- somente para você, nesta máquina",
@@ -8236,7 +8236,7 @@
           "5426ecbdcb": "Scripts locais não serão executados",
           "95a0411b3e": "modelo",
           "175daba180": "Exemplo",
-          "623e0c9f31": "Não foi possível interpretar o `orca.yaml`",
+          "623e0c9f31": "Não foi possível interpretar o `lany.yaml`",
           "07ba35bc68": "Verifique a indentação sob `scripts:`. As chaves de hook devem usar dois espaços, e as linhas de comando devem usar quatro.",
           "787ca433ef": "Defina somente as chaves suportadas: `scripts`, `setup`, `archive` e `issueCommand`.",
           "ecc73d9125": "Compare seu arquivo com o modelo funcional abaixo e copie essa estrutura se necessário.",
@@ -8251,11 +8251,11 @@
           "6f90ebe3fd": "Executado antes de uma worktree ser arquivada ou removida.",
           "a3fc966677": "# ex.: pnpm install cp \"$ORCA_ROOT_PATH/.env\" \"$ORCA_WORKTREE_PATH/.env\"",
           "f0710e1c83": "Executado após a criação de uma nova worktree; instala dependências, copia arquivos de ambiente, executa migrações.",
-          "8561b0665f": "orca.yaml primeiro, depois seus comandos locais.",
-          "0e8b2a520d": "Ignora o orca.yaml; executa somente seus comandos locais.",
+          "8561b0665f": "lany.yaml primeiro, depois seus comandos locais.",
+          "0e8b2a520d": "Ignora o lany.yaml; executa somente seus comandos locais.",
           "83dc78202a": "Somente local",
           "29397e8bbc": "Executa somente os comandos commitados no repositório; ignora comandos locais.",
-          "d88b6ff88f": "Somente orca.yaml",
+          "d88b6ff88f": "Somente lany.yaml",
           "99e3264a49": "Executa a configuração somente quando escolhido.",
           "15debc1fd9": "Pular por padrão",
           "022ba10cf2": "Executa a configuração automaticamente.",
@@ -8267,17 +8267,17 @@
           "d2b3016c20": "compartilhado",
           "4611b78617": "origem do comando",
           "c5a55a2d2e": "avançado",
-          "0ce113fd7b": "Os scripts locais estão salvos, mas a Origem do Script está definida como somente orca.yaml.",
-          "7f78e5eea6": "Os scripts locais estão salvos. O Orca ainda está verificando o orca.yaml antes de poder recomendar qual origem de script usar.",
+          "0ce113fd7b": "Os scripts locais estão salvos, mas a Origem do Script está definida como somente lany.yaml.",
+          "7f78e5eea6": "Os scripts locais estão salvos. O Orca ainda está verificando o lany.yaml antes de poder recomendar qual origem de script usar.",
           "2b6356e744": "Salvo",
           "81057d5f71": "Salvando...",
           "da37d6f10e": "Copiar",
           "3149964b66": "Copiado",
           "waitForSetupBeforeAgent": "Esperar a configuração terminar antes de iniciar o agente",
           "issueCommandDescription": "Substituição opcional. Use <artifactUrl>{{artifact_url}}</artifactUrl> para a URL da issue ou do PR vinculado.",
-          "issueCommandSharedDefault": "Deixe em branco para usar o padrão do repositório de <yaml>orca.yaml</yaml>.",
-          "issueCommandOptionalDefault": "Deixe em branco para usar o padrão do repositório de <yaml>orca.yaml</yaml>, quando existir.",
-          "commandSourceDescription": "Quando houver comandos em <yaml>orca.yaml</yaml> e comandos locais, escolha quais executar.",
+          "issueCommandSharedDefault": "Deixe em branco para usar o padrão do repositório de <yaml>lany.yaml</yaml>.",
+          "issueCommandOptionalDefault": "Deixe em branco para usar o padrão do repositório de <yaml>lany.yaml</yaml>, quando existir.",
+          "commandSourceDescription": "Quando houver comandos em <yaml>lany.yaml</yaml> e comandos locais, escolha quais executar.",
           "issueCommandWslStopped": "A distribuição WSL {{distro}} está parada. Abra um terminal nela para ver ou editar este comando.",
           "bfdb1266ce": "Script de Arquivamento",
           "1c17e751c4": "Quando Executar a Configuração",
@@ -8285,8 +8285,8 @@
           "88c6d1e54a": "Origem do Comando",
           "01bdba296f": "Hooks de Worktree",
           "1ecf0b115a": "Script de Configuração",
-          "yamlDetected": "<yaml>orca.yaml</yaml> detectado",
-          "yamlNotDetected": "Nenhum <yaml>orca.yaml</yaml> detectado",
+          "yamlDetected": "<yaml>lany.yaml</yaml> detectado",
+          "yamlNotDetected": "Nenhum <yaml>lany.yaml</yaml> detectado",
           "yamlNotDetectedDescription": "Adicione um para compartilhar scripts com sua equipe.",
           "copyTemplate": "Copiar modelo",
           "saveIssueCommandFailed": "Falha ao salvar o comando de issue do GitHub."
@@ -9322,7 +9322,7 @@
           "71e5d9feae": "Mostrar no Gerenciador de Arquivos",
           "installDescription": {
             "darwin": "Registrar `orca` em /usr/local/bin.",
-            "linux": "Registrar `orca-ide` em ~/.local/bin.",
+            "linux": "Registrar `lany-ide` em ~/.local/bin.",
             "unsupported": "O registro da CLI ainda não está disponível nesta plataforma.",
             "win32": "Registrar `orca` no seu PATH de usuário."
           }
@@ -9980,7 +9980,7 @@
           "d8216eb22e": "Isso remove o comando de shell do WSL. O Orca em si permanece instalado no Windows.",
           "e49688f67f": "Registrar `{{value0}}` no WSL?",
           "61ac55278e": "Remover `{{value0}}` do WSL?",
-          "7aa456a460": "Registra `orca-ide` em ~/.local/bin dentro do WSL.",
+          "7aa456a460": "Registra `lany-ide` em ~/.local/bin dentro do WSL.",
           "0307677bb9": "Verificando registro da CLI no WSL..."
         },
         "task": {
@@ -10045,7 +10045,7 @@
           "manageKeys": "Gerenciar chaves",
           "addAccess": "Adicionar acesso",
           "setupSkillTitle": "2. Instalar a skill de agente",
-          "setupSkillBody": "Os agentes usam /orca-linear para fazer triagem de issues, publicar atualizações e vincular pull ou merge requests.",
+          "setupSkillBody": "Os agentes usam /lany-linear para fazer triagem de issues, publicar atualizações e vincular pull ou merge requests.",
           "setupVisibleTitle": "3. Mostrar o Linear em Tarefas",
           "setupVisibleBody": "Mantém o Linear no seletor de origens de Tarefas e nos atalhos da barra lateral.",
           "setupTitle": "Checklist de configuração",
@@ -10056,8 +10056,8 @@
           "notesIntro": "Lembretes rápidos depois que o Linear estiver conectado e a skill instalada.",
           "noteLinkedTitle": "Comece a partir de uma issue do Linear",
           "noteLinkedBody": "As ações de ticket funcionam melhor em uma worktree criada a partir de Tarefas, para que a issue permaneça vinculada como contexto.",
-          "noteSlashTitle": "Mencione /orca-linear",
-          "noteSlashBody": "No chat, use /orca-linear (ou peça em linguagem natural) para que o agente carregue a skill naquele turno.",
+          "noteSlashTitle": "Mencione /lany-linear",
+          "noteSlashBody": "No chat, use /lany-linear (ou peça em linguagem natural) para que o agente carregue a skill naquele turno.",
           "noteKeysTitle": "As chaves seguem o runtime",
           "noteKeysBody": "As chaves de API e os espaços de trabalho são armazenados para o runtime ativo.",
           "noteVisibilityTitle": "Ocultar ≠ desconectar",
@@ -10172,7 +10172,7 @@
         },
         "ComputerUsePane": {
           "1735461723": "Permite que agentes inspecionem e operem apps de desktop locais.",
-          "93255aaf18": "Skill Orca Computer Use",
+          "93255aaf18": "Skill Lany Computer Use",
           "45f8e22c2e": "Abrir",
           "d95d1cfab8": "Atualizar",
           "0c29da5805": "Pronto",
@@ -10457,7 +10457,7 @@
           "title": "Origens do catálogo",
           "description": "Repositórios Git que listam plugins",
           "urlLabel": "URL do Git",
-          "urlDescription": "HTTPS ou SSH, com um orca-catalog.json",
+          "urlDescription": "HTTPS ou SSH, com um lany-catalog.json",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Ref do Git",
           "refDescription": "Branch, tag ou commit",
@@ -10546,7 +10546,7 @@
           "gitTab": "URL do Git",
           "localLabel": "Caminho da pasta do plugin",
           "localPlaceholder": "Caminho para uma pasta de plugin",
-          "localHelp": "A pasta com orca-plugin.json",
+          "localHelp": "A pasta com lany-plugin.json",
           "gitLabel": "URL do repositório",
           "gitPlaceholder": "https://github.com/acme/orca-notes",
           "gitHelp": "Cole um link de repositório, release ou tag. Sem #tag ou #commit, o Orca usa a tag de versão mais recente.",
@@ -10683,13 +10683,13 @@
           "copy": "Copiar",
           "copied": "Copiado",
           "recipes": "Receitas",
-          "recipesHelp": "Inicie espaços de trabalho com receitas do orca.yaml ou de plugins ativados.",
+          "recipesHelp": "Inicie espaços de trabalho com receitas do lany.yaml ou de plugins ativados.",
           "checking": "Verificando receitas...",
           "none": "Nenhuma receita encontrada ainda.",
           "cloudVmSkillTitle": "Skill de configuração de VM na Nuvem",
           "cloudVmRefresh": "Atualizar receitas de VM na Nuvem",
           "setUpWithAgent": "Configurar com agente",
-          "setUpWithAgentHint": "Inicia seu agente padrão em {{repo}}. Ele edita o orca.yaml, executa os doctors até passarem e abre um PR.",
+          "setUpWithAgentHint": "Inicia seu agente padrão em {{repo}}. Ele edita o lany.yaml, executa os doctors até passarem e abre um PR.",
           "setUpWithAgentNoRepo": "Adicione um projeto primeiro."
         },
         "automations": {
@@ -10818,7 +10818,7 @@
                 "tickets": "tickets",
                 "issues": "issues",
                 "skill": "skill",
-                "orcaLinear": "orca-linear"
+                "orcaLinear": "lany-linear"
               }
             }
           }
@@ -11035,9 +11035,9 @@
           "restarting": "Reiniciando…",
           "updated": "Atualizado",
           "failed": "Falha na atualização",
-          "nodeServerHelp": "Instale a versão mais nova do Orca no servidor e reinicie o orca serve.",
+          "nodeServerHelp": "Instale a versão mais nova do Orca no servidor e reinicie o lany serve.",
           "updaterNotStartedHelp": "O Orca neste servidor não iniciou o atualizador. Reinicie o Orca no servidor e verifique novamente, ou atualize-o lá.",
-          "headlessServeHelp": "Este servidor executa orca serve sem um supervisor de atualização. Atualize o Orca no servidor e reinicie o serviço.",
+          "headlessServeHelp": "Este servidor executa lany serve sem um supervisor de atualização. Atualize o Orca no servidor e reinicie o serviço.",
           "systemPackageHelp": "Atualize o Orca no servidor com o gerenciador de pacotes dele, por exemplo apt ou dnf para um .deb ou .rpm.",
           "disabledByHostPolicyHelp": "O administrador deste servidor desativou as atualizações do Orca.",
           "devBuildHelp": "Este servidor executa uma versão de desenvolvimento. Atualize-a a partir do checkout do código-fonte.",
@@ -11083,7 +11083,7 @@
           "25b0004fbf": "Terminal ativo",
           "781cb74d22": "Executado a partir de painéis de terminal.",
           "cb02e00202": "Terminal",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "~/.lany/keybindings.json",
           "shortcutUnavailable": "O atalho não está mais disponível.",
           "9a3a3ca03d": "Atalhos de Teclado",
           "errors": {
@@ -11161,7 +11161,7 @@
           "connectedHint": "Espaços de trabalho e chaves são armazenados para o runtime ativo. Você pode adicionar mais acesso quando quiser.",
           "recheck": "Verificar conexão novamente",
           "skillTitle": "Instalar skill de agente do Linear",
-          "skillDescription": "Permita que agentes usem /orca-linear para ler e atualizar tickets e vincular pull ou merge requests.",
+          "skillDescription": "Permita que agentes usem /lany-linear para ler e atualizar tickets e vincular pull ou merge requests.",
           "skillBlocked": "Conecte o Linear primeiro e depois instale a skill para os agentes.",
           "skillPanelTitle": "Skill do Linear",
           "showDescription": "Inclui o Linear no seletor de origens da página Tarefas e nos atalhos da barra lateral."
@@ -11421,19 +11421,19 @@
           "step2RelayDisclosure": "Também usar um caminho local mais rápido"
         },
         "pluginError": {
-          "installManifestMissing": "Nenhum orca-plugin.json legível foi encontrado. Escolha a pasta raiz do plugin.",
-          "installManifestInvalid": "orca-plugin.json é inválido. Peça ao autor do plugin para corrigir o manifesto.",
+          "installManifestMissing": "Nenhum lany-plugin.json legível foi encontrado. Escolha a pasta raiz do plugin.",
+          "installManifestInvalid": "lany-plugin.json é inválido. Peça ao autor do plugin para corrigir o manifesto.",
           "incompatible": "Este plugin requer uma versão diferente do Orca.",
           "installUnsafePath": "O plugin contém um caminho de arquivo ou link simbólico inseguro e não foi instalado.",
           "installLimit": "O plugin excede os limites de tamanho de instalação ou contagem de arquivos do Orca.",
           "installGit": "O Orca não conseguiu obter a revisão Git fixada. Verifique a URL, o #ref, o acesso e a configuração do Git do sistema.",
-          "invalidManifestMissing": "A raiz do plugin está sem o orca-plugin.json. Adicione-o e depois atualize os plugins.",
-          "invalidManifest": "orca-plugin.json é inválido. Corrija-o e depois atualize os plugins.",
+          "invalidManifestMissing": "A raiz do plugin está sem o lany-plugin.json. Adicione-o e depois atualize os plugins.",
+          "invalidManifest": "lany-plugin.json é inválido. Corrija-o e depois atualize os plugins.",
           "installedManifestUnloadable": "Esta versão não pode ser carregada neste Orca. Atualize-a ou reinstale-a.",
           "invalidArtifact": "Um arquivo de worker ou painel declarado está ausente ou é inseguro. Corrija os arquivos do plugin e depois atualize.",
           "consentChanged": "O plugin mudou enquanto você o revisava. Feche esta caixa de diálogo e revise as permissões atualizadas.",
           "installGitMoved": "O repositório mudou depois que o Orca o verificou. Tente novamente.",
-          "installReservedIdentity": "Este plugin usa um nome reservado para plugins oficiais do Orca, que só são instalados pelo catálogo do Orca. Para sua própria cópia ou fork, altere \"id\" em orca-plugin.json para que não comece com \"orca-\" e defina \"publisher\" com o seu próprio nome."
+          "installReservedIdentity": "Este plugin usa um nome reservado para plugins oficiais do Orca, que só são instalados pelo catálogo do Orca. Para sua própria cópia ou fork, altere \"id\" em lany-plugin.json para que não comece com \"orca-\" e defina \"publisher\" com o seu próprio nome."
         },
         "TaskSourceProviderCard": {
           "statusChecking": "Verificando…",
@@ -11491,7 +11491,7 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "Navegue por issues, inicie espaços de trabalho vinculados e atualize tickets com /orca-linear.",
+          "description": "Navegue por issues, inicie espaços de trabalho vinculados e atualize tickets com /lany-linear.",
           "howToUse": "Exemplos de prompts",
           "howToUseDescription": "Clique para copiar um prompt para uma worktree vinculada com a skill do Linear instalada.",
           "manageConnectionHint": "Revise os espaços de trabalho do Linear conectados e as chaves de API em",
@@ -11550,7 +11550,7 @@
           "2b077b5544": "Prompt copiado."
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "As chaves do runtime local são armazenadas em ~/.orca usando armazenamento criptografado do Electron quando disponível.",
+          "d246b2bdb3": "As chaves do runtime local são armazenadas em ~/.lany usando armazenamento criptografado do Electron quando disponível.",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "Chave de API configurada",
           "07ed3e512e": "O áudio é enviado à OpenAI somente quando um modelo de voz da OpenAI é selecionado.",
@@ -11730,7 +11730,7 @@
           "3c4d5e6f7a": "Substitui o padrão do cliente",
           "4d5e6f7a8b": "Herda o padrão do cliente",
           "5e6f7a8b9c": "Redefinir",
-          "6f7a8b9cad": "Use um caminho relativo como .orca/worktrees por projeto ou um caminho absoluto para uma pasta compartilhada."
+          "6f7a8b9cad": "Use um caminho relativo como .lany/worktrees por projeto ou um caminho absoluto para uma pasta compartilhada."
         },
         "agent-awake-copy": {
           "modeTitle": "Manter o computador ativo",
@@ -11864,7 +11864,7 @@
           "f3d989184e": "Zoom Padrão"
         },
         "BrowserUseComputerUseNotice": {
-          "79209b37b9": "O Uso do Computador pode controlar apps locais e usar sessões existentes do navegador. Instale a skill Orca Computer Use e conceda permissões de privacidade no macOS.",
+          "79209b37b9": "O Uso do Computador pode controlar apps locais e usar sessões existentes do navegador. Instale a skill Lany Computer Use e conceda permissões de privacidade no macOS.",
           "333984cf90": "Usar uma sessão de navegador existente",
           "9895ed44de": "Abrir Uso do Computador"
         },
@@ -12206,8 +12206,8 @@
             "unverifiable": "Não concluído: o Orca não conseguiu confirmar o que está em execução neste servidor. Tente novamente quando o host estiver acessível.",
             "migration": "Não concluído: há uma movimentação para este servidor pendente. Retome-a primeiro.",
             "deferred": "Ainda não concluído: o servidor não está pronto para isso. Tente novamente mais tarde.",
-            "stopIncomplete": "Não concluído: o Orca não conseguiu confirmar que o servidor atual foi encerrado, então não iniciou a atualização. Verifique o orcad.log na pasta de instalação do servidor, em ~/.orca-remote no host, antes de tentar novamente.",
-            "rollbackStopIncomplete": "Não concluído: o Orca não conseguiu confirmar que o servidor atual foi encerrado, então não fez a reversão. Verifique o orcad.log na pasta de instalação do servidor, em ~/.orca-remote no host, antes de tentar novamente.",
+            "stopIncomplete": "Não concluído: o Orca não conseguiu confirmar que o servidor atual foi encerrado, então não iniciou a atualização. Verifique o lanyd.log na pasta de instalação do servidor, em ~/.lany-remote no host, antes de tentar novamente.",
+            "rollbackStopIncomplete": "Não concluído: o Orca não conseguiu confirmar que o servidor atual foi encerrado, então não fez a reversão. Verifique o lanyd.log na pasta de instalação do servidor, em ~/.lany-remote no host, antes de tentar novamente.",
             "failed": "O Orca não conseguiu concluir esta ação no servidor. Tente novamente.",
             "wslMoveRunning": "Não concluído: um projeto está sendo movido para este servidor. O Orca o atualiza quando a movimentação terminar.",
             "recoveryRequired": "Não concluído: uma atualização ou parada interrompida está bloqueando este host. Use Recuperar ou Cancelar parada, se o Orca oferecer, e tente novamente.",
@@ -12262,7 +12262,7 @@
           "behindNoTemplate": "Executa uma versão do servidor Orca que este aplicativo não consegue atualizar; esta compilação não tem um servidor para este host.",
           "behindMigrating": "Executa o servidor Orca, que será atualizado após a movimentação dos projetos terminar.",
           "behindCheckFailed": "Executa o servidor Orca; o Orca não conseguiu verificar se a versão está desatualizada em relação a este aplicativo.",
-          "runtimeNoexec": "Este host não permite executar programas em ~/.orca-remote, então o Orca não consegue iniciar o servidor lá. Isso geralmente significa que a pasta pessoal está montada com noexec. Peça ao administrador do host para permitir a execução de programas lá e conecte novamente.",
+          "runtimeNoexec": "Este host não permite executar programas em ~/.lany-remote, então o Orca não consegue iniciar o servidor lá. Isso geralmente significa que a pasta pessoal está montada com noexec. Peça ao administrador do host para permitir a execução de programas lá e conecte novamente.",
           "setupContactLost": "O Orca perdeu contato com este host ao configurar o servidor. Nada foi interrompido no host. Conecte novamente para continuar.",
           "nodeDownloadBlocked": "Nem este computador nem este host conseguiram baixar o Node.js, necessário para o servidor Orca. Use um espelho do Node.js ou verifique a rede nas duas máquinas.",
           "nodeDownloadBlockedNoMirror": "Nem este computador nem este host conseguiram baixar o Node.js, necessário para o servidor Orca. Verifique a rede ou o proxy nas duas máquinas e conecte novamente.",
@@ -12435,7 +12435,7 @@
           "success": "Pareado novamente com {{name}}",
           "failed": "Falha ao parear novamente",
           "descriptionShareComputer": "{{name}} não aceita mais este computador. Em {{name}}, abra Configurações → Servidores Orca remotos → Compartilhar este computador, crie um link para outro Orca e cole-o aqui.",
-          "accessLinkHelp": "Em um servidor sem tela, execute `orca pair` lá para obter um link."
+          "accessLinkHelp": "Em um servidor sem tela, execute `lany pair` lá para obter um link."
         },
         "usageCredentialHost": {
           "outdated": "Atualize o Orca em {{host}} para salvar esta chave lá.",
@@ -15170,8 +15170,8 @@
           "automationRunMissing": "Histórico de execução não está mais disponível.",
           "automationAvailabilityUnavailable": "Não foi possível verificar a disponibilidade da automação.",
           "cliHeader": "CLI do Orca",
-          "cliCreatedFromAgent": "Criado por um agente via `orca worktree create`",
-          "cliCreatedFromShell": "Criado via `orca worktree create`",
+          "cliCreatedFromAgent": "Criado por um agente via `lany worktree create`",
+          "cliCreatedFromShell": "Criado via `lany worktree create`",
           "cliStartupAgent": "Iniciado com {{value0}}",
           "cliCreated": "Criado pela CLI do Orca",
           "linkedJira": "Jira {{value0}} vinculado"
@@ -15458,7 +15458,7 @@
           "fdbc6cb064": "Script de configuração detectado",
           "822ff300ad": "Descartar",
           "5bfd5c8779": "Descartar scripts de configuração",
-          "ignoresSharedSetup": "Este repositório ignora scripts de configuração compartilhados de <yaml>orca.yaml</yaml>. Adicione um comando local ou altere a origem em Configurações.",
+          "ignoresSharedSetup": "Este repositório ignora scripts de configuração compartilhados de <yaml>lany.yaml</yaml>. Adicione um comando local ou altere a origem em Configurações.",
           "reviewSetupScript": "Revisar script de configuração",
           "7275f674cc": "Configuração detectada",
           "detectedFromSource": "Detectado em <file>{{source}}</file>",
@@ -15679,19 +15679,19 @@
           "archiveRunTitle": "Executar o script de arquivamento de {{repo}}?",
           "issueCommandRunTitle": "Executar o comando de issue de {{repo}}?",
           "vmRecipeRunTitle": "Executar a receita de VM de {{repo}}?",
-          "setupChangedBody": "<code>orca.yaml</code> mudou desde sua última aprovação. Revise novamente antes da execução ao criar este espaço de trabalho.",
-          "archiveChangedBody": "<code>orca.yaml</code> mudou desde sua última aprovação. Revise novamente antes da execução ao remover este espaço de trabalho.",
-          "issueCommandChangedBody": "<code>orca.yaml</code> mudou desde sua última aprovação. Revise novamente antes da execução ao iniciar este espaço de trabalho com uma issue vinculada.",
-          "vmRecipeChangedBody": "<code>orca.yaml</code> mudou desde sua última aprovação. Revise novamente antes da execução que antecede o provisionamento de uma VM.",
-          "setupRunBody": "O <code>orca.yaml</code> deste repositório é executado na sua máquina ao criar este espaço de trabalho. Execute somente se você confiar em <repo/>.",
-          "setupRunOnHostBody": "O <code>orca.yaml</code> deste repositório é executado em <host/> ao criar este espaço de trabalho. Execute somente se você confiar em <repo/>.",
-          "archiveRunBody": "O <code>orca.yaml</code> deste repositório é executado na sua máquina ao remover este espaço de trabalho. Execute somente se você confiar em <repo/>.",
-          "archiveRunOnHostBody": "O <code>orca.yaml</code> deste repositório é executado em <host/> ao remover este espaço de trabalho. Execute somente se você confiar em <repo/>.",
-          "archiveSharedFolderRunBody": "Todos os espaços de trabalho deste projeto compartilham a pasta <folder/>. O script de arquivamento do <code>orca.yaml</code> deste projeto é executado nela ao remover este espaço de trabalho. Execute somente se você confiar em <repo/>.",
-          "archiveSharedFolderChangedBody": "<code>orca.yaml</code> mudou desde sua última aprovação. Todos os espaços de trabalho deste projeto compartilham a pasta <folder/>, e o script de arquivamento é executado nela ao remover este espaço de trabalho.",
-          "issueCommandRunBody": "O <code>orca.yaml</code> deste repositório é executado na sua máquina ao iniciar este espaço de trabalho com uma issue vinculada. Execute somente se você confiar em <repo/>.",
-          "issueCommandRunOnHostBody": "O <code>orca.yaml</code> deste repositório é executado em <host/> ao iniciar este espaço de trabalho com uma issue vinculada. Execute somente se você confiar em <repo/>.",
-          "vmRecipeRunBody": "O <code>orca.yaml</code> deste repositório é executado na sua máquina antes de provisionar uma VM. Execute somente se você confiar em <repo/>.",
+          "setupChangedBody": "<code>lany.yaml</code> mudou desde sua última aprovação. Revise novamente antes da execução ao criar este espaço de trabalho.",
+          "archiveChangedBody": "<code>lany.yaml</code> mudou desde sua última aprovação. Revise novamente antes da execução ao remover este espaço de trabalho.",
+          "issueCommandChangedBody": "<code>lany.yaml</code> mudou desde sua última aprovação. Revise novamente antes da execução ao iniciar este espaço de trabalho com uma issue vinculada.",
+          "vmRecipeChangedBody": "<code>lany.yaml</code> mudou desde sua última aprovação. Revise novamente antes da execução que antecede o provisionamento de uma VM.",
+          "setupRunBody": "O <code>lany.yaml</code> deste repositório é executado na sua máquina ao criar este espaço de trabalho. Execute somente se você confiar em <repo/>.",
+          "setupRunOnHostBody": "O <code>lany.yaml</code> deste repositório é executado em <host/> ao criar este espaço de trabalho. Execute somente se você confiar em <repo/>.",
+          "archiveRunBody": "O <code>lany.yaml</code> deste repositório é executado na sua máquina ao remover este espaço de trabalho. Execute somente se você confiar em <repo/>.",
+          "archiveRunOnHostBody": "O <code>lany.yaml</code> deste repositório é executado em <host/> ao remover este espaço de trabalho. Execute somente se você confiar em <repo/>.",
+          "archiveSharedFolderRunBody": "Todos os espaços de trabalho deste projeto compartilham a pasta <folder/>. O script de arquivamento do <code>lany.yaml</code> deste projeto é executado nela ao remover este espaço de trabalho. Execute somente se você confiar em <repo/>.",
+          "archiveSharedFolderChangedBody": "<code>lany.yaml</code> mudou desde sua última aprovação. Todos os espaços de trabalho deste projeto compartilham a pasta <folder/>, e o script de arquivamento é executado nela ao remover este espaço de trabalho.",
+          "issueCommandRunBody": "O <code>lany.yaml</code> deste repositório é executado na sua máquina ao iniciar este espaço de trabalho com uma issue vinculada. Execute somente se você confiar em <repo/>.",
+          "issueCommandRunOnHostBody": "O <code>lany.yaml</code> deste repositório é executado em <host/> ao iniciar este espaço de trabalho com uma issue vinculada. Execute somente se você confiar em <repo/>.",
+          "vmRecipeRunBody": "O <code>lany.yaml</code> deste repositório é executado na sua máquina antes de provisionar uma VM. Execute somente se você confiar em <repo/>.",
           "newSetupScript": "Novo script de configuração",
           "setupScript": "Script de configuração",
           "newArchiveScript": "Novo script de arquivamento",
@@ -15707,12 +15707,12 @@
           "initializeRunTitle": "Executar o script initialize de {{repo}}?",
           "refreshRunTitle": "Executar o script refresh de {{repo}}?",
           "commandsRunTitle": "Executar comando do projeto de {{repo}}?",
-          "initializeChangedBody": "<code>orca.yaml</code> mudou desde a sua última aprovação. Revise novamente antes de inicializar um novo checkout.",
-          "refreshChangedBody": "<code>orca.yaml</code> mudou desde a sua última aprovação. Revise novamente antes de atualizar este checkout.",
-          "commandsChangedBody": "<code>orca.yaml</code> mudou desde a sua última aprovação. Revise novamente antes de executar comandos do projeto.",
-          "initializeRunBody": "O <code>orca.yaml</code> deste repositório inicializa novos checkouts na sua máquina. Execute apenas se você confiar em <repo/>.",
-          "refreshRunBody": "O <code>orca.yaml</code> deste repositório atualiza checkouts na sua máquina. Execute apenas se você confiar em <repo/>.",
-          "commandsRunBody": "O <code>orca.yaml</code> deste repositório define comandos que são executados na sua máquina. Execute apenas se você confiar em <repo/>.",
+          "initializeChangedBody": "<code>lany.yaml</code> mudou desde a sua última aprovação. Revise novamente antes de inicializar um novo checkout.",
+          "refreshChangedBody": "<code>lany.yaml</code> mudou desde a sua última aprovação. Revise novamente antes de atualizar este checkout.",
+          "commandsChangedBody": "<code>lany.yaml</code> mudou desde a sua última aprovação. Revise novamente antes de executar comandos do projeto.",
+          "initializeRunBody": "O <code>lany.yaml</code> deste repositório inicializa novos checkouts na sua máquina. Execute apenas se você confiar em <repo/>.",
+          "refreshRunBody": "O <code>lany.yaml</code> deste repositório atualiza checkouts na sua máquina. Execute apenas se você confiar em <repo/>.",
+          "commandsRunBody": "O <code>lany.yaml</code> deste repositório define comandos que são executados na sua máquina. Execute apenas se você confiar em <repo/>.",
           "newInitializeScript": "Novo script initialize",
           "initializeScript": "Script initialize",
           "newRefreshScript": "Novo script refresh",
@@ -18046,7 +18046,7 @@
           "runUsageSummaryTokens_one": "{{cost}} (est.) · {{tokens}} token",
           "runUsageSummaryTokens_other": "{{cost}} (est.) · {{tokens}} tokens",
           "runUsageSummaryTokens_many": "{{cost}} (est.) · {{tokens}} tokens",
-          "setupSkippedChanged": "A configuração não foi executada: a branch desta execução tem comandos de configuração do orca.yaml diferentes dos aprovados quando a automação foi salva. Salve a automação novamente para revisar os comandos atuais."
+          "setupSkippedChanged": "A configuração não foi executada: a branch desta execução tem comandos de configuração do lany.yaml diferentes dos aprovados quando a automação foi salva. Salve a automação novamente para revisar os comandos atuais."
         },
         "hostStatus": {
           "authority": {
@@ -20860,7 +20860,7 @@
           "cliBadge": "CLI",
           "localBadge": "Este computador",
           "relayBadge": "Relay",
-          "cliBody": "Criado pela linha de comando neste computador. Revogue-o se você não executou <code>orca pair</code>.",
+          "cliBody": "Criado pela linha de comando neste computador. Revogue-o se você não executou <code>lany pair</code>.",
           "pairedLoopbackBody": "{{deviceName}} conectou-se a partir deste computador. Revogue o acesso se você não esperava isso.",
           "pairedPublicBody": "{{deviceName}} conectou-se de uma rede externa. Revogue o acesso se você não esperava isso.",
           "pairedRelayBody": "{{deviceName}} conectou-se via Orca Relay.",
@@ -21730,12 +21730,12 @@
         "dccd26d4e4": "Escolher projeto",
         "d6b0a96f32": "Adicionar projeto",
         "969a8bff66": "Projeto",
-        "23bb365554": "orca.yaml",
+        "23bb365554": "lany.yaml",
         "a239038146": "Erro de conexão SSH",
         "9a70e4859e": "Escolha se deseja executar a configuração antes de criar este espaço de trabalho.",
         "803b7fe72f": "Verificando a configuração de setup...",
         "92e34f0311": "configurações locais",
-        "326a578923": "orca.yaml + local",
+        "326a578923": "lany.yaml + local",
         "ac3748dcda": "Criar A Partir De",
         "f660aa1454": "Conectando",
         "runOn": "Executar em",
@@ -22247,7 +22247,7 @@
           },
           "MobileEmulatorAgentSetupGuideSteps": {
             "21f5687c07": "Skill da CLI do Orca",
-            "64fb057667": "Ensina aos agentes os comandos orca emulator para esta worktree."
+            "64fb057667": "Ensina aos agentes os comandos lany emulator para esta worktree."
           },
           "MobileEmulatorTabIntroCallout": {
             "1924982130": "Descartar",
@@ -27321,20 +27321,20 @@
       },
       "RepositoryHooksSection": {
         "approveOrcaYaml": "Aprovar",
-        "approveOrcaYamlAria": "Aprovar scripts do orca.yaml",
+        "approveOrcaYamlAria": "Aprovar scripts do lany.yaml",
         "keywordApproval": "aprovação",
         "keywordApprove": "aprovar",
         "keywordRevoke": "revogar",
         "keywordTrust": "confiança",
         "orcaYamlApprovalDescription": "Aprove os scripts compartilhados do repositório para que possam ser executados sem pedir confirmação.",
-        "orcaYamlApprovalTitle": "Scripts do orca.yaml",
+        "orcaYamlApprovalTitle": "Scripts do lany.yaml",
         "orcaYamlApproved": "Aprovado",
         "orcaYamlNeedsApproval": "Requer aprovação",
         "revokeOrcaYamlApproval": "Revogar",
-        "revokeOrcaYamlApprovalAria": "Revogar a aprovação dos scripts do orca.yaml",
+        "revokeOrcaYamlApprovalAria": "Revogar a aprovação dos scripts do lany.yaml",
         "folderRunPolicyDescription": "Comportamento padrão quando um novo espaço de trabalho é criado.",
         "folderTitle": "Hooks do espaço de trabalho",
-        "folderDescription": "Execute na pasta compartilhada ao criar ou remover um espaço de trabalho. Scripts locais ficam aqui. Sua equipe compartilha o `orca.yaml`.",
+        "folderDescription": "Execute na pasta compartilhada ao criar ou remover um espaço de trabalho. Scripts locais ficam aqui. Sua equipe compartilha o `lany.yaml`.",
         "folderSetupDescription": "Scripts locais e compartilhados executados depois que um novo espaço de trabalho é criado.",
         "folderArchiveDescription": "Scripts locais e compartilhados executados antes de um espaço de trabalho ser removido.",
         "folderSetupFieldDescription": "Executado depois que um novo espaço de trabalho é criado; crie worktrees filhas, instale dependências, copie arquivos env.",
@@ -27673,7 +27673,7 @@
         "server": {
           "sectionDescription": "A conta do Orca com a qual {{host}} é executado, para Slack, GitHub, Linear e webhooks dos bots dele.",
           "unread": "Não é possível ler a conta do Orca de {{host}}. Atualize ou reconecte {{host}}.",
-          "signInThere": "Execute `orca auth login` em {{host}} para conectá-lo.",
+          "signInThere": "Execute `lany auth login` em {{host}} para conectá-lo.",
           "wslConnecting": "Conectando a {{host}}…",
           "wslNotConnected": "Conecte {{host}} em Configurações → Servidores Orca remotos para ver ou entrar na conta do Orca dele."
         }
@@ -27813,8 +27813,8 @@
         "askRunSetup": "Executar a configuração agora?",
         "askRunDefaultTabs": "Executar os comandos das abas padrão agora?",
         "askRunSetupAndDefaultTabs": "Executar a configuração e os comandos das abas padrão agora?",
-        "yamlSource": "orca.yaml",
-        "bothSources": "orca.yaml + local",
+        "yamlSource": "lany.yaml",
+        "bothSources": "lany.yaml + local",
         "localSource": "configurações locais"
       },
       "setupCheckFailed": "Não foi possível verificar a configuração de instalação. Tente novamente."
@@ -28198,7 +28198,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "Para parear um telefone com este servidor, abra um terminal e execute `orca pair --mobile`."
+        "pairFromTerminal": "Para parear um telefone com este servidor, abra um terminal e execute `lany pair --mobile`."
       }
     }
   },
@@ -28974,17 +28974,17 @@
     },
     "setupTerminalTitle": "Configuração",
     "setupTrust": {
-      "createdBranchSkipped": "A configuração não foi executada: a branch deste espaço de trabalho tem comandos de configuração no orca.yaml diferentes daqueles que você aprovou.",
+      "createdBranchSkipped": "A configuração não foi executada: a branch deste espaço de trabalho tem comandos de configuração no lany.yaml diferentes daqueles que você aprovou.",
       "runFailed": "Não foi possível iniciar a configuração.",
-      "changedAgain": "A configuração não foi executada: o orca.yaml deste espaço de trabalho mudou de novo desde que você o revisou.",
+      "changedAgain": "A configuração não foi executada: o lany.yaml deste espaço de trabalho mudou de novo desde que você o revisou.",
       "hostUnsupported": "Aprovado. Atualize o Orca no host do espaço de trabalho para executar a configuração em um espaço de trabalho existente.",
       "reviewAction": "Revisar configuração",
       "branchDiffersTitle": "A branch deste espaço de trabalho tem comandos de configuração diferentes",
-      "branchDiffersBody": "O espaço de trabalho foi criado, mas a configuração não foi executada: o <code>orca.yaml</code> da branch é diferente do que você aprovou. Execute estes comandos para este espaço de trabalho somente se você confiar em <repo/>.",
+      "branchDiffersBody": "O espaço de trabalho foi criado, mas a configuração não foi executada: o <code>lany.yaml</code> da branch é diferente do que você aprovou. Execute estes comandos para este espaço de trabalho somente se você confiar em <repo/>.",
       "branchSetupScript": "Script de configuração da branch",
       "runOnce": "Executar uma vez",
       "alwaysTrust": "Sempre confiar",
-      "alwaysTrustScope": "Sempre confiar executa as alterações futuras do <code>orca.yaml</code> em <repo/> sem perguntar."
+      "alwaysTrustScope": "Sempre confiar executa as alterações futuras do <code>lany.yaml</code> em <repo/> sem perguntar."
     },
     "delete": {
       "loss": {
@@ -29060,8 +29060,8 @@
     "archiveTrust": {
       "deletedApproveTitle": "Aprovar o script de arquivamento de {{repo}}?",
       "deletedApproveBody": "O espaço de trabalho foi excluído sem executar o script. Aprove o script para que ele possa ser executado ao remover espaços de trabalho no futuro. Aprove somente se você confiar em <repo/>.",
-      "inspectionFailed": "Não foi possível carregar orca.yaml para aprovação.",
-      "inspectionFailedDescription": "Verifique se o host do repositório está acessível e se o arquivo orca.yaml é válido. Depois, tente novamente."
+      "inspectionFailed": "Não foi possível carregar lany.yaml para aprovação.",
+      "inspectionFailedDescription": "Verifique se o host do repositório está acessível e se o arquivo lany.yaml é válido. Depois, tente novamente."
     },
     "archiveWarning": {
       "orManualHowToRun": "Você também pode executar o script de arquivamento manualmente a partir do repositório.",
@@ -29074,9 +29074,9 @@
       "checkoutMissingHowToRun": "Execute o script de arquivamento manualmente a partir do repositório se a limpeza ainda for necessária.",
       "hostUnsupported": "O script de arquivamento não foi executado: o host do espaço de trabalho precisa de uma atualização para executar scripts de arquivamento.",
       "hostUnsupportedHowToRun": "Atualize o Orca no host do espaço de trabalho ou execute o script de arquivamento manualmente a partir do repositório.",
-      "unapproved": "O script de arquivamento não foi executado: orca.yaml ainda não foi aprovado.",
+      "unapproved": "O script de arquivamento não foi executado: lany.yaml ainda não foi aprovado.",
       "reviewHowToRun": "Revise em Configurações do projeto › Hooks ou execute o script de arquivamento manualmente a partir do repositório.",
-      "trustCheckFailed": "O script de arquivamento não foi executado: o Orca não conseguiu verificar a confiança de orca.yaml antes da exclusão.",
+      "trustCheckFailed": "O script de arquivamento não foi executado: o Orca não conseguiu verificar a confiança de lany.yaml antes da exclusão.",
       "undecided": "O script de arquivamento não foi executado: a aprovação do hook não foi concluída antes da exclusão.",
       "notAttempted": "O script de arquivamento não foi executado: não foi tentado durante a exclusão.",
       "openSettings": "Configurações do projeto"
@@ -29415,9 +29415,9 @@
       "teamUpdatePolicy": "Sua equipe gerencia as atualizações do Orca.",
       "restartToInstallFailedMac": "Não foi possível reiniciar para instalar a atualização. Encerre e abra o Orca novamente, depois tente de novo.",
       "installerStartFailed": "Não foi possível iniciar o instalador da atualização. O Orca continua aberto.",
-      "runningInstancesCheckFailed": "Não foi possível verificar se há outras instâncias do Orca em execução. O Orca continua aberto. Tente novamente. Se a verificação continuar falhando, feche as outras instâncias do Orca e os servidores orca serve em segundo plano e encerre o Orca para instalar a atualização ao sair. Reabra o Orca depois.",
+      "runningInstancesCheckFailed": "Não foi possível verificar se há outras instâncias do Orca em execução. O Orca continua aberto. Tente novamente. Se a verificação continuar falhando, feche as outras instâncias do Orca e os servidores lany serve em segundo plano e encerre o Orca para instalar a atualização ao sair. Reabra o Orca depois.",
       "serveRestartPrepareFailed": "Não foi possível preparar a reinicialização supervisionada do servidor. O Orca continua em execução.",
-      "serveNotSupervised": "Este processo orca serve não foi iniciado por um supervisor compatível com atualizações. Mantenha-o em execução e atualize o Orca pelo gerenciador de serviços.",
+      "serveNotSupervised": "Este processo lany serve não foi iniciado por um supervisor compatível com atualizações. Mantenha-o em execução e atualize o Orca pelo gerenciador de serviços.",
       "serveUpdateIncomplete": "A atualização do servidor não foi concluída: {{reason}}",
       "rateLimitedInMinutes_many": "Limite de taxa do GitHub atingido. Tente novamente em cerca de {{count}} minutos.",
       "rateLimitedInMinutesSignedOut_many": "Limite de taxa do GitHub atingido. Tente novamente em cerca de {{count}} minutos ou execute `gh auth login` para que o Orca possa usar o limite maior da sua conta."
@@ -30009,13 +30009,13 @@
       "newerSchema": "Este perfil foi salvo por uma versão mais recente do Orca. Abra-o com essa versão ou uma posterior. Seu perfil não foi alterado.",
       "revisionConflict": "O perfil ativo foi alterado enquanto o Orca iniciava. Feche os outros processos do Orca que usam este perfil e reinicie o Orca.",
       "writerUnavailable": "O Orca não conseguiu iniciar o salvamento do perfil. Reinicie o Orca; se o problema continuar, repare ou reinstale esta compilação.",
-      "walDirectorySettings": "Defina {{cliSetting}} para a CLI do Orca ou {{serverSetting}} se iniciar o orcad diretamente.",
+      "walDirectorySettings": "Defina {{cliSetting}} para a CLI do Orca ou {{serverSetting}} se iniciar o lanyd diretamente.",
       "walLocalDirectory": "Use um diretório privado com permissão de gravação em um disco local persistente. Se o diretório estiver vazio, um novo perfil será criado.",
       "walSharedMemoryUnavailable": "O Orca não conseguiu usar a memória compartilhada do WAL do SQLite em {{directory}}.",
       "walUnsupportedMounts": "Isso pode ocorrer em montagens NFS, SMB, SSHFS ou outras montagens FUSE e não significa que o banco de dados esteja corrompido.",
       "publicationUnavailable": "O Orca não conseguiu salvar o estado do perfil com segurança em {{directory}}.",
       "publicationNeedsHardLinks": "Este local precisa oferecer suporte a links físicos, e o Orca precisa de permissão para criá-los.",
-      "publicationMoveData": "Feche o Orca e o orcad antes de verificar as permissões da pasta ou mover todo o diretório de dados do Orca para um sistema de arquivos local gravável que ofereça suporte a links físicos, como APFS, NTFS ou ext4.",
+      "publicationMoveData": "Feche o Orca e o lanyd antes de verificar as permissões da pasta ou mover todo o diretório de dados do Orca para um sistema de arquivos local gravável que ofereça suporte a links físicos, como APFS, NTFS ou ext4.",
       "publicationKeepFiles": "Mantenha o diretório original e todos os arquivos de recuperação."
     }
   },
@@ -30146,14 +30146,14 @@
     "remoteServerPairingErrors": {
       "invalidPairingCode": "Código de pareamento inválido. Era esperada uma URL orca://pair?... ou dados de pareamento sem URL.",
       "selfPairingCode": "Este código de pareamento é desta própria instância do Orca. Gere o código no outro computador.",
-      "managedDeployment": "O Orca executa este servidor para você em um host SSH; o pareamento não pode ser substituído nem removido aqui. Para desativá-lo, execute `orca environment stop --environment <name> --yes` ou use Configurações > Orca nos seus hosts SSH; se o host não existir mais, execute `orca environment forget --environment <name> --yes`.",
-      "wslHostDeployment": "O Orca executa este servidor para você em uma distribuição WSL; o pareamento não pode ser substituído nem removido aqui. Remova o host WSL no Orca ou execute `orca environment forget --environment <name> --yes` para removê-lo sem entrar em contato com a distribuição.",
+      "managedDeployment": "O Orca executa este servidor para você em um host SSH; o pareamento não pode ser substituído nem removido aqui. Para desativá-lo, execute `lany environment stop --environment <name> --yes` ou use Configurações > Orca nos seus hosts SSH; se o host não existir mais, execute `lany environment forget --environment <name> --yes`.",
+      "wslHostDeployment": "O Orca executa este servidor para você em uma distribuição WSL; o pareamento não pode ser substituído nem removido aqui. Remova o host WSL no Orca ou execute `lany environment forget --environment <name> --yes` para removê-lo sem entrar em contato com a distribuição.",
       "sshAccessChangePending": "A alteração do acesso SSH deste servidor não foi concluída. Tente novamente ou cancele em Configurações > Servidores Orca Remotos > Acesso SSH para servidores pareados antes de substituir o pareamento ou remover o servidor.",
       "sshAccessLinked": "Desvincule o acesso SSH deste servidor em Configurações > Servidores Orca Remotos > Acesso SSH para servidores pareados antes de substituir o pareamento ou removê-lo.",
       "alreadyPairedCloudWorkspace": "Este servidor já está pareado como \"{{name}}\". Ele pertence a um espaço de trabalho na nuvem, que o pareia novamente ao ser retomado.",
       "alreadyPairedCloudIdentity": "Este servidor já está pareado como \"{{name}}\". O servidor do espaço de trabalho na nuvem reutiliza a identidade desse servidor, por isso não foi salvo.",
       "alreadyPairedWslHost": "Este servidor já está pareado como \"{{name}}\". O Orca o gerencia como um host WSL, por isso o pareamento não pode ser substituído aqui.",
-      "alreadyPairedManagedDeployment": "Este servidor já está pareado como \"{{name}}\". O Orca executa este servidor para você em um host SSH; o pareamento não pode ser substituído nem removido aqui. Para desativá-lo, execute `orca environment stop --environment <name> --yes` ou use Configurações > Orca nos seus hosts SSH; se o host não existir mais, execute `orca environment forget --environment <name> --yes`.",
+      "alreadyPairedManagedDeployment": "Este servidor já está pareado como \"{{name}}\". O Orca executa este servidor para você em um host SSH; o pareamento não pode ser substituído nem removido aqui. Para desativá-lo, execute `lany environment stop --environment <name> --yes` ou use Configurações > Orca nos seus hosts SSH; se o host não existir mais, execute `lany environment forget --environment <name> --yes`.",
       "alreadyPairedSshAccessChangePending": "Este servidor já está pareado como \"{{name}}\". A alteração do acesso SSH deste servidor não foi concluída. Tente novamente ou cancele em Configurações > Servidores Orca Remotos > Acesso SSH para servidores pareados antes de substituir o pareamento ou remover o servidor.",
       "alreadyPairedSshAccessLinked": "Este servidor já está pareado como \"{{name}}\". Desvincule o acesso SSH deste servidor em Configurações > Servidores Orca Remotos > Acesso SSH para servidores pareados antes de substituir o pareamento ou removê-lo.",
       "alreadyPairedAddAgain": "Este servidor já está pareado como \"{{name}}\". Para atualizar a conexão, adicione-o novamente em Configurações > Servidores Orca Remotos.",
@@ -30744,13 +30744,13 @@
     },
     "setupTrust": {
       "reviewTitle": "Aprovar os novos comandos de configuração desta automação?",
-      "reviewBody": "Uma execução pulou a configuração porque os comandos de configuração no <code>orca.yaml</code> da branch mudaram. Ao aprovar, as próximas execuções usarão esses comandos. Aprove apenas se você confia em <repo/>.",
+      "reviewBody": "Uma execução pulou a configuração porque os comandos de configuração no <code>lany.yaml</code> da branch mudaram. Ao aprovar, as próximas execuções usarão esses comandos. Aprove apenas se você confia em <repo/>.",
       "approved": "Configuração aprovada. As próximas execuções desta automação vão executá-la.",
-      "skippedSinceApproved": "A configuração não foi executada nesta execução porque os comandos de configuração no orca.yaml da branch mudaram. Eles já foram aprovados, então as próximas execuções vão executá-los.",
-      "skippedReview": "A configuração não foi executada: a branch desta execução tem comandos de configuração no orca.yaml diferentes dos aprovados para esta automação. Revise-os para que as próximas execuções executem a configuração.",
+      "skippedSinceApproved": "A configuração não foi executada nesta execução porque os comandos de configuração no lany.yaml da branch mudaram. Eles já foram aprovados, então as próximas execuções vão executá-los.",
+      "skippedReview": "A configuração não foi executada: a branch desta execução tem comandos de configuração no lany.yaml diferentes dos aprovados para esta automação. Revise-os para que as próximas execuções executem a configuração.",
       "reviewAction": "Revisar configuração",
       "listSkipped": "Configuração pulada",
-      "listSkippedTitle": "A última execução pulou a configuração porque os comandos de configuração no orca.yaml da branch mudaram. Revise-os no menu de ações."
+      "listSkippedTitle": "A última execução pulou a configuração porque os comandos de configuração no lany.yaml da branch mudaram. Revise-os no menu de ações."
     },
     "botTarget": {
       "hostNeedsUpdate": "Atualize o servidor Orca em {host} para que os bots dele possam ter automações.",
@@ -31149,7 +31149,7 @@
       "suspendExitedWithoutCode": "A suspensão terminou com um código desconhecido.",
       "resumeExited": "A retomada terminou com o código {{exitCode}}.",
       "resumeExitedWithoutCode": "A retomada terminou com um código desconhecido.",
-      "recipeTimedOut": "A etapa {{mode}} da receita não terminou em {{timeout}}, então o Orca a interrompeu. Verifique a saída da receita ou aumente timeoutSeconds no orca.yaml se ela precisar de mais tempo.",
+      "recipeTimedOut": "A etapa {{mode}} da receita não terminou em {{timeout}}, então o Orca a interrompeu. Verifique a saída da receita ou aumente timeoutSeconds no lany.yaml se ela precisar de mais tempo.",
       "provisionInterrupted": "O Orca parou enquanto esta VM estava sendo criada. Destrua-a para liberar os recursos do provedor."
     }
   },
@@ -32057,7 +32057,7 @@
       "wslSetup": {
         "waiting": "Aguardando {{distro}}…",
         "starting": "Iniciando {{distro}}",
-        "installing": "Instalando o servidor do Orca em ~/.orca-remote",
+        "installing": "Instalando o servidor do Orca em ~/.lany-remote",
         "connecting": "Conectando",
         "findingAgents": "Procurando agentes em {{distro}}",
         "installingHint": "Na primeira vez, também baixa o runtime Node para Linux.",

@@ -1,5 +1,5 @@
 import type { Plugin } from 'vite'
-import { createInheritedOrcaIdentityDropBanner } from './inherited-orca-identity-banner'
+import { createInheritedOrcaIdentityDropBanner } from './inherited-lany-identity-banner'
 
 const MAIN_RUNTIME_FILE_NAME = 'main-runtime.js'
 const MAIN_RUNTIME_MAP_FILE_NAME = `${MAIN_RUNTIME_FILE_NAME}.map`

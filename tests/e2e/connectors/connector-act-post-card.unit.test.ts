@@ -7,7 +7,7 @@ import { main } from '../../../src/cli/index'
 import { RuntimeRpcFailureError } from '../../../src/cli/runtime/connection/types'
 import type { StructuredAgentSessionHost } from '../../../src/main/native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../src/main/native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../../src/main/runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../../../src/main/runtime/lany-runtime'
 import { RpcDispatcher } from '../../../src/main/runtime/rpc/dispatcher'
 import { CONNECTOR_ACT_METHOD } from '../../../src/main/runtime/rpc/methods/connector-act'
 
@@ -185,7 +185,7 @@ it.each([false, true])(
       error: {
         code: 'cloud_lacks_post_card',
         message:
-          "This connector service doesn't support cards on `orca slack post` yet. Nothing was posted."
+          "This connector service doesn't support cards on `lany slack post` yet. Nothing was posted."
       }
     })
     expect(sends).toEqual([])

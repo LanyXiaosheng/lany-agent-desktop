@@ -11,7 +11,7 @@ import type { StartedMacOSProviderSocket } from './macos-native-provider-transpo
 const startSocket = vi.hoisted(() => vi.fn<() => Promise<StartedMacOSProviderSocket>>())
 
 vi.mock('./macos-native-provider-paths', () => ({
-  resolveMacOSComputerUseExecutablePath: () => '/fake/orca-computer-use-macos'
+  resolveMacOSComputerUseExecutablePath: () => '/fake/lany-computer-use-macos'
 }))
 
 vi.mock('./macos-native-provider-transport', async (importActual) => ({

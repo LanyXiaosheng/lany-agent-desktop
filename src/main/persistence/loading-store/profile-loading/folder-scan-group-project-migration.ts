@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type {
   Project,
@@ -57,7 +57,7 @@ export type FolderScanGroupUpgradeResult = {
 
 /**
  * Returns true if the folder-scan group has user-authored setup/archive hooks
- * in persisted hookSettings or has trusted orca.yaml hooks recorded on this host.
+ * in persisted hookSettings or has trusted lany.yaml hooks recorded on this host.
  */
 export function folderScanGroupHasCustomHooks(
   group: ProjectGroup,

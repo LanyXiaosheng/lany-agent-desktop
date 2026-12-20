@@ -1,4 +1,4 @@
-import type { OrcadInstanceLock } from '../../orcad/instance-lock/orcad-instance-lock-hold'
+import type { OrcadInstanceLock } from '../../lanyd/instance-lock/lanyd-instance-lock-hold'
 
 // Only Electron preflight can nominate its acquired lock. Other hosts still run the proof.
 let desktop: OrcadInstanceLock | undefined

@@ -1,4 +1,4 @@
-// `orca calendar suggest-time`: free slots for this account and the people named, from Google's
+// `lany calendar suggest-time`: free slots for this account and the people named, from Google's
 // free/busy, between set hours on weekdays in this account's zone. A calendar Google won't show is
 // unknown, never free.
 import { z } from 'zod'

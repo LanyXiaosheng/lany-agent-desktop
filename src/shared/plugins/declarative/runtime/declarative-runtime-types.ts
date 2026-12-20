@@ -3,7 +3,7 @@ import type { OrcaAtom } from './declarative-atoms'
 import type { OrcaComponent } from './declarative-elements'
 
 export type OrcaDisposable = { dispose(): void }
-/** The guest's `window.orca` (frame preload and shell), or a fake in tests. */
+/** The guest's `window.lany` (frame preload and shell), or a fake in tests. */
 export type OrcaBridge = {
   api?: { major: number; minor: number }
   locale?: string

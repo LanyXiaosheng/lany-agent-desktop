@@ -11,7 +11,7 @@ description: >-
   Also use when you are a dispatched worker (a prompt with Task and Dispatch
   IDs: ask, worker_done). Unless the user asks for Lany Agent workers or a named
   agent, searches, reads and research in your workspace stay with your own
-  subagents, even in parallel. Use `orca-cli` to hand work off
+  subagents, even in parallel. Use `lany-cli` to hand work off
   with nothing expected back ("hand off", "handover", "give this to another
   agent", "another worktree"), and for terminal control, shell commands,
   worktree management, and reading or waiting on terminals.
@@ -21,12 +21,12 @@ description: >-
 
 If your prompt has a preamble with Task and Dispatch IDs, you are a worker:
 follow the preamble. To ask your coordinator, run `ask`, then end your turn;
-Lany Agent wakes you with the answer. To hand work off with nothing back, use `orca-cli`.
+Lany Agent wakes you with the answer. To hand work off with nothing back, use `lany-cli`.
 If asked, quote the settings line or report unknown. Never infer effort from numeric `reasoning_effort`.
 
 ## Recipe
 
-`ORCA` stands for the executable you used to run `skills get`; type it in its
+`LANY` stands for the executable you used to run `skills get`; type it in its
 place and use it for every command.
 
 Single-quote `--body`, `--subject`, `--question` and `--note` to keep backticks and `$()` literal. In fish, double literal backslashes first. Write an apostrophe as `'\''` in Bash, zsh or fish. In PowerShell double each apostrophe, including curly ones (`'I''m ready'` or `'I’’m ready'`). In cmd.exe use double quotes for simple values, as in `--subject "Blocked" --body "Need access"`, `--question "Which host?"` or `--note "In progress"`. For embedded quotes or trailing backslashes in Windows PowerShell 5.1 or cmd.exe, or `%` or `!` in cmd.exe, put the text in a file and pass `--body-file <path>` or `--note-file <path>`. Keep subjects and questions simple.
@@ -35,7 +35,7 @@ Never use heredocs (<<) or here-strings (<<<); they can hang the shell.
 If send, reply or worker-start fails, do only what the CLI prints and keep that file unchanged. Never retry on your own or with a new ID.
 
 ```text
-ORCA orchestration worker-start --environment local --spec "<task>" --worktree current --agent <agent>
+LANY orchestration worker-start --environment local --spec "<task>" --worktree current --agent <agent>
 ```
 
 `--environment local` keeps a command on this machine's Lany Agent whatever
@@ -63,7 +63,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   an existing workspace selector; `new-child` and `new-top-level` create Git
   worktrees only). For another existing workspace—when the user names or passes
   one, when work is expected to continue on an existing workspace already in
-  progress (such as a branch, PR or lane from `ORCA worktree ps` with no live
+  progress (such as a branch, PR or lane from `LANY worktree ps` with no live
   worker to message), or when `SOUL.md` says to—pass `--worktree <selector>`
   and omit `--repo` (add `--on <server>` on a paired server); message a live
   worker already running there rather than starting a second one, and never
@@ -73,20 +73,20 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   yours (bots and multi-repo folder workspaces add `--repo <git-repo>`). For
   one with no parent, use
   `--worktree new-top-level --repo id:<repoId> --name <short-name>`
-  (`ORCA repo list --json` gives the id). If nothing needs to come back to you
+  (`LANY repo list --json` gives the id). If nothing needs to come back to you
   (the user will work in those chats), don't start workers; per workspace run
-  `ORCA worktree create --name <name> --no-parent --agent <agent> --prompt "<brief>" --json`
+  `LANY worktree create --name <name> --no-parent --agent <agent> --prompt "<brief>" --json`
   and end your turn.
 - Pick the machine before you start when the user named another machine for
   this project, now or earlier in this Run, when the work is for another
   project, or when your workspace has no project: load
   `references/placement-and-remote.md` ("Which machine"). Otherwise your
   current workspace's project runs where you are, with no host check.
-- Add `--model` only if the user named one. If it is not one of your agent's models, run `ORCA agent models` to find the installed agent that has it, and use that agent.
+- Add `--model` only if the user named one. If it is not one of your agent's models, run `LANY agent models` to find the installed agent that has it, and use that agent.
 - If `worker-start` fails, do not rerun it; read `failedStage` and load
   `references/recovery-and-cleanup.md`.
 - To talk to a worker, use
-  `ORCA orchestration send --to dispatch:<dispatch_id> --subject '<topic>' --body '<message>'`
+  `LANY orchestration send --to dispatch:<dispatch_id> --subject '<topic>' --body '<message>'`
   in any state. If the provider accepts input mid-turn, mail can steer a busy
   chat without stopping it. Otherwise mail waits for the turn to end.
   A finished or closed worker gets a follow-up Task and reports with
@@ -98,7 +98,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   (load `references/placement-and-remote.md` first).
 - Bots: status never wakes. A bot's `--type status` to another bot or to its
   own other chat goes on an item, and the other bot reads it there. To answer a
-  bot waiting on you, use `ORCA orchestration reply --id <message_id>`; to make
+  bot waiting on you, use `LANY orchestration reply --id <message_id>`; to make
   one act, send `--type question` or `--type handoff`. While that bot waits on
   your answer to its question or handoff (24 hours, or until its item closes),
   a status to it is refused: reply to it instead. A reply can follow an earlier
@@ -110,7 +110,7 @@ Never:
   hidden from you and Lany Agent has nothing to wake you with. Lany Agent wakes you.
 - Steer or read through a worker's terminal: a worker may be a chat with none.
   Use `send` to steer and
-  `ORCA orchestration worker-read --dispatch <dispatch_id>` to read its recent
+  `LANY orchestration worker-read --dispatch <dispatch_id>` to read its recent
   output; both work for every worker.
 - Make checkouts yourself; let `worker-start` create a worker's workspace.
 
@@ -119,10 +119,10 @@ Never:
 - In a chat, each message arrives whole as its own message: act on it. A wake
   that names a `check` command (a terminal, or one message too large for a chat
   message) means run that command. Answer a `question` with
-  `ORCA orchestration reply --id <message_id> --body '<answer>'` when the answer
+  `LANY orchestration reply --id <message_id> --body '<answer>'` when the answer
   follows from the task or the user's instructions; otherwise ask the user first.
   While you ask the user, keep the worker (the question's `from`) waiting with
-  `ORCA orchestration send --to dispatch:<dispatch_id> --thread-id <message_id> --subject 'Asking the user' --body '<what you asked>'`.
+  `LANY orchestration send --to dispatch:<dispatch_id> --thread-id <message_id> --subject 'Asking the user' --body '<what you asked>'`.
 - An `escalation` with `stopReason` means the worker stopped without
   `worker_done`: for `lost`, inspect `worker-show` first — the original agent
   may still be running, and `unverifiable` liveness does not authorize sending
@@ -132,7 +132,7 @@ Never:
 - A `worker_done` settles its Task; never mark a reported failure completed.
 - When every worker has settled, report to the user per Task: outcome,
   evidence, open blockers.
-- Lost track? `ORCA orchestration inbox --terminal run:<run_id> --limit 50`
+- Lost track? `LANY orchestration inbox --terminal run:<run_id> --limit 50`
   shows mail `check` already handled.
 
 Finished workers close on their own unless `worker-list` gives one a `next`; follow
@@ -144,7 +144,7 @@ or on a legacy paired host, have none); a failed setup stays open.
 Start a worker in your workspace with `--keep-open` when the user will keep using
 its chat after it reports: they want to watch it or talk to it. To keep one already
 started, run
-`ORCA orchestration worker-keep-open --dispatch <dispatch_id>`.
+`LANY orchestration worker-keep-open --dispatch <dispatch_id>`.
 
 ## Task spec
 
@@ -180,7 +180,7 @@ assignment does not prove its agent stopped.
 
 ## References
 
-`ORCA skills get orchestration --reference references/<file>.md`
+`LANY skills get orchestration --reference references/<file>.md`
 
 | Situation                                                                 | Reference                            |
 | ------------------------------------------------------------------------- | ------------------------------------ |

@@ -1,4 +1,4 @@
-// Uninstall only: end each running WSL host's terminals and orcad, so its distro can stop.
+// Uninstall only: end each running WSL host's terminals and lanyd, so its distro can stop.
 // No paired connection exists by then, so the server's own CLI inside the distro stands in for RPC.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
@@ -13,16 +13,16 @@ import {
   stopWslHostServer,
   type WslHostTerminalLeftover
 } from './wsl-host-server-stop'
-import { defaultWslOrcadEnvironmentId } from '../orcad/wsl-orcad-deploy'
-import { createWslOrcadHostTransport } from '../orcad/wsl-orcad-host-transport'
-import type { WslOrcadHostTarget } from '../orcad/wsl-orcad-host-target'
+import { defaultWslOrcadEnvironmentId } from '../lanyd/wsl-lanyd-deploy'
+import { createWslOrcadHostTransport } from '../lanyd/wsl-lanyd-host-transport'
+import type { WslOrcadHostTarget } from '../lanyd/wsl-lanyd-host-target'
 
 /** Per distro; the uninstaller waits on the whole preflight. The guest steps below are a fixed
  * handful of wsl.exe calls whatever the terminal count, leaving most of this for decommission. */
 export const WSL_HOST_UNINSTALL_STOP_TIMEOUT_MS = 30_000
 
-/** orcad writes this launcher into its data root; older slots without a CLI have none. */
-const GUEST_CLI = '"$HOME/.orca/cli/bin/orca"'
+/** lanyd writes this launcher into its data root; older slots without a CLI have none. */
+const GUEST_CLI = '"$HOME/.lany/cli/bin/lany"'
 
 const TerminalListSchema = lazyZodSchema(() =>
   z.object({

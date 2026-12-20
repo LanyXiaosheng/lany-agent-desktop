@@ -2,7 +2,7 @@ import { useCallback, useSyncExternalStore } from 'react'
 import {
   orcadUpdateAnywayConfirmation,
   type OrcadManagedPastLiveTerminals
-} from '../../../../../src/shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+} from '../../../../../src/shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
 import {

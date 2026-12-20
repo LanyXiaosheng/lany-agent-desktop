@@ -117,24 +117,27 @@ export function AppearanceInterfaceSection({
 
   return (
     <>
-      <SearchableSetting
-        title={themeLabel}
-        description={themeEntry?.description}
-        keywords={themeEntry?.keywords}
-        forceVisible={forceVisiblePrimary}
-      >
-        <SettingsRow
-          label={themeLabel}
-          control={
-            <AppearanceThemeControl
-              label={themeLabel}
-              settings={settings}
-              updateSettings={updateSettings}
-              applyTheme={applyTheme}
-            />
-          }
-        />
-      </SearchableSetting>
+      {/* The Lany style group above owns the visible theme picker; this row only answers a search for it. */}
+      {isSearching ? (
+        <SearchableSetting
+          title={themeLabel}
+          description={themeEntry?.description}
+          keywords={themeEntry?.keywords}
+          forceVisible={forceVisiblePrimary}
+        >
+          <SettingsRow
+            label={themeLabel}
+            control={
+              <AppearanceThemeControl
+                label={themeLabel}
+                settings={settings}
+                updateSettings={updateSettings}
+                applyTheme={applyTheme}
+              />
+            }
+          />
+        </SearchableSetting>
+      ) : null}
 
       {themeSlots.map((slot) => (
         <SearchableSetting
@@ -285,31 +288,27 @@ export function AppearanceInterfaceSection({
         />
       </SearchableSetting>
 
+      <SearchableSetting
+        title={t('auto.components.settings.AppearancePane.8063dd3b6b', 'App name in title bar')}
+        description={titlebarEntry?.description}
+        keywords={titlebarEntry?.keywords}
+        forceVisible={forceVisiblePrimary}
+      >
+        <SettingsSwitchRow
+          label={t('auto.components.settings.AppearancePane.8063dd3b6b', 'App name in title bar')}
+          checked={settings.showTitlebarAppName}
+          onChange={() => updateSettings({ showTitlebarAppName: !settings.showTitlebarAppName })}
+        />
+      </SearchableSetting>
+
+      <ReduceVisualEffectsSetting
+        entry={reduceVisualEffectsEntry}
+        enabled={settings.reduceVisualEffects === true}
+        updateSettings={updateSettings}
+      />
+
       {showAdvanced ? (
         <SettingsGroupDisclosure>
-          <SearchableSetting
-            title={t('auto.components.settings.AppearancePane.8063dd3b6b', 'App name in title bar')}
-            description={titlebarEntry?.description}
-            keywords={titlebarEntry?.keywords}
-          >
-            <SettingsSwitchRow
-              label={t(
-                'auto.components.settings.AppearancePane.8063dd3b6b',
-                'App name in title bar'
-              )}
-              checked={settings.showTitlebarAppName}
-              onChange={() =>
-                updateSettings({ showTitlebarAppName: !settings.showTitlebarAppName })
-              }
-            />
-          </SearchableSetting>
-
-          <ReduceVisualEffectsSetting
-            entry={reduceVisualEffectsEntry}
-            enabled={settings.reduceVisualEffects === true}
-            updateSettings={updateSettings}
-          />
-
           {supportsSystemTray ? (
             <SearchableSetting
               title={t(

@@ -20,6 +20,8 @@ import {
 } from './AppWorkspaceShellLazyHosts'
 import { TitlebarLeftControls } from './chrome/TitlebarLeftControls'
 import { AppShellLeftColumn } from './chrome/AppShellLeftColumn'
+import { hasMacTrafficLights } from './chrome/app-window-chrome'
+import { useLanyPreferences } from '../lib/lany-preferences'
 import { useRailPageFocusRecovery } from './chrome/use-rail-page-focus-recovery'
 import { RightSidebarToggle } from './chrome/RightSidebarToggle'
 import { TitlebarMainStrip } from './chrome/TitlebarMainStrip'
@@ -146,7 +148,8 @@ export function AppWorkspaceShell(props: {
   const scrollAnchorRef = useRef<VirtualizedScrollAnchor>(null)
   const sidebarScrollRefs = { scrollOffsetRef, scrollAnchorRef }
   const { setOpenWithFocus } = floatingWorkspace
-  // `orca plugin shot` captures the right sidebar, which the parked launcher floats over.
+  const { cleanMode } = useLanyPreferences()
+  // `lany plugin shot` captures the right sidebar, which the parked launcher floats over.
   const capturingPluginShot = usePluginViewCaptureStore((s) => s.capturing)
   const toggleFloatingWorkspace = useCallback(
     () => setOpenWithFocus((open) => !open),
@@ -170,7 +173,10 @@ export function AppWorkspaceShell(props: {
   }
   const shouldMountRightSidebar =
     layout.showRightSidebarControls && (layout.rightSidebarOpen || hasOpenedRightSidebar)
-
+  // Settings is its own full page: on macOS its 42px header row takes the window's top edge, so the empty
+  // titlebar row (traffic lights + drag region only) must not stack above it.
+  const settingsOwnsTopRow = cleanMode && hasMacTrafficLights && layout.activeView === 'settings'
+  const settingsReserveTrafficLights = settingsOwnsTopRow && !layout.isFullScreen
   return (
     // Avoid active-worktree reset keys that remount whole surfaces during wake.
     <RecoverableRenderErrorBoundary
@@ -194,8 +200,9 @@ export function AppWorkspaceShell(props: {
       >
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
-          {/* Workspace tab groups reach the top; other pages retain the titlebar. */}
-          {!layout.leftTitlebarChromeLayout.shouldMount ? (
+          {/* Workspace tab groups reach the top; other pages retain the titlebar. Settings on macOS owns the top
+              row itself, so its own header sits flush at the window edge instead of under an empty titlebar. */}
+          {!layout.leftTitlebarChromeLayout.shouldMount && !settingsOwnsTopRow ? (
             <div className="titlebar">
               <div
                 className="flex items-center shrink-0 mr-2"
@@ -235,6 +242,8 @@ export function AppWorkspaceShell(props: {
               data-shell-card-below-header={cardBelowHeader ? '' : undefined}
               data-shell-card-right-connected={connectedToRightSidebar ? '' : undefined}
               data-shell-card-settings={layout.activeView === 'settings' ? '' : undefined}
+              data-settings-owns-top-row={settingsOwnsTopRow ? '' : undefined}
+              data-settings-traffic-lights={settingsReserveTrafficLights ? '' : undefined}
             >
               {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
               {layout.stackedSidebarOpen ? (

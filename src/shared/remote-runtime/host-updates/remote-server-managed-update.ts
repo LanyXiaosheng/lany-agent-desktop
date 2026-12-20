@@ -1,8 +1,8 @@
 import {
   orcadManagedStatusOffersUpdate,
   orcadUpdateAnywayConfirmation
-} from '../orcad-lifecycle/orcad-managed-runtime'
-import type { OrcadManagedDeferral } from '../orcad-lifecycle/orcad-managed-runtime'
+} from '../lanyd-lifecycle/lanyd-managed-runtime'
+import type { OrcadManagedDeferral } from '../lanyd-lifecycle/lanyd-managed-runtime'
 import {
   describeRemoteServerUpdateError,
   type RemoteServerUpdateEntry,

@@ -10,7 +10,7 @@ import { envWithoutAppImageRuntime } from '../../pty/shell-startup/appimage-term
 
 // stdin reaches EOF when Electron tears down Node during quit, but Chromium may still hold profile
 // files such as the LevelDB and Cookies locks. So, like Electron's relauncher, also wait for this
-// process ($1) to die: the helper is its direct child (orca-provider-exec execs in place) and is
+// process ($1) to die: the helper is its direct child (lany-provider-exec execs in place) and is
 // reparented only after its last thread exits and its fds are released, whether or not it is reaped.
 const EXEC_AFTER_PARENT_DEATH = [
   'read -r _',
@@ -40,7 +40,7 @@ export function relaunchWithoutNoNewPrivs(options?: Electron.RelaunchOptions): b
     [appImagePath ?? options?.execPath ?? process.execPath, ...args],
     appImagePath ? envWithoutAppImageRuntime(process.env) : process.env
   )
-  // Falls back when the helper cannot start (dev builds lack orca-provider-exec); a mount's own
+  // Falls back when the helper cannot start (dev builds lack lany-provider-exec); a mount's own
   // binary would not survive to relaunch.
   return started || (!appImagePath && electronRelaunch(options))
 }

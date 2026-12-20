@@ -1,4 +1,4 @@
-// @orca-isolated-worker
+// @lany-isolated-worker
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, it } from 'vitest'

@@ -75,7 +75,7 @@ async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
   ) {
     throw new RuntimeClientError(
       'worktree_execution_host_unresolved',
-      'Lany Agent could not verify the execution host for this workspace. Check its address with orca worktree show.'
+      'Lany Agent could not verify the execution host for this workspace. Check its address with lany worktree show.'
     )
   }
   return response

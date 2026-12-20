@@ -8,7 +8,7 @@ import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { readFile, stat } from 'node:fs/promises'
 import type { WorkspaceHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { Repo } from '../../../shared/repository/repo-types'
-import type { OrcaHooks } from '../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { OrcaHooks } from '../../../shared/workspace-setup/lany-yaml-hook-types'
 import { readHooksFileAsync } from '../../workspace-hooks/hooks'
 import { inspectWorkspaceHooks } from '../../workspace-hooks/workspace-hook-inspection'
 import {
@@ -19,7 +19,7 @@ import { resolveHookCommandSourcePolicy } from '../../../shared/workspace-setup/
 import {
   getSetupConfig,
   getSetupTrustContent
-} from '../../../shared/workspace-setup/hooks/orca-hook-setup-config'
+} from '../../../shared/workspace-setup/hooks/lany-hook-setup-config'
 import { isENOENT } from '../../filesystem/local-file-io/filesystem-path-containment'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { inspectSetupScriptImportCandidates } from '../../../shared/workspace-setup/setup-script-imports'
@@ -85,7 +85,7 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
     }
     const { exists: hasFile, hooks: rawYamlHooks } = await readHooksFileAsync(repo.path)
     const hooks = getEffectiveHooksFromConfig(repo, rawYamlHooks)
-    // A create's setup prompt shows the orca.yaml of the ref it checks out; unreadable falls back to the checkout.
+    // A create's setup prompt shows the lany.yaml of the ref it checks out; unreadable falls back to the checkout.
     const created =
       readCreateSourceHooks && options.createSource
         ? await readCreateSourceHooks(options.createSource)
@@ -96,15 +96,15 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
       hasHooksFile: hasFile,
       hooks,
       setupRunPolicy: getEffectiveSetupRunPolicy(repo),
-      source: hasFile ? ('orca.yaml' as const) : hooks ? ('legacy' as const) : null,
+      source: hasFile ? ('lany.yaml' as const) : hooks ? ('legacy' as const) : null,
       // Why: `hooks` drops defaultTabs, so clients gate the setup choice on this instead.
       setupConfig,
-      // Local-only setup runs the user's own script, which needs no orca.yaml trust.
+      // Local-only setup runs the user's own script, which needs no lany.yaml trust.
       setupTrust:
         setupConfig && setupConfig.source !== 'local'
           ? hookTrust(getSetupTrustContent(sharedHooks))
           : undefined,
-      // As desktop's archive prompt: only a shared orca.yaml script needs trust. null tells clients none is needed; older hosts omit it.
+      // As desktop's archive prompt: only a shared lany.yaml script needs trust. null tells clients none is needed; older hosts omit it.
       archiveTrust: archiveTrust(repo, sharedHooks)
     }
   }

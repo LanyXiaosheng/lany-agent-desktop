@@ -1,11 +1,11 @@
-/** Share orcad's profile lock to prevent concurrent desktop/serve writers; Electron's own instance lock cannot fence plain Node. */
+/** Share lanyd's profile lock to prevent concurrent desktop/serve writers; Electron's own instance lock cannot fence plain Node. */
 import {
   ownProfileIndexInThisProcess,
   releaseProfileIndexInThisProcess
-} from '../../orca-profiles/profile-index-store'
-import { acquireOrcadInstanceLock } from '../../orcad/instance-lock/orcad-instance-lock'
-import type { OrcadInstanceLock } from '../../orcad/instance-lock/orcad-instance-lock-hold'
-import { OrcadInstanceLockError } from '../../orcad/instance-lock/orcad-data-root-privacy'
+} from '../../lany-profiles/profile-index-store'
+import { acquireOrcadInstanceLock } from '../../lanyd/instance-lock/lanyd-instance-lock'
+import type { OrcadInstanceLock } from '../../lanyd/instance-lock/lanyd-instance-lock-hold'
+import { OrcadInstanceLockError } from '../../lanyd/instance-lock/lanyd-data-root-privacy'
 import {
   writeStartupDiagnosticLine,
   type StartupDiagnosticSink

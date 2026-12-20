@@ -54,7 +54,7 @@ describe('orchestration.send --item to a terminal handle or session id', () => {
     await expect(
       mail.send(RANGER_THREAD, { to: sessionRef, item: '2', type: 'dispatch', body: 'Fix login' })
     ).rejects.toThrow(
-      new RegExp(`orca orchestration worker-start --terminal ${sessionRef} --item 2 --spec`)
+      new RegExp(`lany orchestration worker-start --terminal ${sessionRef} --item 2 --spec`)
     )
 
     expect(mail.db.db.prepare('SELECT COUNT(*) AS n FROM messages').get()).toEqual({ n: 0 })
