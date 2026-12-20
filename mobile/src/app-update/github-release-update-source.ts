@@ -5,7 +5,7 @@ import { isNewerReleaseVersion } from './app-update-source'
 
 const REPO_API = 'https://api.github.com/repos/LanyXiaosheng/lany-multi-agent-desktop'
 // Use tag refs: newest-first release/Atom windows can fill with desktop releases and hide mobile updates; Android releases all carry prerelease flag.
-/** com.lany.mobile releases: Google's Play-signed universal APK. */
+/** com.lany.mobile releases: a universal APK asset (Play-signed upstream; debug- or upload-key-signed sideload builds here). */
 export const ANDROID_RELEASE_TAG_PREFIX = 'android-v'
 // Probe bounded older candidates: workflow tags before APK build, so failed build can leave unpublished tag.
 const MAX_RELEASE_PROBES = 3

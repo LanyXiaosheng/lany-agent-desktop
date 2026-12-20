@@ -297,7 +297,8 @@ const DESKTOP_IRRELEVANT_PREFIXES = [
   '.github/workflows/cloud-',
   '.github/workflows/mobile.yml',
   '.github/workflows/mobile-ios-release.yml',
-  '.github/workflows/mobile-android-release.yml'
+  '.github/workflows/mobile-android-release.yml',
+  '.github/workflows/mobile-android-sideload.yml'
 ]
 
 const STATIC_ANALYSIS_AUDIT_SCRIPTS = [

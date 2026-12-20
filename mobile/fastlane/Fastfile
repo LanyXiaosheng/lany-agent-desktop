@@ -17,8 +17,10 @@ BUNDLE_ID = "com.lany.mobile"
 TESTFLIGHT_GROUPS = ["peeps"].freeze
 DEFAULT_TESTFLIGHT_CHANGELOG = "Latest Lany Agent Mobile updates and fixes.".freeze
 TESTFLIGHT_PROCESSING_TIMEOUT_SECONDS = 20 * 60
-# Google's Play app signing key for com.lany.mobile. Play and GitHub installs both carry it, so each updates the other.
-PLAY_APP_SIGNING_CERT_SHA256 = "A0:A6:67:69:42:B2:DE:E1:F3:5F:B0:F6:FC:A0:AE:63:B5:65:4E:42:6C:A3:1A:DA:4C:F9:BE:09:2B:D7:DA:07".freeze
+# Google's Play app signing key for com.lany.mobile, supplied by CI. Upstream's key belonged to the
+# old package; this personal fork does not publish to Play (sideload APKs come from
+# mobile-android-sideload.yml). Set LANY_PLAY_APP_SIGNING_CERT_SHA256 to enable Play publishing.
+PLAY_APP_SIGNING_CERT_SHA256 = ENV.fetch("LANY_PLAY_APP_SIGNING_CERT_SHA256", "").freeze
 PLAY_APK_DOWNLOAD_ATTEMPTS = 20
 PLAY_APK_DOWNLOAD_RETRY_SECONDS = 30
 
@@ -304,6 +306,9 @@ platform :android do
 
   desc "Download the universal APK Google Play signed for a version code and check its signer"
   lane :download_signed_apk do |options|
+    if PLAY_APP_SIGNING_CERT_SHA256.empty?
+      UI.user_error!("LANY_PLAY_APP_SIGNING_CERT_SHA256 is not set. This fork does not publish to Google Play; build a sideload APK with mobile-android-sideload.yml instead.")
+    end
     destination = options.fetch(:destination)
     attempts = 0
     begin
