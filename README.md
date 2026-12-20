@@ -12,13 +12,20 @@
   <img src="https://img.shields.io/badge/license-MIT-4f46e5?style=flat-square" alt="License: MIT" />
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-0f172a?style=flat-square" alt="macOS | Windows | Linux" />
   <img src="https://img.shields.io/badge/Electron%20%2B%20React%2019%20%2B%20TypeScript-3b82f6?style=flat-square" alt="Tech Stack" />
+  <img src="https://img.shields.io/badge/usage-personal%20learning%20%7C%20non--commercial-f59e0b?style=flat-square" alt="Personal learning / non-commercial" />
 </p>
 
 ---
 
 ## 简介
 
-**Lany Agent** 是基于开源项目 [LanyXiaosheng/lany-multi-agent-desktop](https://github.com/LanyXiaosheng/lany-multi-agent-desktop)（MIT License）打造的个人多智能体桌面工作台，支持以独立 Git Worktree / 文件夹工作区并行运行与编排 Claude Code、Codex、Gemini CLI、OpenCode 等主流 AI Coding Agents，内置 WebGL 终端、代码 Diff 审阅、内置浏览器、MCP 与 Skills 扩展能力。
+**Lany Agent** 是基于开源项目（MIT License，上游基线提交 `cde7e227`）进行个人化二次开发的多智能体桌面工作台，支持以独立 Git Worktree / 文件夹工作区并行运行与编排 Claude Code、Codex、Gemini CLI、OpenCode 等主流 AI Coding Agents，内置 WebGL 终端、代码 Diff 审阅、内置浏览器、MCP 与 Skills 扩展能力。
+
+## 用途声明
+
+- 本项目是 **LanyXiaosheng 的个人学习 / 技术研究项目**，仅用于个人学习与本地实验，**不涉及任何商业用途**；不提供商业服务、技术支持，也不作任何明示或默示的担保。
+- 本项目为非官方二次开发，与上游原作者及任何第三方公司、组织无隶属、合作或背书关系。
+- 代码遵循原项目 MIT License；使用或分发时请遵守原项目许可与版权声明。如权利人认为本项目有不妥之处，请联系 lanyxiaosheng@gmail.com，会及时处理。
 
 ## 个人定制亮点（v1）
 
@@ -56,4 +63,5 @@ pnpm run build:mac
 
 ## 致谢与许可
 
-本项目基于 [LanyXiaosheng/lany-multi-agent-desktop](https://github.com/LanyXiaosheng/lany-multi-agent-desktop)（上游提交 `cde7e227`）进行个人化二次开发，遵循原项目 [MIT License](./LICENSE)。
+- 本项目基于上游开源项目 [stablyai/orca](https://github.com/stablyai/orca)（基线提交 `cde7e227`，MIT License）进行个人化二次开发，原项目版权归原作者所有。
+- 本仓库的个人修改与新增内容版权归 LanyXiaosheng 所有，同样遵循 [MIT License](./LICENSE)，仅供个人学习使用，不涉及商业用途。
