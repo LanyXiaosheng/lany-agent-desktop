@@ -46,7 +46,7 @@ pnpm build
 
 | Path                | Purpose                                                                                                                         |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                 | Worker redirects to `/docs` (the exported `index.html` is a client redirect and is not served)                                  |
+| `/`                 | Worker redirects to `/docs`; Cloudflare asset routing redirects `/index.html` to `/`                                            |
 | `/robots.txt`       | `Allow: /` and `Sitemap: https://agent.lanyxiaosheng.com/docs/sitemap.xml`                                                      |
 | `/docs`             | Docs index                                                                                                                      |
 | `/docs/...`         | Nested doc pages from `content/docs`                                                                                            |
@@ -96,6 +96,7 @@ files for the dynamic routes, the Worker owns the response headers those routes 
 - `/` and `/docs/index` → 308 `/docs`
 - `/docs/raw/*` → `text/markdown; charset=utf-8`, `X-Robots-Tag: noindex, follow`, 1h cache
 - `/docs/og/*` → `image/png`, 30d cache
+- `/docs/**/*.{png,jpg,jpeg,webp,avif,svg,ico}` → 30d cache
 - `/docs/api/search` → `application/json; charset=utf-8`, 1h cache
 
 `_next/static` assets are referenced from the domain root (the old `/docs-static` `assetPrefix`
@@ -104,9 +105,10 @@ Fumadocs `baseUrl` already include `/docs`, so doing so would publish `/docs/doc
 If a future deployment needs `basePath`, first move the route tree to an unprefixed
 `src/app/[[...slug]]` shape and update every generated/link URL together.
 
-`.github/workflows/docs.yml` runs credential-free checks for every pull request. Its legacy
-production job still targets Vercel from the earlier docs-zone architecture and is not used by the
-current Cloudflare static deployment.
+`.github/workflows/docs.yml` runs credential-free checks for every non-draft pull request. Its
+production job still targets Vercel from the earlier docs-zone architecture (triggered by stable
+releases) and does not deploy the Cloudflare Worker; until it is migrated, production docs updates
+use the manual static export + Worker deploy flow.
 
 ## Versioning
 
