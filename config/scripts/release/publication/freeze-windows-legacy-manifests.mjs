@@ -4,7 +4,7 @@
 //
 // Part A (current state):
 //   Every SignPath-signed Windows release is a "bridge" build: it accepts both
-//   ['SignPath Foundation', 'Lovecast Inc. d/b/a Stably AI'] in app-update.yml,
+//   ['SignPath Foundation', 'LanyXiaosheng'] in app-update.yml,
 //   reads stable.yml (x64) / stable-arm64.yml (arm64), and publishes byte-identical
 //   latest.yml / latest-arm64.yml alongside stable.yml / stable-arm64.yml.
 //
@@ -67,7 +67,7 @@ import {
 
 const API_VERSION = '2022-11-28'
 export const CANONICAL_RELEASE_REPO = 'LanyXiaosheng/lany-multi-agent-desktop'
-const AZURE_PUBLISHER_CN = 'Lovecast Inc. d/b/a Stably AI'
+const AZURE_PUBLISHER_CN = 'LanyXiaosheng'
 
 const LEGACY_WINDOWS_MANIFEST_TARGETS = [
   {

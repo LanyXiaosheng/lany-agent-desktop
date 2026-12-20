@@ -4,20 +4,12 @@ const SITE_URL = 'https://agent.lanyxiaosheng.com'
 
 const ORGANIZATION = {
   '@type': 'Organization',
-  name: 'Lovecast Inc. d/b/a Stably AI',
-  legalName: 'Lovecast Inc. d/b/a Stably AI',
-  url: 'https://stably.ai',
+  name: 'LanyXiaosheng',
+  legalName: 'LanyXiaosheng',
+  url: 'https://agent.lanyxiaosheng.com',
   logo: {
     '@type': 'ImageObject',
     url: `${SITE_URL}/docs/logo.svg`
-  },
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: '2261 Market Street, STE 31863',
-    addressLocality: 'San Francisco',
-    addressRegion: 'CA',
-    postalCode: '94114',
-    addressCountry: 'US'
   },
   sameAs: [
     'https://github.com/LanyXiaosheng/lany-multi-agent-desktop',

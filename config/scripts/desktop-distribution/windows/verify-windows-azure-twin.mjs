@@ -16,7 +16,7 @@ import {
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 
-export const AZURE_EXPECTED_PUBLISHER_CN = 'Lovecast Inc. d/b/a Stably AI'
+export const AZURE_EXPECTED_PUBLISHER_CN = 'LanyXiaosheng'
 export const EXPECTED_BRIDGE_PUBLISHERS = ['SignPath Foundation', AZURE_EXPECTED_PUBLISHER_CN]
 const MAX_ASAR_BYTES = 250 * 1024 * 1024
 const STABLE_TAG_RE = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/

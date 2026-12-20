@@ -11,9 +11,9 @@ export const metadata: Metadata = {
     'Product documentation for Lany — the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other AI coding agents across isolated git worktrees.',
   metadataBase: new URL(siteUrl),
   applicationName: 'Lany',
-  authors: [{ name: 'Lovecast Inc. d/b/a Stably AI', url: 'https://stably.ai' }],
-  creator: 'Lovecast Inc. d/b/a Stably AI',
-  publisher: 'Lovecast Inc. d/b/a Stably AI',
+  authors: [{ name: 'LanyXiaosheng', url: 'https://agent.lanyxiaosheng.com' }],
+  creator: 'LanyXiaosheng',
+  publisher: 'LanyXiaosheng',
   category: 'Developer Tools',
   icons: {
     icon: '/docs/favicon.ico',

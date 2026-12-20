@@ -113,7 +113,7 @@ jobs:
         shell: pwsh
         env:
           EXE_PATH: ${{ steps.build-exe.outputs.exe_path }}
-          EXPECTED_CN: 'CN=Lovecast Inc. d/b/a Stably AI'
+          EXPECTED_CN: 'CN=LanyXiaosheng'
         run: |
           $ErrorActionPreference = 'Stop'
           $sig = Get-AuthenticodeSignature -LiteralPath $env:EXE_PATH
@@ -222,7 +222,7 @@ jobs:
         shell: pwsh
         env:
           EXE_PATH: ${{ steps.build-exe.outputs.exe_path }}
-          EXPECTED_PUBLISHER: 'Lovecast Inc. d/b/a Stably AI'
+          EXPECTED_PUBLISHER: 'LanyXiaosheng'
         run: |
           $ErrorActionPreference = 'Stop'
           $script = @'
@@ -879,7 +879,7 @@ jobs:
 
             // 3. Inspect app-update.yml with declared workspace yaml parser.
             const appUpdate = parseYaml(fs.readFileSync(extractFile('resources/app-update.yml'), 'utf8'));
-            const expectedPublishers = ['SignPath Foundation', 'Lovecast Inc. d/b/a Stably AI'];
+            const expectedPublishers = ['SignPath Foundation', 'LanyXiaosheng'];
             if (appUpdate?.provider !== 'github' || appUpdate?.owner !== 'LanyXiaosheng' || appUpdate?.repo !== 'lany') {
               throw new Error(`app-update.yml unexpected publish target: ${JSON.stringify(appUpdate)}`);
             }
@@ -1493,7 +1493,7 @@ jobs:
                 throw new Error(`${rel}: unpacked package.json version mismatch (${unpackedPkg.version})`);
               }
               const appUpdate = parseSimpleAppUpdateYml(fs.readFileSync(path.join(tmpDir, 'app-update.yml'), 'utf8'));
-              const expectedPublishers = ['SignPath Foundation', 'Lovecast Inc. d/b/a Stably AI'];
+              const expectedPublishers = ['SignPath Foundation', 'LanyXiaosheng'];
               if (
                 appUpdate.provider !== 'github' ||
                 appUpdate.owner !== 'LanyXiaosheng' ||
@@ -1596,8 +1596,8 @@ jobs:
           PR_NUMBER: ${{ needs.preflight-e2etest.outputs.pr_number }}
           PR_URL: ${{ needs.preflight-e2etest.outputs.pr_url }}
           WORKFLOW_SHA: ${{ needs.preflight-e2etest.outputs.workflow_sha }}
-          EXPECTED_CN: 'CN=Lovecast Inc. d/b/a Stably AI'
-          EXPECTED_PUBLISHER: 'Lovecast Inc. d/b/a Stably AI'
+          EXPECTED_CN: 'CN=LanyXiaosheng'
+          EXPECTED_PUBLISHER: 'LanyXiaosheng'
         run: |
           $ErrorActionPreference = 'Stop'
           $entries = @(Get-Content -LiteralPath $env:AUDIT_PATH -Raw | ConvertFrom-Json)
