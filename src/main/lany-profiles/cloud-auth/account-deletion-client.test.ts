@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
-import { isOrcaAccountSelfDeleteAvailable } from '../../../shared/lany-profiles/account-deletion'
+import { isLanyAccountSelfDeleteAvailable } from '../../../shared/lany-profiles/account-deletion'
 import {
   AccountDeletionRequestError,
-  fetchOrcaAccountDeletionPreview,
+  fetchLanyAccountDeletionPreview,
   normalizeAccountDeletionPreview,
-  startOrcaAccountDeletion
+  startLanyAccountDeletion
 } from './account-deletion-client'
 
-const CONFIG = { apiBaseUrl: 'https://login.onorca.dev' }
+const CONFIG = { apiBaseUrl: 'https://login.lanyxiaosheng.com' }
 const SESSION = { accessToken: 'access-tok-1', refreshToken: 'refresh-tok-secret' }
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -35,11 +35,11 @@ describe('account-deletion-client', () => {
       })
     )
 
-    const preview = await fetchOrcaAccountDeletionPreview(CONFIG, SESSION, fetchMock)
+    const preview = await fetchLanyAccountDeletionPreview(CONFIG, SESSION, fetchMock)
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     const [url, init] = fetchMock.mock.calls[0]
-    expect(url).toBe('https://login.onorca.dev/v1/desktop/account/deletion')
+    expect(url).toBe('https://login.lanyxiaosheng.com/v1/desktop/account/deletion')
     expect(init?.method).toBe('GET')
     expect(init?.redirect).toBe('error')
     expect(init?.headers).toEqual({ authorization: 'Bearer access-tok-1' })
@@ -52,7 +52,7 @@ describe('account-deletion-client', () => {
   })
 
   it('parses server team blockers without orgId, including nullable team names', async () => {
-    // Matches orca-cloud apps/auth/src/http/account-deletion-routes.ts preview schema.
+    // Matches lany-cloud apps/auth/src/http/account-deletion-routes.ts preview schema.
     const fetchMock = vi.fn<typeof fetch>(async () =>
       jsonResponse(200, {
         email: 'jane@example.com',
@@ -72,7 +72,7 @@ describe('account-deletion-client', () => {
       })
     )
 
-    const preview = await fetchOrcaAccountDeletionPreview(CONFIG, SESSION, fetchMock)
+    const preview = await fetchLanyAccountDeletionPreview(CONFIG, SESSION, fetchMock)
 
     expect(preview).toEqual({
       email: 'jane@example.com',
@@ -118,7 +118,7 @@ describe('account-deletion-client', () => {
   it('posts trimmed email with the main-process refreshToken and parses deleting and started_with_problem', async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse(202, { status: 'deleting' }))
 
-    const result = await startOrcaAccountDeletion(
+    const result = await startLanyAccountDeletion(
       CONFIG,
       SESSION,
       '  jane@example.com  ',
@@ -127,7 +127,7 @@ describe('account-deletion-client', () => {
 
     expect(result).toEqual({ status: 'deleting' })
     const [url, init] = fetchMock.mock.calls[0]
-    expect(url).toBe('https://login.onorca.dev/v1/desktop/account/deletion')
+    expect(url).toBe('https://login.lanyxiaosheng.com/v1/desktop/account/deletion')
     expect(init?.method).toBe('POST')
     expect(init?.redirect).toBe('error')
     expect(init?.headers).toEqual({
@@ -143,7 +143,7 @@ describe('account-deletion-client', () => {
       jsonResponse(202, { status: 'started_with_problem' })
     )
     await expect(
-      startOrcaAccountDeletion(CONFIG, SESSION, 'jane@example.com', problemFetch)
+      startLanyAccountDeletion(CONFIG, SESSION, 'jane@example.com', problemFetch)
     ).resolves.toEqual({ status: 'started_with_problem' })
   })
 
@@ -152,7 +152,7 @@ describe('account-deletion-client', () => {
       jsonResponse(409, { error: 'blocked', blockerReason: 'team' })
     )
     await expect(
-      startOrcaAccountDeletion(CONFIG, SESSION, 'jane@example.com', blockedFetch)
+      startLanyAccountDeletion(CONFIG, SESSION, 'jane@example.com', blockedFetch)
     ).rejects.toMatchObject({
       statusCode: 409,
       errorCode: 'blocked',
@@ -163,7 +163,7 @@ describe('account-deletion-client', () => {
       async () =>
         new Response('<html>502</html>', { status: 502, headers: { 'content-type': 'text/html' } })
     )
-    const err = await startOrcaAccountDeletion(
+    const err = await startLanyAccountDeletion(
       CONFIG,
       SESSION,
       'jane@example.com',
@@ -183,40 +183,40 @@ describe('account-deletion-client', () => {
       persistence: 'encrypted' as const
     }
     expect(
-      isOrcaAccountSelfDeleteAvailable({
+      isLanyAccountSelfDeleteAvailable({
         ...base,
         state: 'connected',
         capabilities: { flags: { 'account.selfDelete': true }, refreshedAt: 1 }
       })
     ).toBe(true)
     expect(
-      isOrcaAccountSelfDeleteAvailable({
+      isLanyAccountSelfDeleteAvailable({
         ...base,
         state: 'connected',
         capabilities: { flags: { billing: true }, refreshedAt: 1 }
       })
     ).toBe(false)
     expect(
-      isOrcaAccountSelfDeleteAvailable({
+      isLanyAccountSelfDeleteAvailable({
         ...base,
         state: 'connected',
         capabilities: { flags: { 'account.selfDelete': false }, refreshedAt: 1 }
       })
     ).toBe(false)
     expect(
-      isOrcaAccountSelfDeleteAvailable({
+      isLanyAccountSelfDeleteAvailable({
         ...base,
         state: 'local',
         capabilities: { flags: { 'account.selfDelete': true }, refreshedAt: 1 }
       })
     ).toBe(false)
     expect(
-      isOrcaAccountSelfDeleteAvailable({
+      isLanyAccountSelfDeleteAvailable({
         ...base,
         state: 'reconnect-required',
         capabilities: { flags: { 'account.selfDelete': true }, refreshedAt: 1 }
       })
     ).toBe(false)
-    expect(isOrcaAccountSelfDeleteAvailable(null)).toBe(false)
+    expect(isLanyAccountSelfDeleteAvailable(null)).toBe(false)
   })
 })

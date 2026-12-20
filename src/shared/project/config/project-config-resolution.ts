@@ -9,7 +9,7 @@ import type {
 
 export type ProjectConfigLayerInputs = {
   builtIn?: ProjectConfig
-  orcaYaml?: ProjectConfig
+  lanyYaml?: ProjectConfig
   hostDefaults?: ProjectConfig
   projectOverride?: ProjectConfig
 }
@@ -38,7 +38,7 @@ const ORDERED_LAYERS: readonly {
   source: ProjectConfigSource
 }[] = [
   { key: 'builtIn', source: 'default' },
-  { key: 'orcaYaml', source: 'lany.yaml' },
+  { key: 'lanyYaml', source: 'lany.yaml' },
   { key: 'hostDefaults', source: 'host' },
   { key: 'projectOverride', source: 'project' }
 ]

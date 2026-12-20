@@ -1,7 +1,7 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
-  getOrcaProfileDataFile as getSharedOrcaProfileDataFile,
-  getOrcaProfileStateDatabaseFile as getSharedOrcaProfileStateDatabaseFile
+  getLanyProfileDataFile as getSharedLanyProfileDataFile,
+  getLanyProfileStateDatabaseFile as getSharedLanyProfileStateDatabaseFile
 } from '../../shared/lany-profiles/profile-state-storage-paths'
 import { hasProfileStateDatabaseFiles } from '../persistence/profile-state/database/profile-state-storage-classification'
 import { join } from 'node:path'
@@ -17,7 +17,7 @@ export const LEGACY_BACKUP_COUNT = 5
 
 let profileUserDataPath: string | null = null
 
-export function initOrcaProfilePaths(): void {
+export function initLanyProfilePaths(): void {
   profileUserDataPath = getAppEnvironment().getPath('userData')
 }
 
@@ -28,54 +28,54 @@ export function getProfileUserDataPath(): string {
   return profileUserDataPath
 }
 
-export function getOrcaProfileIndexPath(userDataPath = getProfileUserDataPath()): string {
+export function getLanyProfileIndexPath(userDataPath = getProfileUserDataPath()): string {
   return join(userDataPath, PROFILE_INDEX_FILE_NAME)
 }
 
-export function getOrcaProfilesDirectory(userDataPath = getProfileUserDataPath()): string {
+export function getLanyProfilesDirectory(userDataPath = getProfileUserDataPath()): string {
   return join(userDataPath, PROFILE_DIRECTORY_NAME)
 }
 
 /** Durable cross-profile move intents live outside either profile database. */
-export function getOrcaProfileMoveIntentDirectory(userDataPath = getProfileUserDataPath()): string {
+export function getLanyProfileMoveIntentDirectory(userDataPath = getProfileUserDataPath()): string {
   return join(userDataPath, PROFILE_MOVE_INTENT_DIRECTORY_NAME)
 }
 
-export function getOrcaProfileDirectory(
+export function getLanyProfileDirectory(
   profileId: string,
   userDataPath = getProfileUserDataPath()
 ): string {
-  return join(getOrcaProfilesDirectory(userDataPath), profileId)
+  return join(getLanyProfilesDirectory(userDataPath), profileId)
 }
 
-export function getOrcaProfileDataFile(
+export function getLanyProfileDataFile(
   profileId: string,
   userDataPath = getProfileUserDataPath()
 ): string {
-  return getSharedOrcaProfileDataFile(profileId, userDataPath)
+  return getSharedLanyProfileDataFile(profileId, userDataPath)
 }
 
-export function getOrcaProfileStateDatabaseFile(
+export function getLanyProfileStateDatabaseFile(
   profileId: string,
   userDataPath = getProfileUserDataPath()
 ): string {
-  return getSharedOrcaProfileStateDatabaseFile(profileId, userDataPath)
+  return getSharedLanyProfileStateDatabaseFile(profileId, userDataPath)
 }
 
-export function hasOrcaProfileStateDatabase(
+export function hasLanyProfileStateDatabase(
   profileId: string,
   userDataPath = getProfileUserDataPath()
 ): boolean {
-  const databaseFile = getOrcaProfileStateDatabaseFile(profileId, userDataPath)
+  const databaseFile = getLanyProfileStateDatabaseFile(profileId, userDataPath)
   return hasProfileStateDatabaseFiles(databaseFile)
 }
 
-export function getOrcaProfileBrowserSessionMetaFile(
+export function getLanyProfileBrowserSessionMetaFile(
   profileId: string,
   userDataPath = getProfileUserDataPath()
 ): string {
   return join(
-    getOrcaProfileDirectory(profileId, userDataPath),
+    getLanyProfileDirectory(profileId, userDataPath),
     PROFILE_BROWSER_SESSION_META_FILE_NAME
   )
 }

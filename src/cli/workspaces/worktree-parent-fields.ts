@@ -27,7 +27,7 @@ import {
 const CALLER_PARENT_INFERENCE_BUDGET_MS = 3_000
 
 /** This machine's own Lany Agent, where a caller-relative parent (active, current, this terminal) lives. */
-export function callerOrcaClient(client: RuntimeClient): RuntimeClient {
+export function callerLanyClient(client: RuntimeClient): RuntimeClient {
   return client.isRemote ? new RuntimeClient(client.userDataPath, undefined, null, null) : client
 }
 

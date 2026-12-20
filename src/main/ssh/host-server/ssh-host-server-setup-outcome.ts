@@ -4,10 +4,10 @@ import type {
   HostServerOnConnectDeps,
   HostServerOnConnectResult
 } from './ssh-host-server-on-connect'
-import { orcadMigrationConflictGuidance } from '../../managed-server/migration/cutover/lanyd-migration-conflict-guidance'
+import { lanydMigrationConflictGuidance } from '../../managed-server/migration/cutover/lanyd-migration-conflict-guidance'
 import { boundedDetail, setupFailure, type SetupFailure } from './ssh-host-server-setup-failure'
 import { isSshSessionStartFailure } from '../connection/ssh-session-start-failure'
-import { classifyOrcadHostUnavailable } from '../../lanyd/diagnostics/lanyd-host-unavailable'
+import { classifyLanydHostUnavailable } from '../../lanyd/diagnostics/lanyd-host-unavailable'
 import {
   reportHostServerSetupError,
   type HostServerDecisionTrace
@@ -25,8 +25,8 @@ export function setupFailed(
   if (isSshSessionStartFailure(error)) {
     return sshSessionStartFailed(target, deps, empty, error)
   }
-  const unavailable = classifyOrcadHostUnavailable(error)
-  const conflict = empty ? null : orcadMigrationConflictGuidance(error)
+  const unavailable = classifyLanydHostUnavailable(error)
+  const conflict = empty ? null : lanydMigrationConflictGuidance(error)
   if (conflict) {
     return unfinished(target, deps, unavailable, empty, 'refused', { detail: conflict })
   }
@@ -55,7 +55,7 @@ export function deferred(
   empty: boolean
 ): Promise<HostServerOnConnectResult> {
   console.warn(`[ssh] Managed Lany Agent server setup deferred (${result.code}):`, result.reason)
-  const unavailable = classifyOrcadHostUnavailable({ code: result.code })
+  const unavailable = classifyLanydHostUnavailable({ code: result.code })
   return unfinished(target, deps, unavailable, empty, 'deferred', {
     detail: result.reason,
     code: result.code
@@ -92,5 +92,5 @@ async function unfinished(
     }
   }
   deps.recordUnavailable(target, unavailable)
-  return { route: 'unserved', reason: 'orcad_unavailable', detail: unavailable }
+  return { route: 'unserved', reason: 'lanyd_unavailable', detail: unavailable }
 }

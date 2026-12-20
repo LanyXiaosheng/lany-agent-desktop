@@ -226,11 +226,11 @@ export function queuedMessageShowsAsCard(
   queuePaused: boolean
 ): boolean {
   return (
-    message.state === 'returned' || !!message.paused || queuePaused || !isOrcaSend(message.body)
+    message.state === 'returned' || !!message.paused || queuePaused || !isLanySend(message.body)
   )
 }
 
-function isOrcaSend(body: AgentSessionQueuedMessage['body']): boolean {
+function isLanySend(body: AgentSessionQueuedMessage['body']): boolean {
   return (
     body.origin === 'bot-created' ||
     body.origin === 'card-answer' ||

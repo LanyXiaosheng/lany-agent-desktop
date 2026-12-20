@@ -44,8 +44,8 @@ describe('agentCliUpdaterEnvironment', () => {
       platform: 'linux',
       env: { HOME: '/home/dev' },
       realPath:
-        '/home/dev/.config/orca/codex-runtime-home/home/packages/standalone/releases/0.177.4-x86_64-unknown-linux-musl/bin/codex',
-      home: '/home/dev/.config/orca/codex-runtime-home/home'
+        '/home/dev/.config/lany/codex-runtime-home/home/packages/standalone/releases/0.177.4-x86_64-unknown-linux-musl/bin/codex',
+      home: '/home/dev/.config/lany/codex-runtime-home/home'
     },
     {
       name: "another home set, installed into the user's own (pre-package layout)",
@@ -59,8 +59,8 @@ describe('agentCliUpdaterEnvironment', () => {
       platform: 'win32',
       env: { SystemRoot: 'C:\\Windows', Path: 'C:\\tools', Codex_Home: 'D:\\work-codex' },
       realPath:
-        'C:\\Users\\dev\\AppData\\Roaming\\orca\\codex-runtime-home\\home\\packages\\standalone\\releases\\0.177.4-x86_64-pc-windows-msvc\\bin\\codex.exe',
-      home: 'C:\\Users\\dev\\AppData\\Roaming\\orca\\codex-runtime-home\\home'
+        'C:\\Users\\dev\\AppData\\Roaming\\lany\\codex-runtime-home\\home\\packages\\standalone\\releases\\0.177.4-x86_64-pc-windows-msvc\\bin\\codex.exe',
+      home: 'C:\\Users\\dev\\AppData\\Roaming\\lany\\codex-runtime-home\\home'
     }
   ])(
     "shows Codex's updater the home its standalone binary is in: $name",
@@ -78,7 +78,7 @@ describe('agentCliUpdaterEnvironment', () => {
   })
 
   it('sets no home when the default one is a link to where the binary is', async () => {
-    const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-codex-updater-home-')))
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'lany-codex-updater-home-')))
     try {
       const home = join(root, 'dotfiles-codex')
       await mkdir(home)

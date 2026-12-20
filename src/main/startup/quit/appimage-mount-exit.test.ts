@@ -2,7 +2,7 @@ import { spawn as nodeSpawn, spawnSync } from 'node:child_process'
 import type * as fs from 'node:fs'
 import type * as fsPromises from 'node:fs/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 import type * as DaemonFdClosingExec from '../../daemon/launch/daemon-fd-closing-exec'
 import {
   FD_CLOSING_EXEC_ARGS,
@@ -20,12 +20,12 @@ vi.mock('../../updater/linux-package/appimage-runtime-identity', () => ({
   resolveAppImageRuntimeIdentity: vi.fn()
 }))
 
-vi.mock('@orca/process-host', () => ({
+vi.mock('@lany/process-host', () => ({
   spawnProcess: vi.fn(() => ({ once: vi.fn(), unref: vi.fn() }))
 }))
 
-const MOUNT = '/tmp/.mount_Orca-abc123'
-const APPIMAGE = '/home/u/orca-linux.AppImage'
+const MOUNT = '/tmp/.mount_Lany-abc123'
+const APPIMAGE = '/home/u/lany-linux.AppImage'
 const SESSION = '700'
 type FakeProc = {
   exe?: string
@@ -53,7 +53,7 @@ function defaultProcs(): Record<string, FakeProc> {
       }
     },
     '40': { exe: `${MOUNT}/chrome_crashpad_handler` },
-    '41': { exe: '/tmp/.mount_Orca-zzz999/chrome_crashpad_handler' },
+    '41': { exe: '/tmp/.mount_Lany-zzz999/chrome_crashpad_handler' },
     '42': { exe: `${MOUNT}/lany-ide`, session: SESSION },
     // Detached from main's session, like the mount-fallback daemon and provider supervisors.
     '43': { exe: `${MOUNT}/lany-ide`, session: '900' },
@@ -102,7 +102,7 @@ function readProcFile(path: string): string {
   const [, , pid, kind, fd] = path.split('/')
   const proc = procs[pid] ?? enoent()
   if (kind === 'stat') {
-    return `${pid} (orca ide) S 1 1 ${proc.session ?? enoent()} 0`
+    return `${pid} (lany ide) S 1 1 ${proc.session ?? enoent()} 0`
   }
   return `pos:\t0\nflags:\t${proc.fds?.[fd]?.[1] ?? enoent()}\n`
 }
@@ -219,12 +219,12 @@ describe('installAppImageMountExit', () => {
 
   it('closes unrelated descriptors through lany-provider-exec while keeping the keepalive pipe off stdin', async () => {
     vi.spyOn(process, 'kill').mockReturnValue(true)
-    vi.mocked(resolveLinuxFdClosingExec).mockResolvedValueOnce('/opt/orca/bin/lany-provider-exec')
+    vi.mocked(resolveLinuxFdClosingExec).mockResolvedValueOnce('/opt/lany/bin/lany-provider-exec')
 
     ;(await installExitHook(true))?.()
 
     const [spec] = vi.mocked(spawnProcess).mock.calls[0]
-    expect(spec.program).toBe('/opt/orca/bin/lany-provider-exec')
+    expect(spec.program).toBe('/opt/lany/bin/lany-provider-exec')
     expect(spec.args?.slice(0, 3)).toEqual([...FD_CLOSING_EXEC_ARGS, '/bin/sh'])
     expect(spec.args?.[4]).toBe(`exec 3<&0 </dev/null\n${MOUNT_KEEPALIVE_SCRIPT}`)
     expect(spec.args?.slice(7)).toEqual([`42=${MOUNT}/lany-ide`])

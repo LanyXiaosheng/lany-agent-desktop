@@ -9,7 +9,7 @@ import {
   testState
 } from '../persistence/persistence-test-harness'
 import * as sources from '../runtime/window-ownership/window-ownership-quiesce-sources'
-import { OrcaRuntimeService } from '../runtime/lany-runtime'
+import { LanyRuntimeService } from '../runtime/lany-runtime'
 import { createBackendCoreIpcHost } from './backend-core-ipc-host'
 import { registerBackendCatalogIpcHandlers } from './backend-catalog-ipc-registration'
 import { rescanWorktreesWhenWslDistroRuns } from '../ipc/worktrees/listing/wsl-stopped-worktree-listing'
@@ -31,7 +31,7 @@ async function catalog(folder = true) {
       ...(folder ? { kind: 'folder' as const } : {})
     })
   )
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LanyRuntimeService(store)
   const events: unknown[] = []
   const host = createBackendCoreIpcHost({
     sendToRenderer: (id, channel, args) => events.push([id, channel, ...args])

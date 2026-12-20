@@ -12,7 +12,7 @@ export function buildWindowsDispatchBriefPointer(
 }
 
 /** Extract the Dispatch ID from a brief-pointer prompt, or null for other prompts. */
-export function getOrcaDispatchBriefPointerDispatchId(prompt: string): string | null {
+export function getLanyDispatchBriefPointerDispatchId(prompt: string): string | null {
   const match = BRIEF_POINTER_RE.exec(prompt.slice(0, BRIEF_POINTER_SCAN_LIMIT))
   return match?.[1] ?? null
 }

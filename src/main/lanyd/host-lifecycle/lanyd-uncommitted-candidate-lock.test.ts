@@ -17,14 +17,14 @@ afterEach(() => {
 async function runAndStop(variables: Record<string, string>, at?: string): Promise<string> {
   vi.resetModules()
   const channel = await import('./lanyd-supervisor-channel')
-  const { startOrcadWithHost } = await import('./lanyd-lifecycle')
+  const { startLanydWithHost } = await import('./lanyd-lifecycle')
   const env: NodeJS.ProcessEnv = { ...variables }
-  channel.takeOrcadSupervisorChannel(
+  channel.takeLanydSupervisorChannel(
     Object.assign(new EventEmitter(), { env, connected: true, send: () => true })
   )
-  const root = at ?? mkdtempSync(join(tmpdir(), 'orca-candidate-lock-'))
+  const root = at ?? mkdtempSync(join(tmpdir(), 'lany-candidate-lock-'))
   roots.push(root)
-  const host = await startOrcadWithHost(
+  const host = await startLanydWithHost(
     root,
     async () => ({}),
     () => {}
@@ -34,10 +34,10 @@ async function runAndStop(variables: Record<string, string>, at?: string): Promi
 }
 
 describe('a server started while the supervisor reserves the profile', () => {
-  const CANDIDATE = { ORCA_SERVE_SUPERVISOR_IPC: '1', ORCA_SERVE_CANDIDATE_TXN: TXN }
+  const CANDIDATE = { LANY_SERVE_SUPERVISOR_IPC: '1', LANY_SERVE_CANDIDATE_TXN: TXN }
 
   it('waits for the reservation to end when it is the candidate, and is refused otherwise', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-candidate-admission-'))
+    const root = mkdtempSync(join(tmpdir(), 'lany-candidate-admission-'))
     roots.push(root)
     const { acquireProfileStateMaintenance } =
       await import('../../persistence/profile-state/access/profile-state-access')
@@ -62,14 +62,14 @@ describe('a server started while the supervisor reserves the profile', () => {
 describe('the instance lock a stopped server leaves', () => {
   it('stays behind, naming the process, when a candidate stops before its commit', async () => {
     const lock = await runAndStop({
-      ORCA_SERVE_SUPERVISOR_IPC: '1',
-      ORCA_SERVE_CANDIDATE_TXN: TXN
+      LANY_SERVE_SUPERVISOR_IPC: '1',
+      LANY_SERVE_CANDIDATE_TXN: TXN
     })
     expect(JSON.parse(readFileSync(lock, 'utf8'))).toMatchObject({ pid: process.pid })
   })
 
   it('is removed by any other server that stops cleanly', async () => {
     expect(existsSync(await runAndStop({}))).toBe(false)
-    expect(existsSync(await runAndStop({ ORCA_SERVE_SUPERVISOR_IPC: '1' }))).toBe(false)
+    expect(existsSync(await runAndStop({ LANY_SERVE_SUPERVISOR_IPC: '1' }))).toBe(false)
   })
 })

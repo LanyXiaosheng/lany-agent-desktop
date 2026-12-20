@@ -77,7 +77,7 @@ declare module 'lany/frame' {
     onReplace(handler: (value: T) => void): Disposable
     dispose(): void
   }
-  export type OrcaFrameApi = {
+  export type LanyFrameApi = {
     readonly api: HostApiVersion
     readonly host: HostApi<'panel' | 'editor'>
     on<E extends keyof FrameEvents>(
@@ -111,6 +111,6 @@ declare module 'lany/frame' {
 
   global {
     /** Defined by Lany Agent's frame shell before any plugin script runs; also `window.lany`. */
-    var lany: OrcaFrameApi
+    var lany: LanyFrameApi
   }
 }

@@ -7,10 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type WebSocket from 'ws'
 import { z } from 'zod'
 import { initializeActiveTeamProfile } from '../cloud-auth/active-team-capabilities'
-import { refreshCurrentOrcaProfileAuth } from '../cloud-auth/profile-cloud-capability-refresh'
-import { linkOrcaProfileToCloud } from '../cloud-auth/profile-cloud-index'
+import { refreshCurrentLanyProfileAuth } from '../cloud-auth/profile-cloud-capability-refresh'
+import { linkLanyProfileToCloud } from '../cloud-auth/profile-cloud-index'
 import { scheduleTeamPolicyRefresh } from '../cloud-auth/team-policy-refresh'
-import { ensureActiveOrcaProfile } from '../profile-index-store'
+import { ensureActiveLanyProfile } from '../profile-index-store'
 import { publishSystemResume, publishSystemSuspend } from '../../power/system-power-lifecycle'
 import { readRelayAuthContext } from '../../runtime/mobile-cloud-relay/authentication/relay-auth-context'
 import { RelayAuthCoordinator } from '../../runtime/mobile-cloud-relay/authentication/relay-auth-coordinator'
@@ -25,11 +25,11 @@ import { ConnectorWakeChannel } from '../../connector-cloud/connector-wake-chann
 import { fakeMachine, fakeSeam } from '../../connector-cloud/fake-connector-seam.test-fixture'
 import { readCloudSession, signInCloudSession } from './profile-cloud-session-owner'
 import {
-  readFreshOrcaCloudSession,
-  runWithFreshOrcaCloudSession
+  readFreshLanyCloudSession,
+  runWithFreshLanyCloudSession
 } from './profile-cloud-session-refresh'
 import { forgetAmbiguousRefreshAttempt } from './profile-cloud-refresh-replay-guard'
-import { orcaCloudSessionKey } from './profile-cloud-session-store'
+import { lanyCloudSessionKey } from './profile-cloud-session-store'
 import {
   LocalStatefulCloudServer,
   SLEEP_FIXTURE_USER
@@ -85,7 +85,7 @@ function seedSignedInProfile(
   refreshToken = 'rt_gen_1',
   accessToken = 'at_gen_1'
 ): { profileId: string } {
-  const active = ensureActiveOrcaProfile(userDataPath)
+  const active = ensureActiveLanyProfile(userDataPath)
   const capabilities = {
     flags: { 'relay.use': true, team_settings: true },
     teamPolicy: { orgIds: ['org_sleep_01'] },
@@ -100,8 +100,8 @@ function seedSignedInProfile(
     capabilities,
     wakeToken: { token: 'wake_tok_1', expiresAt }
   })
-  linkOrcaProfileToCloud(active.profile.id, SLEEP_FIXTURE_USER, userDataPath, capabilities)
-  const linked = ensureActiveOrcaProfile(userDataPath)
+  linkLanyProfileToCloud(active.profile.id, SLEEP_FIXTURE_USER, userDataPath, capabilities)
+  const linked = ensureActiveLanyProfile(userDataPath)
   const stored = readCloudSession(linked.profile.id, userDataPath)
   initializeActiveTeamProfile(
     userDataPath,
@@ -119,15 +119,15 @@ describe('cloud session sleep/wake refresh invariants (real wiring)', () => {
   const cleanups: (() => void | Promise<void>)[] = []
 
   beforeEach(async () => {
-    savedAllowPlaintext = process.env.ORCA_CLOUD_ALLOW_PLAINTEXT_SESSION
-    savedApiUrl = process.env.ORCA_CLOUD_API_URL
-    savedClientId = process.env.ORCA_CLOUD_CLIENT_ID
-    process.env.ORCA_CLOUD_ALLOW_PLAINTEXT_SESSION = '1'
-    userDataPath = mkdtempSync(join(tmpdir(), 'orca-sleep-refresh-'))
+    savedAllowPlaintext = process.env.LANY_CLOUD_ALLOW_PLAINTEXT_SESSION
+    savedApiUrl = process.env.LANY_CLOUD_API_URL
+    savedClientId = process.env.LANY_CLOUD_CLIENT_ID
+    process.env.LANY_CLOUD_ALLOW_PLAINTEXT_SESSION = '1'
+    userDataPath = mkdtempSync(join(tmpdir(), 'lany-sleep-refresh-'))
     server = new LocalStatefulCloudServer()
     await server.start()
-    process.env.ORCA_CLOUD_API_URL = server.baseUrl
-    process.env.ORCA_CLOUD_CLIENT_ID = 'orca-desktop'
+    process.env.LANY_CLOUD_API_URL = server.baseUrl
+    process.env.LANY_CLOUD_CLIENT_ID = 'lany-desktop'
     publishSystemResume()
   })
 
@@ -139,19 +139,19 @@ describe('cloud session sleep/wake refresh invariants (real wiring)', () => {
     await server.stop()
     rmSync(userDataPath, { recursive: true, force: true })
     if (savedAllowPlaintext === undefined) {
-      delete process.env.ORCA_CLOUD_ALLOW_PLAINTEXT_SESSION
+      delete process.env.LANY_CLOUD_ALLOW_PLAINTEXT_SESSION
     } else {
-      process.env.ORCA_CLOUD_ALLOW_PLAINTEXT_SESSION = savedAllowPlaintext
+      process.env.LANY_CLOUD_ALLOW_PLAINTEXT_SESSION = savedAllowPlaintext
     }
     if (savedApiUrl === undefined) {
-      delete process.env.ORCA_CLOUD_API_URL
+      delete process.env.LANY_CLOUD_API_URL
     } else {
-      process.env.ORCA_CLOUD_API_URL = savedApiUrl
+      process.env.LANY_CLOUD_API_URL = savedApiUrl
     }
     if (savedClientId === undefined) {
-      delete process.env.ORCA_CLOUD_CLIENT_ID
+      delete process.env.LANY_CLOUD_CLIENT_ID
     } else {
-      process.env.ORCA_CLOUD_CLIENT_ID = savedClientId
+      process.env.LANY_CLOUD_CLIENT_ID = savedClientId
     }
     vi.useRealTimers()
   })
@@ -214,7 +214,7 @@ describe('cloud session sleep/wake refresh invariants (real wiring)', () => {
     cleanups.push(() => coordinator.stop())
 
     const stopPolicy = scheduleTeamPolicyRefresh({
-      refreshAuth: () => refreshCurrentOrcaProfileAuth(userDataPath)
+      refreshAuth: () => refreshCurrentLanyProfileAuth(userDataPath)
     })
     cleanups.push(stopPolicy)
 
@@ -304,8 +304,8 @@ describe('cloud session sleep/wake refresh invariants (real wiring)', () => {
     seedSignedInProfile(userDataPath, EXPIRED_AT)
     publishSystemSuspend()
 
-    const active = ensureActiveOrcaProfile(userDataPath)
-    const op = await runWithFreshOrcaCloudSession(
+    const active = ensureActiveLanyProfile(userDataPath)
+    const op = await runWithFreshLanyCloudSession(
       authConfig,
       active,
       userDataPath,
@@ -342,12 +342,12 @@ describe('cloud session sleep/wake refresh invariants (real wiring)', () => {
     let virtualNow = Date.now()
     server.nowMs = () => virtualNow
     const { profileId } = seedSignedInProfile(userDataPath, EXPIRED_AT)
-    const sessionKey = orcaCloudSessionKey(profileId, userDataPath)
+    const sessionKey = lanyCloudSessionKey(profileId, userDataPath)
 
     server.dropNextRefreshAfter200 = true
-    const active = ensureActiveOrcaProfile(userDataPath)
+    const active = ensureActiveLanyProfile(userDataPath)
 
-    const firstRefresh = await readFreshOrcaCloudSession(authConfig, active, userDataPath)
+    const firstRefresh = await readFreshLanyCloudSession(authConfig, active, userDataPath)
     expect(firstRefresh.status).toBe('found')
     if (firstRefresh.status === 'found') {
       expect(firstRefresh.session.refreshToken).toBe('rt_gen_2')
@@ -378,9 +378,9 @@ describe('cloud session sleep/wake refresh invariants (real wiring)', () => {
     const countBeforeWake = server.refreshLog.length
     publishSystemResume()
 
-    const afterSleep = await readFreshOrcaCloudSession(
+    const afterSleep = await readFreshLanyCloudSession(
       authConfig,
-      ensureActiveOrcaProfile(userDataPath),
+      ensureActiveLanyProfile(userDataPath),
       userDataPath
     )
     expect(afterSleep.status).toBe('found')
@@ -395,7 +395,7 @@ describe('cloud session sleep/wake refresh invariants (real wiring)', () => {
     })
     expect(server.familyEndedReason).toBeNull()
     expect(
-      ensureActiveOrcaProfile(userDataPath).profile.cloud?.unexpectedSignoutEventId
+      ensureActiveLanyProfile(userDataPath).profile.cloud?.unexpectedSignoutEventId
     ).toBeUndefined()
   }, 20_000)
 
@@ -410,9 +410,9 @@ describe('cloud session sleep/wake refresh invariants (real wiring)', () => {
     expect(server.refreshLog).toHaveLength(0)
 
     publishSystemResume()
-    const fresh = await readFreshOrcaCloudSession(
+    const fresh = await readFreshLanyCloudSession(
       authConfig,
-      ensureActiveOrcaProfile(userDataPath),
+      ensureActiveLanyProfile(userDataPath),
       userDataPath
     )
     expect(fresh.status).toBe('found')

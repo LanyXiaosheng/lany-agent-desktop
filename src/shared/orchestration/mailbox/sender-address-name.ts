@@ -1,10 +1,10 @@
 import { agentMessageSenderName } from '../../agent-session/journal/agent-session-message-source'
-import { parseOrcaSessionAddress } from '../../agent-session/identity/lany-session-address'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../agent-session/identity/lany-session-address-prefix'
+import { parseLanySessionAddress } from '../../agent-session/identity/lany-session-address'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../agent-session/identity/lany-session-address-prefix'
 import { isTerminalHandle } from '../../terminal/terminal-handle-prefix'
 
 const SHOWN_SESSION_ID_LENGTH = 8
-const ORCA_ADDRESS = new RegExp(`^(dispatch:|run:|${ORCA_SESSION_ADDRESS_PREFIX})`)
+const LANY_ADDRESS = new RegExp(`^(dispatch:|run:|${LANY_SESSION_ADDRESS_PREFIX})`)
 /** What a send with no `--from` is recorded as; it names no one. */
 const UNNAMED_SENDER = 'unknown'
 /** A paired computer's mail is labelled `<address> on <computer>`; an address has no spaces. */
@@ -25,10 +25,10 @@ export function senderAddressName(address: string): string | null {
     return null
   }
   const { own, suffix } = pairedLabelParts(address)
-  const sessionId = parseOrcaSessionAddress(own)
+  const sessionId = parseLanySessionAddress(own)
   const name = sessionId
     ? sessionId.slice(0, SHOWN_SESSION_ID_LENGTH)
-    : own.replace(ORCA_ADDRESS, '')
+    : own.replace(LANY_ADDRESS, '')
   return agentMessageSenderName(`${name}${suffix}`)
 }
 
@@ -36,5 +36,5 @@ export function senderAddressName(address: string): string | null {
  *  gave one of its own agents, whose id names no one to a reader. */
 export function selfNamedSenderName(address: string): string | null {
   const { own } = pairedLabelParts(address)
-  return ORCA_ADDRESS.test(own) || isTerminalHandle(own) ? null : senderAddressName(address)
+  return LANY_ADDRESS.test(own) || isTerminalHandle(own) ? null : senderAddressName(address)
 }

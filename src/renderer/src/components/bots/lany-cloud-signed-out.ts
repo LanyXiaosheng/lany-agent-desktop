@@ -2,21 +2,21 @@
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useBotHostConnectorStatus } from '@/lib/bot-catalog'
-import { orcaCloudNeedsSignIn } from '../../../../shared/bots/host-lany-sign-in'
-import type { OrcaProfileAuthStatus } from '../../../../shared/lany-profiles/lany-profiles'
+import { lanyCloudNeedsSignIn } from '../../../../shared/bots/host-lany-sign-in'
+import type { LanyProfileAuthStatus } from '../../../../shared/lany-profiles/lany-profiles'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 
-function signedOut(status: OrcaProfileAuthStatus | null): boolean {
+function signedOut(status: LanyProfileAuthStatus | null): boolean {
   return status?.state === 'local' || status?.state === 'reconnect-required'
 }
 
-/** `useOrcaCloudSignedOut` for code outside React. */
-export function readOrcaCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
+/** `useLanyCloudSignedOut` for code outside React. */
+export function readLanyCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
   return (
-    hostId === LOCAL_EXECUTION_HOST_ID && signedOut(useAppStore.getState().orcaProfileAuthStatus)
+    hostId === LOCAL_EXECUTION_HOST_ID && signedOut(useAppStore.getState().lanyProfileAuthStatus)
   )
 }
 
@@ -24,11 +24,11 @@ export function readOrcaCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION
  * Whether Lany Agent Cloud features of `hostId`'s bots wait on this window's sign-in. Only this computer's:
  * Sign in here signs in this desktop, never a paired server.
  */
-export function useOrcaCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
+export function useLanyCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
   return useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) =>
-      hostId === LOCAL_EXECUTION_HOST_ID && signedOut(orcaProfileAuthStatus)
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) =>
+      hostId === LOCAL_EXECUTION_HOST_ID && signedOut(lanyProfileAuthStatus)
   )
 }
 
@@ -36,8 +36,8 @@ export function useOrcaCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_
  * Whether this computer's bots wait on its Lany Agent sign-in: signed out, or signed in with a sign-in Lany Agent
  * Cloud refuses (its bots.list connector status), which only signing in again fixes.
  */
-export function useOrcaCloudNeedsSignIn(): boolean {
-  const signedOut = useOrcaCloudSignedOut(LOCAL_EXECUTION_HOST_ID)
+export function useLanyCloudNeedsSignIn(): boolean {
+  const signedOut = useLanyCloudSignedOut(LOCAL_EXECUTION_HOST_ID)
   const connector = useBotHostConnectorStatus(LOCAL_EXECUTION_HOST_ID)
-  return signedOut || orcaCloudNeedsSignIn(connector)
+  return signedOut || lanyCloudNeedsSignIn(connector)
 }

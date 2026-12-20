@@ -1,7 +1,7 @@
 /**
  * The move orchestrator's production ports and IPC (D3a). Dark: with the internal WSL hosts gate
  * closed, or until a WSL host service exists, nothing is constructed and the IPC answers empty.
- * Automatic starts also stop when ORCA_WSL_MOVE_AUTO=0; explicit user actions still run.
+ * Automatic starts also stop when LANY_WSL_MOVE_AUTO=0; explicit user actions still run.
  */
 import { app, ipcMain, type WebContents } from 'electron'
 import {
@@ -31,7 +31,7 @@ import type {
   WslMoveHostReadiness
 } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-ports'
 import { prepareWslMoveHost } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-host-readiness'
-import { defaultWslOrcadEnvironmentId } from '../../wsl/lanyd/wsl-lanyd-deploy'
+import { defaultWslLanydEnvironmentId } from '../../wsl/lanyd/wsl-lanyd-deploy'
 import { createWslMoveOrchestratorStore } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-store'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'
 import {
@@ -118,7 +118,7 @@ function prepareHost(
   if (!service) {
     return Promise.resolve('failed')
   }
-  const environmentId = defaultWslOrcadEnvironmentId(distro)
+  const environmentId = defaultWslLanydEnvironmentId(distro)
   return prepareWslMoveHost(
     {
       isHostReady,
@@ -160,7 +160,7 @@ function createOrchestrator(
       ),
     hostRemovalPending: async (distro) => await wslHostRemovalPending(userDataPath, distro),
     hasHost: async (distro) =>
-      (await getWslHostService()?.recordForEnvironment(defaultWslOrcadEnvironmentId(distro))) !=
+      (await getWslHostService()?.recordForEnvironment(defaultWslLanydEnvironmentId(distro))) !=
       null,
     isHostReady,
     presence: wslMoveUserPresence,

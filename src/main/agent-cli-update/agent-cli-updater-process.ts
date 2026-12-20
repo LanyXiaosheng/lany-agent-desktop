@@ -1,6 +1,6 @@
 // Runs an agent CLI's own updater, stopping one that can never finish without cutting off one that is slow.
 
-import { runProcess, spawnProcess } from '@orca/process-host'
+import { runProcess, spawnProcess } from '@lany/process-host'
 
 // Going quiet is how a download looks, so only this limit stops an updater; it leaves a slow link room.
 const UPDATER_MAX_MS = 30 * 60_000

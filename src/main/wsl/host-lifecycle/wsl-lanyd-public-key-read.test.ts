@@ -7,7 +7,7 @@ import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store
 import { removeTempDirs } from '../../../shared/testing/remove-temp-dirs.test-support'
 import { readWslAccountFacts, WSL_ACCOUNT_FACTS_COMMAND } from '../lanyd/wsl-lanyd-account-facts'
 import { wslAccountKeysCommand } from './wsl-host-account-migration'
-import { orcadPublicKeyCommand } from './wsl-host-ssh-lanyd-conflict'
+import { lanydPublicKeyCommand } from './wsl-host-ssh-lanyd-conflict'
 
 const PUBLIC = 'UFVCTElDLWtleS1iYXNlNjQtUFVCTElDLWtleS0xMjM='
 const SECRET = 'U0VDUkVULWtleS1iYXNlNjQtU0VDUkVULWtleS0xMjM='
@@ -23,7 +23,7 @@ describe.skipIf(process.platform === 'win32')('reading an lanyd key file in the 
   afterEach(async () => await removeTempDirs(dirs.splice(0)))
 
   function home(contents: string): string {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-wsl-key-'))
+    const dir = mkdtempSync(join(tmpdir(), 'lany-wsl-key-'))
     dirs.push(dir)
     mkdirSync(join(dir, '.lany'))
     writeFileSync(join(dir, '.lany', E2EE_KEYPAIR_FILENAME), contents)
@@ -37,7 +37,7 @@ describe.skipIf(process.platform === 'win32')('reading an lanyd key file in the 
     it(`prints only the public key from a ${layout} file`, () => {
       const dir = home(contents)
       // The Add-time SSH conflict read and the facts probe's key line.
-      expect(run(orcadPublicKeyCommand('$HOME'), { HOME: dir }).trim()).toBe(PUBLIC)
+      expect(run(lanydPublicKeyCommand('$HOME'), { HOME: dir }).trim()).toBe(PUBLIC)
       const [userLine = '', keyLine = '', peerLine = ''] = run(WSL_ACCOUNT_FACTS_COMMAND, {
         HOME: dir
       }).split('\n')

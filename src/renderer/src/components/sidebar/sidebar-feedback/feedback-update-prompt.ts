@@ -17,7 +17,7 @@ export function getKnownNewerUpdate(status: UpdateStatus): KnownNewerUpdate | nu
   return status.state === 'downloading' || status.state === 'downloaded' ? status : null
 }
 
-const RESTART_DRAFT_STORAGE_KEY = 'orca.feedbackDraftAcrossUpdate'
+const RESTART_DRAFT_STORAGE_KEY = 'lany.feedbackDraftAcrossUpdate'
 
 // Why: the draft store is memory-only, so text typed before "Restart to Update" would be lost.
 export function saveFeedbackTextForRestart(text: string): void {

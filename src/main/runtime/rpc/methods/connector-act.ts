@@ -29,7 +29,7 @@ import {
   observeSlackAction,
   slackActionAcknowledgement
 } from '../../../external-conversations/connector-acknowledgement'
-import { orcaSignInServer } from '../../../bots/lany-sign-in-server'
+import { lanySignInServer } from '../../../bots/lany-sign-in-server'
 import {
   ConnectorActError,
   localConnectorTextOnly,
@@ -38,9 +38,9 @@ import {
 } from './connector-act-error'
 import {
   hostNotSignedIn,
-  orcaCloudNeedsSignIn,
+  lanyCloudNeedsSignIn,
   serverSignInSteps,
-  type OrcaSignInServer
+  type LanySignInServer
 } from '../../../../shared/bots/host-lany-sign-in'
 
 export { ConnectorActError } from './connector-act-error'
@@ -60,7 +60,7 @@ function searchedWorkspace(target: ReplyTarget | null | undefined): string {
 }
 
 /** The host signed out of Lany Agent, for the bot to relay: a headless server names itself and how it signs in. */
-function signedOutError(host: { server: OrcaSignInServer; botName: string }): ConnectorActError {
+function signedOutError(host: { server: LanySignInServer; botName: string }): ConnectorActError {
   const steps = serverSignInSteps(host.server, host.botName, 'bot')
   return new ConnectorActError(
     'connector_not_connected',
@@ -75,7 +75,7 @@ export function actFailure(
   verb: string,
   ref: string | undefined,
   failure: { status: number | null; error: string | null; sessionRefused?: true },
-  host: { server: OrcaSignInServer; botName: string }
+  host: { server: LanySignInServer; botName: string }
 ): ConnectorActError {
   // Signed out, or a sign-in the connector-token route still refused after the session refresh.
   if (failure.sessionRefused || (failure.status === 401 && failure.error === 'signed_out')) {
@@ -156,8 +156,8 @@ export async function actAsBot(
   const cloudStatus = cloud?.status()
   // Signed out, or a sign-in Lany Agent Cloud refused after its hello (features stay cached): say so, and
   // on a headless server how it signs in, before calling a cloud that would refuse it.
-  if (orcaCloudNeedsSignIn(cloudStatus)) {
-    throw signedOutError({ server: orcaSignInServer(runtime), botName: bot.name })
+  if (lanyCloudNeedsSignIn(cloudStatus)) {
+    throw signedOutError({ server: lanySignInServer(runtime), botName: bot.name })
   }
   if (!cloud || !features) {
     throw new ConnectorActError(
@@ -302,7 +302,7 @@ export async function actAsBot(
   }
   if (!answer.ok) {
     throw actFailure(verb, ref, answer, {
-      server: orcaSignInServer(runtime),
+      server: lanySignInServer(runtime),
       botName: bot.name
     })
   }

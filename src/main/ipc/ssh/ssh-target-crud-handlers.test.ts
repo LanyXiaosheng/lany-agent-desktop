@@ -19,8 +19,8 @@ vi.mock('../../ssh/host-server/ssh-host-server-status', () => ({
   clearSshHostServerStatus: vi.fn()
 }))
 vi.mock('../../managed-server/lifecycle/lanyd-managed-tunnel', () => ({
-  closeOrcadManagedTunnel: vi.fn(async () => undefined),
-  closeOrcadManagedTunnelsForTarget: vi.fn(async () => undefined)
+  closeLanydManagedTunnel: vi.fn(async () => undefined),
+  closeLanydManagedTunnelsForTarget: vi.fn(async () => undefined)
 }))
 vi.mock('./ssh-renderer-broadcast', () => ({ broadcastSshTargetRemoved: vi.fn() }))
 vi.mock('../../ssh/application/ssh-desktop-host', () => ({
@@ -34,7 +34,7 @@ vi.mock('../runtime-environments/catalog/runtime-environment-saved-ids', () => (
   readSavedRuntimeEnvironmentIds: mocks.savedIds
 }))
 vi.mock('../../managed-server/lifecycle/lanyd-managed-migration-status', () => ({
-  listPendingManagedOrcadMigrations: mocks.pendingMigrations
+  listPendingManagedLanydMigrations: mocks.pendingMigrations
 }))
 vi.mock('../../../shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ getPath: () => '/user-data' })
@@ -53,8 +53,8 @@ function seedClaimedTarget(environmentId: string): void {
     host: 'box',
     port: 22,
     username: '',
-    orcadFence: { environmentId },
-    orcadProvisioning: { requestId: environmentId, name: 'box' }
+    lanydFence: { environmentId },
+    lanydProvisioning: { requestId: environmentId, name: 'box' }
   })
 }
 

@@ -159,7 +159,7 @@ const PACKED_WORKER_CLOSURE_BUDGETS: Readonly<Record<string, number>> = {
  */
 export function createMainChunkBudgetGuardPlugin(): Plugin {
   return {
-    name: 'orca-main-chunk-budget-guard',
+    name: 'lany-main-chunk-budget-guard',
     buildStart(options: NormalizedInputOptions) {
       assertGuardedEntryNamesAreInputs(options.input)
     },

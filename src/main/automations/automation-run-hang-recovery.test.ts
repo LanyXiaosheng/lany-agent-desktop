@@ -17,7 +17,7 @@ import { STRUCTURED_AGENT_SESSION_START_WAIT_MS } from '../native-chat/agent-ses
 import { ensureStructuredAgentSessionHost } from '../runtime/agent-session/installation/structured-agent-session-runtime'
 import { installOnJournal } from '../runtime/agent-session/installation/structured-agent-session-host-assembly'
 import { recordStructuredAgentSessionHostInstallRefusal } from '../runtime/agent-session/installation/structured-agent-session-host-refusal'
-import { OrcaRuntimeWithGetStructuredAgentSessionCreateSupport } from '../runtime/session-tabs/chat/structured-session-create-support'
+import { LanyRuntimeWithGetStructuredAgentSessionCreateSupport } from '../runtime/session-tabs/chat/structured-session-create-support'
 import { journalOpenRefusalError } from '../native-chat/agent-session-journal/replay/journal-open-failure'
 
 vi.mock('electron', () => ({
@@ -150,7 +150,7 @@ async function botAutomationService(
 
 describe('a run that never launches', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-automations-hang-test-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-automations-hang-test-'))
     // The step limits count awake time, which reads the monotonic clock too.
     vi.useFakeTimers({
       toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'performance']
@@ -460,7 +460,7 @@ describe('a run that never launches', () => {
     const makeHarness = (startup: unknown) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: prototype harness only exercises prepareStructuredAgentSessionStartupRestoration
       Object.assign(
-        Object.create(OrcaRuntimeWithGetStructuredAgentSessionCreateSupport.prototype),
+        Object.create(LanyRuntimeWithGetStructuredAgentSessionCreateSupport.prototype),
         {
           structuredAgentSessionStartupOpen: startup,
           structuredAgentSessionStartupRestorePromise: null,
@@ -468,7 +468,7 @@ describe('a run that never launches', () => {
           ensureStructuredAgentSessionHost: ensureHost,
           refreshMobileSessionPtyRecords: vi.fn(async () => {})
         }
-      ) as OrcaRuntimeWithGetStructuredAgentSessionCreateSupport
+      ) as LanyRuntimeWithGetStructuredAgentSessionCreateSupport
 
     // 1. A wedged startup.opened promise must time out under the awake deadline and never trigger a late install.
     let resolveWedged!: () => void

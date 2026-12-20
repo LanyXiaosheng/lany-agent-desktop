@@ -1,14 +1,14 @@
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import type { LanyRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { buildServePairingReadiness } from '../../server/serve-pairing-readiness'
-import type { OrcadHealth } from '../diagnostics/lanyd-health'
-import type { OrcadOptions } from './lanyd-start-contract'
+import type { LanydHealth } from '../diagnostics/lanyd-health'
+import type { LanydOptions } from './lanyd-start-contract'
 
-export async function buildOrcadServeReadiness(input: {
-  options: OrcadOptions
+export async function buildLanydServeReadiness(input: {
+  options: LanydOptions
   runtimeId: string
-  rpc: Pick<OrcaRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
-  collectHealth: () => Promise<OrcadHealth>
+  rpc: Pick<LanyRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
+  collectHealth: () => Promise<LanydHealth>
 }): Promise<ServeReadiness> {
   return {
     runtimeId: input.runtimeId,

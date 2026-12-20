@@ -1,6 +1,6 @@
 import type { PtyWindowHolderRegistry } from '../delivery/pty-window-holder'
 import { getPtyIpc } from '../pty-host-bindings'
-import type { OrcaRuntimeService } from '../../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../../runtime/lany-runtime'
 import { createPtyWriteInput } from './write-input'
 import { installPtyTerminalAttentionIpcHandler } from './terminal-attention'
 import { observeTerminalUserInput } from '../../../telemetry/protected-milestones'
@@ -9,7 +9,7 @@ import { isActiveManagedAuthBlocked } from '../../../lany-profiles/cloud-auth/ac
 export function installPtyWriteIpcHandlers(deps: {
   ptyWindowHolders: PtyWindowHolderRegistry
   pendingHeldInputWriteByPty?: Map<string, Promise<void>>
-  runtime?: OrcaRuntimeService
+  runtime?: LanyRuntimeService
 }): void {
   const ipcMain = getPtyIpc()
   const { runtime, pendingHeldInputWriteByPty } = deps

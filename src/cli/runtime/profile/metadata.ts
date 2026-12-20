@@ -73,8 +73,8 @@ export function getDefaultUserDataPath(
   platform: NodeJS.Platform = process.platform,
   homeDir = homedir()
 ): string {
-  if (process.env.ORCA_USER_DATA_PATH) {
-    return process.env.ORCA_USER_DATA_PATH
+  if (process.env.LANY_USER_DATA_PATH) {
+    return process.env.LANY_USER_DATA_PATH
   }
   return getPlatformUserDataPath(platform, homeDir)
 }
@@ -85,7 +85,7 @@ export function getPlatformUserDataPath(
   homeDir = homedir()
 ): string {
   if (platform === 'darwin') {
-    return join(homeDir, 'Library', 'Application Support', 'orca')
+    return join(homeDir, 'Library', 'Application Support', 'lany')
   }
   if (platform === 'win32') {
     const appData = process.env.APPDATA
@@ -95,8 +95,8 @@ export function getPlatformUserDataPath(
         'APPDATA is not set, so the Lany Agent runtime metadata path cannot be resolved.'
       )
     }
-    return join(appData, 'orca')
+    return join(appData, 'lany')
   }
   // Match Electron’s packaged userData path.
-  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'orca')
+  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'lany')
 }

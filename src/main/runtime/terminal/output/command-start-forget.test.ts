@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 
-class CommandStartRuntime extends OrcaRuntimeService {
+class CommandStartRuntime extends LanyRuntimeService {
   get trackedCommandStarts(): number {
     return this.commandStartedAtByPtyId.size
   }

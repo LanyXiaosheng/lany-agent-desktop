@@ -1,7 +1,7 @@
 import { isProjectGroupHookTrustKey } from '../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { normalizeExplorerDisplayRootByWorktree } from '../../../../../shared/file-listing/file-explorer-display-root'
 import type { AppState } from '../../types'
-import type { PersistedTrustedOrcaHooks } from '../../../../../shared/workspace-setup/lany-yaml-hook-types'
+import type { PersistedTrustedLanyHooks } from '../../../../../shared/workspace-setup/lany-yaml-hook-types'
 import type { PersistedUIState } from '../../../../../shared/lany-profiles/persisted-ui-state-types'
 import type {
   TopLevelView,
@@ -40,29 +40,29 @@ export function sanitizePersistedRepoIds(value: unknown): string[] {
   return value.filter((repoId): repoId is string => typeof repoId === 'string')
 }
 
-export function sanitizeTrustedOrcaHooks(trust: unknown): PersistedTrustedOrcaHooks {
+export function sanitizeTrustedLanyHooks(trust: unknown): PersistedTrustedLanyHooks {
   if (!isPlainPersistedRecord(trust)) {
     return {}
   }
-  const next: PersistedTrustedOrcaHooks = {}
+  const next: PersistedTrustedLanyHooks = {}
   for (const [repoId, entry] of Object.entries(trust)) {
     if (!isSafePersistedRecordKey(repoId) || !isPlainPersistedRecord(entry)) {
       continue
     }
-    next[repoId] = entry as PersistedTrustedOrcaHooks[string]
+    next[repoId] = entry as PersistedTrustedLanyHooks[string]
   }
   return next
 }
 
-export function hydrateTrustedOrcaHooks(
+export function hydrateTrustedLanyHooks(
   trust: unknown,
   validRepoIds: Set<string>
-): PersistedTrustedOrcaHooks {
-  const sanitized = sanitizeTrustedOrcaHooks(trust)
+): PersistedTrustedLanyHooks {
+  const sanitized = sanitizeTrustedLanyHooks(trust)
   if (validRepoIds.size === 0) {
     return sanitized
   }
-  const next: PersistedTrustedOrcaHooks = {}
+  const next: PersistedTrustedLanyHooks = {}
   for (const [repoId, entry] of Object.entries(sanitized)) {
     if (validRepoIds.has(repoId) || isProjectGroupHookTrustKey(repoId)) {
       next[repoId] = entry

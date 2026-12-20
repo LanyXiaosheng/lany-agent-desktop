@@ -1,14 +1,14 @@
 // Only a routine heartbeat may take recent proof the distro runs; an exit or re-verify must list afresh.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import { UNVERIFIABLE_LANYD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import type * as DistroCatalog from '../discovery/distro-catalog'
 import { resolveRunningWslDistros } from '../discovery/wsl-running-distro-cache'
 import { WSL_UNC_RUNNING_LEASE_MS } from '../filesystem/wsl-path-blocked-distro'
-import type { WslOrcadConnection } from './wsl-lanyd-connection-types'
-import type { WslOrcadConnectionStatus } from './wsl-lanyd-connection-status'
-import type { WslOrcadLivenessDependencies } from './wsl-lanyd-liveness-state'
-import { readWslOrcadLivenessRunning } from './wsl-lanyd-liveness-running-read'
-import { WslOrcadLivenessSupervisor } from './wsl-lanyd-liveness-supervisor'
+import type { WslLanydConnection } from './wsl-lanyd-connection-types'
+import type { WslLanydConnectionStatus } from './wsl-lanyd-connection-status'
+import type { WslLanydLivenessDependencies } from './wsl-lanyd-liveness-state'
+import { readWslLanydLivenessRunning } from './wsl-lanyd-liveness-running-read'
+import { WslLanydLivenessSupervisor } from './wsl-lanyd-liveness-supervisor'
 
 const wsl = vi.hoisted((): { listed: string[]; lists: number } => ({ listed: [], lists: 0 }))
 // Only wsl.exe is faked: the running-list cache, its anchors and the stop windows are real.
@@ -25,7 +25,7 @@ vi.mock('../discovery/distro-catalog', async (importOriginal) => ({
 
 const DISTRO = 'Ubuntu'
 
-const connection: WslOrcadConnection = {
+const connection: WslLanydConnection = {
   distro: DISTRO,
   environmentId: 'wsl:ubuntu',
   localPort: 4000,
@@ -39,18 +39,18 @@ const connection: WslOrcadConnection = {
   close: async () => {}
 }
 
-type RunningTarget = Parameters<WslOrcadLivenessDependencies['readRunning']>[0]
+type RunningTarget = Parameters<WslLanydLivenessDependencies['readRunning']>[0]
 type Timer = { delayMs: number; task: () => void; cancelled: boolean }
 
 function supervise(options: {
   proving: boolean
-  readRunning: WslOrcadLivenessDependencies['readRunning']
+  readRunning: WslLanydLivenessDependencies['readRunning']
 }) {
   const timers: Timer[] = []
   const identityReads: number[] = []
-  const published: WslOrcadConnectionStatus['state'][] = []
+  const published: WslLanydConnectionStatus['state'][] = []
   let exitWatch: (code: number | null) => void = () => {}
-  const supervisor = new WslOrcadLivenessSupervisor({
+  const supervisor = new WslLanydLivenessSupervisor({
     manager: {
       ensure: async () => connection,
       get: () => connection,
@@ -72,7 +72,7 @@ function supervise(options: {
       close: () => {},
       proving: () => options.proving
     }),
-    collectCensus: async () => UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+    collectCensus: async () => UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
     hasUserVisibleWork: () => true,
     deferUntilRunning: () => {},
     monotonicNow: () => performance.now(),
@@ -141,7 +141,7 @@ describe('a heartbeat with no proving watch after an unsignalled terminate', () 
   })
 
   it('lists afresh and sees the stop instead of exec-ing into the distro', async () => {
-    const harness = supervise({ proving: false, readRunning: readWslOrcadLivenessRunning })
+    const harness = supervise({ proving: false, readRunning: readWslLanydLivenessRunning })
     wsl.listed = [DISTRO]
     await harness.supervisor.connect(DISTRO)
     // The Git status poll lists while the distro runs.

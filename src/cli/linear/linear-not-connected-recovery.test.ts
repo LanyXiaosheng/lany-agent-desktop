@@ -30,13 +30,13 @@ describe('linear_not_connected recovery', () => {
     )
     // Run on the server: `local` overrides a pairing its shell inherits, and no binary name is assumed.
     expect(text).toContain('`linear connect --environment local`')
-    expect(text).not.toMatch(/orca(-ide)? linear connect/)
+    expect(text).not.toMatch(/lany(-ide)? linear connect/)
     // The server's shell may differ from this one's, so no pipeline is printed for it.
     expect(text).not.toMatch(/printf|\$env:/)
   })
 
   it('never echoes a pairing code', () => {
-    const text = format([['pairing-code', 'orca://pair?code=secret']])
+    const text = format([['pairing-code', 'lany://pair?code=secret']])
     expect(text).not.toContain('secret')
   })
 
@@ -44,6 +44,6 @@ describe('linear_not_connected recovery', () => {
     const expected =
       'Linear is not connected on this Lany Agent host.\nNext step: Connect Linear on this host, then retry the search.'
     expect(format([])).toBe(expected)
-    expect(format([['environment', 'local']], { ORCA_ENVIRONMENT: 'build-vm' })).toBe(expected)
+    expect(format([['environment', 'local']], { LANY_ENVIRONMENT: 'build-vm' })).toBe(expected)
   })
 })

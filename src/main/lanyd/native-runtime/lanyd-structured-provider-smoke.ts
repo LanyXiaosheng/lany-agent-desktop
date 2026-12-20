@@ -1,6 +1,6 @@
 import { openClaudeStreamJsonConnection } from '../../claude/claude-stream-json-connection'
 
-export async function smokeLoadOrcadStructuredProviders(): Promise<void> {
+export async function smokeLoadLanydStructuredProviders(): Promise<void> {
   const loaded = new Error('structured provider module loaded')
   try {
     await openClaudeStreamJsonConnection(

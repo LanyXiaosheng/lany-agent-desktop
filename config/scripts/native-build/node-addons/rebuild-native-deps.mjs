@@ -84,7 +84,7 @@ const sharedNativeBuild = sharedModules.size > 0 ? await import('./shared-native
 /** Whether this rebuild targets something other than the machine running it. */
 const isCrossHostRebuild = rebuildPlatform !== osPlatform() || rebuildArch !== process.arch
 const forceRebuild =
-  process.env.ORCA_FORCE_NATIVE_REBUILD === '1' || cliOptions.force || isCrossHostRebuild
+  process.env.LANY_FORCE_NATIVE_REBUILD === '1' || cliOptions.force || isCrossHostRebuild
 let modulesToRebuild = onlyModules
 
 warnAboutNodeModulesAboveSharedStore(projectDir)
@@ -183,7 +183,7 @@ try {
         'Close running Lany Agent/Electron/dev processes for this worktree, then rerun `pnpm install` ' +
         'or `pnpm run rebuild:electron`.'
     )
-    if (isPostinstall() && process.env.ORCA_STRICT_NATIVE_REBUILD !== '1') {
+    if (isPostinstall() && process.env.LANY_STRICT_NATIVE_REBUILD !== '1') {
       console.error(
         '[rebuild] Continuing postinstall because the failure is a Windows file lock. ' +
           'The next dev/start command will re-check native modules.'
@@ -394,7 +394,7 @@ function runElectronPackageBinaryInstall() {
 }
 
 function continuePostinstallWithoutElectron() {
-  if (!isPostinstall() || process.env.ORCA_STRICT_ELECTRON_INSTALL === '1') {
+  if (!isPostinstall() || process.env.LANY_STRICT_ELECTRON_INSTALL === '1') {
     return false
   }
   console.error(
@@ -588,19 +588,19 @@ if (failures.length > 0) {
 }
 
 function loadNativeModule(moduleName) {
-  if (moduleName === '@orca/windows-notifications') {
+  if (moduleName === '@lany/windows-notifications') {
     projectRequire(moduleName).getFocusAssistState()
     return
   }
-  if (moduleName === '@orca/windows-power') {
+  if (moduleName === '@lany/windows-power') {
     projectRequire(moduleName).isModernStandbyCapable()
     return
   }
-  if (moduleName === '@orca/windows-registry') {
+  if (moduleName === '@lany/windows-registry') {
     projectRequire('./config/scripts/native-build/windows/windows-registry-contract.cjs').probeWindowsRegistryModule(projectRequire, moduleName)
     return
   }
-  if (moduleName === '@orca/windows-security') {
+  if (moduleName === '@lany/windows-security') {
     const security = projectRequire(moduleName)
     if (!security.currentUserSid() || !security.hasNativeExport('tcpClientOwnerAsync') || !security.hasNativeExport('compareAndWriteGenericCredential') || !security.hasNativeExport('dpapiUnprotectData')) throw new Error('stale build without the newest export; rebuild it')
     return

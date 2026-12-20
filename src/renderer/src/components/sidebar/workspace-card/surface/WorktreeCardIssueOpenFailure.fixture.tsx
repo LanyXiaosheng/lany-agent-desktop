@@ -27,7 +27,7 @@ async function waitFor<T>(read: () => T | null, label: string): Promise<T> {
 }
 
 /** The card's issue menu > Open in Lany Agent browser fails; the toast names why, never the link. */
-export const openInOrcaBrowserRefused = defineFixture({
+export const openInLanyBrowserRefused = defineFixture({
   width: 400,
   setup: () =>
     useAppStore.setState((state) => ({

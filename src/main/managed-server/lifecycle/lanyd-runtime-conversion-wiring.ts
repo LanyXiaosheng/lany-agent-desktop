@@ -4,84 +4,84 @@ import {
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { disconnectRegisteredSshTarget } from '../../ipc/ssh/ssh-session-teardown'
-import type { OrcadMigrationDestinationCatalog } from '../migration/cutover/lanyd-migration-cutover-coordinator'
+import type { LanydMigrationDestinationCatalog } from '../migration/cutover/lanyd-migration-cutover-coordinator'
 import {
-  abortRemoteOrcadMigrationCatalog,
-  commitRemoteOrcadMigrationCatalog,
-  readRemoteOrcadMigrationCatalogState,
-  stageRemoteOrcadMigrationCatalog
+  abortRemoteLanydMigrationCatalog,
+  commitRemoteLanydMigrationCatalog,
+  readRemoteLanydMigrationCatalogState,
+  stageRemoteLanydMigrationCatalog
 } from '../migration/catalog/lanyd-migration-catalog-client'
 import {
-  listRemoteOrcadRepositories,
-  type OrcadServerRepository
+  listRemoteLanydRepositories,
+  type LanydServerRepository
 } from '../migration/linking/lanyd-server-repositories'
 import {
-  stageRemoteOrcadMigrationBlobChunk,
-  stageRemoteOrcadMigrationSnapshotChunk
+  stageRemoteLanydMigrationBlobChunk,
+  stageRemoteLanydMigrationSnapshotChunk
 } from '../migration/transfers/lanyd-migration-chunk-client'
-import { readRemoteOrcadMigrationCapabilities } from '../migration/catalog/lanyd-migration-capabilities-client'
-import { abortRemoteOrcadMigrationCatalogByReference } from '../migration/catalog/lanyd-migration-catalog-reference-client'
+import { readRemoteLanydMigrationCapabilities } from '../migration/catalog/lanyd-migration-capabilities-client'
+import { abortRemoteLanydMigrationCatalogByReference } from '../migration/catalog/lanyd-migration-catalog-reference-client'
 import {
-  enableRemoteOrcadAutomation,
+  enableRemoteLanydAutomation,
   type EnableServerAutomation
 } from '../../persistence/migrating-lanyd-catalog/retained-source/lanyd-migration-moved-automations'
 import { censusHostRelayTerminalsFor } from '../../ssh/legacy-relay/endpoints/ssh-host-relay-census-for-target'
 import { isBridgeableLease } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-leases'
-import type { OrcadManagedConversionArgs } from './lanyd-runtime-conversion'
+import type { LanydManagedConversionArgs } from './lanyd-runtime-conversion'
 
 import {
-  listRemoteOrcadFolderCatalog,
-  type OrcadServerFolderCatalog
+  listRemoteLanydFolderCatalog,
+  type LanydServerFolderCatalog
 } from '../migration/linking/lanyd-server-folder-workspaces'
 
-export function orcadMigrationDestinationFor(
+export function lanydMigrationDestinationFor(
   environment: KnownRuntimeEnvironment
-): OrcadMigrationDestinationCatalog {
+): LanydMigrationDestinationCatalog {
   const pairingCode = encodePairingOffer(getPreferredPairingOffer(environment))
   const options = environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}
   return {
-    readState: (manifest) => readRemoteOrcadMigrationCatalogState(pairingCode, manifest, options),
-    stage: (manifest) => stageRemoteOrcadMigrationCatalog(pairingCode, manifest, options),
-    commit: (manifest) => commitRemoteOrcadMigrationCatalog(pairingCode, manifest, options),
-    abort: (manifest) => abortRemoteOrcadMigrationCatalog(pairingCode, manifest, options),
+    readState: (manifest) => readRemoteLanydMigrationCatalogState(pairingCode, manifest, options),
+    stage: (manifest) => stageRemoteLanydMigrationCatalog(pairingCode, manifest, options),
+    commit: (manifest) => commitRemoteLanydMigrationCatalog(pairingCode, manifest, options),
+    abort: (manifest) => abortRemoteLanydMigrationCatalog(pairingCode, manifest, options),
     abortByReference: (manifest) =>
-      abortRemoteOrcadMigrationCatalogByReference(pairingCode, manifest, options),
-    stageChunk: (request) => stageRemoteOrcadMigrationSnapshotChunk(pairingCode, request, options),
-    readCapabilities: () => readRemoteOrcadMigrationCapabilities(pairingCode, options),
-    stageBlobChunk: (request) => stageRemoteOrcadMigrationBlobChunk(pairingCode, request, options)
+      abortRemoteLanydMigrationCatalogByReference(pairingCode, manifest, options),
+    stageChunk: (request) => stageRemoteLanydMigrationSnapshotChunk(pairingCode, request, options),
+    readCapabilities: () => readRemoteLanydMigrationCapabilities(pairingCode, options),
+    stageBlobChunk: (request) => stageRemoteLanydMigrationBlobChunk(pairingCode, request, options)
   }
 }
 
-export function orcadServerRepositoriesFor(
+export function lanydServerRepositoriesFor(
   environment: KnownRuntimeEnvironment
-): Promise<OrcadServerRepository[]> {
+): Promise<LanydServerRepository[]> {
   const pairingCode = encodePairingOffer(getPreferredPairingOffer(environment))
-  return listRemoteOrcadRepositories(
+  return listRemoteLanydRepositories(
     pairingCode,
     environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}
   )
 }
 
-export function orcadServerFolderCatalogFor(
+export function lanydServerFolderCatalogFor(
   environment: KnownRuntimeEnvironment
-): Promise<OrcadServerFolderCatalog> {
+): Promise<LanydServerFolderCatalog> {
   const pairingCode = encodePairingOffer(getPreferredPairingOffer(environment))
-  return listRemoteOrcadFolderCatalog(
+  return listRemoteLanydFolderCatalog(
     pairingCode,
     environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}
   )
 }
 
-export function orcadServerAutomationEnablerFor(
+export function lanydServerAutomationEnablerFor(
   environment: KnownRuntimeEnvironment
 ): EnableServerAutomation {
   const pairingCode = encodePairingOffer(getPreferredPairingOffer(environment))
   const options = environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}
-  return (automation) => enableRemoteOrcadAutomation(pairingCode, automation, options)
+  return (automation) => enableRemoteLanydAutomation(pairingCode, automation, options)
 }
 
 export function conversionCollaborators(): Pick<
-  OrcadManagedConversionArgs,
+  LanydManagedConversionArgs,
   | 'destinationFor'
   | 'serverRepositoriesFor'
   | 'serverFolderCatalogFor'
@@ -91,10 +91,10 @@ export function conversionCollaborators(): Pick<
   | 'releaseDirectSession'
 > {
   return {
-    destinationFor: orcadMigrationDestinationFor,
-    serverRepositoriesFor: orcadServerRepositoriesFor,
-    serverFolderCatalogFor: orcadServerFolderCatalogFor,
-    serverAutomationEnablerFor: orcadServerAutomationEnablerFor,
+    destinationFor: lanydMigrationDestinationFor,
+    serverRepositoriesFor: lanydServerRepositoriesFor,
+    serverFolderCatalogFor: lanydServerFolderCatalogFor,
+    serverAutomationEnablerFor: lanydServerAutomationEnablerFor,
     censusHost: (target) => censusHostRelayTerminalsFor(target)(),
     isBridgedPaneLease: isBridgeableLease,
     releaseDirectSession: disconnectRegisteredSshTarget

@@ -3,26 +3,26 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  persistOrcadCompletedStopReceipt,
-  readOrcadDaemonRetirementRecord
+  persistLanydCompletedStopReceipt,
+  readLanydDaemonRetirementRecord
 } from './lanyd-completed-stop-receipt'
 import {
-  claimOrcadManagedStopDecision,
-  readOrcadManagedStopDecision
+  claimLanydManagedStopDecision,
+  readLanydManagedStopDecision
 } from './lanyd-managed-stop-decision'
-import { orcadManagedStopRequestPath } from './lanyd-managed-stop-request'
-import { completeOrcadManagedStop } from './lanyd-managed-stop-completion'
-import { prepareOrcadManagedStop } from './lanyd-managed-stop-admission'
-import { installOrcadStopRequestListeners } from './lanyd-stop-request-listener'
+import { lanydManagedStopRequestPath } from './lanyd-managed-stop-request'
+import { completeLanydManagedStop } from './lanyd-managed-stop-completion'
+import { prepareLanydManagedStop } from './lanyd-managed-stop-admission'
+import { installLanydStopRequestListeners } from './lanyd-stop-request-listener'
 import {
-  ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS,
-  ORCAD_SHUTDOWN_DEADLINE_MS,
-  ORCAD_STOP_COMPLETION_BUDGET_MS
+  LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS,
+  LANYD_SHUTDOWN_DEADLINE_MS,
+  LANYD_STOP_COMPLETION_BUDGET_MS
 } from './lanyd-stop-deadlines'
-import { installOrcadShutdownSignals } from '../lanyd-lifecycle'
-import { retireOrcadDaemonIfIdle } from '../../daemon/lanyd-daemon-retirement'
+import { installLanydShutdownSignals } from '../lanyd-lifecycle'
+import { retireLanydDaemonIfIdle } from '../../daemon/lanyd-daemon-retirement'
 import type { DaemonIdleRetirementResult } from '../../../daemon/providers/adapter/daemon-pty-runtime-state'
-import type { OrcadManagedStopRequest } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import type { LanydManagedStopRequest } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 import {
   TerminalUpdateAdmission,
   TerminalUpdateAdmissionClosedError
@@ -44,8 +44,8 @@ function makeTempDir(prefix: string): string {
 
 function makeManagedStopRequest(
   root: string,
-  overrides: Partial<OrcadManagedStopRequest> = {}
-): OrcadManagedStopRequest {
+  overrides: Partial<LanydManagedStopRequest> = {}
+): LanydManagedStopRequest {
   return {
     schemaVersion: 1,
     transactionId: '11111111-2222-4333-8444-555555555555',
@@ -62,7 +62,7 @@ function makeManagedStopRequest(
   }
 }
 
-function writeInstanceLock(request: OrcadManagedStopRequest): void {
+function writeInstanceLock(request: LanydManagedStopRequest): void {
   writeFileSync(
     request.instance.lockPath,
     JSON.stringify({
@@ -89,7 +89,7 @@ afterEach(() => {
 
 describe('managed stop admission', () => {
   it('honors a committed dispatch after staged cleanup fails and admission expires', async () => {
-    const request = makeManagedStopRequest(makeTempDir('orca-managed-stop-cleanup-'), {
+    const request = makeManagedStopRequest(makeTempDir('lany-managed-stop-cleanup-'), {
       schemaVersion: 2,
       admissionDeadline: 100
     })
@@ -108,9 +108,9 @@ describe('managed stop admission', () => {
     })
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     try {
-      const { claimOrcadManagedStopDecision: claim } = await import('./lanyd-managed-stop-decision')
+      const { claimLanydManagedStopDecision: claim } = await import('./lanyd-managed-stop-decision')
       expect(claim(request, 'dispatched', () => true)).toBe('dispatched')
-      expect(readOrcadManagedStopDecision(request)).toBe('dispatched')
+      expect(readLanydManagedStopDecision(request)).toBe('dispatched')
       expect(claim(request, 'dispatched', () => false)).toBe('dispatched')
     } finally {
       warning.mockRestore()
@@ -122,18 +122,18 @@ describe('managed stop admission', () => {
   it('cancels late requests after admission has reopened and claims a fresh fence', async () => {
     // Other shutdown tests exercise process-wide exit admission. Use a fresh host instance here.
     vi.resetModules()
-    const { bindOrcadStopTerminalAdmission } = await import('./lanyd-stop-terminal-admission')
-    const { installOrcadStopRequestListeners: listen } =
+    const { bindLanydStopTerminalAdmission } = await import('./lanyd-stop-terminal-admission')
+    const { installLanydStopRequestListeners: listen } =
       await import('./lanyd-stop-request-listener')
     vi.useFakeTimers()
     const admission = new TerminalUpdateAdmission(async () => [])
-    bindOrcadStopTerminalAdmission(admission)
-    const root = makeTempDir('orca-managed-stop-delayed-')
+    bindLanydStopTerminalAdmission(admission)
+    const root = makeTempDir('lany-managed-stop-delayed-')
     const original = makeManagedStopRequest(root, { schemaVersion: 2 })
     const request = { ...original, admissionDeadline: admission.close(100, original.transactionId) }
     writeInstanceLock(request)
-    const requestPath = orcadManagedStopRequestPath(request.instance)
-    const stopped: OrcadManagedStopRequest[] = []
+    const requestPath = lanydManagedStopRequestPath(request.instance)
+    const stopped: LanydManagedStopRequest[] = []
     const listener = listen(
       (stop) => {
         if (stop) {
@@ -154,7 +154,7 @@ describe('managed stop admission', () => {
       await vi.advanceTimersByTimeAsync(110)
       ;(await admission.admit(undefined)).release()
       await expect(
-        completeOrcadManagedStop(request, {
+        completeLanydManagedStop(request, {
           probeProcess: () => 'alive',
           startedAtMs: () => request.instance.startedAtMs,
           sleep: async () => {
@@ -163,7 +163,7 @@ describe('managed stop admission', () => {
           attempts: 1
         })
       ).resolves.toBe('live')
-      expect(readOrcadManagedStopDecision(request)).toBe('canceled')
+      expect(readLanydManagedStopDecision(request)).toBe('canceled')
       expect(stopped).toEqual([])
 
       const transactionId = '11111111-2222-4333-8444-555555555553'
@@ -178,7 +178,7 @@ describe('managed stop admission', () => {
       writeFileSync(requestPath, JSON.stringify(replacement))
       await vi.advanceTimersByTimeAsync(100)
       expect(stopped).toEqual([replacement])
-      expect(readOrcadManagedStopDecision(replacement)).toBe('dispatched')
+      expect(readLanydManagedStopDecision(replacement)).toBe('dispatched')
       await vi.advanceTimersByTimeAsync(500)
       await expect(admission.admit(undefined)).rejects.toBeInstanceOf(
         TerminalUpdateAdmissionClosedError
@@ -307,7 +307,7 @@ function installTestRelay(
 describe('managed-stop shutdown deadline safety (STA-20129)', () => {
   it('bounds claimed-stop preparation inside shutdown lifecycle under total caller budget and ignores late completion', async () => {
     vi.useFakeTimers()
-    const root = makeTempDir('orca-managed-stop-budget-')
+    const root = makeTempDir('lany-managed-stop-budget-')
     const request = makeManagedStopRequest(root)
     const lateRetire = Promise.withResolvers<{
       retirement: 'retired'
@@ -318,15 +318,15 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     const exits: number[] = []
     let stopCalled = false
 
-    const requestShutdown = installOrcadShutdownSignals(
+    const requestShutdown = installLanydShutdownSignals(
       async () => {
         stopCalled = true
       },
-      ORCAD_SHUTDOWN_DEADLINE_MS,
+      LANYD_SHUTDOWN_DEADLINE_MS,
       { exit: (code) => exits.push(code) }
     )
 
-    const listener = installOrcadStopRequestListeners(
+    const listener = installLanydStopRequestListeners(
       (managedStop) =>
         requestShutdown(
           'stop request',
@@ -335,7 +335,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
           managedStop
             ? {
                 run: (signal) =>
-                  prepareOrcadManagedStop(
+                  prepareLanydManagedStop(
                     managedStop,
                     async (retireSignal) => {
                       observedSignal = retireSignal
@@ -345,7 +345,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
                     () => {},
                     signal
                   ),
-                deadlineMs: ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS
+                deadlineMs: LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS
               }
             : undefined
         ),
@@ -362,27 +362,27 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
 
     try {
       writeInstanceLock(request)
-      writeFileSync(orcadManagedStopRequestPath(request.instance), JSON.stringify(request))
+      writeFileSync(lanydManagedStopRequestPath(request.instance), JSON.stringify(request))
       await vi.advanceTimersByTimeAsync(150)
 
-      expect(readOrcadManagedStopDecision(request)).toBe('dispatched')
+      expect(readLanydManagedStopDecision(request)).toBe('dispatched')
       expect(stopCalled).toBe(false)
       expect(observedSignal?.aborted).toBe(false)
 
-      await vi.advanceTimersByTimeAsync(ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS)
+      await vi.advanceTimersByTimeAsync(LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS)
       expect(observedSignal?.aborted).toBe(true)
       expect(stopCalled).toBe(true)
       expect(exits).toEqual([0])
-      expect(ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS + ORCAD_SHUTDOWN_DEADLINE_MS).toBeLessThan(
-        ORCAD_STOP_COMPLETION_BUDGET_MS
+      expect(LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS + LANYD_SHUTDOWN_DEADLINE_MS).toBeLessThan(
+        LANYD_STOP_COMPLETION_BUDGET_MS
       )
 
       lateRetire.resolve({ retirement: 'retired', liveSessions: 0, reason: null })
       await Promise.resolve()
       await Promise.resolve()
-      expect(readOrcadDaemonRetirementRecord(request)).toBeNull()
+      expect(readLanydDaemonRetirementRecord(request)).toBeNull()
 
-      const completed = persistOrcadCompletedStopReceipt(request, new Date('2026-11-30T00:00:00Z'))
+      const completed = persistLanydCompletedStopReceipt(request, new Date('2026-11-30T00:00:00Z'))
       expect(completed.retirement).toBe('unverifiable')
     } finally {
       listener.close()
@@ -393,9 +393,9 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     vi.useFakeTimers()
     const exits: number[] = []
     let retracted = false
-    const requestShutdown = installOrcadShutdownSignals(
+    const requestShutdown = installLanydShutdownSignals(
       () => new Promise<void>(() => {}),
-      ORCAD_SHUTDOWN_DEADLINE_MS,
+      LANYD_SHUTDOWN_DEADLINE_MS,
       { exit: (code) => exits.push(code) }
     )
 
@@ -407,14 +407,14 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
       0,
       {
         run: () => new Promise<void>(() => {}),
-        deadlineMs: ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS
+        deadlineMs: LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS
       }
     )
     expect(started).toBe(true)
     expect(requestShutdown('SIGTERM')).toBe(false)
 
     await vi.advanceTimersByTimeAsync(
-      ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS + ORCAD_SHUTDOWN_DEADLINE_MS
+      LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS + LANYD_SHUTDOWN_DEADLINE_MS
     )
     expect(retracted).toBe(true)
     expect(exits).toEqual([1])
@@ -424,9 +424,9 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     vi.useFakeTimers()
     const exits: number[] = []
     let retracted = false
-    const requestShutdown = installOrcadShutdownSignals(
+    const requestShutdown = installLanydShutdownSignals(
       () => new Promise<void>(() => {}),
-      ORCAD_SHUTDOWN_DEADLINE_MS,
+      LANYD_SHUTDOWN_DEADLINE_MS,
       { exit: (code) => exits.push(code) }
     )
 
@@ -439,12 +439,12 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
         0,
         {
           run: async () => {},
-          deadlineMs: ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS
+          deadlineMs: LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS
         }
       )
     ).toBe(true)
 
-    await vi.advanceTimersByTimeAsync(ORCAD_SHUTDOWN_DEADLINE_MS)
+    await vi.advanceTimersByTimeAsync(LANYD_SHUTDOWN_DEADLINE_MS)
     expect(retracted).toBe(true)
     expect(exits).toEqual([1])
   })
@@ -455,7 +455,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     const firstRelease = vi.fn()
     const firstCount = vi.fn(async () => 0)
 
-    const firstAttempt = retireOrcadDaemonIfIdle({
+    const firstAttempt = retireLanydDaemonIfIdle({
       request: () => firstReply.promise,
       releaseFence: firstRelease,
       countLiveSessions: firstCount,
@@ -471,7 +471,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     // Start a second retirement operation while the first reply is still pending.
     const secondReply = Promise.withResolvers<DaemonIdleRetirementResult>()
     const secondRelease = vi.fn()
-    const secondAttempt = retireOrcadDaemonIfIdle({
+    const secondAttempt = retireLanydDaemonIfIdle({
       request: () => secondReply.promise,
       releaseFence: secondRelease,
       countLiveSessions: async () => 0,
@@ -494,7 +494,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
     const lateRetiring = Promise.withResolvers<DaemonIdleRetirementResult>()
     const abortedRelease = vi.fn()
     const abortedCount = vi.fn(async () => 0)
-    const abortedAttempt = retireOrcadDaemonIfIdle({
+    const abortedAttempt = retireLanydDaemonIfIdle({
       signal: controller.signal,
       request: () => lateRetiring.promise,
       releaseFence: abortedRelease,
@@ -514,21 +514,21 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
 
   it('withdraws an unclaimed canceled stop request so a later transaction can claim shutdown', async () => {
     vi.useFakeTimers()
-    const root = makeTempDir('orca-managed-stop-cancel-')
+    const root = makeTempDir('lany-managed-stop-cancel-')
     const canceledRequest = makeManagedStopRequest(root, {
       transactionId: '11111111-2222-4333-8444-555555555551'
     })
     const followUpRequest = makeManagedStopRequest(root, {
       transactionId: '11111111-2222-4333-8444-555555555552'
     })
-    const received: OrcadManagedStopRequest[] = []
+    const received: LanydManagedStopRequest[] = []
 
     writeInstanceLock(canceledRequest)
-    expect(claimOrcadManagedStopDecision(canceledRequest, 'canceled')).toBe('canceled')
-    const requestPath = orcadManagedStopRequestPath(canceledRequest.instance)
+    expect(claimLanydManagedStopDecision(canceledRequest, 'canceled')).toBe('canceled')
+    const requestPath = lanydManagedStopRequestPath(canceledRequest.instance)
     writeFileSync(requestPath, JSON.stringify(canceledRequest))
 
-    const listener = installOrcadStopRequestListeners(
+    const listener = installLanydStopRequestListeners(
       (managedStop) => {
         if (managedStop) {
           received.push(managedStop)
@@ -552,7 +552,7 @@ describe('managed-stop shutdown deadline safety (STA-20129)', () => {
       writeFileSync(requestPath, JSON.stringify(followUpRequest))
       await vi.advanceTimersByTimeAsync(150)
 
-      expect(readOrcadManagedStopDecision(followUpRequest)).toBe('dispatched')
+      expect(readLanydManagedStopDecision(followUpRequest)).toBe('dispatched')
       expect(received.map((item) => item.transactionId)).toEqual([followUpRequest.transactionId])
     } finally {
       listener.close()

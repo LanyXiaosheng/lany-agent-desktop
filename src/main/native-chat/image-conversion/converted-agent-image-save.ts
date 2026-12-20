@@ -36,7 +36,7 @@ export async function saveConvertedAgentImage(args: {
   const temporary = args.destination === 'temp'
   const folder = path.join(
     temporary ? getAppEnvironment().getPath('temp') : nativeChatPasteFolder(),
-    `orca-paste-${randomUUID()}`
+    `lany-paste-${randomUUID()}`
   )
   const filePath = path.join(folder, name)
   // A photo can be private and temp can be shared with other accounts.

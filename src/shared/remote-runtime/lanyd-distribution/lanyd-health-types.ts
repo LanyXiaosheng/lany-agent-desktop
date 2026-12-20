@@ -1,7 +1,7 @@
 import type { PtyProcessCeilingState } from '../../terminal/pty/native-process/pty-process-ceiling-state'
-import type { OrcadIdleStopRecord } from '../lanyd-lifecycle/lanyd-idle-exit'
-import type { ORCAD_STOP_REQUESTS_CAPABILITY } from '../lanyd-lifecycle/lanyd-stop-request'
-import type { OrcadUnexpectedExit } from '../lanyd-lifecycle/lanyd-unexpected-exit'
+import type { LanydIdleStopRecord } from '../lanyd-lifecycle/lanyd-idle-exit'
+import type { LANYD_STOP_REQUESTS_CAPABILITY } from '../lanyd-lifecycle/lanyd-stop-request'
+import type { LanydUnexpectedExit } from '../lanyd-lifecycle/lanyd-unexpected-exit'
 
 export type PairingOfferUnavailableReason =
   | 'websocket_unavailable'
@@ -12,13 +12,13 @@ export type PairingOfferUnavailableReason =
   | 'relay_mint_failed'
   | 'network_exposure_failed'
 
-export type OrcadDaemonHealthVerdict =
+export type LanydDaemonHealthVerdict =
   | 'healthy'
   | 'unreachable'
   | 'rejected'
   | 'pty-spawn-unhealthy'
 
-export type OrcadProfileStateAuthoritySelection = {
+export type LanydProfileStateAuthoritySelection = {
   backend: 'sqlite'
   classification: 'json-only' | 'sqlite-only' | 'both' | 'neither'
   authority_mode: 'sqlite-established'
@@ -43,12 +43,12 @@ export type TerminalDaemonHealth = {
   selfTest: {
     ok: boolean
     coverage: 'pty-spawn' | 'handshake'
-    verdict: OrcadDaemonHealthVerdict | 'no-daemon'
+    verdict: LanydDaemonHealthVerdict | 'no-daemon'
     durationMs: number
   }
 }
 
-export type OrcadHealth = {
+export type LanydHealth = {
   /** Launcher hash understood by older clients; split launchers embed the server digest. */
   buildHash: string
   buildVersion: string
@@ -58,12 +58,12 @@ export type OrcadHealth = {
   arch: string
   pid: number
   terminalDaemon: TerminalDaemonHealth
-  profileStateAuthority?: OrcadProfileStateAuthoritySelection
+  profileStateAuthority?: LanydProfileStateAuthoritySelection
   /** Absent on old builds that still require SIGTERM stopping. */
-  stopRequests?: typeof ORCAD_STOP_REQUESTS_CAPABILITY
+  stopRequests?: typeof LANYD_STOP_REQUESTS_CAPABILITY
   fencedManagedStop?: true
   /** Managed launches only; older/user-started builds omit prior idle-stop outcomes. */
-  previousIdleStop?: OrcadIdleStopRecord | null
+  previousIdleStop?: LanydIdleStopRecord | null
   /** Older builds omit it; null means the previous run stopped cleanly or its boot is unknown. */
-  previousUnexpectedExit?: OrcadUnexpectedExit | null
+  previousUnexpectedExit?: LanydUnexpectedExit | null
 }

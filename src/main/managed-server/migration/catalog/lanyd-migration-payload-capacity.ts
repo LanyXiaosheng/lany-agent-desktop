@@ -1,13 +1,13 @@
-import { MAX_ORCAD_MIGRATION_MANIFEST_BYTES } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
-import type { OrcadMigrationCatalogPayload } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { MAX_LANYD_MIGRATION_MANIFEST_BYTES } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
+import type { LanydMigrationCatalogPayload } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import { formatFileSize } from '../../../../shared/text/format-bytes'
 
-export const ORCAD_MIGRATION_MANIFEST_TOO_LARGE = 'orcad_migration_manifest_too_large'
+export const LANYD_MIGRATION_MANIFEST_TOO_LARGE = 'lanyd_migration_manifest_too_large'
 
 /** Name the largest sections and how to trim the largest; a bare error code was unhelpful (#30126). */
-export function describeOversizedOrcadMigrationPayload(
-  payload: OrcadMigrationCatalogPayload,
-  limitBytes = MAX_ORCAD_MIGRATION_MANIFEST_BYTES
+export function describeOversizedLanydMigrationPayload(
+  payload: LanydMigrationCatalogPayload,
+  limitBytes = MAX_LANYD_MIGRATION_MANIFEST_BYTES
 ): string {
   const dormant = payload.dormantState
   const removeProjects = 'remove projects you no longer use from this host'
@@ -55,6 +55,6 @@ export function describeOversizedOrcadMigrationPayload(
     `${formatFileSize(limitBytes)}). Largest parts: ` +
     `${largest.map(({ words, bytes }) => `${words} (${formatFileSize(bytes)})`).join(', ')}. ` +
     `${trim.charAt(0).toUpperCase()}${trim.slice(1)}, then reconnect. ` +
-    `(${ORCAD_MIGRATION_MANIFEST_TOO_LARGE})`
+    `(${LANYD_MIGRATION_MANIFEST_TOO_LARGE})`
   )
 }

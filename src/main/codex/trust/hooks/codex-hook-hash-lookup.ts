@@ -1,5 +1,5 @@
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
-import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import { LANYD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 import { dedupeInFlightRun } from '../../../runtime/concurrency/in-flight-run-dedupe'
 import {
   resolveCodexCommand,
@@ -140,7 +140,7 @@ export async function resolveCodexHookAnswer(
 
 function resolveCodexCommandForHookLookup(): Promise<string> {
   // Keep lanyd's cached Windows-copy verdict when native WSL discovery misses.
-  return process.env[ORCAD_WSL_HOST_ENV] === '1'
+  return process.env[LANYD_WSL_HOST_ENV] === '1'
     ? Promise.resolve(resolveCodexCommand())
     : resolveCodexCommandAsync({ skipWindowsAppExecutionAliases: true })
 }

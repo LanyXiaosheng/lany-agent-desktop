@@ -49,7 +49,7 @@ describe('AntigravityHookService Windows runtime path', () => {
     await service.refreshManagedScripts()
 
     expect(readFileSync(scriptPath(), 'utf8')).toContain(
-      'set "ORCA_AGENT_HOOK_NODE=C:\\relocated\\Lany.exe"'
+      'set "LANY_AGENT_HOOK_NODE=C:\\relocated\\Lany.exe"'
     )
   })
 

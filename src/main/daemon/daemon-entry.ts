@@ -1,5 +1,5 @@
 import '../memory/host-malloc-tunables-claim'
-import { dropInheritedOrcaIdentityEnv } from '../ipc/pty/host-env/inherited-lany-identity-env'
+import { dropInheritedLanyIdentityEnv } from '../ipc/pty/host-env/inherited-lany-identity-env'
 import { parseArgs } from './launch/daemon-command-arguments'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -53,7 +53,7 @@ import { createDaemonShutdownDeadline } from './launch/daemon-shutdown-deadline'
 import { setDaemonProcessName } from './daemon-process-name'
 
 async function main(): Promise<void> {
-  dropInheritedOrcaIdentityEnv()
+  dropInheritedLanyIdentityEnv()
   // The parent closes startup stderr after readiness; later EPIPE errors must not kill the daemon.
   process.stderr.on('error', () => {})
   setDaemonProcessName()
@@ -177,7 +177,7 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => void shutdown('SIGINT'))
 
   // Inject verdicts for e2e: fabricating macOS audit-session death requires privileged PAM teardown.
-  const e2eProbeFile = process.env.ORCA_E2E_LOGIN_SESSION_PROBE_FILE
+  const e2eProbeFile = process.env.LANY_E2E_LOGIN_SESSION_PROBE_FILE
   const readE2eVerdict = (): string => {
     try {
       return readFileSync(e2eProbeFile as string, 'utf8').trim()
@@ -235,8 +235,8 @@ async function main(): Promise<void> {
     providerSpawn:
       process.platform === 'darwin' &&
       process.ppid === 1 &&
-      process.env.ORCA_PROVIDER_HOST === '1' &&
-      process.execPath.endsWith('/Orca Agents.app/Contents/MacOS/Orca Agents'),
+      process.env.LANY_PROVIDER_HOST === '1' &&
+      process.execPath.endsWith('/Lany Agents.app/Contents/MacOS/Lany Agents'),
     ...(pidPath ? { pidPath } : {}),
     ...(launchNonce ? { launchNonce } : {}),
     ...(pidPath ? { startedAtMs } : {}),
@@ -310,7 +310,7 @@ async function main(): Promise<void> {
 }
 
 // Tests and build-lanyd.mjs load checks import this module without starting a daemon.
-const isDirectExecution = !process.env.VITEST && !process.env.ORCA_DAEMON_ENTRY_LOAD_CHECK
+const isDirectExecution = !process.env.VITEST && !process.env.LANY_DAEMON_ENTRY_LOAD_CHECK
 if (isDirectExecution) {
   main().catch((err) => {
     console.error('[daemon] Fatal:', err)

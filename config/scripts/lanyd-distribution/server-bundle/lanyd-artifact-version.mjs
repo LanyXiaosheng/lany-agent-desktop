@@ -2,27 +2,27 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  ORCAD_MOBILE_WEB_MANIFEST,
-  ORCAD_VERSION,
-  orcadArtifactFilenames
+  LANYD_MOBILE_WEB_MANIFEST,
+  LANYD_VERSION,
+  lanydArtifactFilenames
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
-import { orcadStandaloneArtifactFilenames } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts.ts'
-import { readOrcadMobileWebAssetFilenames } from './lanyd-mobile-web-bundle.mjs'
+import { lanydStandaloneArtifactFilenames } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts.ts'
+import { readLanydMobileWebAssetFilenames } from './lanyd-mobile-web-bundle.mjs'
 
 /** The runtime enters through `.runtime-node`'s executableSha256 string, never its bytes (design D2). */
-export function computeOrcadFullVersion(
+export function computeLanydFullVersion(
   artifactDir,
   { target, agentBrowserFilename, standalone = false }
 ) {
   const hash = createHash('sha256')
   const filenames = standalone
-    ? orcadStandaloneArtifactFilenames(
+    ? lanydStandaloneArtifactFilenames(
         target,
-        existsSync(join(artifactDir, ORCAD_MOBILE_WEB_MANIFEST))
-          ? readOrcadMobileWebAssetFilenames(artifactDir)
+        existsSync(join(artifactDir, LANYD_MOBILE_WEB_MANIFEST))
+          ? readLanydMobileWebAssetFilenames(artifactDir)
           : null
       )
-    : orcadArtifactFilenames(target, readOrcadMobileWebAssetFilenames(artifactDir))
+    : lanydArtifactFilenames(target, readLanydMobileWebAssetFilenames(artifactDir))
   for (const filename of filenames) {
     const artifactPath = join(artifactDir, filename)
     if (!existsSync(artifactPath)) {
@@ -30,7 +30,7 @@ export function computeOrcadFullVersion(
         ? 'src/shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts.ts'
         : 'src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
       throw new Error(
-        `lanyd declares ${filename} in ${standalone ? 'STANDALONE_COMMON_FILES' : 'ORCAD_ARTIFACTS'} ` +
+        `lanyd declares ${filename} in ${standalone ? 'STANDALONE_COMMON_FILES' : 'LANYD_ARTIFACTS'} ` +
           `but never emitted it. Add the build step, or drop it from ${manifestFile}.`
       )
     }
@@ -39,5 +39,5 @@ export function computeOrcadFullVersion(
   if (agentBrowserFilename && existsSync(join(artifactDir, agentBrowserFilename))) {
     hash.update(readFileSync(join(artifactDir, agentBrowserFilename)))
   }
-  return `${ORCAD_VERSION}+${hash.digest('hex').slice(0, 12)}`
+  return `${LANYD_VERSION}+${hash.digest('hex').slice(0, 12)}`
 }

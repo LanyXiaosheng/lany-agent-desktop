@@ -1,6 +1,6 @@
 import { providerDiagnostic } from '../../shared/agent-session/failures/agent-session-failure'
 import { BoundedMap } from '../../shared/collections/bounded-map'
-import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { LANY_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type {
   ToolRelayFrontCaller,
   ToolRelayFrontGrant,
@@ -31,7 +31,7 @@ export function providerRelayFrontSpawnToken(
   ...envs: (Readonly<Record<string, string | undefined>> | undefined)[]
 ): string | undefined {
   for (const env of envs) {
-    const token = env?.[ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV]
+    const token = env?.[LANY_AGENT_SESSION_SPAWN_TOKEN_ENV]
     if (token) {
       return token
     }

@@ -41,7 +41,7 @@ describe('bot home', () => {
   let root: string
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-bot-home-'))
+    root = await mkdtemp(join(tmpdir(), 'lany-bot-home-'))
   })
 
   afterEach(async () => {
@@ -135,7 +135,7 @@ describe('bot folder names', () => {
     expect(folder).toBe('a'.repeat(39))
   })
 
-  it.each(['Orca', 'lany-dev'])('keeps the %s profile on ~/.lany/bots', (profile) => {
+  it.each(['Lany', 'lany-dev'])('keeps the %s profile on ~/.lany/bots', (profile) => {
     const appData = join('home', 'me', 'Library', 'Application Support')
     const home = join('home', 'me')
     expect(botsRootFolder({ userData: join(appData, profile), appData, home })).toBe(
@@ -144,8 +144,8 @@ describe('bot folder names', () => {
   })
 
   it.each([
-    ['lanyd under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Orca')],
-    ['a shared-home server', join('home', 'me', '.orca-0a1b2c3d')]
+    ['lanyd under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Lany')],
+    ['a shared-home server', join('home', 'me', '.lany-0a1b2c3d')]
   ])('keeps %s on ~/.lany/bots', (_label, userData) => {
     const paths = {
       userData,
@@ -166,11 +166,11 @@ describe('bot folder names', () => {
   })
 
   it.each([
-    ['Orca desktop', join('home', 'me', 'Library', 'Application Support', 'Orca')],
+    ['Lany desktop', join('home', 'me', 'Library', 'Application Support', 'Lany')],
     ['lany-dev', join('home', 'me', 'Library', 'Application Support', 'lany-dev')],
     ['default ~/.lany', join('home', 'me', '.lany')],
-    ['lanyd under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Orca')],
-    ['a shared-home server', join('home', 'me', '.orca-0a1b2c3d')]
+    ['lanyd under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Lany')],
+    ['a shared-home server', join('home', 'me', '.lany-0a1b2c3d')]
   ])('keeps connector folders for %s under ~/.lany', (_label, userData) => {
     const envPaths = {
       appData: join('home', 'me', 'Library', 'Application Support'),

@@ -1,35 +1,35 @@
-import { ORCAD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
-import type { OrcadMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { LANYD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
+import type { LanydMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { getDaemonHistoryDir } from '../../../daemon/launch/daemon-launch-paths'
 import { getHistoryRoot } from '../../../pty/history/terminal-history-paths'
 import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
 import {
-  findOrcadMigrationImportReceipt,
-  isOrcadMigrationCommitDurable
+  findLanydMigrationImportReceipt,
+  isLanydMigrationCommitDurable
 } from '../catalog-commit/lanyd-catalog-receipt-ledger'
 import {
-  installOrcadMigrationReceivedBlobs,
-  installOrcadMigrationReceivedTerminalHistory,
-  type OrcadMigrationBlobInstall
+  installLanydMigrationReceivedBlobs,
+  installLanydMigrationReceivedTerminalHistory,
+  type LanydMigrationBlobInstall
 } from './lanyd-migration-blob-installers'
-import { listOrcadMigrationReceivedBlobNames } from './lanyd-migration-blob-staging'
+import { listLanydMigrationReceivedBlobNames } from './lanyd-migration-blob-staging'
 import {
-  orcadMigrationStagingKey,
-  type OrcadMigrationRequestIdentity
+  lanydMigrationStagingKey,
+  type LanydMigrationRequestIdentity
 } from './lanyd-migration-staged-file'
 
-type OrcadMigrationBlobInstallRuntime = Pick<
+type LanydMigrationBlobInstallRuntime = Pick<
   StoreRuntimeState,
   | 'state'
-  | 'orcadMigrationBlobRoot'
-  | 'orcadTerminalRestoreHints'
+  | 'lanydMigrationBlobRoot'
+  | 'lanydTerminalRestoreHints'
   | 'paneShellPath'
   | 'deferredShellHistoryWorktreeIds'
   | 'writeGeneration'
   | 'lastDurableWriteGeneration'
-  | 'orcadMigrationCommitWriteGenerations'
+  | 'lanydMigrationCommitWriteGenerations'
 >
 
 type ClockOptions = { now?: () => Date }
@@ -38,20 +38,20 @@ type InstallOptions = ClockOptions & {
   worktreeHasLiveShells?: (worktreeId: string) => boolean
 }
 
-const orcadMigrationBlobInstallContext = Symbol('OrcadMigrationBlobInstallPersistence')
-type OrcadMigrationBlobInstallContext = {
-  runtime: OrcadMigrationBlobInstallRuntime
+const lanydMigrationBlobInstallContext = Symbol('LanydMigrationBlobInstallPersistence')
+type LanydMigrationBlobInstallContext = {
+  runtime: LanydMigrationBlobInstallRuntime
   /** One terminal-history install at a time, so two never race on a blob; it never rejects. */
   terminalHistoryInstalls: Promise<void>
   /** Migrations queued but not started: a repeated trigger (state polls) adds no second install. */
   queuedTerminalHistory: Set<string>
 }
 
-export class OrcadMigrationBlobInstallPersistence {
-  readonly [orcadMigrationBlobInstallContext]: OrcadMigrationBlobInstallContext
+export class LanydMigrationBlobInstallPersistence {
+  readonly [lanydMigrationBlobInstallContext]: LanydMigrationBlobInstallContext
 
-  constructor(runtime: OrcadMigrationBlobInstallRuntime) {
-    this[orcadMigrationBlobInstallContext] = {
+  constructor(runtime: LanydMigrationBlobInstallRuntime) {
+    this[lanydMigrationBlobInstallContext] = {
       runtime,
       terminalHistoryInstalls: Promise.resolve(),
       queuedTerminalHistory: new Set()
@@ -59,32 +59,32 @@ export class OrcadMigrationBlobInstallPersistence {
   }
 
   /** Settles once every terminal-history install queued so far has finished or failed. */
-  whenOrcadMigrationTerminalHistoryInstalled(): Promise<void> {
-    return this[orcadMigrationBlobInstallContext].terminalHistoryInstalls
+  whenLanydMigrationTerminalHistoryInstalled(): Promise<void> {
+    return this[lanydMigrationBlobInstallContext].terminalHistoryInstalls
   }
 
   /** Wait for durable commit or a restart could lose both the catalog and its consumed blobs. */
-  installOrcadMigrationReceivedBlobs(
-    manifest: OrcadMigrationManifest,
+  installLanydMigrationReceivedBlobs(
+    manifest: LanydMigrationManifest,
     options: InstallOptions = {}
   ): void {
-    const receipt = findOrcadMigrationImportReceipt(
-      this[orcadMigrationBlobInstallContext].runtime.state,
+    const receipt = findLanydMigrationImportReceipt(
+      this[lanydMigrationBlobInstallContext].runtime.state,
       manifest
     )
     if (receipt?.manifestSha256 !== manifest.manifestSha256) {
       return
     }
-    installCommitted(this[orcadMigrationBlobInstallContext], manifest, options)
+    installCommitted(this[lanydMigrationBlobInstallContext], manifest, options)
   }
 
   /** Recover interrupted installs; disk-loaded receipts already prove durability. */
-  installPendingOrcadMigrationReceivedBlobs(options: InstallOptions = {}): void {
-    const context = this[orcadMigrationBlobInstallContext]
+  installPendingLanydMigrationReceivedBlobs(options: InstallOptions = {}): void {
+    const context = this[lanydMigrationBlobInstallContext]
     const { runtime } = context
     for (const receipt of [
-      ...(runtime.state.orcadMigrationImportReceipts ?? []),
-      ...(runtime.state.orcadMigrationEvictedReceipts ?? [])
+      ...(runtime.state.lanydMigrationImportReceipts ?? []),
+      ...(runtime.state.lanydMigrationEvictedReceipts ?? [])
     ]) {
       try {
         installCommitted(context, receipt, options)
@@ -98,37 +98,37 @@ export class OrcadMigrationBlobInstallPersistence {
   }
 
   /** Only the runtime installs pending shell history. */
-  hasPendingOrcadMigrationShellHistory(): boolean {
-    const { runtime } = this[orcadMigrationBlobInstallContext]
+  hasPendingLanydMigrationShellHistory(): boolean {
+    const { runtime } = this[lanydMigrationBlobInstallContext]
     return [
-      ...(runtime.state.orcadMigrationImportReceipts ?? []),
-      ...(runtime.state.orcadMigrationEvictedReceipts ?? [])
+      ...(runtime.state.lanydMigrationImportReceipts ?? []),
+      ...(runtime.state.lanydMigrationEvictedReceipts ?? [])
     ].some((receipt) =>
-      listOrcadMigrationReceivedBlobNames(
-        runtime.orcadMigrationBlobRoot,
+      listLanydMigrationReceivedBlobNames(
+        runtime.lanydMigrationBlobRoot,
         receipt,
         'shell-history'
-      ).some((key) => ORCAD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].key.test(key))
+      ).some((key) => LANYD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].key.test(key))
     )
   }
 
-  installDeferredOrcadMigrationShellHistory(
+  installDeferredLanydMigrationShellHistory(
     worktreeId: string,
     options: InstallOptions = {}
   ): void {
-    const { runtime } = this[orcadMigrationBlobInstallContext]
+    const { runtime } = this[lanydMigrationBlobInstallContext]
     if (runtime.deferredShellHistoryWorktreeIds.has(worktreeId)) {
-      this.installPendingOrcadMigrationReceivedBlobs(options)
+      this.installPendingLanydMigrationReceivedBlobs(options)
     }
   }
 
   /** Read without consuming. */
-  peekOrcadMigrationTerminalRestoreHint(
+  peekLanydMigrationTerminalRestoreHint(
     paneKey: string,
     worktreeId: string,
     options: ClockOptions = {}
   ): string | null {
-    return this[orcadMigrationBlobInstallContext].runtime.orcadTerminalRestoreHints.peek(
+    return this[lanydMigrationBlobInstallContext].runtime.lanydTerminalRestoreHints.peek(
       paneKey,
       worktreeId,
       clock(options)
@@ -136,8 +136,8 @@ export class OrcadMigrationBlobInstallPersistence {
   }
 
   /** Consume after spawn, even if it used a different cwd. */
-  consumeOrcadMigrationTerminalRestoreHint(paneKey: string, options: ClockOptions = {}): void {
-    this[orcadMigrationBlobInstallContext].runtime.orcadTerminalRestoreHints.consume(
+  consumeLanydMigrationTerminalRestoreHint(paneKey: string, options: ClockOptions = {}): void {
+    this[lanydMigrationBlobInstallContext].runtime.lanydTerminalRestoreHints.consume(
       paneKey,
       clock(options)
     )
@@ -145,23 +145,23 @@ export class OrcadMigrationBlobInstallPersistence {
 }
 
 function installCommitted(
-  context: OrcadMigrationBlobInstallContext,
-  migration: OrcadMigrationRequestIdentity,
+  context: LanydMigrationBlobInstallContext,
+  migration: LanydMigrationRequestIdentity,
   options: InstallOptions
 ): void {
-  if (!isOrcadMigrationCommitDurable(context.runtime, migration)) {
+  if (!isLanydMigrationCommitDurable(context.runtime, migration)) {
     return
   }
   const install = blobInstall(context.runtime, migration, options)
   queueTerminalHistoryInstall(context, install)
-  installOrcadMigrationReceivedBlobs(install)
+  installLanydMigrationReceivedBlobs(install)
 }
 
 function queueTerminalHistoryInstall(
-  context: OrcadMigrationBlobInstallContext,
-  install: OrcadMigrationBlobInstall
+  context: LanydMigrationBlobInstallContext,
+  install: LanydMigrationBlobInstall
 ): void {
-  const key = orcadMigrationStagingKey(install.migration)
+  const key = lanydMigrationStagingKey(install.migration)
   if (context.queuedTerminalHistory.has(key)) {
     return
   }
@@ -169,7 +169,7 @@ function queueTerminalHistoryInstall(
   context.terminalHistoryInstalls = context.terminalHistoryInstalls.then(async () => {
     context.queuedTerminalHistory.delete(key)
     try {
-      await installOrcadMigrationReceivedTerminalHistory(install)
+      await installLanydMigrationReceivedTerminalHistory(install)
     } catch (error) {
       console.error(
         `[lanyd-migration] installing terminal history for ${install.migration.migrationId} failed:`,
@@ -180,14 +180,14 @@ function queueTerminalHistoryInstall(
 }
 
 function blobInstall(
-  runtime: OrcadMigrationBlobInstallRuntime,
-  migration: OrcadMigrationRequestIdentity,
+  runtime: LanydMigrationBlobInstallRuntime,
+  migration: LanydMigrationRequestIdentity,
   options: InstallOptions
-): OrcadMigrationBlobInstall {
+): LanydMigrationBlobInstall {
   return {
     migration,
-    root: runtime.orcadMigrationBlobRoot,
-    terminalRestoreHints: runtime.orcadTerminalRestoreHints,
+    root: runtime.lanydMigrationBlobRoot,
+    terminalRestoreHints: runtime.lanydTerminalRestoreHints,
     shellHistoryRoot: getHistoryRoot(),
     terminalHistoryRoot: getDaemonHistoryDir(),
     paneShellPath: () => runtime.paneShellPath(runtime.state.settings?.terminalDefaultShell),

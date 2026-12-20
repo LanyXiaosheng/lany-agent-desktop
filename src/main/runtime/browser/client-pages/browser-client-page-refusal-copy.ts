@@ -7,9 +7,9 @@ const STALE_PAGE =
 const BROWSER_CLIENT_PAGE_REFUSAL_COPY: Record<string, string> = {
   // Only a desktop older than this host's path-free download refuses it.
   browser_client_download_path_unsupported:
-    'The desktop showing this page runs an older Lany Agent that cannot hand its downloads to this host, so `orca download` cannot save the file here. Update Lany Agent on that desktop. Nothing was downloaded.',
+    'The desktop showing this page runs an older Lany Agent that cannot hand its downloads to this host, so `lany download` cannot save the file here. Update Lany Agent on that desktop. Nothing was downloaded.',
   browser_client_file_channel_unsupported:
-    'The desktop showing this page cannot exchange files with this host, so `orca upload` and `orca download` cannot run on it. Update Lany Agent on that desktop and on this host.',
+    'The desktop showing this page cannot exchange files with this host, so `lany upload` and `lany download` cannot run on it. Update Lany Agent on that desktop and on this host.',
   browser_host_capability_unavailable:
     'The desktop showing this page cannot run agent commands on it. Update Lany Agent on that desktop.',
   browser_client_page_generation_stale: STALE_PAGE,

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { ensureLinuxTerminalOrcaCliShimDir } from './linux-terminal-lany-cli-shim'
+import { ensureLinuxTerminalLanyCliShimDir } from './linux-terminal-lany-cli-shim'
 
 const roots: string[] = []
 
@@ -18,7 +18,7 @@ function writeExecutable(path: string, body: string): void {
 }
 
 function createShimFixture() {
-  const root = mkdtempSync(join(tmpdir(), 'orca-cli-shim-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-cli-shim-'))
   roots.push(root)
   const resourcesPath = join(root, 'resources')
   mkdirSync(join(resourcesPath, 'bin'), { recursive: true })
@@ -29,7 +29,7 @@ function createShimFixture() {
   writeExecutable(join(appDir, 'lany-ide'), 'echo gui; exit 133')
 
   const options = { userDataPath: join(root, 'userData'), resourcesPath, appImagePath: null }
-  const shimDir = ensureLinuxTerminalOrcaCliShimDir(options)
+  const shimDir = ensureLinuxTerminalLanyCliShimDir(options)
   if (!shimDir) {
     throw new Error('shim dir was not created')
   }
@@ -38,7 +38,7 @@ function createShimFixture() {
   return { options, shimDir, run }
 }
 
-describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalOrcaCliShimDir', () => {
+describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalLanyCliShimDir', () => {
   it('routes the advertised lany-ide name to the CLI ahead of a same-named GUI binary', () => {
     const { options, shimDir, run } = createShimFixture()
     for (const command of ['lany', 'lany-ide']) {
@@ -48,7 +48,7 @@ describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalOrcaCliShimDir
     // Every PTY spawn re-ensures the shims; an unchanged one must not be republished.
     const inodes = () => ['lany', 'lany-ide'].map((name) => statSync(join(shimDir, name)).ino)
     const before = inodes()
-    expect(ensureLinuxTerminalOrcaCliShimDir(options)).toBe(shimDir)
+    expect(ensureLinuxTerminalLanyCliShimDir(options)).toBe(shimDir)
     expect(inodes()).toEqual(before)
   })
 
@@ -63,7 +63,7 @@ describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalOrcaCliShimDir
     const { options, shimDir, run } = createShimFixture()
     rmSync(shimDir, { recursive: true })
 
-    expect(ensureLinuxTerminalOrcaCliShimDir(options)).toBe(shimDir)
+    expect(ensureLinuxTerminalLanyCliShimDir(options)).toBe(shimDir)
     for (const command of ['lany', 'lany-ide']) {
       expect(run(`${command} claude-teams`)).toBe('cli claude-teams\n')
     }

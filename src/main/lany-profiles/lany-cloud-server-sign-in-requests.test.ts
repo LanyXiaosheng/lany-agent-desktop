@@ -10,7 +10,7 @@ import {
 
 const CONFIG = { apiBaseUrl: 'https://login.example.test' }
 const BODY: ServerSignInRequestBody = {
-  clientId: 'orca-server',
+  clientId: 'lany-server',
   codeChallenge: 'challenge',
   codeChallengeMethod: 'S256',
   state: 'host-state',

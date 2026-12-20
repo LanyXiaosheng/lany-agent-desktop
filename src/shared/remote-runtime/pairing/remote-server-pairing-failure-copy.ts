@@ -1,7 +1,7 @@
 // One English table for Remote Lany Agent Server pairing save failures: main builds the wire `message`, the renderer translates by code.
 export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   invalidPairingCode:
-    'Invalid pairing code. Expected an orca://pair?... URL or bare pairing payload.',
+    'Invalid pairing code. Expected an lany://pair?... URL or bare pairing payload.',
   selfPairingCode:
     'This pairing code is for this Lany Agent itself. Generate the code on the other computer instead.',
   managedDeployment:
@@ -29,7 +29,7 @@ export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   alreadyPairedUnreadable:
     'This server is already paired as "{{name}}", whose saved settings this version of Lany Agent cannot read.',
   nameTaken: 'A server named "{{name}}" already exists.',
-  idNeedsNewerOrca:
+  idNeedsNewerLany:
     'A server with this id already exists in a format that needs a newer version of Lany Agent.',
   hostSaveFailed:
     'Lany Agent verified the host but could not save it. Check local settings storage and try again.',

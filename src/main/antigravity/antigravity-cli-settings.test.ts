@@ -14,7 +14,7 @@ import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecyc
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
 import {
   ANTIGRAVITY_AGY_CHAT_HOME_FOLDER,
-  antigravityAgyOrcaAccountHome
+  antigravityAgyLanyAccountHome
 } from './antigravity-agy-lany-home'
 import {
   ANTIGRAVITY_SETTINGS_MAX_BYTES,
@@ -245,13 +245,13 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
     expect(hostAsk.args).toEqual(['acp', '--add-dir', '/extra'])
 
     // Lany Agent-owned home (API key / Enterprise / Agent Platform) also honors host toolPermission and --add-dir.
-    const orcaOwn = await resolveLaunch(
-      antigravityAgyOrcaAccountHome(stateDir),
+    const lanyOwn = await resolveLaunch(
+      antigravityAgyLanyAccountHome(stateDir),
       ['--add-dir', '/extra'],
       { commandSettings: () => ({ antigravityChatAuth: { method: 'gemini-api-key' } }) }
     )
-    expect(orcaOwn.fullAccess).toBe(true)
-    expect(orcaOwn.args).toEqual([
+    expect(lanyOwn.fullAccess).toBe(true)
+    expect(lanyOwn.args).toEqual([
       'acp',
       '--dangerously-skip-permissions',
       '--gemini-dir',
@@ -282,12 +282,12 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
     expect(hostVisuals.args).toEqual(['acp', '--add-dir', scratchDir, '--add-dir', '/extra'])
     expect(hostVisuals.additionalDirectories).toEqual([scratchDir])
 
-    const orcaVisuals = await resolveLaunch(antigravityAgyOrcaAccountHome(stateDir), [], {
+    const lanyVisuals = await resolveLaunch(antigravityAgyLanyAccountHome(stateDir), [], {
       permissionMode: 'ask',
       commandSettings: () => ({ antigravityChatAuth: { method: 'gemini-api-key' } }),
       visuals: async () => visuals
     })
-    expect(orcaVisuals.args).toEqual([
+    expect(lanyVisuals.args).toEqual([
       'acp',
       '--add-dir',
       scratchDir,
@@ -296,7 +296,7 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
       '--app-data-dir',
       'antigravity-acp'
     ])
-    expect(orcaVisuals.additionalDirectories).toEqual([scratchDir])
+    expect(lanyVisuals.additionalDirectories).toEqual([scratchDir])
 
     // Shared servers keep per-chat scratch out of process args and deliver it per session over ACP.
     const sharedLaunch = await resolveLaunch(

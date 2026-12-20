@@ -13,16 +13,14 @@ import { createAppUpdateChecker, type AppUpdateState } from './app-update-checke
 import type { AppUpdateSource } from './app-update-source'
 import {
   ANDROID_RELEASE_TAG_PREFIX,
-  createGithubReleaseUpdateSource,
-  RETIRED_ANDROID_RELEASE_TAG_PREFIX
+  createGithubReleaseUpdateSource
 } from './github-release-update-source'
 
 // expoConfig is embedded binary manifest because app does not use expo-updates; SDK 55 removed nativeAppVersion. Revisit version source if adopting OTA updates.
 export const installedAppVersion: string | null = Constants.expoConfig?.version ?? null
 
-/** The GitHub APK's package. Lany Agent moved to Google Play as dev.orca.app, so this app gets no more updates. */
-export const isRetiredGithubAndroidApp =
-  Platform.OS === 'android' && Constants.expoConfig?.android?.package === 'com.stably.orca.mobile'
+/** The old GitHub-only Android app is retired; no build uses its package any more. */
+export const isRetiredGithubAndroidApp = false
 
 /** Play delivers this install's updates and forbids other update channels. */
 export const isGooglePlayInstall =
@@ -36,7 +34,7 @@ function resolveAppUpdateSource(): AppUpdateSource | null {
     }
     return createGithubReleaseUpdateSource(
       (input, init) => fetch(input, init),
-      isRetiredGithubAndroidApp ? RETIRED_ANDROID_RELEASE_TAG_PREFIX : ANDROID_RELEASE_TAG_PREFIX
+      ANDROID_RELEASE_TAG_PREFIX
     )
   }
   if (Platform.OS === 'ios') {

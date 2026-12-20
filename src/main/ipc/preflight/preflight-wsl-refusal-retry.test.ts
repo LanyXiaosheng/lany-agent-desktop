@@ -87,32 +87,32 @@ const refuse = (distro: string, inUse?: () => ReadonlySet<string>) =>
   broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError(distro), { key: 'fs-read', inUse })
 
 it('tells renderers a refusing distro runs once it is started outside Lany Agent, with no Lany Agent act', async () => {
-  await refuse('orca-qa-f4')
+  await refuse('lany-qa-f4')
   // Started from another app: nothing in Lany Agent touched it.
-  running.distros = ['orca-qa-f4']
+  running.distros = ['lany-qa-f4']
 
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS)
 
-  expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'orca-qa-f4']])
+  expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'lany-qa-f4']])
 })
 
 it('waits for nothing when the refusing distro is no longer registered', async () => {
-  registry.unregistered.add('orca-qa-gone')
-  await refuse('orca-qa-gone')
+  registry.unregistered.add('lany-qa-gone')
+  await refuse('lany-qa-gone')
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS * 4)
   expect(running.probes).toBe(0)
 })
 
 it('drops the wait once the distro is unregistered or its last project removed', async () => {
   const projects = { remaining: true }
-  await refuse('orca-qa-f5')
-  await refuse('orca-qa-f6', () => new Set(projects.remaining ? ['orca-qa-f6'] : []))
-  registry.unregistered.add('orca-qa-f5')
+  await refuse('lany-qa-f5')
+  await refuse('lany-qa-f6', () => new Set(projects.remaining ? ['lany-qa-f6'] : []))
+  registry.unregistered.add('lany-qa-f5')
   projects.remaining = false
 
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS)
   // Dropped, not drained: a later start sends nothing.
-  running.distros = ['orca-qa-f5', 'orca-qa-f6']
+  running.distros = ['lany-qa-f5', 'lany-qa-f6']
   await readConfirmedRunningWslDistros({ startedAfter: performance.now() })
   await vi.advanceTimersByTimeAsync(0)
 
@@ -122,7 +122,7 @@ it('drops the wait once the distro is unregistered or its last project removed',
 
 it('does not list while no window is visible', async () => {
   windows.visible = false
-  await refuse('orca-qa-f8')
+  await refuse('lany-qa-f8')
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS * 4)
   expect(running.probes).toBe(0)
 })
@@ -132,7 +132,7 @@ it('keeps the age and backoff of a wait its reader refuses again every minute', 
   const probesAt: number[] = []
   const minutes = 60
   for (let minute = 0; minute < minutes; minute++) {
-    await refuse('orca-qa-f9')
+    await refuse('lany-qa-f9')
     const before = running.probes
     await vi.advanceTimersByTimeAsync(60_000)
     for (let i = before; i < running.probes; i++) {
@@ -145,20 +145,20 @@ it('keeps the age and backoff of a wait its reader refuses again every minute', 
 })
 
 it('sends one running signal per distro, however many readers waited on it', async () => {
-  await refuse('orca-qa-f10')
-  await broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError('orca-qa-f10'), {
+  await refuse('lany-qa-f10')
+  await broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError('lany-qa-f10'), {
     key: 'git-status'
   })
-  running.distros = ['orca-qa-f10']
+  running.distros = ['lany-qa-f10']
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS)
-  expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'orca-qa-f10']])
+  expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'lany-qa-f10']])
 })
 
 it('reads the registry once for a wait, not again for each repeat refusal', async () => {
   // A hidden window: the poll neither lists nor prunes, so only refusals could read the registry.
   windows.visible = false
   for (let minute = 0; minute < 12; minute++) {
-    await refuse('orca-qa-f11')
+    await refuse('lany-qa-f11')
     await vi.advanceTimersByTimeAsync(60_000)
   }
   expect(registry.reads).toBe(1)
@@ -173,7 +173,7 @@ async function refuseEveryMinuteFor12Minutes(): Promise<{ gateLists: number; pol
     const before = running.probes
     await readConfirmedRunningWslDistros({ startedAfter: performance.now() })
     gateLists += running.probes - before
-    await broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError('orca-qa-s2a'), {
+    await broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError('lany-qa-s2a'), {
       key: readers[minute % readers.length]
     })
     await vi.advanceTimersByTimeAsync(60_000)
@@ -204,17 +204,17 @@ it('never polls when the only visible window is a hidden helper (a page Lany Age
 })
 
 it('checks a distro promptly when it stops again after its wait drained', async () => {
-  await refuse('orca-qa-f12')
+  await refuse('lany-qa-f12')
   // Another distro keeps the poll running, backed off to its cap.
-  await refuse('orca-qa-f13')
+  await refuse('lany-qa-f13')
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS * 7)
   // f12 starts; the next list drains its wait.
-  running.distros = ['orca-qa-f12']
+  running.distros = ['lany-qa-f12']
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_MAX_MS)
-  expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'orca-qa-f12']])
+  expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'lany-qa-f12']])
   // It stops and is refused again: its first recheck is the first interval away, not the cap.
   running.distros = []
-  await refuse('orca-qa-f12')
+  await refuse('lany-qa-f12')
   const before = running.probes
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS)
   expect(running.probes).toBe(before + 1)

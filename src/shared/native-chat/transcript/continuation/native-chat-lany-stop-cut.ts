@@ -1,9 +1,9 @@
 // Derive Lany Agent-stop cuts from the journal for Continue; never store them. Host rechecks under the session lock before sending.
 
 import {
-  isUnplannedAgentSessionOrcaStop,
-  readAgentSessionOrcaStop,
-  type AgentSessionOrcaStopCause
+  isUnplannedAgentSessionLanyStop,
+  readAgentSessionLanyStop,
+  type AgentSessionLanyStopCause
 } from '../../../agent-session/lifecycle/stopping/agent-session-lany-stop'
 import type { AgentSessionLatestTurn } from '../../../agent-session/agent-session-wire'
 import { isRootAgentJournalItem } from '../../../agent-session/journal/agent-session-journal-producer'
@@ -35,7 +35,7 @@ import {
 } from '../../../agent-session/requests/structured-agent-session-latest-request'
 
 // Dedupe shutdown rows by stopped child; preserve the legacy prefix so older clients add no duplicate notice.
-export function orcaShutdownRowClientMessageId(
+export function lanyShutdownRowClientMessageId(
   sessionId: string,
   fence: number,
   generation: string
@@ -43,15 +43,15 @@ export function orcaShutdownRowClientMessageId(
   return `${STALE_SESSION_ROW_PREFIX}${sessionId}:shutdown-${fence}-${generation}`
 }
 
-export function orcaStopCauseOfRow(item: AgentJournalRenderItem): AgentSessionOrcaStopCause | null {
+export function lanyStopCauseOfRow(item: AgentJournalRenderItem): AgentSessionLanyStopCause | null {
   return item.body.kind === 'status'
-    ? (readAgentSessionOrcaStop(item.body.orcaStop)?.cause ?? null)
+    ? (readAgentSessionLanyStop(item.body.lanyStop)?.cause ?? null)
     : null
 }
 
-export type NativeChatOrcaStopCut = {
+export type NativeChatLanyStopCut = {
   turnItemId: string
-  cause: AgentSessionOrcaStopCause
+  cause: AgentSessionLanyStopCause
 }
 
 /** Latest root turn only if no later request or in-flight send exists; steers, conversation commands and sends a queued card took back do not count as new requests.
@@ -162,20 +162,20 @@ export function findInNativeChatTurn<T>(
   return null
 }
 
-export function latestNativeChatOrcaStopCut(
+export function latestNativeChatLanyStopCut(
   items: readonly AgentJournalRenderItem[],
   submissions: readonly AgentJournalCardSubmission[],
   bodyOf?: AgentJournalBodyLookup,
   latestTurn?: AgentSessionLatestTurn | null
-): NativeChatOrcaStopCut | null {
+): NativeChatLanyStopCut | null {
   // A turn's rows follow its turn row, so the one scan that finds the turn passes its stop row.
-  const causes = new Map<string, AgentSessionOrcaStopCause>()
+  const causes = new Map<string, AgentSessionLanyStopCause>()
   const latest = latestNativeChatTurnSinceRequest(
     items,
     submissions,
     bodyOf,
     (item) => {
-      const cause = item.turnScope?.kind === 'turn' ? orcaStopCauseOfRow(item) : null
+      const cause = item.turnScope?.kind === 'turn' ? lanyStopCauseOfRow(item) : null
       // Newest first, so the last write is the turn's first stop row, as the SQL reader picks.
       if (cause && item.turnScope?.kind === 'turn') {
         causes.set(item.turnScope.turnItemId, cause)
@@ -202,19 +202,19 @@ export function nativeChatStatusTurnOutcome(
     ? agentTurnVerdict({ state: request.turnState, outcome: request.outcome })
     : null
   const stop =
-    verdict === 'interruption' ? latestNativeChatOrcaStopCut(items, submissions, bodyOf) : null
+    verdict === 'interruption' ? latestNativeChatLanyStopCut(items, submissions, bodyOf) : null
   return nativeChatStatusRequestOutcome(request, stop)
 }
 
 /** Named database readers supply the same selected cut without rendering the chat. */
 export function nativeChatStatusRequestOutcome(
   request: StructuredAgentSessionLatestRequest | null,
-  stop: NativeChatOrcaStopCut | null
+  stop: NativeChatLanyStopCut | null
 ): AgentTurnOutcome | null {
   const verdict = request
     ? agentTurnVerdict({ state: request.turnState, outcome: request.outcome })
     : null
-  return verdict === 'interruption' && stop && !isUnplannedAgentSessionOrcaStop(stop.cause)
+  return verdict === 'interruption' && stop && !isUnplannedAgentSessionLanyStop(stop.cause)
     ? 'cancellation'
     : verdict
 }

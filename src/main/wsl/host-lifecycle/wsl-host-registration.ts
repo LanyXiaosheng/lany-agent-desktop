@@ -17,8 +17,8 @@ import {
 import { abandonWslHostAdd, connectForWslHostAdd } from './wsl-host-first-connect'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { wslHostSshManagedRefusal } from './wsl-host-ssh-lanyd-conflict'
-import type { WslOrcadConnection } from '../lanyd/wsl-lanyd-connection-types'
-import { defaultWslOrcadEnvironmentId } from '../lanyd/wsl-lanyd-deploy'
+import type { WslLanydConnection } from '../lanyd/wsl-lanyd-connection-types'
+import { defaultWslLanydEnvironmentId } from '../lanyd/wsl-lanyd-deploy'
 import { readdPendingWslHost } from './wsl-host-removal'
 import type { WslHostDistroCandidate } from './wsl-host-distro-list'
 import { wslConnectingStatus } from '../lanyd/wsl-lanyd-connection-status'
@@ -36,7 +36,7 @@ export type WslHostRegistrationContext = {
   recordForEnvironment: (
     environmentId: string
   ) => WslHostDeploymentRecord | null | Promise<WslHostDeploymentRecord | null>
-  setReady: (record: WslHostDeploymentRecord, connection: WslOrcadConnection) => void
+  setReady: (record: WslHostDeploymentRecord, connection: WslLanydConnection) => void
 }
 
 export async function registerWslHost(
@@ -72,13 +72,13 @@ export async function registerWslHost(
     return started
   }
   const sharing = await wslHostSshManagedRefusal(distro.name, userDataPath, (name) =>
-    context.wsl().readOrcadPublicKey(name)
+    context.wsl().readLanydPublicKey(name)
   )
   if (sharing) {
     await abandonWslHostAdd(context.wsl(), distro.name)
     return sharing
   }
-  const environmentId = defaultWslOrcadEnvironmentId(distro.name)
+  const environmentId = defaultWslLanydEnvironmentId(distro.name)
   const connected = await connectForWslHostAdd(context.wsl(), distro.name, () =>
     generation === context.disableGeneration()
       ? wslHostNewWorkRefusal(context.deps)
@@ -137,7 +137,7 @@ async function startColdDistroForAdd(
 }
 
 /** The account the Add's server runs as, pinned so a later default-user change keeps it (#49180). */
-function pinnedUser(connection: WslOrcadConnection): { linuxUser?: string } {
+function pinnedUser(connection: WslLanydConnection): { linuxUser?: string } {
   const linuxUser = pinnableWslLinuxUser(connection.linuxUser)
   return linuxUser ? { linuxUser } : {}
 }

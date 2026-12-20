@@ -1,6 +1,6 @@
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLanySessionAddress,
+  isLanySessionId
 } from '../../../../../shared/agent-session/identity/lany-session-address'
 import type { OrchestrationSessionAddressResult } from '../../../../../shared/orchestration/orchestration-caller-status'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
@@ -11,11 +11,11 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
  * A chat's Lany Agent session ID: its `/clear` root's, which the host derives from the session records.
  * Null for an id that is not a Lany Agent session id.
  */
-export async function resolveStructuredSessionOrcaSessionId(
+export async function resolveStructuredSessionLanySessionId(
   target: RuntimeClientTarget,
   sessionId: string
 ): Promise<string | null> {
-  if (!isOrcaSessionId(sessionId)) {
+  if (!isLanySessionId(sessionId)) {
     return null
   }
   try {
@@ -24,11 +24,11 @@ export async function resolveStructuredSessionOrcaSessionId(
       'orchestration.sessionAddress',
       { sessionId }
     )
-    return result.orcaSessionId
+    return result.lanySessionId
   } catch (error) {
     // Why: a host that predates the method routes the current session's ID to the same chat.
     if (error instanceof RuntimeRpcCallError && error.code === 'method_not_found') {
-      return formatOrcaSessionAddress(sessionId)
+      return formatLanySessionAddress(sessionId)
     }
     throw error
   }

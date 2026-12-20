@@ -10,7 +10,7 @@ import {
   resolveTerminalOrchestrationCliCommand
 } from './orchestration-cli-command'
 
-const APP_ENV_SLOT = Symbol.for('orca.host.appEnvironment')
+const APP_ENV_SLOT = Symbol.for('lany.host.appEnvironment')
 let originalAppEnv: AppEnvironment | null = null
 
 beforeEach(() => {

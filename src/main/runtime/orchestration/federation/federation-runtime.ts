@@ -1,7 +1,7 @@
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 
 export type FederationRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   | 'syncOrchestrationFederatedDispatch'
   | 'getOrchestrationDb'
   | 'resolveOrchestrationWorkerServer'

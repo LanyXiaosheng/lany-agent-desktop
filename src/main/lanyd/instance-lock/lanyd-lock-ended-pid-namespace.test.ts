@@ -2,9 +2,9 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { acquireOrcadInstanceLock, ORCAD_LOCK_FILE_NAME } from './lanyd-instance-lock'
-import { readOrcadInstanceLockRecord, type OrcadLockRecord } from './lanyd-instance-lock-record'
-import { orcadLockRecoveryPrefix } from './lanyd-instance-lock-reclaim'
+import { acquireLanydInstanceLock, LANYD_LOCK_FILE_NAME } from './lanyd-instance-lock'
+import { readLanydInstanceLockRecord, type LanydLockRecord } from './lanyd-instance-lock-record'
+import { lanydLockRecoveryPrefix } from './lanyd-instance-lock-reclaim'
 import {
   pathIsOnRootDevice,
   readLinuxPidNamespaceView,
@@ -26,7 +26,7 @@ afterEach(() => {
 })
 
 // The lock a distro instance left behind before `wsl --terminate`: same kernel boot, older namespace.
-const previousInstance: OrcadLockRecord = {
+const previousInstance: LanydLockRecord = {
   pid: 1234,
   startedAtMs: 1,
   identity: 'uid-1000',
@@ -40,7 +40,7 @@ const previousInstance: OrcadLockRecord = {
 }
 
 type Overrides = {
-  wslHostOrcad?: boolean
+  wslHostLanyd?: boolean
   view?: LinuxPidNamespaceView
   machineIdentity?: string | null
   dataRootIsOnLocalDisk?: boolean
@@ -49,7 +49,7 @@ type Overrides = {
 
 function acquire(root: string, overrides: Overrides = {}) {
   const seen: string[][] = []
-  const lock = acquireOrcadInstanceLock(root, {
+  const lock = acquireLanydInstanceLock(root, {
     platform: 'linux',
     identity: () => 'uid-1000',
     version: () => '1.0.0-test',
@@ -62,7 +62,7 @@ function acquire(root: string, overrides: Overrides = {}) {
       overrides.machineIdentity === undefined ? 'machine-a' : overrides.machineIdentity,
     dataRootIsOnLocalDisk: () => overrides.dataRootIsOnLocalDisk ?? true,
     enforcePrivateDataRoot: false,
-    wslHostOrcad: () => overrides.wslHostOrcad ?? true,
+    wslHostLanyd: () => overrides.wslHostLanyd ?? true,
     dataRootOnRootDevice: () => overrides.onRootDevice ?? true,
     pidNamespaceView: (own, namespace) => {
       seen.push([own, namespace])
@@ -75,11 +75,11 @@ function acquire(root: string, overrides: Overrides = {}) {
 describe('lanyd instance lock from an ended WSL distro instance', () => {
   it('reclaims a same-boot lock whose PID namespace ended, judged from our own namespace', () => {
     const root = makeRoot()
-    const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(root, LANYD_LOCK_FILE_NAME)
     writeFileSync(lockPath, JSON.stringify(previousInstance))
     const { lock, seen } = acquire(root)
     expect(seen).toEqual([['[222]', '[111]']])
-    expect(readOrcadInstanceLockRecord(lockPath)).toMatchObject({
+    expect(readLanydInstanceLockRecord(lockPath)).toMatchObject({
       nonce: lock.record.nonce,
       linuxPidNs: '[222]'
     })
@@ -88,24 +88,24 @@ describe('lanyd instance lock from an ended WSL distro instance', () => {
 
   it('takes over from a reclaimer the ended instance left mid-recovery', () => {
     const root = makeRoot()
-    const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(root, LANYD_LOCK_FILE_NAME)
     const contents = JSON.stringify(previousInstance)
     writeFileSync(lockPath, contents)
-    const generation = `${orcadLockRecoveryPrefix(lockPath, contents)}0`
+    const generation = `${lanydLockRecoveryPrefix(lockPath, contents)}0`
     mkdirSync(generation)
     writeFileSync(
       join(generation, 'owner'),
       JSON.stringify({ ...previousInstance, pid: 1300, nonce: 'previous-reclaimer' })
     )
     const { lock } = acquire(root)
-    expect(readOrcadInstanceLockRecord(lockPath)?.nonce).toBe(lock.record.nonce)
+    expect(readLanydInstanceLockRecord(lockPath)?.nonce).toBe(lock.record.nonce)
     lock.release()
   })
 
   it.each([
     ['the namespace view is live', { view: 'live' }],
     ['the namespace view is unknown (nested judge, unreadable links)', { view: 'unknown' }],
-    ['this lanyd was not started by the WSL launch guard', { wslHostOrcad: false }],
+    ['this lanyd was not started by the WSL launch guard', { wslHostLanyd: false }],
     ['the data root is not on local disk', { dataRootIsOnLocalDisk: false }],
     [
       'the data root is on another device than / (a shared wsl --mount disk)',
@@ -115,21 +115,21 @@ describe('lanyd instance lock from an ended WSL distro instance', () => {
     ['this machine has no machine id', { machineIdentity: null }]
   ] as const)('keeps refusing when %s', (_why, overrides) => {
     const root = makeRoot()
-    const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(root, LANYD_LOCK_FILE_NAME)
     writeFileSync(lockPath, JSON.stringify(previousInstance))
     expect(() => acquire(root, overrides)).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_holder_unverifiable' })
+      expect.objectContaining({ code: 'lanyd_instance_lock_holder_unverifiable' })
     )
-    expect(readOrcadInstanceLockRecord(lockPath)?.nonce).toBe('previous-instance')
+    expect(readLanydInstanceLockRecord(lockPath)?.nonce).toBe('previous-instance')
   })
 
   it('keeps refusing a lock that names no machine', () => {
     const root = makeRoot()
-    const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(root, LANYD_LOCK_FILE_NAME)
     const { machineIdentity: _omit, ...unnamed } = previousInstance
     writeFileSync(lockPath, JSON.stringify(unnamed))
     expect(() => acquire(root)).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_holder_unverifiable' })
+      expect.objectContaining({ code: 'lanyd_instance_lock_holder_unverifiable' })
     )
   })
 })

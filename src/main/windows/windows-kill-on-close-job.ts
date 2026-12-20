@@ -1,6 +1,6 @@
 import type { ChildProcess } from 'node:child_process'
-import { spawnProcess } from '@orca/process-host'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import { spawnProcess } from '@lany/process-host'
+import type { ProcessSpec } from '@lany/process-host/process-spec'
 import type { ProviderProcessSpawner } from '../provider-process/provider-process-spawn'
 import { windowsJobObjectApi, type WindowsJobObjectApi } from './windows-job-object'
 import { spawnSuspendedChildInJob } from './windows-job-suspended-child'

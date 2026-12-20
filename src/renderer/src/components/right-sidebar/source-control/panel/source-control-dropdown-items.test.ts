@@ -107,11 +107,11 @@ describe('resolveDropdownItems owner-approved differences from main', () => {
   })
 
   it('hides Pull, Sync, Fast-forward and Push after Lany Agent rebased, keeping Force Push', () => {
-    expect(menuRows(CHANGED_STATES.orcaRebased)).toEqual(['force_push Replaces ↓2', 'fetch'])
+    expect(menuRows(CHANGED_STATES.lanyRebased)).toEqual(['force_push Replaces ↓2', 'fetch'])
   })
 
   it('hides Commit & Sync after Lany Agent rebased, even with staged changes', () => {
-    const staged = { ...CHANGED_STATES.orcaRebased, stagedCount: 3, hasMessage: true }
+    const staged = { ...CHANGED_STATES.lanyRebased, stagedCount: 3, hasMessage: true }
     expect(menuRows(staged)).toContain('commit_push')
     expect(menuRows(staged)).not.toContain('commit_sync')
   })
@@ -134,7 +134,7 @@ describe('resolveDropdownItems owner-approved differences from main', () => {
   })
 
   it('keeps Pull but not Force Push in the menu once Force Push is primary after Lany Agent rebased', () => {
-    expect(menuRows(CHANGED_STATES.twinsAfterOrcaRebase)).toEqual(['pull ↓1', '---', 'fetch'])
+    expect(menuRows(CHANGED_STATES.twinsAfterLanyRebase)).toEqual(['pull ↓1', '---', 'fetch'])
   })
 
   it('limits a paused rebase to Abort, Continue once resolved, and Fetch', () => {

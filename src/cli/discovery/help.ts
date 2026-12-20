@@ -139,7 +139,7 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
     return '--full                 Print the full record Lany Agent returned instead of the concise view'
   }
   if (command.startsWith('orchestration ') && flag === 'from') {
-    return '--from <handle>        Caller handle (optional; defaults to the current chat session or ORCA_TERMINAL_HANDLE)'
+    return '--from <handle>        Caller handle (optional; defaults to the current chat session or LANY_TERMINAL_HANDLE)'
   }
   if (command === 'skills get' && flag === 'full') {
     return '--full                 Print the full guide with bundled references'

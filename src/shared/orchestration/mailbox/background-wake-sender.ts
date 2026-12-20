@@ -1,11 +1,11 @@
 import { BOT_ITEM_MAIL_SENDER } from '../../bots/bot-item-mail-sender'
 
 /** Lany Agent's own sender for a chat worker's background-task wake: not the coordinator, and no new work. */
-export const BACKGROUND_WAKE_SENDER = 'orca:background-tasks'
+export const BACKGROUND_WAKE_SENDER = 'lany:background-tasks'
 
-/** A background job's exit wake: Lany Agent's sender, or the `orca-bg-wake` helper's name for it. */
+/** A background job's exit wake: Lany Agent's sender, or the `lany-bg-wake` helper's name for it. */
 export function isBackgroundWakeSender(from: string | undefined): boolean {
-  return from === BACKGROUND_WAKE_SENDER || from === 'orca-bg-wake'
+  return from === BACKGROUND_WAKE_SENDER || from === 'lany-bg-wake'
 }
 
 /** The name a send is stored under: both names of a background-task wake become Lany Agent's one sender. */

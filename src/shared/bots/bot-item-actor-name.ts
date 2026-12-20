@@ -7,7 +7,7 @@ type Translate = (key: string, fallback: string, values?: Record<string, unknown
 
 /** Lany Agent's own system entries never show an avatar or "Lany Agent" sender header. */
 export function showsBotItemSenderHeader(actor: Pick<BotItemActor, 'kind'>): boolean {
-  return actor.kind !== 'orca'
+  return actor.kind !== 'lany'
 }
 
 /** `viewer`: the bot as this computer has it; a teammate's copy says who is looking (`shareViewer`).
@@ -30,7 +30,7 @@ export function botItemActorName(
       }
       return looking ? (looking.ownerName ?? t('bots.items.filter.owner', 'Owner')) : you
     }
-    case 'orca':
+    case 'lany':
       return 'Lany Agent'
     case 'bot':
       if (event.actor.botId === item.owner.botId) {

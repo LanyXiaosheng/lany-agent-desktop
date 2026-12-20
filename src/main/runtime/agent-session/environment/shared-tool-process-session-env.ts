@@ -1,7 +1,7 @@
 // What a tool process several chats share gives one session's tools in place of a chat's own seal.
 import {
   CALLER_IDENTITY_ENV,
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
+  LANY_AGENT_SESSION_TOOL_TOKEN_ENV,
   SHARED_TOOL_PROCESS_CLI_ENV,
   SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD
 } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
@@ -11,7 +11,7 @@ import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../../../native-chat/conversation-f
 export const SHARED_TOOL_PROCESS_SESSION_ENV_NAMES: readonly string[] = [
   ...SHARED_TOOL_PROCESS_CLI_ENV,
   ...CALLER_IDENTITY_ENV,
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
+  LANY_AGENT_SESSION_TOOL_TOKEN_ENV,
   NATIVE_CHAT_SCRATCH_DIR_ENV
 ]
 
@@ -62,7 +62,7 @@ export function sharedToolProcessSessionEnv(
     tools: {
       ...Object.fromEntries(SHARED_TOOL_PROCESS_CLI_ENV.map((key) => [key, sealed[key] ?? null])),
       ...Object.fromEntries(CALLER_IDENTITY_ENV.map((key) => [key, null])),
-      [ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]: token,
+      [LANY_AGENT_SESSION_TOOL_TOKEN_ENV]: token,
       [NATIVE_CHAT_SCRATCH_DIR_ENV]: sealed[NATIVE_CHAT_SCRATCH_DIR_ENV] ?? null,
       ...(visualsPrompt ? { [SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD]: visualsPrompt } : {})
     }

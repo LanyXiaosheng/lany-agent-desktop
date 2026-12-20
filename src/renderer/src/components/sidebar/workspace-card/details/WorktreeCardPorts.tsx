@@ -13,7 +13,7 @@ import {
 } from '@/lib/workspace-ports/workspace-port-actions'
 import {
   getPortOpenBrowserTooltipLabel,
-  resolvePortOpenInOrcaBrowser
+  resolvePortOpenInLanyBrowser
 } from '@/lib/workspace-ports/workspace-port-browser-open'
 import { useLocalhostLabelRouteForPort } from '@/lib/workspace-ports/workspace-port-localhost-label-selector'
 import { addressForPort } from '@/lib/workspace-ports/workspace-port-urls'
@@ -131,7 +131,7 @@ function WorktreePortRow({
     (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation()
       recordFeatureInteraction('ports')
-      const openInOrcaBrowser = resolvePortOpenInOrcaBrowser({
+      const openInLanyBrowser = resolvePortOpenInLanyBrowser({
         settings: useAppStore.getState().settings,
         // Only pointer clicks carry system-browser modifier intent; keyboard activation has detail zero.
         event: event.detail > 0 ? event : null,
@@ -142,7 +142,7 @@ function WorktreePortRow({
         runtimeTarget,
         createBrowserTab,
         setRemoteBrowserPageHandle,
-        openInOrcaBrowser,
+        openInLanyBrowser,
         localhostLabelRoute
       }).then((result) => {
         if (!result.ok) {

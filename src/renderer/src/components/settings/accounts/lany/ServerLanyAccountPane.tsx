@@ -1,14 +1,14 @@
 // Settings › Lany Agent Account with a server picked: the account that server runs as, and its sign-in.
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-lany-account'
+import { useBotHostLanyAccount, useBotHostLanyAccountSettled } from '@/lib/bot-host-lany-account'
 import { useHostBots } from '@/lib/bot-catalog'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import { BotHostSignInControl } from '../../../bots/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../../../bots/use-bot-host-label'
 import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { isWslHostRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { OrcaAccountServerStatus } from '../../../../../../shared/lany-account-server-sign-in'
-import { accountStatusCopy, OrcaAccountHeader } from './LanyAccountSettingsPane'
+import type { LanyAccountServerStatus } from '../../../../../../shared/lany-account-server-sign-in'
+import { accountStatusCopy, LanyAccountHeader } from './LanyAccountSettingsPane'
 import { LinkedAccountsSettings } from './LinkedAccountsSettings'
 
 const PROFILE_STATE = {
@@ -16,9 +16,9 @@ const PROFILE_STATE = {
   'signed-out': 'local',
   'reconnect-required': 'reconnect-required',
   unconfigured: 'unconfigured'
-} as const satisfies Record<OrcaAccountServerStatus['state'], string>
+} as const satisfies Record<LanyAccountServerStatus['state'], string>
 
-export function ServerOrcaAccountPane({
+export function ServerLanyAccountPane({
   environmentId
 }: {
   environmentId: string
@@ -36,8 +36,8 @@ export function ServerOrcaAccountPane({
   const wslConnecting = wslState === 'connecting' || wslState === 'reconnecting'
   // E9: never wake a stopped WSL distro just to inspect its account status or bots.
   const canRead = !isWslHost || wslReady
-  const account = useBotHostOrcaAccount(hostId, canRead)
-  const settled = useBotHostOrcaAccountSettled(hostId)
+  const account = useBotHostLanyAccount(hostId, canRead)
+  const settled = useBotHostLanyAccountSettled(hostId)
   // Remote servers open sign-in in a bot workspace; managed WSL hosts use this computer's browser.
   const hasBots = useHostBots(hostId, canRead && !isWslHost).length > 0
   const cantSave =
@@ -46,18 +46,18 @@ export function ServerOrcaAccountPane({
       : null
   const line = !canRead
     ? wslConnecting
-      ? t('components.settings.orcaAccount.server.wslConnecting', 'Connecting to {{host}}…', {
+      ? t('components.settings.lanyAccount.server.wslConnecting', 'Connecting to {{host}}…', {
           host
         })
       : t(
-          'components.settings.orcaAccount.server.wslNotConnected',
+          'components.settings.lanyAccount.server.wslNotConnected',
           'Connect {{host}} in Settings → Remote Lany Agent servers to view or sign in its Lany Agent account.',
           { host }
         )
     : !account
       ? settled
         ? t(
-            'components.settings.orcaAccount.server.unread',
+            'components.settings.lanyAccount.server.unread',
             'Can’t read {{host}}’s Lany Agent account. Update or reconnect {{host}}.',
             { host }
           )
@@ -74,7 +74,7 @@ export function ServerOrcaAccountPane({
     (account?.state === 'signed-out' || account?.state === 'reconnect-required')
   return (
     <div className="space-y-6">
-      <OrcaAccountHeader
+      <LanyAccountHeader
         name={canRead ? account?.displayName : undefined}
         connected={canRead && account?.state === 'signed-in'}
         line={line}
@@ -94,13 +94,13 @@ export function ServerOrcaAccountPane({
         ) : canSignIn ? (
           <p className="basis-full text-xs text-muted-foreground">
             {t(
-              'components.settings.orcaAccount.server.signInThere',
+              'components.settings.lanyAccount.server.signInThere',
               'Run `lany auth login` on {{host}} to sign it in.',
               { host }
             )}
           </p>
         ) : null}
-      </OrcaAccountHeader>
+      </LanyAccountHeader>
       {canRead && account?.state === 'signed-in' ? (
         <LinkedAccountsSettings hostId={hostId} hostName={host} />
       ) : null}

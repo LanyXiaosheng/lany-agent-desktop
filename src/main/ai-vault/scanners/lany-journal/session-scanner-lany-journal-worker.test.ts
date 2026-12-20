@@ -1,15 +1,15 @@
 import { expect, it } from 'vitest'
 import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { inProcessWorker } from '../../../worker-threads/in-process-worker.test-fixture'
-import type { OrcaJournalSqliteRequest } from './lany-journal-sqlite-protocol'
-import { OrcaJournalSqliteWorkerClient } from './session-scanner-lany-journal-worker'
+import type { LanyJournalSqliteRequest } from './lany-journal-sqlite-protocol'
+import { LanyJournalSqliteWorkerClient } from './session-scanner-lany-journal-worker'
 
-const dbPath = '/state/orca-journal.sqlite'
+const dbPath = '/state/lany-journal.sqlite'
 
 async function discoverIssues(
-  workerFactory: ConstructorParameters<typeof OrcaJournalSqliteWorkerClient>[0]['workerFactory']
+  workerFactory: ConstructorParameters<typeof LanyJournalSqliteWorkerClient>[0]['workerFactory']
 ): Promise<AiVaultScanIssue[]> {
-  const client = new OrcaJournalSqliteWorkerClient({ workerFactory, log: () => {} })
+  const client = new LanyJournalSqliteWorkerClient({ workerFactory, log: () => {} })
   const issues: AiVaultScanIssue[] = []
   try {
     expect(await client.discover({ dbPath, issues })).toEqual([])
@@ -29,17 +29,17 @@ it('reports a journal worker that cannot start under the Lany Agent journal code
     agent: 'devin',
     kind: 'scope',
     path: dbPath,
-    messageCode: 'orcaJournalScannerUnavailable'
+    messageCode: 'lanyJournalScannerUnavailable'
   })
   expect(issues[0].messageDetail).toBeUndefined()
 })
 
 it('reports a failed journal discover under the Lany Agent journal code with the verbatim detail', async () => {
   const issues = await discoverIssues(
-    inProcessWorker((request: OrcaJournalSqliteRequest) => ({
+    inProcessWorker((request: LanyJournalSqliteRequest) => ({
       id: request.id,
       ok: true,
-      kind: 'orcaJournalParse',
+      kind: 'lanyJournalParse',
       value: null
     })).factory
   )
@@ -48,7 +48,7 @@ it('reports a failed journal discover under the Lany Agent journal code with the
     agent: 'devin',
     kind: 'scope',
     path: dbPath,
-    messageCode: 'orcaJournalScanIncomplete',
+    messageCode: 'lanyJournalScanIncomplete',
     messageDetail: 'Unexpected Lany Agent journal discover response.'
   })
 })

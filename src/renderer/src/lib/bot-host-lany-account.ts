@@ -1,13 +1,13 @@
-// Each bot host's own Lany Agent sign-in as that host reports it (`orcaAccount.*`), and the one
+// Each bot host's own Lany Agent sign-in as that host reports it (`lanyAccount.*`), and the one
 // "Sign <server> in to Lany Agent" per host: the host starts an approve-in-browser sign-in, this window
 // opens its page where that host's own pages open, and the host finishes on its own.
 import { useEffect, useSyncExternalStore } from 'react'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type {
-  OrcaAccountApprovalPrompt,
-  OrcaAccountServerStatus,
-  OrcaAccountSignInStatus
+  LanyAccountApprovalPrompt,
+  LanyAccountServerStatus,
+  LanyAccountSignInStatus
 } from '../../../shared/lany-account-server-sign-in'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -30,11 +30,11 @@ import { botHostGeneration, onBotHostCameBack } from './bot-host-link-read'
 export type BotHostSignInView =
   | { phase: 'idle' }
   | { phase: 'starting' }
-  | { phase: 'waiting'; prompt: OrcaAccountApprovalPrompt }
+  | { phase: 'waiting'; prompt: LanyAccountApprovalPrompt }
   | { phase: 'failed'; error: string }
 
 type HostEntry = {
-  status: OrcaAccountServerStatus | null
+  status: LanyAccountServerStatus | null
   // A read has finished, so a null status means unknown rather than not read yet.
   settled: boolean
   reading: Promise<boolean> | null
@@ -78,8 +78,8 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-/** Reads the host's sign-in again; an older Lany Agent without `orcaAccount.status` reads as unknown. */
-export function refreshBotHostOrcaAccount(
+/** Reads the host's sign-in again; an older Lany Agent without `lanyAccount.status` reads as unknown. */
+export function refreshBotHostLanyAccount(
   hostId: ExecutionHostId,
   { fresh = false, signal }: { fresh?: boolean; signal?: AbortSignal } = {}
 ): Promise<void> {
@@ -89,15 +89,15 @@ export function refreshBotHostOrcaAccount(
   const entry = entryOf(hostId)
   if (entry.reading) {
     return entry.reading.then((completed) =>
-      fresh || !completed ? refreshBotHostOrcaAccount(hostId, { signal }) : undefined
+      fresh || !completed ? refreshBotHostLanyAccount(hostId, { signal }) : undefined
     )
   }
   // A read sent before the host came back answers for a host that may have changed: dropped.
   const generation = botHostGeneration(hostId)
   const current = (): boolean => botHostGeneration(hostId) === generation
-  const reading = callRuntimeRpc<OrcaAccountServerStatus>(
+  const reading = callRuntimeRpc<LanyAccountServerStatus>(
     botHostTarget(hostId),
-    'orcaAccount.status',
+    'lanyAccount.status',
     undefined,
     { admissionSignal: signal }
   )
@@ -148,10 +148,10 @@ const noSubscribe = (): (() => void) => () => {}
 
 /** The host's Lany Agent sign-in, read when shown and again when its bots change (a sign-in change re-lists them).
  *  `read` false: none is read or followed, and it is null. */
-export function useBotHostOrcaAccount(
+export function useBotHostLanyAccount(
   hostId: ExecutionHostId,
   read = true
-): OrcaAccountServerStatus | null {
+): LanyAccountServerStatus | null {
   const status = useSyncExternalStore(read ? subscribe : noSubscribe, () =>
     read ? (hosts.get(hostId)?.status ?? null) : null
   )
@@ -159,8 +159,8 @@ export function useBotHostOrcaAccount(
     if (!read) {
       return
     }
-    void refreshBotHostOrcaAccount(hostId)
-    return onBotsChanged(() => void refreshBotHostOrcaAccount(hostId), hostId, {
+    void refreshBotHostLanyAccount(hostId)
+    return onBotsChanged(() => void refreshBotHostLanyAccount(hostId), hostId, {
       kinds: ['settings', 'bot']
     })
   }, [hostId, read])
@@ -168,26 +168,26 @@ export function useBotHostOrcaAccount(
 }
 
 /** Whether a read of the host's sign-in is under way: until it lands, the last read may be stale. */
-export function useBotHostOrcaAccountReading(hostId: ExecutionHostId): boolean {
+export function useBotHostLanyAccountReading(hostId: ExecutionHostId): boolean {
   return useSyncExternalStore(subscribe, () => hosts.get(hostId)?.reading != null)
 }
 
 /** Whether the host's sign-in has been read at least once; before that its status is null for want of a read. */
-export function useBotHostOrcaAccountSettled(hostId: ExecutionHostId): boolean {
+export function useBotHostLanyAccountSettled(hostId: ExecutionHostId): boolean {
   return useSyncExternalStore(subscribe, () => hosts.get(hostId)?.settled ?? false)
 }
 
 /** Whether the host runs as this window's own Lany Agent account; this app's own bots always do. */
 export function useBotHostOnOwnAccount(hostId: ExecutionHostId): boolean {
-  const account = useBotHostOrcaAccount(hostId)
+  const account = useBotHostLanyAccount(hostId)
   const ownEmail = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.email ?? null
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) => lanyProfileAuthStatus?.cloud?.email ?? null
   )
   return hostId === LOCAL_EXECUTION_HOST_ID || isSameAccount(account, ownEmail)
 }
 
-function isSameAccount(account: OrcaAccountServerStatus | null, ownEmail: string | null): boolean {
+function isSameAccount(account: LanyAccountServerStatus | null, ownEmail: string | null): boolean {
   return account?.state === 'signed-in' && !!account.email && account.email === ownEmail
 }
 
@@ -200,14 +200,14 @@ export async function readSharedBotHostAccount(
     return null
   }
   const generation = botHostGeneration(hostId)
-  const before = useAppStore.getState().orcaProfileAuthStatus
-  const own = await window.api.orcaProfiles?.authStatus().catch(() => null)
+  const before = useAppStore.getState().lanyProfileAuthStatus
+  const own = await window.api.lanyProfiles?.authStatus().catch(() => null)
   if (own?.state !== 'connected' || !own.cloud?.userId) {
     return null
   }
   const userId = own.cloud.userId
-  await refreshBotHostOrcaAccount(hostId, { fresh: true, signal })
-  const after = useAppStore.getState().orcaProfileAuthStatus
+  await refreshBotHostLanyAccount(hostId, { fresh: true, signal })
+  const after = useAppStore.getState().lanyProfileAuthStatus
   const host = hosts.get(hostId)?.status
   return !signal?.aborted &&
     generation === botHostGeneration(hostId) &&
@@ -221,10 +221,10 @@ export async function readSharedBotHostAccount(
     : null
 }
 
-/** The last read of several hosts' sign-ins, in order; each host's own `useBotHostOrcaAccount` reads it. */
-export function useBotHostOrcaAccounts(
+/** The last read of several hosts' sign-ins, in order; each host's own `useBotHostLanyAccount` reads it. */
+export function useBotHostLanyAccounts(
   hostIds: readonly ExecutionHostId[]
-): (OrcaAccountServerStatus | null)[] {
+): (LanyAccountServerStatus | null)[] {
   const seen = useSyncExternalStore(subscribe, () => version)
   return recomputeOn([seen], () => hostIds.map((hostId) => hosts.get(hostId)?.status ?? null))
 }
@@ -249,11 +249,11 @@ export async function startBotHostSignIn(hostId: ExecutionHostId, _bot?: BotRef)
   const attempt = ++entry.startAttempt
   const switchAccount = entry.status?.state === 'signed-in'
   setSignIn(hostId, { phase: 'starting' })
-  let flow: OrcaAccountSignInStatus
+  let flow: LanyAccountSignInStatus
   try {
-    flow = await callRuntimeRpc<OrcaAccountSignInStatus>(
+    flow = await callRuntimeRpc<LanyAccountSignInStatus>(
       botHostTarget(hostId),
-      'orcaAccount.signIn.start',
+      'lanyAccount.signIn.start',
       { approveInBrowser: true, switchAccount }
     )
   } catch (error) {
@@ -264,7 +264,7 @@ export async function startBotHostSignIn(hostId: ExecutionHostId, _bot?: BotRef)
   }
   if (entry.startAttempt !== attempt) {
     if (entry.signIn.phase !== 'starting' && flow.flowId !== entry.flowId) {
-      void callRuntimeRpc(botHostTarget(hostId), 'orcaAccount.signIn.cancel', {
+      void callRuntimeRpc(botHostTarget(hostId), 'lanyAccount.signIn.cancel', {
         flowId: flow.flowId
       }).catch(() => undefined)
     }
@@ -277,20 +277,20 @@ export async function startBotHostSignIn(hostId: ExecutionHostId, _bot?: BotRef)
 /** Follows the host's flow until it settles, opening its page once it has one. */
 async function follow(
   hostId: ExecutionHostId,
-  from: OrcaAccountSignInStatus,
+  from: LanyAccountSignInStatus,
   attempt: number
 ): Promise<void> {
   const entry = entryOf(hostId)
   const deadlineMs = Date.now() + MAX_SIGN_IN_FOLLOW_MS
   let flow = from
   let opened = false
-  let lastPrompt: OrcaAccountApprovalPrompt | null = null
+  let lastPrompt: LanyAccountApprovalPrompt | null = null
   const isCurrent = (): boolean => entry.startAttempt === attempt && entry.flowId === flow.flowId
   while (isCurrent()) {
     if (flow.phase === 'signedIn') {
       entry.flowId = null
       setSignIn(hostId, IDLE)
-      await Promise.all([refreshBotHostOrcaAccount(hostId), refreshBotHost(hostId)])
+      await Promise.all([refreshBotHostLanyAccount(hostId), refreshBotHost(hostId)])
       return
     }
     if (flow.phase === 'failed' || flow.phase === 'cancelled') {
@@ -299,7 +299,7 @@ async function follow(
         hostId,
         flow.phase === 'failed' ? { phase: 'failed', error: flow.error ?? '' } : IDLE
       )
-      void refreshBotHostOrcaAccount(hostId)
+      void refreshBotHostLanyAccount(hostId)
       return
     }
     const action = await resolveWaitingSignInPrompt(hostId, flow, opened, lastPrompt)
@@ -339,7 +339,7 @@ export function cancelBotHostSignIn(hostId: ExecutionHostId): void {
   entry.flowId = null
   setSignIn(hostId, IDLE)
   if (flowId) {
-    void callRuntimeRpc(botHostTarget(hostId), 'orcaAccount.signIn.cancel', { flowId }).catch(
+    void callRuntimeRpc(botHostTarget(hostId), 'lanyAccount.signIn.cancel', { flowId }).catch(
       () => undefined
     )
   }

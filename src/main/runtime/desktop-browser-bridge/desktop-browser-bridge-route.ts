@@ -151,7 +151,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      'The Lany Agent desktop sharing its browser is too old for atomic `orca mouse click`. Update Lany Agent on that desktop.'
+      'The Lany Agent desktop sharing its browser is too old for atomic `lany mouse click`. Update Lany Agent on that desktop.'
     )
   }
   if (
@@ -163,7 +163,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      'The Lany Agent desktop sharing its browser is too old for positioned mouse down/up. Update Lany Agent on that desktop or run `orca mouse move` first.'
+      'The Lany Agent desktop sharing its browser is too old for positioned mouse down/up. Update Lany Agent on that desktop or run `lany mouse move` first.'
     )
   }
   if (!options.registry.newestAttachmentServes(forwardedMethod)) {
@@ -249,7 +249,7 @@ function notForwardedReason(method: string): string {
     return "An SSH host can't read the desktop clipboard."
   }
   if (method === 'browser.clipboardWrite') {
-    return "An SSH host can't use the desktop clipboard. Use orca type or orca fill instead."
+    return "An SSH host can't use the desktop clipboard. Use lany type or lany fill instead."
   }
   if (method === 'browser.exec') {
     return "An SSH host can't run raw agent-browser commands on the desktop. Use the named lany browser commands instead."

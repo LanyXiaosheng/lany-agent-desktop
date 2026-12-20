@@ -4,7 +4,7 @@ import {
 } from '../../../../../shared/workspace/lifecycle/sleeping-mail-change'
 import { expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { OrcaRuntimeService } from '../../../lany-runtime'
+import { LanyRuntimeService } from '../../../lany-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
 import { getDefaultWorkspaceSession } from '../../../../../shared/lany-profiles/constants'
 import {
@@ -68,7 +68,7 @@ function fixture(
     sleepingMailChanged: bell,
     resumeSleepingAgents: vi.fn(async () => resumes)
   }
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LanyRuntimeService(
     partialRuntimeStore({
       getWorkspaceSession: (host) =>
         sessions.get(parseExecutionHostId(host)?.id ?? 'local') ?? getDefaultWorkspaceSession(),
@@ -184,7 +184,7 @@ it('keeps same-sequence success through record replacement/removal and releases 
     observe({ [pane]: structuredClone(automatic) })
     await settled()
     expect(wake).toHaveBeenCalledTimes(1)
-    db.markAsRead([message.id], { kind: 'orca' })
+    db.markAsRead([message.id], { kind: 'lany' })
     reconcileSleepingMail(delivery, index.records.keys(), () => [])
     expect(delivery.heldWorktrees()).toEqual([])
     expect(delivery.hasTrackedMail).toBe(false)
@@ -202,7 +202,7 @@ it('keeps same-sequence success through record replacement/removal and releases 
     delivery.request(`run:${run.id}`)
     await settled()
     expect(wake).toHaveBeenCalledTimes(2)
-    db.markAsRead([next.id], { kind: 'orca' })
+    db.markAsRead([next.id], { kind: 'lany' })
     reconcileSleepingMail(delivery, index.records.keys(), () => [])
     observe({})
     expect(delivery.heldWorktrees()).toEqual([])

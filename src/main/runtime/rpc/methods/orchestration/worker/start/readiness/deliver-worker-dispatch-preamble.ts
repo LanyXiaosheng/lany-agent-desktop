@@ -1,13 +1,13 @@
 import type { RuntimeTerminalSend } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
-import type { OrcaRuntimeService } from '../../../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLanySessionAddress,
+  isLanySessionId
 } from '../../../../../../../../shared/agent-session/identity/lany-session-address'
-import { canonicalOrcaSessionId } from '../../../../../../orchestration/addressing/session-lineage/canonical-lany-session-id'
+import { canonicalLanySessionId } from '../../../../../../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import {
-  orcaSessionIdOrHandle,
+  lanySessionIdOrHandle,
   resolveDispatchAssigneeParty
 } from '../../../../../../orchestration/addressing/orchestration-party'
 import {
@@ -37,7 +37,7 @@ type StructuredSession = Awaited<ReturnType<typeof createStructuredWorkerSession
  * PTY writes return queued/accepted; structured turns may stay held while agents start. Unobserved starts remain unknown, never torn down.
  * Busy chat tasks queue as cards, like input waiting in busy terminals. */
 export async function deliverWorkerDispatchPreamble(args: {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   db: OrchestrationDb
   structuredSession: StructuredSession
   terminalHandle: string
@@ -74,14 +74,14 @@ export async function deliverWorkerDispatchPreamble(args: {
     taskId: args.taskId,
     dispatchId: args.dispatchId,
     taskSpec: args.taskSpec,
-    coordinatorHandle: orcaSessionIdOrHandle(args.coordinatorHandle, args.db),
+    coordinatorHandle: lanySessionIdOrHandle(args.coordinatorHandle, args.db),
     coordinatedFrom: args.db.getPeerRun(args.runId)?.home_label,
     // Its mailbox stays keyed by the handle; its commands name its Lany Agent session ID, which binds to it.
     workerHandle:
-      structuredSession && isOrcaSessionId(structuredSession.identity.sessionId)
-        ? formatOrcaSessionAddress(canonicalOrcaSessionId(structuredSession.identity.sessionId))
+      structuredSession && isLanySessionId(structuredSession.identity.sessionId)
+        ? formatLanySessionAddress(canonicalLanySessionId(structuredSession.identity.sessionId))
         : chat
-          ? formatOrcaSessionAddress(chat)
+          ? formatLanySessionAddress(chat)
           : terminalHandle,
     devMode: args.devMode,
     ...cliTarget,
@@ -221,7 +221,7 @@ function chatTaskTurnStart(delivery: ChatTaskDelivery): WorkerTurnStartObservati
 
 /** Who the task is from, for a worker whose chat shows the sender. */
 function workerTaskSource(args: {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   db: OrchestrationDb
   dispatchId: string
   runId: string

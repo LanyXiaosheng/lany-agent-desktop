@@ -117,7 +117,7 @@
       "loadFailed": "Could not load delivery settings. Reopen this screen to retry.",
       "saveFailed": "Could not save delivery settings. Try again.",
       "updateDesktopHint": "Pair an updated host to receive notifications on this phone.",
-      "needsNewerOrca": "Notifications on this phone need a newer version."
+      "needsNewerLany": "Notifications on this phone need a newer version."
     },
     "notificationDisplayTest": {
       "loadFailed": "Could not load paired desktops.",
@@ -143,7 +143,7 @@
       "noToken": "No push token is available on this phone.",
       "registrationPending": "Push registration is not ready on this desktop. Try again shortly.",
       "liveFallbackScheduled": "{{reason}} Local test scheduled. Check for the notification. Live alerts are available while Lany Agent is running and connected.",
-      "needsNewerOrca": "Push notifications need a newer version."
+      "needsNewerLany": "Push notifications need a newer version."
     },
     "notificationSettingsScreen": {
       "loadFailed": "Could not load notification settings. Try again.",
@@ -312,7 +312,7 @@
       "updateStepsSourceCheckout": "Update it from its source checkout.",
       "updateStepsServer": "Update Lany Agent on the server, then restart it.",
       "updateStepsServerOld": "This server is on an older version that doesn't support cross-machine updates. Update it once on the server itself, then you can update it from here.",
-      "orcaVersion": "Lany Agent version",
+      "lanyVersion": "Lany Agent version",
       "computerNotFound": "This computer isn’t on this phone.",
       "computerRemoved": "This computer was removed.",
       "couldNotLoad": "Couldn’t load this computer.",
@@ -341,17 +341,17 @@
       "title": "Updates",
       "updateAll": "Update all",
       "doneNote": "Updated rows leave the list next time you open this screen.",
-      "orca": "Lany Agent",
+      "lany": "Lany Agent",
       "updatingTo": "Updating to {{version}}…",
       "hide": "Hide",
       "version": "Version",
-      "updateOrca": "Update Lany Agent",
+      "updateLany": "Update Lany Agent",
       "restarting": "Restarting Lany Agent on {{host}}…",
       "notBack": "{{host}} hasn’t come back",
       "mayStillInstall": "It may still be installing.",
       "checkAgain": "Check again",
       "couldntUpdate": "Couldn’t update",
-      "restartOrca": "Restart Lany Agent",
+      "restartLany": "Restart Lany Agent",
       "downloading": "Downloading",
       "percent": "{{percent}}%",
       "download": "Download",
@@ -432,7 +432,7 @@
       "openSettings": "Open Settings",
       "pasteCodeTitle": "Paste pairing code",
       "pasteCodeMessage": "Copy the code shown under the QR on your computer.",
-      "pasteCodePlaceholder": "orca://pair?code=... or paste the code",
+      "pasteCodePlaceholder": "lany://pair?code=... or paste the code",
       "connecting": "Connecting…",
       "runtimeAccessLink": "This link is for another Lany Agent app. Scan the code in Settings → Mobile on your computer, or run lany pair --mobile on your server.",
       "couldNotPair": "Couldn’t pair",
@@ -630,7 +630,7 @@
       "showDetails": "Show details",
       "loading": "Loading agent sessions…",
       "showAllAgents": "Show all agents",
-      "needsNewerOrca": "Agent history needs a newer version."
+      "needsNewerLany": "Agent history needs a newer version."
     },
     "resumeTarget": {
       "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
@@ -1000,7 +1000,7 @@
       "scheduled": "Scheduled",
       "toggleFailed": "Couldn’t update {{name}}",
       "pairComputer": "Pair a computer to view and run automations.",
-      "needsNewerOrca": "Automations need a newer version.",
+      "needsNewerLany": "Automations need a newer version.",
       "loading": "Loading automations…"
     },
     "tabs": {
@@ -1048,7 +1048,7 @@
         "items_other": "{{count}} items"
       },
       "pairComputer": "Pair a computer to see its bots here.",
-      "needsNewerOrca": "Bots need a newer version.",
+      "needsNewerLany": "Bots need a newer version.",
       "search": "Search bots",
       "filterNeedsYou": "Needs you only",
       "filterPaused": "Paused",
@@ -1546,7 +1546,7 @@
       "connectTitle": "Connect your Jira account",
       "connectMessage": "Browse and start work on your assigned Jira issues directly from Tasks.",
       "connect": "Connect Jira",
-      "needsNewerOrca": "Jira needs a newer version."
+      "needsNewerLany": "Jira needs a newer version."
     },
     "dictationSetupSheet": {
       "loadFailed": "Failed to load",
@@ -1748,7 +1748,7 @@
       "loadingProjects": "Loading projects…",
       "newWorkspace": "New workspace",
       "create": "Create",
-      "branchChoiceNeedsNewerOrca": "Choosing a branch needs a newer version.",
+      "branchChoiceNeedsNewerLany": "Choosing a branch needs a newer version.",
       "noProjectsYet": "No projects yet"
     },
     "newWorktreeModal": {
@@ -2758,7 +2758,7 @@
       "loadFailed": "Unable to load media",
       "downloading": "Downloading {{bytes}} of {{total}}",
       "loading": "Loading media...",
-      "needsNewerOrca": "Previewing media needs a newer version.",
+      "needsNewerLany": "Previewing media needs a newer version.",
       "updateRequired": "Update Lany Agent Mobile to play media in this workspace",
       "unsupportedCodec": "Unable to play this media file. Its codec may not be supported on this device.",
       "changed": "File changed during download. Retry the preview"
@@ -2822,7 +2822,7 @@
       "updateRequired": "Update Lany Agent Mobile to open PDFs",
       "opening": "Opening PDF...",
       "open": "Open PDF",
-      "needsNewerOrca": "Opening PDFs needs a newer version.",
+      "needsNewerLany": "Opening PDFs needs a newer version.",
       "noViewer": "No app on this phone can open PDFs"
     },
     "documentPreview": {
@@ -2830,7 +2830,7 @@
       "updateRequired": "Update Lany Agent Mobile to open Office documents",
       "opening": "Opening document...",
       "open": "Open document",
-      "needsNewerOrca": "Opening Office documents needs a newer version.",
+      "needsNewerLany": "Opening Office documents needs a newer version.",
       "noViewer": "No app on this phone can open this document",
       "tooLarge": "Files larger than 256 MB can’t be opened on the phone",
       "attachmentNeedsUpdate": "Update Lany Agent Mobile to open chat attachments in another app."
@@ -3022,7 +3022,7 @@
     },
     "contentRow": {
       "dismissCreationWarning": "Dismiss workspace creation warning",
-      "setupNeedsNewerOrca": "Setup was approved. Running it here needs a newer version.",
+      "setupNeedsNewerLany": "Setup was approved. Running it here needs a newer version.",
       "dismissSetupUpdateNotice": "Dismiss update notice"
     },
     "diffLineRow": {
@@ -3129,7 +3129,7 @@
       "appendEnterDescription": "Submit immediately instead of only inserting text.",
       "globalScope": "Global",
       "projectScope": "Project",
-      "longerPromptsNeedNewerOrca": "Too long for this computer. Longer prompts need a newer version."
+      "longerPromptsNeedNewerLany": "Too long for this computer. Longer prompts need a newer version."
     },
     "quickCommandRow": {
       "copyFailed": "Couldn't copy",
@@ -3265,7 +3265,7 @@
       "committedDiffUnavailable": "Committed diff is unavailable",
       "commitLoadFailed": "Unable to load this commit",
       "commitDiffUnavailable": "Commit diff is unavailable",
-      "needsNewerOrca": "Review needs a newer version."
+      "needsNewerLany": "Review needs a newer version."
     },
     "diffReviewQueue": {
       "staged": "Staged",
@@ -3700,10 +3700,10 @@
       "diskFull": "The disk on the computer running this chat is full.",
       "freeDiskSpace": "Free up space on that disk, then try again.",
       "savedInOtherFolder": "This conversation was saved in another folder.",
-      "savedByNewerOrca": "Chats were saved by a newer Lany Agent.",
-      "updateOrcaToKeepUsing": "Update Lany Agent to keep using them.",
-      "chatSavedByNewerOrca": "This chat was saved by a newer Lany Agent.",
-      "updateOrcaToOpenChat": "Update Lany Agent to open it.",
+      "savedByNewerLany": "Chats were saved by a newer Lany Agent.",
+      "updateLanyToKeepUsing": "Update Lany Agent to keep using them.",
+      "chatSavedByNewerLany": "This chat was saved by a newer Lany Agent.",
+      "updateLanyToOpenChat": "Update Lany Agent to open it.",
       "unsupported": "This needs a newer Lany Agent on the computer running this chat. Update Lany Agent there, then try again.",
       "notAvailable": "This isn't available in this chat.",
       "cannotRunHere": "Lany Agent can't run this agent in a chat here.",
@@ -3844,7 +3844,7 @@
       "outsideWorkspace": "This file is outside the workspace. Open it on desktop to view it."
     },
     "linkActionSheet": {
-      "openInOrca": "Open in Lany Agent browser",
+      "openInLany": "Open in Lany Agent browser",
       "openInBrowser": "Open in system browser",
       "copyLink": "Copy link"
     },
@@ -3907,7 +3907,7 @@
       "default": "Default",
       "workspaceDefault": "Workspace default"
     },
-    "orcaCommands": {
+    "lanyCommands": {
       "desktopOnly": "Available in the desktop app"
     },
     "terminalInputActions": {
@@ -4141,7 +4141,7 @@
       "moreModels": "More models",
       "fewerModels": "Fewer models",
       "legacyTag": "Legacy",
-      "permissionModesNeedNewerOrca": "Every chat here uses the same permissions. Choosing a mode per chat needs a newer version."
+      "permissionModesNeedNewerLany": "Every chat here uses the same permissions. Choosing a mode per chat needs a newer version."
     },
     "stopButton": {
       "stoppingState": "Stopping…",
@@ -4353,7 +4353,7 @@
       "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat.",
       "antigravityUpdated": "Antigravity CLI updated. Start a new chat to use the new version."
     },
-    "orcaStop": {
+    "lanyStop": {
       "update": "Lany Agent on {{machine}} restarted for an update while this response was in progress.",
       "quit": "Lany Agent on {{machine}} was closed while this response was in progress.",
       "crash": "Lany Agent on {{machine}} stopped unexpectedly while this response was in progress.",
@@ -4713,8 +4713,8 @@
         "notStarted": "Not started",
         "commandNotFound": "Command not found",
         "unreachable": "Can’t reach {{host}}",
-        "orcaRemoved": "Removed: restarts on next message",
-        "orcaChanged": "Changed: restarts on next message"
+        "lanyRemoved": "Removed: restarts on next message",
+        "lanyChanged": "Changed: restarts on next message"
       },
       "title": "MCP servers",
       "notRunning": "MCP servers connect when you send your next message.",
@@ -4745,7 +4745,7 @@
       "pasteHint": "When the browser lands on a page that won't load, copy its address and paste it here.",
       "manage": "Manage MCP servers",
       "stillFailing": "Still failing after reconnecting.",
-      "needsNewerOrca": "Update Lany Agent on {{host}} to manage MCP servers here.",
+      "needsNewerLany": "Update Lany Agent on {{host}} to manage MCP servers here.",
       "pasteHintCopyLink": "The browser couldn't open automatically. Tap Copy link, open it in your browser, then paste the final address back here."
     },
     "selectionQuote": {
@@ -5485,7 +5485,7 @@
       "generateMessage": "Generate commit message with AI",
       "reconnectingToComputer": "Reconnecting…",
       "noChanges": "No changes",
-      "stageAllNeedsNewerOrca": "Staging all changes needs a newer version. Nothing was staged."
+      "stageAllNeedsNewerLany": "Staging all changes needs a newer version. Nothing was staged."
     },
     "fileRows": {
       "bothModified": "Both modified",
@@ -5654,7 +5654,7 @@
     },
     "loaders": {
       "loadFailed": "Unable to load source control",
-      "needsNewerOrca": "Source control needs a newer version."
+      "needsNewerLany": "Source control needs a newer version."
     },
     "runners": {
       "actionFailed": "Source control action failed"
@@ -6089,7 +6089,7 @@
       "connectLinearTitle": "Connect your Linear account",
       "connectLinearMessage": "Browse and start work on your assigned Linear issues directly from Tasks.",
       "connectLinearButton": "Connect Linear",
-      "needsNewerOrca": "Tasks needs a newer version."
+      "needsNewerLany": "Tasks needs a newer version."
     },
     "options": {
       "githubDescription": "Issues and pull requests",
@@ -6159,7 +6159,7 @@
       "reply": "Reply"
     },
     "projectDetailDrawer": {
-      "repositoryNotInOrca": "Repository not in Lany Agent",
+      "repositoryNotInLany": "Repository not in Lany Agent",
       "addRepositoryFromDesktop": "{{repository}} is not added to Lany Agent. Add this repository from the desktop app, then refresh mobile Tasks.",
       "openInGitHub": "Open in GitHub",
       "copyRepository": "Copy repository",
@@ -6182,7 +6182,7 @@
       "closeItem": "Close item",
       "mergePullRequest": "Merge pull request",
       "mergeRepositoryRequirement": "Merge requires this repository in Lany Agent.",
-      "notInOrca": "Not in Lany Agent",
+      "notInLany": "Not in Lany Agent",
       "cloneTo": "Clone to {{host}}",
       "chooseItsFolder": "Choose its folder…"
     },
@@ -6477,7 +6477,7 @@
       "updateHost": "Update Lany Agent on this host to browse Jira on mobile."
     },
     "github": {
-      "needsNewerOrca": "Editing GitHub items needs a newer version.",
+      "needsNewerLany": "Editing GitHub items needs a newer version.",
       "repositoryServer": "the server running this repository"
     },
     "trackerAccount": {
@@ -6638,7 +6638,7 @@
       "notSent": "Not sent; try again."
     },
     "link": {
-      "updateOrca": "Update Lany Agent",
+      "updateLany": "Update Lany Agent",
       "openRequestFailed": "Couldn’t open request",
       "botNotFound": "Bot not found",
       "openOn": "Open {{name}} On",
@@ -6662,7 +6662,7 @@
       "unreachableSingle": "Couldn’t reach {{name}}. Make sure Lany Agent is running there, then try again.",
       "workspaceUnavailable": "This chat’s workspace is no longer available on {{name}}.",
       "workspaceUnavailableUnnamed": "This chat’s workspace is no longer available on your computer.",
-      "needsNewerOrca": "Opening this link needs a newer version.",
+      "needsNewerLany": "Opening this link needs a newer version.",
       "itemNotOpened": "Can’t open this",
       "itemNotOwner": "This work is tracked in its owner’s Lany Agent. Only the agent’s owner can open it.",
       "itemMissing": "That item isn’t on this computer."
@@ -6730,7 +6730,7 @@
       "signedOut": "Signed out of Lany Agent",
       "computerFoot": "Its connectors, tools and files live on {{host}}.",
       "computerDetail": "Runs this bot’s chats, tools and automations",
-      "orcaAccount": "Lany Agent account",
+      "lanyAccount": "Lany Agent account",
       "folder": "Folder",
       "copyPath": "Copy path",
       "pathCopied": "Path copied",
@@ -6870,7 +6870,7 @@
       "botsOffOn": "Bots are off on {{host}}",
       "updateDesktopFirst": "Update Lany Agent on {{host}} first",
       "checking": "Checking…",
-      "longerPurposeNeedsNewerOrca": "What it’s for is over 200 characters. Shorten it, or update for longer ones.",
+      "longerPurposeNeedsNewerLany": "What it’s for is over 200 characters. Shorten it, or update for longer ones.",
       "agentAsked": "{{bot}} asked for {{agent}}.",
       "agentAskedUnavailableOn": "{{bot}} asked for {{agent}}, which {{computer}} can’t run."
     },
@@ -6987,7 +6987,7 @@
       "starting": "Starting…",
       "peerReadReplyFrom": "{{reader}} read the reply from {{peer}}",
       "stopValue": "Stop {{value0}}",
-      "peerNeedsNewerOrca": "Adding its bots to a group needs a newer version.",
+      "peerNeedsNewerLany": "Adding its bots to a group needs a newer version.",
       "stoppedBeforeReply": "Stopped before replying",
       "noReply": "Ended without a reply",
       "continuedInNextMessage": "Continued with your next message",
@@ -7000,7 +7000,7 @@
       "title": "Bot templates",
       "blank": "Blank bot",
       "blankLine": "Tell it what it’s for in its first chat.",
-      "byOrca": "{{category}} · by Lany Agent",
+      "byLany": "{{category}} · by Lany Agent",
       "useTemplate": "Use template…",
       "backToTemplates": "Back to templates",
       "firstChat": "What it does first",
@@ -7460,7 +7460,7 @@
       "showPausedAction": "Show paused"
     },
     "list": {
-      "updateOrcaOn": "Update Lany Agent on {{host}}",
+      "updateLanyOn": "Update Lany Agent on {{host}}",
       "cantReach": "Can’t reach {{host}}. Its bots show when it’s back.",
       "waitingFor": "Waiting for {{host}}…",
       "notConnected": "{{host}} isn’t connected. Check it on your computer.",
@@ -8128,7 +8128,7 @@
         "unverifiableDetail": "{{bot}}’s computer can’t be reached"
       },
       "copiedKey": "Key copied",
-      "needsNewerOrca": "Webhooks need a newer version."
+      "needsNewerLany": "Webhooks need a newer version."
     },
     "errors": {
       "generic": "Something went wrong. Try again."
@@ -8332,7 +8332,7 @@
       "valueNew": "New value",
       "valueSaved": "Saved",
       "hostMcpServers": "Your MCP servers",
-      "signInNeedsNewerOrca": "Signing in to apps needs a newer version.",
+      "signInNeedsNewerLany": "Signing in to apps needs a newer version.",
       "lostLogin": "Saved sign-in or key is missing"
     },
     "handToBot": {
@@ -8388,7 +8388,7 @@
       "nudgeMany": "We found {{count}} bots in {{app}}.",
       "more": "More actions",
       "makeNew": "Make a new bot instead",
-      "needsNewerOrca": "Importing bots needs a newer version."
+      "needsNewerLany": "Importing bots needs a newer version."
     },
     "host": {
       "errors": {
@@ -8458,8 +8458,8 @@
       "postAs": {
         "title": "Post as",
         "changeOn": "Change it on {{host}}",
-        "orcaUser": "Lany Agent user",
-        "viaOrca": "{{name}} (via Lany Agent)",
+        "lanyUser": "Lany Agent user",
+        "viaLany": "{{name}} (via Lany Agent)",
         "sample": "Ship it after that",
         "linePlain": "When you reply to a Slack thread from Lany Agent, it posts as {{name}}.",
         "approve": "Approve in Slack",
@@ -8652,7 +8652,7 @@
         "originAnonymous": "From a shared link",
         "back": "Back",
         "continue": "Continue",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "https://app.lanyxiaosheng.com/bots/share/…",
         "link": "Link",
         "paste": "Paste",
         "have": "You already have this bot",
@@ -9037,8 +9037,8 @@
         "description": "Choose how {{bot}} signs in to your Gmail, Calendar and Drive.",
         "self": "Self hosted",
         "selfNote": "Your own Google app.",
-        "orca": "Lany Agent hosted",
-        "orcaNote": "Sign in with Google.",
+        "lany": "Lany Agent hosted",
+        "lanyNote": "Sign in with Google.",
         "soon": "Soon"
       },
       "importFromTeam": "Import a setup file from your team",
@@ -9396,8 +9396,8 @@
       "reset": "Reset",
       "done": "Done",
       "noMatchingRuns": "No matching runs",
-      "needsNewerOrca": "Needed to run automations here",
-      "agentVerificationNeedsNewerOrca": "Checking this project’s agents needs a newer version."
+      "needsNewerLany": "Needed to run automations here",
+      "agentVerificationNeedsNewerLany": "Checking this project’s agents needs a newer version."
     },
     "orphanIssues": {
       "hostReselection": "Edit this automation and reselect its host before running it.",
@@ -9944,8 +9944,8 @@
     "signIn": "Sign in",
     "projectsOnly": "{{projects}} only",
     "moreFor": "More for {{name}}",
-    "moveToOrca": "Move to Lany Agent",
-    "copyToOrca": "Copy to Lany Agent",
+    "moveToLany": "Move to Lany Agent",
+    "copyToLany": "Copy to Lany Agent",
     "signInAgain": "Sign in again",
     "signOut": "Sign out",
     "workspaces": "Workspaces",
@@ -10107,8 +10107,8 @@
     "antigravityKeychainUnanswered": "The keychain didn't answer. Unlock it and try again.",
     "antigravityKeychainDenied": "Lany Agent was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts.",
     "antigravityMultipleSignInRequests": "Antigravity started more than one Google sign-in request.",
-    "orcaAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
-    "orcaAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
+    "lanyAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
+    "lanyAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
     "gitAmInProgress": "Finish or abort the git am in progress before committing.",
     "noMergeInProgress": "There is no merge in progress.",
     "googleSignInNetwork": "Lany Agent couldn’t reach Google from this computer. Check your VPN, proxy or HTTPS inspection, then try again.",

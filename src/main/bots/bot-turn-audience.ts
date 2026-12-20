@@ -1,10 +1,10 @@
 // Whom a bot chat's turns are for, from Lany Agent's acting-for record: the one place that decides what of
 // the owner's a turn hears, and who it is told is asking.
-import { isOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address'
+import { isLanySessionId } from '../../shared/agent-session/identity/lany-session-address'
 import type { BotAgent } from '../../shared/bot-types'
 import { actsForOwner, type BotRequestAsker } from '../../shared/bots/bot-acts-for'
 import { inlineUntrusted, quotedFor } from '../../shared/quoted-text-fence'
-import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
+import { canonicalLanySessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
 import {
   readBotConversationActsFor,
   type BotConversationActsForSources
@@ -42,8 +42,8 @@ export function botTurnScope(audience: BotTurnAudience): BotTurnScope {
 function teammatesLine(people: readonly BotTurnTeammate[], agent: BotAgent | undefined): string {
   const who = quotedNames(people, agent)
   return people.length === 1
-    ? `[Orca: this chat is ${who}'s, a teammate your owner shared you with. Messages here are from ${who}, not your owner.]`
-    : `[Orca: this chat is for ${who}, teammates your owner shared you with. Messages here are from them, not your owner.]`
+    ? `[Lany: this chat is ${who}'s, a teammate your owner shared you with. Messages here are from ${who}, not your owner.]`
+    : `[Lany: this chat is for ${who}, teammates your owner shared you with. Messages here are from them, not your owner.]`
 }
 
 /** The line naming who asks this turn's message: its typist when that isn't whom the chat is for
@@ -56,7 +56,7 @@ export function botTurnAskerLine(
   const chatLine = audience.kind === 'teammates' ? teammatesLine(audience.people, agent) : null
   if (typist === 'owner') {
     return audience.kind === 'teammates'
-      ? `[Orca: this message is from your owner, in ${quotedNames(audience.people, agent)}'s chat.]`
+      ? `[Lany: this message is from your owner, in ${quotedNames(audience.people, agent)}'s chat.]`
       : chatLine
   }
   const teammate = typist ? teammateOf(typist) : null
@@ -65,7 +65,7 @@ export function botTurnAskerLine(
     audience.people.length === 1 &&
     audience.people[0]!.accountId === teammate?.accountId
   return teammate && !chatIsTheirs
-    ? `[Orca: this message is from ${quotedNames([teammate], agent)}, a teammate your owner shared you with, not your owner.]`
+    ? `[Lany: this message is from ${quotedNames([teammate], agent)}, a teammate your owner shared you with, not your owner.]`
     : chatLine
 }
 
@@ -80,7 +80,7 @@ function teammateOf(asker: BotRequestAsker): BotTurnTeammate | null {
     return null
   }
   const accountId =
-    asker.source === 'orca' ? asker.userId : asker.source === 'slack' ? asker.viaAccount : undefined
+    asker.source === 'lany' ? asker.userId : asker.source === 'slack' ? asker.viaAccount : undefined
   return accountId ? { accountId, name: asker.name ?? accountId } : null
 }
 
@@ -119,7 +119,7 @@ export function createBotTurnAudience(
 ): (sessionId: string) => BotTurnAudience {
   const known = new Map<string, BotTurnAudience>()
   const recorded = (sessionId: string): BotTurnAudience => {
-    const root = isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
+    const root = isLanySessionId(sessionId) ? canonicalLanySessionId(sessionId) : sessionId
     const hit = known.get(root)
     if (hit) {
       return hit

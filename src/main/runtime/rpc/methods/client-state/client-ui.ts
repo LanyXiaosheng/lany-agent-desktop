@@ -28,11 +28,11 @@ import {
   FeatureInteractionIdParam,
   UiUpdate
 } from '../../../../../shared/rpc-contract/client-ui/client-ui-params'
-import { UiMutateOrcaHookTrust } from '../../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
+import { UiMutateLanyHookTrust } from '../../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
 import { UiSetWorkspaceNotificationMuted } from '../../../../../shared/rpc-contract/client-ui/client-ui-notification-mute-params'
 import {
-  withOrcaHookRepoAlwaysTrusted,
-  withOrcaHookScriptConfirmed
+  withLanyHookRepoAlwaysTrusted,
+  withLanyHookScriptConfirmed
 } from '../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 // Keep schema/PersistedUIState parity assertions in the typecheck graph so drift fails before reaching paired clients.
 
@@ -126,7 +126,7 @@ export const CLIENT_UI_METHODS = [
     params: SettingsUpdate,
     handler: async (params, context) => {
       const { runtime, callerScope, clientKind, caller, plugin } = context
-      // A person at a paired desktop app: never the orca CLI (this host's or a pairing's), a phone or a browser.
+      // A person at a paired desktop app: never the lany CLI (this host's or a pairing's), a phone or a browser.
       if (
         PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS.some((key) => params[key] !== undefined) &&
         !(
@@ -146,7 +146,7 @@ export const CLIENT_UI_METHODS = [
       ) {
         throw new Error('Change automatic account switching from Lany Agent Settings on desktop.')
       }
-      // The URL names the server that receives ORCA_GITEA_TOKEN, so only a person may repoint it.
+      // The URL names the server that receives LANY_GITEA_TOKEN, so only a person may repoint it.
       if (params.giteaApiBaseUrl !== undefined && (plugin || isAgentRpcCaller(caller))) {
         throw new InvalidArgumentError('Change the Gitea server URL from Lany Agent Settings.')
       }
@@ -232,7 +232,7 @@ export const CLIENT_UI_METHODS = [
     params: UiUpdate,
     // Keep pairing-local keys in the strict schema for older clients, then strip them here instead of rejecting their whole payload.
     handler: (params, context) => {
-      if (params.trustedOrcaHooks !== undefined && (context.plugin || !isPersonCaller(context))) {
+      if (params.trustedLanyHooks !== undefined && (context.plugin || !isPersonCaller(context))) {
         throw new InvalidArgumentError('Only a person can change lany.yaml hook trust.')
       }
       const ownPhoneFilter =
@@ -251,20 +251,20 @@ export const CLIENT_UI_METHODS = [
     }
   }),
   defineMethod({
-    name: 'ui.mutateOrcaHookTrust',
+    name: 'ui.mutateLanyHookTrust',
     permission: 'settings-write',
     share: 'not-shared',
-    params: UiMutateOrcaHookTrust,
+    params: UiMutateLanyHookTrust,
     handler: (params, context) => {
       if (context.plugin || !isPersonCaller(context)) {
         throw new InvalidArgumentError('Only a person can change lany.yaml hook trust.')
       }
-      const current = context.runtime.getUIState().trustedOrcaHooks ?? {}
+      const current = context.runtime.getUIState().trustedLanyHooks ?? {}
       let next = current
       if (params.action === 'confirm') {
-        next = withOrcaHookScriptConfirmed(current, params.repoId, params.kind, params.contentHash)
+        next = withLanyHookScriptConfirmed(current, params.repoId, params.kind, params.contentHash)
       } else if (params.action === 'alwaysTrust') {
-        next = withOrcaHookRepoAlwaysTrusted(current, params.repoId)
+        next = withLanyHookRepoAlwaysTrusted(current, params.repoId)
       } else if (params.repoId in current) {
         const updated = { ...current }
         delete updated[params.repoId]
@@ -273,7 +273,7 @@ export const CLIENT_UI_METHODS = [
       const persisted =
         next === current
           ? context.runtime.getUIState()
-          : context.runtime.updateUIState({ trustedOrcaHooks: next })
+          : context.runtime.updateUIState({ trustedLanyHooks: next })
       return { ui: uiForCaller(persisted, context) }
     }
   }),

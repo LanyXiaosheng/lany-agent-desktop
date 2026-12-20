@@ -5,10 +5,10 @@ import {
 import { readFetchResponseBytesWithinLimit } from '../../../shared/network/fetch-response-body'
 import { MAIN_RELEASE_REPO, normalizeTagToVersion } from '../../../shared/updater/release-channel'
 
-export const ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV = 'ORCA_TEST_ORCAD_UPDATE_RELEASE_BASE_URL'
+export const LANYD_UPDATE_RELEASE_BASE_URL_TEST_ENV = 'LANY_TEST_LANYD_UPDATE_RELEASE_BASE_URL'
 
 const DEFAULT_RELEASES_BASE_URL = `https://github.com/${MAIN_RELEASE_REPO}/releases`
-const CHECKSUMS_FILENAME = 'orca-server-sha256sums.txt'
+const CHECKSUMS_FILENAME = 'lany-server-sha256sums.txt'
 const MAX_CHECKSUMS_BYTES = 64 * 1024
 const MAX_REDIRECT_HOPS = 10
 const FETCH_TIMEOUT_MS = 60_000
@@ -23,7 +23,7 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]'])
 
 export type LinuxServerArch = 'x64' | 'arm64'
 
-export type OrcadReleaseTarget = {
+export type LanydReleaseTarget = {
   tag: string
   version: string
   assetName: string
@@ -32,7 +32,7 @@ export type OrcadReleaseTarget = {
 }
 
 /** Version alone is not identity: a tag can be republished, and two releases can list one checksum. */
-function isSameOrcadRelease(staged: OrcadReleaseTarget, checked: OrcadReleaseTarget): boolean {
+function isSameLanydRelease(staged: LanydReleaseTarget, checked: LanydReleaseTarget): boolean {
   return (
     staged.tag === checked.tag &&
     staged.version === checked.version &&
@@ -46,28 +46,28 @@ function isSameOrcadRelease(staged: OrcadReleaseTarget, checked: OrcadReleaseTar
  * Whether a staged build still answers a check, so the next download need not stage it again:
  * only the same published archive, still in its slot. A slot that cannot be probed does not stand.
  */
-export async function stagedOrcadReleaseStands(
-  staged: { release: OrcadReleaseTarget; remoteDir: string } | null,
-  checked: OrcadReleaseTarget,
+export async function stagedLanydReleaseStands(
+  staged: { release: LanydReleaseTarget; remoteDir: string } | null,
+  checked: LanydReleaseTarget,
   isSlotComplete: (remoteDir: string) => Promise<boolean>
 ): Promise<boolean> {
   return (
     staged !== null &&
-    isSameOrcadRelease(staged.release, checked) &&
+    isSameLanydRelease(staged.release, checked) &&
     (await isSlotComplete(staged.remoteDir).catch(() => false))
   )
 }
 
-export type OrcadReleaseResolution =
-  | { available: true; release: OrcadReleaseTarget }
+export type LanydReleaseResolution =
+  | { available: true; release: LanydReleaseTarget }
   | { available: false; reason: 'not-published' | 'asset-missing' | 'non-stable-latest' }
 
-export function orcadLinuxServerAssetName(arch: LinuxServerArch): string {
-  return `orca-server-linux-${arch}.tar.gz`
+export function lanydLinuxServerAssetName(arch: LinuxServerArch): string {
+  return `lany-server-linux-${arch}.tar.gz`
 }
 
 function hasIsolatedProfile(): boolean {
-  return Boolean(process.env.ORCA_E2E_USER_DATA_DIR?.trim())
+  return Boolean(process.env.LANY_E2E_USER_DATA_DIR?.trim())
 }
 
 function assertVerifiedReleaseUrl(url: URL, fixtureOrigin?: string): void {
@@ -84,12 +84,12 @@ function assertVerifiedReleaseUrl(url: URL, fixtureOrigin?: string): void {
   }
 }
 
-export function resolveOrcadReleaseBaseUrl(override?: string): {
+export function resolveLanydReleaseBaseUrl(override?: string): {
   baseUrl: string
   fixtureOrigin?: string
 } {
   const trimmed = hasIsolatedProfile()
-    ? (override ?? process.env[ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV])?.trim()
+    ? (override ?? process.env[LANYD_UPDATE_RELEASE_BASE_URL_TEST_ENV])?.trim()
     : undefined
   if (trimmed) {
     const parsed = new URL(trimmed)
@@ -160,7 +160,7 @@ export async function fetchWithVerifiedRedirects(
   throw new Error(`Release request exceeded ${MAX_REDIRECT_HOPS} redirects.`)
 }
 
-export function parseOrcadSha256Sums(text: string, assetName: string): string | null {
+export function parseLanydSha256Sums(text: string, assetName: string): string | null {
   const matches = new Set<string>()
   for (const rawLine of text.split(/\r?\n/u)) {
     const line = rawLine.trim()
@@ -233,15 +233,15 @@ async function resolveLatestStableTag(
   return { tag, version: releaseTagVersion(tag) }
 }
 
-export async function resolveOrcadReleaseTarget(options: {
+export async function resolveLanydReleaseTarget(options: {
   arch: LinuxServerArch
   targetTag?: string
   baseUrlOverride?: string
   signal?: AbortSignal
   fetcher?: typeof fetch
-}): Promise<OrcadReleaseResolution> {
+}): Promise<LanydReleaseResolution> {
   options.signal?.throwIfAborted()
-  const { baseUrl, fixtureOrigin } = resolveOrcadReleaseBaseUrl(options.baseUrlOverride)
+  const { baseUrl, fixtureOrigin } = resolveLanydReleaseBaseUrl(options.baseUrlOverride)
   let tag: string
   let version: string
   if (options.targetTag) {
@@ -264,7 +264,7 @@ export async function resolveOrcadReleaseTarget(options: {
     version = latest.version
   }
 
-  const assetName = orcadLinuxServerAssetName(options.arch)
+  const assetName = lanydLinuxServerAssetName(options.arch)
   const downloadBase = `${baseUrl}/download/${encodeURIComponent(tag)}`
   const checksumsUrl = `${downloadBase}/${CHECKSUMS_FILENAME}`
   const { response } = await fetchWithVerifiedRedirects(checksumsUrl, {
@@ -286,7 +286,7 @@ export async function resolveOrcadReleaseTarget(options: {
     await readFetchResponseBytesWithinLimit(response, MAX_CHECKSUMS_BYTES)
   )
   options.signal?.throwIfAborted()
-  const expectedSha256 = parseOrcadSha256Sums(text, assetName)
+  const expectedSha256 = parseLanydSha256Sums(text, assetName)
   if (!expectedSha256) {
     return { available: false, reason: 'asset-missing' }
   }

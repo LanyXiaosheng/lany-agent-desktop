@@ -8,18 +8,18 @@ import {
 
 /** The interactive install, pinned to this build; also the update, since `add` re-copies. */
 export function buildAgentFeatureSkillInstallCommand(skillNames: readonly string[]): string {
-  return buildPinnedSkillInstallCommand(skillNames, { sourceCommit: ORCA_BUILD_COMMIT })
+  return buildPinnedSkillInstallCommand(skillNames, { sourceCommit: LANY_BUILD_COMMIT })
 }
 
 export const ORCHESTRATION_SKILL_INSTALL_COMMAND = buildAgentFeatureSkillInstallCommand([
   ORCHESTRATION_SKILL_NAME
 ])
 
-export const ORCA_CLI_ORCHESTRATION_SKILL_INSTALL_COMMAND = buildAgentFeatureSkillInstallCommand([
+export const LANY_CLI_ORCHESTRATION_SKILL_INSTALL_COMMAND = buildAgentFeatureSkillInstallCommand([
   LANY_CLI_SKILL_NAME,
   ORCHESTRATION_SKILL_NAME
 ])
 
-export const ORCA_LINEAR_SKILL_INSTALL_COMMAND = buildAgentFeatureSkillInstallCommand([
+export const LANY_LINEAR_SKILL_INSTALL_COMMAND = buildAgentFeatureSkillInstallCommand([
   LANY_LINEAR_SKILL_NAME
 ])

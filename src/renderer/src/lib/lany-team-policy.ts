@@ -1,11 +1,11 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
-  isOrcaCloudTeamFeatureBlocked,
-  type OrcaCloudTeamFeatureFlag
+  isLanyCloudTeamFeatureBlocked,
+  type LanyCloudTeamFeatureFlag
 } from '../../../shared/lany-profiles/lany-cloud-team-policy'
 
-export function useOrcaTeamFeatureBlocked(flag: OrcaCloudTeamFeatureFlag): boolean {
-  return useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    isOrcaCloudTeamFeatureBlocked(orcaProfileAuthStatus, flag)
+export function useLanyTeamFeatureBlocked(flag: LanyCloudTeamFeatureFlag): boolean {
+  return useAppStoreKey('lanyProfileAuthStatus', (lanyProfileAuthStatus) =>
+    isLanyCloudTeamFeatureBlocked(lanyProfileAuthStatus, flag)
   )
 }

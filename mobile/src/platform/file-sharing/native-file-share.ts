@@ -12,7 +12,7 @@ export function createNativeFileSharer(
   isFocused: () => boolean
 ) {
   const handoff = createNativeHostFileHandoff({
-    folder: 'orca-file-share',
+    folder: 'lany-file-share',
     noun: 'file',
     outdatedHostCode: 'native_file_host_outdated',
     allowEmpty: true,

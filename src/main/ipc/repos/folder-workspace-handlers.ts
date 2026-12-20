@@ -7,7 +7,7 @@ import type {
   ArchiveHookSkipped
 } from '../../../shared/worktree/removal/archive-hook-removal-gate'
 import type { FolderWorkspacePathStatusRequest } from '../../../shared/folder-workspaces/folder-workspace-path-status'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import { notifyReposChanged } from './repos-changed-notification'
 import {
   FolderWorkspaceCreateArgs,
@@ -29,8 +29,8 @@ import {
 export function registerFolderWorkspaceHandlers(
   mainWindow: BrowserWindow | null,
   store: Store,
-  runtime: Pick<OrcaRuntimeService, 'deleteFolderWorkspace' | 'createFolderWorkspace'> &
-    Partial<Pick<OrcaRuntimeService, 'getExistingOrchestrationDb'>>,
+  runtime: Pick<LanyRuntimeService, 'deleteFolderWorkspace' | 'createFolderWorkspace'> &
+    Partial<Pick<LanyRuntimeService, 'getExistingOrchestrationDb'>>,
   ipc: IpcHandleRegistrar
 ): void {
   ipc.handle('folderWorkspaces:list', (): FolderWorkspace[] => visibleFolderWorkspaces(store))

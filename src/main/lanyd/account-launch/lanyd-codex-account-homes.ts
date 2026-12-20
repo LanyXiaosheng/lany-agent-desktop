@@ -7,11 +7,11 @@ import {
 import { reconcileCodexAccountHomeHook } from '../../codex/hooks/reconciliation/codex-account-home-hook'
 import { stopCodexStateDbBackfillRecoveries } from '../../codex/history/index/codex-state-db-backfill-recovery'
 import type { GetSelectedCodexHomePath } from '../../ipc/pty/host-env/types'
-import { isWslHostOrcadProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { isWslHostLanydProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 
 /** Keep host status hooks and session discovery in client-selected managed CODEX_HOME paths. */
-export function orcadCodexAccountHomes(
+export function lanydCodexAccountHomes(
   getSettings: () => GlobalSettings,
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 ) {
@@ -24,7 +24,7 @@ export function orcadCodexAccountHomes(
     }
     const isEnabled = () => isAgentStatusHooksEnabledForAgent(getSettings(), 'codex')
     // R42, COMPAT(wsl-bridge): the bridge's panes share these homes; off skips until D4 drops it.
-    if (isEnabled() || !isWslHostOrcadProcess()) {
+    if (isEnabled() || !isWslHostLanydProcess()) {
       await reconcileCodexAccountHomeHook(home, isEnabled, context?.launchesCodex === true)
     }
     return home

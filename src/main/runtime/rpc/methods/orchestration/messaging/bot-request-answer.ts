@@ -2,7 +2,7 @@
 
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import {
   botAnswerView,
   botRequestAnswerRef,
@@ -71,7 +71,7 @@ export function botAnswerOf(
 /** The room turn a group member's answer to a request shows on, read before the reply is written;
  *  null outside a group room, or where the room cannot show it. Never fails the reply. */
 export async function groupAnswerTurn(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   original: MessageRow,
   callerSessionId: string | undefined,
   body: string
@@ -110,7 +110,7 @@ export function isBotAnswerTo(payload: string | null | undefined, requestId: str
 
 /** After a post: when it went where the request it answers was asked, the request is answered there. */
 export async function noteBotRequestPost(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   sessionId: string,
   ref: string | undefined
 ): Promise<void> {

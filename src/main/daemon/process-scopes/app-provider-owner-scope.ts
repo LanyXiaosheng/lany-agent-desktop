@@ -2,8 +2,8 @@ import { readDaemonPidRecordAsync } from '../endpoint/identity/daemon-endpoint-i
 import { access, stat } from 'node:fs/promises'
 import { connect } from 'node:net'
 import { join, posix } from 'node:path'
-import { runProcess } from '@orca/process-host'
-import type { ProcessResult } from '@orca/process-host/process-spec'
+import { runProcess } from '@lany/process-host'
+import type { ProcessResult } from '@lany/process-host/process-spec'
 import { DAEMON_SCOPE_UNIT_PREFIX } from './daemon-cgroup-scope'
 import {
   findSystemFirstExecutableAsync,
@@ -17,7 +17,7 @@ const STANDALONE_SCOPE_PROBE_TIMEOUT_MS = 1_500
 let probeSequence = 0
 
 /** Top-level and unbound: an agent the app launched must not stop when the daemon does. */
-export const APP_PROVIDER_SLICE = 'orca_agents.slice'
+export const APP_PROVIDER_SLICE = 'lany_agents.slice'
 
 export type ProviderOwnerScopeRuntime = Pick<
   TerminalScopeRuntime,
@@ -220,7 +220,7 @@ export async function resolveStandaloneAppProviderOwnerScope(
     '--collect',
     ...(noExpandEnvironment ? ['--expand-environment=no'] : []),
     `--slice=${APP_PROVIDER_SLICE}`,
-    `--unit=orca_provider_probe_${pid}_${++probeSequence}.scope`,
+    `--unit=lany_provider_probe_${pid}_${++probeSequence}.scope`,
     '--',
     trueBinary
   ]

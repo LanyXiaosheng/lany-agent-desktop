@@ -1,7 +1,7 @@
 import { access } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { forkProcess, type ForkSpec } from '@orca/process-host/fork-process'
-import { spawnProcess } from '@orca/process-host'
+import { forkProcess, type ForkSpec } from '@lany/process-host/fork-process'
+import { spawnProcess } from '@lany/process-host'
 import type { ChildProcess } from 'node:child_process'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { resolveRustPtyHostBinary } from '../../pty/rust-pty-host/rust-pty-binary-path'
@@ -13,12 +13,12 @@ import {
 import { deleteEnvKeys } from '../../../shared/runtime/install-sibling-require'
 import {
   desktopAppResourcesPathEnv,
-  ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV,
+  LANY_DESKTOP_BUN_AOT_RUNTIME_ENV,
   resolveDesktopBunAotRuntimePath
 } from '../../../shared/runtime/desktop-bun-aot-runtime'
 import {
-  buildOrcaInternalChildArgs,
-  resolveOrcaInternalChildName
+  buildLanyInternalChildArgs,
+  resolveLanyInternalChildName
 } from '../../../shared/runtime/lanyd-internal-child'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { hostMallocTunablesDaemonEnv } from '../../memory/host-malloc-tunables'
@@ -157,7 +157,7 @@ export function usesBunAotForDaemonChild(
     (isBunAotExecutable() || desktopAotRuntime !== null) &&
     !options.appImage &&
     !options.extractedGeneration &&
-    resolveOrcaInternalChildName(options.forkEntryPath) !== null
+    resolveLanyInternalChildName(options.forkEntryPath) !== null
   )
 }
 
@@ -182,7 +182,7 @@ export function spawnDaemonChildProcess(
       : null
   const internalChild =
     (isBunAotExecutable() || desktopAotRuntime !== null) && !appImage && !extractedGeneration
-      ? resolveOrcaInternalChildName(forkEntryPath)
+      ? resolveLanyInternalChildName(forkEntryPath)
       : null
   const daemonV8Flags = 'bun' in process.versions ? [] : [...DAEMON_V8_FLAGS]
   // Plain Node avoids Electron display initialization interfering with node-pty spawn-helper.
@@ -192,13 +192,13 @@ export function spawnDaemonChildProcess(
     ...(isBunCompiledExecutable() && !internalChild ? { BUN_BE_BUN: '1' } : {}),
     ...hostMallocTunablesDaemonEnv(),
     // The detached daemon lacks AppEnvironment; rcfiles must stay outside swept temporary directories.
-    ORCA_USER_DATA_PATH: userDataPath,
-    ...(desktopAotRuntime !== null && options.rustPtyHostBin && !process.env.ORCA_TERMINAL_HOST_BIN
-      ? { ORCA_TERMINAL_HOST_BIN: options.rustPtyHostBin }
+    LANY_USER_DATA_PATH: userDataPath,
+    ...(desktopAotRuntime !== null && options.rustPtyHostBin && !process.env.LANY_TERMINAL_HOST_BIN
+      ? { LANY_TERMINAL_HOST_BIN: options.rustPtyHostBin }
       : {}),
     ...(desktopAotRuntime !== null ? desktopAppResourcesPathEnv(relocatedExecPath) : {})
   }
-  deleteEnvKeys(daemonEnv, [ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV])
+  deleteEnvKeys(daemonEnv, [LANY_DESKTOP_BUN_AOT_RUNTIME_ENV])
   if (isBunStandaloneRuntime() || desktopAotRuntime !== null) {
     deleteEnvKeys(daemonEnv, internalChild ? ['BUN_OPTIONS', 'BUN_BE_BUN'] : ['BUN_OPTIONS'])
   }
@@ -237,7 +237,7 @@ export function spawnDaemonChildProcess(
       : internalChild
         ? {
             command: desktopAotRuntime ?? relocatedExecPath ?? process.execPath,
-            args: buildOrcaInternalChildArgs(internalChild, [...scriptArgs, ...scopeArgs]),
+            args: buildLanyInternalChildArgs(internalChild, [...scriptArgs, ...scopeArgs]),
             env: daemonEnv
           }
         : {

@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { open, readFile, rm, writeFile, type FileHandle } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import { ORCAD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { LANYD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
@@ -14,10 +14,10 @@ import { remoteDirname, type RemoteHostPlatform } from '../../ssh/remote-host/ss
 import {
   clearLocalInstallMarker,
   executablePermissionsCommand,
-  ORCAD_LOCAL_UPLOAD_DIR,
+  LANYD_LOCAL_UPLOAD_DIR,
   verifyLocalInstallArtifacts
 } from './lanyd-install-artifacts'
-import type { OrcadHostTransport } from './lanyd-host-transport'
+import type { LanydHostTransport } from './lanyd-host-transport'
 import { remoteNodeRuntimeDir } from './lanyd-remote-node-runtime-commands'
 import type { InstallLockOwnerFile } from './remote-install-lock-commands'
 import { INSTALL_LOCK_FENCE_EXIT_CODE } from './remote-install-lock-holder-commands'
@@ -33,7 +33,7 @@ import { uploadRemoteInstallDirectory, writeRemoteInstallFile } from './remote-i
 import { withRuntimeStoreLock } from './remote-node-runtime-store-lock'
 
 export async function fenceLocalInstall(
-  conn: OrcadHostTransport,
+  conn: LanydHostTransport,
   host: RemoteHostPlatform,
   slot: string,
   owner: InstallLockOwnerFile,
@@ -66,8 +66,8 @@ export async function fenceLocalInstall(
 }
 
 export async function referenceLocalNodeRuntime(options: {
-  conn: OrcadHostTransport
-  ownerConn: OrcadHostTransport
+  conn: LanydHostTransport
+  ownerConn: LanydHostTransport
   host: RemoteHostPlatform
   source: string
   slot: string
@@ -80,7 +80,7 @@ export async function referenceLocalNodeRuntime(options: {
 }): Promise<void> {
   const { conn, ownerConn, host, source, slot, target, sha256, token, model, signal } = options
   const runtime = remoteNodeRuntimeDir(host, slot, target, sha256)
-  const marker = ORCAD_NODE_RUNTIME_MARKER_FILENAME
+  const marker = LANYD_NODE_RUNTIME_MARKER_FILENAME
   const sourceReference = await readFile(join(source, marker), 'utf8').catch(
     (error: NodeJS.ErrnoException) => {
       if (options.requireSourceMarker || error.code !== 'ENOENT') {
@@ -166,8 +166,8 @@ async function lockLocalUpload(slot: string, marker: string, signal?: AbortSigna
   }
 }
 
-export async function publishLocalOrcadInstall(options: {
-  conn: OrcadHostTransport
+export async function publishLocalLanydInstall(options: {
+  conn: LanydHostTransport
   host: RemoteHostPlatform
   source: string
   slot: string
@@ -183,7 +183,7 @@ export async function publishLocalOrcadInstall(options: {
     options
   await clearLocalInstallMarker(conn, host, source, slot, model.installCompleteFilename, signal)
   // Keep private copies beside the slot so replacing a stale slot cannot redirect their writes.
-  const stage = join(dirname(slot), ORCAD_LOCAL_UPLOAD_DIR, `.local-upload-${randomUUID()}`)
+  const stage = join(dirname(slot), LANYD_LOCAL_UPLOAD_DIR, `.local-upload-${randomUUID()}`)
   const marker = `${stage}.owner`
   const lease = await lockLocalUpload(slot, marker, signal)
   let unconfirmed = false
@@ -204,7 +204,7 @@ export async function publishLocalOrcadInstall(options: {
       signal
     })
     if (pinnedNodeSha256 !== undefined) {
-      await writeFile(join(stage, ORCAD_NODE_RUNTIME_MARKER_FILENAME), `${pinnedNodeSha256}\n`, {
+      await writeFile(join(stage, LANYD_NODE_RUNTIME_MARKER_FILENAME), `${pinnedNodeSha256}\n`, {
         flag: 'wx',
         signal
       }).catch((error: NodeJS.ErrnoException) => {
@@ -214,7 +214,7 @@ export async function publishLocalOrcadInstall(options: {
       })
     }
     await verifyLocalInstallArtifacts(conn, host, stage, model, signal)
-    const runtimeMarker = quotePosixShell(ORCAD_NODE_RUNTIME_MARKER_FILENAME)
+    const runtimeMarker = quotePosixShell(LANYD_NODE_RUNTIME_MARKER_FILENAME)
     await execCommand(
       conn,
       [

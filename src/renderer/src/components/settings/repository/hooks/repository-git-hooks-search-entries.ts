@@ -39,13 +39,13 @@ export function getRepositoryGitHooksSearchParts(
 ) {
   const translateSearchKeyword = searchKeywordTranslator(t)
   return {
-    orcaYamlApproval: {
+    lanyYamlApproval: {
       title: t(
-        'components.settings.RepositoryHooksSection.orcaYamlApprovalTitle',
+        'components.settings.RepositoryHooksSection.lanyYamlApprovalTitle',
         'lany.yaml scripts'
       ),
       description: t(
-        'components.settings.RepositoryHooksSection.orcaYamlApprovalDescription',
+        'components.settings.RepositoryHooksSection.lanyYamlApprovalDescription',
         'Approve shared repository scripts to run without prompting.'
       ),
       keywords: [
@@ -255,7 +255,7 @@ export function getRepositoryGitHooksSearchEntries(
 ): SettingsSearchEntry[] {
   const parts = getRepositoryGitHooksSearchParts(repo, t)
   return [
-    ...(repo.id && isProjectGroupHookTrustKey(repo.id) ? [] : [parts.orcaYamlApproval]),
+    ...(repo.id && isProjectGroupHookTrustKey(repo.id) ? [] : [parts.lanyYamlApproval]),
     parts.setup,
     ...(options.showArchive === false ? [] : [parts.archive]),
     parts.advanced,

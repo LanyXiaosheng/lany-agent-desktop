@@ -17,8 +17,8 @@ import { transpilePluginSource } from '../panels/source-transpilation/plugin-sou
 import { pluginModuleCandidatePaths } from '../source-loading/plugin-module-candidate-paths'
 import { transformPluginSource } from '../source-loading/plugin-source-sucrase-transform'
 import {
-  isOrcaSpecifier,
-  pluginWorkerOrcaImportMessage
+  isLanySpecifier,
+  pluginWorkerLanyImportMessage
 } from '../workers/child-runtime/plugin-worker-lany-import'
 
 type ResolveResult = { url: string; shortCircuit?: boolean; format?: string }
@@ -31,7 +31,7 @@ type LoadResult = {
 }
 type NextLoad = (url: string, context: unknown) => Promise<LoadResult>
 
-const ORCA_FILES: Record<string, string> = {
+const LANY_FILES: Record<string, string> = {
   lany: './lany-runtime.mjs',
   'lany/jsx-runtime': './lany-runtime.mjs',
   'lany/jsx-dev-runtime': './lany-runtime.mjs',
@@ -43,7 +43,7 @@ const SCRIPT_FILE = /\.[cm]?[jt]sx?$/i
 
 /** The plugin folder under test; files outside it (and node_modules) load as Node loads them.
  *  Real path, because Node's module URLs are (macOS /var is /private/var). */
-const pluginRoot = realpathSync(process.env.ORCA_PLUGIN_TEST_ROOT ?? process.cwd())
+const pluginRoot = realpathSync(process.env.LANY_PLUGIN_TEST_ROOT ?? process.cwd())
 
 function pluginRelativePath(url: string): string | null {
   if (!url.startsWith('file:')) {
@@ -87,8 +87,8 @@ async function resolveWorkerImport(
   context: ResolveContext,
   nextResolve: NextResolve
 ): Promise<ResolveResult> {
-  if (isOrcaSpecifier(specifier)) {
-    throw new Error(pluginWorkerOrcaImportMessage(specifier))
+  if (isLanySpecifier(specifier)) {
+    throw new Error(pluginWorkerLanyImportMessage(specifier))
   }
   let result: ResolveResult
   try {
@@ -117,9 +117,9 @@ export async function resolve(
   context: ResolveContext,
   nextResolve: NextResolve
 ): Promise<ResolveResult> {
-  const orcaFile = ORCA_FILES[specifier]
-  if (orcaFile) {
-    return { url: new URL(orcaFile, import.meta.url).href, shortCircuit: true }
+  const lanyFile = LANY_FILES[specifier]
+  if (lanyFile) {
+    return { url: new URL(lanyFile, import.meta.url).href, shortCircuit: true }
   }
   if (context.parentURL && workerModules.has(context.parentURL)) {
     return resolveWorkerImport(specifier, context, nextResolve)

@@ -1,47 +1,47 @@
 /** Reuse SSH update admission: keep newer, rolled-back or launch-rejected incumbents serving; fenced activation replans before committing. */
 import {
-  ORCAD_HOST_NEWER_DEFERRAL_CODE,
-  ORCAD_UPDATE_WSL_MOVE_RUNNING_CODE,
+  LANYD_HOST_NEWER_DEFERRAL_CODE,
+  LANYD_UPDATE_WSL_MOVE_RUNNING_CODE,
   type WslHostDeferredUpdate,
   type WslHostPastLiveTerminals
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import { refuseOrcadHostDowngrade } from '../../managed-server/activation/lanyd-host-version-admission'
+import { refuseLanydHostDowngrade } from '../../managed-server/activation/lanyd-host-version-admission'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { OrcadActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
-import { readOrcadActivationRecord } from '../../managed-server/activation/lanyd-activation-record-store'
-import { readOrcadActivationTransaction } from '../../managed-server/activation/lanyd-activation-transaction-store'
-import { isWaitingOrcadUpdateDeferral } from '../../managed-server/lifecycle/lanyd-managed-auto-update'
+import type { LanydActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
+import { readLanydActivationRecord } from '../../managed-server/activation/lanyd-activation-record-store'
+import { readLanydActivationTransaction } from '../../managed-server/activation/lanyd-activation-transaction-store'
+import { isWaitingLanydUpdateDeferral } from '../../managed-server/lifecycle/lanyd-managed-auto-update'
 import {
-  managedOrcadUpdateForce,
-  orcadUpdateSkipRefusal,
-  planOrcadUpdateForIntent,
-  type ManagedOrcadAutoUpdatePlan,
-  type OrcadUpdateIntent
+  managedLanydUpdateForce,
+  lanydUpdateSkipRefusal,
+  planLanydUpdateForIntent,
+  type ManagedLanydAutoUpdatePlan,
+  type LanydUpdateIntent
 } from '../../managed-server/lifecycle/lanyd-managed-update-decision'
 import {
-  orcadUpdateFailureThisLaunch,
-  recordOrcadUpdateFailedThisLaunch,
-  type OrcadUpdateFailure,
-  type OrcadUpdateFailureHost
+  lanydUpdateFailureThisLaunch,
+  recordLanydUpdateFailedThisLaunch,
+  type LanydUpdateFailure,
+  type LanydUpdateFailureHost
 } from '../../managed-server/lifecycle/lanyd-managed-update-failure-memory'
-import { ORCAD_ACTIVATION_POLICY_REFUSED_CODE } from '../../managed-server/activation/lanyd-installed-activation'
+import { LANYD_ACTIVATION_POLICY_REFUSED_CODE } from '../../managed-server/activation/lanyd-installed-activation'
 import {
-  orcadSlotDir,
+  lanydSlotDir,
   slotProvenStopped,
-  type OrcadSlotOptions
+  type LanydSlotOptions
 } from '../../managed-server/activation/lanyd-recovery-slot'
-import { adoptRunningOrcadVersion } from '../../managed-server/activation/lanyd-running-version-adoption'
-import type { WslOrcadLaunch } from './wsl-lanyd-launch-contract'
-import type { OrcadUpdateForce } from '../../managed-server/activation/lanyd-update-plan'
+import { adoptRunningLanydVersion } from '../../managed-server/activation/lanyd-running-version-adoption'
+import type { WslLanydLaunch } from './wsl-lanyd-launch-contract'
+import type { LanydUpdateForce } from '../../managed-server/activation/lanyd-update-plan'
 import {
-  isForceableOrcadDeferral,
-  managedOrcadDeployPolicy
+  isForceableLanydDeferral,
+  managedLanydDeployPolicy
 } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 
-type WslOrcadReadyLaunch = Extract<WslOrcadLaunch, { outcome: 'ready' }>
+type WslLanydReadyLaunch = Extract<WslLanydLaunch, { outcome: 'ready' }>
 
-export type WslOrcadUpdateAdmission =
+export type WslLanydUpdateAdmission =
   | {
       action: 'serve'
       version: string
@@ -51,25 +51,25 @@ export type WslOrcadUpdateAdmission =
   /** Another run holds the host fence; a later connect adopts or deploys. */
   | { action: 'defer'; deferredUpdate: WslHostDeferredUpdate }
   /** Deploy this app's build on this record. */
-  | { action: 'deploy'; record: OrcadActivationRecord }
+  | { action: 'deploy'; record: LanydActivationRecord }
 
-export async function admitWslOrcadUpdate(args: {
-  slot: OrcadSlotOptions
-  record: OrcadActivationRecord
+export async function admitWslLanydUpdate(args: {
+  slot: LanydSlotOptions
+  record: LanydActivationRecord
   candidateVersion: string
   appVersion: string
-  host: OrcadUpdateFailureHost
-  intent: OrcadUpdateIntent
+  host: LanydUpdateFailureHost
+  intent: LanydUpdateIntent
   /** A project move to this distro runs here: a redeploy would cut it off, even when forced. */
   moveRunning?: boolean
-}): Promise<WslOrcadUpdateAdmission> {
+}): Promise<WslLanydUpdateAdmission> {
   const { record, candidateVersion, appVersion } = args
   const incumbent = record.active
   if (!incumbent) {
     return { action: 'deploy', record }
   }
-  const failure = orcadUpdateFailureThisLaunch(args.host)
-  const plan = planOrcadUpdateForIntent(args.intent, {
+  const failure = lanydUpdateFailureThisLaunch(args.host)
+  const plan = planLanydUpdateForIntent(args.intent, {
     record,
     candidateVersion,
     appVersion,
@@ -79,10 +79,10 @@ export async function admitWslOrcadUpdate(args: {
   if (!heldForMove && (plan.action !== 'skip' || plan.reason === 'current')) {
     return { action: 'deploy', record }
   }
-  const adopted = await adoptRunningOrcadVersion(args.slot, record, candidateVersion).catch(
+  const adopted = await adoptRunningLanydVersion(args.slot, record, candidateVersion).catch(
     async (error: unknown) => {
       // An incumbent proven dead and unable to start has nothing to keep serving; deploy re-plans (#52171).
-      const dir = (version: string): string => orcadSlotDir(args.slot, version)
+      const dir = (version: string): string => lanydSlotDir(args.slot, version)
       const stopped = await slotProvenStopped(args.slot, dir(incumbent), [
         dir(candidateVersion)
       ]).catch(() => false)
@@ -94,7 +94,7 @@ export async function admitWslOrcadUpdate(args: {
   )
   if (!adopted) {
     // Nothing active any more: deploy on the record the wake read; its fenced admission re-plans.
-    return { action: 'deploy', record: await readOrcadActivationRecord(args.slot) }
+    return { action: 'deploy', record: await readLanydActivationRecord(args.slot) }
   }
   if ('outcome' in adopted) {
     const { candidateVersion: version, code, reason, forceable } = adopted
@@ -113,7 +113,7 @@ export async function admitWslOrcadUpdate(args: {
         : heldForMove
           ? {
               candidateVersion,
-              code: ORCAD_UPDATE_WSL_MOVE_RUNNING_CODE,
+              code: LANYD_UPDATE_WSL_MOVE_RUNNING_CODE,
               reason:
                 'A project is moving to this WSL host; its server updates once the move finishes.',
               forceable: false
@@ -123,15 +123,15 @@ export async function admitWslOrcadUpdate(args: {
 }
 
 /** The launch an admission ends in, or the record to deploy on. */
-export async function admitWslOrcadLaunch(
-  args: Parameters<typeof admitWslOrcadUpdate>[0],
+export async function admitWslLanydLaunch(
+  args: Parameters<typeof admitWslLanydUpdate>[0],
   distro: string,
   readyLaunch: (serving: {
     fullVersion: string
     readiness: ServeReadiness
-  }) => Promise<WslOrcadReadyLaunch>
-): Promise<WslOrcadLaunch | OrcadActivationRecord> {
-  const admission = await admitWslOrcadUpdate(args)
+  }) => Promise<WslLanydReadyLaunch>
+): Promise<WslLanydLaunch | LanydActivationRecord> {
+  const admission = await admitWslLanydUpdate(args)
   if (admission.action === 'deploy') {
     return admission.record
   }
@@ -147,9 +147,9 @@ export async function admitWslOrcadLaunch(
 
 /** Offer Update/Force for retriable host deferrals; newer hosts get no hint because Update cannot change that refusal. */
 function skippedUpdateHint(
-  plan: ManagedOrcadAutoUpdatePlan,
-  failure: OrcadUpdateFailure | null,
-  record: OrcadActivationRecord,
+  plan: ManagedLanydAutoUpdatePlan,
+  failure: LanydUpdateFailure | null,
+  record: LanydActivationRecord,
   candidateVersion: string,
   appVersion: string
 ): WslHostDeferredUpdate | null {
@@ -161,12 +161,12 @@ function skippedUpdateHint(
   }
   const refusal =
     plan.reason === 'rolled-back'
-      ? orcadUpdateSkipRefusal(plan, record, candidateVersion, appVersion)
+      ? lanydUpdateSkipRefusal(plan, record, candidateVersion, appVersion)
       : null
   return refusal
     ? {
         candidateVersion,
-        code: ORCAD_ACTIVATION_POLICY_REFUSED_CODE,
+        code: LANYD_ACTIVATION_POLICY_REFUSED_CODE,
         reason: refusal,
         forceable: true
       }
@@ -174,51 +174,51 @@ function skippedUpdateHint(
 }
 
 /** Do not retry rejected/thrown incumbent updates this launch, matching SSH. Waits/policy refusals never attempted activation and record no failure. */
-export function recordWslOrcadUpdateFailure(
-  host: OrcadUpdateFailureHost,
+export function recordWslLanydUpdateFailure(
+  host: LanydUpdateFailureHost,
   incumbentVersion: string | null,
-  failure: OrcadUpdateFailure | null
+  failure: LanydUpdateFailure | null
 ): void {
   if (incumbentVersion && failure) {
-    recordOrcadUpdateFailedThisLaunch(host, failure)
+    recordLanydUpdateFailedThisLaunch(host, failure)
   }
 }
 
-export function wslOrcadDeferralFailure(deployed: {
+export function wslLanydDeferralFailure(deployed: {
   code: string
   reason: string
-}): OrcadUpdateFailure | null {
-  return isWaitingOrcadUpdateDeferral(deployed.code) ||
-    deployed.code === ORCAD_ACTIVATION_POLICY_REFUSED_CODE
+}): LanydUpdateFailure | null {
+  return isWaitingLanydUpdateDeferral(deployed.code) ||
+    deployed.code === LANYD_ACTIVATION_POLICY_REFUSED_CODE
     ? null
     : { code: deployed.code, reason: deployed.reason }
 }
 
 /** A policy refusal over a host a newer Lany Agent runs gets its own code: an Update cannot pass it. */
-export async function wslOrcadDeferralCode(
-  slot: OrcadSlotOptions,
+export async function wslLanydDeferralCode(
+  slot: LanydSlotOptions,
   deployed: { code: string; fullVersion: string },
   appVersion: string
 ): Promise<string> {
-  if (deployed.code !== ORCAD_ACTIVATION_POLICY_REFUSED_CODE) {
+  if (deployed.code !== LANYD_ACTIVATION_POLICY_REFUSED_CODE) {
     return deployed.code
   }
-  const record = await readOrcadActivationRecord(slot).catch(() => null)
-  return record && refuseOrcadHostDowngrade(record, deployed.fullVersion, appVersion)
-    ? ORCAD_HOST_NEWER_DEFERRAL_CODE
+  const record = await readLanydActivationRecord(slot).catch(() => null)
+  return record && refuseLanydHostDowngrade(record, deployed.fullVersion, appVersion)
+    ? LANYD_HOST_NEWER_DEFERRAL_CODE
     : deployed.code
 }
 
 /** The record only once the incumbent is back and no journal awaits recovery; else null. */
-export async function readRestoredWslOrcadRecord(
-  slot: OrcadSlotOptions,
+export async function readRestoredWslLanydRecord(
+  slot: LanydSlotOptions,
   incumbent: string
-): Promise<OrcadActivationRecord | null> {
+): Promise<LanydActivationRecord | null> {
   // Unreadable transaction state proves no restoration; preserve the rejection.
-  if (await readOrcadActivationTransaction(slot).catch(() => true)) {
+  if (await readLanydActivationTransaction(slot).catch(() => true)) {
     return null
   }
-  const record = await readOrcadActivationRecord(slot).catch(() => null)
+  const record = await readLanydActivationRecord(slot).catch(() => null)
   return record?.active === incumbent ? record : null
 }
 
@@ -227,40 +227,40 @@ export async function readRestoredWslOrcadRecord(
  * passes only a counted census; only a confirmed Update anyway passes an uncounted one, and plain
  * Force defers that back to the confirm.
  */
-export function wslOrcadDeployForce(
-  intent: OrcadUpdateIntent,
+export function wslLanydDeployForce(
+  intent: LanydUpdateIntent,
   pastLiveTerminals: WslHostPastLiveTerminals | undefined
-): OrcadUpdateForce | undefined {
+): LanydUpdateForce | undefined {
   if (pastLiveTerminals) {
-    return managedOrcadUpdateForce({ pastLiveTerminals })
+    return managedLanydUpdateForce({ pastLiveTerminals })
   }
   return intent === 'force' ? 'live-terminals' : undefined
 }
 
 /** SSH's deploy policy for this intent, with the force passing live terminals implies. */
-export function wslOrcadDeployPolicy(
-  ...[context, appVersion, intent, pastLiveTerminals]: Parameters<typeof managedOrcadDeployPolicy>
-): ReturnType<typeof managedOrcadDeployPolicy> & { force: OrcadUpdateForce | undefined } {
+export function wslLanydDeployPolicy(
+  ...[context, appVersion, intent, pastLiveTerminals]: Parameters<typeof managedLanydDeployPolicy>
+): ReturnType<typeof managedLanydDeployPolicy> & { force: LanydUpdateForce | undefined } {
   return {
-    ...managedOrcadDeployPolicy(context, appVersion, intent, pastLiveTerminals),
-    force: wslOrcadDeployForce(intent, pastLiveTerminals)
+    ...managedLanydDeployPolicy(context, appVersion, intent, pastLiveTerminals),
+    force: wslLanydDeployForce(intent, pastLiveTerminals)
   }
 }
 
 /** A deferred deploy as the host row shows it, with whether its census counted no chats. */
-export async function wslOrcadDeferredUpdate(
-  slot: OrcadSlotOptions,
+export async function wslLanydDeferredUpdate(
+  slot: LanydSlotOptions,
   deployed: { code: string; reason: string; fullVersion: string; forceable?: true },
   appVersion: string,
-  incumbent: { version: string | null; census: OrcadTerminalCensus | undefined }
+  incumbent: { version: string | null; census: LanydTerminalCensus | undefined }
 ): Promise<WslHostDeferredUpdate> {
   return {
     candidateVersion: deployed.fullVersion,
-    code: await wslOrcadDeferralCode(slot, deployed, appVersion),
+    code: await wslLanydDeferralCode(slot, deployed, appVersion),
     reason: deployed.reason,
     incumbentVersion: incumbent.version,
     forceable:
-      isForceableOrcadDeferral(deployed) || deployed.code === ORCAD_ACTIVATION_POLICY_REFUSED_CODE,
+      isForceableLanydDeferral(deployed) || deployed.code === LANYD_ACTIVATION_POLICY_REFUSED_CODE,
     // Only a counted zero lets passing live terminals proceed; older servers report no chat count.
     ...(incumbent.census?.chatSessions === 0 ? { countedNoChats: true as const } : {}),
     ...(incumbent.census?.incumbentStopped ? { incumbentStopped: true as const } : {})

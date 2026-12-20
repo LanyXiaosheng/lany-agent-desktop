@@ -13,17 +13,17 @@ import '../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import { subscribePreparedRemoteRuntimeTransport } from '../runtime-environments/shared-host-folder-scope'
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
-  getOrcadSshDeployment,
+  getLanydSshDeployment,
   getPreferredPairedRuntimeConnection
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { getManagedOrcadFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-lanyd-ssh-owner'
+import { getManagedLanydFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-lanyd-ssh-owner'
 import { isRemoteCliControlAllowed } from '../../../shared/remote-runtime/ssh/ssh-remote-cli-control'
 import { getLoadedBrowserHub, loadBrowserHub } from '../../browser/hub/browser-hub-loader'
 import {
   DesktopBrowserBridgeManager,
   type DesktopBrowserBridgeCandidate
 } from '../../browser/desktop-browser-bridge/desktop-browser-bridge-manager'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import type { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import type { SshConnectionManager } from '../../ssh/connection/ssh-connection-manager'
@@ -40,7 +40,7 @@ import {
 } from './desktop-browser-bridge-host-control'
 import { persistedStore } from '../ssh/ssh-ipc-context'
 import { isTeamBrowserUseBlocked } from '../../browser/browser-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/lany-profiles/lany-cloud-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/lany-profiles/lany-cloud-team-policy'
 import { onTeamFeatureBlockChanged } from '../../lany-profiles/cloud-auth/active-team-capabilities'
 import {
   clearDesktopBrowserBridgeUnroutedStatusCache,
@@ -63,7 +63,7 @@ function hostFilesFor(candidate: DesktopBrowserBridgeCandidate): DesktopBrowserB
   if (!files) {
     const scope = createHash('sha256').update(candidate.environmentId).digest('hex').slice(0, 16)
     files = new DesktopBrowserBridgeHostFiles({
-      stagingRoot: path.join(app.getPath('temp'), 'orca-desktop-browser-bridge-files', scope),
+      stagingRoot: path.join(app.getPath('temp'), 'lany-desktop-browser-bridge-files', scope),
       hostLabel: () => hostLabelByEnvironmentId.get(environmentId) ?? candidate.hostLabel
     })
     hostFilesByEnvironmentId.set(candidate.environmentId, files)
@@ -99,7 +99,7 @@ export async function listDesktopBrowserBridgeCandidates(
   const candidates: DesktopBrowserBridgeCandidate[] = []
   // Why: a managed host's eligibility follows its lanyd claim, not whether it is listed in SSH
   // settings; environment recipes connect runtime-owned targets that are claimed the same way.
-  for (const target of getSshTargetRegistryStore()?.getOrcadRuntimeClaims().listTargets() ?? []) {
+  for (const target of getSshTargetRegistryStore()?.getLanydRuntimeClaims().listTargets() ?? []) {
     if (!isRemoteCliControlAllowed(target) || isDesktopBrowserBridgeHostStopped(target.id)) {
       continue
     }
@@ -107,7 +107,7 @@ export async function listDesktopBrowserBridgeCandidates(
       continue
     }
     // Only managed hosts qualify even when the global switch defaults on.
-    const environmentId = getManagedOrcadFenceEnvironmentId(target)
+    const environmentId = getManagedLanydFenceEnvironmentId(target)
     if (!environmentId || isRuntimeEnvironmentManuallyDisconnected(environmentId)) {
       continue
     }
@@ -117,7 +117,7 @@ export async function listDesktopBrowserBridgeCandidates(
     }
     try {
       const environment = await resolveEnvironment(userDataPath, environmentId)
-      if (getOrcadSshDeployment(environment)?.sshTargetId !== target.id) {
+      if (getLanydSshDeployment(environment)?.sshTargetId !== target.id) {
         continue
       }
     } catch {
@@ -130,7 +130,7 @@ export async function listDesktopBrowserBridgeCandidates(
 
 export function installDesktopBrowserBridge(options: {
   userDataPath: string
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   getMainWindow: () => BrowserWindow | null
   getConnectionManager: () => Pick<SshConnectionManager, 'getState'> | null
 }): void {
@@ -161,9 +161,9 @@ export function installDesktopBrowserBridge(options: {
       return (status.result.capabilities ?? []).includes(DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY)
     },
     subscribe: (environmentId) => async (callbacks) => {
-      const { ensureOrcadManagedTunnel } =
+      const { ensureLanydManagedTunnel } =
         await import('../../managed-server/lifecycle/lanyd-managed-tunnel')
-      await ensureOrcadManagedTunnel(userDataPath, environmentId)
+      await ensureLanydManagedTunnel(userDataPath, environmentId)
       const connection = getPreferredPairedRuntimeConnection(
         await resolveEnvironment(userDataPath, environmentId)
       )
@@ -260,7 +260,7 @@ export function installDesktopBrowserBridge(options: {
     }) ?? null
   stopWatchingTeamPolicy?.()
   stopWatchingTeamPolicy = onTeamFeatureBlockChanged(
-    ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse,
+    LANY_CLOUD_TEAM_POLICY_FLAGS.browserUse,
     reconcileAll
   )
   setDesktopBrowserBridgeControl({

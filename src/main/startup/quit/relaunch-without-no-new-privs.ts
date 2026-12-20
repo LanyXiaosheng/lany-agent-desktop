@@ -1,4 +1,4 @@
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 import { app } from 'electron'
 import { appImageEphemeralRootOf } from '../../../shared/desktop-distribution/appimage/appimage-ephemeral-root'
 import {
@@ -62,7 +62,7 @@ function spawnRelaunchHelper(command: string[], env: NodeJS.ProcessEnv): boolean
         '/bin/sh',
         '-c',
         EXEC_AFTER_PARENT_DEATH,
-        'orca-relaunch',
+        'lany-relaunch',
         String(process.pid),
         ...command
       ],

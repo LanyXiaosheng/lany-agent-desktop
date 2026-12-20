@@ -31,7 +31,7 @@ export const PLUGIN_INSTALL_COMMAND_SPECS: CommandSpec[] = [
     ],
     examples: [
       'lany plugin install acme.dusk-theme',
-      'lany plugin install acme/orca-dusk-theme',
+      'lany plugin install acme/lany-dusk-theme',
       'lany plugin install acme/notes-panel@v1.4.0 --json',
       'lany plugin install https://github.com/acme/notes-panel/releases/tag/v1.4.0',
       'lany plugin install git@github.com:acme/private-panel.git --approve ap1-…'
@@ -90,7 +90,7 @@ export const PLUGIN_INSTALL_COMMAND_SPECS: CommandSpec[] = [
       EXIT_CODES_NOTE
     ],
     examples: [
-      'lany plugin catalog add acme/orca-catalog',
+      'lany plugin catalog add acme/lany-catalog',
       'lany plugin catalog add git@gitlab.com:acme/catalog.git --approve cat1-…'
     ]
   },

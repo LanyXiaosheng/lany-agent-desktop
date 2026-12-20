@@ -196,8 +196,8 @@ export async function readAntigravityJournalView(input: {
                 input.providerSessionId,
                 namespacePrefix
               ),
-              ...(parsedId?.provider === 'orca'
-                ? { orcaClientMessageId: parsedId.clientMessageId }
+              ...(parsedId?.provider === 'lany'
+                ? { lanyClientMessageId: parsedId.clientMessageId }
                 : {})
             })
           }
@@ -251,13 +251,13 @@ export async function readAntigravityJournalView(input: {
         }
       }
 
-      // Check bounded visited orca submissions directly so admitted-then-rejected sends are excluded.
+      // Check bounded visited lany submissions directly so admitted-then-rejected sends are excluded.
       let submissionChecks = 0
       for (const item of rootItems) {
-        if (item.kind !== 'message' || !item.orcaClientMessageId) {
+        if (item.kind !== 'message' || !item.lanyClientMessageId) {
           continue
         }
-        const submission = await input.history.reads.submission(item.orcaClientMessageId)
+        const submission = await input.history.reads.submission(item.lanyClientMessageId)
         input.signal.throwIfAborted()
         if (submission) {
           if (submission.dispatchState === 'rejected') {

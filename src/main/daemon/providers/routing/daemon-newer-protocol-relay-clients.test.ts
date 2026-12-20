@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
-const runtimeDir = mkdtempSync(join(tmpdir(), 'orca-newer-relay-'))
+const runtimeDir = mkdtempSync(join(tmpdir(), 'lany-newer-relay-'))
 vi.mock('./daemon-newer-protocol-hold', () => ({
   installNewerDaemonRelayingCheck: () => {},
   newerDaemonStopping: () => false,

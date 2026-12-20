@@ -43,17 +43,17 @@ export const newWorkspaceRepoHooksSchema = z.looseObject({
 })
 
 // Salvage malformed approvals per repo, failing closed without rejecting whole reply; pass unknown entries through because ui.set writes blob back.
-const trustedOrcaHookApprovalSchema = z.looseObject({
+const trustedLanyHookApprovalSchema = z.looseObject({
   contentHash: z.string(),
   approvedAt: z.number()
 })
 
-const trustedOrcaHookRepoSchema = z.looseObject({
+const trustedLanyHookRepoSchema = z.looseObject({
   all: salvagedOptional('all', z.looseObject({ approvedAt: z.number() })),
-  setup: salvagedOptional('setup', trustedOrcaHookApprovalSchema),
-  archive: salvagedOptional('archive', trustedOrcaHookApprovalSchema),
-  issueCommand: salvagedOptional('issueCommand', trustedOrcaHookApprovalSchema),
-  vmRecipe: salvagedOptional('vmRecipe', trustedOrcaHookApprovalSchema)
+  setup: salvagedOptional('setup', trustedLanyHookApprovalSchema),
+  archive: salvagedOptional('archive', trustedLanyHookApprovalSchema),
+  issueCommand: salvagedOptional('issueCommand', trustedLanyHookApprovalSchema),
+  vmRecipe: salvagedOptional('vmRecipe', trustedLanyHookApprovalSchema)
 })
 
 // Total ui.get reader preserves optional trust default for every shape: unawaited caller has no catch, so throwing would also skip available-provider setup.
@@ -64,9 +64,9 @@ export const newWorkspaceUiTrustSchema = z
       'ui',
       z
         .looseObject({
-          trustedOrcaHooks: salvagedOptional(
-            'trustedOrcaHooks',
-            salvagingRecord(z.string(), trustedOrcaHookRepoSchema)
+          trustedLanyHooks: salvagedOptional(
+            'trustedLanyHooks',
+            salvagingRecord(z.string(), trustedLanyHookRepoSchema)
           )
         })
         .nullable()

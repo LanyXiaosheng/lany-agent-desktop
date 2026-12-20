@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from 'react'
-import { parseOrcaSessionAddress } from '../../../../../../src/shared/agent-session/identity/lany-session-address'
+import { parseLanySessionAddress } from '../../../../../../src/shared/agent-session/identity/lany-session-address'
 import type { AgentMessageSource } from '../../../../../../src/shared/agent-session/journal/agent-session-message-source'
 import {
   agentMessageSavedKind,
@@ -55,11 +55,11 @@ function legacyTabForSender(
   scope: MobileLiveTabScope | undefined,
   sender: Sender
 ): ResolvedTabMatch {
-  const { address, orcaSessionId, terminalHandle } = sender.party
+  const { address, lanySessionId, terminalHandle } = sender.party
   if (!scope || !address || address.startsWith('dispatch:')) {
     return { facts: undefined, now: 0, isChat: false }
   }
-  const session = orcaSessionId ?? parseOrcaSessionAddress(address)
+  const session = lanySessionId ?? parseLanySessionAddress(address)
   if (session) {
     const facts = scope.legacy.get(`chat:${session}`)
     return { facts, now: scope.now, isChat: facts?.tab.type === 'agent-session' }

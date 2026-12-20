@@ -37,6 +37,8 @@ const SECRET_ASSIGNMENT_PATTERN = new RegExp(
 
 // Quoted paths retain spaces; unquoted paths stop at whitespace to preserve prose.
 const PATH_PATTERNS = [
+  // Stack frames wrap the path in parentheses; keep spaces inside them in the redacted span.
+  /(?<=\(\s*)(?:file:\/\/|\/|[A-Za-z]:\\|\\\\)[^()\n\r]*?(?=\s*\))/gi,
   // Redact file:// URLs before generic path rules; quoted first so spaces stay intact.
   /(["'`])file:\/\/(?:(?!\1)[^<>\n\r])+\1/gi,
   /\bfile:\/\/[^\s"'`<>)]+/gi,

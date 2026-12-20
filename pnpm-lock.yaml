@@ -199,31 +199,31 @@ overrides:
 
 packageExtensionsChecksum: sha256-hD4K546rvu3DGnZW5PX8Tqqr4QjRASqsJM/FInqDNGY=
 
-pnpmfileChecksum: sha256-6l6qdgUHKyTLYIQLx/UGfGRnEiFXxIaSlGMgK4mttEw=
+pnpmfileChecksum: sha256-3aBeO4pfMk8Rn137I0SOU2ZbcSo7s76mVk91rUJo1ko=
 
 patchedDependencies:
   '@radix-ui/react-collapsible@1.1.20': 0a7d7ed8025eb36c149a62238cb71a4eff052e8f159b60414d5946776e134f62
-  '@radix-ui/react-menu@2.1.24': a21d18697be25b83f91656d94ba7a64aaaf9eead32e404dacc23297c3363083b
-  '@tiptap/extension-details@3.31.3': dfb55ce5073bae587173e606c024536b1fa04194b5d6ef95f88c76a813c8640b
-  '@tiptap/extension-list@3.31.3': b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25
+  '@radix-ui/react-menu@2.1.24': d7dca4ae9fc77d7e144c7677e7c1caeca8a86818e2b9c28ab1ccab0c1f5f348c
+  '@tiptap/extension-details@3.31.3': c7bf0eeef73a7cdc79e397d859b36a7da2ec6b381bca6e620e8f7d5f1cddc518
+  '@tiptap/extension-list@3.31.3': ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1
   '@tiptap/markdown@3.31.3': 4fe6aebb0d868ea9e8977f371bd088e96d5018ea8cf83a7ae3f3f924b87ee7cf
   '@vscode/tree-sitter-wasm@0.3.1': 5d0ec04c18c7d6ca0ee781618004b2c3743533ca3e630f64196a5c0623db4ecd
-  '@vscode/windows-process-tree@0.8.0': 9bde21e5eff4174a1f4268161f90d3fecf0e303f42774b3b6ac1abe03ced57f3
-  '@xterm/addon-image@0.10.0-beta.335': 0e59fbda613df16cdfeaeca8b8d812c87dd612b585ce0a417a41f0848a9ef003
+  '@vscode/windows-process-tree@0.8.0': a3a1c6e5442cc6ec1fa02f8593a2c17d3c92c0e40220e9607bdadc2e11d668ce
+  '@xterm/addon-image@0.10.0-beta.335': 7f3f421cccf6ccf1d3587728f96e5058dd0305c387dfb629e5426e7abdf38fd8
   '@xterm/addon-ligatures@0.11.0-beta.334': 47405b9994b5acf1b4e90b49250358c1ca03649854d59560e7732b72fe336920
   '@xterm/addon-search@0.17.0-beta.334': e6064766fd7c283b0b7036915fafa0a7713d03bd7eb17db39b2ff52cdc53483b
-  '@xterm/addon-serialize@0.15.0-beta.334': 7a09a533ecd8c7ebc6b1292d4356321d0744d00abad71b8e7785e7a3e40a5e3c
-  '@xterm/addon-webgl@0.20.0-beta.333': d63c0602c130d3cb26d9b3f2df0bca4103d9cab5de217d130952ab1d3798c703
+  '@xterm/addon-serialize@0.15.0-beta.334': b7d0b7931df05d941376d88082df9e53e381cd91dd0593bbbb61ee52d6af7a6d
+  '@xterm/addon-webgl@0.20.0-beta.333': 70d23c1abd4238114e55f73780a0282abd7bd0a50507f31f619358d4128df874
   '@xterm/headless@6.1.0-beta.338': a8f3621e470984c1423cf9f03deb0d17e6d3c8b02d5047127854cd768443a984
-  '@xterm/xterm@6.1.0-beta.340': 2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e
+  '@xterm/xterm@6.1.0-beta.340': 8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d
   app-builder-lib@26.15.3: 9f0d3984f8674cd743144772dd4585bc787803aa26b3389ec1f5a82ee6bdee52
-  electron-updater@6.8.12: 28738cee80383f23131a2793620d2c1736acf2505fa03ed5d4e1b43353bb3eaf
+  electron-updater@6.8.12: da052161a52d975b0d3c2a63043dda24bd5598df233cbf5a10b162253b440e6c
   i18next-cli@1.74.2: 2ee32eef742615cd133e1a6940f027deb3723a8430bb7953bba3a6769b0aac47
-  lint-staged@16.4.0: b3b398fa76585526ea579cbb07949ce69c2456afb5ab0b49e10de2de4ea76f6d
+  lint-staged@16.4.0: 5ca67c2e55fc3bedf553f9145fb3d02450ff73bf73c272db8fb510f206f8e8db
   marked@17.0.6: 9758c95fa4f1279066cd64484e81668d79021b6d18fdec15703ea82e109d266d
   micromark-core-commonmark@2.0.3: 279bc0999aabf7368201a81155cbedbf2b99b4c04bb35b694f27af00896daeb2
-  monaco-editor@0.55.1: 3c6398e9fdb7857b798c8706317ea00b6b4fd7a948f7dcca6e19a7802da619dc
-  node-pty@1.1.0: 29b6c2059f4933cdf4a167eea04b6c9f07a61b61ef825d8776f548f2b43510fd
+  monaco-editor@0.55.1: 063f2046609dca305a18a0b019f77dad76d26f008429524e97a96b99a984afc1
+  node-pty@1.1.0: 17f8444b3b8328ef3c369c5f4720c1828edcad4607c13a7e54fe62cb175a1dde
   pdfjs-dist@6.3.289: 424fde648e16c965ce45c55bdda49ecb3a4aa992c856900714c841c3f13f8415
   picomatch@4.0.4: 76f93480db68f4e3e460f56ccd209911ee596325ff3ae5fcf356a454d36536f8
   picomatch@4.0.7: 7c143f96c9f5a7cdcd18331c90fbedd016aef8b782982a2a6a015fa4087bf28c
@@ -233,7 +233,7 @@ patchedDependencies:
   ssh2@1.17.0: def1408158978a9387f38303972030c1962519b7ce563dbf4ca376deb3a308bf
   tar@8.0.2: 50f36d9edd2ca87b61102f41014ccef47e96134ac271771814772c3a733c6131
   vitest@5.1.2: 8032e22ce10fe4786c07cc000615829dab912fb2240c5e63f74d9800efc80247
-  ws@8.23.2: 9393e04dd9a90b01eb7aa35fcd5b1431b5038ce999fbbd82651136193ba51f14
+  ws@8.23.2: eb1f7dd86cde455425a4f69b20fe8ca717486b46a3a40bae9d74499379074887
 
 importers:
 
@@ -242,7 +242,7 @@ importers:
       '@anthropic-ai/claude-agent-sdk':
         specifier: 0.3.346
         version: 0.3.346(@anthropic-ai/sdk@0.122.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(zod@4.6.7)
-      '@orca/process-host':
+      '@lany/process-host':
         specifier: workspace:*
         version: link:src/packages/process-host
       '@parcel/watcher':
@@ -256,7 +256,7 @@ importers:
         version: 3.3.1
       node-pty:
         specifier: ^1.1.0
-        version: 1.1.0(patch_hash=29b6c2059f4933cdf4a167eea04b6c9f07a61b61ef825d8776f548f2b43510fd)
+        version: 1.1.0(patch_hash=17f8444b3b8328ef3c369c5f4720c1828edcad4607c13a7e54fe62cb175a1dde)
       serve-sim:
         specifier: 0.1.47
         version: 0.1.47(patch_hash=35fbf11ff1b4c94f4b1253d9922fed45f9f170bd7f19d4a0999df7c8c2316bc0)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
@@ -274,7 +274,7 @@ importers:
         version: 7.30.5
       ws:
         specifier: ^8.23.2
-        version: 8.23.2(patch_hash=9393e04dd9a90b01eb7aa35fcd5b1431b5038ce999fbbd82651136193ba51f14)
+        version: 8.23.2(patch_hash=eb1f7dd86cde455425a4f69b20fe8ca717486b46a3a40bae9d74499379074887)
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -311,7 +311,7 @@ importers:
         version: 1.32.2(supports-color@7.2.0)(zod@4.6.7)
       '@monaco-editor/react':
         specifier: ^4.7.0
-        version: 4.7.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(monaco-editor@0.55.1(patch_hash=3c6398e9fdb7857b798c8706317ea00b6b4fd7a948f7dcca6e19a7802da619dc))(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        version: 4.7.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(monaco-editor@0.55.1(patch_hash=063f2046609dca305a18a0b019f77dad76d26f008429524e97a96b99a984afc1))(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@noble/hashes':
         specifier: 1.8.2
         version: 1.8.2
@@ -350,7 +350,7 @@ importers:
         version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
       '@tiptap/extension-details':
         specifier: 3.31.3
-        version: 3.31.3(patch_hash=dfb55ce5073bae587173e606c024536b1fa04194b5d6ef95f88c76a813c8640b)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/extension-text-style@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3)))(@tiptap/pm@3.31.3)
+        version: 3.31.3(patch_hash=c7bf0eeef73a7cdc79e397d859b36a7da2ec6b381bca6e620e8f7d5f1cddc518)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/extension-text-style@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3)))(@tiptap/pm@3.31.3)
       '@tiptap/extension-image':
         specifier: 3.31.3
         version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
@@ -359,7 +359,7 @@ importers:
         version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
       '@tiptap/extension-list':
         specifier: 3.31.3
-        version: 3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
+        version: 3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
       '@tiptap/extension-mathematics':
         specifier: 3.31.3
         version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(@types/katex@0.16.8)(katex@0.18.10)
@@ -422,34 +422,34 @@ importers:
         version: 0.3.1(patch_hash=5d0ec04c18c7d6ca0ee781618004b2c3743533ca3e630f64196a5c0623db4ecd)
       '@xterm/addon-fit':
         specifier: 0.12.0-beta.336
-        version: 0.12.0-beta.336(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))
+        version: 0.12.0-beta.336(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))
       '@xterm/addon-image':
         specifier: 0.10.0-beta.335
-        version: 0.10.0-beta.335(patch_hash=0e59fbda613df16cdfeaeca8b8d812c87dd612b585ce0a417a41f0848a9ef003)(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))
+        version: 0.10.0-beta.335(patch_hash=7f3f421cccf6ccf1d3587728f96e5058dd0305c387dfb629e5426e7abdf38fd8)(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))
       '@xterm/addon-ligatures':
         specifier: 0.11.0-beta.334
-        version: 0.11.0-beta.334(patch_hash=47405b9994b5acf1b4e90b49250358c1ca03649854d59560e7732b72fe336920)(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))
+        version: 0.11.0-beta.334(patch_hash=47405b9994b5acf1b4e90b49250358c1ca03649854d59560e7732b72fe336920)(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))
       '@xterm/addon-search':
         specifier: 0.17.0-beta.334
-        version: 0.17.0-beta.334(patch_hash=e6064766fd7c283b0b7036915fafa0a7713d03bd7eb17db39b2ff52cdc53483b)(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))
+        version: 0.17.0-beta.334(patch_hash=e6064766fd7c283b0b7036915fafa0a7713d03bd7eb17db39b2ff52cdc53483b)(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))
       '@xterm/addon-serialize':
         specifier: 0.15.0-beta.334
-        version: 0.15.0-beta.334(patch_hash=7a09a533ecd8c7ebc6b1292d4356321d0744d00abad71b8e7785e7a3e40a5e3c)(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))
+        version: 0.15.0-beta.334(patch_hash=b7d0b7931df05d941376d88082df9e53e381cd91dd0593bbbb61ee52d6af7a6d)(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))
       '@xterm/addon-unicode11':
         specifier: 0.10.0-beta.334
-        version: 0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))
+        version: 0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))
       '@xterm/addon-web-links':
         specifier: 0.13.0-beta.334
-        version: 0.13.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))
+        version: 0.13.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))
       '@xterm/addon-webgl':
         specifier: 0.20.0-beta.333
-        version: 0.20.0-beta.333(patch_hash=d63c0602c130d3cb26d9b3f2df0bca4103d9cab5de217d130952ab1d3798c703)(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))
+        version: 0.20.0-beta.333(patch_hash=70d23c1abd4238114e55f73780a0282abd7bd0a50507f31f619358d4128df874)(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))
       '@xterm/headless':
         specifier: 6.1.0-beta.338
         version: 6.1.0-beta.338(patch_hash=a8f3621e470984c1423cf9f03deb0d17e6d3c8b02d5047127854cd768443a984)
       '@xterm/xterm':
         specifier: 6.1.0-beta.340
-        version: 6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e)
+        version: 6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d)
       agent-browser:
         specifier: 0.45.0
         version: 0.45.0
@@ -485,7 +485,7 @@ importers:
         version: 26.15.3(electron-builder-squirrel-windows@26.15.3)(supports-color@7.2.0)
       electron-updater:
         specifier: ^6.8.12
-        version: 6.8.12(patch_hash=28738cee80383f23131a2793620d2c1736acf2505fa03ed5d4e1b43353bb3eaf)(electron@45.6.1(supports-color@7.2.0))(supports-color@7.2.0)
+        version: 6.8.12(patch_hash=da052161a52d975b0d3c2a63043dda24bd5598df233cbf5a10b162253b440e6c)(electron@45.6.1(supports-color@7.2.0))(supports-color@7.2.0)
       electron-vite:
         specifier: ^6.0.0
         version: 6.0.0(@swc/core@1.16.22)(electron@45.6.1(supports-color@7.2.0))(supports-color@7.2.0)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -533,7 +533,7 @@ importers:
         version: 1.33.0
       lint-staged:
         specifier: ^16.4.0
-        version: 16.4.0(patch_hash=b3b398fa76585526ea579cbb07949ce69c2456afb5ab0b49e10de2de4ea76f6d)
+        version: 16.4.0(patch_hash=5ca67c2e55fc3bedf553f9145fb3d02450ff73bf73c272db8fb510f206f8e8db)
       lucide-react:
         specifier: ^0.577.0
         version: 0.577.0(@types/react@19.3.3)(react@19.3.1)
@@ -551,10 +551,10 @@ importers:
         version: 3.0.2
       monaco-editor:
         specifier: ^0.55.1
-        version: 0.55.1(patch_hash=3c6398e9fdb7857b798c8706317ea00b6b4fd7a948f7dcca6e19a7802da619dc)
+        version: 0.55.1(patch_hash=063f2046609dca305a18a0b019f77dad76d26f008429524e97a96b99a984afc1)
       monaco-vim:
         specifier: ^0.4.4
-        version: 0.4.4(monaco-editor@0.55.1(patch_hash=3c6398e9fdb7857b798c8706317ea00b6b4fd7a948f7dcca6e19a7802da619dc))
+        version: 0.4.4(monaco-editor@0.55.1(patch_hash=063f2046609dca305a18a0b019f77dad76d26f008429524e97a96b99a984afc1))
       node-gyp:
         specifier: 13.2.0
         version: 13.2.0
@@ -706,16 +706,16 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.3)(@types/use-sync-external-store@0.0.6)(react@19.3.1)(use-sync-external-store@1.6.0(@types/react@19.3.3)(react@19.3.1))
     optionalDependencies:
-      '@orca/windows-notifications':
+      '@lany/windows-notifications':
         specifier: workspace:*
         version: link:native/windows-notifications
-      '@orca/windows-power':
+      '@lany/windows-power':
         specifier: workspace:*
         version: link:native/windows-power
-      '@orca/windows-registry':
+      '@lany/windows-registry':
         specifier: workspace:*
         version: link:native/windows-registry
-      '@orca/windows-security':
+      '@lany/windows-security':
         specifier: workspace:*
         version: link:native/windows-security
       '@transcribe-cpp/darwin-arm64-metal':
@@ -735,7 +735,7 @@ importers:
         version: 0.6.0
       '@vscode/windows-process-tree':
         specifier: 0.8.0
-        version: 0.8.0(patch_hash=9bde21e5eff4174a1f4268161f90d3fecf0e303f42774b3b6ac1abe03ced57f3)
+        version: 0.8.0(patch_hash=a3a1c6e5442cc6ec1fa02f8593a2c17d3c92c0e40220e9607bdadc2e11d668ce)
       transcribe-cpp:
         specifier: 0.6.0
         version: 0.6.0
@@ -8826,10 +8826,10 @@ snapshots:
     dependencies:
       state-local: 1.0.7
 
-  '@monaco-editor/react@4.7.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(monaco-editor@0.55.1(patch_hash=3c6398e9fdb7857b798c8706317ea00b6b4fd7a948f7dcca6e19a7802da619dc))(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
+  '@monaco-editor/react@4.7.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(monaco-editor@0.55.1(patch_hash=063f2046609dca305a18a0b019f77dad76d26f008429524e97a96b99a984afc1))(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@monaco-editor/loader': 1.7.0
-      monaco-editor: 0.55.1(patch_hash=3c6398e9fdb7857b798c8706317ea00b6b4fd7a948f7dcca6e19a7802da619dc)
+      monaco-editor: 0.55.1(patch_hash=063f2046609dca305a18a0b019f77dad76d26f008429524e97a96b99a984afc1)
       react: 19.3.1
       react-dom: 19.3.1(@types/react@19.3.3)(react@19.3.1)
     optionalDependencies:
@@ -9468,7 +9468,7 @@ snapshots:
     dependencies:
       '@radix-ui/primitive': 1.1.7
       '@radix-ui/react-context': 1.2.2(@types/react@19.3.3)(react@19.3.1)
-      '@radix-ui/react-menu': 2.1.24(patch_hash=a21d18697be25b83f91656d94ba7a64aaaf9eead32e404dacc23297c3363083b)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-menu': 2.1.24(patch_hash=d7dca4ae9fc77d7e144c7677e7c1caeca8a86818e2b9c28ab1ccab0c1f5f348c)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-primitive': 2.1.10(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-use-controllable-state': 1.2.6(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
@@ -9531,7 +9531,7 @@ snapshots:
       '@radix-ui/react-compose-refs': 1.1.5(@types/react@19.3.3)(react@19.3.1)
       '@radix-ui/react-context': 1.2.2(@types/react@19.3.3)(react@19.3.1)
       '@radix-ui/react-id': 1.1.4(@types/react@19.3.3)(react@19.3.1)
-      '@radix-ui/react-menu': 2.1.24(patch_hash=a21d18697be25b83f91656d94ba7a64aaaf9eead32e404dacc23297c3363083b)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-menu': 2.1.24(patch_hash=d7dca4ae9fc77d7e144c7677e7c1caeca8a86818e2b9c28ab1ccab0c1f5f348c)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-primitive': 2.1.10(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-use-controllable-state': 1.2.6(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
@@ -9611,7 +9611,7 @@ snapshots:
       '@types/react': 19.3.3
       '@types/react-dom': 19.3.0(@types/react@19.3.3)
 
-  '@radix-ui/react-menu@2.1.24(patch_hash=a21d18697be25b83f91656d94ba7a64aaaf9eead32e404dacc23297c3363083b)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
+  '@radix-ui/react-menu@2.1.24(patch_hash=d7dca4ae9fc77d7e144c7677e7c1caeca8a86818e2b9c28ab1ccab0c1f5f348c)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@radix-ui/primitive': 1.1.7
       '@radix-ui/react-collection': 1.1.15(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
@@ -9645,7 +9645,7 @@ snapshots:
       '@radix-ui/react-context': 1.2.2(@types/react@19.3.3)(react@19.3.1)
       '@radix-ui/react-direction': 1.1.4(@types/react@19.3.3)(react@19.3.1)
       '@radix-ui/react-id': 1.1.4(@types/react@19.3.3)(react@19.3.1)
-      '@radix-ui/react-menu': 2.1.24(patch_hash=a21d18697be25b83f91656d94ba7a64aaaf9eead32e404dacc23297c3363083b)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-menu': 2.1.24(patch_hash=d7dca4ae9fc77d7e144c7677e7c1caeca8a86818e2b9c28ab1ccab0c1f5f348c)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-primitive': 2.1.10(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-roving-focus': 1.1.19(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-use-controllable-state': 1.2.6(@types/react@19.3.3)(react@19.3.1)
@@ -10499,9 +10499,9 @@ snapshots:
       '@tiptap/pm': 3.31.3
     optional: true
 
-  '@tiptap/extension-bullet-list@3.31.3(@tiptap/extension-list@3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))':
+  '@tiptap/extension-bullet-list@3.31.3(@tiptap/extension-list@3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))':
     dependencies:
-      '@tiptap/extension-list': 3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
+      '@tiptap/extension-list': 3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
 
   '@tiptap/extension-code-block@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)':
     dependencies:
@@ -10512,7 +10512,7 @@ snapshots:
     dependencies:
       '@tiptap/core': 3.31.3(@tiptap/pm@3.31.3)
 
-  '@tiptap/extension-details@3.31.3(patch_hash=dfb55ce5073bae587173e606c024536b1fa04194b5d6ef95f88c76a813c8640b)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/extension-text-style@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3)))(@tiptap/pm@3.31.3)':
+  '@tiptap/extension-details@3.31.3(patch_hash=c7bf0eeef73a7cdc79e397d859b36a7da2ec6b381bca6e620e8f7d5f1cddc518)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/extension-text-style@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3)))(@tiptap/pm@3.31.3)':
     dependencies:
       '@tiptap/core': 3.31.3(@tiptap/pm@3.31.3)
       '@tiptap/extension-text-style': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
@@ -10564,15 +10564,15 @@ snapshots:
       '@tiptap/pm': 3.31.3
       linkifyjs: 4.3.3
 
-  '@tiptap/extension-list-item@3.31.3(@tiptap/extension-list@3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))':
+  '@tiptap/extension-list-item@3.31.3(@tiptap/extension-list@3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))':
     dependencies:
-      '@tiptap/extension-list': 3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
+      '@tiptap/extension-list': 3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
 
-  '@tiptap/extension-list-keymap@3.31.3(@tiptap/extension-list@3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))':
+  '@tiptap/extension-list-keymap@3.31.3(@tiptap/extension-list@3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))':
     dependencies:
-      '@tiptap/extension-list': 3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
+      '@tiptap/extension-list': 3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
 
-  '@tiptap/extension-list@3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)':
+  '@tiptap/extension-list@3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)':
     dependencies:
       '@tiptap/core': 3.31.3(@tiptap/pm@3.31.3)
       '@tiptap/pm': 3.31.3
@@ -10586,9 +10586,9 @@ snapshots:
     optionalDependencies:
       '@types/katex': 0.16.8
 
-  '@tiptap/extension-ordered-list@3.31.3(@tiptap/extension-list@3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))':
+  '@tiptap/extension-ordered-list@3.31.3(@tiptap/extension-list@3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))':
     dependencies:
-      '@tiptap/extension-list': 3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
+      '@tiptap/extension-list': 3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
 
   '@tiptap/extension-paragraph@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))':
     dependencies:
@@ -10669,7 +10669,7 @@ snapshots:
       '@tiptap/core': 3.31.3(@tiptap/pm@3.31.3)
       '@tiptap/extension-blockquote': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
       '@tiptap/extension-bold': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
-      '@tiptap/extension-bullet-list': 3.31.3(@tiptap/extension-list@3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))
+      '@tiptap/extension-bullet-list': 3.31.3(@tiptap/extension-list@3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))
       '@tiptap/extension-code': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
       '@tiptap/extension-code-block': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
       '@tiptap/extension-document': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
@@ -10680,10 +10680,10 @@ snapshots:
       '@tiptap/extension-horizontal-rule': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
       '@tiptap/extension-italic': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
       '@tiptap/extension-link': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
-      '@tiptap/extension-list': 3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
-      '@tiptap/extension-list-item': 3.31.3(@tiptap/extension-list@3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))
-      '@tiptap/extension-list-keymap': 3.31.3(@tiptap/extension-list@3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))
-      '@tiptap/extension-ordered-list': 3.31.3(@tiptap/extension-list@3.31.3(patch_hash=b7f9434d310233f758b7aabe3ae9e8b2a096341512bab3c6b28d04c4b2988d25)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))
+      '@tiptap/extension-list': 3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
+      '@tiptap/extension-list-item': 3.31.3(@tiptap/extension-list@3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))
+      '@tiptap/extension-list-keymap': 3.31.3(@tiptap/extension-list@3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))
+      '@tiptap/extension-ordered-list': 3.31.3(@tiptap/extension-list@3.31.3(patch_hash=ef558fce00f0dccb7811bc1d5d21ef6120a3e490181e2e6f22af856e5c4159e1)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))
       '@tiptap/extension-paragraph': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
       '@tiptap/extension-strike': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
       '@tiptap/extension-text': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
@@ -10956,50 +10956,50 @@ snapshots:
 
   '@vscode/tree-sitter-wasm@0.3.1(patch_hash=5d0ec04c18c7d6ca0ee781618004b2c3743533ca3e630f64196a5c0623db4ecd)': {}
 
-  '@vscode/windows-process-tree@0.8.0(patch_hash=9bde21e5eff4174a1f4268161f90d3fecf0e303f42774b3b6ac1abe03ced57f3)':
+  '@vscode/windows-process-tree@0.8.0(patch_hash=a3a1c6e5442cc6ec1fa02f8593a2c17d3c92c0e40220e9607bdadc2e11d668ce)':
     dependencies:
       node-addon-api: 7.1.0
     optional: true
 
   '@xmldom/xmldom@0.8.15': {}
 
-  '@xterm/addon-fit@0.12.0-beta.336(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))':
+  '@xterm/addon-fit@0.12.0-beta.336(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e)
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d)
 
-  '@xterm/addon-image@0.10.0-beta.335(patch_hash=0e59fbda613df16cdfeaeca8b8d812c87dd612b585ce0a417a41f0848a9ef003)(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))':
+  '@xterm/addon-image@0.10.0-beta.335(patch_hash=7f3f421cccf6ccf1d3587728f96e5058dd0305c387dfb629e5426e7abdf38fd8)(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e)
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d)
 
-  '@xterm/addon-ligatures@0.11.0-beta.334(patch_hash=47405b9994b5acf1b4e90b49250358c1ca03649854d59560e7732b72fe336920)(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))':
+  '@xterm/addon-ligatures@0.11.0-beta.334(patch_hash=47405b9994b5acf1b4e90b49250358c1ca03649854d59560e7732b72fe336920)(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e)
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d)
       lru-cache: 11.5.1
       opentype.js: 2.0.0
 
-  '@xterm/addon-search@0.17.0-beta.334(patch_hash=e6064766fd7c283b0b7036915fafa0a7713d03bd7eb17db39b2ff52cdc53483b)(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))':
+  '@xterm/addon-search@0.17.0-beta.334(patch_hash=e6064766fd7c283b0b7036915fafa0a7713d03bd7eb17db39b2ff52cdc53483b)(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e)
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d)
 
-  '@xterm/addon-serialize@0.15.0-beta.334(patch_hash=7a09a533ecd8c7ebc6b1292d4356321d0744d00abad71b8e7785e7a3e40a5e3c)(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))':
+  '@xterm/addon-serialize@0.15.0-beta.334(patch_hash=b7d0b7931df05d941376d88082df9e53e381cd91dd0593bbbb61ee52d6af7a6d)(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e)
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d)
 
-  '@xterm/addon-unicode11@0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))':
+  '@xterm/addon-unicode11@0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e)
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d)
 
-  '@xterm/addon-web-links@0.13.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))':
+  '@xterm/addon-web-links@0.13.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e)
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d)
 
-  '@xterm/addon-webgl@0.20.0-beta.333(patch_hash=d63c0602c130d3cb26d9b3f2df0bca4103d9cab5de217d130952ab1d3798c703)(@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e))':
+  '@xterm/addon-webgl@0.20.0-beta.333(patch_hash=70d23c1abd4238114e55f73780a0282abd7bd0a50507f31f619358d4128df874)(@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d))':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e)
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d)
 
   '@xterm/headless@6.1.0-beta.338(patch_hash=a8f3621e470984c1423cf9f03deb0d17e6d3c8b02d5047127854cd768443a984)': {}
 
-  '@xterm/xterm@6.1.0-beta.340(patch_hash=2d25a6c3e3757e98ed04bc15582ebc3b2775b27963b56026484e91637704014e)': {}
+  '@xterm/xterm@6.1.0-beta.340(patch_hash=8f4df475d1201a22e7ff062442d055657af393cf57316ae8c2075b3fcc15133d)': {}
 
   abbrev@4.0.0: {}
 
@@ -11609,7 +11609,7 @@ snapshots:
 
   electron-to-chromium@1.5.422: {}
 
-  electron-updater@6.8.12(patch_hash=28738cee80383f23131a2793620d2c1736acf2505fa03ed5d4e1b43353bb3eaf)(electron@45.6.1(supports-color@7.2.0))(supports-color@7.2.0):
+  electron-updater@6.8.12(patch_hash=da052161a52d975b0d3c2a63043dda24bd5598df233cbf5a10b162253b440e6c)(electron@45.6.1(supports-color@7.2.0))(supports-color@7.2.0):
     dependencies:
       builder-util-runtime: 9.7.1(supports-color@7.2.0)
       fs-extra: 10.1.0
@@ -12142,7 +12142,7 @@ snapshots:
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.23.2(patch_hash=9393e04dd9a90b01eb7aa35fcd5b1431b5038ce999fbbd82651136193ba51f14)
+      ws: 8.23.2(patch_hash=eb1f7dd86cde455425a4f69b20fe8ca717486b46a3a40bae9d74499379074887)
     transitivePeerDependencies:
       - '@types/bufferutil'
       - '@types/utf-8-validate'
@@ -12657,7 +12657,7 @@ snapshots:
 
   linkifyjs@4.3.3: {}
 
-  lint-staged@16.4.0(patch_hash=b3b398fa76585526ea579cbb07949ce69c2456afb5ab0b49e10de2de4ea76f6d):
+  lint-staged@16.4.0(patch_hash=5ca67c2e55fc3bedf553f9145fb3d02450ff73bf73c272db8fb510f206f8e8db):
     dependencies:
       commander: 14.0.3
       listr2: 9.0.5
@@ -13228,14 +13228,14 @@ snapshots:
     dependencies:
       minimist: 1.2.8
 
-  monaco-editor@0.55.1(patch_hash=3c6398e9fdb7857b798c8706317ea00b6b4fd7a948f7dcca6e19a7802da619dc):
+  monaco-editor@0.55.1(patch_hash=063f2046609dca305a18a0b019f77dad76d26f008429524e97a96b99a984afc1):
     dependencies:
       dompurify: 3.5.1
       marked: 14.0.0
 
-  monaco-vim@0.4.4(monaco-editor@0.55.1(patch_hash=3c6398e9fdb7857b798c8706317ea00b6b4fd7a948f7dcca6e19a7802da619dc)):
+  monaco-vim@0.4.4(monaco-editor@0.55.1(patch_hash=063f2046609dca305a18a0b019f77dad76d26f008429524e97a96b99a984afc1)):
     dependencies:
-      monaco-editor: 0.55.1(patch_hash=3c6398e9fdb7857b798c8706317ea00b6b4fd7a948f7dcca6e19a7802da619dc)
+      monaco-editor: 0.55.1(patch_hash=063f2046609dca305a18a0b019f77dad76d26f008429524e97a96b99a984afc1)
 
   ms@2.1.3: {}
 
@@ -13359,7 +13359,7 @@ snapshots:
 
   node-int64@0.4.0: {}
 
-  node-pty@1.1.0(patch_hash=29b6c2059f4933cdf4a167eea04b6c9f07a61b61ef825d8776f548f2b43510fd):
+  node-pty@1.1.0(patch_hash=17f8444b3b8328ef3c369c5f4720c1828edcad4607c13a7e54fe62cb175a1dde):
     dependencies:
       node-addon-api: 7.1.1
 
@@ -13844,7 +13844,7 @@ snapshots:
       '@radix-ui/react-form': 0.1.16(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-hover-card': 1.1.23(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-label': 2.1.15(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
-      '@radix-ui/react-menu': 2.1.24(patch_hash=a21d18697be25b83f91656d94ba7a64aaaf9eead32e404dacc23297c3363083b)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-menu': 2.1.24(patch_hash=d7dca4ae9fc77d7e144c7677e7c1caeca8a86818e2b9c28ab1ccab0c1f5f348c)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-menubar': 1.1.24(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-navigation-menu': 1.2.22(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-one-time-password-field': 0.1.16(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
@@ -14247,7 +14247,7 @@ snapshots:
     dependencies:
       inspect-webkit: 0.0.5(typescript@7.0.2)
       sonner: 2.0.8(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
-      ws: 8.23.2(patch_hash=9393e04dd9a90b01eb7aa35fcd5b1431b5038ce999fbbd82651136193ba51f14)
+      ws: 8.23.2(patch_hash=eb1f7dd86cde455425a4f69b20fe8ca717486b46a3a40bae9d74499379074887)
     transitivePeerDependencies:
       - '@types/bufferutil'
       - '@types/react'
@@ -14899,7 +14899,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.23.2(patch_hash=9393e04dd9a90b01eb7aa35fcd5b1431b5038ce999fbbd82651136193ba51f14): {}
+  ws@8.23.2(patch_hash=eb1f7dd86cde455425a4f69b20fe8ca717486b46a3a40bae9d74499379074887): {}
 
   xmlbuilder@15.1.1: {}
 

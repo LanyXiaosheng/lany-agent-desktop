@@ -34,8 +34,8 @@ export function useMobileTasksAddProject(model: ConnectionPresentationModel) {
     hostId,
     desktopClient,
     hostCapabilities,
-    projectRepoNotInOrca,
-    setProjectRepoNotInOrca,
+    projectRepoNotInLany,
+    setProjectRepoNotInLany,
     repoListReload,
     repos,
     githubProjectRepoSlugReady,
@@ -63,7 +63,7 @@ export function useMobileTasksAddProject(model: ConnectionPresentationModel) {
       // Added: the Not in Lany Agent drawer closes, and the item's create runs once the project lists.
       // Only the prompt for the item that started this add closes; a later item's stays.
       if (current) {
-        setProjectRepoNotInOrca((prompt) =>
+        setProjectRepoNotInLany((prompt) =>
           prompt && prompt.row?.id === tag?.row.id ? null : prompt
         )
       }
@@ -118,7 +118,7 @@ export function useMobileTasksAddProject(model: ConnectionPresentationModel) {
   ])
 
   function start(way: 'clone' | 'folder'): void {
-    const prompt = projectRepoNotInOrca
+    const prompt = projectRepoNotInLany
     if (!prompt) {
       return
     }

@@ -23,7 +23,7 @@ import {
   getGeneralUpdatesCardSearchEntries
 } from './general-search'
 import { isUpdateDelaySettingVisible } from '../updates/updates-search'
-import { getOrcaCloudTeamCapabilities } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
+import { getLanyCloudTeamCapabilities } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
 import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
 import { getGeneralEditorSearchDescriptors } from '../editor/general-editor-search'
 import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'
@@ -90,10 +90,10 @@ type GeneralPaneProps = {
 
 export function GeneralPane(props: GeneralPaneProps): React.JSX.Element {
   const query = useAppStoreKey('settingsSearchQuery')
-  const includeUpdateDelay = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
+  const includeUpdateDelay = useAppStoreKey('lanyProfileAuthStatus', (lanyProfileAuthStatus) =>
     isUpdateDelaySettingVisible(
       props.settings,
-      getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
+      getLanyCloudTeamCapabilities(lanyProfileAuthStatus)?.teamPolicy
     )
   )
   const includeRemoteServerUpdates = useAppStoreKey(

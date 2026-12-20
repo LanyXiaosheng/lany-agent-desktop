@@ -1,31 +1,31 @@
 // Commit receipts remain authoritative indefinitely; abandoned stages expire.
-import { MAX_ORCAD_MIGRATION_IMPORT_RECEIPTS } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
+import { MAX_LANYD_MIGRATION_IMPORT_RECEIPTS } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
 import type {
-  OrcadMigrationImportReceipt,
-  OrcadMigrationManifest
+  LanydMigrationImportReceipt,
+  LanydMigrationManifest
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
-import { MAX_ORCAD_MIGRATION_EVICTED_RECEIPTS } from '../../../../shared/lanyd-migration/lanyd-migration-evicted-receipts'
+import { MAX_LANYD_MIGRATION_EVICTED_RECEIPTS } from '../../../../shared/lanyd-migration/lanyd-migration-evicted-receipts'
 import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
 import {
-  orcadMigrationStagingKey,
-  type OrcadMigrationRequestIdentity
+  lanydMigrationStagingKey,
+  type LanydMigrationRequestIdentity
 } from '../blob-transfer/lanyd-migration-staged-file'
 
 // Allow a week for clients that went offline mid-move.
-export const ORCAD_MIGRATION_STAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000
+export const LANYD_MIGRATION_STAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
-export function findOrcadMigrationImportReceipt(
+export function findLanydMigrationImportReceipt(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
-): OrcadMigrationImportReceipt | undefined {
-  const receipt = state.orcadMigrationImportReceipts?.find(
+  manifest: LanydMigrationManifest
+): LanydMigrationImportReceipt | undefined {
+  const receipt = state.lanydMigrationImportReceipts?.find(
     (entry) => entry.migrationId === manifest.migrationId
   )
   if (receipt) {
     return receipt
   }
-  const evicted = state.orcadMigrationEvictedReceipts?.find(
+  const evicted = state.lanydMigrationEvictedReceipts?.find(
     (entry) => entry.migrationId === manifest.migrationId
   )
   // Rebuild the remaining receipt fields from the manifest.
@@ -44,70 +44,70 @@ export function findOrcadMigrationImportReceipt(
 }
 
 /** Compact evicted receipts without losing proof of commit. */
-export function recordOrcadMigrationImportReceipt(
+export function recordLanydMigrationImportReceipt(
   state: PersistedState,
-  receipt: OrcadMigrationImportReceipt
+  receipt: LanydMigrationImportReceipt
 ): void {
-  const receipts = [...(state.orcadMigrationImportReceipts ?? []), receipt]
-  const overflow = receipts.length - MAX_ORCAD_MIGRATION_IMPORT_RECEIPTS
+  const receipts = [...(state.lanydMigrationImportReceipts ?? []), receipt]
+  const overflow = receipts.length - MAX_LANYD_MIGRATION_IMPORT_RECEIPTS
   if (overflow > 0) {
-    state.orcadMigrationEvictedReceipts = [
-      ...(state.orcadMigrationEvictedReceipts ?? []),
+    state.lanydMigrationEvictedReceipts = [
+      ...(state.lanydMigrationEvictedReceipts ?? []),
       ...receipts.slice(0, overflow).map(({ migrationId, manifestSha256, importedAt }) => ({
         migrationId,
         manifestSha256,
         importedAt
       }))
-    ].slice(-MAX_ORCAD_MIGRATION_EVICTED_RECEIPTS)
+    ].slice(-MAX_LANYD_MIGRATION_EVICTED_RECEIPTS)
   }
-  state.orcadMigrationImportReceipts = receipts.slice(-MAX_ORCAD_MIGRATION_IMPORT_RECEIPTS)
+  state.lanydMigrationImportReceipts = receipts.slice(-MAX_LANYD_MIGRATION_IMPORT_RECEIPTS)
 }
 
-export function isLiveOrcadMigrationStage(stagedAt: string, now: number): boolean {
-  return now - Date.parse(stagedAt) < ORCAD_MIGRATION_STAGE_TTL_MS
+export function isLiveLanydMigrationStage(stagedAt: string, now: number): boolean {
+  return now - Date.parse(stagedAt) < LANYD_MIGRATION_STAGE_TTL_MS
 }
 
-export function expireOrcadMigrationStages(state: PersistedState, now: number): boolean {
-  const staged = state.orcadMigrationStagedCatalogs ?? []
-  const live = staged.filter((entry) => isLiveOrcadMigrationStage(entry.stagedAt, now))
+export function expireLanydMigrationStages(state: PersistedState, now: number): boolean {
+  const staged = state.lanydMigrationStagedCatalogs ?? []
+  const live = staged.filter((entry) => isLiveLanydMigrationStage(entry.stagedAt, now))
   if (live.length === staged.length) {
     return false
   }
-  state.orcadMigrationStagedCatalogs = live
+  state.lanydMigrationStagedCatalogs = live
   return true
 }
 
-export type OrcadMigrationCommitGenerationRuntime = Pick<
+export type LanydMigrationCommitGenerationRuntime = Pick<
   StoreRuntimeState,
-  'writeGeneration' | 'lastDurableWriteGeneration' | 'orcadMigrationCommitWriteGenerations'
+  'writeGeneration' | 'lastDurableWriteGeneration' | 'lanydMigrationCommitWriteGenerations'
 >
 
 /** Call right after the commit's `scheduleSave`; `generationBefore` is read just before it. */
-export function recordOrcadMigrationCommitWriteGeneration(
-  runtime: OrcadMigrationCommitGenerationRuntime,
-  migration: OrcadMigrationRequestIdentity,
+export function recordLanydMigrationCommitWriteGeneration(
+  runtime: LanydMigrationCommitGenerationRuntime,
+  migration: LanydMigrationRequestIdentity,
   generationBefore: number
 ): void {
   // Suppressed saves never advance generation; only a disk-loaded receipt can prove durability.
-  runtime.orcadMigrationCommitWriteGenerations.set(
-    orcadMigrationStagingKey(migration),
+  runtime.lanydMigrationCommitWriteGenerations.set(
+    lanydMigrationStagingKey(migration),
     runtime.writeGeneration > generationBefore ? runtime.writeGeneration : Number.POSITIVE_INFINITY
   )
 }
 
 /** Require disk durability before consuming blobs a restart might need to retry. */
-export function isOrcadMigrationCommitDurable(
-  runtime: OrcadMigrationCommitGenerationRuntime,
-  migration: OrcadMigrationRequestIdentity
+export function isLanydMigrationCommitDurable(
+  runtime: LanydMigrationCommitGenerationRuntime,
+  migration: LanydMigrationRequestIdentity
 ): boolean {
-  const key = orcadMigrationStagingKey(migration)
-  const required = runtime.orcadMigrationCommitWriteGenerations.get(key)
+  const key = lanydMigrationStagingKey(migration)
+  const required = runtime.lanydMigrationCommitWriteGenerations.get(key)
   if (required === undefined) {
     return true
   }
   if (runtime.lastDurableWriteGeneration < required) {
     return false
   }
-  runtime.orcadMigrationCommitWriteGenerations.delete(key)
+  runtime.lanydMigrationCommitWriteGenerations.delete(key)
   return true
 }

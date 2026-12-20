@@ -1,25 +1,25 @@
 import type { z } from 'zod'
 import {
-  OrcadMigrationCatalogParams,
-  OrcadMigrationCatalogReferenceParams,
-  OrcadMigrationCommitCatalogParams
+  LanydMigrationCatalogParams,
+  LanydMigrationCatalogReferenceParams,
+  LanydMigrationCommitCatalogParams
 } from '../../../../../shared/rpc-contract/host-management/lanyd-migration-params'
-import { parseOrcadMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
-import { OrcadMigrationSnapshotChunkRequestSchema } from '../../../../../shared/lanyd-migration/lanyd-migration-scrollback'
-import { OrcadMigrationBlobChunkRequestSchema } from '../../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
-import { assertOrcadMigrationManifestDigest } from '../../../../lanyd/migration/lanyd-migration-manifest-digest'
-import { assertOrcadMigrationSourceServedHere } from '../../../../lanyd/migration/lanyd-migration-wsl-destination'
+import { parseLanydMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
+import { LanydMigrationSnapshotChunkRequestSchema } from '../../../../../shared/lanyd-migration/lanyd-migration-scrollback'
+import { LanydMigrationBlobChunkRequestSchema } from '../../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
+import { assertLanydMigrationManifestDigest } from '../../../../lanyd/migration/lanyd-migration-manifest-digest'
+import { assertLanydMigrationSourceServedHere } from '../../../../lanyd/migration/lanyd-migration-wsl-destination'
 import { defineMethod, type RpcContext } from '../../core'
 
-export const ORCAD_MIGRATION_METHODS = [
+export const LANYD_MIGRATION_METHODS = [
   defineMethod({
     name: 'lanyd.migration.stageCatalog',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationCatalogParams,
+    params: LanydMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.stageOrcadMigrationCatalog(migrationManifest(params), {
+      return context.runtime.stageLanydMigrationCatalog(migrationManifest(params), {
         signal: context.signal
       })
     }
@@ -28,10 +28,10 @@ export const ORCAD_MIGRATION_METHODS = [
     name: 'lanyd.migration.commitCatalog',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationCommitCatalogParams,
+    params: LanydMigrationCommitCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.commitStagedOrcadMigrationCatalog(migrationManifest(params), {
+      return context.runtime.commitStagedLanydMigrationCatalog(migrationManifest(params), {
         signal: context.signal,
         ...(params.expectedBlobs ? { expectedBlobs: params.expectedBlobs } : {})
       })
@@ -41,10 +41,10 @@ export const ORCAD_MIGRATION_METHODS = [
     name: 'lanyd.migration.stageSnapshotChunk',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationSnapshotChunkRequestSchema,
+    params: LanydMigrationSnapshotChunkRequestSchema,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.stageOrcadMigrationSnapshotChunk(params)
+      return context.runtime.stageLanydMigrationSnapshotChunk(params)
     }
   }),
   // A separate method, not a field on stageSnapshotChunk: an older host would strip the field and
@@ -53,20 +53,20 @@ export const ORCAD_MIGRATION_METHODS = [
     name: 'lanyd.migration.stageBlobChunk',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationBlobChunkRequestSchema,
+    params: LanydMigrationBlobChunkRequestSchema,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.stageOrcadMigrationBlobChunk(params)
+      return context.runtime.stageLanydMigrationBlobChunk(params)
     }
   }),
   defineMethod({
     name: 'lanyd.migration.abortCatalog',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationCatalogParams,
+    params: LanydMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.abortStagedOrcadMigrationCatalog(migrationManifest(params), {
+      return context.runtime.abortStagedLanydMigrationCatalog(migrationManifest(params), {
         signal: context.signal
       })
     }
@@ -76,10 +76,10 @@ export const ORCAD_MIGRATION_METHODS = [
     name: 'lanyd.migration.abortCatalogByReference',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationCatalogReferenceParams,
+    params: LanydMigrationCatalogReferenceParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.abortStagedOrcadMigrationCatalogByReference(params, {
+      return context.runtime.abortStagedLanydMigrationCatalogByReference(params, {
         signal: context.signal
       })
     }
@@ -88,24 +88,24 @@ export const ORCAD_MIGRATION_METHODS = [
     name: 'lanyd.migration.catalogState',
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadMigrationCatalogParams,
+    params: LanydMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.getOrcadMigrationCatalogState(migrationManifest(params))
+      return context.runtime.getLanydMigrationCatalogState(migrationManifest(params))
     }
   })
 ]
 
-function migrationManifest(params: z.infer<typeof OrcadMigrationCatalogParams>) {
-  const manifest = parseOrcadMigrationManifest(params.manifest)
+function migrationManifest(params: z.infer<typeof LanydMigrationCatalogParams>) {
+  const manifest = parseLanydMigrationManifest(params.manifest)
   // Raw, not parsed: parsing drops fields this host predates, which a newer client signed.
-  assertOrcadMigrationManifestDigest(params.manifest)
-  assertOrcadMigrationSourceServedHere(manifest.source)
+  assertLanydMigrationManifestDigest(params.manifest)
+  assertLanydMigrationSourceServedHere(manifest.source)
   return manifest
 }
 
 function requireMigrationRuntimeClient(context: RpcContext): void {
   if (context.clientKind !== 'runtime' || !context.pairedDeviceId) {
-    throw new Error('orcad_migration_runtime_client_required')
+    throw new Error('lanyd_migration_runtime_client_required')
   }
 }

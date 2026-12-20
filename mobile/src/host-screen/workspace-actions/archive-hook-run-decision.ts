@@ -1,13 +1,13 @@
-import type { PersistedTrustedOrcaHooks } from '../../../../src/shared/workspace-setup/lany-yaml-hook-types'
+import type { PersistedTrustedLanyHooks } from '../../../../src/shared/workspace-setup/lany-yaml-hook-types'
 import { projectGroupIdFromRepoId } from '../../../../src/shared/folder-workspaces/folder-workspace-worktree'
 import { projectGroupHookTrustKey } from '../../../../src/shared/workspace-setup/hooks/workspace-hook-owner'
 import { isFolderWorkspaceInstanceId } from '../../../../src/shared/worktree/id'
-import type { OrcaHookTrustPrompt } from '../../components/hook-trust/LanyHookTrustDrawer'
+import type { LanyHookTrustPrompt } from '../../components/hook-trust/LanyHookTrustDrawer'
 import { newWorkspaceUiStateRead } from '../../new-workspace/creation/runtime/new-workspace-operations'
 import {
-  isOrcaHookTrusted,
-  usesVersionedOrcaHookTrust,
-  wasOrcaHookPreviouslyApproved
+  isLanyHookTrusted,
+  usesVersionedLanyHookTrust,
+  wasLanyHookPreviouslyApproved
 } from '../../new-workspace/creation/setup-hook-trust'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import { worktreeArchiveHookTrustRead } from '../host-screen-operations'
@@ -17,8 +17,8 @@ type ArchiveHookDecision =
   | { kind: 'run' | 'skip' }
   | {
       kind: 'ask'
-      prompt: OrcaHookTrustPrompt
-      trust: PersistedTrustedOrcaHooks
+      prompt: LanyHookTrustPrompt
+      trust: PersistedTrustedLanyHooks
       repos: readonly { id: string }[] | null
     }
 
@@ -54,7 +54,7 @@ export async function decideArchiveHookRun(
     if (!ui.accepted) {
       return { kind: 'skip' }
     }
-    const trust = ui.value?.trustedOrcaHooks ?? {}
+    const trust = ui.value?.trustedLanyHooks ?? {}
     const { sharedFolder } = archiveTrust
     // Folder workspaces share their project's folder; hosts too old to name it still mark the row.
     const sharedFolderArchive =
@@ -63,7 +63,7 @@ export async function decideArchiveHookRun(
       isFolderWorkspaceInstanceId(args.item.worktreeId)
     if (
       archiveTrust.contentHash === args.approvedArchiveHash ||
-      isOrcaHookTrusted(trust, args.repos, trustRepoId, 'archive', archiveTrust.contentHash, {
+      isLanyHookTrusted(trust, args.repos, trustRepoId, 'archive', archiveTrust.contentHash, {
         sharedFolderArchive
       })
     ) {
@@ -79,8 +79,8 @@ export async function decideArchiveHookRun(
         repoName: args.item.repo,
         scriptContent: archiveTrust.scriptContent,
         contentHash: archiveTrust.contentHash,
-        previouslyApproved: wasOrcaHookPreviouslyApproved(trust, trustRepoId, 'archive'),
-        versionOnly: usesVersionedOrcaHookTrust(args.repos, trustRepoId),
+        previouslyApproved: wasLanyHookPreviouslyApproved(trust, trustRepoId, 'archive'),
+        versionOnly: usesVersionedLanyHookTrust(args.repos, trustRepoId),
         ...(sharedFolderArchive ? { sharedFolder: sharedFolder ?? null } : {})
       }
     }

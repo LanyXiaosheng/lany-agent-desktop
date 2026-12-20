@@ -1,7 +1,7 @@
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { OrcadManagedStopContext } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import type { LanydManagedStopContext } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 
-export type OrcadOptions = {
+export type LanydOptions = {
   port?: number
   json?: boolean
   noPairing?: boolean
@@ -21,8 +21,8 @@ export type OrcadOptions = {
   webClientRoot?: string
 }
 
-export type OrcadHandle = {
+export type LanydHandle = {
   readiness: ServeReadiness
-  managedStop: OrcadManagedStopContext
+  managedStop: LanydManagedStopContext
   stop(): Promise<void>
 }

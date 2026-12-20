@@ -8,8 +8,8 @@ import { planStartupWithPromptCandidate } from '../../../../../../../shared/agen
 import { tokenizeStartupCommand } from '../../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import * as appEnvironment from '../../../../../../../shared/app-lifecycle/app-environment'
 import { buildWindowsDispatchBriefPointer } from '../../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
-import { ORCA_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../../../shared/orchestration/workers/lany-dispatch-status-prompt'
-import { OrcaRuntimeService } from '../../../../../lany-runtime'
+import { LANY_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../../../shared/orchestration/workers/lany-dispatch-status-prompt'
+import { LanyRuntimeService } from '../../../../../lany-runtime'
 import { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { buildDispatchPreamble } from '../../../../../orchestration/workers/launch/worker-dispatch-preamble'
 import { createWorkerLaunchReceipt } from './launch/worker-launch-preferences'
@@ -152,10 +152,10 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       storeOverrides?: Parameters<typeof makeWindowsStore>[0]
     ): Parameters<typeof resolveWindowsWorkerStartupPrompt>[0]['runtime'] => {
       const store = makeWindowsStore(storeOverrides)
-      const runtime = new OrcaRuntimeService(null)
+      const runtime = new LanyRuntimeService(null)
       vi.spyOn(runtime, 'requireStore').mockReturnValue(
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture supplies only the store methods read by resolveWindowsWorkerStartupPrompt.
-        store as unknown as ReturnType<OrcaRuntimeService['requireStore']>
+        store as unknown as ReturnType<LanyRuntimeService['requireStore']>
       )
       vi.spyOn(runtime, 'showManagedWorktree').mockResolvedValue(
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture supplies the managed worktree fields read by resolveWindowsWorkerStartupPrompt.
@@ -163,16 +163,16 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
           id: 'repo_1::C:\\Users\\alice\\repo',
           repoId: 'repo_1',
           path: storeOverrides?.worktreePath ?? 'C:\\Users\\alice\\repo'
-        } as Awaited<ReturnType<OrcaRuntimeService['showManagedWorktree']>>
+        } as Awaited<ReturnType<LanyRuntimeService['showManagedWorktree']>>
       )
       vi.spyOn(runtime, 'showRepo').mockResolvedValue(
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture supplies the repo fields read by resolveWindowsWorkerStartupPrompt.
-        store.getRepo() as unknown as Awaited<ReturnType<OrcaRuntimeService['showRepo']>>
+        store.getRepo() as unknown as Awaited<ReturnType<LanyRuntimeService['showRepo']>>
       )
       return runtime
     }
 
-    // Fresh native Windows launch for claude (packaged build -> orca, dev build -> lany-dev)
+    // Fresh native Windows launch for claude (packaged build -> lany, dev build -> lany-dev)
     vi.spyOn(appEnvironment, 'hasAppEnvironment').mockReturnValue(true)
     vi.spyOn(appEnvironment, 'getAppEnvironment').mockReturnValue({
       ...appEnvironment.getAppEnvironment(),
@@ -354,7 +354,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       terminalOwnership: 'created'
     })
 
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LanyRuntimeService(null)
     runtime.setOrchestrationDb(db)
     const sentCalls: { prompt: string; leadLine: string | undefined }[] = []
     vi.spyOn(runtime, 'sendTerminalAgentPrompt').mockImplementation(
@@ -423,7 +423,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
     })
     expect(sentCalls).toHaveLength(2)
     expect(sentCalls[1].prompt).toBe(expectedNonWindowsPreamble)
-    expect(sentCalls[1].leadLine).toBe(ORCA_DISPATCH_PROMPT_LEAD_LINE)
+    expect(sentCalls[1].leadLine).toBe(LANY_DISPATCH_PROMPT_LEAD_LINE)
   })
 
   it('skips PTY paste on fresh launch-arg delivery and observes turn start when orchestration brief is fetched', async () => {
@@ -456,7 +456,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       terminalOwnership: 'created'
     })
 
-    const runtime = new OrcaRuntimeService(null)
+    const runtime = new LanyRuntimeService(null)
     runtime.setOrchestrationDb(db)
     const sendSpy = vi.spyOn(runtime, 'sendTerminalAgentPrompt')
     vi.spyOn(runtime, 'getTerminalPromptRequestBinding').mockReturnValue({
@@ -553,7 +553,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
         terminalOwnership: 'created'
       })
 
-      const runtime = new OrcaRuntimeService(null)
+      const runtime = new LanyRuntimeService(null)
       runtime.setOrchestrationDb(db)
       const sendSpy = vi.spyOn(runtime, 'sendTerminalAgentPrompt')
       // Simulate a live mid-turn agent: tui-idle never resolves until aborted.
@@ -585,7 +585,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
         outputSequence: 0,
         status: null
       }
-      // Exercise real OrcaRuntimeWithAgentPromptRequestCorrelation.observeTerminalAgentPrompt (not mocked).
+      // Exercise real LanyRuntimeWithAgentPromptRequestCorrelation.observeTerminalAgentPrompt (not mocked).
       vi.spyOn(
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests spy on the protected activity reader used by real observeTerminalAgentPrompt.
         runtime as unknown as { getAgentPromptActivity: () => typeof activity },

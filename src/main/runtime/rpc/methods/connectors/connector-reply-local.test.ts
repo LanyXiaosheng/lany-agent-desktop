@@ -65,7 +65,7 @@ let db: Database
 let journal: ConnectorReplyJournal
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-local-reply-'))
+  dir = mkdtempSync(join(tmpdir(), 'lany-local-reply-'))
   db = new Database(join(dir, 'journal.db'))
   migrateJournalDomainSchema(db)
   journal = {

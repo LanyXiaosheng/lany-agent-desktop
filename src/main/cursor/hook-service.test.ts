@@ -42,7 +42,7 @@ function buildLegacyPowerShellHook(scriptPath: string, response: string): string
   return wrapWindowsPowerShellEncodedCommand(
     `[Console]::InputEncoding = New-Object System.Text.UTF8Encoding; $OutputEncoding = [Console]::InputEncoding; ${buildWindowsHookPowerShellCommand(
       scriptPath,
-      { ORCA_CURSOR_HOOK_RESPONSE: response },
+      { LANY_CURSOR_HOOK_RESPONSE: response },
       { fallbackStdout: response }
     )}`
   )
@@ -90,7 +90,7 @@ describe('CursorHookService Windows upgrade, refresh, and cleanup', () => {
   let homeDir: string
 
   beforeEach(() => {
-    homeDir = mkdtempSync(join(tmpdir(), 'orca-cursor-win-'))
+    homeDir = mkdtempSync(join(tmpdir(), 'lany-cursor-win-'))
     homedirMock.mockReturnValue(homeDir)
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
   })
@@ -148,9 +148,9 @@ describe('CursorHookService Windows upgrade, refresh, and cleanup', () => {
     expect(coreText).toContain('setlocal DisableDelayedExpansion\r\n')
     expect(wrapperText).toContain('setlocal DisableDelayedExpansion\r\n')
     expect(wrapperText).toContain(
-      '\r\n"%ORCA_CURSOR_HOOK_CORE%"\r\n:missing_core\r\necho {"continue":true}\r\n'
+      '\r\n"%LANY_CURSOR_HOOK_CORE%"\r\n:missing_core\r\necho {"continue":true}\r\n'
     )
-    expect(wrapperText).not.toContain('call "%ORCA_CURSOR_HOOK_CORE%"')
+    expect(wrapperText).not.toContain('call "%LANY_CURSOR_HOOK_CORE%"')
 
     // Deleting the prompt wrapper while the core remains must be repaired on refresh.
     unlinkSync(wrapperPath)
@@ -200,7 +200,7 @@ describe.skipIf(process.platform === 'win32')('CursorHookService remote install'
   let remoteHome: string
 
   beforeEach(() => {
-    remoteHome = mkdtempSync(join(tmpdir(), 'orca-cursor-remote-'))
+    remoteHome = mkdtempSync(join(tmpdir(), 'lany-cursor-remote-'))
   })
 
   afterEach(() => {

@@ -28,10 +28,10 @@ async function commitFile(cwd: string, content: string): Promise<void> {
 
 beforeEach(async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
-  root = await realpath(await mkdtemp(join(tmpdir(), 'orca-merge-proof-memo-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'lany-merge-proof-memo-')))
   git(root, ['init', '-q'])
   git(root, ['config', 'user.name', 'Lany Agent Test'])
-  git(root, ['config', 'user.email', 'orca@example.invalid'])
+  git(root, ['config', 'user.email', 'lany@example.invalid'])
   await commitFile(root, 'base')
   git(root, ['branch', '-M', 'main'])
   git(root, ['checkout', '-qb', 'feature'])

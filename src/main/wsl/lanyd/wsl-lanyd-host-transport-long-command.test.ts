@@ -1,10 +1,10 @@
 import { spawn as spawnChild } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
-import type { PipedProcessSpawner } from '@orca/process-host/process-spec'
+import type { PipedProcessSpawner } from '@lany/process-host/process-spec'
 import { MAX_COMMAND_LINE_CHARS } from '../../../shared/shell/launch/windows-command-line-budget'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {
-  createWslOrcadHostTransport,
+  createWslLanydHostTransport,
   WSL_STDIN_COMMAND_ARGV0,
   WSL_STDIN_COMMAND_SCRIPT
 } from './wsl-lanyd-host-transport'
@@ -22,7 +22,7 @@ function transportRecordingCommandLines(lines: string[][], commandLoops = false)
     const guest = args.slice(args.indexOf('--exec') + 1)
     return spawnChild(guest[0], guest.slice(1), { stdio: 'pipe' })
   }
-  return createWslOrcadHostTransport({
+  return createWslLanydHostTransport({
     target: { kind: 'wsl', id: 'wsl:Ubuntu', distro: 'Ubuntu', label: 'Ubuntu' },
     spawn,
     user: null,
@@ -66,7 +66,7 @@ describeOnPosix('WSL host transport commands past the Windows command-line limit
         ['-e', 'process.stderr.write("wsl failed to start"); process.exit(3)'],
         { stdio: 'pipe' }
       )
-    const transport = createWslOrcadHostTransport({
+    const transport = createWslLanydHostTransport({
       target: { kind: 'wsl', id: 'wsl:Ubuntu', distro: 'Ubuntu', label: 'Ubuntu' },
       spawn,
       user: null,
@@ -154,7 +154,7 @@ describeOnPosix('WSL host transport stop fence at spawn', () => {
         note({ kind: 'stopped', distro: 'Ubuntu' })
         return spawnChild(process.execPath, ['-e', 'process.exit(1)'], { stdio: 'pipe' })
       }
-      const base = createWslOrcadHostTransport({
+      const base = createWslLanydHostTransport({
         target: { kind: 'wsl', id: 'wsl:Ubuntu', distro: 'Ubuntu', label: 'Ubuntu' },
         spawn,
         user: null
@@ -166,7 +166,7 @@ describeOnPosix('WSL host transport stop fence at spawn', () => {
         )
         // Only the loop started; no second wsl.exe could boot the stopped distro again.
         expect(spawned).toHaveLength(1)
-        expect(spawned[0]).toContain('orca-wsl-exec-loop')
+        expect(spawned[0]).toContain('lany-wsl-exec-loop')
       } finally {
         fence.dispose()
         base.dispose()
@@ -181,7 +181,7 @@ describeOnPosix('WSL host transport stop fence at spawn', () => {
       return () => {}
     })
     const spawned: string[][] = []
-    const base = createWslOrcadHostTransport({
+    const base = createWslLanydHostTransport({
       target: { kind: 'wsl', id: 'wsl:Ubuntu', distro: 'Ubuntu', label: 'Ubuntu' },
       spawn: (spec) => {
         spawned.push([...(spec.args ?? [])])

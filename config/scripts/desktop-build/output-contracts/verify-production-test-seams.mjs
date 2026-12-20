@@ -131,12 +131,12 @@ function runNodeScript(root, scriptRelativePath, env = process.env) {
   })
 }
 
-function verifyAllTargets(root, orcadPath) {
+function verifyAllTargets(root, lanydPath) {
   const targets = [
     { path: join(root, 'out', 'main'), label: 'out/main' },
     { path: join(root, 'out', 'preload'), label: 'out/preload', checkPreloadFold: true },
     { path: join(root, 'out', 'renderer'), label: 'out/renderer' },
-    { path: orcadPath, label: 'lanyd server bundle' }
+    { path: lanydPath, label: 'lanyd server bundle' }
   ]
   const failures = []
   for (const target of targets) {
@@ -156,7 +156,7 @@ function verifyAllTargets(root, orcadPath) {
 
 async function buildAndVerifyAll(root) {
   const cleanEnv = { ...process.env }
-  delete cleanEnv.ORCA_E2E_BUILD
+  delete cleanEnv.LANY_E2E_BUILD
   delete cleanEnv.VITE_EXPOSE_STORE
 
   runNodeScript(
@@ -170,10 +170,10 @@ async function buildAndVerifyAll(root) {
     cleanEnv
   )
 
-  const tempOrcadDir = mkdtempSync(join(tmpdir(), 'orca-prod-seams-lanyd-'))
+  const tempLanydDir = mkdtempSync(join(tmpdir(), 'lany-prod-seams-lanyd-'))
   try {
-    const orcadOutfile = join(tempOrcadDir, 'lanyd.js')
-    const orcadBuildModule = pathToFileURL(
+    const lanydOutfile = join(tempLanydDir, 'lanyd.js')
+    const lanydBuildModule = pathToFileURL(
       join(root, 'config/scripts/lanyd-distribution/server-bundle/lanyd-entry-build.mjs')
     ).href
     execFileSync(
@@ -182,13 +182,13 @@ async function buildAndVerifyAll(root) {
         '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
         '--input-type=module',
         '-e',
-        `const { buildOrcadEntry } = await import(${JSON.stringify(orcadBuildModule)}); await buildOrcadEntry(${JSON.stringify(orcadOutfile)});`
+        `const { buildLanydEntry } = await import(${JSON.stringify(lanydBuildModule)}); await buildLanydEntry(${JSON.stringify(lanydOutfile)});`
       ],
       { cwd: root, stdio: 'inherit', env: cleanEnv }
     )
-    verifyAllTargets(root, orcadOutfile)
+    verifyAllTargets(root, lanydOutfile)
   } finally {
-    rmSync(tempOrcadDir, { recursive: true, force: true })
+    rmSync(tempLanydDir, { recursive: true, force: true })
   }
 }
 
@@ -204,8 +204,8 @@ async function main() {
     await buildAndVerifyAll(root)
     return
   }
-  const orcadPath = argumentValue(argv, '--lanyd') ?? join(root, 'out', 'lanyd', 'lanyd.js')
-  verifyAllTargets(root, resolve(root, orcadPath))
+  const lanydPath = argumentValue(argv, '--lanyd') ?? join(root, 'out', 'lanyd', 'lanyd.js')
+  verifyAllTargets(root, resolve(root, lanydPath))
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

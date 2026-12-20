@@ -14,26 +14,32 @@ import {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  useAppStore.setState({ orcaProfileAuthStatus: null })
+  useAppStore.setState({ lanyProfileAuthStatus: null })
 })
 
 describe('validateBotHostApprovalUrl', () => {
   it('accepts production Lany Agent Cloud approval pages by default and when configured', () => {
-    expect(validateBotHostApprovalUrl('https://login.onorca.dev/device?code=ABCD-1234')).toEqual({
+    expect(
+      validateBotHostApprovalUrl('https://login.lanyxiaosheng.com/device?code=ABCD-1234')
+    ).toEqual({
       ok: true
     })
-    expect(validateBotHostApprovalUrl('https://login.onorca.dev/approve')).toEqual({ ok: true })
+    expect(validateBotHostApprovalUrl('https://login.lanyxiaosheng.com/approve')).toEqual({
+      ok: true
+    })
 
     useAppStore.setState({
-      orcaProfileAuthStatus: {
+      lanyProfileAuthStatus: {
         activeProfileId: 'local-default',
         configured: true,
-        signInOrigin: 'https://login.onorca.dev',
+        signInOrigin: 'https://login.lanyxiaosheng.com',
         state: 'local',
         persistence: 'none'
       }
     })
-    expect(validateBotHostApprovalUrl('https://login.onorca.dev/device?code=ABCD-1234')).toEqual({
+    expect(
+      validateBotHostApprovalUrl('https://login.lanyxiaosheng.com/device?code=ABCD-1234')
+    ).toEqual({
       ok: true
     })
   })
@@ -42,24 +48,25 @@ describe('validateBotHostApprovalUrl', () => {
     const openUrl = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('api', { shell: { openUrl } })
     useAppStore.setState({
-      orcaProfileAuthStatus: {
+      lanyProfileAuthStatus: {
         activeProfileId: 'local-default',
         configured: true,
-        signInOrigin: 'https://auth-staging.onorca.dev',
+        signInOrigin: 'https://auth-staging.lanyxiaosheng.com',
         state: 'local',
         persistence: 'none'
       }
     })
-    const stagingUrl = 'https://auth-staging.onorca.dev/v1/server-sign-in/verify?request=req-1'
+    const stagingUrl =
+      'https://auth-staging.lanyxiaosheng.com/v1/server-sign-in/verify?request=req-1'
     expect(validateBotHostApprovalUrl(stagingUrl)).toEqual({ ok: true })
-    expect(validateBotHostApprovalUrl('https://login.onorca.dev/device?code=ABCD-1234').ok).toBe(
-      false
-    )
-    expect(validateBotHostApprovalUrl('http://auth-staging.onorca.dev/v1/server-sign-in').ok).toBe(
-      false
-    )
     expect(
-      validateBotHostApprovalUrl('https://user@auth-staging.onorca.dev/v1/server-sign-in').ok
+      validateBotHostApprovalUrl('https://login.lanyxiaosheng.com/device?code=ABCD-1234').ok
+    ).toBe(false)
+    expect(
+      validateBotHostApprovalUrl('http://auth-staging.lanyxiaosheng.com/v1/server-sign-in').ok
+    ).toBe(false)
+    expect(
+      validateBotHostApprovalUrl('https://user@auth-staging.lanyxiaosheng.com/v1/server-sign-in').ok
     ).toBe(false)
 
     const action = await resolveWaitingSignInPrompt(
@@ -85,13 +92,13 @@ describe('validateBotHostApprovalUrl', () => {
   })
 
   it('refuses non-Lany Agent or spoofed URLs under both default and configured origins', () => {
-    for (const configuredOrigin of [undefined, 'https://auth-staging.onorca.dev']) {
+    for (const configuredOrigin of [undefined, 'https://auth-staging.lanyxiaosheng.com']) {
       for (const hostileUrl of [
-        'http://login.onorca.dev/device?code=ABCD-1234',
-        'https://login.onorca.dev@evil.example/device',
-        'https://login.onorca.dev.evil.example/device',
-        'https://auth-staging.onorca.dev.evil.example/device',
-        'https://evil.example/https://login.onorca.dev/device',
+        'http://login.lanyxiaosheng.com/device?code=ABCD-1234',
+        'https://login.lanyxiaosheng.com@evil.example/device',
+        'https://login.lanyxiaosheng.com.evil.example/device',
+        'https://auth-staging.lanyxiaosheng.com.evil.example/device',
+        'https://evil.example/https://login.lanyxiaosheng.com/device',
         'javascript:alert(1)',
         'file:///C:/Windows/System32/calc.exe',
         ''
@@ -142,7 +149,7 @@ describe('remote host Lany Agent Cloud approval browser routing', () => {
   it('opens Lany Agent Cloud approval links in the desktop browser for SSH and headless hosts and blocks hostile origins', async () => {
     const openUrl = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('api', { shell: { openUrl } })
-    const approvalUrl = 'https://login.onorca.dev/device?code=ABCD-1234'
+    const approvalUrl = 'https://login.lanyxiaosheng.com/device?code=ABCD-1234'
 
     for (const hostId of ['runtime:ubuntu-ssh', 'runtime:headless-linux'] as const) {
       openUrl.mockClear()
@@ -178,7 +185,7 @@ describe('remote host Lany Agent Cloud approval browser routing', () => {
   it('fails the prompt instead of marking it opened when shell.openUrl rejects', async () => {
     const openUrl = vi.fn().mockRejectedValue(new Error('No browser'))
     vi.stubGlobal('api', { shell: { openUrl } })
-    const approvalUrl = 'https://login.onorca.dev/device?code=ABCD-1234'
+    const approvalUrl = 'https://login.lanyxiaosheng.com/device?code=ABCD-1234'
 
     const openResult = await openBotHostApprovalPage(approvalUrl)
     expect(openResult.ok).toBe(false)
@@ -207,19 +214,20 @@ describe('remote host Lany Agent Cloud approval browser routing', () => {
     })
   })
 
-  it('loads the configured staging origin when orcaProfileAuthStatus is still null at startup', async () => {
+  it('loads the configured staging origin when lanyProfileAuthStatus is still null at startup', async () => {
     const openUrl = vi.fn().mockResolvedValue(undefined)
     const authStatus = vi.fn().mockResolvedValue({
       activeProfileId: 'local-default',
       configured: true,
-      signInOrigin: 'https://auth-staging.onorca.dev',
+      signInOrigin: 'https://auth-staging.lanyxiaosheng.com',
       state: 'local',
       persistence: 'none'
     })
-    vi.stubGlobal('api', { shell: { openUrl }, orcaProfiles: { authStatus } })
-    useAppStore.setState({ orcaProfileAuthStatus: null })
+    vi.stubGlobal('api', { shell: { openUrl }, lanyProfiles: { authStatus } })
+    useAppStore.setState({ lanyProfileAuthStatus: null })
 
-    const stagingUrl = 'https://auth-staging.onorca.dev/v1/server-sign-in/verify?request=req-boot'
+    const stagingUrl =
+      'https://auth-staging.lanyxiaosheng.com/v1/server-sign-in/verify?request=req-boot'
     const action = await resolveWaitingSignInPrompt(
       'runtime:headless-linux',
       {
@@ -241,8 +249,8 @@ describe('remote host Lany Agent Cloud approval browser routing', () => {
     expect(authStatus).toHaveBeenCalledTimes(1)
     expect(action.kind).toBe('show')
     expect(openUrl).toHaveBeenCalledWith(stagingUrl)
-    expect(useAppStore.getState().orcaProfileAuthStatus?.signInOrigin).toBe(
-      'https://auth-staging.onorca.dev'
+    expect(useAppStore.getState().lanyProfileAuthStatus?.signInOrigin).toBe(
+      'https://auth-staging.lanyxiaosheng.com'
     )
 
     openUrl.mockClear()
@@ -253,7 +261,7 @@ describe('remote host Lany Agent Cloud approval browser routing', () => {
 
   it('ignores a stale browser-open rejection when a newer start reused the same flowId', async () => {
     const hostId = 'runtime:shared-flow-host' as const
-    const approvalUrl = 'https://login.onorca.dev/device?code=ABCD-1234'
+    const approvalUrl = 'https://login.lanyxiaosheng.com/device?code=ABCD-1234'
     const waitingFlow = {
       flowId: 'shared-flow-1',
       provider: 'sign-in' as const,
@@ -281,14 +289,14 @@ describe('remote host Lany Agent Cloud approval browser routing', () => {
         if (req.method === 'status.get') {
           return createCompatibleRuntimeStatusResponse('shared-flow-host')
         }
-        if (req.method === 'orcaAccount.signIn.start') {
+        if (req.method === 'lanyAccount.signIn.start') {
           return { id: '1', ok: true, result: waitingFlow }
         }
-        if (req.method === 'orcaAccount.signIn.wait') {
+        if (req.method === 'lanyAccount.signIn.wait') {
           await waitCall.promise
           return { id: '2', ok: true, result: { ...waitingFlow, revision: 3, phase: 'cancelled' } }
         }
-        if (req.method === 'orcaAccount.signIn.cancel') {
+        if (req.method === 'lanyAccount.signIn.cancel') {
           if (req.params?.flowId) {
             cancelledFlows.push(req.params.flowId)
           }
@@ -306,10 +314,10 @@ describe('remote host Lany Agent Cloud approval browser routing', () => {
       }
     })
     useAppStore.setState({
-      orcaProfileAuthStatus: {
+      lanyProfileAuthStatus: {
         activeProfileId: 'local-default',
         configured: true,
-        signInOrigin: 'https://login.onorca.dev',
+        signInOrigin: 'https://login.lanyxiaosheng.com',
         state: 'local',
         persistence: 'none'
       }
@@ -322,7 +330,7 @@ describe('remote host Lany Agent Cloud approval browser routing', () => {
     await vi.waitFor(() => expect(openUrl).toHaveBeenCalledTimes(2))
     await vi.waitFor(() =>
       expect(call).toHaveBeenCalledWith(
-        expect.objectContaining({ method: 'orcaAccount.signIn.wait' })
+        expect.objectContaining({ method: 'lanyAccount.signIn.wait' })
       )
     )
 

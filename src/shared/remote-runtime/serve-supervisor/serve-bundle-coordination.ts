@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto'
 import { dirname, join, win32 } from 'node:path'
 
 /** launchd label prefix `lany serve service install` writes; only those supervisors register. */
-export const SERVE_LAUNCHD_LABEL_PREFIX = 'com.stablyai.orca.serve'
+export const SERVE_LAUNCHD_LABEL_PREFIX = 'com.lany.agent.serve'
 export const SERVE_COORDINATION_PROTOCOL = 1
 /** lanyd restarts its own browser helper; under the serve prefix so older installers park it too. */
-export const ORCAD_BROWSER_PARK_LABEL = `${SERVE_LAUNCHD_LABEL_PREFIX}.lanyd-browser`
+export const LANYD_BROWSER_PARK_LABEL = `${SERVE_LAUNCHD_LABEL_PREFIX}.lanyd-browser`
 /** A registration this stale belongs to a supervisor that is gone or wedged. */
 export const SERVE_SUPERVISOR_HEARTBEAT_STALE_MS = 15_000
 export const SERVE_SUPERVISOR_HEARTBEAT_MS = 3_000
@@ -46,7 +46,7 @@ export function macAppBundleOf(executable: string): string | null {
 
 /** Electron's default macOS userData base, shared by every profile of one user. */
 export function macCoordinationRoot(homeDir: string): string {
-  return join(homeDir, 'Library', 'Application Support', 'orca')
+  return join(homeDir, 'Library', 'Application Support', 'lany')
 }
 
 export function bundleCoordinationDir(realBundlePath: string, macUserDataRoot: string): string {
@@ -194,7 +194,7 @@ export function windowsLocalAppDataRoot(
 }
 
 export function windowsInstallLockPath(localAppDataRoot: string): string {
-  return join(localAppDataRoot, 'Orca', 'install.lock')
+  return join(localAppDataRoot, 'Lany', 'install.lock')
 }
 
 /** Pure ASCII PID written by NSIS; reject empty or malformed contents so stale bytes never hold. */

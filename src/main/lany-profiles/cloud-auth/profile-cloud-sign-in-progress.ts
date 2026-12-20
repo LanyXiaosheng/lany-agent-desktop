@@ -1,12 +1,12 @@
-import type { OrcaCloudSignInProgress } from '../../../shared/lany-profiles/lany-profiles'
+import type { LanyCloudSignInProgress } from '../../../shared/lany-profiles/lany-profiles'
 
-type ProgressListener = (progress: OrcaCloudSignInProgress | null) => void
+type ProgressListener = (progress: LanyCloudSignInProgress | null) => void
 
 // Only the newest attempt owns progress; late updates from older attempts are ignored.
 let current: { attempt: number; link: string | null; cancel: () => void } | null = null
 const listeners = new Set<ProgressListener>()
 
-function snapshot(): OrcaCloudSignInProgress | null {
+function snapshot(): LanyCloudSignInProgress | null {
   return current ? { link: current.link } : null
 }
 
@@ -17,38 +17,38 @@ function update(next: typeof current): void {
     try {
       listener(progress)
     } catch (error) {
-      console.warn('[orca-profiles] Sign-in progress listener failed:', error)
+      console.warn('[lany-profiles] Sign-in progress listener failed:', error)
     }
   }
 }
 
-export function getOrcaCloudSignInProgress(): OrcaCloudSignInProgress | null {
+export function getLanyCloudSignInProgress(): LanyCloudSignInProgress | null {
   return snapshot()
 }
 
-export function onOrcaCloudSignInProgressChanged(listener: ProgressListener): () => void {
+export function onLanyCloudSignInProgressChanged(listener: ProgressListener): () => void {
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
   }
 }
 
-export function startOrcaCloudSignInProgress(attempt: number, cancel: () => void): void {
+export function startLanyCloudSignInProgress(attempt: number, cancel: () => void): void {
   update({ attempt, link: null, cancel })
 }
 
-export function setOrcaCloudSignInLink(attempt: number, link: string | null): void {
+export function setLanyCloudSignInLink(attempt: number, link: string | null): void {
   if (current?.attempt === attempt && current.link !== link) {
     update({ ...current, link })
   }
 }
 
-export function endOrcaCloudSignInProgress(attempt?: number): void {
+export function endLanyCloudSignInProgress(attempt?: number): void {
   if (current && (attempt === undefined || current.attempt === attempt)) {
     update(null)
   }
 }
 
-export function cancelOrcaCloudSignIn(): void {
+export function cancelLanyCloudSignIn(): void {
   current?.cancel()
 }

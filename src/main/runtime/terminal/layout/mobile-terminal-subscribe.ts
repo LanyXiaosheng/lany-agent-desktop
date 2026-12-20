@@ -1,10 +1,10 @@
-import { OrcaRuntimeWithApplyLayout } from './terminal-layout-application'
+import { LanyRuntimeWithApplyLayout } from './terminal-layout-application'
 
 export type MobileSubscribeOptions = {
   intent?: 'user'
 }
 
-export abstract class OrcaRuntimeWithHandleMobileSubscribe extends OrcaRuntimeWithApplyLayout {
+export abstract class LanyRuntimeWithHandleMobileSubscribe extends LanyRuntimeWithApplyLayout {
   protected abstract handleMobileSubscribeInternal(
     ptyId: string,
     clientId: string,

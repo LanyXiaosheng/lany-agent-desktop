@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
-import type { OrcaProfileSummary } from '../../../shared/lany-profiles/lany-profiles'
+import type { LanyCloudSession } from '../cloud-session/profile-cloud-session-store'
+import type { LanyProfileSummary } from '../../../shared/lany-profiles/lany-profiles'
 
 const state = vi.hoisted(
   (): {
-    session: OrcaCloudSession | null
-    profile: OrcaProfileSummary | null
+    session: LanyCloudSession | null
+    profile: LanyProfileSummary | null
   } => ({
     session: null,
     profile: null
@@ -13,7 +13,7 @@ const state = vi.hoisted(
 )
 
 vi.mock('../profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({
+  ensureActiveLanyProfile: () => ({
     profile: state.profile,
     index: { schemaVersion: 1, activeProfileId: state.profile?.id ?? 'p1', profiles: [] }
   })
@@ -33,8 +33,8 @@ vi.mock('../cloud-session/profile-cloud-session-owner', () => ({
 import { setMainHttpClient } from '../../network/http-client'
 import { installFakeAppEnvironment } from '../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import {
-  previewCurrentOrcaAccountDeletion,
-  startCurrentOrcaAccountDeletion
+  previewCurrentLanyAccountDeletion,
+  startCurrentLanyAccountDeletion
 } from './account-deletion-service'
 
 const FIXED_NOW_MS = 1_700_000_000_000
@@ -86,11 +86,11 @@ describe('account-deletion-service', () => {
       init?.method === 'POST' ? jsonReply(202, { status: 'deleting' }) : jsonReply(429, {})
     )
     setMainHttpClient({ fetch: sessionFetch, proxySession: () => null })
-    await expect(previewCurrentOrcaAccountDeletion('/tmp/orca')).resolves.toEqual({
+    await expect(previewCurrentLanyAccountDeletion('/tmp/lany')).resolves.toEqual({
       status: 'rate-limited'
     })
     await expect(
-      startCurrentOrcaAccountDeletion('/tmp/orca', 'jane@example.com', 'usr_1')
+      startCurrentLanyAccountDeletion('/tmp/lany', 'jane@example.com', 'usr_1')
     ).resolves.toEqual({ status: 'deleting' })
     expect(sessionFetch.mock.calls.map(([url, init]) => [url, init?.credentials])).toEqual([
       [expect.stringContaining('/v1/desktop/account/deletion'), 'omit'],
@@ -114,7 +114,7 @@ describe('account-deletion-service', () => {
         }
       })
     )
-    await expect(previewCurrentOrcaAccountDeletion('/tmp/orca', okFetch)).resolves.toEqual({
+    await expect(previewCurrentLanyAccountDeletion('/tmp/lany', okFetch)).resolves.toEqual({
       status: 'ok',
       preview: {
         email: 'jane@example.com',
@@ -125,12 +125,12 @@ describe('account-deletion-service', () => {
     })
 
     const limitedFetch = vi.fn<typeof fetch>(async () => jsonReply(429, { error: 'rate_limited' }))
-    await expect(previewCurrentOrcaAccountDeletion('/tmp/orca', limitedFetch)).resolves.toEqual({
+    await expect(previewCurrentLanyAccountDeletion('/tmp/lany', limitedFetch)).resolves.toEqual({
       status: 'rate-limited'
     })
 
     state.session = null
-    await expect(previewCurrentOrcaAccountDeletion('/tmp/orca', okFetch)).resolves.toEqual({
+    await expect(previewCurrentLanyAccountDeletion('/tmp/lany', okFetch)).resolves.toEqual({
       status: 'reconnect-required'
     })
   })
@@ -138,7 +138,7 @@ describe('account-deletion-service', () => {
   it('attaches stored refreshToken and maps 202 deleting and started_with_problem', async () => {
     const deletingFetch = vi.fn<typeof fetch>(async () => jsonReply(202, { status: 'deleting' }))
     await expect(
-      startCurrentOrcaAccountDeletion('/tmp/orca', 'jane@example.com', 'usr_1', deletingFetch)
+      startCurrentLanyAccountDeletion('/tmp/lany', 'jane@example.com', 'usr_1', deletingFetch)
     ).resolves.toEqual({ status: 'deleting' })
     expect(JSON.parse(String(deletingFetch.mock.calls[0][1]?.body))).toEqual({
       email: 'jane@example.com',
@@ -149,7 +149,7 @@ describe('account-deletion-service', () => {
       jsonReply(202, { status: 'started_with_problem' })
     )
     await expect(
-      startCurrentOrcaAccountDeletion('/tmp/orca', 'jane@example.com', 'usr_1', problemFetch)
+      startCurrentLanyAccountDeletion('/tmp/lany', 'jane@example.com', 'usr_1', problemFetch)
     ).resolves.toEqual({ status: 'started_with_problem' })
   })
 
@@ -158,12 +158,12 @@ describe('account-deletion-service', () => {
       jsonReply(409, { error: 'blocked', blockerReason: 'team' })
     )
     await expect(
-      startCurrentOrcaAccountDeletion('/tmp/orca', 'jane@example.com', 'usr_1', blockedFetch)
+      startCurrentLanyAccountDeletion('/tmp/lany', 'jane@example.com', 'usr_1', blockedFetch)
     ).resolves.toEqual({ status: 'blocked', blockerReason: 'team' })
 
     const frozenFetch = vi.fn<typeof fetch>(async () => jsonReply(409, { error: 'already_frozen' }))
     await expect(
-      startCurrentOrcaAccountDeletion('/tmp/orca', 'jane@example.com', 'usr_1', frozenFetch)
+      startCurrentLanyAccountDeletion('/tmp/lany', 'jane@example.com', 'usr_1', frozenFetch)
     ).resolves.toEqual({
       status: 'failed',
       error: 'already_frozen',
@@ -174,7 +174,7 @@ describe('account-deletion-service', () => {
       jsonReply(401, { error: 'invalid_grant' })
     )
     await expect(
-      startCurrentOrcaAccountDeletion('/tmp/orca', 'jane@example.com', 'usr_1', invalidGrantFetch)
+      startCurrentLanyAccountDeletion('/tmp/lany', 'jane@example.com', 'usr_1', invalidGrantFetch)
     ).resolves.toEqual({
       status: 'failed',
       error: 'invalid_grant',
@@ -201,7 +201,7 @@ describe('account-deletion-service', () => {
 
     const fetchMock = vi.fn<typeof fetch>(async () => jsonReply(202, { status: 'deleting' }))
     await expect(
-      startCurrentOrcaAccountDeletion('/tmp/orca', 'jane@example.com', 'usr_1', fetchMock)
+      startCurrentLanyAccountDeletion('/tmp/lany', 'jane@example.com', 'usr_1', fetchMock)
     ).resolves.toEqual({
       status: 'failed',
       error: 'reconnect_required',
@@ -210,7 +210,7 @@ describe('account-deletion-service', () => {
     expect(fetchMock).not.toHaveBeenCalled()
 
     await expect(
-      startCurrentOrcaAccountDeletion('/tmp/orca', 'jane@example.com', '   ', fetchMock)
+      startCurrentLanyAccountDeletion('/tmp/lany', 'jane@example.com', '   ', fetchMock)
     ).resolves.toEqual({
       status: 'failed',
       error: 'reconnect_required',
@@ -224,7 +224,7 @@ describe('account-deletion-service', () => {
       throw new Error('network_timeout')
     })
     await expect(
-      startCurrentOrcaAccountDeletion('/tmp/orca', 'jane@example.com', 'usr_1', droppedFetch)
+      startCurrentLanyAccountDeletion('/tmp/lany', 'jane@example.com', 'usr_1', droppedFetch)
     ).resolves.toEqual({
       status: 'failed',
       error: 'network_timeout',
@@ -239,10 +239,10 @@ describe('account-deletion-service', () => {
         })
     )
     await expect(
-      startCurrentOrcaAccountDeletion('/tmp/orca', 'jane@example.com', 'usr_1', infra502Fetch)
+      startCurrentLanyAccountDeletion('/tmp/lany', 'jane@example.com', 'usr_1', infra502Fetch)
     ).resolves.toEqual({
       status: 'failed',
-      error: 'orca_cloud_request_failed_502',
+      error: 'lany_cloud_request_failed_502',
       errorCode: 'unknown_outcome'
     })
 
@@ -250,8 +250,8 @@ describe('account-deletion-service', () => {
       jsonReply(502, { error: 'upstream_error' })
     )
     await expect(
-      startCurrentOrcaAccountDeletion(
-        '/tmp/orca',
+      startCurrentLanyAccountDeletion(
+        '/tmp/lany',
         'jane@example.com',
         'usr_1',
         authUpstreamErrorFetch

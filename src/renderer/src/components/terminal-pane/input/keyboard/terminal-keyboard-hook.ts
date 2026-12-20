@@ -39,7 +39,7 @@ export function useTerminalKeyboardShortcuts({
   macOptionAsAltRef,
   paneKittyKeyboardModesRef,
   keybindings,
-  terminalShortcutPolicy = 'orca-first'
+  terminalShortcutPolicy = 'lany-first'
 }: KeyboardHandlersDeps): void {
   useEffect(() => {
     if (!isActive) {

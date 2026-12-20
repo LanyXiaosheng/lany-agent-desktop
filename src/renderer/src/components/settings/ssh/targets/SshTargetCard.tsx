@@ -114,7 +114,7 @@ export function SshTargetCard({
     ? `${target.username}@${target.host}:${target.port}`
     : `${target.host}:${target.port}`
   const keyName = sshIdentityFileName(target.identityFile)
-  const servedByOrcaServer =
+  const servedByLanyServer =
     isManagedServerSshHost(target) || state?.managedServer?.kind === 'managed'
 
   const handleCardRef = useCallback((node: HTMLDivElement | null): void => {
@@ -227,9 +227,9 @@ export function SshTargetCard({
           <span className="min-w-0 max-w-full text-sm font-medium">
             <TruncatedSidebarLabel text={target.label} tooltipSide="top" tooltipSideOffset={4} />
           </span>
-          {servedByOrcaServer ? (
+          {servedByLanyServer ? (
             <Badge variant="hostContext" className="self-center">
-              {t('auto.components.settings.SshTargetCard.orcaServer', 'Lany Agent server')}
+              {t('auto.components.settings.SshTargetCard.lanyServer', 'Lany Agent server')}
             </Badge>
           ) : null}
           {/* Keep the separator outside monospace spans so its width stays compact. */}

@@ -17,7 +17,7 @@ import {
   readPersistedState
 } from '../../../persistence/persistence-test-harness'
 import type { StructuredSessionTurnOutcome } from '../../orchestration/turn-delivery/send-agent-turn'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import { RpcDispatcher } from '../dispatcher'
 import { DESKTOP_RPC_CALLER, LOCAL_CLI_RPC_CALLER } from '../callers/rpc-caller-identity'
 import type { RpcDispatchStreamingOptions } from '../dispatch/dispatcher-stream-options'
@@ -63,7 +63,7 @@ const template = { ...create, fromTemplate: { id: 'ci-failures', skills: ['ci-fa
 
 let root: string
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-paired-offer-'))
+  root = mkdtempSync(join(tmpdir(), 'lany-paired-offer-'))
   installFakeAppEnvironment({ getPath: () => root })
   sendToChat.mockReset().mockResolvedValue(admitted)
 })
@@ -76,7 +76,7 @@ function host(role: 'source' | 'destination', filesystem = localBotHomeFilesyste
   const dir = join(root, role)
   const home = join(dir, 'Bots')
   const store = createSqliteTestStore(Store, { dataFile: join(dir, 'lany-data.json') })
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LanyRuntimeService(store)
   const id = role === 'source' ? SOURCE_ID : DESTINATION_ID
   vi.spyOn(runtime, 'readStoreInstallationId').mockResolvedValue(id)
   const createFolderWorkspace = vi.fn(

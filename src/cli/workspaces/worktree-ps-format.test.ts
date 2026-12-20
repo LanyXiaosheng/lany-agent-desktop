@@ -35,7 +35,7 @@ function psRow(
   return {
     worktreeId: `repo1::${path}`,
     repoId: 'repo1',
-    repo: 'orca',
+    repo: 'lany',
     path,
     branch: 'feature',
     isArchived: false,
@@ -108,16 +108,16 @@ it('counts a spaced-path workspace in the bot first look from the real ps text',
 it('counts a Windows-path workspace in the bot first look from the real ps text', () => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
   for (const name of [
-    'ORCA_CLI_WSL_DISTRO',
-    'ORCA_TERMINAL_WINDOWS_SHELL',
-    'ORCA_WINDOWS_SHELL',
+    'LANY_CLI_WSL_DISTRO',
+    'LANY_TERMINAL_WINDOWS_SHELL',
+    'LANY_WINDOWS_SHELL',
     'MSYSTEM',
     'PROMPT'
   ]) {
     vi.stubEnv(name, '')
   }
-  const output = psText(psRow('C:\\Users\\me\\orca', { agents: [AGENT] }))
+  const output = psText(psRow('C:\\Users\\me\\lany', { agents: [AGENT] }))
 
-  expect(output.split('\n')).toContain('--worktree "id:repo1::C:\\Users\\me\\orca"')
+  expect(output.split('\n')).toContain('--worktree "id:repo1::C:\\Users\\me\\lany"')
   expect(firstLookWorkspaceCount(output)).toBe(1)
 })

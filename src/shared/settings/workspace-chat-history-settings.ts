@@ -1,7 +1,7 @@
 /** What workspace cleanup deletes once a workspace's folder is gone. Absent means off for each. */
 export type WorkspaceChatHistorySettings = {
   /** Lany Agent's own chats; seeded on only for new profiles, so existing users keep their choice. */
-  deleteOrcaChatsWithWorkspace?: boolean
+  deleteLanyChatsWithWorkspace?: boolean
   /** Claude Code and Codex transcripts. */
   deleteAgentTranscriptsWithWorkspace?: boolean
   /** The older combined switch, which older builds and hosts read: kept true only while both are on. */
@@ -20,29 +20,29 @@ export function chatHistoryDeletionUpdates(
   const names = (key: keyof WorkspaceChatHistorySettings): boolean => key in updates
   if (
     !names('deleteChatHistoryWithWorkspace') &&
-    !names('deleteOrcaChatsWithWorkspace') &&
+    !names('deleteLanyChatsWithWorkspace') &&
     !names('deleteAgentTranscriptsWithWorkspace')
   ) {
     return {}
   }
   const mirrored =
-    names('deleteOrcaChatsWithWorkspace') &&
+    names('deleteLanyChatsWithWorkspace') &&
     names('deleteAgentTranscriptsWithWorkspace') &&
     (updates.deleteChatHistoryWithWorkspace === true) ===
-      (updates.deleteOrcaChatsWithWorkspace === true &&
+      (updates.deleteLanyChatsWithWorkspace === true &&
         updates.deleteAgentTranscriptsWithWorkspace === true)
   // Otherwise a combined value is an older client's toggle, even beside parts it echoed back stale.
   const legacy = names('deleteChatHistoryWithWorkspace') && !mirrored
   const both = legacy ? updates.deleteChatHistoryWithWorkspace === true : undefined
-  const orca =
-    both ?? (updates.deleteOrcaChatsWithWorkspace ?? current.deleteOrcaChatsWithWorkspace) === true
+  const lany =
+    both ?? (updates.deleteLanyChatsWithWorkspace ?? current.deleteLanyChatsWithWorkspace) === true
   const transcripts =
     both ??
     (updates.deleteAgentTranscriptsWithWorkspace ?? current.deleteAgentTranscriptsWithWorkspace) ===
       true
   return {
-    deleteOrcaChatsWithWorkspace: orca,
+    deleteLanyChatsWithWorkspace: lany,
     deleteAgentTranscriptsWithWorkspace: transcripts,
-    deleteChatHistoryWithWorkspace: orca && transcripts
+    deleteChatHistoryWithWorkspace: lany && transcripts
   }
 }

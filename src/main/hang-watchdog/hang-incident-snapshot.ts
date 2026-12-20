@@ -60,8 +60,8 @@ export async function readMacPressure(
     return null
   }
   const worker = spawnWorkerThread(entryPath, {
-    name: 'orca-hang-pressure',
-    workerData: 'orca-hang-pressure',
+    name: 'lany-hang-pressure',
+    workerData: 'lany-hang-pressure',
     env: SHARE_ENV,
     resourceLimits
   })
@@ -99,7 +99,7 @@ export async function serveMacPressureProbe(): Promise<void> {
 }
 
 async function probeMacPressure(signal: AbortSignal): Promise<Pressure> {
-  const { runProcess } = await import('@orca/process-host')
+  const { runProcess } = await import('@lany/process-host')
   const commands = await Promise.allSettled([
     runProcess({
       signal,

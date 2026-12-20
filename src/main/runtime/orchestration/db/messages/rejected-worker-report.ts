@@ -20,7 +20,7 @@ export function rejectedReportInTurn(
           AND type <> 'heartbeat' AND run_id = ?1 AND type = 'worker_done'
           AND json_valid(payload)
           AND json_extract(payload, '$.dispatchId') = ?3
-          AND json_type(payload, '$._orcaLifecycleRejection.code') IS 'text'
+          AND json_type(payload, '$._lanyLifecycleRejection.code') IS 'text'
         LIMIT 1`
     )
     // created_at has whole seconds.

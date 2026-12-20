@@ -1,18 +1,18 @@
 /** Address any host-local chat by Lany Agent session id, including /clear ancestors.
  * Unbound mail belongs to the root mailbox and points at the live session. Released leases may restart; closed/foreign/unknown chats refuse before storage. */
 
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/lany-session-address-prefix'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId,
-  parseOrcaSessionAddress,
-  type OrcaSessionAddress,
-  type OrcaSessionId
+  formatLanySessionAddress,
+  isLanySessionId,
+  parseLanySessionAddress,
+  type LanySessionAddress,
+  type LanySessionId
 } from '../../../../../../shared/agent-session/identity/lany-session-address'
 // The caller codes, reused: each names the same fact about a session, whichever side of the mail it is on.
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../../shared/orchestration/orchestration-session-caller-codes'
 import {
-  lookupOrcaAgentSession,
+  lookupLanyAgentSession,
   structuredSessionMailReach,
   structuredSessionMailReachWith,
   type StructuredSessionMailReach,
@@ -24,11 +24,11 @@ import {
 } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import type { AgentSessionConversationView } from '../../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-lany-session-id'
+import { canonicalLanySessionId } from '../../../../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import { agentHookServer } from '../../../../../agent-hooks/server/agent-hook-server'
 
 /** `address` is the named session's own spelling; the mailbox mail lands in is its identity address. */
-export type SessionRecipient = { sessionId: OrcaSessionId; address: OrcaSessionAddress }
+export type SessionRecipient = { sessionId: LanySessionId; address: LanySessionAddress }
 
 /** Why a known chat takes no mail, as a picker words it: closed, run elsewhere, or not checkable. */
 export type SessionRecipientUnreachable = 'ended' | 'other-host' | 'unverifiable'
@@ -42,7 +42,7 @@ export type SessionRecipientRefusal = {
 
 /** Whether a recipient may name a session, so the caller can install the session host first. */
 export function mayNameSession(recipient: string): boolean {
-  return recipient.startsWith(ORCA_SESSION_ADDRESS_PREFIX) || isOrcaSessionId(recipient)
+  return recipient.startsWith(LANY_SESSION_ADDRESS_PREFIX) || isLanySessionId(recipient)
 }
 
 /** A recipient that names one of this host's terminal agents, and where it runs now. */
@@ -58,13 +58,13 @@ export type TerminalAgentRecipient = {
 export async function resolveTerminalAgentRecipient(
   recipient: string
 ): Promise<TerminalAgentRecipient> {
-  const sessionId = recipient.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
-    ? parseOrcaSessionAddress(recipient)
-    : isOrcaSessionId(recipient)
+  const sessionId = recipient.startsWith(LANY_SESSION_ADDRESS_PREFIX)
+    ? parseLanySessionAddress(recipient)
+    : isLanySessionId(recipient)
       ? recipient
       : null
   const store = sessionId ? readAgentSessionRecordStore() : null
-  if (!sessionId || (store && lookupOrcaAgentSession(store, sessionId).kind !== 'unknown')) {
+  if (!sessionId || (store && lookupLanyAgentSession(store, sessionId).kind !== 'unknown')) {
     return null
   }
   const places = await agentHookServer.terminalAgentPlaces(sessionId)
@@ -94,19 +94,19 @@ export function readSessionRecipient(
   store: AgentSessionRecordReader | null,
   terminalRecipient: TerminalAgentRecipient
 ): SessionRecipient | SessionRecipientRefusal | null {
-  if (recipient.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) {
-    const sessionId = parseOrcaSessionAddress(recipient)
+  if (recipient.startsWith(LANY_SESSION_ADDRESS_PREFIX)) {
+    const sessionId = parseLanySessionAddress(recipient)
     return sessionId
-      ? { sessionId, address: formatOrcaSessionAddress(sessionId) }
+      ? { sessionId, address: formatLanySessionAddress(sessionId) }
       : {
           code: CODES.unknown,
           message: `${recipient} does not name a Lany Agent session ID. No message was sent.`
         }
   }
-  const sessionId = isOrcaSessionId(recipient) ? recipient : null
-  const found = sessionId && store ? lookupOrcaAgentSession(store, sessionId) : null
+  const sessionId = isLanySessionId(recipient) ? recipient : null
+  const found = sessionId && store ? lookupLanyAgentSession(store, sessionId) : null
   if (found?.kind === 'provider-id') {
-    return providerIdRefusal(recipient, found.orcaSessionId, store)
+    return providerIdRefusal(recipient, found.lanySessionId, store)
   }
   if (sessionId && found?.kind !== 'found') {
     const terminal = terminalAgentRefusal(sessionId, terminalRecipient)
@@ -115,7 +115,7 @@ export function readSessionRecipient(
     }
   }
   return sessionId && found?.kind === 'found'
-    ? { sessionId, address: formatOrcaSessionAddress(sessionId) }
+    ? { sessionId, address: formatLanySessionAddress(sessionId) }
     : null
 }
 
@@ -172,9 +172,9 @@ function refuseUnreachableSessionRecipient(
       unreachable: 'unverifiable'
     }
   }
-  const found = lookupOrcaAgentSession(store, sessionId)
+  const found = lookupLanyAgentSession(store, sessionId)
   if (found.kind === 'provider-id') {
-    return providerIdRefusal(sessionId, found.orcaSessionId, store, noEffect)
+    return providerIdRefusal(sessionId, found.lanySessionId, store, noEffect)
   }
   if (found.kind === 'unknown') {
     return {
@@ -213,15 +213,15 @@ function refuseUnreachableSessionRecipient(
 
 function providerIdRefusal(
   id: string,
-  orcaSessionId: string,
+  lanySessionId: string,
   store: AgentSessionRecordReader | null,
   noEffect = 'No message was sent.'
 ): SessionRecipientRefusal {
   // The conversation's Lany Agent session ID, which a `/clear`ed session keeps; not the live session's.
-  const root = isOrcaSessionId(orcaSessionId)
-    ? canonicalOrcaSessionId(orcaSessionId, store)
-    : orcaSessionId
-  const address = `${ORCA_SESSION_ADDRESS_PREFIX}${root}`
+  const root = isLanySessionId(lanySessionId)
+    ? canonicalLanySessionId(lanySessionId, store)
+    : lanySessionId
+  const address = `${LANY_SESSION_ADDRESS_PREFIX}${root}`
   return {
     code: CODES.providerId,
     message: `${id} is the provider's own session id, which changes on /clear. This session's Lany Agent session ID is ${address}; address it by that instead. ${noEffect}`
@@ -230,7 +230,7 @@ function providerIdRefusal(
 
 /** Terminal agents have Lany Agent ids, but mail reaches them only through their terminal for now. */
 function terminalAgentRefusal(
-  sessionId: OrcaSessionId,
+  sessionId: LanySessionId,
   terminalRecipient: TerminalAgentRecipient,
   noEffect = 'No message was sent.'
 ): SessionRecipientRefusal | null {

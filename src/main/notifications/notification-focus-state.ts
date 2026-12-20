@@ -3,7 +3,7 @@ import { getMacosNotificationBundleId } from './macos-notification-bundle-id'
 import { isWindowsFocusAssistActive } from './windows-focus-state'
 
 /** True when a system Focus may silence Lany Agent's notifications, so Lany Agent must not play their sound. */
-export async function isOrcaSilencedByFocus(): Promise<boolean> {
+export async function isLanySilencedByFocus(): Promise<boolean> {
   if (process.platform === 'darwin') {
     return isAppSilencedByMacosFocus(getMacosNotificationBundleId())
   }

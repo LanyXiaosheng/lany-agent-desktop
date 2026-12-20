@@ -15,11 +15,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type * as NodeFs from 'node:fs'
 import type * as NodeFsPromises from 'node:fs/promises'
 import {
-  acquireOrcadInstanceLock,
-  ORCAD_LOCK_FILE_NAME,
-  type OrcadInstanceLockHooks
+  acquireLanydInstanceLock,
+  LANYD_LOCK_FILE_NAME,
+  type LanydInstanceLockHooks
 } from './lanyd-instance-lock'
-import { readOrcadInstanceLockRecord, type OrcadLockRecord } from './lanyd-instance-lock-record'
+import { readLanydInstanceLockRecord, type LanydLockRecord } from './lanyd-instance-lock-record'
 
 // Inject a contender immediately after canonical-lock rename.
 const afterLockRename = vi.hoisted((): { next: (() => void) | null; failNext: boolean } => ({
@@ -67,7 +67,7 @@ function makeRoot(): string {
   return root
 }
 
-function hooks(overrides: OrcadInstanceLockHooks = {}): OrcadInstanceLockHooks {
+function hooks(overrides: LanydInstanceLockHooks = {}): LanydInstanceLockHooks {
   return {
     identity: () => 'uid-1000',
     version: () => '1.0.0-test',
@@ -81,7 +81,7 @@ function hooks(overrides: OrcadInstanceLockHooks = {}): OrcadInstanceLockHooks {
   }
 }
 
-function persistedRecord(overrides: Partial<OrcadLockRecord> = {}): OrcadLockRecord {
+function persistedRecord(overrides: Partial<LanydLockRecord> = {}): LanydLockRecord {
   return {
     pid: 424242,
     startedAtMs: 1,
@@ -101,12 +101,12 @@ afterEach(() => {
   }
 })
 
-describe('acquireOrcadInstanceLock', () => {
+describe('acquireLanydInstanceLock', () => {
   it('keeps a live holder whose ticks match though its btime-derived start time drifted', () => {
     const root = makeRoot()
     const incarnation = { linuxStartTicks: '1234', bootId: 'boot-a' }
     writeFileSync(
-      join(root, ORCAD_LOCK_FILE_NAME),
+      join(root, LANYD_LOCK_FILE_NAME),
       JSON.stringify(persistedRecord({ startedAtMs: 1_000, ...incarnation }))
     )
     const drifted = {
@@ -115,16 +115,16 @@ describe('acquireOrcadInstanceLock', () => {
       startedAtMs: () => 158_000,
       incarnation: () => incarnation
     }
-    expect(() => acquireOrcadInstanceLock(root, hooks(drifted))).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_held' })
+    expect(() => acquireLanydInstanceLock(root, hooks(drifted))).toThrow(
+      expect.objectContaining({ code: 'lanyd_instance_lock_held' })
     )
     const reused = { ...drifted, incarnation: () => ({ ...incarnation, linuxStartTicks: '9' }) }
-    expect(acquireOrcadInstanceLock(root, hooks(reused)).record.nonce).not.toBe('stale')
+    expect(acquireLanydInstanceLock(root, hooks(reused)).record.nonce).not.toBe('stale')
   })
 
   it('does not displace a successor published between stale inspection and reclaim', () => {
     const root = makeRoot()
-    const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(root, LANYD_LOCK_FILE_NAME)
     const successor = persistedRecord({ pid: 777, startedAtMs: 2, nonce: 'successor' })
     writeFileSync(lockPath, JSON.stringify(persistedRecord()))
     let raced = false
@@ -141,8 +141,8 @@ describe('acquireOrcadInstanceLock', () => {
       }
     })
 
-    expect(() => acquireOrcadInstanceLock(root, lockHooks)).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_held' })
+    expect(() => acquireLanydInstanceLock(root, lockHooks)).toThrow(
+      expect.objectContaining({ code: 'lanyd_instance_lock_held' })
     )
     expect(JSON.parse(readFileSync(lockPath, 'utf8')).nonce).toBe('successor')
   })
@@ -150,17 +150,17 @@ describe('acquireOrcadInstanceLock', () => {
   it('never reclaims a lock held by a different identity, even a dead one', () => {
     const root = makeRoot()
     writeFileSync(
-      join(root, ORCAD_LOCK_FILE_NAME),
+      join(root, LANYD_LOCK_FILE_NAME),
       JSON.stringify(persistedRecord({ identity: 'uid-2000', nonce: 'other' }))
     )
-    expect(() => acquireOrcadInstanceLock(root, hooks({ processIsAlive: () => false }))).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_foreign_identity' })
+    expect(() => acquireLanydInstanceLock(root, hooks({ processIsAlive: () => false }))).toThrow(
+      expect.objectContaining({ code: 'lanyd_instance_lock_foreign_identity' })
     )
   })
 
   it('does not delete a record that a later instance already replaced', () => {
     const root = makeRoot()
-    const lock = acquireOrcadInstanceLock(root, hooks())
+    const lock = acquireLanydInstanceLock(root, hooks())
     writeFileSync(
       lock.path,
       JSON.stringify(persistedRecord({ pid: 777, startedAtMs: 2, nonce: 'successor' }))
@@ -170,20 +170,20 @@ describe('acquireOrcadInstanceLock', () => {
   })
   it('fails closed when the existing lock is not a regular file', () => {
     const root = makeRoot()
-    mkdirSync(join(root, ORCAD_LOCK_FILE_NAME))
+    mkdirSync(join(root, LANYD_LOCK_FILE_NAME))
 
-    expect(() => acquireOrcadInstanceLock(root, hooks())).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_unreadable' })
+    expect(() => acquireLanydInstanceLock(root, hooks())).toThrow(
+      expect.objectContaining({ code: 'lanyd_instance_lock_unreadable' })
     )
   })
 
   it('fails closed without reading an oversized lock into memory', () => {
     const root = makeRoot()
-    const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(root, LANYD_LOCK_FILE_NAME)
     writeFileSync(lockPath, 'x'.repeat(64 * 1024 + 1))
 
-    expect(() => acquireOrcadInstanceLock(root, hooks())).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_unreadable' })
+    expect(() => acquireLanydInstanceLock(root, hooks())).toThrow(
+      expect.objectContaining({ code: 'lanyd_instance_lock_unreadable' })
     )
     expect(statSync(lockPath).size).toBe(64 * 1024 + 1)
   })
@@ -193,7 +193,7 @@ describe('acquireOrcadInstanceLock', () => {
     () => {
       const root = makeRoot()
       chmodSync(root, 0o755)
-      acquireOrcadInstanceLock(root, hooks())
+      acquireLanydInstanceLock(root, hooks())
       expect(statSync(root).mode & 0o777).toBe(0o700)
     }
   )
@@ -203,32 +203,32 @@ describe('acquireOrcadInstanceLock', () => {
     'refuses a data root owned by another uid',
     () => {
       const root = makeRoot()
-      expect(() => acquireOrcadInstanceLock('/tmp', hooks())).toThrow(
-        expect.objectContaining({ code: 'orcad_data_root_wrong_owner' })
+      expect(() => acquireLanydInstanceLock('/tmp', hooks())).toThrow(
+        expect.objectContaining({ code: 'lanyd_data_root_wrong_owner' })
       )
-      expect(acquireOrcadInstanceLock(root, hooks()).record.identity).toBe('uid-1000')
+      expect(acquireLanydInstanceLock(root, hooks()).record.identity).toBe('uid-1000')
     }
   )
 
   it('never judges a holder on another machine by a PID this machine issued', () => {
     const root = makeRoot()
-    const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(root, LANYD_LOCK_FILE_NAME)
     const remote = persistedRecord({ nonce: 'machine-b', machineIdentity: 'machine-b' })
     writeFileSync(lockPath, JSON.stringify(remote))
     for (const role of ['lanyd', 'desktop'] as const) {
-      expect(() => acquireOrcadInstanceLock(root, hooks({ role }))).toThrow(
+      expect(() => acquireLanydInstanceLock(root, hooks({ role }))).toThrow(
         expect.objectContaining({
-          code: 'orcad_instance_lock_holder_unverifiable',
+          code: 'lanyd_instance_lock_holder_unverifiable',
           message: expect.stringContaining('from another machine')
         })
       )
     }
-    expect(readOrcadInstanceLockRecord(lockPath)?.nonce).toBe('machine-b')
-    expect(readdirSync(root)).toEqual([ORCAD_LOCK_FILE_NAME])
+    expect(readLanydInstanceLockRecord(lockPath)?.nonce).toBe('machine-b')
+    expect(readdirSync(root)).toEqual([LANYD_LOCK_FILE_NAME])
 
     writeFileSync(lockPath, JSON.stringify({ ...remote, machineIdentity: 'machine-a' }))
-    const lock = acquireOrcadInstanceLock(root, hooks())
-    expect(readOrcadInstanceLockRecord(lockPath)).toMatchObject({
+    const lock = acquireLanydInstanceLock(root, hooks())
+    expect(readLanydInstanceLockRecord(lockPath)).toMatchObject({
       nonce: lock.record.nonce,
       machineIdentity: 'machine-a'
     })
@@ -236,45 +236,45 @@ describe('acquireOrcadInstanceLock', () => {
 
   it('never lets a confirmed reclaim take a lock another machine id holds', () => {
     const root = makeRoot()
-    const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(root, LANYD_LOCK_FILE_NAME)
     writeFileSync(lockPath, JSON.stringify(persistedRecord({ machineIdentity: 'machine-b' })))
-    expect(() => acquireOrcadInstanceLock(root, hooks({ reclaimConfirmed: () => true }))).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_holder_unverifiable' })
+    expect(() => acquireLanydInstanceLock(root, hooks({ reclaimConfirmed: () => true }))).toThrow(
+      expect.objectContaining({ code: 'lanyd_instance_lock_holder_unverifiable' })
     )
-    expect(readOrcadInstanceLockRecord(lockPath)?.nonce).toBe('stale')
+    expect(readLanydInstanceLockRecord(lockPath)?.nonce).toBe('stale')
   })
 
   it('reclaims a record naming no machine only when it is provably from this one', () => {
     const root = makeRoot()
-    const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(root, LANYD_LOCK_FILE_NAME)
     writeFileSync(lockPath, JSON.stringify(persistedRecord({ bootId: 'boot-1' })))
     const shared = { dataRootIsOnLocalDisk: () => false }
-    expect(() => acquireOrcadInstanceLock(root, hooks(shared))).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_holder_unverifiable' })
+    expect(() => acquireLanydInstanceLock(root, hooks(shared))).toThrow(
+      expect.objectContaining({ code: 'lanyd_instance_lock_holder_unverifiable' })
     )
     expect(() =>
-      acquireOrcadInstanceLock(root, hooks({ ...shared, machineIdentity: () => null }))
-    ).toThrow(expect.objectContaining({ code: 'orcad_instance_lock_holder_unverifiable' }))
-    expect(readOrcadInstanceLockRecord(lockPath)?.nonce).toBe('stale')
+      acquireLanydInstanceLock(root, hooks({ ...shared, machineIdentity: () => null }))
+    ).toThrow(expect.objectContaining({ code: 'lanyd_instance_lock_holder_unverifiable' }))
+    expect(readLanydInstanceLockRecord(lockPath)?.nonce).toBe('stale')
 
     const sameBoot = hooks({
       ...shared,
       incarnation: () => ({ linuxStartTicks: '1', bootId: 'boot-1' })
     })
-    acquireOrcadInstanceLock(root, sameBoot).release()
+    acquireLanydInstanceLock(root, sameBoot).release()
     writeFileSync(lockPath, JSON.stringify(persistedRecord()))
-    expect(acquireOrcadInstanceLock(root, hooks()).record.machineIdentity).toBe('machine-a')
+    expect(acquireLanydInstanceLock(root, hooks()).record.machineIdentity).toBe('machine-a')
   })
 
   it('admits one owner when reclaimers of the same stale lock interleave', () => {
     const root = makeRoot()
-    const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(root, LANYD_LOCK_FILE_NAME)
     writeFileSync(lockPath, JSON.stringify(persistedRecord()))
-    const owners: { record: OrcadLockRecord }[] = []
+    const owners: { record: LanydLockRecord }[] = []
     const failures: unknown[] = []
-    const attempt = (lockHooks: OrcadInstanceLockHooks): void => {
+    const attempt = (lockHooks: LanydInstanceLockHooks): void => {
       try {
-        owners.push(acquireOrcadInstanceLock(root, lockHooks))
+        owners.push(acquireLanydInstanceLock(root, lockHooks))
       } catch (error) {
         failures.push(error)
       }
@@ -295,9 +295,9 @@ describe('acquireOrcadInstanceLock', () => {
     )
 
     expect(owners).toHaveLength(1)
-    expect(readOrcadInstanceLockRecord(lockPath)?.nonce).toBe(owners[0]?.record.nonce)
-    expect(failures).toEqual([expect.objectContaining({ code: 'orcad_instance_lock_held' })])
-    expect(readdirSync(root)).toEqual([ORCAD_LOCK_FILE_NAME])
+    expect(readLanydInstanceLockRecord(lockPath)?.nonce).toBe(owners[0]?.record.nonce)
+    expect(failures).toEqual([expect.objectContaining({ code: 'lanyd_instance_lock_held' })])
+    expect(readdirSync(root)).toEqual([LANYD_LOCK_FILE_NAME])
   })
 
   it.runIf(process.platform !== 'win32')(
@@ -306,8 +306,8 @@ describe('acquireOrcadInstanceLock', () => {
       const root = makeRoot()
       chmodSync(root, 0o755)
       const restricted: string[] = []
-      acquireOrcadInstanceLock(root, hooks({ role: 'desktop' })).release()
-      acquireOrcadInstanceLock(
+      acquireLanydInstanceLock(root, hooks({ role: 'desktop' })).release()
+      acquireLanydInstanceLock(
         root,
         hooks({
           role: 'desktop',
@@ -342,14 +342,14 @@ describe('instance lock heartbeat', () => {
     withHeartbeat(async () => {
       const root = makeRoot()
       const onExclusivityLost = vi.fn()
-      const lock = acquireOrcadInstanceLock(root, hooks({ onExclusivityLost }))
+      const lock = acquireLanydInstanceLock(root, hooks({ onExclusivityLost }))
       rmSync(lock.path)
       vi.advanceTimersByTime(60_000)
       await vi.waitFor(() =>
-        expect(readOrcadInstanceLockRecord(lock.path)?.nonce).toBe(lock.record.nonce)
+        expect(readLanydInstanceLockRecord(lock.path)?.nonce).toBe(lock.record.nonce)
       )
-      expect(() => acquireOrcadInstanceLock(root, hooks({ processIsAlive: () => true }))).toThrow(
-        expect.objectContaining({ code: 'orcad_instance_lock_held' })
+      expect(() => acquireLanydInstanceLock(root, hooks({ processIsAlive: () => true }))).toThrow(
+        expect.objectContaining({ code: 'lanyd_instance_lock_held' })
       )
       expect(onExclusivityLost).not.toHaveBeenCalled()
       lock.release()
@@ -358,25 +358,25 @@ describe('instance lock heartbeat', () => {
   it('does not restore a lock released while the beat was still reading it', () =>
     withHeartbeat(async () => {
       const root = makeRoot()
-      const lock = acquireOrcadInstanceLock(root, hooks())
+      const lock = acquireLanydInstanceLock(root, hooks())
       rmSync(lock.path)
       vi.advanceTimersByTime(60_000)
       lock.release()
       await settleLockStats()
-      expect(readOrcadInstanceLockRecord(lock.path)).toBeNull()
+      expect(readLanydInstanceLockRecord(lock.path)).toBeNull()
     }))
 
   it('yields once another process holds the lock, leaving its record alone', () =>
     withHeartbeat(async () => {
       const root = makeRoot()
       const onExclusivityLost = vi.fn()
-      const lock = acquireOrcadInstanceLock(root, hooks({ onExclusivityLost }))
+      const lock = acquireLanydInstanceLock(root, hooks({ onExclusivityLost }))
       rmSync(lock.path)
-      const successor = acquireOrcadInstanceLock(root, hooks())
+      const successor = acquireLanydInstanceLock(root, hooks())
       vi.advanceTimersByTime(2 * 60_000)
       await vi.waitFor(() => expect(onExclusivityLost).toHaveBeenCalledOnce())
       lock.release()
-      expect(readOrcadInstanceLockRecord(lock.path)?.nonce).toBe(successor.record.nonce)
+      expect(readLanydInstanceLockRecord(lock.path)?.nonce).toBe(successor.record.nonce)
       successor.release()
     }))
 })

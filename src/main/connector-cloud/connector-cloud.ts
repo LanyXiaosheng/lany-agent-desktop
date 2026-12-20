@@ -335,7 +335,7 @@ export class ConnectorCloud {
   }
 
   /** The signed-in Lany Agent account's name, as a mirrored Slack post names its author. */
-  readonly orcaAccountName = (): string => connectorAccountName(this.options.userDataPath)
+  readonly lanyAccountName = (): string => connectorAccountName(this.options.userDataPath)
 
   /** Whether a rule's run can answer in its event's thread; an older cloud would bind none and drop the post. */
   takesThreadReplies(): boolean {

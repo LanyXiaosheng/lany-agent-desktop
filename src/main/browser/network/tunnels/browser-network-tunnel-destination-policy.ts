@@ -4,14 +4,14 @@ import { networkInterfaces, type NetworkInterfaceInfo } from 'node:os'
 
 /** Host-side escape hatch: `1` restores the unrestricted pre-policy behavior. */
 export const BROWSER_TUNNEL_ALLOW_ALL_DESTINATIONS_ENV =
-  'ORCA_BROWSER_TUNNEL_ALLOW_ALL_DESTINATIONS'
+  'LANY_BROWSER_TUNNEL_ALLOW_ALL_DESTINATIONS'
 export const BROWSER_TUNNEL_DESTINATION_BLOCKED = 'destination_blocked'
 
 // not_loopback: a paired port forward named a host off the server's own loopback.
 /** `not_shared`: a host port a workspace teammate's forward does not reach (teammate-emulator-forwards.ts). */
 export type BrowserTunnelDestinationBlockReason =
   | 'link_local'
-  | 'orca_listener'
+  | 'lany_listener'
   | 'not_loopback'
   | 'not_shared'
 
@@ -140,22 +140,22 @@ function ownAddressList(interfaces: NodeJS.Dict<NetworkInterfaceInfo[]>): BlockL
   return list
 }
 
-const orcaListenerPorts = new Map<number, number>()
+const lanyListenerPorts = new Map<number, number>()
 
 /** Marks a host port as a Lany Agent control/proxy listener that paired browser tunnels must not reach. */
-export function reserveBrowserTunnelOrcaListenerPort(port: number): () => void {
-  orcaListenerPorts.set(port, (orcaListenerPorts.get(port) ?? 0) + 1)
+export function reserveBrowserTunnelLanyListenerPort(port: number): () => void {
+  lanyListenerPorts.set(port, (lanyListenerPorts.get(port) ?? 0) + 1)
   let released = false
   return () => {
     if (released) {
       return
     }
     released = true
-    const count = (orcaListenerPorts.get(port) ?? 1) - 1
+    const count = (lanyListenerPorts.get(port) ?? 1) - 1
     if (count <= 0) {
-      orcaListenerPorts.delete(port)
+      lanyListenerPorts.delete(port)
     } else {
-      orcaListenerPorts.set(port, count)
+      lanyListenerPorts.set(port, count)
     }
   }
 }
@@ -177,8 +177,8 @@ export function browserTunnelAddressBlockReason(
   if ((linkLocalAddresses ??= buildBlockList(LINK_LOCAL_RULES)).check(bare, type)) {
     return 'link_local'
   }
-  if (orcaListenerPorts.has(port) && isHostOwnAddress(bare, type)) {
-    return 'orca_listener'
+  if (lanyListenerPorts.has(port) && isHostOwnAddress(bare, type)) {
+    return 'lany_listener'
   }
   return null
 }
@@ -213,10 +213,10 @@ export function browserTunnelTargetBlockReason(
     return 'link_local'
   }
   if (
-    orcaListenerPorts.has(port) &&
+    lanyListenerPorts.has(port) &&
     (normalized === 'localhost' || normalized.endsWith('.localhost'))
   ) {
-    return 'orca_listener'
+    return 'lany_listener'
   }
   const bare = bareAddressLiteral(host)
   return browserTunnelAddressBlockReason(

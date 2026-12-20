@@ -42,7 +42,7 @@ export function getLinkRoutingModifierTitle(
         'Hold Shift to open in your web browser'
       )
     : t(
-        'auto.components.settings.BrowserLinkRoutingModifierSetting.titleOrca',
+        'auto.components.settings.BrowserLinkRoutingModifierSetting.titleLany',
         'Hold Shift to open in Lany Agent'
       )
 }
@@ -66,7 +66,7 @@ export function getLinkRoutingModifierDescription(
         { chord }
       )
     : t(
-        'auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionOrca',
+        'auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionLany',
         'Use {{chord}}+click to open a link in Lany Agent instead of your system browser.',
         { chord }
       )

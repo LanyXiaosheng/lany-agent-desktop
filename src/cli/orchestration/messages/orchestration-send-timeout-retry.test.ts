@@ -176,7 +176,7 @@ function callerNotLive({ requestId }: SentAttempt): never {
   keyed(
     new RuntimeClientError(
       'session_caller_not_live',
-      'Agent session orca_session_id:worker is changing owners on this host. Retry when that finishes. No effects were applied.'
+      'Agent session lany_session_id:worker is changing owners on this host. Retry when that finishes. No effects were applied.'
     ),
     requestId
   )
@@ -465,7 +465,7 @@ it('keeps a pairing code out of the guidance and withholds the default-target qu
   const runtime = scriptedRuntime([sentTimeout, notReplayable])
 
   const error = await settleAfter(
-    send(runtime.call, 'worker_done', [['pairing-code', 'orca://pair?code=secret']]),
+    send(runtime.call, 'worker_done', [['pairing-code', 'lany://pair?code=secret']]),
     30_000
   )
 

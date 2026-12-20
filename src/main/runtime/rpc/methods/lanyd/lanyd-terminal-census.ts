@@ -1,25 +1,25 @@
 import type { z } from 'zod'
 import { defineMethod } from '../../core'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import {
-  ORCAD_TERMINAL_CENSUS_METHOD,
-  OrcadTerminalCensusParamsSchema,
-  type OrcadTerminalCensus
+  LANYD_TERMINAL_CENSUS_METHOD,
+  LanydTerminalCensusParamsSchema,
+  type LanydTerminalCensus
 } from '../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
-const UNVERIFIABLE: OrcadTerminalCensus = {
+const UNVERIFIABLE: LanydTerminalCensus = {
   liveSessions: null,
   startedSinceActivation: null,
   daemonProtocolVersion: null
 }
 
-export const ORCAD_TERMINAL_CENSUS_METHODS = [
+export const LANYD_TERMINAL_CENSUS_METHODS = [
   defineMethod({
-    name: ORCAD_TERMINAL_CENSUS_METHOD,
+    name: LANYD_TERMINAL_CENSUS_METHOD,
     permission: 'host-admin',
     share: 'not-shared',
-    params: OrcadTerminalCensusParamsSchema,
+    params: LanydTerminalCensusParamsSchema,
     handler: async (params, { runtime }) => {
       if (params.closeAdmissionForMs === undefined) {
         return withChatSessions(await countTerminals(params, runtime))
@@ -37,7 +37,7 @@ export const ORCAD_TERMINAL_CENSUS_METHODS = [
 ]
 
 /** Chats are not terminals, but their providers run inside lanyd and end with its stop. */
-function withChatSessions(census: OrcadTerminalCensus): OrcadTerminalCensus {
+function withChatSessions(census: LanydTerminalCensus): LanydTerminalCensus {
   let chatSessions: number | null
   try {
     chatSessions = getStructuredAgentSessionHost()?.chatSessionCount() ?? 0
@@ -48,28 +48,28 @@ function withChatSessions(census: OrcadTerminalCensus): OrcadTerminalCensus {
 }
 
 async function countTerminals(
-  params: z.infer<typeof OrcadTerminalCensusParamsSchema>,
-  runtime: Pick<OrcaRuntimeService, 'releaseFinishedAutomationRunTerminals'>
-): Promise<OrcadTerminalCensus> {
+  params: z.infer<typeof LanydTerminalCensusParamsSchema>,
+  runtime: Pick<LanyRuntimeService, 'releaseFinishedAutomationRunTerminals'>
+): Promise<LanydTerminalCensus> {
   // Import lazily: daemon modules install xterm's global window and must not contaminate every dispatcher process.
-  const { collectOrcadTerminalCensus } =
+  const { collectLanydTerminalCensus } =
     await import('../../../../lanyd/diagnostics/lanyd-terminal-census')
   if (!params.releaseFinishedAutomationTerminals) {
-    return collectOrcadTerminalCensus(params.activatedAt)
+    return collectLanydTerminalCensus(params.activatedAt)
   }
-  const before = await collectOrcadTerminalCensus(params.activatedAt)
+  const before = await collectLanydTerminalCensus(params.activatedAt)
   const released = await runtime.releaseFinishedAutomationRunTerminals()
   return settledCensus(
-    () => collectOrcadTerminalCensus(params.activatedAt),
+    () => collectLanydTerminalCensus(params.activatedAt),
     before.liveSessions === null ? null : before.liveSessions - released
   )
 }
 
 /** Closed sessions leave the daemon a moment after the close; wait briefly for the count to drop. */
 async function settledCensus(
-  collect: () => Promise<OrcadTerminalCensus>,
+  collect: () => Promise<LanydTerminalCensus>,
   expectedAtMost: number | null
-): Promise<OrcadTerminalCensus> {
+): Promise<LanydTerminalCensus> {
   let census = await collect()
   for (let attempt = 0; attempt < 15 && expectedAtMost !== null; attempt += 1) {
     if (census.liveSessions === null || census.liveSessions <= expectedAtMost) {

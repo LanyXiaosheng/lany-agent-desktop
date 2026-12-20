@@ -12,21 +12,21 @@ export function MobileLinkActionSheet(props: {
   // Called once the sheet has slid away; the URL stays on screen until then.
   onClose: () => void
   // Absent where a Lany Agent browser tab cannot open (a host without streaming, or an older one in the Floating Workspace).
-  openInOrca?: (url: string) => void
+  openInLany?: (url: string) => void
 }): React.JSX.Element {
-  const { url, onClose, openInOrca } = props
+  const { url, onClose, openInLany } = props
   const t = useMobileTranslation()
   const clipboard = useClipboardWriter()
   const [visible, setVisible] = useState(true)
   const [copied, setCopied] = useState(false)
   const actions: ActionSheetAction[] = []
-  if (openInOrca) {
+  if (openInLany) {
     actions.push({
-      id: 'openInOrca',
-      label: t('session.linkActionSheet.openInOrca', 'Open in Lany Agent browser'),
+      id: 'openInLany',
+      label: t('session.linkActionSheet.openInLany', 'Open in Lany Agent browser'),
       icon: Globe,
       closeBeforePress: true,
-      onPress: () => openInOrca(url)
+      onPress: () => openInLany(url)
     })
   }
   actions.push(

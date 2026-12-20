@@ -26,17 +26,17 @@ function RestartCountdown({ until }: { until: number }): React.JSX.Element {
 export function RequiredUpdateRestartContent({
   version,
   restart,
-  requiredByOrca,
+  requiredByLany,
   onRestart
 }: {
   version: string
   restart: TeamUpdateRestart
-  requiredByOrca?: boolean
+  requiredByLany?: boolean
   onRestart: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
-  const title = requiredByOrca
+  const title = requiredByLany
     ? t('updates.emergencyRequired.title', 'Lany Agent {{version}} is required', { version })
     : t('updates.teamRequired.title', 'Your team requires Lany Agent {{version}}', { version })
   const restartNow = t('updates.teamRequired.restartNow', 'Restart now')

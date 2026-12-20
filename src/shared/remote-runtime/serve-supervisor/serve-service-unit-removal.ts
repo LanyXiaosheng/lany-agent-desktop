@@ -1,6 +1,6 @@
 import { access, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import { SERVE_LAUNCHD_LABEL_PREFIX } from './serve-bundle-coordination'
 import { resolveSystemdServeUnitDirectory } from './systemd-serve-unit-directory'
 
@@ -61,7 +61,7 @@ export async function listInstalledServeServiceUnits(
       options.runtimeDir ?? process.env.XDG_RUNTIME_DIR,
       options.run ?? runServeServiceManager
     )
-    return (await listNames(dir, (file) => /^orca-serve(-[0-9a-f]{8})?\.service$/.test(file))).map(
+    return (await listNames(dir, (file) => /^lany-serve(-[0-9a-f]{8})?\.service$/.test(file))).map(
       (file): InstalledServeServiceUnit => ({
         manager: 'systemd',
         name: file,

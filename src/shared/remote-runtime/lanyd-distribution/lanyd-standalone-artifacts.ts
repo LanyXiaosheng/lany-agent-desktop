@@ -2,8 +2,8 @@
  * Keep erasable-only TypeScript with zero relative imports so Node build scripts can load via type stripping. */
 
 /** Native executable binaries across POSIX and Windows (`.exe`) for format/arch verification. */
-export function isOrcadNativeBinaryArtifact(filename: string): boolean {
-  return /(?:^|\/)(?:(?:lanyd|rg|spawn-helper|lany-provider-exec|journal-file-lock|lany-terminal-host|lany-sidecar)|(?:lanyd|rg|orca|lany-terminal-host|lany-sidecar|journal-file-lock)\.exe)$/.test(
+export function isLanydNativeBinaryArtifact(filename: string): boolean {
+  return /(?:^|\/)(?:(?:lanyd|rg|spawn-helper|lany-provider-exec|journal-file-lock|lany-terminal-host|lany-sidecar)|(?:lanyd|rg|lany|lany-terminal-host|lany-sidecar|journal-file-lock)\.exe)$/.test(
     filename
   )
 }
@@ -68,7 +68,7 @@ function ripgrepArtifactForTarget(target: string): string {
 }
 
 /** Target-specific binaries in a standalone Bun slot (no Node.js, node-pty, or @parcel/watcher). */
-export function orcadStandaloneTargetNativeArtifacts(target: string): string[] {
+export function lanydStandaloneTargetNativeArtifacts(target: string): string[] {
   const exe = isWindowsTarget(target) ? '.exe' : ''
   const files = [
     `lanyd${exe}`,
@@ -95,7 +95,7 @@ export function orcadStandaloneTargetNativeArtifacts(target: string): string[] {
 const STANDALONE_MOBILE_WEB_MANIFEST = 'out/mobile-web/manifest.json'
 
 /** Standalone Bun slot files in hash order for `<os>-<arch>[-<libc>]`. Pass `null` when mobile-web is absent. */
-export function orcadStandaloneArtifactFilenames(
+export function lanydStandaloneArtifactFilenames(
   target: string,
   mobileWebAssets: readonly string[] | null
 ): string[] {
@@ -108,19 +108,19 @@ export function orcadStandaloneArtifactFilenames(
     '.server-target',
     '.build-hash',
     '.aot',
-    ...orcadStandaloneTargetNativeArtifacts(target),
+    ...lanydStandaloneTargetNativeArtifacts(target),
     ...(mobileWebAssets ?? [])
   ]
 }
 
 /** Files shared by every standalone Bun template target; the rest live under `targets/<target>/`. */
-export function orcadStandaloneTemplateCommonFilenames(
+export function lanydStandaloneTemplateCommonFilenames(
   mobileWebAssets: readonly string[]
 ): string[] {
   return [...STANDALONE_COMMON_FILES, ...mobileWebAssets]
 }
 
 /** Files stored under a standalone Bun template's `targets/<target>/`. */
-export function orcadStandaloneTemplateTargetFilenames(target: string): string[] {
-  return ['.server-target', '.build-hash', '.aot', ...orcadStandaloneTargetNativeArtifacts(target)]
+export function lanydStandaloneTemplateTargetFilenames(target: string): string[] {
+  return ['.server-target', '.build-hash', '.aot', ...lanydStandaloneTargetNativeArtifacts(target)]
 }

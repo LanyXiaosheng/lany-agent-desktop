@@ -52,7 +52,7 @@ export type WorktreeVisibilitySourceModel = {
 }
 
 function isCountedWorktree(worktree: DetectedWorktree): boolean {
-  return !worktree.selectedCheckout && worktree.ownership !== 'orca-managed'
+  return !worktree.selectedCheckout && worktree.ownership !== 'lany-managed'
 }
 
 export function buildWorktreeVisibilitySourceModel(

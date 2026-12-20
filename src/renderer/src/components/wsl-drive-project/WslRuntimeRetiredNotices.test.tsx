@@ -35,10 +35,10 @@ beforeEach(() => {
     },
     repos: [repo],
     runtimeEnvironments: [
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the notice reads only id and orcadDeployment.
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the notice reads only id and lanydDeployment.
       {
         id: 'env-ubuntu',
-        orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 1, remotePort: 2 }
+        lanydDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 1, remotePort: 2 }
       } as never
     ],
     runtimeEnvironmentCatalogHydrated: false,

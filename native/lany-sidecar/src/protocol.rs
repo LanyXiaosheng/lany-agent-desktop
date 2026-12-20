@@ -439,7 +439,7 @@ impl NdjsonEmitter {
         let inner = Arc::new((Mutex::new(OutboundQueues::new()), Condvar::new()));
         let writer_inner = inner.clone();
         let handle = thread::Builder::new()
-            .name("orca-stdout".into())
+            .name("lany-stdout".into())
             .spawn(move || run_stdout_writer(writer_inner))?;
         Ok(Self {
             inner,

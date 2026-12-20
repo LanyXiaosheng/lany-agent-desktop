@@ -179,7 +179,7 @@ function linkBeside(accountHome: string, trashed: string, from: string): boolean
   if (!RESTORE_ROOT.test(parts[0]) || parts.some((part) => part === '' || part === '..')) {
     return false
   }
-  const target = `${join(accountHome, ...parts)}.orca-leftover-${randomBytes(4).toString('hex')}`
+  const target = `${join(accountHome, ...parts)}.lany-leftover-${randomBytes(4).toString('hex')}`
   if (!hasNoLinkBelowHome(accountHome, dirname(target)) || !isInsideHome(accountHome, target)) {
     return false
   }

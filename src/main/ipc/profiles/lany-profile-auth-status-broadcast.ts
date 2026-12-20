@@ -1,8 +1,8 @@
 import { BrowserWindow } from 'electron'
 import {
-  ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
-  ORCA_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL,
-  type OrcaCloudSignInProgress
+  LANY_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
+  LANY_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL,
+  type LanyCloudSignInProgress
 } from '../../../shared/lany-profiles/lany-profiles'
 import {
   getActiveAgentCliPolicy,
@@ -25,8 +25,8 @@ function broadcast(channel: string, ...args: unknown[]): void {
   }
 }
 
-export function broadcastOrcaProfileAuthStatusChanged(): void {
-  broadcast(ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL)
+export function broadcastLanyProfileAuthStatusChanged(): void {
+  broadcast(LANY_PROFILE_AUTH_STATUS_CHANGED_CHANNEL)
 }
 
 const MAX_TIMEOUT_MS = 2_147_483_647
@@ -61,7 +61,7 @@ export function broadcastTeamPolicyChanges(): void {
       const next = snapshot()
       if (next !== previous) {
         previous = next
-        broadcastOrcaProfileAuthStatusChanged()
+        broadcastLanyProfileAuthStatusChanged()
       }
       scheduleGraceExpiryCheck()
     }, delayMs)
@@ -72,15 +72,15 @@ export function broadcastTeamPolicyChanges(): void {
     const next = snapshot()
     if (next !== previous) {
       previous = next
-      broadcastOrcaProfileAuthStatusChanged()
+      broadcastLanyProfileAuthStatusChanged()
     }
     scheduleGraceExpiryCheck()
   })
   scheduleGraceExpiryCheck()
 }
 
-export function broadcastOrcaProfileSignInProgressChanged(
-  progress: OrcaCloudSignInProgress | null
+export function broadcastLanyProfileSignInProgressChanged(
+  progress: LanyCloudSignInProgress | null
 ): void {
-  broadcast(ORCA_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, progress)
+  broadcast(LANY_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, progress)
 }

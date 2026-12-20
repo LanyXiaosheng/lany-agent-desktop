@@ -14,7 +14,7 @@ import {
   KnownRuntimeEnvironmentSchema,
   type KnownRuntimeEnvironment
 } from '../host-catalog/runtime-environments'
-import { OrcadWslDeploymentLinkSchema } from '../host-catalog/wsl-host-deployment-link'
+import { LanydWslDeploymentLinkSchema } from '../host-catalog/wsl-host-deployment-link'
 
 // Isolate WSL records so older builds cannot reject the entire pairing store.
 const WSL_HOST_DEPLOYMENTS_FILE = 'lany-wsl-host-deployments.json'
@@ -50,7 +50,7 @@ export function pinnableWslLinuxUser(name: string | null | undefined): string | 
 }
 
 export const WslHostDeploymentRecordSchema = lazyZodSchema(() =>
-  OrcadWslDeploymentLinkSchema.extend({
+  LanydWslDeploymentLinkSchema.extend({
     environmentId: z.string().min(1),
     createdAt: z.number().finite(),
     /**
@@ -217,7 +217,7 @@ export function writeWslHostDeployment(
 
 export function hasNonWslOwner(environment: KnownRuntimeEnvironment): boolean {
   return Boolean(
-    environment.orcadDeployment ||
+    environment.lanydDeployment ||
     environment.sshAccess ||
     environment.pendingSshAccessOperation ||
     environment.connectionDependency
@@ -272,7 +272,7 @@ export function overlayWslHostDeployments(
       }
       const overlaid = hasNonWslOwner(environment)
         ? null
-        : KnownRuntimeEnvironmentSchema.safeParse({ ...environment, orcadDeployment: link })
+        : KnownRuntimeEnvironmentSchema.safeParse({ ...environment, lanydDeployment: link })
       if (!overlaid?.success) {
         warnUnreadableEnvironmentState(
           `Ignoring the WSL deployment for server ${environment.id}; it conflicts with the server's pairing or SSH link.`

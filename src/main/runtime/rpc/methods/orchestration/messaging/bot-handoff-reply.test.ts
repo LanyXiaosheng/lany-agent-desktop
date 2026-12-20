@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { testLanySessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { formatMessageBanner } from '../../../../orchestration/mailbox/formatting/message-formatting'
 import { mailTakerKey, sessionMailTaker } from '../../../../orchestration/db/messages/mail-taker'
 import { reconcileQuestions } from '../../../../orchestration/mailbox/questions/question-reconcile'
@@ -94,7 +94,7 @@ it.each([
           objective: 'Docs',
           coordinatorHandle: null,
           coordinatorPaneKey: null,
-          coordinatorOrcaSessionId: testOrcaSessionId(DOCS_THREAD)
+          coordinatorLanySessionId: testLanySessionId(DOCS_THREAD)
         })
       : null
   const receiver = target === 'new chat' ? DOCS_REQUEST : DOCS_THREAD
@@ -114,7 +114,7 @@ it.each([
   const ids = [...banner.matchAll(/orchestration reply --id (\w+)/g)].map((match) => match[1])
   expect(ids).toEqual([handoff.id, handoff.id])
   expect(handoff.payload).toContain("Docs's conversation")
-  expect(handoff.payload).not.toMatch(/orca slack post|ifThePostIsRefused/)
+  expect(handoff.payload).not.toMatch(/lany slack post|ifThePostIsRefused/)
   expect(sent.next).toContain('answers you by mail')
   if (answer === 'after handoff') {
     await answerQuestion()

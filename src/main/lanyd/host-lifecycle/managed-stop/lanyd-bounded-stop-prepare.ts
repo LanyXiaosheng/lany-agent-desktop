@@ -1,5 +1,5 @@
 /** Runs an async managed-stop preparation step with an AbortSignal and hard budget. */
-export async function runBoundedOrcadStopPrepare(
+export async function runBoundedLanydStopPrepare(
   prepare: (signal: AbortSignal) => Promise<void>,
   budgetMs: number,
   onTimeoutMessage: string,

@@ -1,7 +1,7 @@
 // Who took an agent question: the party whose read commit took it, recorded once on the question's own
 // row. A later read never moves it, so it names the actual taker even after mailboxes change hands.
 import type { OrchestrationDb } from '../orchestration-db'
-import { createChatOrcaSessionIdResolver } from '../../addressing/session-lineage/canonical-lany-session-id'
+import { createChatLanySessionIdResolver } from '../../addressing/session-lineage/canonical-lany-session-id'
 import { messageIdBindings } from './message-read-mailboxes'
 import { noteQuestionEdge } from './question-edges'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
@@ -16,13 +16,13 @@ export type MailTaker =
   /** Read by answering it. */
   | { kind: 'reply' }
   /** Read by Lany Agent itself: answer mail, rejections, the Run scheduler. */
-  | { kind: 'orca' }
+  | { kind: 'lany' }
   /** Never read by its receiver: a person withdrew it, or it was dropped. */
   | { kind: 'dropped'; why: string }
 
 /** A chat taker, by its /clear lineage root, so a successor's later turns still name the same taker. */
 export function sessionMailTaker(sessionId: string): MailTaker {
-  return { kind: 'session', sessionId: createChatOrcaSessionIdResolver()(sessionId) }
+  return { kind: 'session', sessionId: createChatLanySessionIdResolver()(sessionId) }
 }
 
 /** The party a consuming read hands its questions to: a terminal agent by its handle, a chat by its
@@ -30,13 +30,13 @@ export function sessionMailTaker(sessionId: string): MailTaker {
  *  as its chat, as its chat cards and its Dispatch do. */
 export function callerMailTaker(caller: {
   terminalHandle: string | null
-  orcaSessionId: string | null
+  lanySessionId: string | null
 }): MailTaker {
   if (
-    caller.orcaSessionId &&
+    caller.lanySessionId &&
     (!caller.terminalHandle || isStructuredWorkerHandle(caller.terminalHandle))
   ) {
-    return sessionMailTaker(caller.orcaSessionId)
+    return sessionMailTaker(caller.lanySessionId)
   }
   return caller.terminalHandle
     ? { kind: 'terminal', handle: caller.terminalHandle }
@@ -53,7 +53,7 @@ export function mailTakerKey(taker: MailTaker): string {
       return `dropped:${taker.why}`
     case 'shell':
     case 'reply':
-    case 'orca':
+    case 'lany':
       return taker.kind
   }
 }

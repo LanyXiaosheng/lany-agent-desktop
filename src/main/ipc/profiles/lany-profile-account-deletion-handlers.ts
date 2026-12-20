@@ -3,7 +3,7 @@ import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
 } from '../../../shared/lany-profiles/account-deletion'
-import type { OrcaAccountService } from '../../lany-profiles/lany-account-service'
+import type { LanyAccountService } from '../../lany-profiles/lany-account-service'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { isFullTrustUIRendererMainFrame } from '../ui'
 
@@ -14,25 +14,25 @@ function accountDeletionEmailFromUnknown(args: unknown): string {
   return typeof args.email === 'string' ? args.email.trim() : ''
 }
 
-export function registerOrcaProfileAccountDeletionHandlers(
-  orcaAccount: Pick<
-    OrcaAccountService,
+export function registerLanyProfileAccountDeletionHandlers(
+  lanyAccount: Pick<
+    LanyAccountService,
     'getAuthStatus' | 'accountDeletionPreview' | 'accountDeletionStart'
   >,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
-    'orcaProfiles:accountDeletionPreview',
+    'lanyProfiles:accountDeletionPreview',
     async (event): Promise<AccountDeletionPreviewResult> => {
       if (!isFullTrustUIRendererMainFrame(event)) {
         return { status: 'failed', error: 'unauthorized_sender' }
       }
-      return orcaAccount.accountDeletionPreview()
+      return lanyAccount.accountDeletionPreview()
     }
   )
 
   ipc.handle(
-    'orcaProfiles:accountDeletionStart',
+    'lanyProfiles:accountDeletionStart',
     async (event, rawArgs: unknown): Promise<AccountDeletionStartResult> => {
       if (!isFullTrustUIRendererMainFrame(event)) {
         return {
@@ -46,7 +46,7 @@ export function registerOrcaProfileAccountDeletionHandlers(
         return { status: 'failed', error: 'email_mismatch', errorCode: 'email_mismatch' }
       }
       // Bind deletion start to the signed-in account's own address and userId.
-      const cloud = orcaAccount.getAuthStatus().cloud
+      const cloud = lanyAccount.getAuthStatus().cloud
       const signedInEmail = cloud?.email?.trim()
       const expectedUserId = cloud?.userId?.trim()
       if (!signedInEmail || !expectedUserId) {
@@ -55,7 +55,7 @@ export function registerOrcaProfileAccountDeletionHandlers(
       if (submittedEmail.toLowerCase() !== signedInEmail.toLowerCase()) {
         return { status: 'failed', error: 'email_mismatch', errorCode: 'email_mismatch' }
       }
-      return orcaAccount.accountDeletionStart(signedInEmail, expectedUserId)
+      return lanyAccount.accountDeletionStart(signedInEmail, expectedUserId)
     }
   )
 }

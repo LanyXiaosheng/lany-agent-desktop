@@ -3,13 +3,13 @@ import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 export function useManagedAuthStatus() {
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const authStatusError = useAppStoreKey('orcaProfileAuthStatusError')
-  const retrying = useAppStoreKey('orcaProfileAuthStatusLoading')
+  const authStatus = useAppStoreKey('lanyProfileAuthStatus')
+  const authStatusError = useAppStoreKey('lanyProfileAuthStatusError')
+  const retrying = useAppStoreKey('lanyProfileAuthStatusLoading')
 
   useEffect(() => {
     if (authStatus === null && !authStatusError) {
-      void appStoreActions.fetchOrcaProfileAuthStatus('initial')
+      void appStoreActions.fetchLanyProfileAuthStatus('initial')
     }
   }, [authStatus, authStatusError])
 
@@ -18,7 +18,7 @@ export function useManagedAuthStatus() {
     authStatusError,
     retrying,
     retry: () => {
-      void appStoreActions.fetchOrcaProfileAuthStatus('retry')
+      void appStoreActions.fetchLanyProfileAuthStatus('retry')
     }
   }
 }

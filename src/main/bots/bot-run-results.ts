@@ -19,7 +19,7 @@ import type { ConversationKey } from '../external-conversations/external-convers
 import { missedItsThread, type AutomationLaunch } from '../automations/launch/automation-launch'
 import { automationRunOperationId } from '../automations/launch/automation-run-operation'
 import type { BotRunResults } from '../automations/bot-automation-launch'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import {
   alertBotCouldNotStart,
   BOT_COULD_NOT_FINISH_COPY,
@@ -39,7 +39,7 @@ import * as resultNote from './bot-run-result-note'
 import { BOT_RUN_RESULT_COPY as COPY } from './bot-run-result-note'
 import type { BotHomeOf } from '../../shared/bots/bot-home-of'
 import { automationHome } from './bot-conversation-acts-for'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
+import { writeStructuredAgentSessionLanyNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
 import { resultPlaceValue } from '../automations/bot-automation-place-refs'
 import { botTurnFailureFields } from './bot-turn-failure-fields'
 import { watchBotTurnEnds, type BotTurnEnd } from './bot-run-turn-watch'
@@ -48,8 +48,8 @@ import {
   type PostToOwnerInput,
   type PostToOwnerResult
 } from '../local-connectors/post-to-owner'
-import { orcaSignInServer } from './lany-sign-in-server'
-import { orcaCloudNeedsSignIn, type OrcaSignInServer } from '../../shared/bots/host-lany-sign-in'
+import { lanySignInServer } from './lany-sign-in-server'
+import { lanyCloudNeedsSignIn, type LanySignInServer } from '../../shared/bots/host-lany-sign-in'
 
 export type BotRunCompletion = Awaited<NonNullable<AutomationLaunch['completion']>>
 
@@ -70,7 +70,7 @@ export type BotRunDeliveryDependencies = BotOwnerNoticeDeps &
     /** This host is signed out of Lany Agent, so nothing posts through Lany Agent Cloud. */
     cloudSignedOut(): boolean
     /** This host's name when it is a headless server, whose signed-out note says how it signs in. */
-    signInServer?(): OrcaSignInServer
+    signInServer?(): LanySignInServer
     /** A Lany Agent note in the run's own conversation, where its result shows. */
     noteToRun(sessionId: string, noteId: string, text: string): Promise<unknown>
     /** The bot's words in an event's thread through the run's own cloud conversation, linking no
@@ -263,7 +263,7 @@ export async function deliverBotRunResult(
   return completed
 }
 
-export function runtimeBotRunResults(runtime: OrcaRuntimeService): BotRunResults {
+export function runtimeBotRunResults(runtime: LanyRuntimeService): BotRunResults {
   const chats = runtimeBotChats(runtime)
   return {
     watch: async () =>
@@ -288,10 +288,10 @@ export function runtimeBotRunResults(runtime: OrcaRuntimeService): BotRunResults
           noteToChat: resultNote.runtimeNoteToChat(runtime, chats),
           homeOf: (bot, target) => automationHome(runtime, bot, target),
           postAsBot: (bot, body) => runtime.getConnectorCloud()?.postAsBot(bot.id, body) ?? null,
-          cloudSignedOut: () => orcaCloudNeedsSignIn(runtime.getConnectorCloud()?.status()),
-          signInServer: () => orcaSignInServer(runtime),
+          cloudSignedOut: () => lanyCloudNeedsSignIn(runtime.getConnectorCloud()?.status()),
+          signInServer: () => lanySignInServer(runtime),
           noteToRun: async (sessionId, noteId, text) =>
-            writeStructuredAgentSessionOrcaNote(
+            writeStructuredAgentSessionLanyNote(
               await requireStructuredHost(runtime),
               sessionId,
               noteId,

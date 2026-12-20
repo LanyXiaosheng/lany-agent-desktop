@@ -1,29 +1,29 @@
 import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import type { OrcadActivationRecord } from '../activation/lanyd-activation-record'
-import { readOrcadActivationRecord } from '../activation/lanyd-activation-record-store'
-import { resolveOrcadRuntimeTarget } from '../lifecycle/lanyd-runtime-target'
+import type { LanydActivationRecord } from '../activation/lanyd-activation-record'
+import { readLanydActivationRecord } from '../activation/lanyd-activation-record-store'
+import { resolveLanydRuntimeTarget } from '../lifecycle/lanyd-runtime-target'
 import { LINUX_LIBC_FIRST_PROBE } from '../../node-runtime/linux-libc-probe'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
-import { prepareWindowsOrcadHost } from '../host-state/lanyd-windows-host-preparation'
+import { prepareWindowsLanydHost } from '../host-state/lanyd-windows-host-preparation'
 import {
-  isWslOrcadHostTarget,
-  type OrcadHostTarget,
-  type OrcadHostTransport
+  isWslLanydHostTarget,
+  type LanydHostTarget,
+  type LanydHostTransport
 } from './lanyd-host-transport'
 import {
-  decideOrcadMachineHome,
-  orcadMachineDataRoot,
-  orcadMachineHomeDir,
-  orcadMachineHomeProbeCommand,
-  orcadMachineOwnershipUnresolvedMessage,
-  parseOrcadMachineHomeProbe
+  decideLanydMachineHome,
+  lanydMachineDataRoot,
+  lanydMachineHomeDir,
+  lanydMachineHomeProbeCommand,
+  lanydMachineOwnershipUnresolvedMessage,
+  parseLanydMachineHomeProbe
 } from '../host-state/lanyd-machine-home'
 import {
-  orcadMachineClaimCommand,
-  readOrcadMachineClaimAnswer
+  lanydMachineClaimCommand,
+  readLanydMachineClaimAnswer
 } from '../host-state/lanyd-machine-claim-command'
-import { execOrcadRemote, type OrcadRemoteExecTarget } from './lanyd-remote-runtime-control'
+import { execLanydRemote, type LanydRemoteExecTarget } from './lanyd-remote-runtime-control'
 import { readRemoteHomeCommand } from '../../ssh/remote-exec/ssh-remote-commands'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
@@ -34,15 +34,15 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import { detectRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform-detection'
-import { OrcadHostUnsupportedError } from '../../lanyd/diagnostics/lanyd-host-unavailable'
+import { LanydHostUnsupportedError } from '../../lanyd/diagnostics/lanyd-host-unavailable'
 import { rememberSshHostPlatform } from '../../ssh/remote-host/ssh-host-platform-memo'
 
 /** Default SSH generic retains compatibility with lifecycle consumers requiring SSH-only fields. */
-export type OrcadRemoteContext<Target extends OrcadHostTarget = SshTarget> = {
-  activationRecord: OrcadActivationRecord
+export type LanydRemoteContext<Target extends LanydHostTarget = SshTarget> = {
+  activationRecord: LanydActivationRecord
   /** Select a compatible runtime when host glibc is below the default pin's floor. */
   serverTarget: NodeRuntimeTarget
-  connection: OrcadHostTransport
+  connection: LanydHostTransport
   host: RemoteHostPlatform
   /** Login or machine-specific home for shared-home isolation; userDataDir must follow the same owner. */
   remoteHome: string
@@ -50,9 +50,9 @@ export type OrcadRemoteContext<Target extends OrcadHostTarget = SshTarget> = {
   userDataDir: string
 }
 
-export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget = SshTarget>(
+export async function resolveLanydRemoteContext<Target extends LanydHostTarget = SshTarget>(
   target: Target,
-  connection: OrcadHostTransport,
+  connection: LanydHostTransport,
   signal?: AbortSignal,
   detectedHost?: RemoteHostPlatform,
   /**
@@ -64,26 +64,26 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
     firstLibcProbeOutput?: string
     /** Replaces the plain activation record read; WSL reads its connect snapshot here. */
     readActivationRecord?: (
-      target: OrcadRemoteExecTarget & { remoteHome: string; userDataDir: string }
-    ) => Promise<OrcadActivationRecord>
+      target: LanydRemoteExecTarget & { remoteHome: string; userDataDir: string }
+    ) => Promise<LanydActivationRecord>
   } = {}
-): Promise<OrcadRemoteContext<Target>> {
+): Promise<LanydRemoteContext<Target>> {
   const host = detectedHost ?? (await detectRemoteHostPlatform(connection, { signal }))
   if (!host) {
-    throw new OrcadHostUnsupportedError(
-      isWslOrcadHostTarget(target)
+    throw new LanydHostUnsupportedError(
+      isWslLanydHostTarget(target)
         ? 'Lany Agent’s server doesn’t support this WSL distro’s platform. Use an x64 or arm64 Linux distro.'
         : 'Lany Agent’s server doesn’t support this SSH host’s platform.'
     )
   }
   const remote = { conn: connection, host, signal }
-  const { orcadHome: remoteHome, userDataDir } = await resolveOrcadMachineHome(
+  const { lanydHome: remoteHome, userDataDir } = await resolveLanydMachineHome(
     remote,
-    !isWslOrcadHostTarget(target),
+    !isWslLanydHostTarget(target),
     known.loginHome
   )
   let firstLibcProbeOutput = known.firstLibcProbeOutput
-  const serverTarget = await resolveOrcadRuntimeTarget({
+  const serverTarget = await resolveLanydRuntimeTarget({
     conn: connection,
     host,
     signal,
@@ -101,12 +101,12 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
           }
         })
   })
-  if (!isWslOrcadHostTarget(target)) {
+  if (!isWslLanydHostTarget(target)) {
     rememberSshHostPlatform(target.id, host, serverTarget)
   }
   if (isWindowsRemoteHost(host)) {
     // Prepare pinned Node before even reading activation state on Windows.
-    await prepareWindowsOrcadHost({
+    await prepareWindowsLanydHost({
       conn: connection,
       host,
       remoteHome,
@@ -114,7 +114,7 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
       signal
     })
   }
-  const activationRecord = await (known.readActivationRecord ?? readOrcadActivationRecord)({
+  const activationRecord = await (known.readActivationRecord ?? readLanydActivationRecord)({
     ...remote,
     remoteHome,
     userDataDir
@@ -131,15 +131,15 @@ export async function resolveOrcadRemoteContext<Target extends OrcadHostTarget =
 }
 
 /** Resolve per-machine state for shared POSIX homes; Windows and WSL retain login-home placement. */
-export async function resolveOrcadMachineHome(
-  remote: OrcadRemoteExecTarget,
+export async function resolveLanydMachineHome(
+  remote: LanydRemoteExecTarget,
   keyByMachine: boolean,
   knownLoginHome?: string
-): Promise<{ loginHome: string; orcadHome: string; userDataDir: string }> {
+): Promise<{ loginHome: string; lanydHome: string; userDataDir: string }> {
   const { host } = remote
   if (!keyByMachine || isWindowsRemoteHost(host)) {
     const loginHome = normalizeRemoteHome(
-      knownLoginHome ?? (await execOrcadRemote(remote, readRemoteHomeCommand(host))),
+      knownLoginHome ?? (await execLanydRemote(remote, readRemoteHomeCommand(host))),
       host
     )
     if (!validateRemoteHome(loginHome, host)) {
@@ -147,19 +147,19 @@ export async function resolveOrcadMachineHome(
     }
     return {
       loginHome,
-      orcadHome: loginHome,
+      lanydHome: loginHome,
       userDataDir: joinRemotePath(host, loginHome, '.lany')
     }
   }
-  const probe = parseOrcadMachineHomeProbe(
-    await execOrcadRemote(remote, orcadMachineHomeProbeCommand(host)),
+  const probe = parseLanydMachineHomeProbe(
+    await execLanydRemote(remote, lanydMachineHomeProbeCommand(host)),
     host
   )
   const { loginHome } = probe
-  let decision = decideOrcadMachineHome(probe, host)
+  let decision = decideLanydMachineHome(probe, host)
   if (decision.kind === 'unresolved') {
     throw new Error(
-      orcadMachineOwnershipUnresolvedMessage(
+      lanydMachineOwnershipUnresolvedMessage(
         decision.machineKey,
         probe.identity?.hostname ?? null,
         decision.cause
@@ -167,8 +167,8 @@ export async function resolveOrcadMachineHome(
     )
   }
   if (decision.kind === 'claim') {
-    const won = readOrcadMachineClaimAnswer(
-      await execOrcadRemote(remote, orcadMachineClaimCommand(host, loginHome, decision.machineKey))
+    const won = readLanydMachineClaimAnswer(
+      await execLanydRemote(remote, lanydMachineClaimCommand(host, loginHome, decision.machineKey))
     )
     if (won.state !== 'present') {
       throw new Error(won.message)
@@ -181,15 +181,15 @@ export async function resolveOrcadMachineHome(
   if (decision.kind === 'login-home') {
     return {
       loginHome,
-      orcadHome: loginHome,
+      lanydHome: loginHome,
       userDataDir: joinRemotePath(host, loginHome, '.lany')
     }
   }
-  const orcadHome = orcadMachineHomeDir(host, loginHome, decision.machineKey)
-  await execOrcadRemote(remote, `umask 077; mkdir -p ${quotePosixShell(orcadHome)}`)
+  const lanydHome = lanydMachineHomeDir(host, loginHome, decision.machineKey)
+  await execLanydRemote(remote, `umask 077; mkdir -p ${quotePosixShell(lanydHome)}`)
   return {
     loginHome,
-    orcadHome,
-    userDataDir: orcadMachineDataRoot(host, loginHome, decision.machineKey)
+    lanydHome,
+    userDataDir: lanydMachineDataRoot(host, loginHome, decision.machineKey)
   }
 }

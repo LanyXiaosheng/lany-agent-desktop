@@ -76,7 +76,7 @@ export function useNewBotAgentChoices(
 }
 
 /** A server signed in to another Lany Agent account than the paired computer's: that account's email. */
-export function useOtherOrcaAccount(
+export function useOtherLanyAccount(
   server: RpcClient | null,
   paired: RpcClient | null
 ): string | null {
@@ -243,7 +243,7 @@ export function NewBotPurposeUpdateNotice(props: {
     <NewBotUpdateNotice
       computer={props.computer}
       feature={t(
-        'bots.new.longerPurposeNeedsNewerOrca',
+        'bots.new.longerPurposeNeedsNewerLany',
         'What it’s for is over 200 characters. Shorten it, or update for longer ones.'
       )}
     />
@@ -256,7 +256,7 @@ export function NewBotImportUpdateNotice(props: { computer: NewBotComputer | und
   return (
     <NewBotUpdateNotice
       computer={props.computer}
-      feature={t('bots.import.needsNewerOrca', 'Importing bots needs a newer version.')}
+      feature={t('bots.import.needsNewerLany', 'Importing bots needs a newer version.')}
     />
   )
 }

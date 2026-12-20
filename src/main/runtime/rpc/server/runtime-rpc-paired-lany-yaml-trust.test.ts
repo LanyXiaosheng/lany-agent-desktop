@@ -13,7 +13,7 @@ import {
   readUnattendedSetupTrustContext,
   resolveUnattendedSetupLaunch
 } from '../../../workspace-hooks/effective-hook-config'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import { RpcDispatcher } from '../dispatcher'
 import { CLIENT_UI_METHODS } from '../methods/client-state/client-ui'
 
@@ -31,7 +31,7 @@ afterEach(() => {
 })
 
 it('enforces person-only atomic lany.yaml hook trust mutations and blocks non-person self-approval', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-paired-hooks-trust-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-paired-hooks-trust-'))
   cleanups.push(() => rmSync(root, { recursive: true, force: true }))
 
   const store = createSqliteTestStore(Store, { dataFile: join(root, 'state.json') })
@@ -52,7 +52,7 @@ it('enforces person-only atomic lany.yaml hook trust mutations and blocks non-pe
   store.addRepo(repoA)
   store.addRepo(repoB)
 
-  const runtime = new OrcaRuntimeService(store)
+  const runtime = new LanyRuntimeService(store)
   const dispatcher = new RpcDispatcher({ runtime, methods: CLIENT_UI_METHODS })
 
   const personOptions = {
@@ -66,13 +66,13 @@ it('enforces person-only atomic lany.yaml hook trust mutations and blocks non-pe
     clientCapabilities: []
   }
 
-  // Non-person callers (CLI/agents) cannot self-approve via ui.mutateOrcaHookTrust or ui.set.
+  // Non-person callers (CLI/agents) cannot self-approve via ui.mutateLanyHookTrust or ui.set.
   await expect(
     dispatcher.dispatch(
       {
         id: '1',
         authToken: 'test',
-        method: 'ui.mutateOrcaHookTrust',
+        method: 'ui.mutateLanyHookTrust',
         params: { action: 'alwaysTrust', repoId: repoA.id }
       },
       cliOptions
@@ -85,7 +85,7 @@ it('enforces person-only atomic lany.yaml hook trust mutations and blocks non-pe
         id: '2',
         authToken: 'test',
         method: 'ui.set',
-        params: { trustedOrcaHooks: { [repoA.id]: { all: { approvedAt: 1 } } } }
+        params: { trustedLanyHooks: { [repoA.id]: { all: { approvedAt: 1 } } } }
       },
       cliOptions
     )
@@ -101,7 +101,7 @@ it('enforces person-only atomic lany.yaml hook trust mutations and blocks non-pe
       {
         id: '3',
         authToken: 'test',
-        method: 'ui.mutateOrcaHookTrust',
+        method: 'ui.mutateLanyHookTrust',
         params: { action: 'alwaysTrust', repoId: '__proto__' }
       },
       personOptions
@@ -114,7 +114,7 @@ it('enforces person-only atomic lany.yaml hook trust mutations and blocks non-pe
       {
         id: '4',
         authToken: 'test',
-        method: 'ui.mutateOrcaHookTrust',
+        method: 'ui.mutateLanyHookTrust',
         params: { action: 'alwaysTrust', repoId: repoA.id }
       },
       personOptions
@@ -126,7 +126,7 @@ it('enforces person-only atomic lany.yaml hook trust mutations and blocks non-pe
       {
         id: '5',
         authToken: 'test',
-        method: 'ui.mutateOrcaHookTrust',
+        method: 'ui.mutateLanyHookTrust',
         params: { action: 'confirm', repoId: repoB.id, kind: 'setup', contentHash: 'abc123' }
       },
       personOptions
@@ -146,7 +146,7 @@ it('enforces person-only atomic lany.yaml hook trust mutations and blocks non-pe
       {
         id: '6',
         authToken: 'test',
-        method: 'ui.mutateOrcaHookTrust',
+        method: 'ui.mutateLanyHookTrust',
         params: { action: 'clear', repoId: repoA.id }
       },
       personOptions

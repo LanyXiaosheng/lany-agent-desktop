@@ -1,12 +1,12 @@
-/** orcadFence reserves a target for its managed tunnel and refuses direct relay access. Claim only empty targets; existing state requires catalog migration. */
+/** lanydFence reserves a target for its managed tunnel and refuses direct relay access. Claim only empty targets; existing state requires catalog migration. */
 import type { Store } from '../../persistence/loading-store/store'
 import {
-  getManagedOrcadFenceEnvironmentId,
+  getManagedLanydFenceEnvironmentId,
   isEphemeralRuntimeSshOwner
 } from '../../../shared/remote-runtime/ssh/managed-lanyd-ssh-owner'
 import type {
-  OrcadMigrationBlocker,
-  OrcadMigrationPreflight
+  LanydMigrationBlocker,
+  LanydMigrationPreflight
 } from '../../../shared/lanyd-migration/lanyd-migration-preflight'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import {
@@ -27,7 +27,7 @@ type ClaimStore = DependentStateStore &
     | 'updateSshTarget'
   >
 
-export class SshTargetOrcadClaims {
+export class SshTargetLanydClaims {
   constructor(private readonly store: ClaimStore) {}
 
   listTargets(): SshTarget[] {
@@ -38,8 +38,8 @@ export class SshTargetOrcadClaims {
   preflight(
     targetId: string,
     owner?: { environmentId: string; recorded: boolean }
-  ): OrcadMigrationPreflight {
-    const resolved = resolveOrcadPreflightTarget(this.store, targetId, owner)
+  ): LanydMigrationPreflight {
+    const resolved = resolveLanydPreflightTarget(this.store, targetId, owner)
     if ('result' in resolved) {
       return resolved.result
     }
@@ -60,20 +60,20 @@ export class SshTargetOrcadClaims {
       recorded: options.ownerRecorded
     }).blockers[0]
     if (blocker) {
-      throw new Error(orcadTargetBlockerMessage(targetId, blocker))
+      throw new Error(lanydTargetBlockerMessage(targetId, blocker))
     }
     const target = this.requireTarget(targetId)
-    const owned = getManagedOrcadFenceEnvironmentId(target) === environmentId
+    const owned = getManagedLanydFenceEnvironmentId(target) === environmentId
     if (owned && target.generation && !target.managedServerRemoved) {
       return target
     }
     const claimed = this.store.updateSshTarget(targetId, {
-      orcadFence: { environmentId },
+      lanydFence: { environmentId },
       // A new claim is the user setting a server up again; lift any earlier removal hold.
       managedServerRemoved: undefined,
       generation: target.generation ?? this.store.allocateSshTargetGeneration(),
-      ...(deployName && !target.orcadProvisioning
-        ? { orcadProvisioning: { requestId: environmentId, name: deployName } }
+      ...(deployName && !target.lanydProvisioning
+        ? { lanydProvisioning: { requestId: environmentId, name: deployName } }
         : {})
     })
     if (!claimed) {
@@ -99,19 +99,19 @@ export class SshTargetOrcadClaims {
   fenceForMigration(targetId: string, environmentId: string, generation: number): SshTarget {
     const target = this.requireTarget(targetId)
     if (target.generation !== generation) {
-      throw new Error('orcad_migration_target_generation_changed')
+      throw new Error('lanyd_migration_target_generation_changed')
     }
     const holder = targetHolder(target)
     if (holder && !(holder.kind === 'managed-server' && holder.environmentId === environmentId)) {
       throw new Error(
-        orcadTargetBlockerMessage(targetId, {
-          code: 'orcad_migration_target_owned',
+        lanydTargetBlockerMessage(targetId, {
+          code: 'lanyd_migration_target_owned',
           category: 'exclusive-ownership',
           holder
         })
       )
     }
-    const fenced = this.store.updateSshTarget(targetId, { orcadFence: { environmentId } })
+    const fenced = this.store.updateSshTarget(targetId, { lanydFence: { environmentId } })
     if (!fenced) {
       throw new Error(`SSH target "${targetId}" disappeared while it was being fenced.`)
     }
@@ -120,12 +120,12 @@ export class SshTargetOrcadClaims {
 
   release(targetId: string, environmentId: string): SshTarget | null {
     const target = this.store.getSshTarget(targetId)
-    if (!target || getManagedOrcadFenceEnvironmentId(target) !== environmentId) {
+    if (!target || getManagedLanydFenceEnvironmentId(target) !== environmentId) {
       return null
     }
     return this.store.updateSshTarget(targetId, {
-      orcadFence: undefined,
-      orcadProvisioning: undefined
+      lanydFence: undefined,
+      lanydProvisioning: undefined
     })
   }
 
@@ -135,9 +135,9 @@ export class SshTargetOrcadClaims {
     if (!target) {
       return null
     }
-    const owned = getManagedOrcadFenceEnvironmentId(target) === environmentId
+    const owned = getManagedLanydFenceEnvironmentId(target) === environmentId
     return this.store.updateSshTarget(targetId, {
-      ...(owned ? { orcadFence: undefined, orcadProvisioning: undefined } : {}),
+      ...(owned ? { lanydFence: undefined, lanydProvisioning: undefined } : {}),
       managedServerRemoved: { removedAt: new Date().toISOString() }
     })
   }
@@ -157,11 +157,11 @@ export class SshTargetOrcadClaims {
 }
 
 /** An own fence requires a durable owner record for both claim and export preflight. */
-export function resolveOrcadPreflightTarget(
+export function resolveLanydPreflightTarget(
   store: Pick<Store, 'getSshTarget'>,
   targetId: string,
   owner?: { environmentId: string; recorded: boolean }
-): { result: OrcadMigrationPreflight } | { target: SshTarget } {
+): { result: LanydMigrationPreflight } | { target: SshTarget } {
   const target = store.getSshTarget(targetId)
   if (!target) {
     return {
@@ -169,11 +169,11 @@ export function resolveOrcadPreflightTarget(
         targetId,
         targetLabel: null,
         claimable: false,
-        blockers: [{ code: 'orcad_migration_target_not_found', category: 'registration' }]
+        blockers: [{ code: 'lanyd_migration_target_not_found', category: 'registration' }]
       }
     }
   }
-  if (!owner || getManagedOrcadFenceEnvironmentId(target) !== owner.environmentId) {
+  if (!owner || getManagedLanydFenceEnvironmentId(target) !== owner.environmentId) {
     return { target }
   }
   return {
@@ -183,12 +183,12 @@ export function resolveOrcadPreflightTarget(
           targetId,
           targetLabel: target.label,
           claimable: false,
-          blockers: [{ code: 'orcad_migration_owner_unrecorded', category: 'exclusive-ownership' }]
+          blockers: [{ code: 'lanyd_migration_owner_unrecorded', category: 'exclusive-ownership' }]
         }
   }
 }
 
-function collectEmptyTargetBlockers(store: ClaimStore, target: SshTarget): OrcadMigrationBlocker[] {
+function collectEmptyTargetBlockers(store: ClaimStore, target: SshTarget): LanydMigrationBlocker[] {
   return [
     ...collectTargetCatalogBlockers(store, target),
     ...collectDependentStateBlockers(store, target.id)
@@ -198,11 +198,11 @@ function collectEmptyTargetBlockers(store: ClaimStore, target: SshTarget): Orcad
 export function collectTargetCatalogBlockers(
   store: Pick<Store, 'getFolderWorkspaces' | 'getRepos'>,
   target: SshTarget
-): OrcadMigrationBlocker[] {
-  const blockers: OrcadMigrationBlocker[] = []
+): LanydMigrationBlocker[] {
+  const blockers: LanydMigrationBlocker[] = []
   const holder = targetHolder(target)
   if (holder) {
-    blockers.push({ code: 'orcad_migration_target_owned', category: 'exclusive-ownership', holder })
+    blockers.push({ code: 'lanyd_migration_target_owned', category: 'exclusive-ownership', holder })
   }
   const repositories = store
     .getRepos()
@@ -210,7 +210,7 @@ export function collectTargetCatalogBlockers(
     .map(({ id, path, displayName, kind }) => ({ id, path, displayName, kind }))
   if (repositories.length > 0) {
     blockers.push({
-      code: 'orcad_migration_direct_ssh_repositories',
+      code: 'lanyd_migration_direct_ssh_repositories',
       category: 'drainable-static-state',
       repositories
     })
@@ -221,14 +221,14 @@ export function collectTargetCatalogBlockers(
     .map(({ id, name, folderPath }) => ({ id, name, folderPath }))
   if (folderWorkspaces.length > 0) {
     blockers.push({
-      code: 'orcad_migration_direct_ssh_folder_workspaces',
+      code: 'lanyd_migration_direct_ssh_folder_workspaces',
       category: 'drainable-static-state',
       folderWorkspaces
     })
   }
   if (target.portForwards?.length) {
     blockers.push({
-      code: 'orcad_migration_saved_port_forwards',
+      code: 'lanyd_migration_saved_port_forwards',
       category: 'client-owned-state',
       portForwards: target.portForwards.map((portForward) => ({ ...portForward }))
     })
@@ -239,36 +239,36 @@ export function collectTargetCatalogBlockers(
 /** Who holds the target exclusively: a managed Lany Agent server, or an unmigrated legacy owner. */
 function targetHolder(
   target: SshTarget
-): Extract<OrcadMigrationBlocker, { code: 'orcad_migration_target_owned' }>['holder'] | null {
+): Extract<LanydMigrationBlocker, { code: 'lanyd_migration_target_owned' }>['holder'] | null {
   // Why: a recipe VM's runtime owns when the host is created and destroyed, not which server runs it.
   if (target.owner && !isEphemeralRuntimeSshOwner(target.owner)) {
     return { kind: 'runtime', runtimeId: target.owner.runtimeId }
   }
-  const environmentId = getManagedOrcadFenceEnvironmentId(target)
+  const environmentId = getManagedLanydFenceEnvironmentId(target)
   return environmentId ? { kind: 'managed-server', environmentId } : null
 }
 
-export function orcadTargetBlockerMessage(
+export function lanydTargetBlockerMessage(
   targetId: string,
-  blocker: OrcadMigrationBlocker
+  blocker: LanydMigrationBlocker
 ): string {
   switch (blocker.code) {
-    case 'orcad_migration_target_not_found':
+    case 'lanyd_migration_target_not_found':
       return `SSH target "${targetId}" not found.`
-    case 'orcad_migration_target_owned':
+    case 'lanyd_migration_target_owned':
       return 'This SSH target is already owned by another managed runtime.'
-    case 'orcad_migration_owner_unrecorded':
+    case 'lanyd_migration_owner_unrecorded':
       return 'This SSH target is held for this server, but no record explains why. Recover the server before reusing the host.'
-    case 'orcad_migration_direct_ssh_repositories':
-    case 'orcad_migration_direct_ssh_folder_workspaces':
+    case 'lanyd_migration_direct_ssh_repositories':
+    case 'lanyd_migration_direct_ssh_folder_workspaces':
       return 'This SSH target owns repositories or folder workspaces. Lany Agent can only be set up on a host with no direct SSH projects yet; keep this host in direct SSH mode.'
-    case 'orcad_migration_direct_ssh_terminal_leases':
+    case 'lanyd_migration_direct_ssh_terminal_leases':
       return 'This SSH target still owns terminal sessions. Close them before converting the host.'
-    case 'orcad_migration_saved_port_forwards':
+    case 'lanyd_migration_saved_port_forwards':
       return 'This SSH target has saved port forwards. Remove them before converting the host.'
-    case 'orcad_migration_dependent_state':
+    case 'lanyd_migration_dependent_state':
       return dependentStateMessage(blocker.dependencies)
-    case 'orcad_migration_dependency_unverifiable':
+    case 'lanyd_migration_dependency_unverifiable':
       return `Lany Agent could not read its saved ${blocker.sources.join(', ')} state, so it cannot show this SSH target is unused; the target was left in direct SSH mode.`
   }
 }

@@ -6,8 +6,8 @@ vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }))
 
 import { useAppStore } from '@/store/index'
 
-function stubProfiles(orcaProfiles: Record<string, unknown>): void {
-  vi.stubGlobal('api', { orcaProfiles })
+function stubProfiles(lanyProfiles: Record<string, unknown>): void {
+  vi.stubGlobal('api', { lanyProfiles })
 }
 
 describe('Lany Agent profile IPC failure toasts', () => {
@@ -20,12 +20,12 @@ describe('Lany Agent profile IPC failure toasts', () => {
         .fn()
         .mockRejectedValue(
           new Error(
-            "Error invoking remote method 'orcaProfiles:createLocal': Error: A profile named Work already exists"
+            "Error invoking remote method 'lanyProfiles:createLocal': Error: A profile named Work already exists"
           )
         )
     })
 
-    expect(await useAppStore.getState().createLocalOrcaProfile('Work')).toBeNull()
+    expect(await useAppStore.getState().createLocalLanyProfile('Work')).toBeNull()
     expect(toastError).toHaveBeenCalledOnce()
     expect(toastError.mock.calls[0]?.[1]).toMatchObject({
       description: 'A profile named Work already exists'
@@ -38,12 +38,12 @@ describe('Lany Agent profile IPC failure toasts', () => {
         .fn()
         .mockRejectedValue(
           new Error(
-            "Error invoking remote method 'orcaProfiles:createCloudLinked': Error: Sign-in was cancelled"
+            "Error invoking remote method 'lanyProfiles:createCloudLinked': Error: Sign-in was cancelled"
           )
         )
     })
 
-    expect(await useAppStore.getState().createCloudLinkedOrcaProfile({})).toBeNull()
+    expect(await useAppStore.getState().createCloudLinkedLanyProfile({})).toBeNull()
     expect(toastError).toHaveBeenCalledOnce()
     expect(toastError.mock.calls[0]?.[1]).toMatchObject({
       description: 'Sign-in was cancelled'

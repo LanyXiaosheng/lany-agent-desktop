@@ -14,7 +14,7 @@ import type { StructuredAgentSessionLogger } from '../../agent-session-wire/host
 
 type JournalRefusalReason = AgentSessionRefusalReason<'agent_session_journal_unreadable'>
 
-export type JournalOpenFailure = Exclude<JournalRefusalReason, 'journalWrittenByNewerOrca'>
+export type JournalOpenFailure = Exclude<JournalRefusalReason, 'journalWrittenByNewerLany'>
 
 export class JournalDamageError extends Error {
   override readonly name = 'JournalDamageError'
@@ -68,13 +68,13 @@ const JOURNAL_OPEN_MESSAGE: Record<JournalRefusalReason, string> = {
   journalCorrupt: agentSessionWriteNoticeEnglish(['historyUnusable']),
   journalUnavailable: agentSessionWriteNoticeEnglish(['historyUnavailable', 'tryAgain']),
   journalStorageFull: agentSessionWriteNoticeEnglish(['diskFull', 'freeDiskSpace']),
-  journalWrittenByNewerOrca: agentSessionWriteNoticeEnglish([
-    'savedByNewerOrca',
-    'updateOrcaToKeepUsing'
+  journalWrittenByNewerLany: agentSessionWriteNoticeEnglish([
+    'savedByNewerLany',
+    'updateLanyToKeepUsing'
   ])
 }
 
-export const JOURNAL_NEWER_SCHEMA_MESSAGE = JOURNAL_OPEN_MESSAGE.journalWrittenByNewerOrca
+export const JOURNAL_NEWER_SCHEMA_MESSAGE = JOURNAL_OPEN_MESSAGE.journalWrittenByNewerLany
 
 export function assertJournalChatReadable(readOnly: boolean): void {
   try {
@@ -84,13 +84,13 @@ export function assertJournalChatReadable(readOnly: boolean): void {
   }
 }
 
-export function isJournalWrittenByNewerOrca(error: unknown): boolean {
+export function isJournalWrittenByNewerLany(error: unknown): boolean {
   return error instanceof AgentSessionJournalError && error.code === 'journal_read_only'
 }
 
 function journalRefusalReason(error: unknown): JournalRefusalReason {
-  return isJournalWrittenByNewerOrca(error)
-    ? 'journalWrittenByNewerOrca'
+  return isJournalWrittenByNewerLany(error)
+    ? 'journalWrittenByNewerLany'
     : classifyJournalOpenFailure(error)
 }
 
@@ -111,13 +111,13 @@ export function journalOpenRefusal(error: unknown): AgentSessionWireRefusal {
   return refuse('agent_session_journal_unreadable', { reason }, message)
 }
 
-export async function refusingNewerOrcaJournal<TOutcome>(
+export async function refusingNewerLanyJournal<TOutcome>(
   run: Promise<TOutcome>
 ): Promise<TOutcome | { ok: false; refusal: AgentSessionWireRefusal }> {
   try {
     return await run
   } catch (error) {
-    if (isJournalWrittenByNewerOrca(error)) {
+    if (isJournalWrittenByNewerLany(error)) {
       return { ok: false, refusal: journalOpenRefusal(error) }
     }
     throw error

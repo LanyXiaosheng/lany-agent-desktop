@@ -1,12 +1,12 @@
 import { access, constants, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
-  ORCAD_LAUNCHER_FILENAME,
-  ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME,
-  orcadNodeRuntimeRelativePath
+  LANYD_LAUNCHER_FILENAME,
+  LANYD_NODE_RUNTIME_MARKER_FILENAME,
+  LANYD_SERVER_ENTRY_FILENAME,
+  lanydNodeRuntimeRelativePath
 } from '../../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
+import { LANYD_STANDALONE_POSIX_EXECUTABLE } from '../../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
 import type { RemoteHostPlatform } from '../../../../main/ssh/remote-host/ssh-remote-platform'
 
 /** A directory or link left in a file's place cannot run. */
@@ -29,13 +29,13 @@ export async function pinnedNodeRuntime(
   dir: string
 ): Promise<{ runtime: string; nodeSha256: string } | null> {
   const nodeSha256 = (
-    await readFile(join(dir, ORCAD_NODE_RUNTIME_MARKER_FILENAME), 'utf8').catch(() => '')
+    await readFile(join(dir, LANYD_NODE_RUNTIME_MARKER_FILENAME), 'utf8').catch(() => '')
   ).trim()
   if (!/^[a-f0-9]{64}$/u.test(nodeSha256)) {
     return null
   }
   const target = `${options.host.os}-${options.host.arch}`
-  const runtime = join(dir, ...orcadNodeRuntimeRelativePath(target, nodeSha256))
+  const runtime = join(dir, ...lanydNodeRuntimeRelativePath(target, nodeSha256))
   return (await isExecutableFile(runtime)) ? { runtime, nodeSha256 } : null
 }
 
@@ -48,11 +48,11 @@ export type ResolvedSlotRuntime = {
 }
 
 /** Resolves either a standalone Bun `lanyd` binary or a Node slot's pinned Node runtime. */
-export async function resolveOrcadSlotRuntime(
+export async function resolveLanydSlotRuntime(
   options: { host: RemoteHostPlatform },
   dir: string
 ): Promise<ResolvedSlotRuntime | null> {
-  const standalone = join(dir, ORCAD_STANDALONE_POSIX_EXECUTABLE)
+  const standalone = join(dir, LANYD_STANDALONE_POSIX_EXECUTABLE)
   if (await isExecutableFile(standalone)) {
     return {
       isStandalone: true,
@@ -69,8 +69,8 @@ export async function resolveOrcadSlotRuntime(
   return {
     isStandalone: false,
     runtime: pinned.runtime,
-    entry: join(dir, ORCAD_SERVER_ENTRY_FILENAME),
-    launcherEntry: join(dir, ORCAD_LAUNCHER_FILENAME),
+    entry: join(dir, LANYD_SERVER_ENTRY_FILENAME),
+    launcherEntry: join(dir, LANYD_LAUNCHER_FILENAME),
     nodeSha256: pinned.nodeSha256
   }
 }

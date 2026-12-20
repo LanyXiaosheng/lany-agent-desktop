@@ -14,9 +14,9 @@ import type { WslHostServerStop } from '../wsl-hosts/wsl-host-types'
 import {
   KnownRuntimeEnvironmentSchema,
   type KnownRuntimeEnvironment,
-  type OrcadDeploymentLink,
-  type OrcadSshDeploymentLink,
-  type OrcadWslDeploymentLink,
+  type LanydDeploymentLink,
+  type LanydSshDeploymentLink,
+  type LanydWslDeploymentLink,
   type PublicRuntimeAccessEndpoint,
   type RuntimeEnvironmentSource,
   type RuntimeSshTunnelLink
@@ -27,8 +27,8 @@ export {
   PublicRuntimeAccessEndpointSchema,
   RuntimeEnvironmentSourceSchema,
   RuntimeSshTunnelLinkSchema,
-  OrcadSshDeploymentLinkSchema,
-  OrcadDeploymentLinkSchema,
+  LanydSshDeploymentLinkSchema,
+  LanydDeploymentLinkSchema,
   RuntimeSshAccessLinkSchema,
   RuntimeSshAccessOperationSchema,
   PersistedRuntimeEnvironmentSchema,
@@ -38,8 +38,8 @@ export {
   type PublicRuntimeAccessEndpoint,
   type RuntimeEnvironmentSource,
   type RuntimeSshTunnelLink,
-  type OrcadSshDeploymentLink,
-  type OrcadDeploymentLink,
+  type LanydSshDeploymentLink,
+  type LanydDeploymentLink,
   type RuntimeSshAccessOperation,
   type PersistedRuntimeEnvironment,
   type KnownRuntimeEnvironment,
@@ -47,10 +47,10 @@ export {
 } from './runtime-environment-schemas'
 
 /** The managed deployment Lany Agent owns over SSH; undefined for none or a WSL one. */
-export function getOrcadSshDeployment(environment: {
-  orcadDeployment?: OrcadDeploymentLink | null
-}): OrcadSshDeploymentLink | undefined {
-  const deployment = environment.orcadDeployment
+export function getLanydSshDeployment(environment: {
+  lanydDeployment?: LanydDeploymentLink | null
+}): LanydSshDeploymentLink | undefined {
+  const deployment = environment.lanydDeployment
   return deployment && deployment.kind !== 'wsl' ? deployment : undefined
 }
 
@@ -131,18 +131,18 @@ export function isUserManagedRuntimeEnvironment(
 
 /** Only the user re-pairs these, with an access link; Lany Agent pairs managed and cloud servers itself. */
 export function isRepairableWithAccessLink(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'lanydDeployment'>
 ): boolean {
-  return !environment.orcadDeployment && isUserManagedRuntimeEnvironment(environment)
+  return !environment.lanydDeployment && isUserManagedRuntimeEnvironment(environment)
 }
 
 /** Who pairs a server that refused this desktop: the user with a link, Lany Agent over SSH, or Lany Agent on Connect. */
 export type RuntimePairingRepairRoute = 'access-link' | 'ssh' | 'connect'
 
 export function runtimePairingRepairRoute(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'lanydDeployment'>
 ): RuntimePairingRepairRoute {
-  if (getOrcadSshDeployment(environment)) {
+  if (getLanydSshDeployment(environment)) {
     return 'ssh'
   }
   return isRepairableWithAccessLink(environment) ? 'access-link' : 'connect'
@@ -152,7 +152,7 @@ export function runtimePairingRepairRoute(
 export function isDirectUserPairedRuntimeEnvironment(
   environment: Pick<
     PublicKnownRuntimeEnvironment,
-    'source' | 'orcadDeployment' | 'endpoints' | 'preferredEndpointId'
+    'source' | 'lanydDeployment' | 'endpoints' | 'preferredEndpointId'
   >
 ): boolean {
   if (runtimePairingRepairRoute(environment) !== 'access-link') {
@@ -166,9 +166,9 @@ export function isDirectUserPairedRuntimeEnvironment(
 
 /** A WSL distro added as a host; keyed by its deployment record's kind, never by its name. */
 export function isWslHostRuntimeEnvironment<
-  T extends { orcadDeployment?: OrcadDeploymentLink | null }
->(environment: T): environment is T & { orcadDeployment: OrcadWslDeploymentLink } {
-  return environment.orcadDeployment?.kind === 'wsl'
+  T extends { lanydDeployment?: LanydDeploymentLink | null }
+>(environment: T): environment is T & { lanydDeployment: LanydWslDeploymentLink } {
+  return environment.lanydDeployment?.kind === 'wsl'
 }
 
 /**
@@ -176,7 +176,7 @@ export function isWslHostRuntimeEnvironment<
  * neither a recipe VM nor a WSL host, which each have their own place.
  */
 export function isListedRemoteServer(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
+  environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'lanydDeployment'>
 ): boolean {
   return isUserManagedRuntimeEnvironment(environment) && !isWslHostRuntimeEnvironment(environment)
 }
@@ -226,9 +226,9 @@ export function getPreferredPairingOffer(environment: PreferredEndpointSource): 
   }
 }
 
-/** The SSH tunnel a server is reached through; only orcadDeployment also grants lifecycle ownership. */
+/** The SSH tunnel a server is reached through; only lanydDeployment also grants lifecycle ownership. */
 export function getRuntimeSshAccess(
-  environment: Pick<KnownRuntimeEnvironment, 'orcadDeployment' | 'sshAccess'>
+  environment: Pick<KnownRuntimeEnvironment, 'lanydDeployment' | 'sshAccess'>
 ): RuntimeSshTunnelLink | undefined {
-  return getOrcadSshDeployment(environment) ?? environment.sshAccess
+  return getLanydSshDeployment(environment) ?? environment.sshAccess
 }

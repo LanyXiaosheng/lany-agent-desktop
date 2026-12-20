@@ -21,7 +21,7 @@ import {
 } from '../../runtime/hosts/platform-probe/host-descriptor'
 import { readWorktreeBotItemsCleanupHolds } from './workspace-cleanup-bot-item-holds'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import {
   readBotOrchestrationSnapshotOffThread,
   type BotOrchestrationSnapshot
@@ -79,7 +79,7 @@ export function applyBotWorkspaceEvidence(args: {
   summary: RuntimeWorktreePsSummary
   repo: Repo
   store: RuntimeStore
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   now: number
   hostInput: WorkspaceCleanupEvaluationInput
   botCtx: BotCleanupPostGitContext
@@ -167,7 +167,7 @@ export type BotCleanupPostGitContext = BotCleanupPreGitContext & {
 
 export async function collectBotCleanupPreGitContext(args: {
   store: RuntimeStore
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   summaries: readonly RuntimeWorktreePsSummary[]
   anyRuleEnabled: boolean
   readAutomationIndex?: () => BotAutomationIndex
@@ -220,7 +220,7 @@ export async function collectBotCleanupPreGitContext(args: {
 
 export async function collectBotCleanupPostGitContext(args: {
   store: RuntimeStore
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   repos: ReadonlyMap<string, Repo>
   summaries: readonly RuntimeWorktreePsSummary[]
   anyGeneralRuleEnabled: boolean

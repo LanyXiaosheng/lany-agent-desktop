@@ -1,11 +1,11 @@
 {
-  "name": "orca-agent-plugins",
-  "owner": { "name": "Orca" },
-  "description": "Repository-local plugins for coding agents working in Orca",
+  "name": "lany-agent-plugins",
+  "owner": { "name": "Lany" },
+  "description": "Repository-local plugins for coding agents working in Lany",
   "plugins": [
     {
-      "name": "orca-typescript",
-      "source": "./orca-typescript",
+      "name": "lany-typescript",
+      "source": "./lany-typescript",
       "description": "TypeScript 7 diagnostics and code navigation from the repo's own compiler"
     }
   ]

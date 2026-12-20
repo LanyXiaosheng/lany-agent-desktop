@@ -24,7 +24,7 @@ impl TestSidecar {
     }
 
     fn spawn_with_env(extra_env: &[(&str, &str)]) -> Self {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_orca-sidecar"));
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_lany-sidecar"));
         cmd.arg("watch")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -118,7 +118,7 @@ fn unique_temp_dir(label: &str) -> PathBuf {
         .unwrap()
         .as_nanos();
     let dir = std::env::temp_dir().join(format!(
-        "orca-sidecar-it-{label}-{}-{nanos}",
+        "lany-sidecar-it-{label}-{}-{nanos}",
         std::process::id()
     ));
     fs::create_dir_all(&dir).expect("create temp dir");
@@ -320,7 +320,7 @@ fn delivery_canary_proves_healthy_when_configured() {
     fs::create_dir_all(&watch_dir).unwrap();
 
     let canary_str = canary_dir.to_string_lossy().into_owned();
-    let mut sidecar = TestSidecar::spawn_with_env(&[("ORCA_WATCHER_CANARY_DIR", &canary_str)]);
+    let mut sidecar = TestSidecar::spawn_with_env(&[("LANY_WATCHER_CANARY_DIR", &canary_str)]);
 
     // Without active subscriptions, the canary stays idle and does not emit healthy early.
     assert!(

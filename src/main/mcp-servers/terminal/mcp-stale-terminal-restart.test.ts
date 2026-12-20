@@ -10,7 +10,7 @@ import type {
   ClaudeRateLimitAccountsState
 } from '../../../shared/agent-accounts/managed-account-types'
 import type { WorkspaceSessionState } from '../../../shared/workspace-session/workspace-session-state-types'
-import { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import { LanyRuntimeService } from '../../runtime/lany-runtime'
 import {
   partialRuntimeStore,
   storeFolderWorkspace
@@ -81,7 +81,7 @@ afterEach(() => {
   }
 })
 
-class TestRuntime extends OrcaRuntimeService {
+class TestRuntime extends LanyRuntimeService {
   setPtyLaunchMeta(
     ptyId: string,
     agent: 'claude' | 'codex',

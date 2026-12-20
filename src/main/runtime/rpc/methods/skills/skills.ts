@@ -33,7 +33,7 @@ import {
   type ResolvedSkillDiscoveryTarget
 } from '../../../../skills/discovery/skill-discovery-target'
 import { SKILL_INSTALL_RESULT_V2_CAPABILITY } from '../../../../../shared/skills/capabilities/skill-install-capability'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   SkillsCancelInstallParams,
@@ -45,7 +45,7 @@ import { unavailableWhileWslDistroStopped } from '../../../../skills/discovery/s
 // A caller naming only the workspace gets its folder from the host, which refuses SSH workspaces like desktop.
 async function withWorkspaceCwd(
   params: z.infer<typeof SkillsDiscoverParams>,
-  runtime: Pick<OrcaRuntimeService, 'resolveRuntimeFileTarget'>
+  runtime: Pick<LanyRuntimeService, 'resolveRuntimeFileTarget'>
 ): Promise<z.infer<typeof SkillsDiscoverParams>> {
   if (params.cwd?.trim() || !params.worktreeId) {
     return params
@@ -68,7 +68,7 @@ function withBotLinkedSkills(
 }
 
 function skillDeleteDependencies(
-  runtime: Pick<OrcaRuntimeService, 'listRepos' | 'resolveSkillDiscoveryProviderRoots'>
+  runtime: Pick<LanyRuntimeService, 'listRepos' | 'resolveSkillDiscoveryProviderRoots'>
 ): SkillDeleteRequestDependencies {
   return {
     repos: () => runtime.listRepos(),
@@ -140,21 +140,21 @@ export const SKILL_METHODS = [
   }),
   // The host plans Lany Agent's skills on its own disk; a paired client never sends a WSL target.
   defineMethod({
-    name: 'skills.planBundledOrca',
+    name: 'skills.planBundledLany',
     permission: 'workspace',
     share: 'not-shared',
     params: BundledSkillPlanRequestSchema,
     handler: (params, { runtime }) => runtime.planLocalBundledSkills(params)
   }),
   defineMethod({
-    name: 'skills.executeBundledOrca',
+    name: 'skills.executeBundledLany',
     permission: 'skills-admin',
     share: 'not-shared',
     params: BundledSkillExecuteRequestSchema,
     handler: (params, { runtime }) => runtime.executeLocalBundledSkills(params)
   }),
   defineMethod({
-    name: 'skills.autoUpdateBundledOrca',
+    name: 'skills.autoUpdateBundledLany',
     permission: 'skills-admin',
     share: 'not-shared',
     params: BundledSkillAutoUpdateRequestSchema,

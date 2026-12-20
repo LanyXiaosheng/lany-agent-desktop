@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type * as NodeFsPromises from 'node:fs/promises'
-import { acquireOrcadInstanceLock, type OrcadInstanceLockHooks } from './lanyd-instance-lock'
-import { readOrcadInstanceLockRecord } from './lanyd-instance-lock-record'
-import type * as OrcadInstanceLockReclaim from './lanyd-instance-lock-reclaim'
+import { acquireLanydInstanceLock, type LanydInstanceLockHooks } from './lanyd-instance-lock'
+import { readLanydInstanceLockRecord } from './lanyd-instance-lock-record'
+import type * as LanydInstanceLockReclaim from './lanyd-instance-lock-reclaim'
 
 type Deferred = { promise: Promise<void>; resolve: () => void }
 
@@ -97,7 +97,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 
 // The gates below target the refresh's open, so the beat's ownership read stays off the mocked open.
 vi.mock('./lanyd-instance-lock-reclaim', async (importOriginal) => {
-  const actual = await importOriginal<typeof OrcadInstanceLockReclaim>()
+  const actual = await importOriginal<typeof LanydInstanceLockReclaim>()
   return {
     ...actual,
     readBoundedLockFileAsync: async (path: string) => actual.readBoundedLockFile(path)
@@ -112,9 +112,9 @@ const activeLocks: { release: () => void }[] = []
 
 function acquireTrackedLock(
   root: string,
-  overrides: OrcadInstanceLockHooks = {}
-): ReturnType<typeof acquireOrcadInstanceLock> {
-  const lock = acquireOrcadInstanceLock(root, hooks(overrides))
+  overrides: LanydInstanceLockHooks = {}
+): ReturnType<typeof acquireLanydInstanceLock> {
+  const lock = acquireLanydInstanceLock(root, hooks(overrides))
   activeLocks.push(lock)
   return lock
 }
@@ -125,7 +125,7 @@ function makeRoot(): string {
   return root
 }
 
-function hooks(overrides: OrcadInstanceLockHooks = {}): OrcadInstanceLockHooks {
+function hooks(overrides: LanydInstanceLockHooks = {}): LanydInstanceLockHooks {
   return {
     identity: () => 'uid-1000',
     version: () => '1.0.0-test',
@@ -226,7 +226,7 @@ describe('lanyd lock timestamp refresh', () => {
     allowOpen.resolve()
     await flushRefreshes()
 
-    expect(readOrcadInstanceLockRecord(successor.path)?.nonce).toBe(successor.record.nonce)
+    expect(readLanydInstanceLockRecord(successor.path)?.nonce).toBe(successor.record.nonce)
     expect(Math.trunc(statSync(successor.path).mtimeMs)).toBe(SENTINEL_MS)
     expect(gate.utimesCalls).toBe(0)
     expect(gate.openHandles).toBe(0)
@@ -256,7 +256,7 @@ describe('lanyd lock timestamp refresh', () => {
     allowOpen.resolve()
     await flushRefreshes()
 
-    expect(readOrcadInstanceLockRecord(successorOpen.path)?.nonce).toBe(successorOpen.record.nonce)
+    expect(readLanydInstanceLockRecord(successorOpen.path)?.nonce).toBe(successorOpen.record.nonce)
     expect(Math.trunc(statSync(successorOpen.path).mtimeMs)).toBe(SENTINEL_MS)
     expect(gate.utimesCalls).toBe(0)
     expect(gate.openHandles).toBe(0)
@@ -282,7 +282,7 @@ describe('lanyd lock timestamp refresh', () => {
     allowUtimes.resolve()
     await flushRefreshes()
 
-    expect(readOrcadInstanceLockRecord(successorUtimes.path)?.nonce).toBe(
+    expect(readLanydInstanceLockRecord(successorUtimes.path)?.nonce).toBe(
       successorUtimes.record.nonce
     )
     expect(Math.trunc(statSync(successorUtimes.path).mtimeMs)).toBe(SENTINEL_MS)

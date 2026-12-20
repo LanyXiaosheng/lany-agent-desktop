@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
 import {
-  DEFAULT_LOCAL_ORCA_PROFILE_ID,
-  getOrcaProfileBrowserSessionPartition
+  DEFAULT_LOCAL_LANY_PROFILE_ID,
+  getLanyProfileBrowserSessionPartition
 } from '../../../../shared/lany-profiles/lany-profiles'
 import { BROWSER_SESSION_META_FILE_NAME } from './browser-session-meta-store'
 import { ensureManagedBrowserProfile } from './browser-managed-session-profiles'
@@ -27,12 +27,12 @@ vi.mock('../../../network/proxy-settings', () => ({}))
 vi.mock('../requests/browser-session-request-gate', () => ({}))
 
 it('merges a new profile with recovered metadata and preserves concurrent additions', async () => {
-  const profileDirectory = mkdtempSync(join(tmpdir(), 'orca-profile-recovery-'))
+  const profileDirectory = mkdtempSync(join(tmpdir(), 'lany-profile-recovery-'))
   const path = join(profileDirectory, BROWSER_SESSION_META_FILE_NAME)
-  const orcaProfileId = DEFAULT_LOCAL_ORCA_PROFILE_ID
+  const lanyProfileId = DEFAULT_LOCAL_LANY_PROFILE_ID
   const profile = (id: string) => ({
     id,
-    partition: getOrcaProfileBrowserSessionPartition(orcaProfileId, id),
+    partition: getLanyProfileBrowserSessionPartition(lanyProfileId, id),
     label: 'Existing',
     scope: 'isolated',
     source: null
@@ -42,7 +42,7 @@ it('merges a new profile with recovered metadata and preserves concurrent additi
   const second = profile('22222222-2222-2222-2222-222222222222')
   try {
     mkdirSync(path)
-    browserSessionRegistry.configureForOrcaProfile({ orcaProfileId, profileDirectory })
+    browserSessionRegistry.configureForLanyProfile({ lanyProfileId, profileDirectory })
     expect(await browserSessionRegistry.initializeBrowserSessionsFromPersistedState()).toBe(false)
     rmSync(path, { recursive: true })
     writeFileSync(path, JSON.stringify({ profiles: [first] }))
@@ -60,11 +60,11 @@ it('merges a new profile with recovered metadata and preserves concurrent additi
 })
 
 it('keeps extensions disabled and unpinned when an older cookie cleanup read completes', async () => {
-  const profileDirectory = mkdtempSync(join(tmpdir(), 'orca-cookie-cleanup-'))
+  const profileDirectory = mkdtempSync(join(tmpdir(), 'lany-cookie-cleanup-'))
   const path = join(profileDirectory, BROWSER_SESSION_META_FILE_NAME)
   try {
-    browserSessionRegistry.configureForOrcaProfile({
-      orcaProfileId: DEFAULT_LOCAL_ORCA_PROFILE_ID,
+    browserSessionRegistry.configureForLanyProfile({
+      lanyProfileId: DEFAULT_LOCAL_LANY_PROFILE_ID,
       profileDirectory
     })
     browserSessionRegistry.updateEnabledExtensionIds(() => ({ default: ['extension'] }))
@@ -86,14 +86,14 @@ it('keeps extensions disabled and unpinned when an older cookie cleanup read com
 })
 
 it('clears both pending import references even if staging missed the metadata', async () => {
-  const profileDirectory = mkdtempSync(join(tmpdir(), 'orca-profile-clear-'))
+  const profileDirectory = mkdtempSync(join(tmpdir(), 'lany-profile-clear-'))
   const path = join(profileDirectory, BROWSER_SESSION_META_FILE_NAME)
   const staging = vi
     .spyOn(browserSessionRegistry, 'clearPendingCookieImport')
     .mockResolvedValueOnce()
   try {
-    browserSessionRegistry.configureForOrcaProfile({
-      orcaProfileId: DEFAULT_LOCAL_ORCA_PROFILE_ID,
+    browserSessionRegistry.configureForLanyProfile({
+      lanyProfileId: DEFAULT_LOCAL_LANY_PROFILE_ID,
       profileDirectory
     })
     const { partition } = browserSessionRegistry.getDefaultProfile()

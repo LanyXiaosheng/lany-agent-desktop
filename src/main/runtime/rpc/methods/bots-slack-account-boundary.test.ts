@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/lany-profiles/lany-profiles'
+import { createDefaultLocalLanyProfile } from '../../../../shared/lany-profiles/lany-profiles'
 import { ConnectorCloud } from '../../../connector-cloud/connector-cloud'
 import { fakeMachine } from '../../../connector-cloud/fake-connector-seam.test-fixture'
 import { guardPairedSlackSetupDispatch } from '../../../connector-cloud/connector-transport'
@@ -19,7 +19,7 @@ import { BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD } from '../../../../shared/rpc-
 import type { RpcContext } from '../core'
 import { BOT_SLACK_METHODS } from './bots-slack'
 
-const localProfile = createDefaultLocalOrcaProfile(1)
+const localProfile = createDefaultLocalLanyProfile(1)
 const cloudIdentity = {
   userId: 'owner',
   cloudProfileId: 'seed',

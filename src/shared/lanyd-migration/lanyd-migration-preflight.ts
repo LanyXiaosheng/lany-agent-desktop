@@ -2,7 +2,7 @@ import type { FolderWorkspace } from '../folder-workspaces/folder-workspace-type
 import type { Repo } from '../repository/repo-types'
 import type { SavedPortForward, SshRemotePtyLease } from '../remote-runtime/ssh/ssh-types'
 
-export const ORCAD_MIGRATION_DEPENDENCY_KINDS = [
+export const LANYD_MIGRATION_DEPENDENCY_KINDS = [
   'saved-port-forward',
   'terminal-lease',
   'terminal-recovery',
@@ -18,29 +18,29 @@ export const ORCAD_MIGRATION_DEPENDENCY_KINDS = [
   'ui-routing'
 ] as const
 
-export type OrcadMigrationDependencyKind = (typeof ORCAD_MIGRATION_DEPENDENCY_KINDS)[number]
+export type LanydMigrationDependencyKind = (typeof LANYD_MIGRATION_DEPENDENCY_KINDS)[number]
 
-export type OrcadMigrationDependency = {
-  kind: OrcadMigrationDependencyKind
+export type LanydMigrationDependency = {
+  kind: LanydMigrationDependencyKind
   count: number
   /** A bounded sample of what holds the reference, so the user can find and clear it. */
   names?: string[]
 }
 
-export type OrcadMigrationRepository = Pick<Repo, 'id' | 'path' | 'displayName' | 'kind'>
-export type OrcadMigrationFolderWorkspace = Pick<FolderWorkspace, 'id' | 'name' | 'folderPath'>
-export type OrcadMigrationTerminalLease = Pick<
+export type LanydMigrationRepository = Pick<Repo, 'id' | 'path' | 'displayName' | 'kind'>
+export type LanydMigrationFolderWorkspace = Pick<FolderWorkspace, 'id' | 'name' | 'folderPath'>
+export type LanydMigrationTerminalLease = Pick<
   SshRemotePtyLease,
   'ptyId' | 'worktreeId' | 'tabId' | 'leafId' | 'state' | 'updatedAt'
 >
 
-export type OrcadMigrationBlocker =
+export type LanydMigrationBlocker =
   | {
-      code: 'orcad_migration_target_not_found'
+      code: 'lanyd_migration_target_not_found'
       category: 'registration'
     }
   | {
-      code: 'orcad_migration_target_owned'
+      code: 'lanyd_migration_target_owned'
       category: 'exclusive-ownership'
       holder:
         | { kind: 'runtime'; runtimeId: string }
@@ -48,43 +48,43 @@ export type OrcadMigrationBlocker =
     }
   | {
       /** Owned by the asking environment, but no durable record of why. */
-      code: 'orcad_migration_owner_unrecorded'
+      code: 'lanyd_migration_owner_unrecorded'
       category: 'exclusive-ownership'
     }
   | {
-      code: 'orcad_migration_direct_ssh_repositories'
+      code: 'lanyd_migration_direct_ssh_repositories'
       category: 'drainable-static-state'
-      repositories: OrcadMigrationRepository[]
+      repositories: LanydMigrationRepository[]
     }
   | {
-      code: 'orcad_migration_direct_ssh_folder_workspaces'
+      code: 'lanyd_migration_direct_ssh_folder_workspaces'
       category: 'drainable-static-state'
-      folderWorkspaces: OrcadMigrationFolderWorkspace[]
+      folderWorkspaces: LanydMigrationFolderWorkspace[]
     }
   | {
-      code: 'orcad_migration_direct_ssh_terminal_leases'
+      code: 'lanyd_migration_direct_ssh_terminal_leases'
       category: 'live-or-unverifiable'
-      terminalLeases: OrcadMigrationTerminalLease[]
+      terminalLeases: LanydMigrationTerminalLease[]
     }
   | {
-      code: 'orcad_migration_saved_port_forwards'
+      code: 'lanyd_migration_saved_port_forwards'
       category: 'client-owned-state'
       portForwards: SavedPortForward[]
     }
   | {
-      code: 'orcad_migration_dependent_state'
+      code: 'lanyd_migration_dependent_state'
       category: 'client-owned-state'
-      dependencies: OrcadMigrationDependency[]
+      dependencies: LanydMigrationDependency[]
     }
   | {
-      code: 'orcad_migration_dependency_unverifiable'
+      code: 'lanyd_migration_dependency_unverifiable'
       category: 'live-or-unverifiable'
-      sources: OrcadMigrationDependencyKind[]
+      sources: LanydMigrationDependencyKind[]
     }
 
-export type OrcadMigrationPreflight = {
+export type LanydMigrationPreflight = {
   targetId: string
   targetLabel: string | null
   claimable: boolean
-  blockers: OrcadMigrationBlocker[]
+  blockers: LanydMigrationBlocker[]
 }

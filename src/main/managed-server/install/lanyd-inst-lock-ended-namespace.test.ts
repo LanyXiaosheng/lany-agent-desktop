@@ -58,15 +58,15 @@ type Scenario = {
 // Why shims: the fake /proc cannot change mid-check, and BSD stat spells `-c %d` as `-f %d`.
 const SHELL_SHIMS =
   'ls() { [ -n "$VANISH" ] && rm -rf "$VANISH"; command ls "$@"; }; ' +
-  'stat() { [ "$2" = %d ] || { command stat "$@"; return; }; orcad_t=$3; ' +
-  'if [ "$orcad_t" = / ]; then [ -n "$FAKE_ROOT_DEV" ] && { echo "$FAKE_ROOT_DEV"; return 0; }; orcad_t=$FAKE_ROOT; fi; ' +
-  'if command stat -c %d / >/dev/null 2>&1; then command stat -c %d "$orcad_t"; else command stat -f %d "$orcad_t"; fi; }; '
+  'stat() { [ "$2" = %d ] || { command stat "$@"; return; }; lanyd_t=$3; ' +
+  'if [ "$lanyd_t" = / ]; then [ -n "$FAKE_ROOT_DEV" ] && { echo "$FAKE_ROOT_DEV"; return 0; }; lanyd_t=$FAKE_ROOT; fi; ' +
+  'if command stat -c %d / >/dev/null 2>&1; then command stat -c %d "$lanyd_t"; else command stat -f %d "$lanyd_t"; fi; }; '
 
 const SHELLS = ['/bin/sh', '/bin/zsh'].filter((shell) => existsSync(shell))
 
 const WSL_INIT = { ns: '[222]', comm: 'SessionLeader', argv0: '/init', nspid: '9' }
 
-/** Exit status of `orcad_inst_lock_dead`: 0 dead, 1 not provably dead. */
+/** Exit status of `lanyd_inst_lock_dead`: 0 dead, 1 not provably dead. */
 function lockDead(scenario: Scenario, shell = '/bin/sh'): number {
   const root = mkdtempSync(join(tmpdir(), 'lanyd-ns-'))
   roots.push(root)
@@ -112,16 +112,16 @@ function lockDead(scenario: Scenario, shell = '/bin/sh'): number {
   }
   // Only function definitions: the guard's own steps would take locks and launch.
   const definitions = [
-    pick('orcad_jstr() {'),
-    pick('orcad_pns_ended() {'),
-    pick('orcad_inst_lock_dead() {'),
-    pick('orcad_pid_state() {')
+    pick('lanyd_jstr() {'),
+    pick('lanyd_pns_ended() {'),
+    pick('lanyd_inst_lock_dead() {'),
+    pick('lanyd_pid_state() {')
   ]
     .join(' ')
     .replaceAll('/proc/', `${proc}/`)
   const script =
-    `orcad_inst_lock=${JSON.stringify(lockPath)}; orcad_lmid=machine-a; orcad_bt=; orcad_lnode=$(uname -n); ` +
-    `orcad_pns='[222]'; ${SHELL_SHIMS}${definitions} orcad_inst_lock_dead`
+    `lanyd_inst_lock=${JSON.stringify(lockPath)}; lanyd_lmid=machine-a; lanyd_bt=; lanyd_lnode=$(uname -n); ` +
+    `lanyd_pns='[222]'; ${SHELL_SHIMS}${definitions} lanyd_inst_lock_dead`
   const env = {
     PATH: process.env.PATH,
     FAKE_ROOT: root,

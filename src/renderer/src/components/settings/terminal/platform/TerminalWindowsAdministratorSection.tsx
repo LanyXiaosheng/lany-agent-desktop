@@ -134,7 +134,7 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
             <DialogTitle>
               {showConfirmation
                 ? t(
-                    'settings.terminal.windows.confirmOrcaAdministratorRestart',
+                    'settings.terminal.windows.confirmLanyAdministratorRestart',
                     'Restart Lany Agent as administrator?'
                   )
                 : helpLabel}
@@ -182,7 +182,7 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
           )}
           {restartError ? (
             <DialogError onRetry={() => void restartAsAdministrator()}>
-              {t('settings.terminal.windows.orcaCouldNotRestart', 'Lany Agent couldn’t restart.')}
+              {t('settings.terminal.windows.lanyCouldNotRestart', 'Lany Agent couldn’t restart.')}
             </DialogError>
           ) : null}
           <DialogFooter
@@ -204,9 +204,12 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
                   variant="link-muted"
                   size="inline"
                   onClick={(event) =>
-                    openAppHttpLink('https://orca.dev/docs/terminal#windows-administrator-mode', {
-                      event
-                    })
+                    openAppHttpLink(
+                      'https://agent.lanyxiaosheng.com/docs/terminal#windows-administrator-mode',
+                      {
+                        event
+                      }
+                    )
                   }
                 >
                   {t('settings.terminal.windows.administratorDocumentation', 'Read the guide')}
@@ -228,7 +231,7 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
               >
                 {restarting
                   ? t('settings.terminal.windows.restartingAdministrator', 'Restarting…')
-                  : t('settings.terminal.windows.restartOrca', 'Restart')}
+                  : t('settings.terminal.windows.restartLany', 'Restart')}
               </Button>
             ) : (
               <Button size="sm" onClick={openManageSessions}>

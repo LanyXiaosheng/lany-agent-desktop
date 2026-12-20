@@ -544,7 +544,7 @@ it('recovers a focused Claude stale-token failure on backoff and pauses timers w
 })
 
 it('immediately retries unavailable Codex when its host auth.json appears before MIN_REFETCH_MS', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-codex-cred-watch-'))
+  const dir = mkdtempSync(join(tmpdir(), 'lany-codex-cred-watch-'))
   const service = new RateLimitService()
   const codex = vi.mocked(fetchCodexRateLimits)
   service.setCodexHomePathResolver(() => ({ kind: 'ready', codexHomePath: dir }))

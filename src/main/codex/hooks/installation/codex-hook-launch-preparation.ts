@@ -6,7 +6,7 @@ import { buildCodexHookCommand as getManagedCommand } from '../definitions/codex
 import { installCodexHooksExclusively } from './codex-hook-local-install'
 import {
   getManagedCodexHookHome,
-  readStopgapOrcaHashes
+  readStopgapLanyHashes
 } from '../../trust/hooks/codex-hook-lany-approvals'
 import { refreshCodexRuntimeUserHooksExclusively } from './codex-hook-local-maintenance'
 import { readCodexHookHomeStatus } from '../reconciliation/codex-hook-status'
@@ -122,7 +122,7 @@ export class CodexHookLaunchPreparation {
         const hashes =
           answer.kind === 'hashes'
             ? answer.hashes
-            : readStopgapOrcaHashes(
+            : readStopgapLanyHashes(
                 getManagedCodexHookHome(runtimeHomePath),
                 getManagedCommand(getManagedScriptPath())
               )

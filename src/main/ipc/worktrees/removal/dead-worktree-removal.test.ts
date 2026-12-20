@@ -109,7 +109,7 @@ function createTestContext(
 }
 
 beforeEach(async () => {
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-dead-wt-removal-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'lany-dead-wt-removal-')))
   runHookSpy.mockClear()
 })
 
@@ -517,8 +517,8 @@ describe.skipIf(process.platform === 'win32')('executeWorktreeRemoval for dead w
       isPinned: false,
       sortOrder: 0,
       lastActivityAt: 1_700_000_000_000,
-      orcaCreatedAt: 1_700_000_000_000,
-      orcaCreationSource: 'desktop'
+      lanyCreatedAt: 1_700_000_000_000,
+      lanyCreationSource: 'desktop'
     })
 
     const result = await executeWorktreeRemoval(

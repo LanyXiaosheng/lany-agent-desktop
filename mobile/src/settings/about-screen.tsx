@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { View, Text } from 'react-native'
 import { Globe } from 'lucide-react-native'
 import Svg, { Path } from 'react-native-svg'
-import { OrcaLogo } from '../components/icons/LanyLogo'
+import { LanyLogo } from '../components/icons/LanyLogo'
 import { LIST_LEADING_INSET, ListRow } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { spacing, type, typography } from '../theme/mobile-theme'
@@ -52,7 +52,7 @@ export default function AboutScreen({
   return (
     <SettingsScreen title={t('settings.aboutScreen.title', 'About')} onBack={onBack}>
       <View style={styles.brand}>
-        <OrcaLogo size={28} />
+        <LanyLogo size={28} />
         <Text style={styles.brandName}>Lany Agent</Text>
         <Text style={styles.brandSub}>
           {t('settings.aboutScreen.tagline', 'Open-source agent IDE for 100x builders')}
@@ -62,24 +62,24 @@ export default function AboutScreen({
       <SettingsSection first separatorInset={LIST_LEADING_INSET}>
         <ListRow
           key="website"
-          title="orca.dev"
+          title="agent.lanyxiaosheng.com"
           leading={<Globe size={18} color={colors.textSecondary} />}
           accessibilityLabel={t('settings.aboutScreen.website', 'Lany Agent website')}
-          onPress={() => openLink('https://orca.dev')}
+          onPress={() => openLink('https://agent.lanyxiaosheng.com')}
         />
         <ListRow
           key="source"
-          title="stablyai/orca"
+          title="LanyXiaosheng/lany-multi-agent-desktop"
           leading={<GithubIcon size={18} />}
           accessibilityLabel={t('settings.aboutScreen.sourceCode', 'Lany Agent source code')}
-          onPress={() => openLink('https://github.com/stablyai/orca')}
+          onPress={() => openLink('https://github.com/LanyXiaosheng/lany-multi-agent-desktop')}
         />
         <ListRow
           key="social"
-          title="@orca_build"
+          title="@lany_build"
           leading={<XIcon size={18} />}
           accessibilityLabel={t('settings.aboutScreen.socialProfile', 'Lany Agent on X')}
-          onPress={() => openLink('https://x.com/orca_build')}
+          onPress={() => openLink('https://x.com/lany_build')}
         />
       </SettingsSection>
 

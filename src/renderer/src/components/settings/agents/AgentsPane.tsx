@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { appStoreActions } from '@/store/actions'
 import {
-  getOrcaCloudTeamCapabilities,
+  getLanyCloudTeamCapabilities,
   managesUpdates
 } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
 import {
@@ -283,11 +283,11 @@ export function AgentCliUpdateCheckSetting({
   const paired = !fleet
   const host = fleet?.current
   const consent = host?.skip ? undefined : host?.consent
-  const webPolicy = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    agentCliPolicy(orcaProfileAuthStatus)
+  const webPolicy = useAppStoreKey('lanyProfileAuthStatus', (lanyProfileAuthStatus) =>
+    agentCliPolicy(lanyProfileAuthStatus)
   )
-  const webVeto = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    managesUpdates(getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy)
+  const webVeto = useAppStoreKey('lanyProfileAuthStatus', (lanyProfileAuthStatus) =>
+    managesUpdates(getLanyCloudTeamCapabilities(lanyProfileAuthStatus)?.teamPolicy)
   )
   const policy = fleet ? (consent?.policy ?? 'member') : webPolicy
   const veto = fleet ? consent?.canAuto === false : webVeto
@@ -340,7 +340,7 @@ export function AgentCliUpdateCheckSetting({
       }
       return
     }
-    if (locked || agentCliPolicy(useAppStore.getState().orcaProfileAuthStatus) !== 'member') {
+    if (locked || agentCliPolicy(useAppStore.getState().lanyProfileAuthStatus) !== 'member') {
       return
     }
     setSaving(true)

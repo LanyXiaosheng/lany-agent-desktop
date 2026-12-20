@@ -53,7 +53,7 @@ function getWorktreeVisibilityMenuLabel(
   )
   return visibility === 'show'
     ? t(
-        'auto.components.sidebar.repoHeaderProjectActions.hideNonOrcaWorktrees',
+        'auto.components.sidebar.repoHeaderProjectActions.hideNonLanyWorktrees',
         'Hide non-Lany Agent worktrees'
       )
     : t(

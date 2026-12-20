@@ -3,7 +3,7 @@ import type {
   GitHubPRRefreshEnqueueResult,
   GitHubPRRefreshReason
 } from '../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import type { GitHubPRBranchLookupOptions } from '../../github/client/lookup/pull-request-lookup-data'
 import {
   clearVisiblePRRefreshWindow,
@@ -39,7 +39,7 @@ const visibilityCleanupRegistered = new Set<number>()
 export function registerGitHubPRRefreshHandlers(
   store: Store,
   stats: StatsCollector,
-  runtime: Pick<OrcaRuntimeService, 'notifyPullRequestChangedForRemoteClients'>,
+  runtime: Pick<LanyRuntimeService, 'notifyPullRequestChangedForRemoteClients'>,
   ipc: IpcHandleRegistrar,
   rendererPort: PRRefreshRendererPort
 ): void {

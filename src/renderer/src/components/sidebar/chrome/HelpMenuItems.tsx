@@ -27,11 +27,11 @@ import { openHelpLink } from './help-link-open'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
 import { appStoreActions } from '@/store/actions'
 
-const DOCS_URL = 'https://orca.dev/docs'
-const CHANGELOG_URL = 'https://orca.dev/changelog'
-const GITHUB_URL = 'https://github.com/stablyai/orca'
+const DOCS_URL = 'https://agent.lanyxiaosheng.com/docs'
+const CHANGELOG_URL = 'https://agent.lanyxiaosheng.com/changelog'
+const GITHUB_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
 const DISCORD_URL = 'https://discord.gg/fzjDKHxv8Q'
-const X_URL = 'https://x.com/orca_build'
+const X_URL = 'https://x.com/lany_build'
 const NO_UPDATE_CHECK_MODIFIERS = {
   altKey: false,
   ctrlKey: false,
@@ -106,15 +106,15 @@ export function MilestonesMenuItemContent({
 export function HelpMenuItems({
   milestones,
   dividers,
-  isRestartingOrca,
-  onRestartOrca,
+  isRestartingLany,
+  onRestartLany,
   onOpenFeedback,
   lastShowOnboardingAtRef
 }: {
   milestones: SetupMilestones | null
   dividers: HelpMenuDividers
-  isRestartingOrca: boolean
-  onRestartOrca: () => void
+  isRestartingLany: boolean
+  onRestartLany: () => void
   onOpenFeedback: () => void
   lastShowOnboardingAtRef: React.RefObject<number>
 }): React.JSX.Element {
@@ -218,7 +218,7 @@ export function HelpMenuItems({
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.29c56f30ee', 'Check for Updates')}
       </DropdownMenuItem>
       {innerSeparator}
-      <DropdownMenuItem onSelect={onRestartOrca} disabled={isRestartingOrca}>
+      <DropdownMenuItem onSelect={onRestartLany} disabled={isRestartingLany}>
         <RotateCw className="size-3.5" />
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1', 'Restart Lany Agent')}
       </DropdownMenuItem>

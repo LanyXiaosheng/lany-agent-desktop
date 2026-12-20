@@ -27,7 +27,7 @@ describe('macOS staged handover guards', () => {
       isMacLaunchdIncumbentIdentity(
         {
           providerSpawn: true,
-          spawnerExecPath: '/Applications/Lany Agent.app/Contents/MacOS/Orca'
+          spawnerExecPath: '/Applications/Lany Agent.app/Contents/MacOS/Lany'
         },
         userDataPath
       )
@@ -37,7 +37,7 @@ describe('macOS staged handover guards', () => {
       isMacLaunchdIncumbentIdentity(
         {
           spawnerExecPath:
-            '/Users/alice/Library/Application Support/Lany Agent/daemon-host/macos/terminal-host-abc/app.noindex/orca agents.app/Contents/MacOS/orca agents'
+            '/Users/alice/Library/Application Support/Lany Agent/daemon-host/macos/terminal-host-abc/app.noindex/lany agents.app/Contents/MacOS/lany agents'
         },
         userDataPath
       )
@@ -53,7 +53,7 @@ describe('macOS staged handover guards', () => {
 
     expect(
       isMacLaunchdIncumbentIdentity(
-        { spawnerExecPath: '/Applications/Lany Agent.app/Contents/MacOS/Orca' },
+        { spawnerExecPath: '/Applications/Lany Agent.app/Contents/MacOS/Lany' },
         userDataPath
       )
     ).toBe(false)
@@ -61,7 +61,7 @@ describe('macOS staged handover guards', () => {
       isMacLaunchdIncumbentIdentity(
         {
           providerSpawn: false,
-          spawnerExecPath: '/Users/alice/Applications/Lany Agent.app/Contents/MacOS/Orca'
+          spawnerExecPath: '/Users/alice/Applications/Lany Agent.app/Contents/MacOS/Lany'
         },
         userDataPath
       )

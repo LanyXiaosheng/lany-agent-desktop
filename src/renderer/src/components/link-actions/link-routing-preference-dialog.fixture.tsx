@@ -6,7 +6,10 @@ import { useLinkRoutingPreferenceDialog } from './link-routing-preference-dialog
 function AskOnMount({ openLinksInAppDefault }: { openLinksInAppDefault: boolean }): null {
   const requestPreference = useLinkRoutingPreferenceDialog()
   useEffect(() => {
-    void requestPreference({ url: 'https://github.com/stablyai/orca', openLinksInAppDefault })
+    void requestPreference({
+      url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop',
+      openLinksInAppDefault
+    })
   }, [openLinksInAppDefault, requestPreference])
   return null
 }
@@ -24,6 +27,6 @@ function dialogFixture(openLinksInAppDefault: boolean) {
   })
 }
 
-export const openInOrca = dialogFixture(false)
+export const openInLany = dialogFixture(false)
 
-export const keepInOrca = dialogFixture(true)
+export const keepInLany = dialogFixture(true)

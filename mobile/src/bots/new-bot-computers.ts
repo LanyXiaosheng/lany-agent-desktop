@@ -32,8 +32,8 @@ export function botComputerUpdateTarget(
     : { hostName: computer.label }
 }
 
-function updateOrcaOn(host: string, t: Translate): string {
-  return t('bots.list.updateOrcaOn', 'Update Lany Agent on {{host}}', { host })
+function updateLanyOn(host: string, t: Translate): string {
+  return t('bots.list.updateLanyOn', 'Update Lany Agent on {{host}}', { host })
 }
 
 function refusalWords(
@@ -46,7 +46,7 @@ function refusalWords(
     case 'bots-off':
       return t('bots.new.botsOffOn', 'Bots are off on {{host}}', { host: label })
     case 'update':
-      return updateOrcaOn(label, t)
+      return updateLanyOn(label, t)
     case 'update-desktop':
       return t('bots.new.updateDesktopFirst', 'Update Lany Agent on {{host}} first', {
         host: desktopLabel
@@ -61,7 +61,7 @@ function listingRefusal(
   t: Translate
 ): string | undefined {
   if (listing?.kind === 'update-needed') {
-    return updateOrcaOn(label, t)
+    return updateLanyOn(label, t)
   }
   if (listing?.kind !== 'listed') {
     // Not read yet, or its read failed: nothing says it takes a bot yet; the list reads it again.
@@ -107,7 +107,7 @@ export function newBotComputers(args: {
         host.hostId,
         host.label,
         host.relay === 'update-needed'
-          ? updateOrcaOn(host.label, t)
+          ? updateLanyOn(host.label, t)
           : (serverHostDownWord(host, t) ??
               listingRefusal(listingOf(host.hostId), host.label, desktopLabel, t))
       )
@@ -123,7 +123,7 @@ function answerRefusal(
   t: Translate
 ): string | undefined {
   if (answer.kind === 'no-capability') {
-    return updateOrcaOn(label, t)
+    return updateLanyOn(label, t)
   }
   if (answer.kind === 'unreachable') {
     return t('bots.list.offline', 'Offline')

@@ -1,9 +1,9 @@
 /** Name conflicting server-owned state and recovery steps; retries cannot resolve different copies. */
 const CONFLICT =
-  /orcad_migration_(repository_path|repository_id|project_group_id|folder_workspace_id|dormant_id|dormant_focus|client_state|close_intent_destination|snapshot_destination)_conflict(?::(.+))?/
+  /lanyd_migration_(repository_path|repository_id|project_group_id|folder_workspace_id|dormant_id|dormant_focus|client_state|close_intent_destination|snapshot_destination)_conflict(?::(.+))?/
 
-const LINKED_PROJECT_TERMINALS = /orcad_migration_linked_project_terminals:(.+)/
-const UNOWNED_TERMINALS = /orcad_migration_linked_project_unowned_terminals:(.+)/
+const LINKED_PROJECT_TERMINALS = /lanyd_migration_linked_project_terminals:(.+)/
+const UNOWNED_TERMINALS = /lanyd_migration_linked_project_unowned_terminals:(.+)/
 
 export function isBridgedTerminalLinkConflict(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error)
@@ -11,7 +11,7 @@ export function isBridgedTerminalLinkConflict(error: unknown): boolean {
 }
 
 /** Exclude transient staged claims from permanent-conflict guidance. */
-export function orcadMigrationConflictGuidance(error: unknown): string | null {
+export function lanydMigrationConflictGuidance(error: unknown): string | null {
   const message = error instanceof Error ? error.message : String(error)
   const terminals = LINKED_PROJECT_TERMINALS.exec(message)
   if (terminals) {

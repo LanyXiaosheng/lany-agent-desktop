@@ -1,5 +1,5 @@
 import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
-import { visitOrcadMigrationSessionEntities } from '../../destination/lanyd-destination-workspace-session'
+import { visitLanydMigrationSessionEntities } from '../../destination/lanyd-destination-workspace-session'
 import { worktreeLabel } from './lanyd-source-workspace-session-eligibility'
 
 const KIND_LABELS: Record<string, string> = {
@@ -13,11 +13,11 @@ const KIND_LABELS: Record<string, string> = {
 const CLEAR = 'close one of them'
 
 /** Name duplicate tabs locally so refusal explains identities the server would reject (#30610). */
-export function collectDuplicateOrcadMigrationSessionIdentities(
+export function collectDuplicateLanydMigrationSessionIdentities(
   session: WorkspaceSessionState
 ): string[] {
   const owners = new Map<string, string[]>()
-  visitOrcadMigrationSessionEntities(session, (key, owner) => {
+  visitLanydMigrationSessionEntities(session, (key, owner) => {
     owners.set(key, [...(owners.get(key) ?? []), owner])
   })
   const terminalTabs = new Map(

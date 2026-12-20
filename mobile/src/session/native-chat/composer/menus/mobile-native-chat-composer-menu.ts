@@ -22,7 +22,7 @@ import type {
 import { structuredSessionSlashCommands } from '../../../../../../src/shared/agent-session/view/structured-agent-session-slash-menu'
 import {
   NATIVE_CHAT_RESUME_COMMAND,
-  withNativeChatOrcaCommands
+  withNativeChatLanyCommands
 } from '../../../../../../src/shared/native-chat/input/commands/native-chat-lany-commands'
 import {
   isNativeChatSideChatCommand,
@@ -88,7 +88,7 @@ export function mobileComposerCatalog({
     discovery.skills
   )
   const commands = structured
-    ? withMobileOrcaCommands(
+    ? withMobileLanyCommands(
         localizeMobileStructuredSlashCommands(
           classified,
           t,
@@ -108,13 +108,13 @@ export function mobileComposerCatalog({
 }
 
 /** Desktop's Lany Agent rows: `/fork` and `/usage` run here; `/resume`, `/side` and `/btw` say they are desktop-only. */
-function withMobileOrcaCommands(
+function withMobileLanyCommands(
   commands: readonly SlashCommandSuggestion[],
   structured: MobileComposerStructuredCatalog,
   t: Translate
 ): SlashCommandSuggestion[] {
   const desktopOnly = mobileDesktopOnlyCommandNotice(t)
-  const rows = withNativeChatOrcaCommands(commands, {
+  const rows = withNativeChatLanyCommands(commands, {
     resume: desktopOnly,
     ...(structured.accountUsage
       ? {
@@ -143,12 +143,12 @@ function withMobileOrcaCommands(
     unavailableReason: desktopOnly
   })
   // Desktop puts its working rows first; rows that only explain themselves go last here.
-  const own = sideRows.filter((row) => row.orcaOwned && isNativeChatSideChatCommand(row.name))
+  const own = sideRows.filter((row) => row.lanyOwned && isNativeChatSideChatCommand(row.name))
   return [...sideRows.filter((row) => !own.includes(row)), ...own]
 }
 
 export function mobileDesktopOnlyCommandNotice(t: Translate): string {
-  return t('session.orcaCommands.desktopOnly', 'Available in the desktop app')
+  return t('session.lanyCommands.desktopOnly', 'Available in the desktop app')
 }
 
 /** Lany Agent commands the phone lists but leaves to the desktop app, never sending them as text. */

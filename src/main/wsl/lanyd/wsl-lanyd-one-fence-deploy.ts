@@ -4,21 +4,21 @@
  * the slot if it stopped. A fence the snapshot saw held, another version active by then, or a busy
  * fence all run the full deploy and wake, as before.
  */
-import type { OrcadActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
-import { wakeExpectedOrcadUnderOneFence } from '../../managed-server/lifecycle/lanyd-managed-wake'
+import type { LanydActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
+import { wakeExpectedLanydUnderOneFence } from '../../managed-server/lifecycle/lanyd-managed-wake'
 import type {
-  OrcadDeployOptions,
-  OrcadDeployResult
+  LanydDeployOptions,
+  LanydDeployResult
 } from '../../managed-server/install/lanyd-remote-deploy'
-import type { OrcadSlotOptions } from '../../managed-server/activation/lanyd-recovery-slot'
+import type { LanydSlotOptions } from '../../managed-server/activation/lanyd-recovery-slot'
 
-type DeployExtra = Pick<OrcadDeployOptions, 'preRead' | 'sameVersionFencedByCaller'>
+type DeployExtra = Pick<LanydDeployOptions, 'preRead' | 'sameVersionFencedByCaller'>
 
-export async function deployWslOrcadWithOneFence(
-  slot: OrcadSlotOptions,
-  deploy: (extra: DeployExtra) => Promise<OrcadDeployResult>,
-  hinted: { preRead?: { record: OrcadActivationRecord; fenceOpen: boolean } }
-): Promise<{ deployed: OrcadDeployResult; woken: boolean }> {
+export async function deployWslLanydWithOneFence(
+  slot: LanydSlotOptions,
+  deploy: (extra: DeployExtra) => Promise<LanydDeployResult>,
+  hinted: { preRead?: { record: LanydActivationRecord; fenceOpen: boolean } }
+): Promise<{ deployed: LanydDeployResult; woken: boolean }> {
   if (!hinted.preRead?.fenceOpen) {
     return { deployed: await deploy(hinted), woken: false }
   }
@@ -26,7 +26,7 @@ export async function deployWslOrcadWithOneFence(
   if (first.outcome !== 'already-active') {
     return { deployed: first, woken: false }
   }
-  const wake = await wakeExpectedOrcadUnderOneFence(slot, first.fullVersion)
+  const wake = await wakeExpectedLanydUnderOneFence(slot, first.fullVersion)
   if (wake.outcome === 'replan' || wake.outcome === 'fenced') {
     // The host moved since the snapshot, so this deploy takes no hints.
     return { deployed: await deploy({}), woken: false }

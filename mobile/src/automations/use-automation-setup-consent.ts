@@ -4,10 +4,10 @@ import {
 } from '../../../src/shared/execution-host/execution-host'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
-import type { PersistedTrustedOrcaHooks } from '../../../src/shared/workspace-setup/lany-yaml-hook-types'
+import type { PersistedTrustedLanyHooks } from '../../../src/shared/workspace-setup/lany-yaml-hook-types'
 import type {
-  OrcaHookTrustDrawer,
-  OrcaHookTrustPrompt
+  LanyHookTrustDrawer,
+  LanyHookTrustPrompt
 } from '../components/hook-trust/LanyHookTrustDrawer'
 import { persistSetupHookTrustApproval } from '../new-workspace/creation/setup-hook-trust'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
@@ -16,10 +16,10 @@ import type { AutomationDraft } from './automation-draft'
 import type { AutomationTargets } from './automation-target-inventory'
 
 type Consent = {
-  prompt: OrcaHookTrustPrompt
+  prompt: LanyHookTrustPrompt
   client: RpcClient
   executionHost?: ExecutionHostId
-  trust: PersistedTrustedOrcaHooks
+  trust: PersistedTrustedLanyHooks
   repos: readonly { id: string }[]
   current: () => boolean
   resolve: (decision: 'run' | 'skip' | null) => void
@@ -89,7 +89,7 @@ export function useAutomationSetupConsent(
       setBusy(false)
     }
   }
-  const drawer: ComponentProps<typeof OrcaHookTrustDrawer> = {
+  const drawer: ComponentProps<typeof LanyHookTrustDrawer> = {
     prompt: confirmation?.prompt ?? null,
     visible: confirmation !== null,
     allowAlwaysTrust: parseExecutionHostId(confirmation?.executionHost)?.kind !== 'runtime',

@@ -2,7 +2,7 @@ import {
   decodeTerminalStreamText,
   type TerminalStreamFrame
 } from '../../../../../shared/terminal/stream/terminal-stream-protocol'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import { isTerminalInputLockedForClient, sendTerminalStreamInput } from './terminal-input-delivery'
 import type {
   TerminalInputSequenceLedger,
@@ -11,7 +11,7 @@ import type {
 import type { TerminalMultiplexConnection } from './terminal-multiplex-connection'
 import type { TerminalMultiplexStream } from './terminal-stream-types'
 
-function isInputLocked(runtime: OrcaRuntimeService, stream: TerminalMultiplexStream): boolean {
+function isInputLocked(runtime: LanyRuntimeService, stream: TerminalMultiplexStream): boolean {
   return isTerminalInputLockedForClient(runtime, stream.ptyId, stream.client)
 }
 

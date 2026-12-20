@@ -42,7 +42,7 @@ import {
 } from './dictation/MobileNativeChatDictationLeading'
 import { useMobileNativeChatComposerCollapse } from './field/use-mobile-native-chat-composer-collapse'
 import { useMobileNativeChatComposerGoalMode } from './commands/use-mobile-native-chat-composer-goal-mode'
-import { useMobileNativeChatOrcaCommands } from './commands/use-mobile-native-chat-lany-commands'
+import { useMobileNativeChatLanyCommands } from './commands/use-mobile-native-chat-lany-commands'
 import type { MobileNativeChatComposerProps } from './mobile-native-chat-composer-props'
 import { MobileNativeChatMcpTray } from '../mcp/MobileNativeChatMcpTray'
 import { MobileNativeChatEdgeTabs } from './hidden-characters/MobileNativeChatEdgeTabs'
@@ -126,7 +126,7 @@ export function MobileNativeChatComposer({
   // Only a structured chat's sends reach the host's mention context, as on the desktop.
   const mentionBots = useMobileNativeChatMentionBots(!roomMentions && structured !== null)
   const goal = useMobileNativeChatComposerGoalMode(structured, !!editSession, sendSurfaceId)
-  const orca = useMobileNativeChatOrcaCommands({
+  const lany = useMobileNativeChatLanyCommands({
     structured,
     agent,
     sendSurfaceId,
@@ -151,12 +151,12 @@ export function MobileNativeChatComposer({
         recordMobileNativeChatSkillPick(sendSurfaceId, skill, atCommandPosition)
       }
     },
-    refuseCommand: editSession?.refuseCommand ?? orca.refusesPick,
-    onPickOrcaCommand: editSession ? undefined : orca.onPickCommand,
+    refuseCommand: editSession?.refuseCommand ?? lany.refusesPick,
+    onPickLanyCommand: editSession ? undefined : lany.onPickCommand,
     editing: editSession !== undefined,
     goalMode: goal.menu,
     agent,
-    structuredCatalog: orca.catalog,
+    structuredCatalog: lany.catalog,
     interactionModeSupported:
       editSession?.interactionModeSupported ??
       sessionOptions?.controller.snapshot.some((entry) => entry.id === 'interactionMode'),
@@ -209,7 +209,7 @@ export function MobileNativeChatComposer({
       !canSend ||
       delivery.inFlight() ||
       // Before goal mode too, so a Lany Agent command never becomes an objective.
-      orca.consume(value) ||
+      lany.consume(value) ||
       goal.consumeBareGoal(value, () => onChangeText(''))
     ) {
       return
@@ -285,7 +285,7 @@ export function MobileNativeChatComposer({
       />
       <View style={styles.composerInset} testID="native-chat-composer-inset">
         {editSession ? null : <MobileNativeChatMcpTray panel={structured?.mcpPanel} />}
-        {orca.usageSheet}
+        {lany.usageSheet}
         {goal.strip}
         <MobileNativeChatEdgeTabs {...{ value, onChangeText, fieldRef, hidden, editSession }} />
         <Animated.View style={[styles.bar, collapse.frame]} testID="native-chat-composer">

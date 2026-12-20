@@ -361,10 +361,10 @@ describe('Discord setup auto-attach paths', () => {
     fireEvent.click(openInTrigger)
     await flush()
 
-    const orcaBrowserOption = screen.getByRole('menuitem', {
+    const lanyBrowserOption = screen.getByRole('menuitem', {
       name: /Lany Agent browser on this computer/
     })
-    fireEvent.click(orcaBrowserOption)
+    fireEvent.click(lanyBrowserOption)
     await flush(12)
 
     const afterOpen = useAppStore.getState()

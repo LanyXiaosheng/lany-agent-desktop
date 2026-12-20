@@ -76,9 +76,9 @@ const docsHome = makeFolderWorkspace({
 })
 
 const repo: Repo = {
-  id: 'orca',
-  path: '/src/orca',
-  displayName: 'orca',
+  id: 'lany',
+  path: '/src/lany',
+  displayName: 'lany',
   badgeColor: '',
   addedAt: 1,
   executionHostId: 'local'
@@ -102,9 +102,9 @@ const LINES: Line[] = [
 
 const worktrees = LINES.map((line) =>
   makeWorktree({
-    id: `orca::/src/orca/${line.name}`,
+    id: `lany::/src/lany/${line.name}`,
     repoId: repo.id,
-    path: `/src/orca/${line.name}`,
+    path: `/src/lany/${line.name}`,
     branch: line.name,
     displayName: line.title
   })
@@ -133,7 +133,7 @@ const homeChat: AgentStatusEntry = {
   stateHistory: [],
   toolName: 'Bash',
   toolInput:
-    'cd ~/.lany/bots/bot-release-manager; "${ORCA_CLI_COMMAND:-orca}" orchestration dispatch --task "Cut RC 1.4.232" --worktree new --agent claude'
+    'cd ~/.lany/bots/bot-release-manager; "${LANY_CLI_COMMAND:-lany}" orchestration dispatch --task "Cut RC 1.4.232" --worktree new --agent claude'
 }
 
 function treeChat(

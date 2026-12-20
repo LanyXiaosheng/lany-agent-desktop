@@ -1,47 +1,47 @@
 // A content-addressed Node script avoids cmd/PowerShell quoting and EDR-scored encoded execution; base64 replies survive console code pages.
 import { createHash } from 'node:crypto'
 import {
-  ORCAD_LAUNCHER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME,
-  ORCAD_NODE_RUNTIME_DIR_PREFIX,
-  ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
-  ORCAD_RUNTIMES_DIRNAME,
-  ORCAD_WINDOWS_PROCESS_TREE_FILENAME
+  LANYD_LAUNCHER_FILENAME,
+  LANYD_SERVER_ENTRY_FILENAME,
+  LANYD_NODE_RUNTIME_DIR_PREFIX,
+  LANYD_NODE_RUNTIME_MARKER_FILENAME,
+  LANYD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
+  LANYD_RUNTIMES_DIRNAME,
+  LANYD_WINDOWS_PROCESS_TREE_FILENAME
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { ORCAD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-build-identity'
-import { ORCAD_STANDALONE_WINDOWS_EXECUTABLE } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
+import { LANYD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-build-identity'
+import { LANYD_STANDALONE_WINDOWS_EXECUTABLE } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
 import {
-  ORCAD_STOP_REQUEST_FILENAME,
-  ORCAD_STOP_REQUESTS_CAPABILITY
+  LANYD_STOP_REQUEST_FILENAME,
+  LANYD_STOP_REQUESTS_CAPABILITY
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
-import { ORCAD_STDIO_BRIDGE_FUNCTION } from '../lifecycle/lanyd-stdio-bridge-script'
+import { LANYD_STDIO_BRIDGE_FUNCTION } from '../lifecycle/lanyd-stdio-bridge-script'
 import {
-  ORCAD_WINDOWS_FENCE_PRELUDE,
-  ORCAD_WINDOWS_HOST_FENCE_OPS
+  LANYD_WINDOWS_FENCE_PRELUDE,
+  LANYD_WINDOWS_HOST_FENCE_OPS
 } from './lanyd-windows-host-fence-ops'
 import {
-  ORCAD_WINDOWS_HOST_STATE_OPS,
-  type OrcadWindowsHostStateOp
+  LANYD_WINDOWS_HOST_STATE_OPS,
+  type LanydWindowsHostStateOp
 } from './lanyd-windows-host-state-ops'
 import {
-  ORCAD_READINESS_FILENAME,
-  ORCAD_READINESS_MAX_BYTES,
-  ORCAD_WINDOWS_PROCESS_FILENAME
+  LANYD_READINESS_FILENAME,
+  LANYD_READINESS_MAX_BYTES,
+  LANYD_WINDOWS_PROCESS_FILENAME
 } from '../install/lanyd-remote-host-support'
 
-export const ORCAD_RECORD_ABSENT_MARKER = '__ORCAD_RECORD_ABSENT__'
-export const ORCAD_RECORD_PRESENT_MARKER = '__ORCAD_RECORD_PRESENT__'
-export const ORCAD_BUILD_HASH_MARKER = '__ORCAD_BUILD_HASH__'
-export const ORCAD_WINDOWS_READINESS_MARKER = '__ORCAD_READINESS__'
-export const ORCAD_WINDOWS_RUNTIME_MARKER = '__ORCAD_RUNTIME__'
-export const ORCAD_WINDOWS_ENTRY_MARKER = '__ORCAD_ENTRY__'
-export const ORCAD_WINDOWS_LIVENESS_MANY_MARKER = '__ORCAD_LIVENESS__'
-export const ORCAD_WINDOWS_LOG_TAIL_MARKER = '__ORCAD_LOG_TAIL__'
-export const ORCAD_WINDOWS_RUNTIME_MISSING_EXIT = 78
-export const ORCAD_WINDOWS_RECORD_UNREADABLE_EXIT = 65
+export const LANYD_RECORD_ABSENT_MARKER = '__LANYD_RECORD_ABSENT__'
+export const LANYD_RECORD_PRESENT_MARKER = '__LANYD_RECORD_PRESENT__'
+export const LANYD_BUILD_HASH_MARKER = '__LANYD_BUILD_HASH__'
+export const LANYD_WINDOWS_READINESS_MARKER = '__LANYD_READINESS__'
+export const LANYD_WINDOWS_RUNTIME_MARKER = '__LANYD_RUNTIME__'
+export const LANYD_WINDOWS_ENTRY_MARKER = '__LANYD_ENTRY__'
+export const LANYD_WINDOWS_LIVENESS_MANY_MARKER = '__LANYD_LIVENESS__'
+export const LANYD_WINDOWS_LOG_TAIL_MARKER = '__LANYD_LOG_TAIL__'
+export const LANYD_WINDOWS_RUNTIME_MISSING_EXIT = 78
+export const LANYD_WINDOWS_RECORD_UNREADABLE_EXIT = 65
 
-export type OrcadWindowsHostOp =
+export type LanydWindowsHostOp =
   | 'liveness'
   | 'liveness-many'
   | 'stop'
@@ -59,17 +59,17 @@ export type OrcadWindowsHostOp =
   | 'script-present'
   | 'script-install'
   | 'stdio-bridge'
-  | OrcadWindowsHostStateOp
+  | LanydWindowsHostStateOp
 
 const text = JSON.stringify
-export const ORCAD_WINDOWS_HOST_SCRIPT_PRESENT = 'ORCAD_HOST_SCRIPT_PRESENT'
+export const LANYD_WINDOWS_HOST_SCRIPT_PRESENT = 'LANYD_HOST_SCRIPT_PRESENT'
 
-export const ORCAD_WINDOWS_HOST_SCRIPT = `'use strict'
+export const LANYD_WINDOWS_HOST_SCRIPT = `'use strict'
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
 
-${ORCAD_WINDOWS_FENCE_PRELUDE}
+${LANYD_WINDOWS_FENCE_PRELUDE}
 const [op, ...args] = fencedArgv(process.argv.slice(2))
 const answer = (value) => process.stdout.write(value, () => process.exit(0))
 const encoded = (marker, buffer) => answer(marker + ' ' + buffer.toString('base64') + '\\n')
@@ -84,29 +84,29 @@ function readHead(file, cap) {
   } catch { return Buffer.alloc(0) } finally { fs.closeSync(fd) }
 }
 
-function orcadRecord(dir) {
+function lanydRecord(dir) {
   let record
-  try { record = JSON.parse(fs.readFileSync(path.join(dir, ${text(ORCAD_WINDOWS_PROCESS_FILENAME)}), 'utf8')) } catch { return null }
+  try { record = JSON.parse(fs.readFileSync(path.join(dir, ${text(LANYD_WINDOWS_PROCESS_FILENAME)}), 'utf8')) } catch { return null }
   return record && Number.isSafeInteger(record.pid) && record.pid > 0 ? record : null
 }
 
 // A PID alone is no identity on Windows: it must run AND carry the recorded creation time.
-function orcadState(dir, record) {
+function lanydState(dir, record) {
   // ESRCH is the only proof of absence; EPERM means some process holds the PID.
   try { process.kill(record.pid, 0) } catch (error) { return error.code === 'ESRCH' ? 'dead' : 'unknown' }
   if (typeof record.creationTimeMs !== 'number') return 'unknown'
   let created
-  try { created = require(path.join(dir, ${text(ORCAD_WINDOWS_PROCESS_TREE_FILENAME)})).getProcessCreationTime(record.pid) } catch { return 'unknown' }
+  try { created = require(path.join(dir, ${text(LANYD_WINDOWS_PROCESS_TREE_FILENAME)})).getProcessCreationTime(record.pid) } catch { return 'unknown' }
   if (typeof created !== 'number') return 'unknown'
   return created === record.creationTimeMs ? 'alive' : 'dead'
 }
 
 function readiness(dir) {
-  const head = readHead(path.join(dir, ${text(ORCAD_READINESS_FILENAME)}), ${ORCAD_READINESS_MAX_BYTES}).subarray(0, ${ORCAD_READINESS_MAX_BYTES})
+  const head = readHead(path.join(dir, ${text(LANYD_READINESS_FILENAME)}), ${LANYD_READINESS_MAX_BYTES}).subarray(0, ${LANYD_READINESS_MAX_BYTES})
   for (const line of head.toString('utf8').split('\\n')) {
     const trimmed = line.trim()
     if (!trimmed.startsWith('{')) continue
-    try { const parsed = JSON.parse(trimmed); if (parsed?.type === 'orca_server_ready') return parsed } catch {}
+    try { const parsed = JSON.parse(trimmed); if (parsed?.type === 'lany_server_ready') return parsed } catch {}
   }
   return null
 }
@@ -114,12 +114,12 @@ function readiness(dir) {
 // A launch creates the readiness file first, so a slot with neither it nor a process record
 // never launched: like DEAD, that is proven exit (GC may remove it, a wake may start it).
 function livenessWord(dir) {
-  const launched = [${text(ORCAD_WINDOWS_PROCESS_FILENAME)}, ${text(ORCAD_READINESS_FILENAME)}]
+  const launched = [${text(LANYD_WINDOWS_PROCESS_FILENAME)}, ${text(LANYD_READINESS_FILENAME)}]
   if (!launched.some((name) => fs.existsSync(path.join(dir, name)))) {
     return ${text('NEVER_LAUNCHED')}
   }
-  const record = orcadRecord(dir)
-  const state = record ? orcadState(dir, record) : 'unknown'
+  const record = lanydRecord(dir)
+  const state = record ? lanydState(dir, record) : 'unknown'
   return state === 'alive' ? 'LIVE' : state === 'dead' ? 'DEAD' : 'UNKNOWN'
 }
 
@@ -131,31 +131,31 @@ const ops = {
   // One process for a whole GC pass: a node.exe per version dir is the burst EDR scores.
   'liveness-many'(...dirs) {
     const states = dirs.map(livenessWord)
-    answer(${text(`${ORCAD_WINDOWS_LIVENESS_MANY_MARKER} `)} + states.join(',') + '\\n')
+    answer(${text(`${LANYD_WINDOWS_LIVENESS_MANY_MARKER} `)} + states.join(',') + '\\n')
   },
 
   // Never a signal: on Windows that is TerminateProcess, which skips the durable shutdown.
   stop(dir, waitArg, launchedArg) {
-    const record = orcadRecord(dir)
+    const record = lanydRecord(dir)
     if (!record) return answer('NO_PID')
     const ready = readiness(dir)
-    if (ready && ready.type === 'orca_server_ready') {
+    if (ready && ready.type === 'lany_server_ready') {
       const health = ready.health || {}
       // The readiness PID must corroborate the launcher's, so a reused PID is never addressed.
       if (health.pid !== record.pid) return answer('UNKNOWN')
-      if (health.stopRequests !== ${ORCAD_STOP_REQUESTS_CAPABILITY}) return answer('UNSUPPORTED')
+      if (health.stopRequests !== ${LANYD_STOP_REQUESTS_CAPABILITY}) return answer('UNSUPPORTED')
     } else if (launchedArg !== '1') {
       return answer('UNKNOWN')
     }
     // A just-launched candidate's listener consumes a request written before it started.
-    const first = orcadState(dir, record)
+    const first = lanydState(dir, record)
     if (first === 'dead') return answer('ALREADY_EXITED')
     if (first !== 'alive') return answer('UNKNOWN')
-    try { fs.writeFileSync(path.join(dir, ${text(ORCAD_STOP_REQUEST_FILENAME)}), '', { mode: 0o600 }) } catch { return answer('SIGNAL_FAILED') }
+    try { fs.writeFileSync(path.join(dir, ${text(LANYD_STOP_REQUEST_FILENAME)}), '', { mode: 0o600 }) } catch { return answer('SIGNAL_FAILED') }
     process.stdout.write('SIGNALED\\n')
     const end = Date.now() + Number(waitArg) * 1000
     const tick = () => {
-      const state = orcadState(dir, record)
+      const state = lanydState(dir, record)
       if (state === 'dead') return answer('STOPPED')
       if (Date.now() >= end) return answer(state === 'alive' ? 'STILL_RUNNING' : 'UNKNOWN')
       setTimeout(tick, 250)
@@ -170,7 +170,7 @@ const ops = {
     const tick = () => {
       const buffer = readHead(file, cap)
       if (buffer.includes(10) || buffer.length > cap || Date.now() >= end) {
-        return encoded(${text(ORCAD_WINDOWS_READINESS_MARKER)}, buffer)
+        return encoded(${text(LANYD_WINDOWS_READINESS_MARKER)}, buffer)
       }
       setTimeout(tick, 200)
     }
@@ -181,7 +181,7 @@ const ops = {
   'log-tail'(file, capArg) {
     const cap = Number(capArg)
     let fd
-    try { fd = fs.openSync(file, 'r') } catch { return encoded(${text(ORCAD_WINDOWS_LOG_TAIL_MARKER)}, Buffer.alloc(0)) }
+    try { fd = fs.openSync(file, 'r') } catch { return encoded(${text(LANYD_WINDOWS_LOG_TAIL_MARKER)}, Buffer.alloc(0)) }
     let buffer = Buffer.alloc(0)
     try {
       const size = fs.fstatSync(fd).size
@@ -189,17 +189,17 @@ const ops = {
       buffer = Buffer.alloc(length)
       buffer = buffer.subarray(0, fs.readSync(fd, buffer, 0, length, size - length))
     } catch { buffer = Buffer.alloc(0) } finally { fs.closeSync(fd) }
-    encoded(${text(ORCAD_WINDOWS_LOG_TAIL_MARKER)}, buffer)
+    encoded(${text(LANYD_WINDOWS_LOG_TAIL_MARKER)}, buffer)
   },
 
   'build-hash'(file) {
     let targetFile = file
-    if (path.basename(file) === ${text(ORCAD_LAUNCHER_FILENAME)}) {
-      const standalone = path.join(path.dirname(file), ${text(ORCAD_STANDALONE_WINDOWS_EXECUTABLE)})
+    if (path.basename(file) === ${text(LANYD_LAUNCHER_FILENAME)}) {
+      const standalone = path.join(path.dirname(file), ${text(LANYD_STANDALONE_WINDOWS_EXECUTABLE)})
       if (fs.existsSync(standalone)) {
         try {
-          const pre = fs.readFileSync(path.join(path.dirname(file), ${text(ORCAD_BUILD_HASH_FILENAME)}), 'utf8').trim().toLowerCase()
-          if (/^[0-9a-f]{16}$/.test(pre)) return answer(${text(`${ORCAD_BUILD_HASH_MARKER} `)} + pre + '\\n')
+          const pre = fs.readFileSync(path.join(path.dirname(file), ${text(LANYD_BUILD_HASH_FILENAME)}), 'utf8').trim().toLowerCase()
+          if (/^[0-9a-f]{16}$/.test(pre)) return answer(${text(`${LANYD_BUILD_HASH_MARKER} `)} + pre + '\\n')
         } catch {}
         targetFile = standalone
       }
@@ -213,22 +213,22 @@ const ops = {
         hash.update(n === buf.length ? buf : buf.subarray(0, n))
       }
     } finally { fs.closeSync(fd) }
-    answer(${text(`${ORCAD_BUILD_HASH_MARKER} `)} + hash.digest('hex').slice(0, 16) + '\\n')
+    answer(${text(`${LANYD_BUILD_HASH_MARKER} `)} + hash.digest('hex').slice(0, 16) + '\\n')
   },
 
   'record-read'(file, maxArg) {
     const max = Number(maxArg)
     let stats
     try { stats = fs.lstatSync(file) } catch (error) {
-      if (error.code === 'ENOENT') return answer(${text(`${ORCAD_RECORD_ABSENT_MARKER}\n`)})
-      process.exit(${ORCAD_WINDOWS_RECORD_UNREADABLE_EXIT})
+      if (error.code === 'ENOENT') return answer(${text(`${LANYD_RECORD_ABSENT_MARKER}\n`)})
+      process.exit(${LANYD_WINDOWS_RECORD_UNREADABLE_EXIT})
     }
-    if (!stats.isFile() || stats.size > max) process.exit(${ORCAD_WINDOWS_RECORD_UNREADABLE_EXIT})
+    if (!stats.isFile() || stats.size > max) process.exit(${LANYD_WINDOWS_RECORD_UNREADABLE_EXIT})
     const fd = fs.openSync(file, 'r')
     let buffer = Buffer.alloc(max + 1)
     try { buffer = buffer.subarray(0, fs.readSync(fd, buffer, 0, max + 1, 0)) } finally { fs.closeSync(fd) }
-    if (buffer.length > max) process.exit(${ORCAD_WINDOWS_RECORD_UNREADABLE_EXIT})
-    encoded(${text(ORCAD_RECORD_PRESENT_MARKER)}, buffer)
+    if (buffer.length > max) process.exit(${LANYD_WINDOWS_RECORD_UNREADABLE_EXIT})
+    encoded(${text(LANYD_RECORD_PRESENT_MARKER)}, buffer)
   },
 
   // Antivirus holding the record open shows up as EPERM/EACCES/EBUSY; retry briefly.
@@ -252,7 +252,7 @@ const ops = {
 
   // Loading at all proves this content-addressed file is whole.
   'script-present'() {
-    answer(${text(ORCAD_WINDOWS_HOST_SCRIPT_PRESENT)})
+    answer(${text(LANYD_WINDOWS_HOST_SCRIPT_PRESENT)})
   },
 
   // Run from its own partial upload: moves itself over the script path. A concurrent writer
@@ -260,7 +260,7 @@ const ops = {
   'script-install'(target) {
     try { fs.renameSync(__filename, target) } catch {}
     fs.rmSync(__filename, { force: true })
-    answer(fs.existsSync(target) ? ${text(ORCAD_WINDOWS_HOST_SCRIPT_PRESENT)} : '')
+    answer(fs.existsSync(target) ? ${text(LANYD_WINDOWS_HOST_SCRIPT_PRESENT)} : '')
   },
 
   'remove-file'(file) {
@@ -275,7 +275,7 @@ const ops = {
 
   // The standalone lanyd.exe or node.exe a slot's marker names; with clear-stop-request, also drops a stale request.
   'slot-runtime'(slotDir, mode) {
-    const standalone = path.join(slotDir, ${text(ORCAD_STANDALONE_WINDOWS_EXECUTABLE)})
+    const standalone = path.join(slotDir, ${text(LANYD_STANDALONE_WINDOWS_EXECUTABLE)})
     let runtime
     let entry
     let isStandalone = false
@@ -285,34 +285,34 @@ const ops = {
       entry = ''
     } else {
       let sha
-      try { sha = fs.readFileSync(path.join(slotDir, ${text(ORCAD_NODE_RUNTIME_MARKER_FILENAME)}), 'utf8').trim() } catch { process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT}) }
+      try { sha = fs.readFileSync(path.join(slotDir, ${text(LANYD_NODE_RUNTIME_MARKER_FILENAME)}), 'utf8').trim() } catch { process.exit(${LANYD_WINDOWS_RUNTIME_MISSING_EXIT}) }
       // The digest becomes a path segment, so only a bare sha256 may reach it.
-      if (!/^[0-9a-f]{64}$/.test(sha)) process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT})
-      runtime = path.join(path.dirname(slotDir), ${text(ORCAD_RUNTIMES_DIRNAME)}, ${text(ORCAD_NODE_RUNTIME_DIR_PREFIX)} + sha, ${text(ORCAD_NODE_RUNTIME_WINDOWS_EXECUTABLE)})
-      try { if (!fs.statSync(runtime).isFile()) process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT}) } catch { process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT}) }
-      const server = path.join(slotDir, ${text(ORCAD_SERVER_ENTRY_FILENAME)})
-      entry = fs.existsSync(server) ? server : path.join(slotDir, ${text(ORCAD_LAUNCHER_FILENAME)})
+      if (!/^[0-9a-f]{64}$/.test(sha)) process.exit(${LANYD_WINDOWS_RUNTIME_MISSING_EXIT})
+      runtime = path.join(path.dirname(slotDir), ${text(LANYD_RUNTIMES_DIRNAME)}, ${text(LANYD_NODE_RUNTIME_DIR_PREFIX)} + sha, ${text(LANYD_NODE_RUNTIME_WINDOWS_EXECUTABLE)})
+      try { if (!fs.statSync(runtime).isFile()) process.exit(${LANYD_WINDOWS_RUNTIME_MISSING_EXIT}) } catch { process.exit(${LANYD_WINDOWS_RUNTIME_MISSING_EXIT}) }
+      const server = path.join(slotDir, ${text(LANYD_SERVER_ENTRY_FILENAME)})
+      entry = fs.existsSync(server) ? server : path.join(slotDir, ${text(LANYD_LAUNCHER_FILENAME)})
     }
     if (mode === 'clear-stop-request') {
-      try { fs.unlinkSync(path.join(slotDir, ${text(ORCAD_STOP_REQUEST_FILENAME)})) } catch (error) { if (error.code !== 'ENOENT') process.exit(1) }
+      try { fs.unlinkSync(path.join(slotDir, ${text(LANYD_STOP_REQUEST_FILENAME)})) } catch (error) { if (error.code !== 'ENOENT') process.exit(1) }
     }
     answer([
-      [${text(ORCAD_WINDOWS_RUNTIME_MARKER)}, Buffer.from(runtime, 'utf8').toString('base64')].join(' '),
-      [${text(ORCAD_WINDOWS_ENTRY_MARKER)}, Buffer.from(entry, 'utf8').toString('base64')].join(' '),
+      [${text(LANYD_WINDOWS_RUNTIME_MARKER)}, Buffer.from(runtime, 'utf8').toString('base64')].join(' '),
+      [${text(LANYD_WINDOWS_ENTRY_MARKER)}, Buffer.from(entry, 'utf8').toString('base64')].join(' '),
       ''
     ].join('\\n'))
   },
 
   // Never exits on its own: it lives as long as the client's exec channel or lanyd's socket.
   'stdio-bridge'(portArg) {
-    orcadStdioBridge(Number(portArg), 'base64')
+    lanydStdioBridge(Number(portArg), 'base64')
   }
 }
 
-${ORCAD_STDIO_BRIDGE_FUNCTION}
+${LANYD_STDIO_BRIDGE_FUNCTION}
 
-${ORCAD_WINDOWS_HOST_STATE_OPS}
-${ORCAD_WINDOWS_HOST_FENCE_OPS}
+${LANYD_WINDOWS_HOST_STATE_OPS}
+${LANYD_WINDOWS_HOST_FENCE_OPS}
 const run = Object.hasOwn(ops, op) ? ops[op] : null
 if (!run) {
   process.stderr.write('unknown lanyd host op: ' + String(op) + '\\n')
@@ -321,7 +321,7 @@ if (!run) {
 run(...args)
 `
 
-export const ORCAD_WINDOWS_HOST_SCRIPT_FILENAME = `lanyd-host-script-${createHash('sha256')
-  .update(ORCAD_WINDOWS_HOST_SCRIPT)
+export const LANYD_WINDOWS_HOST_SCRIPT_FILENAME = `lanyd-host-script-${createHash('sha256')
+  .update(LANYD_WINDOWS_HOST_SCRIPT)
   .digest('hex')
   .slice(0, 16)}.js`

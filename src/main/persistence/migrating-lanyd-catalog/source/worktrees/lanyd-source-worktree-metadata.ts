@@ -2,8 +2,8 @@ import type { PersistedState } from '../../../../../shared/lany-profiles/persist
 import type { WorktreeMeta } from '../../../../../shared/worktree/meta-types'
 
 import {
-  type OrcadMigrationManifest,
-  serializeOrcadMigrationValue
+  type LanydMigrationManifest,
+  serializeLanydMigrationValue
 } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import { canonicalWorktreeIdentity } from '../../../../../shared/worktree/identity'
 import {
@@ -12,32 +12,32 @@ import {
 } from '../../../../../shared/worktree/host-qualified-identity'
 import { pruneUnreferencedWorktreeIdentityMeta } from '../../../loading-store/worktree-metadata/worktree-identity-metadata'
 import {
-  createOrcadMigrationSourceScope,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationScopeOwnsWholeHost,
-  unqualifyOrcadMigrationOwnerKey,
-  type OrcadMigrationSourceScope
+  createLanydMigrationSourceScope,
+  lanydMigrationOwnerMatchesScope,
+  lanydMigrationScopeOwnsWholeHost,
+  unqualifyLanydMigrationOwnerKey,
+  type LanydMigrationSourceScope
 } from '../catalog/lanyd-source-scope'
 
-export function inspectOrcadSourceWorktreeMetadata(
+export function inspectLanydSourceWorktreeMetadata(
   state: PersistedState,
-  scope: OrcadMigrationSourceScope
+  scope: LanydMigrationSourceScope
 ) {
   const rows: { sourceKey: string; meta: WorktreeMeta }[] = []
   let blockedCount = 0
-  const wholeHost = orcadMigrationScopeOwnsWholeHost(scope)
+  const wholeHost = lanydMigrationScopeOwnsWholeHost(scope)
   for (const [sourceKey, meta] of Object.entries(state.worktreeMeta)) {
     const host = getExecutionHostIdFromWorktreeHostIdentity(sourceKey)
     if ((host && host !== scope.hostId) || (meta.hostId && meta.hostId !== scope.hostId)) {
       if (
         (host === scope.hostId || meta.hostId === scope.hostId) &&
-        (wholeHost || orcadMigrationOwnerMatchesScope(sourceKey, scope))
+        (wholeHost || lanydMigrationOwnerMatchesScope(sourceKey, scope))
       ) {
         blockedCount++
       }
       continue
     }
-    if (orcadMigrationOwnerMatchesScope(sourceKey, scope, meta.hostId)) {
+    if (lanydMigrationOwnerMatchesScope(sourceKey, scope, meta.hostId)) {
       rows.push({ sourceKey, meta })
     } else if (wholeHost && (meta.hostId === scope.hostId || host === scope.hostId)) {
       blockedCount++
@@ -54,17 +54,17 @@ export function inspectOrcadSourceWorktreeMetadata(
     if (getExecutionHostIdFromWorktreeHostIdentity(alias) !== scope.hostId) {
       continue
     }
-    if (!wholeHost && !orcadMigrationOwnerMatchesScope(alias, scope)) {
+    if (!wholeHost && !lanydMigrationOwnerMatchesScope(alias, scope)) {
       continue
     }
-    if (isDanglingAlias(state, identities) && orcadMigrationOwnerMatchesScope(alias, scope)) {
+    if (isDanglingAlias(state, identities) && lanydMigrationOwnerMatchesScope(alias, scope)) {
       continue // Dangling aliases carry no metadata; any legacy row migrates separately.
     }
     const meta = identities.length === 1 ? state.worktreeMetaByIdentity?.[identities[0]] : undefined
-    const worktreeId = unqualifyOrcadMigrationOwnerKey(alias)
+    const worktreeId = unqualifyLanydMigrationOwnerKey(alias)
     if (
       isWorktreeHostIdentity(worktreeId) ||
-      !orcadMigrationOwnerMatchesScope(alias, scope) ||
+      !lanydMigrationOwnerMatchesScope(alias, scope) ||
       !meta ||
       !meta.instanceId ||
       (meta.hostId !== undefined && meta.hostId !== scope.hostId) ||
@@ -79,13 +79,13 @@ export function inspectOrcadSourceWorktreeMetadata(
       continue
     }
     const legacy = rows.filter(
-      (row) => unqualifyOrcadMigrationOwnerKey(row.sourceKey) === worktreeId
+      (row) => unqualifyLanydMigrationOwnerKey(row.sourceKey) === worktreeId
     )
     if (
       legacy.length > 1 ||
       (legacy.length === 1 &&
-        serializeOrcadMigrationValue({ ...legacy[0].meta, hostId: scope.hostId }) !==
-          serializeOrcadMigrationValue({ ...meta, hostId: scope.hostId }))
+        serializeLanydMigrationValue({ ...legacy[0].meta, hostId: scope.hostId }) !==
+          serializeLanydMigrationValue({ ...meta, hostId: scope.hostId }))
     ) {
       // Neither representation may silently discard data held only by its competing row.
       blockedCount++
@@ -98,29 +98,29 @@ export function inspectOrcadSourceWorktreeMetadata(
   return { rows, blockedCount }
 }
 
-export function subtractOrcadSourceWorktreeMetadata(
+export function subtractLanydSourceWorktreeMetadata(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
 ) {
-  const scope = createOrcadMigrationSourceScope({
+  const scope = createLanydMigrationSourceScope({
     source: manifest.source,
     catalog: manifest.payload,
     repos: state.repos
   })
   const entries = manifest.payload.dormantState?.worktreeMeta ?? []
   // The server owns moved projects, including rows added later by downgraded builds.
-  const added = inspectOrcadSourceWorktreeMetadata(state, scope).rows.map((row) => row.sourceKey)
+  const added = inspectLanydSourceWorktreeMetadata(state, scope).rows.map((row) => row.sourceKey)
   const sourceKeys = new Set([...entries.map((entry) => entry.sourceKey), ...added])
   const worktreeIds = new Set([
     ...entries.map((entry) => entry.worktreeId),
-    ...added.map(unqualifyOrcadMigrationOwnerKey)
+    ...added.map(unqualifyLanydMigrationOwnerKey)
   ])
   const removedIdentities = new Set<string>()
   for (const [alias, identities] of Object.entries(state.worktreeIdentityAliases ?? {})) {
     if (
       getExecutionHostIdFromWorktreeHostIdentity(alias) === scope.hostId &&
-      (worktreeIds.has(unqualifyOrcadMigrationOwnerKey(alias)) ||
-        (isDanglingAlias(state, identities) && orcadMigrationOwnerMatchesScope(alias, scope)))
+      (worktreeIds.has(unqualifyLanydMigrationOwnerKey(alias)) ||
+        (isDanglingAlias(state, identities) && lanydMigrationOwnerMatchesScope(alias, scope)))
     ) {
       identities.forEach((identity) => removedIdentities.add(identity))
       delete state.worktreeIdentityAliases?.[alias]

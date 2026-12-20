@@ -1,4 +1,4 @@
-//! Launches the Orca CLI by running the packaged Electron binary as Node.
+//! Launches the Lany CLI by running the packaged Electron binary as Node.
 //!
 //! Why a native binary rather than the `.cmd` alone: `cmd.exe` reparses `%*` and
 //! executes or truncates embedded newlines, so orchestration message bodies
@@ -11,7 +11,7 @@
 //! was flagged as exactly that across several vendors (#23383).
 //!
 //! On a Windows server host, lanyd copies this binary into its profile and
-//! writes `orca-launcher.cfg` beside it; that file selects the server mode.
+//! writes `lany-launcher.cfg` beside it; that file selects the server mode.
 
 use std::env;
 use std::ffi::{OsStr, OsString};
@@ -19,7 +19,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{exit, Command};
 
-const SERVER_CONFIG_FILENAME: &str = "orca-launcher.cfg";
+const SERVER_CONFIG_FILENAME: &str = "lany-launcher.cfg";
 
 #[cfg(windows)]
 mod administrator_status;
@@ -29,7 +29,7 @@ fn main() {
     administrator_status::run_if_requested();
     let launcher = match env::current_exe() {
         Ok(path) => path,
-        Err(error) => fail(&format!("Unable to start the Orca CLI: {error}")),
+        Err(error) => fail(&format!("Unable to start the Lany CLI: {error}")),
     };
     if let Some(config) = launcher
         .parent()
@@ -67,25 +67,25 @@ fn main() {
         .join("index.js");
     if !cli_path.is_file() {
         fail(&format!(
-            "Unable to locate the Orca CLI entrypoint at \"{}\"",
+            "Unable to locate the Lany CLI entrypoint at \"{}\"",
             cli_path.display()
         ));
     }
 
     // Preserve duplicate PATH/Path entries by inheriting this process’s environment verbatim; an explicit map broke #12046.
-    move_environment_variable("NODE_OPTIONS", "ORCA_NODE_OPTIONS");
+    move_environment_variable("NODE_OPTIONS", "LANY_NODE_OPTIONS");
     move_environment_variable(
         "NODE_REPL_EXTERNAL_MODULE",
-        "ORCA_NODE_REPL_EXTERNAL_MODULE",
+        "LANY_NODE_REPL_EXTERNAL_MODULE",
     );
-    env::set_var("ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER", "1");
-    let requested_command = env::var("ORCA_CLI_COMMAND").unwrap_or_default();
+    env::set_var("LANY_WINDOWS_PACKAGED_CLI_LAUNCHER", "1");
+    let requested_command = env::var("LANY_CLI_COMMAND").unwrap_or_default();
     env::set_var(
-        "ORCA_CLI_COMMAND",
+        "LANY_CLI_COMMAND",
         if requested_command == "lany-ide" {
             "lany-ide"
         } else {
-            "orca"
+            "lany"
         },
     );
 
@@ -94,15 +94,15 @@ fn main() {
             env::remove_var(name);
         }
         // The runtime lives in the profile, so it cannot find the app's resources by itself.
-        env::set_var("ORCA_CLI_ELECTRON_EXECUTABLE", &electron_path);
+        env::set_var("LANY_CLI_ELECTRON_EXECUTABLE", &electron_path);
         env::set_var(
-            "ORCA_CLI_APP_ROOT",
+            "LANY_CLI_APP_ROOT",
             resources_directory.join("app.asar.unpacked"),
         );
-        env::set_var("ORCA_APP_RESOURCES_PATH", resources_directory);
+        env::set_var("LANY_APP_RESOURCES_PATH", resources_directory);
         run_cli_with_prefix(
             &bun_aot_path,
-            &[OsString::from("--orca-internal-child")],
+            &[OsString::from("--lany-internal-child")],
             Path::new("cli"),
         );
     }
@@ -151,19 +151,19 @@ fn read_packaged_version(package_json_path: &Path) -> Option<String> {
 }
 
 fn resolve_desktop_bun_aot_runtime(resources_directory: &Path) -> Option<PathBuf> {
-    if env::var_os("ORCA_DISABLE_BUN_AOT_RUNTIME").as_deref() == Some(OsStr::new("1"))
+    if env::var_os("LANY_DISABLE_BUN_AOT_RUNTIME").as_deref() == Some(OsStr::new("1"))
         || should_use_electron_only_cli()
     {
         return None;
     }
     let mut user_data_candidates = Vec::new();
-    if let Some(custom) = env::var_os("ORCA_USER_DATA_PATH").filter(|v| !v.is_empty()) {
+    if let Some(custom) = env::var_os("LANY_USER_DATA_PATH").filter(|v| !v.is_empty()) {
         user_data_candidates.push(PathBuf::from(custom));
     }
     if let Some(appdata) = env::var_os("APPDATA").filter(|v| !v.is_empty()) {
         let base = PathBuf::from(appdata);
-        user_data_candidates.push(base.join("Orca"));
-        user_data_candidates.push(base.join("orca"));
+        user_data_candidates.push(base.join("Lany"));
+        user_data_candidates.push(base.join("lany"));
     }
     let mut roots = user_data_candidates
         .into_iter()
@@ -192,7 +192,7 @@ fn resolve_desktop_bun_aot_runtime(resources_directory: &Path) -> Option<PathBuf
 fn run_server_cli(config_path: &Path) -> ! {
     let config = fs::read_to_string(config_path).unwrap_or_else(|error| {
         fail(&format!(
-            "Unable to read the Orca CLI configuration at \"{}\": {error}",
+            "Unable to read the Lany CLI configuration at \"{}\": {error}",
             config_path.display()
         ))
     });
@@ -202,25 +202,25 @@ fn run_server_cli(config_path: &Path) -> ! {
     let runtime_kind = optional_config_value(&config, "runtime");
     if !node_path.is_file() {
         fail(&format!(
-            "Unable to locate \"{}\"; reconnect to the Orca server to refresh the CLI",
+            "Unable to locate \"{}\"; reconnect to the Lany server to refresh the CLI",
             node_path.display()
         ));
     }
     if runtime_kind != Some("bun-aot") && !cli_path.is_file() {
         fail(&format!(
-            "Unable to locate \"{}\"; reconnect to the Orca server to refresh the CLI",
+            "Unable to locate \"{}\"; reconnect to the Lany server to refresh the CLI",
             cli_path.display()
         ));
     }
-    env::set_var("ORCA_USER_DATA_PATH", user_data_path);
+    env::set_var("LANY_USER_DATA_PATH", user_data_path);
     for name in [
         "BUN_OPTIONS",
         "NODE_OPTIONS",
         "NODE_REPL_EXTERNAL_MODULE",
         "ELECTRON_RUN_AS_NODE",
         // A server started by the desktop's `lany serve` inherits this marker, which would make
-        // orchestration demand a bare `orca` resume command.
-        "ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER",
+        // orchestration demand a bare `lany` resume command.
+        "LANY_WINDOWS_PACKAGED_CLI_LAUNCHER",
     ] {
         env::remove_var(name);
     }
@@ -228,7 +228,7 @@ fn run_server_cli(config_path: &Path) -> ! {
         env::remove_var("BUN_BE_BUN");
         run_cli_with_prefix(
             &node_path,
-            &[OsString::from("--orca-internal-child")],
+            &[OsString::from("--lany-internal-child")],
             Path::new("cli"),
         )
     } else if runtime_kind == Some("bun-compiled") {
@@ -272,7 +272,7 @@ fn optional_config_value<'a>(config: &'a str, key: &str) -> Option<&'a str> {
 fn config_value<'a>(config: &'a str, key: &str, config_path: &Path) -> &'a str {
     optional_config_value(config, key).unwrap_or_else(|| {
         fail(&format!(
-            "The Orca CLI configuration at \"{}\" has no {key}",
+            "The Lany CLI configuration at \"{}\" has no {key}",
             config_path.display()
         ))
     })
@@ -293,7 +293,7 @@ fn run_cli_with_prefix(program: &Path, prefix_args: &[OsString], cli_path: &Path
 
     match command.status() {
         Ok(status) => exit(status.code().unwrap_or(1)),
-        Err(error) => fail(&format!("Unable to start the Orca CLI: {error}")),
+        Err(error) => fail(&format!("Unable to start the Lany CLI: {error}")),
     }
 }
 

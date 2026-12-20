@@ -26,7 +26,7 @@ import type {
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { isEquivalentPaneKey } from '../../../../orchestration/db/pane-key-match'
-import { currentRunCoordinatorOrcaSessionId } from '../../../../orchestration/db/runs/run-coordinator-lany-session'
+import { currentRunCoordinatorLanySessionId } from '../../../../orchestration/db/runs/run-coordinator-lany-session'
 import {
   runBoundToCoordinator,
   sessionCallerOf
@@ -35,8 +35,8 @@ import { activeCreatorDispatch } from '../../../../orchestration/workers/reports
 import type { RpcContext } from '../../../core'
 import { workerApprovalAccess, type WorkerApprovalAccess } from '../access/worker-approval-access'
 import {
-  formatOrcaSessionAddress,
-  parseOrcaSessionAddress
+  formatLanySessionAddress,
+  parseLanySessionAddress
 } from '../../../../../../shared/agent-session/identity/lany-session-address'
 import { replaceWrappedDispatchCapabilities } from '../../../../orchestration/terminal-authority/views/worker-terminal-redaction'
 
@@ -259,8 +259,8 @@ function mailApprovalReason(
       id,
       from:
         params.from ??
-        (orchestrationCaller?.orcaSessionId
-          ? formatOrcaSessionAddress(orchestrationCaller.orcaSessionId)
+        (orchestrationCaller?.lanySessionId
+          ? formatLanySessionAddress(orchestrationCaller.lanySessionId)
           : `run:${dispatch.run_id}`),
       to: `dispatch:${dispatch.id}`,
       subject: `${allowed ? 'Allowed' : 'Denied'}: ${replaceWrappedDispatchCapabilities(title).value}`,
@@ -312,9 +312,9 @@ function isReportMailboxCaller(
   if (!from) {
     return false
   }
-  const fromSession = parseOrcaSessionAddress(from)
+  const fromSession = parseLanySessionAddress(from)
   return (
-    (fromSession !== null && currentRunCoordinatorOrcaSessionId(run) === fromSession) ||
+    (fromSession !== null && currentRunCoordinatorLanySessionId(run) === fromSession) ||
     run.coordinator_handle === from
   )
 }

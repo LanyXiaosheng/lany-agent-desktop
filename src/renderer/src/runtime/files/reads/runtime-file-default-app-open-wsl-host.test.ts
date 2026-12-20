@@ -38,9 +38,9 @@ const downloadFile = vi.fn()
 
 const WSL_HOST = {
   id: 'wsl-ubuntu',
-  orcadDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }
+  lanydDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }
 }
-const SERVER = { id: 'paired-server', orcadDeployment: undefined }
+const SERVER = { id: 'paired-server', lanydDeployment: undefined }
 
 function hostFile(environmentId: string) {
   return {
@@ -115,7 +115,7 @@ describe('default-app open of a WSL host file (#63251)', () => {
 
   it('keeps the download path in a web client, which has no Windows shell', async () => {
     vi.stubGlobal('window', {
-      __ORCA_WEB_CLIENT__: true,
+      __LANY_WEB_CLIENT__: true,
       api: { shell: { openFilePath }, fs: { downloadFile } }
     })
     await openRuntimeFileWithDefaultApp(hostFile('wsl-ubuntu')).catch(() => undefined)

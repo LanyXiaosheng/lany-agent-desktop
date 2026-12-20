@@ -1,5 +1,5 @@
 // Author typings for the `lany` object a `trusted-worker` plugin's `activate(lany)` receives.
-// Type-only: `import type { OrcaWorkerApi } from 'lany/worker'`; there is no runtime module.
+// Type-only: `import type { LanyWorkerApi } from 'lany/worker'`; there is no runtime module.
 // Mirrors src/main/plugins/workers/plugin-host-runtime.ts (checked by plugin-worker-typings.test.ts).
 
 declare module 'lany/worker' {
@@ -78,7 +78,7 @@ declare module 'lany/worker' {
     | PluginHooks[H]['result']
     | void
     | Promise<HookContinue | PluginHooks[H]['result'] | void>
-  export type OrcaWorkerApi = {
+  export type LanyWorkerApi = {
     readonly api: HostApiVersion
     readonly commands: {
       /** A string result is shown as-is in Lany Agent; anything else as JSON. */
@@ -119,5 +119,5 @@ declare module 'lany/worker' {
    *  activate(lany)`); Lany Agent calls it once when the worker starts and never calls a named
    *  `activate`. An optional `export function deactivate()` is awaited, for up to 2 seconds,
    *  before it stops. */
-  export type Activate = (lany: OrcaWorkerApi) => void | Promise<void>
+  export type Activate = (lany: LanyWorkerApi) => void | Promise<void>
 }

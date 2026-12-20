@@ -1,0 +1,11 @@
+# Default reviewers for the Lany multi-agent desktop repository.
+* @LanyXiaosheng
+
+/src/renderer/src/i18n/locales/ @LanyXiaosheng
+/config/scripts/*localization*.mjs @LanyXiaosheng
+/config/scripts/*locale*.mjs @LanyXiaosheng
+/config/i18next.config.ts @LanyXiaosheng
+
+/cloud/ @LanyXiaosheng
+/.github/workflows/cloud-*.yml @LanyXiaosheng
+/.github/actions/cloud-sql-rollout-lease/ @LanyXiaosheng

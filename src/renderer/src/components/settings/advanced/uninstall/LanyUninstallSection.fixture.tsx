@@ -1,18 +1,18 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import type {
-  OrcaUninstallEntryState,
-  OrcaUninstallHostEntry,
-  OrcaUninstallInstallKind,
-  OrcaUninstallPath,
-  OrcaUninstallPlan
+  LanyUninstallEntryState,
+  LanyUninstallHostEntry,
+  LanyUninstallInstallKind,
+  LanyUninstallPath,
+  LanyUninstallPlan
 } from '../../../../../../shared/uninstall/lany-uninstall-types'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { OrcaUninstallPanel } from './LanyUninstallSection'
-import type { OrcaUninstallModel, OrcaUninstallPhase } from './use-lany-uninstall'
+import { LanyUninstallPanel } from './LanyUninstallSection'
+import type { LanyUninstallModel, LanyUninstallPhase } from './use-lany-uninstall'
 
-const CODEX_ACCOUNT_HOOKS: OrcaUninstallPath = {
-  path: '~/Library/Application Support/orca/codex-accounts/3f2a9c1e-5b7d-4e8a-9c61-2d4f8b0e7a15/home/hooks.json',
-  orcaData: { kind: 'codex-account', relative: 'hooks.json' }
+const CODEX_ACCOUNT_HOOKS: LanyUninstallPath = {
+  path: '~/Library/Application Support/lany/codex-accounts/3f2a9c1e-5b7d-4e8a-9c61-2d4f8b0e7a15/home/hooks.json',
+  lanyData: { kind: 'codex-account', relative: 'hooks.json' }
 }
 
 const AGENTS: [string, string[]][] = [
@@ -21,25 +21,25 @@ const AGENTS: [string, string[]][] = [
   ['gemini', ['~/.gemini/settings.json']],
   ['antigravity', ['~/.gemini/config/hooks.json']],
   ['cursor', ['~/.cursor/hooks.json']],
-  ['copilot', ['~/.copilot/hooks/orca.json']],
-  ['grok', ['~/.grok/hooks/orca-status.json']],
-  ['opencode', ['~/.config/opencode/plugins/orca-opencode-status.js']],
+  ['copilot', ['~/.copilot/hooks/lany.json']],
+  ['grok', ['~/.grok/hooks/lany-status.json']],
+  ['opencode', ['~/.config/opencode/plugins/lany-opencode-status.js']],
   [
     'pi',
     [
-      '~/.pi/agent/extensions/orca-status.ts',
-      '~/.pi/agent/extensions/orca-titles.ts',
-      '~/.pi/agent/extensions/orca-hooks.ts'
+      '~/.pi/agent/extensions/lany-status.ts',
+      '~/.pi/agent/extensions/lany-titles.ts',
+      '~/.pi/agent/extensions/lany-hooks.ts'
     ]
   ],
-  ['hermes', ['~/.hermes/plugins/orca-status/']],
+  ['hermes', ['~/.hermes/plugins/lany-status/']],
   ['kimi', ['~/.kimi-code/config.toml']],
   ['qwen-code', ['~/.qwen/settings.json']]
 ]
 
 type HostKind = 'connected' | 'offline'
 
-function makeHost(kind: HostKind, state: OrcaUninstallEntryState): OrcaUninstallHostEntry {
+function makeHost(kind: HostKind, state: LanyUninstallEntryState): LanyUninstallHostEntry {
   const connected = kind === 'connected'
   return {
     hostId: connected ? 'openclaw' : 'gpu-box',
@@ -51,28 +51,28 @@ function makeHost(kind: HostKind, state: OrcaUninstallEntryState): OrcaUninstall
 }
 
 function makePlan(
-  state: (part: string) => OrcaUninstallEntryState,
-  installKind: OrcaUninstallInstallKind = 'mac-app',
-  otherOrcaBuildName: string | null = 'Lany Agent RC',
+  state: (part: string) => LanyUninstallEntryState,
+  installKind: LanyUninstallInstallKind = 'mac-app',
+  otherLanyBuildName: string | null = 'Lany Agent RC',
   hosts: readonly HostKind[] = ['connected']
-): OrcaUninstallPlan {
+): LanyUninstallPlan {
   return {
     installKind,
     agents: AGENTS.map(([agent, paths]) => ({
       agent,
       paths:
-        agent === 'codex' ? [CODEX_ACCOUNT_HOOKS] : paths.map((path) => ({ path, orcaData: null })),
+        agent === 'codex' ? [CODEX_ACCOUNT_HOOKS] : paths.map((path) => ({ path, lanyData: null })),
       state: state(`agent:${agent}`),
       detail: state(`agent:${agent}`) === 'error' ? 'Permission denied' : null
     })),
     cliCommand: {
-      commandName: 'orca',
+      commandName: 'lany',
       location: '/usr/local/bin/lany',
       state: state('cli'),
       detail: null
     },
     backgroundService: {
-      location: 'launchd · com.stablyai.orca.serve',
+      location: 'launchd · com.lany.agent.serve',
       state: state('service'),
       detail: null
     },
@@ -83,23 +83,23 @@ function makePlan(
     },
     hosts: hosts.map((kind) => makeHost(kind, state(`host:${kind}`))),
     terminalDaemon: {
-      location: '~/Library/Application Support/orca/daemon',
+      location: '~/Library/Application Support/lany/daemon',
       state: state('daemon'),
       detail: state('daemon') === 'error' ? 'Timed out waiting for daemon self-shutdown' : null
     },
-    otherOrcaBuildName,
+    otherLanyBuildName,
     appPath: '/Applications/Lany Agent.app',
-    removeAppCommand: installKind === 'mac-homebrew' ? 'brew uninstall --cask orca' : null
+    removeAppCommand: installKind === 'mac-homebrew' ? 'brew uninstall --cask lany' : null
   }
 }
 
 const noop = (): void => {}
 
 function model(
-  plan: OrcaUninstallPlan,
-  phase: OrcaUninstallPhase,
-  runningStep: OrcaUninstallModel['runningStep'] = null
-): OrcaUninstallModel {
+  plan: LanyUninstallPlan,
+  phase: LanyUninstallPhase,
+  runningStep: LanyUninstallModel['runningStep'] = null
+): LanyUninstallModel {
   return {
     plan,
     loadFailed: false,
@@ -113,12 +113,12 @@ function model(
   }
 }
 
-function Frame({ value }: { value: OrcaUninstallModel }): React.JSX.Element {
+function Frame({ value }: { value: LanyUninstallModel }): React.JSX.Element {
   return (
     <div className="settings-view-shell bg-background p-8 text-foreground">
       <div>
         <SettingsGroup title="Uninstall">
-          <OrcaUninstallPanel model={value} />
+          <LanyUninstallPanel model={value} />
         </SettingsGroup>
       </div>
     </div>

@@ -1,5 +1,5 @@
-import { parseOrcaJournalSessionViaWorker } from '../scanners/lany-journal/session-scanner-lany-journal-worker'
-import { splitOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/lany-journal-session-path'
+import { parseLanyJournalSessionViaWorker } from '../scanners/lany-journal/session-scanner-lany-journal-worker'
+import { splitLanyJournalSessionPath } from '../../../shared/ai-vault/session-display/lany-journal-session-path'
 import type {
   AiVaultAgent,
   AiVaultSession,
@@ -71,12 +71,12 @@ async function parseSessionForFullFirstUserPrompt(args: {
   codexHome: string | null
 }): Promise<AiVaultSession | null> {
   const { agent, filePath, sessionId } = args
-  const orcaJournal = splitOrcaJournalSessionPath(filePath)
-  if (orcaJournal) {
-    return parseOrcaJournalSessionViaWorker({
+  const lanyJournal = splitLanyJournalSessionPath(filePath)
+  if (lanyJournal) {
+    return parseLanyJournalSessionViaWorker({
       fullFirstUserPrompt: true,
-      dbPath: orcaJournal.dbPath,
-      orcaSessionId: orcaJournal.orcaSessionId,
+      dbPath: lanyJournal.dbPath,
+      lanySessionId: lanyJournal.lanySessionId,
       platform: process.platform
     })
   }

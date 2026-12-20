@@ -24,19 +24,19 @@ export function renderMobileTasksProjectMissingRepoDrawer(
     t,
     copiedLinkKey,
     copyTextToClipboard,
-    projectRepoNotInOrca,
-    setProjectRepoNotInOrca,
+    projectRepoNotInLany,
+    setProjectRepoNotInLany,
     taskUiReady
   } = model
   // Only an item whose repository is known can be cloned or matched to a folder; older hosts can't add one.
-  const addHere = projectRepoNotInOrca?.row ? addProject.hostLabel : null
+  const addHere = projectRepoNotInLany?.row ? addProject.hostLabel : null
   const adding = addProject.flow.page !== null
   const fills = addProjectViewFills(addProject.flow.page)
   return (
     <BottomDrawer
-      visible={taskUiReady && (projectRepoNotInOrca != null || adding)}
+      visible={taskUiReady && (projectRepoNotInLany != null || adding)}
       onClose={() => {
-        setProjectRepoNotInOrca(null)
+        setProjectRepoNotInLany(null)
         if (adding) {
           addProject.flow.exit()
         }
@@ -51,13 +51,13 @@ export function renderMobileTasksProjectMissingRepoDrawer(
     >
       {adding ? (
         <AddProjectView flow={addProject.flow} />
-      ) : projectRepoNotInOrca ? (
+      ) : projectRepoNotInLany ? (
         <View>
           {addHere ? (
             <>
               <SheetHeader
-                title={t('tasks.projectDetailDrawer.notInOrca', 'Not in Lany Agent')}
-                subtitle={`${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`}
+                title={t('tasks.projectDetailDrawer.notInLany', 'Not in Lany Agent')}
+                subtitle={`${projectRepoNotInLany.owner}/${projectRepoNotInLany.repo}`}
               />
               <ListGroup separatorInset={LIST_LEADING_INSET}>
                 <ListRow
@@ -80,27 +80,27 @@ export function renderMobileTasksProjectMissingRepoDrawer(
           ) : (
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>
-                {t('tasks.projectDetailDrawer.repositoryNotInOrca', 'Repository not in Lany Agent')}
+                {t('tasks.projectDetailDrawer.repositoryNotInLany', 'Repository not in Lany Agent')}
               </Text>
               <Text style={styles.sheetSubtitle}>
                 {t(
                   'tasks.projectDetailDrawer.addRepositoryFromDesktop',
                   '{{repository}} is not added to Lany Agent. Add this repository from the desktop app, then refresh mobile Tasks.',
-                  { repository: `${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}` }
+                  { repository: `${projectRepoNotInLany.owner}/${projectRepoNotInLany.repo}` }
                 )}
               </Text>
             </View>
           )}
 
           <ListGroup separatorInset={LIST_LEADING_INSET}>
-            {projectRepoNotInOrca.url ? (
+            {projectRepoNotInLany.url ? (
               <ListRow
                 key="open"
                 title={t('tasks.projectDetailDrawer.openInGitHub', 'Open in GitHub')}
                 leading={<ExternalLink size={16} color={colors.textPrimary} />}
                 onPress={() => {
-                  if (projectRepoNotInOrca.url) {
-                    void openExternalLink(projectRepoNotInOrca.url)
+                  if (projectRepoNotInLany.url) {
+                    void openExternalLink(projectRepoNotInLany.url)
                   }
                 }}
               />
@@ -109,15 +109,15 @@ export function renderMobileTasksProjectMissingRepoDrawer(
               key="copy"
               title={
                 copiedLinkKey ===
-                `project-repo:${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`
+                `project-repo:${projectRepoNotInLany.owner}/${projectRepoNotInLany.repo}`
                   ? t('common.copied', 'Copied')
                   : t('tasks.projectDetailDrawer.copyRepository', 'Copy repository')
               }
               leading={<Copy size={16} color={colors.textPrimary} />}
               onPress={() =>
                 void copyTextToClipboard(
-                  `project-repo:${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`,
-                  `${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`
+                  `project-repo:${projectRepoNotInLany.owner}/${projectRepoNotInLany.repo}`,
+                  `${projectRepoNotInLany.owner}/${projectRepoNotInLany.repo}`
                 )
               }
             />

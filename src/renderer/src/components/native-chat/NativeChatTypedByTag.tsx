@@ -10,8 +10,8 @@ import {
 /** The typist when it is someone other than this window's Lany Agent account, else undefined. */
 export function useOtherPersonTypist(typist: PersonTypist | undefined): PersonTypist | undefined {
   const viewer = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.userId
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) => lanyProfileAuthStatus?.cloud?.userId
   )
   return typistOtherThanViewer(typist, viewer)
 }

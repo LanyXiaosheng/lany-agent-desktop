@@ -94,25 +94,25 @@ export function useNativeChatTerminalDraftPickup(args: {
   const ownsTabWideLaunchDraft = launchSeed?.ownsTabWideLaunchDraft === true
   const readTerminalDraft = launchSeed?.readTerminalDraft
   const pickedUpRef = useRef(false)
-  const waitedForOrcaDraftRef = useRef(false)
+  const waitedForLanyDraftRef = useRef(false)
   useEffect(() => {
     // Once per chat-view entry: a later read could catch a chat send's own body mid-paste.
     if (pickedUpRef.current) {
       return
     }
-    const orcaDraft = launchDraft && !launchDraft.fromTerminal ? launchDraft : null
-    const orcaDraftResolved = orcaDraft !== null && launchDraftResolved
+    const lanyDraft = launchDraft && !launchDraft.fromTerminal ? launchDraft : null
+    const lanyDraftResolved = lanyDraft !== null && launchDraftResolved
     // Whether a draft Lany Agent typed was already sent is only known from a ready transcript.
-    if (orcaDraft && !orcaDraftResolved && !transcriptReady) {
-      waitedForOrcaDraftRef.current = true
+    if (lanyDraft && !lanyDraftResolved && !transcriptReady) {
+      waitedForLanyDraftRef.current = true
       return
     }
     pickedUpRef.current = true
     // An unresolved draft Lany Agent typed owns the line, and one gone unresolved was taken by a chat send whose clear may not have landed.
     // The seed is keyed by tab, so only its owning pane may read one (#16695).
     if (
-      (orcaDraft && !orcaDraftResolved) ||
-      (waitedForOrcaDraftRef.current && !orcaDraft) ||
+      (lanyDraft && !lanyDraftResolved) ||
+      (waitedForLanyDraftRef.current && !lanyDraft) ||
       !ownsTabWideLaunchDraft ||
       !readTerminalDraft ||
       !isTuiAgent(agent)

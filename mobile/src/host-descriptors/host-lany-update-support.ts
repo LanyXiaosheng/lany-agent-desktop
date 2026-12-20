@@ -5,7 +5,7 @@ import {
 import type { HostUpdateSupport } from '../transport/connection/host-status-gates'
 
 /** The phone can download and install the computer's Lany Agent update itself, behind its confirm. */
-export function canUpdateOrcaFromPhone(
+export function canUpdateLanyFromPhone(
   capabilities: readonly string[],
   support: HostUpdateSupport | undefined
 ): boolean {

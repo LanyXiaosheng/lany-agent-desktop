@@ -48,30 +48,30 @@ export function executeEnvironmentStoreCommand(
       }
     case 'markEnvironmentUsed':
       return { operation: command.operation, value: core0.markEnvironmentUsed(...command.args) }
-    case 'addManagedOrcadEnvironment':
+    case 'addManagedLanydEnvironment':
       return {
         operation: command.operation,
-        value: core1.addManagedOrcadEnvironment(...command.args)
+        value: core1.addManagedLanydEnvironment(...command.args)
       }
-    case 'removeManagedOrcadEnvironment':
+    case 'removeManagedLanydEnvironment':
       return {
         operation: command.operation,
-        value: core1.removeManagedOrcadEnvironment(...command.args)
+        value: core1.removeManagedLanydEnvironment(...command.args)
       }
-    case 'refreshManagedOrcadPairing':
+    case 'refreshManagedLanydPairing':
       return {
         operation: command.operation,
-        value: core1.refreshManagedOrcadPairing(...command.args)
+        value: core1.refreshManagedLanydPairing(...command.args)
       }
-    case 'moveManagedOrcadLocalPort':
+    case 'moveManagedLanydLocalPort':
       return {
         operation: command.operation,
-        value: core1.moveManagedOrcadLocalPort(...command.args)
+        value: core1.moveManagedLanydLocalPort(...command.args)
       }
-    case 'recordManagedOrcadMigration':
+    case 'recordManagedLanydMigration':
       return {
         operation: command.operation,
-        value: core1.recordManagedOrcadMigration(...command.args)
+        value: core1.recordManagedLanydMigration(...command.args)
       }
     case 'prepareRuntimeEnvironmentSshAccessLink':
       return {

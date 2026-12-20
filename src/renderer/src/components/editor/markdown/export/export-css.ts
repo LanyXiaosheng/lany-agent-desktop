@@ -150,7 +150,7 @@ html, body {
 .markdown-preview-search,
 .markdown-annotation-controls,
 .rich-markdown-toolbar,
-[data-orca-export-hide] {
+[data-lany-export-hide] {
   display: none !important;
 }
 

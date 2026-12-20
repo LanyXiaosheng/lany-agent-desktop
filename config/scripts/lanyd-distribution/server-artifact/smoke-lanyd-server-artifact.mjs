@@ -2,7 +2,7 @@
 // Installs a server-only tarball the documented way, starts `lany serve --recipe-json`, then pairs a
 // second CLI profile with the printed code. Uses only node: builtins so the archive's own Node can run it
 // on an image that has nothing else.
-//   node smoke-lanyd-server-artifact.mjs --archive out/orca-server/orca-server-linux-x64.tar.gz
+//   node smoke-lanyd-server-artifact.mjs --archive out/lany-server/lany-server-linux-x64.tar.gz
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -22,16 +22,16 @@ import { basename, join, resolve } from 'node:path'
 const argv = process.argv.slice(2)
 const archiveArg = argv[argv.indexOf('--archive') + 1]
 if (!argv.includes('--archive') || !archiveArg) {
-  fail('Usage: smoke-lanyd-server-artifact.mjs --archive <orca-server-*.tar.gz>')
+  fail('Usage: smoke-lanyd-server-artifact.mjs --archive <lany-server-*.tar.gz>')
 }
 const archive = resolve(archiveArg)
-const work = realpathSync(mkdtempSync(join(tmpdir(), 'orca-server-smoke-')))
+const work = realpathSync(mkdtempSync(join(tmpdir(), 'lany-server-smoke-')))
 const install = join(work, 'install')
 const projectRoot = join(work, 'project')
 const serverProfile = join(work, 'server-profile')
 const clientProfile = join(work, 'client-profile')
 // Linux names the CLI lany-ide, like the desktop package.
-const orca = join(install, 'bin', 'lany-ide')
+const lany = join(install, 'bin', 'lany-ide')
 
 try {
   verifyChecksum()
@@ -41,8 +41,8 @@ try {
   execFileSync('tar', ['-xzf', archive, '-C', install, '--strip-components=1'], {
     stdio: 'inherit'
   })
-  const version = run([orca, '--version'], serverProfile)
-  assert(version.status === 0, `orca --version failed:\n${version.stderr}`)
+  const version = run([lany, '--version'], serverProfile)
+  assert(version.status === 0, `lany --version failed:\n${version.stderr}`)
   console.log(`installed ${version.stdout.trim()}`)
 
   const serverTargetPath = join(install, 'lanyd', '.server-target')
@@ -67,7 +67,7 @@ try {
 
   const started = Date.now()
   const serve = run(
-    [orca, 'serve', '--recipe-json', '--project-root', projectRoot, '--port', '0'],
+    [lany, 'serve', '--recipe-json', '--project-root', projectRoot, '--port', '0'],
     serverProfile,
     { timeout: 120_000 }
   )
@@ -84,7 +84,7 @@ try {
   )
   console.log(`PASS serve --recipe-json printed a pairing code in ${Date.now() - started} ms`)
 
-  const status = run([orca, '--pairing-code', pairingCode, 'status', '--json'], clientProfile, {
+  const status = run([lany, '--pairing-code', pairingCode, 'status', '--json'], clientProfile, {
     timeout: 60_000
   })
   assert(status.status === 0, `paired status failed:\n${status.stderr}\n${status.stdout}`)
@@ -99,7 +99,7 @@ try {
 
   const added = run(
     [
-      orca,
+      lany,
       '--pairing-code',
       pairingCode,
       'repo',
@@ -116,7 +116,7 @@ try {
   assert(added.status === 0, `repo add failed:\n${added.stderr}\n${added.stdout}`)
   const term = run(
     [
-      orca,
+      lany,
       '--pairing-code',
       pairingCode,
       'terminal',
@@ -158,9 +158,9 @@ function run(command, profile, { timeout = 30_000 } = {}) {
   const log = join(work, `${basename(profile)}.stderr.log`)
   const fd = openSync(log, 'a')
   try {
-    const env = { ...process.env, ORCA_USER_DATA_PATH: profile, ORCA_BACKGROUND_LAUNCH: '1' }
-    delete env.ORCA_TERMINAL_HOST_BIN
-    delete env.ORCA_USE_RUST_PTY_HOST
+    const env = { ...process.env, LANY_USER_DATA_PATH: profile, LANY_BACKGROUND_LAUNCH: '1' }
+    delete env.LANY_TERMINAL_HOST_BIN
+    delete env.LANY_USE_RUST_PTY_HOST
     const result = spawnSync(program, args, {
       cwd: projectRoot,
       encoding: 'utf8',

@@ -1,4 +1,4 @@
-import { withOrcaClaudeChatEntrypoint } from '../../../shared/agent-launch/startup/claude-chat-entrypoint'
+import { withLanyClaudeChatEntrypoint } from '../../../shared/agent-launch/startup/claude-chat-entrypoint'
 import { awaitProviderChildSpawn, type ProviderChild } from '../../provider-process/provider-child'
 import type { ProviderProcessSpawner } from '../../provider-process/provider-process-spawn'
 import type {
@@ -7,7 +7,7 @@ import type {
   OnElicitation,
   SpawnOptions as ClaudeAgentSdkSpawnOptions
 } from '@anthropic-ai/claude-agent-sdk'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 import {
   spawnManagedProviderProcess,
   type ManagedProviderProcess
@@ -120,7 +120,7 @@ export function createClaudeCodeProcessSpawn(
         args,
         ...(options.cwd === undefined ? {} : { cwd: options.cwd })
       }
-      const inheritedEnv = withOrcaClaudeChatEntrypoint(definedEnv(options.env), platform)
+      const inheritedEnv = withLanyClaudeChatEntrypoint(definedEnv(options.env), platform)
       // SDK abort would kill the child outside Lany Agent's ladder, losing observed exit proof.
       const direct = (): ManagedProviderProcess =>
         spawnManagedProviderProcess(processLaunch, {

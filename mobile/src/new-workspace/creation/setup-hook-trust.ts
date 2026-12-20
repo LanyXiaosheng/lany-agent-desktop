@@ -1,16 +1,16 @@
-import type { PersistedTrustedOrcaHooks } from '../../../../src/shared/workspace-setup/lany-yaml-hook-types'
+import type { PersistedTrustedLanyHooks } from '../../../../src/shared/workspace-setup/lany-yaml-hook-types'
 import {
-  isOrcaHookContentApproved,
-  isOrcaHookRepoIdOnSeveralHosts,
-  isOrcaHookRepoTrusted,
-  type OrcaHookTrustKind,
-  withOrcaHookRepoAlwaysTrusted,
-  withOrcaHookScriptConfirmed
+  isLanyHookContentApproved,
+  isLanyHookRepoIdOnSeveralHosts,
+  isLanyHookRepoTrusted,
+  type LanyHookTrustKind,
+  withLanyHookRepoAlwaysTrusted,
+  withLanyHookScriptConfirmed
 } from '../../../../src/shared/workspace-setup/hooks/lany-hook-trust-entries'
-import { EMPTY_ORCA_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/lany-hook-content-hash'
+import { EMPTY_LANY_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/lany-hook-content-hash'
 import type { SetupHooksCreateSource } from '../../../../src/shared/worktree/setup-hooks-create-source'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { OrcaHookTrustPrompt } from '../../components/hook-trust/LanyHookTrustDrawer'
+import type { LanyHookTrustPrompt } from '../../components/hook-trust/LanyHookTrustDrawer'
 import { taskUiStateWrite } from '../../tasks/screen-state/mobile-task-runtime-operations'
 import { repoSetupHooksRead } from './mobile-workspace-source-operations'
 
@@ -20,31 +20,31 @@ export type SetupHookTrust = {
 }
 
 /** Same-id repos on several hosts keep per-version approvals; an unknown repo list can't rule that out. */
-export function usesVersionedOrcaHookTrust(
+export function usesVersionedLanyHookTrust(
   repos: readonly { id: string }[] | null,
   repoId: string
 ): boolean {
-  return !repos || isOrcaHookRepoIdOnSeveralHosts(repos, repoId)
+  return !repos || isLanyHookRepoIdOnSeveralHosts(repos, repoId)
 }
 
-export function isOrcaHookTrusted(
-  trust: PersistedTrustedOrcaHooks,
+export function isLanyHookTrusted(
+  trust: PersistedTrustedLanyHooks,
   repos: readonly { id: string }[] | null,
   repoId: string,
-  kind: OrcaHookTrustKind,
+  kind: LanyHookTrustKind,
   contentHash: string,
   options: { sharedFolderArchive?: boolean } = {}
 ): boolean {
   return (
-    (repos !== null && isOrcaHookRepoTrusted(trust, repos, repoId, options)) ||
-    isOrcaHookContentApproved(trust, repoId, kind, contentHash)
+    (repos !== null && isLanyHookRepoTrusted(trust, repos, repoId, options)) ||
+    isLanyHookContentApproved(trust, repoId, kind, contentHash)
   )
 }
 
-export function wasOrcaHookPreviouslyApproved(
-  trust: PersistedTrustedOrcaHooks,
+export function wasLanyHookPreviouslyApproved(
+  trust: PersistedTrustedLanyHooks,
   repoId: string,
-  kind: OrcaHookTrustKind
+  kind: LanyHookTrustKind
 ): boolean {
   return Boolean(trust[repoId]?.[kind]?.contentHash)
 }
@@ -72,13 +72,13 @@ export type CreateSetupApproval = { approvedSetupHash?: string }
 /** Approves a create's setup without asking, or returns a prompt with the setup of the ref it checks out. */
 export async function resolveCreateSetupApproval(args: {
   client: RpcClient
-  trust: PersistedTrustedOrcaHooks
+  trust: PersistedTrustedLanyHooks
   repos: readonly { id: string }[]
   repo: { id: string; displayName: string }
   createSource: SetupHooksCreateSource
-}): Promise<{ approved: CreateSetupApproval } | { ask: OrcaHookTrustPrompt }> {
+}): Promise<{ approved: CreateSetupApproval } | { ask: LanyHookTrustPrompt }> {
   const repoId = args.repo.id
-  if (isOrcaHookRepoTrusted(args.trust, args.repos, repoId)) {
+  if (isLanyHookRepoTrusted(args.trust, args.repos, repoId)) {
     return { approved: {} }
   }
   // Older hosts ignore createSource and report the project checkout's setup.
@@ -94,10 +94,10 @@ export async function resolveCreateSetupApproval(args: {
     // Hosts that didn't read hooks here (SSH, another host's folder) omit setupConfig and can't recover it.
     return {
       approved:
-        reply.setupConfig === undefined ? {} : { approvedSetupHash: EMPTY_ORCA_HOOK_CONTENT_HASH }
+        reply.setupConfig === undefined ? {} : { approvedSetupHash: EMPTY_LANY_HOOK_CONTENT_HASH }
     }
   }
-  if (isOrcaHookContentApproved(args.trust, repoId, 'setup', setupTrust.contentHash)) {
+  if (isLanyHookContentApproved(args.trust, repoId, 'setup', setupTrust.contentHash)) {
     return { approved: { approvedSetupHash: setupTrust.contentHash } }
   }
   return {
@@ -107,8 +107,8 @@ export async function resolveCreateSetupApproval(args: {
       repoName: args.repo.displayName,
       scriptContent: setupTrust.scriptContent,
       contentHash: setupTrust.contentHash,
-      previouslyApproved: wasOrcaHookPreviouslyApproved(args.trust, repoId, 'setup'),
-      versionOnly: usesVersionedOrcaHookTrust(args.repos, repoId)
+      previouslyApproved: wasLanyHookPreviouslyApproved(args.trust, repoId, 'setup'),
+      versionOnly: usesVersionedLanyHookTrust(args.repos, repoId)
     }
   }
 }
@@ -116,17 +116,17 @@ export async function resolveCreateSetupApproval(args: {
 /** Repo trust runs any content; otherwise the host runs only the shown content. */
 export function approvedCreateSetup(
   repos: readonly { id: string }[] | null,
-  prompt: Pick<OrcaHookTrustPrompt, 'repoId' | 'contentHash'>,
+  prompt: Pick<LanyHookTrustPrompt, 'repoId' | 'contentHash'>,
   alwaysTrust: boolean
 ): CreateSetupApproval {
-  return alwaysTrust && !usesVersionedOrcaHookTrust(repos, prompt.repoId)
+  return alwaysTrust && !usesVersionedLanyHookTrust(repos, prompt.repoId)
     ? {}
     : { approvedSetupHash: prompt.contentHash }
 }
 
 type HookTrustApproval = {
   client: RpcClient
-  trust: PersistedTrustedOrcaHooks
+  trust: PersistedTrustedLanyHooks
   repos: readonly { id: string }[] | null
   repoId: string
   contentHash: string
@@ -134,16 +134,16 @@ type HookTrustApproval = {
 }
 
 /** Run once stores nothing and Always trust stores repo trust; same-id repos also keep this version. */
-export async function persistOrcaHookTrustApproval(
-  args: HookTrustApproval & { kind: OrcaHookTrustKind }
-): Promise<PersistedTrustedOrcaHooks> {
-  const confirmed = usesVersionedOrcaHookTrust(args.repos, args.repoId)
-    ? withOrcaHookScriptConfirmed(args.trust, args.repoId, args.kind, args.contentHash)
+export async function persistLanyHookTrustApproval(
+  args: HookTrustApproval & { kind: LanyHookTrustKind }
+): Promise<PersistedTrustedLanyHooks> {
+  const confirmed = usesVersionedLanyHookTrust(args.repos, args.repoId)
+    ? withLanyHookScriptConfirmed(args.trust, args.repoId, args.kind, args.contentHash)
     : args.trust
-  const next = args.alwaysTrust ? withOrcaHookRepoAlwaysTrusted(confirmed, args.repoId) : confirmed
+  const next = args.alwaysTrust ? withLanyHookRepoAlwaysTrusted(confirmed, args.repoId) : confirmed
   if (next !== args.trust) {
     taskUiStateWrite.interpret(
-      await taskUiStateWrite.request(args.client, { trustedOrcaHooks: next })
+      await taskUiStateWrite.request(args.client, { trustedLanyHooks: next })
     )
   }
   return next
@@ -151,8 +151,8 @@ export async function persistOrcaHookTrustApproval(
 
 export function persistSetupHookTrustApproval(
   args: HookTrustApproval
-): Promise<PersistedTrustedOrcaHooks> {
-  return persistOrcaHookTrustApproval({ ...args, kind: 'setup' })
+): Promise<PersistedTrustedLanyHooks> {
+  return persistLanyHookTrustApproval({ ...args, kind: 'setup' })
 }
 
 // Hooks may omit setupTrust; validate the pair here while preserving other host fields.

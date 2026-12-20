@@ -16,7 +16,7 @@ import {
   resolveDesktopBunAotRuntimePath
 } from '../../../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../../../shared/runtime/lanyd-internal-child'
+import { buildLanyInternalChildArgs } from '../../../../shared/runtime/lanyd-internal-child'
 import { removeChromiumDisabledSessionBus } from '../../../pty/shell-startup/chromium-session-bus-env'
 import { PLUGIN_HOST_STRUCTURED_IPC_ENV } from '../../../../shared/plugins/workers/plugin-host-protocol'
 import {
@@ -86,7 +86,7 @@ const WORKER_ENV_ALLOWLIST = [
   // Windows OpenSSH exits at startup without %ProgramData%.
   'PROGRAMDATA',
   // The profile Lany Agent runs from (a path, not a credential), so a worker's `lany` CLI reaches this app.
-  'ORCA_USER_DATA_PATH',
+  'LANY_USER_DATA_PATH',
   // The user's TLS trust settings (paths and a flag, not credentials), so corporate CAs verify
   // for Node and for the git, curl and Python requests children a worker runs.
   'NODE_EXTRA_CA_CERTS',
@@ -121,7 +121,7 @@ export function buildPluginWorkerEnv(
     }
   }
   if (userDataPath) {
-    env.ORCA_USER_DATA_PATH = userDataPath
+    env.LANY_USER_DATA_PATH = userDataPath
   }
   removeChromiumDisabledSessionBus(env)
   // Workers have no terminal; a git credential prompt would hang or grab the launching terminal.
@@ -159,7 +159,7 @@ export function resolvePluginHostAotLaunch(): {
   deleteEnvKeys(env, ['ELECTRON_RUN_AS_NODE', 'BUN_BE_BUN', 'BUN_OPTIONS'])
   return {
     program,
-    args: buildOrcaInternalChildArgs('plugin-host-entry'),
+    args: buildLanyInternalChildArgs('plugin-host-entry'),
     env,
     // Node↔Bun IPC uses structured JSON serialization; Bun↔Bun keeps advanced serialization.
     serialization

@@ -27,29 +27,29 @@ import {
   writeOpenCodeTuiPlugin
 } from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
 type LegacyOverlayAgentKind = Exclude<PiAgentKind, 'prime-agent'>
-const RELAY_HOOKS_DIR = '.orca-relay'
+const RELAY_HOOKS_DIR = '.lany-relay'
 const OPENCODE_OVERLAY_SUBDIR = 'opencode-overlays'
 const OPENCODE2_OVERLAY_SUBDIR = 'opencode2-overlays'
 const PI_OVERLAY_SUBDIR_BY_KIND: Record<LegacyOverlayAgentKind, string> = {
   pi: 'pi-overlays',
   omp: 'omp-overlays'
 }
-const OPENCODE_PLUGIN_FILE = 'orca-opencode-status.js'
-const OPENCODE2_PLUGIN_FILE = 'orca-opencode2-status.js'
+const OPENCODE_PLUGIN_FILE = 'lany-opencode-status.js'
+const OPENCODE2_PLUGIN_FILE = 'lany-opencode2-status.js'
 // Lany Agent's own entries (either major, file and TUI copy) are never mirrored from user config.
-const ORCA_OPENCODE_PLUGIN_ENTRIES = new Set([
+const LANY_OPENCODE_PLUGIN_ENTRIES = new Set([
   OPENCODE_STARTUP_PROMPT_PLUGIN_DIRECTORY,
   ...[OPENCODE_PLUGIN_FILE, OPENCODE2_PLUGIN_FILE].flatMap((f) => [f, openCodeTuiPluginDirName(f)])
 ])
-const PI_EXTENSION_FILE = 'orca-agent-status.ts'
+const PI_EXTENSION_FILE = 'lany-agent-status.ts'
 const PI_AGENT_SUBDIR = 'agent'
 const OMP_MANAGED_STATUS_EXTENSION_DIR = 'omp-managed-status-extension'
 // Bare OMP uses relay-managed status without creating ~/.omp; match the local installer.
-const ORCA_MANAGED_EXTENSION_MARKER = '@orca-managed-pi-extension'
-function withOrcaManagedPiExtensionMarker(source: string): string {
-  return source.includes(ORCA_MANAGED_EXTENSION_MARKER)
+const LANY_MANAGED_EXTENSION_MARKER = '@lany-managed-pi-extension'
+function withLanyManagedPiExtensionMarker(source: string): string {
+  return source.includes(LANY_MANAGED_EXTENSION_MARKER)
     ? source
-    : `// ${ORCA_MANAGED_EXTENSION_MARKER}\n${source}`
+    : `// ${LANY_MANAGED_EXTENSION_MARKER}\n${source}`
 }
 // Select source by launching agent, never disk presence; Pi and OMP share an env key but use different homes.
 const PI_AGENT_HOME_DIR_NAME: Record<PiAgentKind, string> = {
@@ -113,13 +113,13 @@ export class PluginOverlayManager {
       this.opencode2PluginSource = sources.opencode2PluginSource
     }
     if (typeof sources.piExtensionSource === 'string') {
-      this.piExtensionSources.pi = withOrcaManagedPiExtensionMarker(sources.piExtensionSource)
+      this.piExtensionSources.pi = withLanyManagedPiExtensionMarker(sources.piExtensionSource)
     }
     if (typeof sources.ompExtensionSource === 'string') {
-      this.piExtensionSources.omp = withOrcaManagedPiExtensionMarker(sources.ompExtensionSource)
+      this.piExtensionSources.omp = withLanyManagedPiExtensionMarker(sources.ompExtensionSource)
     }
     if (typeof sources.primeAgentExtensionSource === 'string') {
-      this.piExtensionSources['prime-agent'] = withOrcaManagedPiExtensionMarker(
+      this.piExtensionSources['prime-agent'] = withLanyManagedPiExtensionMarker(
         sources.primeAgentExtensionSource
       )
     }
@@ -166,7 +166,7 @@ export class PluginOverlayManager {
           return null
         }
         // Mirror the remote user config before adding Lany Agent: replacing OpenCode’s single config root must not hide auth/models/keybinds/plugins.
-        mirrorOpenCodeConfig(existingConfigDir, dir, ORCA_OPENCODE_PLUGIN_ENTRIES)
+        mirrorOpenCodeConfig(existingConfigDir, dir, LANY_OPENCODE_PLUGIN_ENTRIES)
       }
       if (source) {
         this.writeOpenCodePlugin(dir, pluginFileName, source)
@@ -237,7 +237,7 @@ export class PluginOverlayManager {
 
   private canOverwritePiExtension(path: string): boolean {
     try {
-      return readFileSync(path, 'utf8').includes(ORCA_MANAGED_EXTENSION_MARKER)
+      return readFileSync(path, 'utf8').includes(LANY_MANAGED_EXTENSION_MARKER)
     } catch {
       return true
     }

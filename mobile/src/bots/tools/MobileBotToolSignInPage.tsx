@@ -107,7 +107,7 @@ export function MobileBotToolSignInPage(props: {
             variant="row"
             hostName={props.hostName}
             feature={t(
-              'bots.tools.signInNeedsNewerOrca',
+              'bots.tools.signInNeedsNewerLany',
               'Signing in to apps needs a newer version.'
             )}
           />

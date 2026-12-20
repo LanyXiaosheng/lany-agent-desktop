@@ -1,38 +1,38 @@
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import type { RuntimeRpcClientActivity } from '../../../runtime/rpc/server/runtime-rpc'
-import type { OrcadIdleExitEvidence } from './lanyd-idle-exit-monitor'
+import type { LanydIdleExitEvidence } from './lanyd-idle-exit-monitor'
 import {
   activationFenceExists,
-  createOrcadIdleProbes,
-  installOrcadManagedIdleExit,
-  resolveOrcadManagedIdleExit,
-  type OrcadManagedIdleExitConfig,
-  type OrcadManagedIdleExitPorts
+  createLanydIdleProbes,
+  installLanydManagedIdleExit,
+  resolveLanydManagedIdleExit,
+  type LanydManagedIdleExitConfig,
+  type LanydManagedIdleExitPorts
 } from './lanyd-managed-idle-exit'
-import type { OrcadDaemonRetirement } from '../../daemon/lanyd-daemon-retirement'
+import type { LanydDaemonRetirement } from '../../daemon/lanyd-daemon-retirement'
 import { recoverDaemonAfterCancelledIdleStop } from '../../daemon/lanyd-idle-stop-daemon-recovery'
 import {
-  consumeOrcadIdleStopRecord,
-  discardOrcadIdleStopRecord,
-  writeOrcadIdleStopRecord
+  consumeLanydIdleStopRecord,
+  discardLanydIdleStopRecord,
+  writeLanydIdleStopRecord
 } from './lanyd-idle-stop-record'
-import type { OrcadShutdownTrigger } from '../lanyd-lifecycle'
+import type { LanydShutdownTrigger } from '../lanyd-lifecycle'
 import {
   idleStopMayReleaseWslHolder,
-  requestOrcadWslHolderRelease,
-  withdrawOrcadWslHolderRelease
+  requestLanydWslHolderRelease,
+  withdrawLanydWslHolderRelease
 } from '../../instance-lock/lanyd-wsl-holder-release'
-import type { OrcadIdleStopRecord } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
+import type { LanydIdleStopRecord } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
-let requestIdleShutdown: OrcadShutdownTrigger | null = null
+let requestIdleShutdown: LanydShutdownTrigger | null = null
 
 /** Signal handling binds later; the quiet period must outlast the startup gap. */
-export function bindOrcadIdleShutdown(request: OrcadShutdownTrigger): void {
+export function bindLanydIdleShutdown(request: LanydShutdownTrigger): void {
   requestIdleShutdown = request
 }
 
-type OrcadIdleExitRuntimePorts = {
+type LanydIdleExitRuntimePorts = {
   rpc: { readClientActivity(): RuntimeRpcClientActivity; fenceForIdleStop(): void }
   agentStates: () => readonly { state: string }[]
   hasStagedMigration: () => boolean
@@ -43,29 +43,29 @@ type OrcadIdleExitRuntimePorts = {
 }
 
 /** Under the startup lock, consume previous idle-stop evidence before this run can overwrite it. */
-export function beginOrcadIdleExit(userDataPath: string): {
-  previousIdleStop: OrcadIdleStopRecord | null | undefined
-  start: (ports: OrcadIdleExitRuntimePorts) => Promise<void>
+export function beginLanydIdleExit(userDataPath: string): {
+  previousIdleStop: LanydIdleStopRecord | null | undefined
+  start: (ports: LanydIdleExitRuntimePorts) => Promise<void>
 } {
-  withdrawOrcadWslHolderRelease(userDataPath)
-  const config = resolveOrcadManagedIdleExit(process.env)
+  withdrawLanydWslHolderRelease(userDataPath)
+  const config = resolveLanydManagedIdleExit(process.env)
   if (!config) {
     return { previousIdleStop: undefined, start: async () => {} }
   }
-  const previousIdleStop = consumeOrcadIdleStopRecord(userDataPath)
+  const previousIdleStop = consumeLanydIdleStopRecord(userDataPath)
   if (previousIdleStop) {
     console.error(`[lanyd] the previous run stopped idle at ${previousIdleStop.stoppedAt}`)
   }
   const version = getAppEnvironment().getVersion()
   return {
     previousIdleStop,
-    start: (ports) => startOrcadManagedIdleExit({ ...ports, config, userDataPath, version })
+    start: (ports) => startLanydManagedIdleExit({ ...ports, config, userDataPath, version })
   }
 }
 
-async function startOrcadManagedIdleExit(
-  input: OrcadIdleExitRuntimePorts & {
-    config: OrcadManagedIdleExitConfig
+async function startLanydManagedIdleExit(
+  input: LanydIdleExitRuntimePorts & {
+    config: LanydManagedIdleExitConfig
     userDataPath: string
     version: string
   }
@@ -73,15 +73,15 @@ async function startOrcadManagedIdleExit(
   const { getLocalPtyProvider } = await import('../../../ipc/pty/provider/registry')
   const { getCurrentDaemonPid, getDaemonEndpointFacts, isDaemonTerminalAdmissionClosed } =
     await import('../../../daemon/providers/lifecycle/daemon-provider-state')
-  const { countLiveOrcadDaemonSessions, retireOrcadDaemonIfIdle } =
+  const { countLiveLanydDaemonSessions, retireLanydDaemonIfIdle } =
     await import('../../daemon/lanyd-daemon-retirement')
   const idleRecord = createIdleStopRecordOwnership(input.userDataPath)
   const hasChatProviders = (): boolean =>
     (getStructuredAgentSessionHost()?.chatSessionCount() ?? 0) > 0
-  const ports: OrcadManagedIdleExitPorts = {
+  const ports: LanydManagedIdleExitPorts = {
     readClientActivity: () => input.rpc.readClientActivity(),
     listTerminals: () => getLocalPtyProvider().listProcesses(),
-    countDaemonSessions: countLiveOrcadDaemonSessions,
+    countDaemonSessions: countLiveLanydDaemonSessions,
     hasDaemon: () => getDaemonEndpointFacts() !== null,
     agentStates: input.agentStates,
     hasChatProviders,
@@ -91,7 +91,7 @@ async function startOrcadManagedIdleExit(
     activationFenceExists
   }
   // Client/terminal evidence is already checked; recheck other work exit would destroy.
-  const nonTerminalWorkProbes = createOrcadIdleProbes(input.config, ports).filter(
+  const nonTerminalWorkProbes = createLanydIdleProbes(input.config, ports).filter(
     (probe) => probe.name !== 'clients' && probe.name !== 'terminals'
   )
   const hasNonTerminalWork = async (): Promise<boolean> => {
@@ -106,13 +106,13 @@ async function startOrcadManagedIdleExit(
     }
     return false
   }
-  const dispose = installOrcadManagedIdleExit({
+  const dispose = installLanydManagedIdleExit({
     config: input.config,
     ports,
     stop: async (evidence) => {
       // Replacement must target only the daemon incarnation that agreed to retire.
       const retiringPid = getCurrentDaemonPid()
-      const outcome = await stopForIdle(input, evidence, retireOrcadDaemonIfIdle)
+      const outcome = await stopForIdle(input, evidence, retireLanydDaemonIfIdle)
       // Clients/providers can return while the retirement reply is pending.
       const activity = input.rpc.readClientActivity()
       if (
@@ -121,10 +121,10 @@ async function startOrcadManagedIdleExit(
         activity.requestsInFlight > 0 ||
         activity.lastRequestAt > evidence.quietSince
       ) {
-        discardOrcadIdleStopRecord(input.userDataPath)
+        discardLanydIdleStopRecord(input.userDataPath)
         const daemon = await recoverDaemonAfterCancelledIdleStop(outcome, {
           admissionClosed: isDaemonTerminalAdmissionClosed,
-          retireAgain: () => retireOrcadDaemonIfIdle(),
+          retireAgain: () => retireLanydDaemonIfIdle(),
           replaceDaemon: async () => {
             if (retiringPid === null) {
               throw new Error('the retiring daemon never identified itself')
@@ -142,7 +142,7 @@ async function startOrcadManagedIdleExit(
       }
       if (idleStopMayReleaseWslHolder(process.env, outcome)) {
         try {
-          requestOrcadWslHolderRelease(input.userDataPath)
+          requestLanydWslHolderRelease(input.userDataPath)
         } catch (error) {
           console.error('[lanyd] could not release the WSL distro holder:', error)
         }
@@ -161,7 +161,7 @@ async function startOrcadManagedIdleExit(
 /** Stop, then fence admission in the same turn (cleanup starts a microtask later), only when
  *  this idle stop owns the stop: a SIGTERM stop already under way is no idle stop. */
 function commitIdleStop(
-  rpc: OrcadIdleExitRuntimePorts['rpc'],
+  rpc: LanydIdleExitRuntimePorts['rpc'],
   idleRecord: ReturnType<typeof createIdleStopRecordOwnership>
 ): void {
   if (idleRecord.requestShutdown(requestIdleShutdown)) {
@@ -171,14 +171,14 @@ function commitIdleStop(
 
 /** Discard failed, overdue and externally superseded idle stops, including cleanup before request completion. */
 export function createIdleStopRecordOwnership(userDataPath: string): {
-  requestShutdown(request: OrcadShutdownTrigger | null): boolean
+  requestShutdown(request: LanydShutdownTrigger | null): boolean
   onShutdown(): void
 } {
   let idleOwnsStop = false
   // The holder release rides on the idle stop: a stop that is not idle must not end the distro.
   const discard = (): void => {
-    discardOrcadIdleStopRecord(userDataPath)
-    withdrawOrcadWslHolderRelease(userDataPath)
+    discardLanydIdleStopRecord(userDataPath)
+    withdrawLanydWslHolderRelease(userDataPath)
   }
   return {
     requestShutdown: (request) => {
@@ -200,17 +200,17 @@ export function createIdleStopRecordOwnership(userDataPath: string): {
 
 async function stopForIdle(
   input: { userDataPath: string; version: string },
-  evidence: OrcadIdleExitEvidence,
-  retireDaemon: () => Promise<OrcadDaemonRetirement>
-): Promise<OrcadDaemonRetirement> {
+  evidence: LanydIdleExitEvidence,
+  retireDaemon: () => Promise<LanydDaemonRetirement>
+): Promise<LanydDaemonRetirement> {
   console.error(`[lanyd] stopping: no client, terminal or job for ${evidence.timeoutMs}ms`)
   try {
-    writeOrcadIdleStopRecord(input.userDataPath, evidence, input.version)
+    writeLanydIdleStopRecord(input.userDataPath, evidence, input.version)
   } catch (error) {
     console.error('[lanyd] could not record the idle stop:', error)
   }
   // Only the daemon’s atomic empty census can authorize retirement.
-  const outcome = await retireDaemon().catch((error: unknown): OrcadDaemonRetirement => ({
+  const outcome = await retireDaemon().catch((error: unknown): LanydDaemonRetirement => ({
     retirement: 'unverifiable',
     liveSessions: null,
     reason: String(error)

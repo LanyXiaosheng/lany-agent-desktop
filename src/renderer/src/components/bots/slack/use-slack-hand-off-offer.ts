@@ -2,7 +2,7 @@
 // account signed in here, and the workspaces its token is offered for.
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { useHostBots } from '@/lib/bot-catalog'
-import { useBotHostOrcaAccount } from '@/lib/bot-host-lany-account'
+import { useBotHostLanyAccount } from '@/lib/bot-host-lany-account'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { botSlackApps, type Bot } from '../../../../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
@@ -34,10 +34,10 @@ export function slackHandOffTeams(
 export function useSlackHandOffOffer(bot: Bot, step: BotSlackSetupStep): SlackHandOffOffer | null {
   const paired = bot.hostId !== LOCAL_EXECUTION_HOST_ID
   const localBots = useHostBots(LOCAL_EXECUTION_HOST_ID)
-  const hostAccount = useBotHostOrcaAccount(bot.hostId)
-  const own = useAppStoreFields(['orcaProfileAuthStatus'], (state) =>
-    state.orcaProfileAuthStatus?.state === 'connected'
-      ? (state.orcaProfileAuthStatus.cloud?.email ?? null)
+  const hostAccount = useBotHostLanyAccount(bot.hostId)
+  const own = useAppStoreFields(['lanyProfileAuthStatus'], (state) =>
+    state.lanyProfileAuthStatus?.state === 'connected'
+      ? (state.lanyProfileAuthStatus.cloud?.email ?? null)
       : null
   )
   // Only Lany Agent's own desktop window spends this account's token; a paired web client has no redeem.

@@ -11,11 +11,11 @@ describe('the host Lany Agent sign-in flow reader', () => {
     expect(
       FlowSchema.parse({
         ...failed,
-        errorCode: 'orcaAccountOrgPolicyInvalid',
+        errorCode: 'lanyAccountOrgPolicyInvalid',
         errorParams: { error: 'bad policy' }
       })
     ).toMatchObject({
-      errorCode: 'orcaAccountOrgPolicyInvalid',
+      errorCode: 'lanyAccountOrgPolicyInvalid',
       errorParams: { error: 'bad policy' }
     })
   })

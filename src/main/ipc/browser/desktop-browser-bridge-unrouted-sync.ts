@@ -3,7 +3,7 @@ import {
   DESKTOP_BROWSER_BRIDGE_SET_UNROUTED_STATUS_METHOD,
   type DesktopBrowserBridgeUnroutedReason
 } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
-import { getManagedOrcadFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-lanyd-ssh-owner'
+import { getManagedLanydFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-lanyd-ssh-owner'
 import { isRemoteCliControlAllowed } from '../../../shared/remote-runtime/ssh/ssh-remote-cli-control'
 import { isTeamBrowserUseBlocked } from '../../browser/browser-team-policy'
 import type { SshConnectionManager } from '../../ssh/connection/ssh-connection-manager'
@@ -56,8 +56,8 @@ export function syncDesktopBrowserBridgeUnroutedStatuses(
 ): void {
   const desiredByEnv = new Map<string, DesktopBrowserBridgeUnroutedReason | null>()
   const teamBlocked = isTeamBrowserUseBlocked()
-  for (const target of getSshTargetRegistryStore()?.getOrcadRuntimeClaims().listTargets() ?? []) {
-    const environmentId = getManagedOrcadFenceEnvironmentId(target)
+  for (const target of getSshTargetRegistryStore()?.getLanydRuntimeClaims().listTargets() ?? []) {
+    const environmentId = getManagedLanydFenceEnvironmentId(target)
     if (!environmentId || (onlyEnvironmentId && environmentId !== onlyEnvironmentId)) {
       continue
     }

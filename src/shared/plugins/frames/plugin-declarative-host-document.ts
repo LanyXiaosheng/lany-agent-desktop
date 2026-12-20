@@ -34,7 +34,7 @@ export function buildPluginDeclarativeHostBody(entry: string): string {
     // Why the URL, not `lany`: the same module instance, and no bare specifier in main's bundle.
     `  const lany = await import(${scriptJson(RUNTIME_PATH)})\n` +
     // Installed before the panel module loads, so state is fetched while it downloads.
-    '  runtime = lany.installOrcaDeclarativeRuntime({ post, awaitHydration: true })\n' +
+    '  runtime = lany.installLanyDeclarativeRuntime({ post, awaitHydration: true })\n' +
     `  await runtime.boot(await import(${scriptJson(entryPath)}))\n` +
     '} catch (error) {\n' +
     // The runtime's report names the plugin file and line; the fallback covers a runtime that failed.

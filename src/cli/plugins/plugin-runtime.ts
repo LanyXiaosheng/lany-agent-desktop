@@ -87,7 +87,7 @@ export async function callPlugins<T>(
 
 /** Development folders are paths on the Lany Agent host, which may not be this machine. */
 export function resolveHostPluginPath(ctx: HandlerContext, value: string): string {
-  if (process.env.ORCA_CLI_CWD) {
+  if (process.env.LANY_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
       'This shell forwards lany to a Lany Agent host on another machine, which cannot read this folder. Run the command on the machine that runs Lany Agent, or pass --environment for a Lany Agent server that has the folder.'

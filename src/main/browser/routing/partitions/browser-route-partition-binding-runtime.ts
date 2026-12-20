@@ -5,18 +5,18 @@ import { BINDING_FILE_NAME } from './browser-route-partition-files'
 
 const PARTITION_DATA_DIRECTORY_NAME = 'Partitions'
 let bindingFilePathOverride: string | null = null
-let activeOrcaProfileId: string | null = null
+let activeLanyProfileId: string | null = null
 
-export function configureBrowserRoutePartitionBindingsForOrcaProfile(options: {
-  orcaProfileId: string
+export function configureBrowserRoutePartitionBindingsForLanyProfile(options: {
+  lanyProfileId: string
   profileDirectory: string
 }): void {
   bindingFilePathOverride = join(options.profileDirectory, BINDING_FILE_NAME)
-  activeOrcaProfileId = options.orcaProfileId
+  activeLanyProfileId = options.lanyProfileId
 }
 
-export function activeBrowserRoutePartitionOrcaProfileId(): string | null {
-  return activeOrcaProfileId
+export function activeBrowserRoutePartitionLanyProfileId(): string | null {
+  return activeLanyProfileId
 }
 
 export function routePartitionDataRoot(): string {

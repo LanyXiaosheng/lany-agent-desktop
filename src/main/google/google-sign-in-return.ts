@@ -6,8 +6,8 @@ import type { GoogleSignInPrompt } from '../../shared/google/google-connect-type
 import type { LoopbackCallbackHold } from '../lany-profiles/cloud-auth/loopback-callback'
 import type { SignInFlowStop } from '../runtime/caller-owned-sign-in-contract'
 import {
-  orcaCallbackOutcome,
-  orcaCallbackReceivedPage
+  lanyCallbackOutcome,
+  lanyCallbackReceivedPage
 } from '../lany-profiles/cloud-auth/profile-cloud-callback-page'
 import { englishTranslate } from '../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
@@ -24,11 +24,11 @@ export function googleRedirectUri(port: number): string {
 export const GOOGLE_RETURN_PAGES = {
   get signedIn(): string {
     const translate = returnTranslate()
-    return orcaCallbackOutcome({
+    return lanyCallbackOutcome({
       ok: true,
       heading: translate('bots.google.callback.signedIn', 'Signed in to Google'),
       line: translate(
-        'auth.callback.closeTabReturnOrca',
+        'auth.callback.closeTabReturnLany',
         'You can close this tab and return to Lany Agent.'
       )
     })
@@ -36,7 +36,7 @@ export const GOOGLE_RETURN_PAGES = {
   /** Says why, in the same words Lany Agent and the CLI show. */
   notSignedIn: (reason: string): string => {
     const translate = returnTranslate()
-    return orcaCallbackOutcome({
+    return lanyCallbackOutcome({
       ok: false,
       heading: translate('bots.google.callback.failed', 'Couldn’t sign in to Google'),
       line: reason
@@ -45,7 +45,7 @@ export const GOOGLE_RETURN_PAGES = {
   // An ended sign-in, so the cross the other ends show; `ok: null` is a page still waiting and has no icon.
   get cancelled(): string {
     const translate = returnTranslate()
-    return orcaCallbackOutcome({
+    return lanyCallbackOutcome({
       ok: false,
       heading: translate('bots.google.callback.cancelled', 'Google sign-in was cancelled'),
       line: translate(
@@ -73,8 +73,8 @@ export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: un
 export function googleReturnHold(): LoopbackCallbackHold {
   const translate = returnTranslate()
   return {
-    received: orcaCallbackReceivedPage(),
-    pending: orcaCallbackOutcome({
+    received: lanyCallbackReceivedPage(),
+    pending: lanyCallbackOutcome({
       ok: null,
       heading: translate('bots.toolApp.finishing', 'Finishing sign-in…'),
       line: translate('bots.google.callback.returnToFinish', 'Return to Lany Agent to finish.')

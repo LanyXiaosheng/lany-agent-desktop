@@ -1,11 +1,11 @@
-import type { OrcaRuntimeService } from '../../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { bounceStoppedWorkerUnreadMail } from '../../../../../orchestration/workers/reports/unread-worker-mail-bounce'
 
 /** Stops a start still waiting on its agent. Nothing was typed and no worker identity was bound yet,
  *  so the terminal this start created is closed by its custody alone; a reused one is left as is. */
 export async function stopAwaitingWorker(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   db: OrchestrationDb,
   dispatchId: string,
   handle: string

@@ -11,12 +11,12 @@ import type {
   PeerMailRelayPayload,
   PeerMailSender
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
+import { parseLanySessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
 import { botOfSession } from '../../../../bots/bot-session-tabs'
 import type { BotRequestAsker } from '../../../../../shared/bots/bot-acts-for'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import { getPublishedHostDescriptor } from '../../../hosts/platform-probe/host-descriptor'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { PeerMailConversationRow } from '../../db/federation/peer-mail-store'
@@ -25,7 +25,7 @@ import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationWorkerServer } from '../environment-transport'
 
 export type PeerMailRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   | 'getRuntimeId'
   | 'getOrchestrationDb'
   | 'resolveOrchestrationWorkerServer'
@@ -62,7 +62,7 @@ export function peerMailSenderLabel(runtime: PeerMailRuntime, sender: string): s
 /** Who is sending, from this Lany Agent's own records, for the receiving card; it grants nothing there. */
 export function peerMailSender(runtime: PeerMailRuntime, address: string): PeerMailSender {
   const named = runtime.orchestrationSenderNames.sender(address)
-  const sessionId = named.party.orcaSessionId ?? parseOrcaSessionAddress(address)
+  const sessionId = named.party.lanySessionId ?? parseLanySessionAddress(address)
   const bot = sessionId ? botOfSession(runtime.bots, sessionId) : null
   const runtimeId = typeof runtime.getRuntimeId === 'function' ? runtime.getRuntimeId() : undefined
   const hostId = runtimeId ? getPublishedHostDescriptor(runtimeId)?.installationId : undefined

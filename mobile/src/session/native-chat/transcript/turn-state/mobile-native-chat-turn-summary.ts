@@ -21,7 +21,7 @@ import { nativeChatToolRunOutcome } from '../../../../../../src/shared/native-ch
 import { agentJournalToolCallLifecycle } from '../../../../../../src/shared/agent-session/journal/agent-journal-tool-call-lifecycle'
 import { normalizeBackgroundTaskState } from '../../../../../../src/shared/native-chat/input/task-lists/native-chat-background-task-row'
 import { normalizeSubagentState } from '../../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-summary'
-import { isNativeChatOrcaCard } from '../../../../../../src/shared/native-chat/native-chat-lany-card'
+import { isNativeChatLanyCard } from '../../../../../../src/shared/native-chat/native-chat-lany-card'
 import { isStoppedBeforeStartBlock } from '../../../../../../src/shared/native-chat/transcript/pending-sends/native-chat-stopped-before-start'
 import {
   nativeChatToolCategory,
@@ -50,7 +50,7 @@ function finishedFine(block: NativeChatBlock): boolean {
 /** On a phone a finished background command or subagent folds with its turn; one still running,
  *  failed or stopped stays out of the fold, as Lany Agent cards always do. */
 export function mobileNativeChatOutlivesTurn(message: NativeChatMessage, shared: boolean): boolean {
-  if (!shared || isNativeChatOrcaCard(message)) {
+  if (!shared || isNativeChatLanyCard(message)) {
     return shared
   }
   // An MCP app or a send stopped before it started outlives for its own reason.

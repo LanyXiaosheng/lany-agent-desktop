@@ -112,7 +112,7 @@ const chats = [
   chat(docs, {
     state: 'done',
     updatedAt: now - 60 * MIN,
-    lastAssistantMessage: 'Fixed the typo, opened orca#3412'
+    lastAssistantMessage: 'Fixed the typo, opened lany#3412'
   })
 ]
 
@@ -128,8 +128,8 @@ function repo(id: string, displayName: string, executionHostId: ExecutionHostId)
 }
 
 const REPOS = {
-  orcaHere: repo('orca-local', 'orca', 'local'),
-  orcaM4: repo('orca-m4', 'orca', M4),
+  lanyHere: repo('lany-local', 'lany', 'local'),
+  lanyM4: repo('lany-m4', 'lany', M4),
   webLinux: repo('web-linux', 'web', LINUX),
   docsLinux: repo('docs-linux', 'docs', LINUX)
 }
@@ -170,14 +170,14 @@ const WORKERS: Record<string, Line[]> = {
     {
       id: 'notes',
       title: 'Draft release notes',
-      repo: REPOS.orcaM4,
+      repo: REPOS.lanyM4,
       agent: 'codex',
       state: 'done'
     },
     {
       id: 'bump',
       title: 'Bump version to 1.4.231',
-      repo: REPOS.orcaHere,
+      repo: REPOS.lanyHere,
       agent: 'codex',
       state: 'done'
     }
@@ -186,7 +186,7 @@ const WORKERS: Record<string, Line[]> = {
     {
       id: 'flaky',
       title: 'Fix flaky sidebar test',
-      repo: REPOS.orcaM4,
+      repo: REPOS.lanyM4,
       agent: 'claude',
       state: 'working'
     },
@@ -197,7 +197,7 @@ const WORKERS: Record<string, Line[]> = {
       agent: 'claude',
       state: 'working'
     },
-    { id: 'label', title: 'Label new issues', repo: REPOS.orcaHere, agent: 'claude', state: 'done' }
+    { id: 'label', title: 'Label new issues', repo: REPOS.lanyHere, agent: 'claude', state: 'done' }
   ],
   builder: [
     {
@@ -258,7 +258,7 @@ function homeOf(owner: Bot) {
   return makeFolderWorkspace({
     id: owner.folderWorkspaceId,
     name: owner.name,
-    folderPath: `~/orca-bots/${owner.folder}`,
+    folderPath: `~/lany-bots/${owner.folder}`,
     executionHostId: owner.hostId,
     isUnread: owner === release
   })

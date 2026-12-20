@@ -50,7 +50,7 @@ export function readUsageLimitStall(
   if (
     !report ||
     payload?.failureKind !== 'usageLimitReached' ||
-    payload.orcaContinues !== true ||
+    payload.lanyContinues !== true ||
     !Number.isFinite(since)
   ) {
     return null

@@ -1,6 +1,6 @@
 import { storageCapacityErrorCode } from '../errors/storage-capacity-error'
 
-export const TERMINAL_SESSION_STATE_SAVE_FAILED_CODE = 'ORCA_TERMINAL_SESSION_STATE_SAVE_FAILED'
+export const TERMINAL_SESSION_STATE_SAVE_FAILED_CODE = 'LANY_TERMINAL_SESSION_STATE_SAVE_FAILED'
 
 export const TERMINAL_SESSION_STATE_SAVE_FAILED_MESSAGE =
   'Lany Agent could not save this terminal session.'

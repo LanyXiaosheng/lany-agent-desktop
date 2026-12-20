@@ -122,10 +122,10 @@ function context(callerSessionId?: string) {
     ...(callerSessionId
       ? {
           orchestrationCaller: {
-            address: `orca_session_id:${callerSessionId}`,
+            address: `lany_session_id:${callerSessionId}`,
             terminalHandle: null,
             paneKey: null,
-            orcaSessionId: callerSessionId,
+            lanySessionId: callerSessionId,
             sessionId: callerSessionId,
             workspaceId: 'w'
           }

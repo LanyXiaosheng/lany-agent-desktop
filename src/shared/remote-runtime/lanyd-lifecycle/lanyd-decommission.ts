@@ -1,11 +1,11 @@
-import type { OrcadManagedRefusal } from './lanyd-managed-runtime'
-import type { OrcadDaemonRetirementVerdict } from './lanyd-stop-request'
+import type { LanydManagedRefusal } from './lanyd-managed-runtime'
+import type { LanydDaemonRetirementVerdict } from './lanyd-stop-request'
 
-export type OrcadDecommissionResult =
+export type LanydDecommissionResult =
   | {
       outcome: 'decommissioned'
       version: string
       /** The daemon's fate: `retired`, or kept with its terminals (`live`/`unverifiable`). */
-      retirement: OrcadDaemonRetirementVerdict
+      retirement: LanydDaemonRetirementVerdict
     }
-  | OrcadManagedRefusal
+  | LanydManagedRefusal

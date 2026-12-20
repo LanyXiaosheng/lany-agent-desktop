@@ -12,7 +12,7 @@ import type { Bot } from '../../../../../../shared/bot-types'
 import type { BotItemRecord } from '../../../../../bots/bot-items-schema'
 import type { BotItemsRemote } from '../../../../../bots/bot-items-ops'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import type { RpcContext } from '../../../core'
 import { assertNoWaitingAsk, itemUidOfRequest } from './bot-status-waiting-ask'
 import { resolveItem } from '../../bots-items-write-support'
@@ -56,7 +56,7 @@ function isRecordedStatus(
 /** The bot whose own status send this is, when Lany Agent records it instead of sending it; null for any
  *  other mail. Read before `--item` routing and `--file` claims, which a recorded status skips. */
 export async function recordedStatusSender(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   mail: { params: { type?: string }; messageId?: string; to: string },
   sender: OrchestrationPartyIdentity,
   callerSessionId: string | undefined
@@ -134,7 +134,7 @@ export async function statusNoteInstead(
 }
 
 async function recordBotStatusNote(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   acting: ActingSender & { bot: Bot; sessionId: string },
   target: Bot,
   mail: StatusMail
@@ -145,7 +145,7 @@ async function recordBotStatusNote(
   const store = runtime.botItems.store()
   const item = await statusItem(runtime, store, acting, mail.item)
   const text = `Status from ${acting.bot.name} for ${target.name}: ${mail.subject}${mail.body?.trim() ? `\n\n${mail.body}` : ''}`
-  await store.orcaComment(item.uid, text, 'bot-status')
+  await store.lanyComment(item.uid, text, 'bot-status')
   const owner = runtime.bots.list().find((bot) => bot.id === item.ownerBotId)?.name ?? 'its bot'
   const n = item.number
   // The bot's own other chat is the reader there, not the bot by name.
@@ -161,7 +161,7 @@ async function recordBotStatusNote(
 /** The item the status is about: the one `--item` names, the worker's, the item request that woke
  *  the turn, or the sending chat's one open item. Never a guess between several. */
 async function statusItem(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   store: BotItemsRemote,
   acting: ActingSender & { bot: Bot; sessionId: string },
   named: string | undefined

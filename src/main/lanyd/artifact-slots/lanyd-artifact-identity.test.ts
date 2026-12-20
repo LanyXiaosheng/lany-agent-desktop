@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { listOrcadArtifactFilenames, readOrcadArtifactIdentity } from './lanyd-artifact-identity'
-import { orcadStandaloneArtifactFilenames } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts'
-import { computeOrcadFullVersion } from '../../../../config/scripts/lanyd-distribution/server-bundle/lanyd-artifact-version.mjs'
+import { listLanydArtifactFilenames, readLanydArtifactIdentity } from './lanyd-artifact-identity'
+import { lanydStandaloneArtifactFilenames } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts'
+import { computeLanydFullVersion } from '../../../../config/scripts/lanyd-distribution/server-bundle/lanyd-artifact-version.mjs'
 
 const dirs: string[] = []
 
@@ -17,7 +17,7 @@ afterEach(() => {
 function seedStandaloneSlot(target: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'lanyd-standalone-identity-'))
   dirs.push(dir)
-  for (const filename of orcadStandaloneArtifactFilenames(target, null)) {
+  for (const filename of lanydStandaloneArtifactFilenames(target, null)) {
     const filePath = join(dir, filename)
     mkdirSync(dirname(filePath), { recursive: true })
     writeFileSync(filePath, filename === '.server-target' ? `${target}\n` : `content:${filename}\n`)
@@ -28,7 +28,7 @@ function seedStandaloneSlot(target: string): string {
 describe('standalone lanyd artifact identity without mobile-web/manifest.json', () => {
   it('enumerates CLI, workers, native helpers, and assets when mobile-web manifest is absent', async () => {
     const dir = seedStandaloneSlot('linux-x64-glibc')
-    const filenames = await listOrcadArtifactFilenames(dir)
+    const filenames = await listLanydArtifactFilenames(dir)
 
     expect(filenames).toContain('lanyd')
     expect(filenames).toContain('out/cli/index.js')
@@ -45,7 +45,7 @@ describe('standalone lanyd artifact identity without mobile-web/manifest.json', 
 
   it('includes Windows addons and ConPTY files when mobile-web manifest is absent', async () => {
     const dir = seedStandaloneSlot('win32-x64')
-    const filenames = await listOrcadArtifactFilenames(dir)
+    const filenames = await listLanydArtifactFilenames(dir)
 
     expect(filenames).toContain('lanyd.exe')
     expect(filenames).toContain('windows-process-tree.node')
@@ -56,18 +56,18 @@ describe('standalone lanyd artifact identity without mobile-web/manifest.json', 
     expect(filenames).toContain('bin/conpty/OpenConsole.exe')
   })
 
-  it('matches computeOrcadFullVersion and changes when a worker or CLI file changes', async () => {
+  it('matches computeLanydFullVersion and changes when a worker or CLI file changes', async () => {
     const dir = seedStandaloneSlot('darwin-arm64')
-    const builtVersion = computeOrcadFullVersion(dir, {
+    const builtVersion = computeLanydFullVersion(dir, {
       target: 'darwin-arm64',
       agentBrowserFilename: null,
       standalone: true
     })
-    const readVersion = await readOrcadArtifactIdentity(dir)
+    const readVersion = await readLanydArtifactIdentity(dir)
     expect(readVersion).toBe(builtVersion)
 
     writeFileSync(join(dir, 'out/cli/index.js'), 'mutated-cli\n')
-    const mutatedVersion = await readOrcadArtifactIdentity(dir)
+    const mutatedVersion = await readLanydArtifactIdentity(dir)
     expect(mutatedVersion).not.toBe(readVersion)
   })
 })

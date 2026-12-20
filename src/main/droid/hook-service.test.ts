@@ -49,7 +49,7 @@ describe('Droid managed hooks', () => {
   let settingsPath: string
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), 'orca-droid-hooks-'))
+    home = mkdtempSync(join(tmpdir(), 'lany-droid-hooks-'))
     factoryDir = join(home, '.factory')
     hooksPath = join(factoryDir, 'hooks.json')
     settingsPath = join(factoryDir, 'settings.json')
@@ -72,10 +72,10 @@ describe('Droid managed hooks', () => {
   it.each(['local', 'remote'] as const)(
     'adds %s managed hooks to hooks.json only for events it defines',
     async (target) => {
-      const staleOrca = {
+      const staleLany = {
         hooks: [{ type: 'command', command: '/old/.lany/agent-hooks/droid-hook.sh' }]
       }
-      const settingsHooks = { Stop: [...USER_STOP, staleOrca], PreToolUse: USER_GUARD }
+      const settingsHooks = { Stop: [...USER_STOP, staleLany], PreToolUse: USER_GUARD }
       writeFileSync(settingsPath, JSON.stringify({ model: 'x', hooks: settingsHooks }))
       const hooksFile = { Stop: USER_STOP, showHookOutput: false }
       writeFileSync(hooksPath, JSON.stringify(hooksFile))
@@ -229,12 +229,12 @@ describe('Droid managed hooks', () => {
       const targetHooksPath = join(factoryDir, relativeHooksFile)
       mkdirSync(join(factoryDir, 'hooks'), { recursive: true })
       const scriptPath = join(home, '.lany', 'agent-hooks', 'droid-hook.sh')
-      const wrappedOrca = wrapPosixHookCommand(scriptPath)
+      const wrappedLany = wrapPosixHookCommand(scriptPath)
       const compositeHooks = [
         {
           hooks: [
             { type: 'command', command: `my-pre-hook && ${scriptPath}` },
-            { type: 'command', command: `${wrappedOrca} && notify-send done` },
+            { type: 'command', command: `${wrappedLany} && notify-send done` },
             { type: 'command', command: `python3 wrapper.py ${scriptPath}` },
             { type: 'command', command: 'python3', args: ['wrapper.py', scriptPath] },
             { type: 'command', command: `${scriptPath}.custom` },

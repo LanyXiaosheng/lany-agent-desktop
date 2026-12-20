@@ -17,10 +17,10 @@ describe('a launch bound to this run of Lany Agent', () => {
     expect(codex.appBound).toBe(true)
     expect(codex.beside(['calendar']).tools.appBound).toBe(false)
 
-    // Env-referencing agents (Claude, Pi) carry ORCA_MCP_TOKEN in env; shadowing must strip it too.
+    // Env-referencing agents (Claude, Pi) carry LANY_MCP_TOKEN in env; shadowing must strip it too.
     const claude = await SessionMcpTools.for(relay, { bot: null, agent: 'claude' }, { host })
     expect(claude.appBound).toBe(true)
-    expect(claude.env).toEqual({ ORCA_MCP_TOKEN: 'token' })
+    expect(claude.env).toEqual({ LANY_MCP_TOKEN: 'token' })
     expect(claude.relayed).toBe(true)
     const shadowed = claude.beside(['calendar']).tools
     expect(shadowed.appBound).toBe(false)
@@ -34,7 +34,7 @@ describe('a launch bound to this run of Lany Agent', () => {
     const botClaude = await SessionMcpTools.for(relay, { bot, agent: 'claude' }, { host })
     const botShadowed = botClaude.beside(['calendar']).tools
     expect(botShadowed.appBound).toBe(true)
-    expect(botShadowed.env).toEqual({ ORCA_BOT_TOOLS_TOKEN: 'token' })
+    expect(botShadowed.env).toEqual({ LANY_BOT_TOOLS_TOKEN: 'token' })
     expect(botShadowed.relayed).toBe(false)
     expect(SessionMcpTools.none.appBound).toBe(false)
   })
@@ -82,14 +82,14 @@ describe('a launch bound to this run of Lany Agent', () => {
         name: 'calendar',
         url: 'http://127.0.0.1:1/mcp-servers/calendar-credential/mcp',
         transport: 'http',
-        headers: { authorization: 'Bearer ${ORCA_MCP_TOKEN}' }
+        headers: { authorization: 'Bearer ${LANY_MCP_TOKEN}' }
       },
       publicHttp,
       {
         name: 'git',
         url: 'http://127.0.0.1:1/mcp-processes/shared-git-id/mcp',
         transport: 'http',
-        headers: { authorization: 'Bearer ${ORCA_MCP_TOKEN}' }
+        headers: { authorization: 'Bearer ${LANY_MCP_TOKEN}' }
       }
     ])
   })

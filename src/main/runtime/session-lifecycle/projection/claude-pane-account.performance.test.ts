@@ -30,7 +30,7 @@ vi.mock('node:fs', async (importOriginal) => {
 })
 
 it.each([10, 100])('attributes cold Claude panes without login I/O across %i homes', (count) => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-pane-homes-'))
+  const root = mkdtempSync(join(tmpdir(), 'lany-pane-homes-'))
   try {
     const accountHome = (id: string) => join(root, id)
     const systemDefaultHome = () => join(root, 'system')

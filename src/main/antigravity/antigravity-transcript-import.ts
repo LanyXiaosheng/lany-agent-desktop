@@ -19,7 +19,7 @@ import { isTranscriptFile } from '../native-chat/transcript-discovery/transcript
 import { getProfileUserDataPath } from '../lany-profiles/profile-storage-paths'
 import {
   ANTIGRAVITY_AGY_CHAT_HOME_FOLDER,
-  antigravityOrcaHomeFolder
+  antigravityLanyHomeFolder
 } from './antigravity-agy-lany-home'
 import { agyUsesApiKey, isAntigravityHostAccountHome } from './antigravity-host-acp'
 import {
@@ -39,8 +39,8 @@ const COMPACT_TRANSCRIPT = 'transcript.jsonl'
 const CONVERSATION_ID = /^[A-Za-z0-9][A-Za-z0-9-]{0,127}$/
 
 const isAgyHome = (path: string) => isAntigravityHostAccountHome({ variable: 'GEMINI_HOME', path })
-const isAgyOrcaChatHome = (path: string) =>
-  antigravityOrcaHomeFolder({ variable: 'GEMINI_HOME', path }) === ANTIGRAVITY_AGY_CHAT_HOME_FOLDER
+const isAgyLanyChatHome = (path: string) =>
+  antigravityLanyHomeFolder({ variable: 'GEMINI_HOME', path }) === ANTIGRAVITY_AGY_CHAT_HOME_FOLDER
 
 async function findTranscriptInStore(store: string, id: string): Promise<string | null> {
   if (!CONVERSATION_ID.test(id)) {
@@ -78,7 +78,7 @@ const directories = directoryTranscriptImport({
   conversationStore: ({ accountHomePath }) =>
     isAgyHome(accountHomePath)
       ? join(accountHomePath, AGY_CONVERSATION_FOLDER)
-      : isAgyOrcaChatHome(accountHomePath)
+      : isAgyLanyChatHome(accountHomePath)
         ? join(accountHomePath, ANTIGRAVITY_ACP_HOME)
         : null,
   // Only the host's own agy can open them, so an adopted chat pins agy's home and runs `agy acp`;
@@ -125,7 +125,7 @@ export const ANTIGRAVITY_TRANSCRIPT_IMPORT: StructuredAgentTranscriptImport = {
   // Lany Agent's managed antigravity-agy-chat home runs non-Google auth for slot conversations only.
   accountHomeCandidates: async (input) => {
     const selectedPath = agentSessionAccountHomePath(input.selectedAccountHome) ?? ''
-    if (isAgyOrcaChatHome(selectedPath)) {
+    if (isAgyLanyChatHome(selectedPath)) {
       const tp = input.transcriptPath
       if (tp && isAntigravitySessionSlotTranscriptPath(tp)) {
         return [input.selectedAccountHome]

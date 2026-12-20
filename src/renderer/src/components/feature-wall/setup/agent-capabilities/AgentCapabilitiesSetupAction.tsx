@@ -12,8 +12,8 @@ import { Check, Download, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
-import { useOrcaTeamFeatureBlocked } from '@/lib/lany-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/lany-profiles/lany-cloud-team-policy'
+import { useLanyTeamFeatureBlocked } from '@/lib/lany-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/lany-profiles/lany-cloud-team-policy'
 import { ComputerUseAccessButton } from './ComputerUseAccessButton'
 import { AgentCapabilityStatus } from './AgentCapabilityStatusBadges'
 import {
@@ -65,8 +65,8 @@ function AgentCapabilitiesSetupForRuntime(
   }
 ): React.JSX.Element {
   const { onBrowserUseSkillInstalledChange, onOrchestrationSkillInstalledChange } = props
-  const computerUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.computerUse)
-  const browserUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
+  const computerUseBlocked = useLanyTeamFeatureBlocked(LANY_CLOUD_TEAM_POLICY_FLAGS.computerUse)
+  const browserUseBlocked = useLanyTeamFeatureBlocked(LANY_CLOUD_TEAM_POLICY_FLAGS.browserUse)
   const { readiness, installStatus } = useAgentCapabilitySetupStatus(
     computerUseBlocked,
     browserUseBlocked
@@ -312,7 +312,7 @@ function AgentCapabilitySetupControls(props: {
               {props.setupBusyLabel ??
                 (buttonAction?.kind === 'replace'
                   ? t(
-                      'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
+                      'auto.components.settings.AgentSkillSetupPanel.replaceWithLanyCopy',
                       'Replace with Lany Agent’s'
                     )
                   : buttonAction?.kind === 'run' && buttonAction.changes

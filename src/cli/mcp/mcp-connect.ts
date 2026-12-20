@@ -1,5 +1,5 @@
 // `lany mcp connect <id> --agent <agent>`: the entry Lany Agent keeps in Grok's, Cursor's and Droid's own
-// MCP file. It asks the Lany Agent its entry pins (ORCA_USER_DATA_PATH) which server that is for this
+// MCP file. It asks the Lany Agent its entry pins (LANY_USER_DATA_PATH) which server that is for this
 // session and bridges the agent's stdio to it. It never opens Lany Agent, and never writes to stdout
 // anything but the protocol: a failure is one line on stderr.
 import type { McpServerConnection } from '../../shared/mcp-servers/mcp-servers'
@@ -14,7 +14,7 @@ import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connectio
 import { isLaunchedByAnotherRuntime } from '../runtime/connection/runtime-source-fence'
 import { mcpCallerWorkspace } from './mcp-caller-workspace'
 import { runMcpCommandBridge } from './mcp-command-launch'
-import { readOrcaCliVersion } from '../cli-version'
+import { readLanyCliVersion } from '../cli-version'
 import { bridgeMcpServer } from '../../main/mcp-servers/agent-files/mcp-connect-bridge'
 
 function normalizeConnectError(error: unknown): unknown {
@@ -87,7 +87,7 @@ const connect: CommandHandler = async ({ flags, client, cwd }) => {
         initial = false
         return readConnection(current, { id, agent, cwd, given })
       },
-      readOrcaCliVersion() ?? '0.0.0',
+      readLanyCliVersion() ?? '0.0.0',
       runMcpCommandBridge,
       cwd,
       { normalizeForAntigravity: agent === 'antigravity' }

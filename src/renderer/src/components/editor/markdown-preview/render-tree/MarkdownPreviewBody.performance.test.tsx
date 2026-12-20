@@ -107,8 +107,8 @@ describe('MarkdownPreviewBody cold highlighter load', () => {
     expect(proseParagraphRenders).toBe(24)
     expect(fencedCodeRenders).toBe(1)
     expect(htmlPreCodeRenders).toBe(1)
-    expect(host.querySelector('[data-kind="fenced"] span.orca-hl')).toBeNull()
-    expect(host.querySelector('[data-kind="html-pre"] span.orca-hl')).toBeNull()
+    expect(host.querySelector('[data-kind="fenced"] span.lany-hl')).toBeNull()
+    expect(host.querySelector('[data-kind="html-pre"] span.lany-hl')).toBeNull()
 
     await act(async () => {
       releaseWasmFetch()
@@ -119,7 +119,7 @@ describe('MarkdownPreviewBody cold highlighter load', () => {
     expect(proseParagraphRenders).toBe(24)
     expect(fencedCodeRenders).toBe(2)
     expect(htmlPreCodeRenders).toBe(2)
-    expect(host.querySelector('[data-kind="fenced"] span.orca-hl')?.textContent).toBe('const ')
-    expect(host.querySelector('[data-kind="html-pre"] span.orca-hl')?.textContent).toBe('const ')
+    expect(host.querySelector('[data-kind="fenced"] span.lany-hl')?.textContent).toBe('const ')
+    expect(host.querySelector('[data-kind="html-pre"] span.lany-hl')?.textContent).toBe('const ')
   })
 })

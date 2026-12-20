@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import type { PeerMailDeliverParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { resolveBareOrchestrationRecipient } from '../messaging/recipient-routing'
@@ -13,7 +13,7 @@ const NOTHING_DELIVERED = { effectsApplied: false } as const
  *  `landedAgain` reads whether a copy landed while the recipient was being prepared; `received`
  *  makes the answer for a stored copy from its mailbox and whether a waiter takes it. */
 export async function storePeerMailForAgent<R>(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   params: Pick<
     z.infer<typeof PeerMailDeliverParams>,
     | 'conversationId'

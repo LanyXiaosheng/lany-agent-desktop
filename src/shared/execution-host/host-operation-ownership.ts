@@ -50,7 +50,7 @@ export const HOST_OPERATION_OWNERSHIP = {
   nativeChat: 'host',
   network: 'host',
   notifications: 'host',
-  orcaAccount: 'host',
+  lanyAccount: 'host',
   lanyd: 'host',
   orchestration: 'host',
   pairing: 'host',

@@ -726,7 +726,7 @@ mod tests {
     #[test]
     fn rejects_nonexistent_executable_without_leaking_zombie() {
         let res = spawn_unix_pty(UnixPtySpawnConfig {
-            file: "/nonexistent/orca-definitely-missing-binary",
+            file: "/nonexistent/lany-definitely-missing-binary",
             args: &[],
             cwd: None,
             env: Some(&[("PATH".into(), "/usr/bin:/bin".into())]),

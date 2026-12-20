@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { parseOrcaYaml } from '../../shared/workspace-setup/lany-yaml'
+import { parseLanyYaml } from '../../shared/workspace-setup/lany-yaml'
 import {
   getEphemeralVmRecipeResultProjectRoot,
   type EphemeralVmRecipeDoctorCheck,
@@ -20,7 +20,7 @@ import {
   runEphemeralVmRecipeCleanup,
   runEphemeralVmRecipeStart
 } from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-runner'
-import type { OrcaVmRecipe } from '../../shared/workspace-setup/lany-yaml-hook-types'
+import type { LanyVmRecipe } from '../../shared/workspace-setup/lany-yaml-hook-types'
 
 export const VM_HANDLERS: Record<string, CommandHandler> = {
   'vm recipe doctor': async ({ flags, cwd, json }) => {
@@ -53,7 +53,7 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
       ok: false,
       checks: [
         {
-          id: 'orca_yaml.exists',
+          id: 'lany_yaml.exists',
           status: 'fail',
           message: `No lany.yaml found at ${yamlPath}`,
           remediation: 'Add environmentRecipes to the repo lany.yaml.'
@@ -62,9 +62,9 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
     }
   }
 
-  const hooks = parseOrcaYaml(readTextFile(yamlPath))
+  const hooks = parseLanyYaml(readTextFile(yamlPath))
   const parseCheck: EphemeralVmRecipeDoctorCheck = {
-    id: 'orca_yaml.parse',
+    id: 'lany_yaml.parse',
     status: hooks ? 'pass' : 'fail',
     message: hooks
       ? 'lany.yaml parsed successfully.'
@@ -258,8 +258,8 @@ function buildProvisionFailureRemediation(stderr: string, stdout: string): strin
     : 'Check recipe stderr and ensure stdout contains the VM recipe result JSON.'
 }
 
-function loadRecipe(repoPath: string, recipeId: string): OrcaVmRecipe | null {
-  const hooks = parseOrcaYaml(readTextFile(join(repoPath, 'lany.yaml')))
+function loadRecipe(repoPath: string, recipeId: string): LanyVmRecipe | null {
+  const hooks = parseLanyYaml(readTextFile(join(repoPath, 'lany.yaml')))
   return hooks?.environmentRecipes?.find((entry) => entry.id === recipeId) ?? null
 }
 

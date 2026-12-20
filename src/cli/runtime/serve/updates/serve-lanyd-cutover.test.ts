@@ -4,16 +4,16 @@ import { existsSync, writeFileSync } from 'node:fs'
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import type { ProcessSpec } from '@lany/process-host/process-spec'
 import { acquireProfileStateRuntimeAdmission } from '../../../../main/persistence/profile-state/access/profile-state-access'
-import type { OrcadHostTransport } from '../../../../main/managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../../../main/managed-server/install/lanyd-host-transport'
 import type * as UpdateRuntime from '../../../../main/managed-server/lanyd-serve-update-runtime'
 import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../../shared/app-lifecycle/launch/single-instance-exit-code'
 import {
   requestSupervisedServeStop,
   resetSupervisedServeStop
 } from '../supervision/serve-supervised-stop'
-import { executeSupervisedOrcadCutover } from './serve-lanyd-activation'
+import { executeSupervisedLanydCutover } from './serve-lanyd-activation'
 import { stopServeChildAndWait } from './serve-lanyd-candidate-launch'
 import type { ServeChildExit } from './serve-lanyd-pending-intent'
 import {
@@ -41,8 +41,8 @@ vi.mock('../../../../main/managed-server/lanyd-serve-update-runtime', async (ori
   const real = await original<typeof UpdateRuntime>()
   return {
     ...real,
-    readOrcadCandidateProcess: async (pid: number) => {
-      const identity = await real.readOrcadCandidateProcess(pid)
+    readLanydCandidateProcess: async (pid: number) => {
+      const identity = await real.readLanydCandidateProcess(pid)
       identityRead.done()
       await identityRead.hold
       return identity
@@ -109,9 +109,9 @@ async function createCutoverProfile(
   }
   const cutover = (
     mode: string,
-    overrides: { exit?: ServeChildExit; conn?: OrcadHostTransport } = {}
+    overrides: { exit?: ServeChildExit; conn?: LanydHostTransport } = {}
   ) =>
-    executeSupervisedOrcadCutover({
+    executeSupervisedLanydCutover({
       appRoot: profile.appRoot,
       userDataPath: profile.userDataPath,
       args: { supervise: true },
@@ -161,7 +161,7 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
       active: CANDIDATE,
       previous: null,
       activeAppVersion: '1.4.301',
-      previousBase: { orcadVersion: '0.1.0+111111111111' }
+      previousBase: { lanydVersion: '0.1.0+111111111111' }
     })
     // The candidate is told to serve only once the record names it.
     await profile.reached('serving')
@@ -356,7 +356,7 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
     writeFileSync(join(profile.candidateDir, '.lanyd-pid'), `${dead}\n`)
     writeFileSync(
       join(profile.candidateDir, '.lanyd-readiness'),
-      `${JSON.stringify({ type: 'orca_server_ready', health: { pid: dead } })}\n`
+      `${JSON.stringify({ type: 'lany_server_ready', health: { pid: dead } })}\n`
     )
     let second: ChildProcess | undefined
     const conn = recordingTransport([], undefined, async (command) => {
@@ -457,7 +457,7 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
       active: CANDIDATE,
       activeAppVersion: '1.4.306',
       previous: null,
-      previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: expect.any(String) },
+      previousBase: { lanydVersion: '0.1.0+111111111111', buildHash: expect.any(String) },
       snapshot: { readableByVersion: null }
     })
     expect(after.previousAppVersion).toBeUndefined()

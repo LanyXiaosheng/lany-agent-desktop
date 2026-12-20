@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Document } from 'yaml'
-import { parseOrcaYaml } from './lany-yaml'
+import { parseLanyYaml } from './lany-yaml'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -11,7 +11,7 @@ describe('lany.yaml alias expansion', () => {
       (_, index) => `  - <<: *shared\n    title: tab${index}`
     ).join('\n')
 
-    const parsed = parseOrcaYaml(`
+    const parsed = parseLanyYaml(`
 shared: &shared
   command: pnpm dev
 defaultTabs:
@@ -31,7 +31,7 @@ it('rejects repeated flat map merges before conversion', () => {
   const fields = Array.from({ length: 2000 }, (_, index) => `  ignored${index}: x`).join('\n')
   const tabs = Array.from({ length: 96 }, () => '  - <<: *base').join('\n')
   expect(
-    parseOrcaYaml(`base: &base\n  command: pnpm dev\n${fields}\ndefaultTabs:\n${tabs}\n`)
+    parseLanyYaml(`base: &base\n  command: pnpm dev\n${fields}\ndefaultTabs:\n${tabs}\n`)
   ).toBeNull()
   expect(toJS).not.toHaveBeenCalled()
 })
@@ -41,7 +41,7 @@ it('bounds repeated conversion of nested values inside merge sources', () => {
   const fields = Array.from({ length: 1100 }, (_, index) => `    ignored${index}: x`).join('\n')
   const tabs = Array.from({ length: 256 }, () => '  - <<: *base').join('\n')
   expect(
-    parseOrcaYaml(`base: &base\n  command: pnpm dev\n  nested:\n${fields}\ndefaultTabs:\n${tabs}\n`)
+    parseLanyYaml(`base: &base\n  command: pnpm dev\n  nested:\n${fields}\ndefaultTabs:\n${tabs}\n`)
   ).toBeNull()
   expect(toJS).not.toHaveBeenCalled()
 })
@@ -54,13 +54,13 @@ it('rejects nested merge sequences before their expansion is converted', () => {
       .fill(`*base${level - 1}`)
       .join(', ')}] }\n`
   }
-  expect(parseOrcaYaml(`${source}defaultTabs: [{ <<: *base10 }]`)).toBeNull()
+  expect(parseLanyYaml(`${source}defaultTabs: [{ <<: *base10 }]`)).toBeNull()
   expect(toJS).not.toHaveBeenCalled()
 })
 
 it('preserves merge precedence, literal merge keys, and redefined anchors', () => {
   expect(
-    parseOrcaYaml(`
+    parseLanyYaml(`
 first: &defaults { command: first }
 second: &other { command: second, title: shared }
 defaultTabs:
@@ -77,7 +77,7 @@ scripts:
     defaultTabs: [{ title: 'explicit', command: 'first' }, { command: 'literal' }]
   })
   expect(
-    parseOrcaYaml(`
+    parseLanyYaml(`
 first: &defaults { command: first }
 second: &defaults { command: second }
 defaultTabs:
@@ -96,7 +96,7 @@ it.each(['omap', 'pairs'])('bounds merge descendants inside explicit !!%s pairs'
       .fill(`*base${level - 1}`)
       .join(', ')}] }\n`
   }
-  expect(parseOrcaYaml(`${source}scripts: { setup: pnpm install }\n`)).toBeNull()
+  expect(parseLanyYaml(`${source}scripts: { setup: pnpm install }\n`)).toBeNull()
   expect(toJS).not.toHaveBeenCalled()
 })
 
@@ -107,13 +107,13 @@ it('bounds merge keys used directly as explicit !!pairs items', () => {
   const fields = Array.from({ length: 2000 }, (_, index) => `  ignored${index}: x`).join('\n')
   const pairs = Array.from({ length: 96 }, () => '  - <<: *base').join('\n')
   const source = `base: &base\n  command: pnpm dev\n${fields}\nhidden: !!pairs\n${pairs}\nscripts: { setup: pnpm install }\n`
-  expect(parseOrcaYaml(source)).toBeNull()
+  expect(parseLanyYaml(source)).toBeNull()
   expect(toJS).not.toHaveBeenCalled()
 })
 
 it.each(['omap', 'pairs'])('preserves a small explicit !!%s value', (tag) => {
   expect(
-    parseOrcaYaml(
+    parseLanyYaml(
       `hidden: !!${tag}\n  - defaults: { command: pnpm dev }\nscripts: { setup: pnpm install }\n`
     )
   ).toMatchObject({ scripts: { setup: 'pnpm install' } })

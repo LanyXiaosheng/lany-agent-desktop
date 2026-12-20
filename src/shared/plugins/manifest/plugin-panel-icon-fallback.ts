@@ -8,7 +8,7 @@ import {
   resolvePluginPanelPathIcon
 } from '../contributions/plugin-panel-path-icon'
 import { stripUnsafeDisplayCharacters } from '../../text/display-text-safety'
-import { orcaEngineRangeSchema, satisfiesOrcaEngineRange } from './plugin-manifest-engine-range'
+import { lanyEngineRangeSchema, satisfiesLanyEngineRange } from './plugin-manifest-engine-range'
 import { isPluginJsonObject } from './plugin-json-object'
 import { PLUGIN_PANEL_PATH_ICON_SINCE } from './plugin-schema-field-docs'
 
@@ -129,10 +129,10 @@ export function pluginPanelIconEngineFloorError(raw: unknown): string | null {
     return null
   }
   const declared = raw.engines.lany
-  if (typeof declared !== 'string' || !orcaEngineRangeSchema.safeParse(declared).success) {
+  if (typeof declared !== 'string' || !lanyEngineRangeSchema.safeParse(declared).success) {
     return null
   }
-  if (satisfiesOrcaEngineRange(declared.slice(2), `>=${PLUGIN_PANEL_PATH_ICON_SINCE}`)) {
+  if (satisfiesLanyEngineRange(declared.slice(2), `>=${PLUGIN_PANEL_PATH_ICON_SINCE}`)) {
     return null
   }
   const index = rawPanels(raw).findIndex(

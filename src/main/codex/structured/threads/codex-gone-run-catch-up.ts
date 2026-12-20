@@ -38,7 +38,7 @@ import {
 } from './codex-gone-run-rollout'
 import {
   getSystemCodexHomePath,
-  resolveOrcaManagedCodexHomePath
+  resolveLanyManagedCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
 
 const CATCH_UPS = new PrioritySemaphore(4)
@@ -168,7 +168,7 @@ function* codexHomes(record: StructuredAgentSessionGoneRun['record']): Iterable<
   for (const home of [
     launched && isLegacyAgentSessionAccountHome(launched) ? launched.path : undefined,
     isLegacyAgentSessionAccountHome(record.accountHome) ? record.accountHome.path : undefined,
-    resolveOrcaManagedCodexHomePath(),
+    resolveLanyManagedCodexHomePath(),
     getSystemCodexHomePath()
   ]) {
     const local = home ? localCodexGoneRunPath(home) : undefined

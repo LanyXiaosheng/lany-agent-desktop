@@ -9,7 +9,7 @@ import {
 } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import {
   openWindowsBrowserInstallPark,
-  watchOrcadBrowserInstallPark
+  watchLanydBrowserInstallPark
 } from './lanyd-browser-install-park'
 
 /** Fixed wall-clock timestamp so the lock-staleness test never depends on Date.now(). */
@@ -36,9 +36,9 @@ describe('Windows lanyd browser install lock', () => {
   })
 
   function makeLocalAppData(): { root: string; lockPath: string } {
-    const root = mkdtempSync(join(tmpdir(), 'orca-win-install-lock-'))
+    const root = mkdtempSync(join(tmpdir(), 'lany-win-install-lock-'))
     dirs.push(root)
-    mkdirSync(join(root, 'Orca'), { recursive: true })
+    mkdirSync(join(root, 'Lany'), { recursive: true })
     return { root, lockPath: windowsInstallLockPath(root) }
   }
 
@@ -124,7 +124,7 @@ describe('Windows lanyd browser install lock', () => {
     const secondRestartDone = deferred()
     const pollStopped = deferred()
 
-    const watcher = watchOrcadBrowserInstallPark(
+    const watcher = watchLanydBrowserInstallPark(
       {
         pid: () => runningPid,
         stop: async () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pluginInstallTrustee } from './plugin-repository-link'
 
-const MIRROR_URL = 'https://github.com/stablyai/orca-community-mirror.git'
+const MIRROR_URL = 'https://github.com/LanyXiaosheng/lany-community-mirror.git'
 
 describe('pluginInstallTrustee', () => {
   it('names the publisher of a community plugin mirrored in Lany Agent’s organization (#50922)', () => {
@@ -9,7 +9,7 @@ describe('pluginInstallTrustee', () => {
       pluginInstallTrustee({
         url: MIRROR_URL,
         publisher: 'harsh97',
-        catalogUrl: 'https://github.com/stablyai/orca-community-plugins.git'
+        catalogUrl: 'https://github.com/LanyXiaosheng/lany-community-plugins.git'
       })
     ).toBe('harsh97')
   })
@@ -21,7 +21,7 @@ describe('pluginInstallTrustee', () => {
         publisher: 'harsh97',
         catalogUrl: 'https://github.com/mallory/lany-catalog.git'
       })
-    ).toBe('stablyai')
+    ).toBe('LanyXiaosheng')
   })
 
   it('names the repository owner elsewhere, whatever publisher a catalog claims', () => {
@@ -29,7 +29,7 @@ describe('pluginInstallTrustee', () => {
       pluginInstallTrustee({
         url: 'git@github.com:mallory/plugin.git',
         publisher: 'harsh97',
-        catalogUrl: 'https://github.com/stablyai/orca-community-plugins.git'
+        catalogUrl: 'https://github.com/LanyXiaosheng/lany-community-plugins.git'
       })
     ).toBe('mallory')
   })

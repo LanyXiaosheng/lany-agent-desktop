@@ -86,7 +86,7 @@ describe('Antigravity AI Vault session deletion', () => {
 
   beforeEach(() => {
     resetSessionParseCacheForTests()
-    root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-agy-delete-')))
+    root = realpathSync(mkdtempSync(join(tmpdir(), 'lany-agy-delete-')))
   })
 
   afterEach(() => {
@@ -404,7 +404,7 @@ describe('Antigravity AI Vault session deletion', () => {
       'sh',
       '-c',
       WSL_CONTAINED_DELETE_SCRIPT,
-      'orca-wsl-delete',
+      'lany-wsl-delete',
       'batch'
     ])
     expect(cmd).toContain('witness file')

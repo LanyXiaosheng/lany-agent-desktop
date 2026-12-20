@@ -90,7 +90,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       'lany automations create --name "Weekday triage" --trigger "0 9 * * 1-5" --prompt "Triage issues" --provider claude --repo my-repo',
       'lany automations create --name "PR review" --trigger hourly --precheck "gh pr list --json number -q .[0].number" --prompt "Review requested PRs" --provider codex',
       'lany automations create --name "Docs pass" --trigger daily --prompt "Tidy the docs" --provider claude --extra-agent-args="--model opus --effort high --add-dir docs"',
-      'lany automations create --name "Nora\'s reply in #orca" --bot ranger --once --by <deadline, as YYYY-MM-DDTHH:MM:SS±HH:MM> --prompt "Tell me what Nora said; if the deadline came first, remind me he hasn\'t replied" --on "slack.message subject=<thread link> from=@nora"',
+      'lany automations create --name "Nora\'s reply in #lany" --bot ranger --once --by <deadline, as YYYY-MM-DDTHH:MM:SS±HH:MM> --prompt "Tell me what Nora said; if the deadline came first, remind me he hasn\'t replied" --on "slack.message subject=<thread link> from=@nora"',
       'lany automations create --name "Stretch break" --bot ranger --once --by <now plus 10 minutes, as YYYY-MM-DDTHH:MM:SS±HH:MM> --prompt "Remind me to stretch"',
       'lany automations create --name "Stall investigator" --bot ranger --trigger "*/30 * * * *" --agent codex --model gpt-6.1-terra --effort high --results-to channel:C0123ABCD --prompt "Investigate stalls"',
       'lany automations create --name "Deploy pings" --bot ranger --prompt "Answer the deploy question" --on "slack.mentioned in=C0123ABCD contains=deploy"'
@@ -124,8 +124,8 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       'The name defaults to "PR <owner/repo#n>". Without --prompt, the run reads the pull request and says what it needs next.'
     ],
     examples: [
-      'lany automations watch-pr stablyai/orca#482 --bot ranger --prompt "Fix what fails, then say when it is ready to merge"',
-      'lany automations watch-pr https://github.com/stablyai/orca/pull/482 --bot ranger --for 45m'
+      'lany automations watch-pr LanyXiaosheng/lany-multi-agent-desktop#482 --bot ranger --prompt "Fix what fails, then say when it is ready to merge"',
+      'lany automations watch-pr https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/482 --bot ranger --for 45m'
     ]
   },
   {

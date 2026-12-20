@@ -1,4 +1,4 @@
-// Sweeps Lany Agent-written per-chat session files inside agent homes (`<home>/orca-sessions/`),
+// Sweeps Lany Agent-written per-chat session files inside agent homes (`<home>/lany-sessions/`),
 // driven by SHARED_TOOL_PROCESS_SESSION_FILES. Only files proven to be Lany Agent's and whose token
 // is no longer live or kept are removed; everything else in the agent home is untouched.
 
@@ -15,9 +15,9 @@ import { ANTIGRAVITY_ACP_HOME } from '../../../shared/agent-session/lifecycle/pr
 import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import { antigravityOrcaHomeFolder } from '../../antigravity/antigravity-agy-lany-home'
+import { antigravityLanyHomeFolder } from '../../antigravity/antigravity-agy-lany-home'
 import { inSessionFileTurn } from '../../hermes/hermes-session-file-queue'
-import { isRemovableOrcaSessionFile, normalizeHomePath } from './agent-home-session-file-ownership'
+import { isRemovableLanySessionFile, normalizeHomePath } from './agent-home-session-file-ownership'
 import type {
   ChatFileCleanupCandidate,
   ChatFileCleanupEntry,
@@ -120,7 +120,7 @@ async function collectProviderHomes(
       } else if (
         place.provider === 'antigravity' &&
         home.variable === 'GEMINI_HOME' &&
-        antigravityOrcaHomeFolder(home) !== null
+        antigravityLanyHomeFolder(home) !== null
       ) {
         rawHomes.push(join(trimmed, ANTIGRAVITY_ACP_HOME))
       }
@@ -150,7 +150,7 @@ export function createAgentHomeSessionFileEntry(
   const platform = deps.platform ?? process.platform
   const now = deps.now ?? Date.now
   const checkRemovable = (filePath: string, atMs: number) =>
-    isRemovableOrcaSessionFile(filePath, deps.stateDirectory, platform, deps.isTokenLive, atMs)
+    isRemovableLanySessionFile(filePath, deps.stateDirectory, platform, deps.isTokenLive, atMs)
   const limitReached = (candidates: readonly ChatFileCleanupCandidate[], inspected: number) =>
     candidates.length >= MAX_CANDIDATES_PER_SWEEP || inspected >= MAX_FILES_INSPECTED_PER_SWEEP
 

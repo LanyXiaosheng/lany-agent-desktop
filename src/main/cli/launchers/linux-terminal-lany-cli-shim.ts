@@ -17,24 +17,24 @@ import {
   getBundledLauncherPath,
   LINUX_CLI_COMMAND_NAME
 } from '../packaged-assets/bundled-cli-launcher-path'
-import { buildBareOrcaCliScript } from './linux-bare-lany-dispatcher'
+import { buildBareLanyCliScript } from './linux-bare-lany-dispatcher'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 
 const SHIM_DIR_NAME = 'linux-lany-cli-shim'
 
-export type LinuxTerminalOrcaCliShimOptions = {
+export type LinuxTerminalLanyCliShimOptions = {
   userDataPath: string
   /** Test seam — defaults to the packaged resources root. */
   resourcesPath?: string | null
   /** Trusted caller override; production requires the complete AppImage runtime identity. */
   appImagePath?: string | null
-  /** Test seam — defaults to $XDG_CACHE_HOME/orca/appimage. */
+  /** Test seam — defaults to $XDG_CACHE_HOME/lany/appimage. */
   appImageCacheRootPath?: string
 }
 
 // Prepend only in managed PTYs so agents' bare `lany` calls reach the CLI.
-export function ensureLinuxTerminalOrcaCliShimDir(
-  options: LinuxTerminalOrcaCliShimOptions
+export function ensureLinuxTerminalLanyCliShimDir(
+  options: LinuxTerminalLanyCliShimOptions
 ): string | null {
   const resourcesPath =
     options.resourcesPath === undefined ? process.resourcesPath : options.resourcesPath
@@ -60,7 +60,7 @@ export function ensureLinuxTerminalOrcaCliShimDir(
 }
 
 function ensureAppImageShim(
-  options: LinuxTerminalOrcaCliShimOptions,
+  options: LinuxTerminalLanyCliShimOptions,
   resourcesPath: string | null,
   appImagePath: string
 ): string | null {
@@ -166,7 +166,7 @@ exec "$launcher" "$@"
 }
 
 function ensureShimForLauncher(userDataPath: string, launcherPath: string): string | null {
-  const script = buildBareOrcaCliScript(launcherPath)
+  const script = buildBareLanyCliScript(launcherPath)
 
   return ensureShimForScript(userDataPath, script)
 }

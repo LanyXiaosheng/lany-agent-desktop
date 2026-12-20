@@ -1,15 +1,15 @@
 import { errorMessage } from '../../../shared/errors/error-message'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
-import { OrcadHostUnsupportedError } from '../../lanyd/diagnostics/lanyd-host-unavailable'
+import { LanydHostUnsupportedError } from '../../lanyd/diagnostics/lanyd-host-unavailable'
 import {
   WslDistroNotRunningError,
-  WslOrcadLaunchDeferredError
+  WslLanydLaunchDeferredError
 } from '../lanyd/wsl-lanyd-connection-errors'
 import {
-  OrcadManagedIdentityError,
-  OrcadManagedPairingRejectedError
+  LanydManagedIdentityError,
+  LanydManagedPairingRejectedError
 } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
-import { OrcadManagedPairingRepairFailedError } from '../../managed-server/lifecycle/lanyd-managed-pairing-repair-failure'
+import { LanydManagedPairingRepairFailedError } from '../../managed-server/lifecycle/lanyd-managed-pairing-repair-failure'
 
 /**
  * Liveness keeps reconnecting a running host whose connect failed, so a call that met the failure
@@ -18,14 +18,14 @@ import { OrcadManagedPairingRepairFailedError } from '../../managed-server/lifec
  */
 export function retryableConnectFailure(distro: string, error: unknown): unknown {
   if (
-    error instanceof WslOrcadLaunchDeferredError ||
-    error instanceof OrcadHostUnsupportedError ||
+    error instanceof WslLanydLaunchDeferredError ||
+    error instanceof LanydHostUnsupportedError ||
     error instanceof WslDistroNotRunningError ||
     // A foreign or unpaired server, or a failed re-pair, needs the user (as on the SSH tunnel path);
     // retrying would run a full deploy per pane until the deadline.
-    error instanceof OrcadManagedIdentityError ||
-    error instanceof OrcadManagedPairingRejectedError ||
-    error instanceof OrcadManagedPairingRepairFailedError
+    error instanceof LanydManagedIdentityError ||
+    error instanceof LanydManagedPairingRejectedError ||
+    error instanceof LanydManagedPairingRepairFailedError
   ) {
     return error
   }

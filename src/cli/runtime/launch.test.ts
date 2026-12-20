@@ -13,27 +13,27 @@ vi.mock('node:child_process', async (importOriginal) => ({
   spawn: spawnMock
 }))
 
-import { launchOrcaApp } from './launch'
+import { launchLanyApp } from './launch'
 
-describe('launchOrcaApp', () => {
+describe('launchLanyApp', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
     spawnMock.mockClear()
   })
 
   it('keeps the WSL bridge caller context out of the app and its terminals', () => {
-    vi.stubEnv('ORCA_OPEN_COMMAND', '')
-    vi.stubEnv('ORCA_APP_EXECUTABLE', '/opt/orca/orca')
-    vi.stubEnv('ORCA_USER_DATA_PATH', '/tmp/orca-launch-test-profile')
-    vi.stubEnv('ORCA_CLI_CWD', '/home/me/repo')
-    vi.stubEnv('ORCA_CLI_WSL_DISTRO', 'Ubuntu')
+    vi.stubEnv('LANY_OPEN_COMMAND', '')
+    vi.stubEnv('LANY_APP_EXECUTABLE', '/opt/lany/lany')
+    vi.stubEnv('LANY_USER_DATA_PATH', '/tmp/lany-launch-test-profile')
+    vi.stubEnv('LANY_CLI_CWD', '/home/me/repo')
+    vi.stubEnv('LANY_CLI_WSL_DISTRO', 'Ubuntu')
 
-    launchOrcaApp()
+    launchLanyApp()
 
     expect(spawnMock).toHaveBeenCalledTimes(1)
     const { env } = spawnMock.mock.calls[0][2]
-    expect(env).not.toHaveProperty('ORCA_CLI_CWD')
-    expect(env).not.toHaveProperty('ORCA_CLI_WSL_DISTRO')
-    expect(env?.ORCA_USER_DATA_PATH).toBe(resolve('/tmp/orca-launch-test-profile'))
+    expect(env).not.toHaveProperty('LANY_CLI_CWD')
+    expect(env).not.toHaveProperty('LANY_CLI_WSL_DISTRO')
+    expect(env?.LANY_USER_DATA_PATH).toBe(resolve('/tmp/lany-launch-test-profile'))
   })
 })

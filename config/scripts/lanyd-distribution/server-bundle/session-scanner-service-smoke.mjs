@@ -1,9 +1,9 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@lany/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
-import { ORCAD_SESSION_SCANNER_SERVICE_ENTRY } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
+import { LANYD_SESSION_SCANNER_SERVICE_ENTRY } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
 import { AI_VAULT_SERVICE_PROTOCOL_VERSION } from '../../../../src/main/ai-vault/scan-service/session-scanner-service-protocol.ts'
 
 // Probe forks with shipped runtime’s execPath; judge exit code, never matched output.
@@ -55,7 +55,7 @@ child.send({ type: 'init', protocol: Number(protocol) })
  * @param options.runtimePath - Node to run under; the build's own Node when omitted.
  */
 export function smokeSessionScannerService(outDir, { runtimePath, timeoutMs = 60_000 } = {}) {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-session-scanner-smoke-'))
+  const directory = mkdtempSync(join(tmpdir(), 'lany-session-scanner-smoke-'))
   try {
     const home = join(directory, 'home')
     const project = join(home, '.claude', 'projects', 'smoke-project')
@@ -76,11 +76,11 @@ export function smokeSessionScannerService(outDir, { runtimePath, timeoutMs = 60
       program: runtimePath ?? process.execPath,
       args: [
         probe,
-        resolve(outDir, ORCAD_SESSION_SCANNER_SERVICE_ENTRY),
+        resolve(outDir, LANYD_SESSION_SCANNER_SERVICE_ENTRY),
         home,
         String(AI_VAULT_SERVICE_PROTOCOL_VERSION)
       ],
-      env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1' },
+      env: { ...process.env, LANY_BACKGROUND_LAUNCH: '1' },
       timeoutMs,
       maxOutputBytes: 64 * 1024
     })

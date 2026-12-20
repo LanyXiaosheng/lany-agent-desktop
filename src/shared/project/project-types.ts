@@ -44,7 +44,7 @@ export type Project = {
   badgeColor: string
   repoIcon?: RepoIcon | null
   kind?: RepoKind
-  /** Short uppercase prefix for workspace/thread references (e.g. ORCA). */
+  /** Short uppercase prefix for workspace/thread references (e.g. LANY). */
   shortCode?: string
   /** True for user-created standalone (repoless or multi-member) projects that survive repo projection sync. */
   isStandalone?: boolean

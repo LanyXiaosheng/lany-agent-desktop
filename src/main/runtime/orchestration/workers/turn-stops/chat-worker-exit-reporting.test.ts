@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { activeProviderContext } from '../../../../../shared/agent-session/conversation-context/agent-session-provider-context'
 import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { testLanySessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { OPENCODE_ACP_DIALECT } from '../../../../acp/acp-dialects/opencode-dialect'
 import { AcpStructuredLane } from '../../../../acp/journal/acp-structured-lane'
 import { deferred } from '../../../../acp/process/testing/acp-scripted-agent.test-support'
@@ -44,7 +44,7 @@ import {
   USAGE_LIMIT_UNKNOWN_RESET_STALL_MS
 } from './chat-worker-usage-limit-stall'
 
-const SESSION = testOrcaSessionId('7e3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
+const SESSION = testLanySessionId('7e3b9d15-2c4a-4f86-a0b1-5c9e2d7f3b64')
 const HANDLE = mintStructuredWorkerHandle()
 const RUNTIME = 'runtime-under-test'
 let db: OrchestrationDb | undefined
@@ -431,8 +431,8 @@ it('reports distinct quota turns with no coordinator mail and also reports with 
   observeChatWorkerWorking(SESSION, worker.deps)
   await worker.finishAtUsageLimit('manual')
   expect(await worker.readReports()).toMatchObject([
-    { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, orcaContinues: true },
-    { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, orcaContinues: true }
+    { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, lanyContinues: true },
+    { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, lanyContinues: true }
   ])
 
   autoContinue.enabled = false
@@ -441,7 +441,7 @@ it('reports distinct quota turns with no coordinator mail and also reports with 
   const reports = await worker.readReports()
   expect(reports).toHaveLength(3)
   expect(reports[2]).toMatchObject({ failureKind: 'usageLimitReached', resetsAt })
-  expect(reports[2]).not.toHaveProperty('orcaContinues')
+  expect(reports[2]).not.toHaveProperty('lanyContinues')
 })
 
 it.each(['reset changes', 'continuation disabled'])(
@@ -477,7 +477,7 @@ it.each(['reset changes', 'continuation disabled'])(
       const reports = await worker.readReports()
       expect(reports).toHaveLength(index < 2 ? 1 : 2)
       if (!autoContinue.enabled) {
-        expect(reports[1]).not.toHaveProperty('orcaContinues')
+        expect(reports[1]).not.toHaveProperty('lanyContinues')
       }
     }
   }
@@ -524,7 +524,7 @@ it('allows a Task retry when a usage-limited chat closes and its exit report rol
   const { database, dispatch, deps, task } = worker
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toMatchObject([
-    { failureKind: 'usageLimitReached', orcaContinues: true }
+    { failureKind: 'usageLimitReached', lanyContinues: true }
   ])
   deps.notify.mockClear()
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
@@ -711,7 +711,7 @@ it('owes no stall wake for a usage limit with no reset time: its one escalation 
   await worker.finishAtUsageLimit('work', {})
   const [first] = await worker.readReports()
   expect(first).toMatchObject({ failureKind: 'usageLimitReached' })
-  expect(first).not.toHaveProperty('orcaContinues')
+  expect(first).not.toHaveProperty('lanyContinues')
   worker.restart()
   await worker.advanceTo(NOW + 2 * USAGE_LIMIT_UNKNOWN_RESET_STALL_MS)
   expect(await worker.readReports()).toHaveLength(1)

@@ -3,11 +3,11 @@ import { join } from 'node:path'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { PluginHostListEntry } from '../../../shared/plugins/plugin-list-entry'
 import { isQualifiedPluginKey } from '../../../shared/plugins/frames/plugin-tab-key'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/lany-profiles/lany-cloud-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/lany-profiles/lany-cloud-team-policy'
 import { getActiveTeamCapabilities } from '../../lany-profiles/cloud-auth/active-team-capabilities'
 
 export function isPluginSystemBlockedByTeamPolicy(): boolean {
-  return getActiveTeamCapabilities()?.flags[ORCA_CLOUD_TEAM_POLICY_FLAGS.plugins] === false
+  return getActiveTeamCapabilities()?.flags[LANY_CLOUD_TEAM_POLICY_FLAGS.plugins] === false
 }
 
 export function isPluginSystemEffectivelyEnabled(

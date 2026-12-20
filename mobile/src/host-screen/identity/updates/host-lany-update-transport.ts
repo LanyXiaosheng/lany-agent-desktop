@@ -24,12 +24,12 @@ const SAME_TICK_MS = 250
 const SERVER_KEY_SEPARATOR = '\u0000'
 
 /** The store key for the computer's own Lany Agent, or for a server the computer reaches. */
-export function hostOrcaUpdateKey(hostId: string, server?: RuntimeExecutionHostId): string {
+export function hostLanyUpdateKey(hostId: string, server?: RuntimeExecutionHostId): string {
   return server ? `${hostId}${SERVER_KEY_SEPARATOR}${server}` : hostId
 }
 
 /** The paired computer whose connection a key's calls go through, and the server they name if any. */
-export function hostOrcaUpdateTarget(key: string): {
+export function hostLanyUpdateTarget(key: string): {
   hostId: string
   server: RuntimeExecutionHostId | null
 } {
@@ -39,12 +39,12 @@ export function hostOrcaUpdateTarget(key: string): {
 }
 
 /** Whether a key belongs to this paired computer: its own Lany Agent or one of its servers. */
-export function hostOrcaUpdateKeyOwnedBy(key: string, hostId: string): boolean {
-  return hostOrcaUpdateTarget(key).hostId === hostId
+export function hostLanyUpdateKeyOwnedBy(key: string, hostId: string): boolean {
+  return hostLanyUpdateTarget(key).hostId === hostId
 }
 
 export function connectedClient(connections: RpcClientContextValue, key: string): RpcClient {
-  const { hostId, server } = hostOrcaUpdateTarget(key)
+  const { hostId, server } = hostLanyUpdateTarget(key)
   const client = connections.getAllClients().find((entry) => entry.hostId === hostId)?.client
   if (!client) {
     throw new Error('host_not_connected')

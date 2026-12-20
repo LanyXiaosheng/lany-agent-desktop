@@ -1,5 +1,5 @@
 // A connect trip a phone finishes in its own browser: the host skips its loopback, and only that trip's own
-// "Open Lany Agent" result redeems, once. Cloud replies are orca-cloud's connector-connect-routes.ts: 200
+// "Open Lany Agent" result redeems, once. Cloud replies are lany-cloud's connector-connect-routes.ts: 200
 // {authorizeUrl} to a start, and 200 ConnectorConnectRedeem or 409 {error} to a redeem.
 import { afterEach, expect, it } from 'vitest'
 import { CONNECTOR_PATHS } from '../../../../shared/connectors/connector-cloud-contract'
@@ -145,8 +145,8 @@ it("keeps a newer trip's fallback when an aborted returnTo start finishes late",
 })
 
 it('refuses Slack identity-linking calls when team sharing is off without touching Lany Agent Cloud', async () => {
-  const before = process.env.ORCA_TEST_TEAM_SHARING
-  delete process.env.ORCA_TEST_TEAM_SHARING
+  const before = process.env.LANY_TEST_TEAM_SHARING
+  delete process.env.LANY_TEST_TEAM_SHARING
   try {
     await expect(
       call('bots.connect.start', { source: 'slack', switchAccount: false, returnTo: 'client' })
@@ -160,7 +160,7 @@ it('refuses Slack identity-linking calls when team sharing is off without touchi
     expect(fake.requests).toEqual([])
   } finally {
     if (before !== undefined) {
-      process.env.ORCA_TEST_TEAM_SHARING = before
+      process.env.LANY_TEST_TEAM_SHARING = before
     }
   }
 })

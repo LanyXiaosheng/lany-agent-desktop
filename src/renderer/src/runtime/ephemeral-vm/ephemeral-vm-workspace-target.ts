@@ -170,7 +170,7 @@ function recipeWorkspaceHost(provisioned: ProvisionedVm): {
   hostId: ExecutionHostId
   environmentId?: string
 } {
-  if (provisioned.connectionType === 'orca-server') {
+  if (provisioned.connectionType === 'lany-server') {
     const environmentId = provisioned.environment.id
     return { hostId: toRuntimeExecutionHostId(environmentId), environmentId }
   }

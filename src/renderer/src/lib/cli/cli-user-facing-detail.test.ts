@@ -14,12 +14,12 @@ describe('formatCliUserFacingDetail', () => {
       formatCliUserFacingDetail(
         'CLI registration is managed on the Lany Agent server, not in the web browser.'
       )
-    ).toBe('CLI 註冊由 Orca 伺服器管理，而非在網頁瀏覽器中進行。')
+    ).toBe('CLI 註冊由 Lany 伺服器管理，而非在網頁瀏覽器中進行。')
     expect(
       formatCliUserFacingDetail(
         '/usr/local/bin/lany does not point to the current Lany Agent AppImage payload.'
       )
-    ).toBe('/usr/local/bin/lany 未指向目前的 Orca AppImage 內容。')
+    ).toBe('/usr/local/bin/lany 未指向目前的 Lany AppImage 內容。')
     expect(
       formatCliUserFacingDetail(
         'Ubuntu is no longer an installed WSL distro, so nothing is registered in it.'

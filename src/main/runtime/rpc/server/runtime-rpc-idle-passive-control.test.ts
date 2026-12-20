@@ -10,9 +10,9 @@ import { IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY } from '../../../../shared/remot
 import { RUNTIME_IDLE_STOPPED_ERROR_CODE } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-stop-signal'
 import { defineMethod, defineStreamingMethod } from '../core'
 import { STATUS_METHODS } from '../methods/host-management/status'
-import { OrcaRuntimeService } from '../../lany-runtime'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
-import { installOrcadManagedIdleExit } from '../../../lanyd/host-lifecycle/idle-exit/lanyd-managed-idle-exit'
+import { LanyRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeRpcServer } from './runtime-rpc'
+import { installLanydManagedIdleExit } from '../../../lanyd/host-lifecycle/idle-exit/lanyd-managed-idle-exit'
 import { subscribeRemoteRuntimeTransport } from '../../../../shared/remote-runtime/requests/remote-runtime-subscription-transport'
 import { desktopRuntimeClientCapabilities } from '../../../ipc/runtime-environments/connections/runtime-environment-shared-control-policy'
 
@@ -62,9 +62,9 @@ afterEach(async () => {
 })
 
 async function startHostAndDesktop() {
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orca-idle-passive-control-'))
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const userDataPath = mkdtempSync(join(tmpdir(), 'lany-idle-passive-control-'))
+  const server = new LanyRuntimeRpcServer({
+    runtime: new LanyRuntimeService(),
     userDataPath,
     enableWebSocket: true,
     wsPort: 0,
@@ -167,7 +167,7 @@ describe('a passive desktop control socket', () => {
     )
     cleanups.push(() => ownSocket.close())
     let stopped = false
-    const dispose = installOrcadManagedIdleExit({
+    const dispose = installLanydManagedIdleExit({
       config: { timeoutMs: 400, activationRoot: tmpdir() },
       ports: {
         readClientActivity: () => server.readClientActivity(),

@@ -59,7 +59,7 @@ function makeItemMailRow(
     run_id: 'run_unbound',
     delivery_contract: 'current_delivery',
     from_handle: fromHandle,
-    to_handle: 'orca_session_id:s1',
+    to_handle: 'lany_session_id:s1',
     subject: 'Your owner commented',
     body: 'Use "Try again".',
     type: 'status',
@@ -186,7 +186,7 @@ describe('journal item_owner_json downgrade safety, edit/settle, and bounded fra
         senders: [],
         orchestration: {
           message: 'mail-notice',
-          mailbox: 'orca_session_id:session-downgrade',
+          mailbox: 'lany_session_id:session-downgrade',
           dispatchId: null,
           messages: [
             {

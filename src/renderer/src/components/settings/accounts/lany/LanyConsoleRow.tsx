@@ -14,7 +14,7 @@ export async function openCloudConsoleHome(t: Translate, fallbackOrigin?: string
     toast.error(t('settings.cloudConsole.openFailed', 'Couldn’t open the browser. Try again.'))
   }
   try {
-    const result = await window.api.orcaProfiles.openCloudConsole({ section: 'home' })
+    const result = await window.api.lanyProfiles.openCloudConsole({ section: 'home' })
     if (result.status !== 'opened') {
       openFallbackOrToast()
     } else if (result.ticketError) {
@@ -33,7 +33,7 @@ export async function openCloudConsoleHome(t: Translate, fallbackOrigin?: string
   }
 }
 
-export function OrcaConsoleRow(): React.JSX.Element {
+export function LanyConsoleRow(): React.JSX.Element {
   const t = useTranslate()
   const [busy, setBusy] = useState(false)
   return (

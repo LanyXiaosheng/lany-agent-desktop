@@ -6,72 +6,72 @@ import { hostname, userInfo } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
 import {
-  compareOrcadProcessIdentity,
-  readOrcadProcessIncarnation,
-  readOrcadProcessName,
-  readOrcadProcessStartedAtMs,
-  type OrcadProcessIdentityVerdict,
-  type OrcadProcessIncarnation
+  compareLanydProcessIdentity,
+  readLanydProcessIncarnation,
+  readLanydProcessName,
+  readLanydProcessStartedAtMs,
+  type LanydProcessIdentityVerdict,
+  type LanydProcessIncarnation
 } from './lanyd-process-start-time'
 import {
-  assertOrcadDataRootIsPrivate,
-  OrcadInstanceLockError,
-  type OrcadDataRootPrivacyHooks
+  assertLanydDataRootIsPrivate,
+  LanydInstanceLockError,
+  type LanydDataRootPrivacyHooks
 } from './lanyd-data-root-privacy'
 import {
   hasErrorCode,
   isProcessAlive
 } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import { profileStateAccessMachineIdentity } from '../../persistence/profile-state/access/profile-state-access-identity'
-import { orcadDataRootIsOnLocalDisk } from './lanyd-data-root-locality'
-import type { OrcadReclaimHintRuntime } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stale-lock-reclaim'
+import { lanydDataRootIsOnLocalDisk } from './lanyd-data-root-locality'
+import type { LanydReclaimHintRuntime } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stale-lock-reclaim'
 import { reclaimedUnexpectedExit } from '../host-lifecycle/lanyd-unexpected-exit'
-import type { OrcadUnexpectedExit } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-unexpected-exit'
+import type { LanydUnexpectedExit } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-unexpected-exit'
 import {
-  orcadLockHolderLocality,
-  orcadLockHolderUnverifiableError
+  lanydLockHolderLocality,
+  lanydLockHolderUnverifiableError
 } from './lanyd-lock-holder-locality'
 import {
-  orcadLockPeer,
-  orcadLockSelf,
-  orcadPeerIsLiveCloneMachine
+  lanydLockPeer,
+  lanydLockSelf,
+  lanydPeerIsLiveCloneMachine
 } from './lanyd-lock-clone-machine'
 import {
-  MAX_ORCAD_LOCK_BYTES,
+  MAX_LANYD_LOCK_BYTES,
   readBoundedLockFile,
   reclaimAndPublish,
   unlinkQuietly,
-  type OrcadLockRecoveryOwner
+  type LanydLockRecoveryOwner
 } from './lanyd-instance-lock-reclaim'
 import {
   describeLockHolder,
-  parseOrcadInstanceLockRecord,
-  type OrcadLockRecord
+  parseLanydInstanceLockRecord,
+  type LanydLockRecord
 } from './lanyd-instance-lock-record'
-import { holdOrcadInstanceLock, type OrcadInstanceLock } from './lanyd-instance-lock-hold'
+import { holdLanydInstanceLock, type LanydInstanceLock } from './lanyd-instance-lock-hold'
 import {
-  orcadLockHolderPidNamespaceEnded,
+  lanydLockHolderPidNamespaceEnded,
   pathIsOnRootDevice,
-  type OrcadEndedPidNamespaceHooks
+  type LanydEndedPidNamespaceHooks
 } from './lanyd-lock-ended-pid-namespace'
 
-export const ORCAD_LOCK_FILE_NAME = 'lanyd.lock'
+export const LANYD_LOCK_FILE_NAME = 'lanyd.lock'
 // Allow old torn writes time to complete before treating garbled records as abandoned.
 const GARBLED_LOCK_GRACE_MS = 10_000
 
-export type OrcadInstanceLockHooks = OrcadDataRootPrivacyHooks &
-  OrcadEndedPidNamespaceHooks & {
+export type LanydInstanceLockHooks = LanydDataRootPrivacyHooks &
+  LanydEndedPidNamespaceHooks & {
     identity?: () => string
     version?: () => string
     now?: () => Date
     /** EPERM still proves the process exists. */
     processIsAlive?: (pid: number) => boolean
     startedAtMs?: (pid: number) => number | null
-    incarnation?: (pid: number) => OrcadProcessIncarnation | null
+    incarnation?: (pid: number) => LanydProcessIncarnation | null
     ownerUid?: (pid: number) => number | null
     processName?: (pid: number) => string | null
     /** Only differs can reject a live PID’s identity. */
-    holderIdentity?: (record: OrcadLockRecord) => OrcadProcessIdentityVerdict
+    holderIdentity?: (record: LanydLockRecord) => LanydProcessIdentityVerdict
     /** Desktop callers must first hold Electron’s single-instance lock to reclaim desktop records. */
     role?: 'lanyd' | 'desktop'
     /** Tighten and verify data-root permissions; defaults to on for the lanyd role only. */
@@ -80,8 +80,8 @@ export type OrcadInstanceLockHooks = OrcadDataRootPrivacyHooks &
     /** Establishes locality for legacy machine-less records. */
     dataRootIsOnLocalDisk?: (dataRoot: string) => boolean
     /** Explicit stale-reclaim confirmation permits judging otherwise unverifiable PIDs locally. */
-    reclaimConfirmed?: (record: OrcadLockRecord, role: 'holder' | 'recovery-owner') => boolean
-    reclaimHintRuntime?: OrcadReclaimHintRuntime | null
+    reclaimConfirmed?: (record: LanydLockRecord, role: 'holder' | 'recovery-owner') => boolean
+    reclaimHintRuntime?: LanydReclaimHintRuntime | null
     bootStartedAtMs?: () => number | null
     /** Another process now holds the lock, so this one no longer has the data root to itself. */
     onExclusivityLost?: () => void
@@ -95,18 +95,18 @@ function defaultIdentity(): string {
 }
 
 /** Reclaim dead holders only; preserve live or foreign-identity ownership. */
-export function acquireOrcadInstanceLock(
+export function acquireLanydInstanceLock(
   dataRoot: string,
-  hooks: OrcadInstanceLockHooks = {}
-): OrcadInstanceLock {
+  hooks: LanydInstanceLockHooks = {}
+): LanydInstanceLock {
   const identity = (hooks.identity ?? defaultIdentity)()
   const isAlive = hooks.processIsAlive ?? isProcessAlive
-  const readStartedAt = hooks.startedAtMs ?? readOrcadProcessStartedAtMs
-  const readIncarnation = hooks.incarnation ?? readOrcadProcessIncarnation
+  const readStartedAt = hooks.startedAtMs ?? readLanydProcessStartedAtMs
+  const readIncarnation = hooks.incarnation ?? readLanydProcessIncarnation
   const holderIdentity =
     hooks.holderIdentity ??
-    ((holder: OrcadLockRecord) =>
-      compareOrcadProcessIdentity(holder.pid, holder, {
+    ((holder: LanydLockRecord) =>
+      compareLanydProcessIdentity(holder.pid, holder, {
         startedAtMs: readStartedAt,
         incarnation: readIncarnation,
         ownerUid: hooks.ownerUid,
@@ -116,24 +116,24 @@ export function acquireOrcadInstanceLock(
   try {
     mkdirSync(dataRoot, { recursive: true, mode: 0o700 })
   } catch (error) {
-    throw new OrcadInstanceLockError(
-      'orcad_data_root_unusable',
+    throw new LanydInstanceLockError(
+      'lanyd_data_root_unusable',
       `Cannot create the lanyd data root ${dataRoot}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   // Desktop profiles retain existing permissions; lanyd tightens its own roots.
   if (hooks.enforcePrivateDataRoot ?? (hooks.role ?? 'lanyd') === 'lanyd') {
-    assertOrcadDataRootIsPrivate(dataRoot, hooks)
+    assertLanydDataRootIsPrivate(dataRoot, hooks)
   }
 
-  const lockPath = join(dataRoot, ORCAD_LOCK_FILE_NAME)
+  const lockPath = join(dataRoot, LANYD_LOCK_FILE_NAME)
   const machineIdentity = (hooks.machineIdentity ?? profileStateAccessMachineIdentity)()
-  const record: OrcadLockRecord = {
+  const record: LanydLockRecord = {
     pid: process.pid,
     startedAtMs: readStartedAt(process.pid),
     ...readIncarnation(process.pid),
     identity,
-    version: (hooks.version ?? (() => process.env.ORCA_VERSION ?? 'unknown'))(),
+    version: (hooks.version ?? (() => process.env.LANY_VERSION ?? 'unknown'))(),
     acquiredAt: (hooks.now ?? (() => new Date()))().toISOString(),
     nonce: randomUUID(),
     role: hooks.role ?? 'lanyd',
@@ -142,7 +142,7 @@ export function acquireOrcadInstanceLock(
   }
   const serialized = JSON.stringify(record)
   const platform = hooks.platform ?? process.platform
-  const self = orcadLockSelf(record, Date.parse(record.acquiredAt), hooks.bootStartedAtMs?.())
+  const self = lanydLockSelf(record, Date.parse(record.acquiredAt), hooks.bootStartedAtMs?.())
 
   // Stage then hard-link so canonical records are always complete and never overwrite a holder.
   const publishContents = (contents: string): boolean => {
@@ -155,8 +155,8 @@ export function acquireOrcadInstanceLock(
       if (hasErrorCode(error, 'EEXIST')) {
         return false
       }
-      throw new OrcadInstanceLockError(
-        'orcad_data_root_unusable',
+      throw new LanydInstanceLockError(
+        'lanyd_data_root_unusable',
         `Cannot write the lanyd instance lock ${lockPath}: ${error instanceof Error ? error.message : String(error)}`
       )
     } finally {
@@ -166,10 +166,10 @@ export function acquireOrcadInstanceLock(
   const publish = (): boolean => publishContents(serialized)
 
   const lockFor = (
-    previousUnexpectedExit: OrcadUnexpectedExit | null = null,
+    previousUnexpectedExit: LanydUnexpectedExit | null = null,
     reclaimedContents?: string
-  ): OrcadInstanceLock =>
-    holdOrcadInstanceLock(lockPath, record, publish, {
+  ): LanydInstanceLock =>
+    holdLanydInstanceLock(lockPath, record, publish, {
       previousUnexpectedExit,
       restoreReclaimedRecord: reclaimedContents
         ? () => {
@@ -187,27 +187,27 @@ export function acquireOrcadInstanceLock(
   }
 
   const dataRootIsLocal = (): boolean =>
-    (hooks.dataRootIsOnLocalDisk ?? orcadDataRootIsOnLocalDisk)(dataRoot)
-  const judgedHere = (holder: OrcadLockRecord, role: 'holder' | 'recovery-owner'): boolean => {
-    const peer = orcadLockPeer(holder, role === 'holder' ? lockPath : null)
-    const locality = orcadLockHolderLocality(peer, self, dataRootIsLocal, platform)
+    (hooks.dataRootIsOnLocalDisk ?? lanydDataRootIsOnLocalDisk)(dataRoot)
+  const judgedHere = (holder: LanydLockRecord, role: 'holder' | 'recovery-owner'): boolean => {
+    const peer = lanydLockPeer(holder, role === 'holder' ? lockPath : null)
+    const locality = lanydLockHolderLocality(peer, self, dataRootIsLocal, platform)
     return (
       locality === 'local' || (locality === 'unknown' && !!hooks.reclaimConfirmed?.(holder, role))
     )
   }
   // A WSL distro restarted on the same kernel leaves its old namespace's records behind.
-  const namespaceEnded = (holder: OrcadLockRecord, role: 'holder' | 'recovery-owner'): boolean =>
-    orcadLockHolderPidNamespaceEnded(
-      orcadLockPeer(holder, role === 'holder' ? lockPath : null),
+  const namespaceEnded = (holder: LanydLockRecord, role: 'holder' | 'recovery-owner'): boolean =>
+    lanydLockHolderPidNamespaceEnded(
+      lanydLockPeer(holder, role === 'holder' ? lockPath : null),
       self,
       dataRootIsLocal,
       platform,
       { dataRootOnRootDevice: () => pathIsOnRootDevice(dataRoot), ...hooks }
     )
-  const recoveryOwner: OrcadLockRecoveryOwner = {
+  const recoveryOwner: LanydLockRecoveryOwner = {
     record: serialized,
     exited: (ownerRecord) => {
-      const owner = parseOrcadInstanceLockRecord(ownerRecord)
+      const owner = parseLanydInstanceLockRecord(ownerRecord)
       return Boolean(
         owner &&
         owner.identity === identity &&
@@ -221,34 +221,34 @@ export function acquireOrcadInstanceLock(
   const existingContents = readBoundedLockFile(lockPath)
   if (existingContents === null) {
     // Unreadable records cannot prove their holder exited.
-    throw new OrcadInstanceLockError(
-      'orcad_instance_lock_unreadable',
+    throw new LanydInstanceLockError(
+      'lanyd_instance_lock_unreadable',
       `The lanyd instance lock at ${lockPath} is unreadable or larger than ` +
-        `${MAX_ORCAD_LOCK_BYTES} bytes. Refusing to reclaim it without proof that its holder ` +
+        `${MAX_LANYD_LOCK_BYTES} bytes. Refusing to reclaim it without proof that its holder ` +
         'has exited. Stop lanyd and remove the stale lock manually.'
     )
   }
-  const existing = parseOrcadInstanceLockRecord(existingContents)
+  const existing = parseLanydInstanceLockRecord(existingContents)
   if (!existing) {
     // Old torn writes become reclaimable only after the writer grace period.
     if (garbledLockIsAbandoned(lockPath)) {
       reclaimAndPublish(lockPath, dataRoot, existingContents, publish, recoveryOwner)
       return lockFor()
     }
-    throw new OrcadInstanceLockError(
-      'orcad_instance_lock_held',
+    throw new LanydInstanceLockError(
+      'lanyd_instance_lock_held',
       `The lanyd instance lock at ${lockPath} is still being written by another process. Retry.`
     )
   }
   if (existing.identity !== identity) {
-    throw new OrcadInstanceLockError(
-      'orcad_instance_lock_foreign_identity',
+    throw new LanydInstanceLockError(
+      'lanyd_instance_lock_foreign_identity',
       `The lanyd data root ${dataRoot} is locked by identity ${existing.identity} (pid ` +
         `${existing.pid}); this process runs as ${identity}. Two identities sharing one data ` +
-        'root corrupts it. Give each its own ORCA_USER_DATA.'
+        'root corrupts it. Give each its own LANY_USER_DATA.'
     )
   }
-  const holder = orcadLockPeer(existing, lockPath)
+  const holder = lanydLockPeer(existing, lockPath)
   if (namespaceEnded(existing, 'holder')) {
     reclaimAndPublish(lockPath, dataRoot, existingContents, publish, recoveryOwner)
     return lockFor(
@@ -258,10 +258,10 @@ export function acquireOrcadInstanceLock(
   }
   if (!judgedHere(existing, 'holder')) {
     // Foreign/unverifiable PIDs prove neither absence nor reuse here.
-    throw orcadLockHolderUnverifiableError({
+    throw lanydLockHolderUnverifiableError({
       holder: `${describeLockHolder(existing)} (pid ${existing.pid}, started ${existing.acquiredAt})`,
-      foreign: orcadLockHolderLocality(holder, self, dataRootIsLocal, platform) === 'foreign',
-      ...(orcadPeerIsLiveCloneMachine(holder, self, dataRootIsLocal, platform)
+      foreign: lanydLockHolderLocality(holder, self, dataRootIsLocal, platform) === 'foreign',
+      ...(lanydPeerIsLiveCloneMachine(holder, self, dataRootIsLocal, platform)
         ? { cloneMachine: { role: hooks.role ?? 'lanyd' } }
         : {}),
       dataRoot,
@@ -278,14 +278,14 @@ export function acquireOrcadInstanceLock(
   const staleDesktopRecord = hooks.role === 'desktop' && existing.role === 'desktop'
   const verdict = staleDesktopRecord || !isAlive(existing.pid) ? null : holderIdentity(existing)
   if (verdict === 'unproven' && !existing.bootId) {
-    throw possiblyReusedPidError(lockPath, existing, hooks.processName ?? readOrcadProcessName)
+    throw possiblyReusedPidError(lockPath, existing, hooks.processName ?? readLanydProcessName)
   }
   if (verdict !== null && verdict !== 'differs') {
-    throw new OrcadInstanceLockError(
-      'orcad_instance_lock_held',
+    throw new LanydInstanceLockError(
+      'lanyd_instance_lock_held',
       `${describeLockHolder(existing)} (pid ${existing.pid}, started ` +
         `${existing.acquiredAt || 'unknown'}) already owns the data root ${dataRoot}. Stop it ` +
-        'before starting another, or use a different ORCA_USER_DATA.'
+        'before starting another, or use a different LANY_USER_DATA.'
     )
   }
   reclaimAndPublish(lockPath, dataRoot, existingContents, publish, recoveryOwner)
@@ -294,19 +294,19 @@ export function acquireOrcadInstanceLock(
 
 function possiblyReusedPidError(
   lockPath: string,
-  existing: OrcadLockRecord,
+  existing: LanydLockRecord,
   processName: (pid: number) => string | null
-): OrcadInstanceLockError {
+): LanydInstanceLockError {
   const name = processName(existing.pid)
   const holder = existing.role === 'desktop' ? 'the Lany Agent desktop app' : 'lanyd'
-  return new OrcadInstanceLockError(
-    'orcad_instance_lock_held',
+  return new LanydInstanceLockError(
+    'lanyd_instance_lock_held',
     `The lanyd instance lock at ${lockPath} names pid ${existing.pid}, which is still running ` +
       `(as ${name ? `"${name}"` : 'an unknown program'}). This lock, written by ${holder} at ` +
       `${existing.acquiredAt}, does not record which boot it came from, so Lany Agent cannot tell ` +
       `whether that process is still ${holder} or an unrelated program that reused the PID. ` +
       `If you are sure ${holder} is not running for this data root, delete ${lockPath} and ` +
-      'try again, or use a different ORCA_USER_DATA.'
+      'try again, or use a different LANY_USER_DATA.'
   )
 }
 

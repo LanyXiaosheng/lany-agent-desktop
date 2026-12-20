@@ -30,7 +30,7 @@ import { type WriteSchedulingOperations, scheduleSave } from '../profile-writing
 import { pruneDeregisteredRepoUiResidue } from './repo-lifecycle-ui-residue'
 import { isRecordedWslMovedRepo } from '../../moving-wsl-projects/desktop-state/wsl-moved-chat-record-lookup'
 import { isWslMoveProjectSessionFrozen } from '../../moving-wsl-projects/quiescence/wsl-move-scope-guard'
-import { dropOrcadTerminalRestoreHintsForWorktrees } from '../../migrating-lanyd-catalog/terminal-history/lanyd-terminal-restore-hint-store'
+import { dropLanydTerminalRestoreHintsForWorktrees } from '../../migrating-lanyd-catalog/terminal-history/lanyd-terminal-restore-hint-store'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import {
   applyNewWindowsDriveProjectDefault,
@@ -233,8 +233,8 @@ export class RepoLifecycleOperations {
 }
 
 function dropRepoRestoreHints(owner: RepoLifecycleOperations, repoId: string): void {
-  dropOrcadTerminalRestoreHintsForWorktrees(
-    owner[repoLifecycleOperationsContext].runtime.orcadTerminalRestoreHints,
+  dropLanydTerminalRestoreHintsForWorktrees(
+    owner[repoLifecycleOperationsContext].runtime.lanydTerminalRestoreHints,
     (worktreeId) => getRepoIdFromWorktreeId(worktreeId) === repoId
   )
 }

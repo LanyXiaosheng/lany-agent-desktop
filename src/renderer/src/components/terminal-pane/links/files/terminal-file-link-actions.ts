@@ -243,7 +243,7 @@ export function buildFileLinkActions(
         ? {
             primary: {
               external: false,
-              label: httpLinkDestinationLabel('orca', t),
+              label: httpLinkDestinationLabel('lany', t),
               run: () => openDetectedFilePath(filePath, line, column, deps)
             },
             ...(systemDefaultRow ? { alternate: systemDefaultRow } : {})

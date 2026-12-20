@@ -1,9 +1,9 @@
 {
-  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/lany-plugin.v2.schema.json",
+  "$schema": "https://raw.githubusercontent.com/LanyXiaosheng/lany-multi-agent-desktop/main/docs/schemas/plugins/lany-plugin.v2.schema.json",
   "manifestVersion": 2,
   "execution": "data",
   "id": "lany-gleam-syntax",
-  "publisher": "stablyai",
+  "publisher": "lanyxiaosheng",
   "name": "Gleam",
   "version": "1.0.0",
   "description": "Syntax highlighting for Gleam files.",

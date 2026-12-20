@@ -1,29 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import {
-  UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
-  type OrcadTerminalCensus
+  UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
+  type LanydTerminalCensus
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
-import { emptyOrcadActivationRecord } from './lanyd-activation-record'
+import { emptyLanydActivationRecord } from './lanyd-activation-record'
 import { asksCandidateForLiveDaemons, awaitsCandidateDaemonProbe } from './lanyd-activation-census'
-import { planOrcadUpdate, type OrcadUpdateForce } from './lanyd-update-plan'
+import { planLanydUpdate, type LanydUpdateForce } from './lanyd-update-plan'
 
 const record = {
-  ...emptyOrcadActivationRecord(),
+  ...emptyLanydActivationRecord(),
   active: '0.1.0+old',
   activatedAt: '2026-11-01T00:00:00.000Z'
 }
 const facts = { protocolVersion: 63, previousProtocolVersions: [61] }
 
 // What the WSL incumbent reader reports once a failed wake left lanyd proven dead (#52171).
-const stopped: OrcadTerminalCensus = {
-  ...UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+const stopped: LanydTerminalCensus = {
+  ...UNVERIFIABLE_LANYD_TERMINAL_CENSUS,
   inProcessSessions: 0,
   incumbentStopped: true,
   unansweredBecause: 'lanyd 0.1.0+old is not running and could not be started: boom'
 }
 
-function plan(daemons: number[] | undefined, force?: OrcadUpdateForce) {
-  return planOrcadUpdate({
+function plan(daemons: number[] | undefined, force?: LanydUpdateForce) {
+  return planLanydUpdate({
     record,
     candidateVersion: '0.1.0+new',
     census: stopped,
@@ -42,7 +42,7 @@ describe('planning an update past a stopped incumbent', () => {
     const decision = plan(undefined)
     expect(decision).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_terminal_census_unavailable'
+      code: 'lanyd_update_terminal_census_unavailable'
     })
     expect(decision).not.toHaveProperty('forceable')
     expect('reason' in decision ? decision.reason : '').toContain('could not be started: boom')
@@ -51,7 +51,7 @@ describe('planning an update past a stopped incumbent', () => {
   it('offers force past an attachable live daemon and keeps it', () => {
     expect(plan([61])).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_terminal_census_unavailable',
+      code: 'lanyd_update_terminal_census_unavailable',
       forceable: true
     })
     // Plain Force (intent force) sends 'live-terminals'; it must pass too, keeping the daemon.
@@ -65,7 +65,7 @@ describe('planning an update past a stopped incumbent', () => {
   it('never forces past a daemon the candidate cannot attach', () => {
     expect(plan([59], true)).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_strands_live_terminals'
+      code: 'lanyd_update_strands_live_terminals'
     })
   })
 
@@ -74,7 +74,7 @@ describe('planning an update past a stopped incumbent', () => {
     expect(asks).toBe(true)
     expect(awaitsCandidateDaemonProbe(stopped, plan(undefined), asks)).toBe(true)
     // An unanswered census that is not a proven-stopped incumbent still defers before any probe.
-    const unanswered = { ...UNVERIFIABLE_ORCAD_TERMINAL_CENSUS }
+    const unanswered = { ...UNVERIFIABLE_LANYD_TERMINAL_CENSUS }
     expect(asksCandidateForLiveDaemons(unanswered, undefined)).toBe(false)
   })
 })

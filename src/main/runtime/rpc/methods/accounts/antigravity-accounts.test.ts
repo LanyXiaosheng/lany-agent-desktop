@@ -96,7 +96,7 @@ vi.mock('../../../../acp/launch/acp-launch-command', async (original) => ({
     envToDelete: []
   })
 }))
-vi.mock('@orca/process-host', async (original) => ({
+vi.mock('@lany/process-host', async (original) => ({
   ...(await original<object>()),
   spawnProcess: signInLaunch.spawn
 }))
@@ -133,12 +133,12 @@ it("selecting another host account lists the host agy catalog again and leaves L
   agy.set('host', host.service)
   const [hostAgy] = antigravityHostCatalogFingerprints()
   saveCatalog(hostAgy!)
-  saveCatalog('orca-home')
+  saveCatalog('lany-home')
   if ('stream' in select) {
     throw new Error('select streams')
   }
   await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
-  expect([store.shouldRefresh(hostAgy!), store.shouldRefresh('orca-home')]).toEqual([true, false])
+  expect([store.shouldRefresh(hostAgy!), store.shouldRefresh('lany-home')]).toEqual([true, false])
 })
 
 it("selecting a WSL distro's account reads its agy login only as the switch needs", async () => {

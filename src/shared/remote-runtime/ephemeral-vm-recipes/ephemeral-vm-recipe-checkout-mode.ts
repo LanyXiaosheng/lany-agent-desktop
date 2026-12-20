@@ -1,14 +1,14 @@
 import { getEphemeralVmRecipeResultCheckoutMode } from './ephemeral-vm-recipes'
 import type { EphemeralVmRecipeResult } from './ephemeral-vm-recipes'
-import type { OrcaVmRecipe } from '../../workspace-setup/lany-yaml-hook-types'
+import type { LanyVmRecipe } from '../../workspace-setup/lany-yaml-hook-types'
 import { ephemeralVmFailure, type EphemeralVmFailure } from './ephemeral-vm-failure-copy'
 
-export function getEphemeralVmRecipeResultSchemaVersion(recipe: OrcaVmRecipe): 1 | 2 {
+export function getEphemeralVmRecipeResultSchemaVersion(recipe: LanyVmRecipe): 1 | 2 {
   return recipe.checkoutMode === 'provisioned-root' ? 2 : 1
 }
 
 export function getEphemeralVmRecipeCheckoutModeFailure(
-  recipe: OrcaVmRecipe,
+  recipe: LanyVmRecipe,
   result: EphemeralVmRecipeResult
 ): EphemeralVmFailure | null {
   const configuredMode = recipe.checkoutMode ?? 'lany-worktree'

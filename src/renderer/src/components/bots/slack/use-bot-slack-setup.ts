@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useBots } from '@/lib/bot-catalog'
 import { botSlackCalls } from '@/lib/bot-connector-host-calls'
-import { refreshBotHostOrcaAccount } from '@/lib/bot-host-lany-account'
+import { refreshBotHostLanyAccount } from '@/lib/bot-host-lany-account'
 import { openConnectorPageByDefault } from '@/lib/connector-page-browser-open'
 import type { ConnectorBrowser } from '@/lib/connector-page-browser-policy'
 import { refreshBotSlack, slackReturnUrl } from '@/lib/bot-slack-state'
@@ -136,7 +136,7 @@ export function useBotSlackSetup(
         return
       }
       if (sharedAccountId && result.error === CONNECT_ACCOUNT_CHANGED) {
-        void refreshBotHostOrcaAccount(bot.hostId, { fresh: true, signal: mount.admission.signal })
+        void refreshBotHostLanyAccount(bot.hostId, { fresh: true, signal: mount.admission.signal })
         setStep({ kind: 'token', reconnect: false, error: null })
         return
       }

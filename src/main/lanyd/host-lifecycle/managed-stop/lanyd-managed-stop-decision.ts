@@ -3,48 +3,48 @@ import { linkSync, rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { writeDurableSecureJsonFile } from '../../../../shared/secure-storage/secure-file'
 import {
-  OrcadManagedStopDecisionSchema,
-  OrcadManagedStopRequestSchema,
-  type OrcadManagedStopDecision,
-  type OrcadManagedStopRequest
+  LanydManagedStopDecisionSchema,
+  LanydManagedStopRequestSchema,
+  type LanydManagedStopDecision,
+  type LanydManagedStopRequest
 } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
-import { orcadStopReceiptPath, readOrcadStopReceipt } from './lanyd-completed-stop-receipt'
+import { lanydStopReceiptPath, readLanydStopReceipt } from './lanyd-completed-stop-receipt'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 
-type OrcadManagedStopDecisionValue = OrcadManagedStopDecision['decision']
+type LanydManagedStopDecisionValue = LanydManagedStopDecision['decision']
 
-export function readOrcadManagedStopDecision(
-  request: OrcadManagedStopRequest
-): OrcadManagedStopDecisionValue | null {
-  return readOrcadStopReceipt(request, 'decision', OrcadManagedStopDecisionSchema)?.decision ?? null
+export function readLanydManagedStopDecision(
+  request: LanydManagedStopRequest
+): LanydManagedStopDecisionValue | null {
+  return readLanydStopReceipt(request, 'decision', LanydManagedStopDecisionSchema)?.decision ?? null
 }
 
-export function claimOrcadManagedStopDecision(
-  input: OrcadManagedStopRequest,
-  decision: OrcadManagedStopDecisionValue
-): OrcadManagedStopDecisionValue
-export function claimOrcadManagedStopDecision(
-  input: OrcadManagedStopRequest,
-  decision: OrcadManagedStopDecisionValue,
+export function claimLanydManagedStopDecision(
+  input: LanydManagedStopRequest,
+  decision: LanydManagedStopDecisionValue
+): LanydManagedStopDecisionValue
+export function claimLanydManagedStopDecision(
+  input: LanydManagedStopRequest,
+  decision: LanydManagedStopDecisionValue,
   mayClaim: () => boolean
-): OrcadManagedStopDecisionValue | null
-export function claimOrcadManagedStopDecision(
-  input: OrcadManagedStopRequest,
-  decision: OrcadManagedStopDecisionValue,
+): LanydManagedStopDecisionValue | null
+export function claimLanydManagedStopDecision(
+  input: LanydManagedStopRequest,
+  decision: LanydManagedStopDecisionValue,
   mayClaim?: () => boolean
-): OrcadManagedStopDecisionValue | null {
-  const request = OrcadManagedStopRequestSchema.parse(input)
-  const path = orcadStopReceiptPath(request, 'decision')
+): LanydManagedStopDecisionValue | null {
+  const request = LanydManagedStopRequestSchema.parse(input)
+  const path = lanydStopReceiptPath(request, 'decision')
   const staged = `${path}.${process.pid}.${randomUUID()}.staged`
-  const record: OrcadManagedStopDecision = {
+  const record: LanydManagedStopDecision = {
     schemaVersion: 1,
-    kind: 'orcad_managed_stop_decision',
+    kind: 'lanyd_managed_stop_decision',
     request,
     decision
   }
   if (!writeDurableSecureJsonFile(staged, record)) {
     rmSync(staged, { force: true })
-    throw new Error('orcad_managed_stop_decision_permissions_unconfirmed')
+    throw new Error('lanyd_managed_stop_decision_permissions_unconfirmed')
   }
   try {
     const canClaim = mayClaim?.() ?? true
@@ -59,9 +59,9 @@ export function claimOrcadManagedStopDecision(
       }
     }
     // Expiration prevents a new claim. A committed decision still owns the stop.
-    const standing = readOrcadManagedStopDecision(request)
+    const standing = readLanydManagedStopDecision(request)
     if (!standing && canClaim) {
-      throw new Error('orcad_managed_stop_decision_unverifiable')
+      throw new Error('lanyd_managed_stop_decision_unverifiable')
     }
     return standing
   } finally {

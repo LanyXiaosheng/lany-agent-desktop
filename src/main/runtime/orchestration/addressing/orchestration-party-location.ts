@@ -1,7 +1,7 @@
 import type { OrchestrationPartyLocationResult } from '../../../../shared/orchestration/orchestration-caller-status'
 import {
-  parseOrcaSessionAddress,
-  type OrcaSessionId
+  parseLanySessionAddress,
+  type LanySessionId
 } from '../../../../shared/agent-session/identity/lany-session-address'
 import { isStructuredWorkerHandle } from '../../../../shared/orchestration/workers/structured-worker-handle'
 import type { OrchestrationDb } from '../db/orchestration-db'
@@ -42,8 +42,8 @@ export function locateOrchestrationParty(
     }
     throw error
   }
-  if (party.orcaSessionId) {
-    return locateSession(party.orcaSessionId, deps.records)
+  if (party.lanySessionId) {
+    return locateSession(party.lanySessionId, deps.records)
   }
   return party.terminalHandle
     ? locateTerminal(party.terminalHandle, deps, messageIds)
@@ -83,7 +83,7 @@ function locateDispatchAssignee(
     if (
       !remoteHandle ||
       isStructuredWorkerHandle(remoteHandle) ||
-      parseOrcaSessionAddress(remoteHandle)
+      parseLanySessionAddress(remoteHandle)
     ) {
       return {
         location: null,
@@ -102,8 +102,8 @@ function locateDispatchAssignee(
       }
     }
   }
-  if (dispatch?.assignee_orca_session_id) {
-    return locateSession(dispatch.assignee_orca_session_id, deps.records)
+  if (dispatch?.assignee_lany_session_id) {
+    return locateSession(dispatch.assignee_lany_session_id, deps.records)
   }
   const remote = dispatch ? undefined : deps.db?.getRemoteDispatchAttachment(dispatchId)
   const paneKey = dispatch?.assignee_pane_key ?? remote?.pane_key
@@ -137,7 +137,7 @@ function startingWorkerHandle(dispatchId: string, db: OrchestrationDb | null): s
 }
 
 function locateSession(
-  orcaSessionId: OrcaSessionId,
+  lanySessionId: LanySessionId,
   records: AgentSessionRecordReader | null
 ): OrchestrationPartyLocationResult {
   if (!records) {
@@ -145,13 +145,13 @@ function locateSession(
   }
   let record
   try {
-    if (records.isSessionUnreadable?.(orcaSessionId)) {
+    if (records.isSessionUnreadable?.(lanySessionId)) {
       return { location: null }
     }
-    if (!records.getRecord(orcaSessionId)) {
+    if (!records.getRecord(lanySessionId)) {
       return { location: null, lost: 'chat' }
     }
-    record = lineageLiveSession(records, orcaSessionId)
+    record = lineageLiveSession(records, lanySessionId)
   } catch {
     return { location: null }
   }

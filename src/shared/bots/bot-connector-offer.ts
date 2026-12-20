@@ -11,10 +11,10 @@ import { botLinearWorkspaces, botSlackApps, type Bot } from '../bot-types'
 import { googleBotAsk, type GoogleBotConnectState } from '../google/google-bot-connect-state'
 import { CONNECTOR_OFFER_NO_DIRECTIONS } from './connector-offer-directions'
 import {
-  orcaCloudNeedsSignIn,
+  lanyCloudNeedsSignIn,
   serverSignInSteps,
   thisHost,
-  type OrcaSignInServer
+  type LanySignInServer
 } from './host-lany-sign-in'
 
 export const CONNECTOR_OFFER_SOURCES = ['slack', 'linear', 'github', 'google'] as const
@@ -65,7 +65,7 @@ function signInWhat(source: OfferSource): string {
 export function connectorOfferText(
   offer: ConnectorOffer,
   botName: string,
-  server?: OrcaSignInServer
+  server?: LanySignInServer
 ): string {
   if (offer.signIn || offer.source === 'webhook') {
     const steps = serverSignInSteps(server, botName, 'owner')
@@ -84,7 +84,7 @@ export function connectorOfferText(
 export function connectorOfferBody(
   offer: ConnectorOffer,
   botName: string,
-  server?: OrcaSignInServer
+  server?: LanySignInServer
 ): AgentJournalPlainStatusItem & { connectorOffer: ConnectorOffer } {
   return {
     kind: 'status',
@@ -132,9 +132,9 @@ export function signInOfferReply(
   source: OfferSource,
   /** The host's link to Lany Agent Cloud (ConnectorCloudStatus); undefined without Lany Agent Cloud. */
   status: string | undefined,
-  server?: OrcaSignInServer
+  server?: LanySignInServer
 ): { offered: boolean; message: string } | null {
-  const signedOut = orcaCloudNeedsSignIn(status)
+  const signedOut = lanyCloudNeedsSignIn(status)
   if (source === 'google' || (source !== 'webhook' && !(signedOut && connected(bot, source)))) {
     return null
   }

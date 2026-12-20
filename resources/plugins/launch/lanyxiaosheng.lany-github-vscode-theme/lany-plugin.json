@@ -1,13 +1,13 @@
 {
   "manifestVersion": 2,
   "id": "lany-github-vscode-theme",
-  "publisher": "stablyai",
-  "name": "GitHub Themes for Orca",
+  "publisher": "lanyxiaosheng",
+  "name": "GitHub Themes for Lany",
   "version": "1.0.0",
   "execution": "data",
   "description": "GitHub's own VS Code themes: Light Default, Dark Default, Dark Dimmed and the high-contrast variants.",
   "license": "MIT",
-  "repository": "https://github.com/stablyai/orca-plugins/tree/main/plugins/github-vscode-theme",
+  "repository": "https://github.com/LanyXiaosheng/lany-plugins/tree/main/plugins/github-vscode-theme",
   "engines": {
     "lany": ">=1.4.245"
   },

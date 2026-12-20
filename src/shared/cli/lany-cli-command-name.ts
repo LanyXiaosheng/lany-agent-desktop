@@ -1,6 +1,6 @@
 import { getAppEnvironment, hasAppEnvironment } from '../app-lifecycle/app-environment'
 
-export function getOrcaCliCommandNameForPlatform(platform: NodeJS.Platform): string {
+export function getLanyCliCommandNameForPlatform(platform: NodeJS.Platform): string {
   if (platform === 'linux') {
     return 'lany-ide'
   }
@@ -10,8 +10,8 @@ export function getOrcaCliCommandNameForPlatform(platform: NodeJS.Platform): str
   return 'lany'
 }
 
-/** The GNOME-conflict `lany-ide` rename is desktop-only: SSH relays and headless Lany Agent servers put plain `orca` on PATH. */
-export function skipsLinuxOrcaCliRename(isRemote: boolean | undefined): boolean {
+/** The GNOME-conflict `lany-ide` rename is desktop-only: SSH relays and headless Lany Agent servers put plain `lany` on PATH. */
+export function skipsLinuxLanyCliRename(isRemote: boolean | undefined): boolean {
   if (isRemote) {
     return true
   }

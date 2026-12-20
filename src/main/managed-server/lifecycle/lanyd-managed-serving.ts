@@ -1,36 +1,36 @@
 // Restart only proven-stopped slots; unverifiable serving state never proves terminal exit.
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { orcadBoundPort } from './lanyd-managed-bound-port'
-import { managedOrcadSlot } from './lanyd-managed-runtime-context'
-import { resolveOrcadRemoteContext } from '../install/lanyd-remote-context'
-import type { OrcadHostTransport } from '../install/lanyd-host-transport'
+import { lanydBoundPort } from './lanyd-managed-bound-port'
+import { managedLanydSlot } from './lanyd-managed-runtime-context'
+import { resolveLanydRemoteContext } from '../install/lanyd-remote-context'
+import type { LanydHostTransport } from '../install/lanyd-host-transport'
 import {
-  getManagedOrcadCrashLoopBrake,
-  wakeManagedOrcadUnlessCrashLooping
+  getManagedLanydCrashLoopBrake,
+  wakeManagedLanydUnlessCrashLooping
 } from './lanyd-managed-crash-loop'
-import { getManagedOrcadStartListener } from './lanyd-managed-start-listener'
-import { onForgetManagedOrcadAutomaticFailures } from './lanyd-managed-loaded-state'
+import { getManagedLanydStartListener } from './lanyd-managed-start-listener'
+import { onForgetManagedLanydAutomaticFailures } from './lanyd-managed-loaded-state'
 
-export type OrcadManagedServing =
+export type LanydManagedServing =
   | { state: 'serving' }
   /** Forwards must follow the restarted server's bound port. */
   | { state: 'started'; boundPort: number | null }
   | { state: 'unverifiable'; detail: string }
 
-export type OrcadManagedServingInput = {
+export type LanydManagedServingInput = {
   environment: KnownRuntimeEnvironment
   target: SshTarget
-  connection: OrcadHostTransport
+  connection: LanydHostTransport
   remotePort: number
   probe: (environment: KnownRuntimeEnvironment, timeoutMs: number) => Promise<boolean>
   answeredAt?: (environmentId: string) => number | null
 }
 
-export const MANAGED_ORCAD_FENCED_DETAIL =
+export const MANAGED_LANYD_FENCED_DETAIL =
   'An update, rollback or recovery holds this host; it was not started.'
 
-export const MANAGED_ORCAD_NOT_ACTIVATED_DETAIL =
+export const MANAGED_LANYD_NOT_ACTIVATED_DETAIL =
   'This host has no activated Lany Agent server to start.'
 
 const PROBE_TIMEOUT_MS = 5_000
@@ -39,9 +39,9 @@ const VERDICT_REUSE_MS = 5_000
 // Recent control-socket pongs prove serving; stop/reboot/rebind closes that socket.
 const LIVE_ANSWER_PROOF_MS = 20_000
 
-type ServingTransport = { connection: OrcadHostTransport; generation: number; remotePort: number }
+type ServingTransport = { connection: LanydHostTransport; generation: number; remotePort: number }
 // Reconnected transports need fresh checks instead of inheriting dropped-connection failures.
-type ServingCheck = ServingTransport & { check: Promise<OrcadManagedServing>; settledAt?: number }
+type ServingCheck = ServingTransport & { check: Promise<LanydManagedServing>; settledAt?: number }
 const checks = new Map<string, ServingCheck>()
 
 function sameTransport(a: ServingTransport, b: ServingTransport): boolean {
@@ -49,10 +49,10 @@ function sameTransport(a: ServingTransport, b: ServingTransport): boolean {
     a.connection === b.connection && a.generation === b.generation && a.remotePort === b.remotePort
   )
 }
-export function ensureManagedOrcadServing(
-  input: OrcadManagedServingInput,
+export function ensureManagedLanydServing(
+  input: LanydManagedServingInput,
   now: () => number = Date.now
-): Promise<OrcadManagedServing> {
+): Promise<LanydManagedServing> {
   const id = input.environment.id
   const transport: ServingTransport = {
     connection: input.connection,
@@ -76,7 +76,7 @@ export function ensureManagedOrcadServing(
     answerAge >= 0 &&
     answerAge < LIVE_ANSWER_PROOF_MS
   ) {
-    getManagedOrcadCrashLoopBrake().noteServing(id, answeredAt)
+    getManagedLanydCrashLoopBrake().noteServing(id, answeredAt)
     return Promise.resolve({ state: 'serving' })
   }
   const next: ServingCheck = { ...transport, check: checkAndStart(input) }
@@ -93,43 +93,43 @@ export function ensureManagedOrcadServing(
 }
 
 /** An explicit Connect must not reuse a cached verdict from before it. */
-export function forgetManagedOrcadServingVerdict(environmentId: string): void {
+export function forgetManagedLanydServingVerdict(environmentId: string): void {
   checks.delete(environmentId)
 }
 
-onForgetManagedOrcadAutomaticFailures((_userDataPath, environmentId) =>
-  forgetManagedOrcadServingVerdict(environmentId)
+onForgetManagedLanydAutomaticFailures((_userDataPath, environmentId) =>
+  forgetManagedLanydServingVerdict(environmentId)
 )
 
-async function checkAndStart(input: OrcadManagedServingInput): Promise<OrcadManagedServing> {
+async function checkAndStart(input: LanydManagedServingInput): Promise<LanydManagedServing> {
   if (await input.probe(input.environment, PROBE_TIMEOUT_MS)) {
-    getManagedOrcadCrashLoopBrake().noteServing(input.environment.id)
+    getManagedLanydCrashLoopBrake().noteServing(input.environment.id)
     return { state: 'serving' }
   }
   let starting = false
   // Braked hosts publish why they were not started.
-  const braked = getManagedOrcadCrashLoopBrake().engaged(input.environment.id)
+  const braked = getManagedLanydCrashLoopBrake().engaged(input.environment.id)
   const serving = await wakeIfStopped(input, () => {
     starting = true
-    getManagedOrcadStartListener()?.starting(input.target)
+    getManagedLanydStartListener()?.starting(input.target)
   })
   if (starting || braked) {
-    getManagedOrcadStartListener()?.settled(input.target, input.environment.id, serving)
+    getManagedLanydStartListener()?.settled(input.target, input.environment.id, serving)
   }
   return serving
 }
 
 async function wakeIfStopped(
-  input: OrcadManagedServingInput,
+  input: LanydManagedServingInput,
   onStarting: () => void
-): Promise<OrcadManagedServing> {
+): Promise<LanydManagedServing> {
   const label = input.target.label
   try {
-    const context = await resolveOrcadRemoteContext(input.target, input.connection)
-    const wake = await wakeManagedOrcadUnlessCrashLooping(
+    const context = await resolveLanydRemoteContext(input.target, input.connection)
+    const wake = await wakeManagedLanydUnlessCrashLooping(
       input.environment.id,
       label,
-      managedOrcadSlot(context, input.remotePort),
+      managedLanydSlot(context, input.remotePort),
       onStarting
     )
     if (wake.outcome === 'crash-loop') {
@@ -141,13 +141,13 @@ async function wakeIfStopped(
         ? `it had stopped after idling at ${idle.stoppedAt}`
         : 'it had stopped without an idle-stop record (crash, signal or host restart)'
       console.info(`[ssh] Started the managed Lany Agent server on ${label}; ${cause}.`)
-      return { state: 'started', boundPort: orcadBoundPort(wake.readiness) }
+      return { state: 'started', boundPort: lanydBoundPort(wake.readiness) }
     }
     // A live unanswered process may still be starting; never restart it.
     if (wake.outcome === 'serving') {
       // A live PID alone does not prove the server answers.
       if (await input.probe(input.environment, PROBE_TIMEOUT_MS)) {
-        getManagedOrcadCrashLoopBrake().noteServing(input.environment.id)
+        getManagedLanydCrashLoopBrake().noteServing(input.environment.id)
         return { state: 'serving' }
       }
       const detail = 'This host’s Lany Agent server process is live but is not answering.'
@@ -166,9 +166,9 @@ async function wakeIfStopped(
 function wakeRefusal(outcome: 'not-activated' | 'unverifiable' | 'fenced'): string {
   switch (outcome) {
     case 'fenced':
-      return MANAGED_ORCAD_FENCED_DETAIL
+      return MANAGED_LANYD_FENCED_DETAIL
     case 'not-activated':
-      return MANAGED_ORCAD_NOT_ACTIVATED_DETAIL
+      return MANAGED_LANYD_NOT_ACTIVATED_DETAIL
     case 'unverifiable':
       return 'Whether the server process is still running could not be proven, so it was not started.'
   }

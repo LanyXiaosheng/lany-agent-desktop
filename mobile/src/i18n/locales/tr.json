@@ -91,7 +91,7 @@
       "showDetails": "Ayrıntıları göster",
       "loading": "Ajan oturumları yükleniyor…",
       "showAllAgents": "Tüm ajanları göster",
-      "needsNewerOrca": "Ajan oturum geçmişi için daha yeni bir sürüm gerekiyor."
+      "needsNewerLany": "Ajan oturum geçmişi için daha yeni bir sürüm gerekiyor."
     },
     "resumeTarget": {
       "differentHost": "Bu oturum farklı bir sunucuya ait. Devam ettirmek için aynı sunucuda bir çalışma alanı açın.",
@@ -188,7 +188,7 @@
       "openSettings": "Ayarları Aç",
       "pairingFailed": "Eşleştirme yapılamadı: {{error}}",
       "pasteCodeMessage": "Bilgisayarınızda QR kodunun altında gösterilen kodu kopyalayın.",
-      "pasteCodePlaceholder": "orca://pair?code=... veya kodu yapıştırın",
+      "pasteCodePlaceholder": "lany://pair?code=... veya kodu yapıştırın",
       "pasteCodeTitle": "Eşleştirme kodunu yapıştır",
       "runtimeAccessLink": "Bu bağlantı başka bir Lany Agent uygulaması için. Bilgisayarınızda Ayarlar → Mobil bölümündeki kodu tarayın veya sunucunuzda lany pair --mobile komutunu çalıştırın.",
       "couldNotPair": "Eşleştirilemedi",
@@ -598,7 +598,7 @@
       "greenLead": "CI başarılı:",
       "at": "commit"
     },
-    "orcaStop": {
+    "lanyStop": {
       "canContinue": "Bu konuşmada devam edebilirsiniz.",
       "crash": "Bu yanıt hazırlanırken {{machine}} üzerindeki Lany Agent beklenmedik biçimde durdu.",
       "quit": "Bu yanıt hazırlanırken {{machine}} üzerindeki Lany Agent kapatıldı.",
@@ -767,7 +767,7 @@
       "notReportedMarker": "Bildirilmedi",
       "moreModels": "Daha fazla model",
       "fewerModels": "Daha az model",
-      "permissionModesNeedNewerOrca": "Buradaki tüm sohbetler aynı izinleri kullanır. Her sohbet için mod seçmek daha yeni bir sürüm gerektirir.",
+      "permissionModesNeedNewerLany": "Buradaki tüm sohbetler aynı izinleri kullanır. Her sohbet için mod seçmek daha yeni bir sürüm gerektirir.",
       "legacyTag": "Eski"
     },
     "stopButton": {
@@ -1055,8 +1055,8 @@
         "tools_one": "{{count}} araç",
         "tools_other": "{{count}} araç",
         "waitingForSignIn": "Oturum açılması bekleniyor…",
-        "orcaRemoved": "Kaldırıldı: sonraki mesajda yeniden başlar",
-        "orcaChanged": "Değiştirildi: sonraki mesajda yeniden başlar"
+        "lanyRemoved": "Kaldırıldı: sonraki mesajda yeniden başlar",
+        "lanyChanged": "Değiştirildi: sonraki mesajda yeniden başlar"
       },
       "source": {
         "project": "Proje",
@@ -1094,7 +1094,7 @@
       "pasteHint": "Tarayıcı yüklenmeyen bir sayfaya yönlendiğinde adresi kopyalayıp buraya yapıştırın.",
       "manage": "MCP sunucularını yönet",
       "stillFailing": "Yeniden bağlandıktan sonra hâlâ başarısız.",
-      "needsNewerOrca": "MCP sunucularını burada yönetmek için {{host}} üzerindeki Lany Agent'i güncelleyin.",
+      "needsNewerLany": "MCP sunucularını burada yönetmek için {{host}} üzerindeki Lany Agent'i güncelleyin.",
       "pasteHintCopyLink": "Tarayıcı otomatik olarak açılamadı. “Bağlantıyı kopyala” düğmesine dokunun, bağlantıyı tarayıcınızda açın, ardından son adresi buraya yapıştırın."
     },
     "restartNote": {
@@ -1904,7 +1904,7 @@
       "connectTitle": "Jira hesabını bağla",
       "connectMessage": "Sana atanan Jira kayıtlarına göz at ve doğrudan Görevler’den çalışmaya başla.",
       "connect": "Jira’yı bağla",
-      "needsNewerOrca": "Jira için daha yeni bir sürüm gerekiyor."
+      "needsNewerLany": "Jira için daha yeni bir sürüm gerekiyor."
     },
     "markdownBlocks": {
       "copyCode": "Kodu kopyala",
@@ -1957,7 +1957,7 @@
       "loadingProjects": "Projeler yükleniyor…",
       "newWorkspace": "Yeni çalışma alanı",
       "create": "Oluştur",
-      "branchChoiceNeedsNewerOrca": "Dal seçmek daha yeni bir sürüm gerektirir.",
+      "branchChoiceNeedsNewerLany": "Dal seçmek daha yeni bir sürüm gerektirir.",
       "noProjectsYet": "Henüz proje yok"
     },
     "newWorktreeModal": {
@@ -2826,7 +2826,7 @@
       "downloading": "İndiriliyor: {{bytes}} / {{total}}",
       "loadFailed": "Medya yüklenemedi",
       "loading": "Medya yükleniyor…",
-      "needsNewerOrca": "Medya önizlemesi daha yeni bir sürüm gerektirir.",
+      "needsNewerLany": "Medya önizlemesi daha yeni bir sürüm gerektirir.",
       "updateRequired": "Bu çalışma alanındaki medyaları oynatmak için Lany Agent Mobile'ı güncelleyin",
       "unsupportedCodec": "Bu medya dosyası oynatılamıyor. Codec'i bu cihazda desteklenmiyor olabilir.",
       "changed": "Dosya indirme sırasında değişti. Önizlemeyi yeniden deneyin"
@@ -2898,7 +2898,7 @@
       "openFailed": "Bu PDF açılamadı",
       "opening": "PDF açılıyor…",
       "updateRequired": "PDF'leri açmak için Lany Agent Mobile'ı güncelleyin",
-      "needsNewerOrca": "PDF açmak daha yeni bir sürüm gerektirir.",
+      "needsNewerLany": "PDF açmak daha yeni bir sürüm gerektirir.",
       "noViewer": "Bu telefonda PDF açabilen bir uygulama yok"
     },
     "documentPreview": {
@@ -2906,7 +2906,7 @@
       "updateRequired": "Office belgelerini açmak için Lany Agent Mobile'ı güncelleyin",
       "opening": "Belge açılıyor…",
       "open": "Belgeyi aç",
-      "needsNewerOrca": "Office belgelerini açmak daha yeni bir sürüm gerektirir.",
+      "needsNewerLany": "Office belgelerini açmak daha yeni bir sürüm gerektirir.",
       "noViewer": "Bu telefonda bu belgeyi açabilen bir uygulama yok",
       "tooLarge": "256 MB’tan büyük dosyalar telefonda açılamaz",
       "attachmentNeedsUpdate": "Sohbet eklerini başka bir uygulamada açmak için Lany Agent Mobile'ı güncelleyin."
@@ -2953,7 +2953,7 @@
       "showFor": "Otomasyonları gösterilecek masaüstü",
       "toggleFailed": "{{name}} güncellenemedi",
       "pairComputer": "Otomasyonları görüntülemek ve çalıştırmak için bir masaüstü bilgisayarla eşleştirin.",
-      "needsNewerOrca": "Otomasyonlar için daha yeni bir sürüm gerekiyor.",
+      "needsNewerLany": "Otomasyonlar için daha yeni bir sürüm gerekiyor.",
       "loading": "Otomasyonlar yükleniyor…"
     },
     "listFooter": {
@@ -3028,7 +3028,7 @@
         "items_other": "{{count}} öğe"
       },
       "pairComputer": "Botları burada görmek için bir bilgisayarı eşleştirin.",
-      "needsNewerOrca": "Botlar için daha yeni bir sürüm gerekiyor.",
+      "needsNewerLany": "Botlar için daha yeni bir sürüm gerekiyor.",
       "search": "Botlarda ara",
       "filterNeedsYou": "Yalnızca sizi bekleyenler",
       "filterPaused": "Duraklatılanlar",
@@ -3086,7 +3086,7 @@
       "updateStepsServiceManager": "Paket yöneticisi veya hizmet yöneticisiyle güncelleyin.",
       "updateStepsSourceCheckout": "Kaynak kodun bulunduğu Git çalışma kopyasından güncelleyin.",
       "updateStepsServer": "Sunucuda Lany Agent’i güncelleyip yeniden başlatın.",
-      "orcaVersion": "Lany Agent sürümü",
+      "lanyVersion": "Lany Agent sürümü",
       "computerNotFound": "Bu bilgisayar bu telefonda bulunmuyor.",
       "editComputer": "Sunucuyu düzenle",
       "removeComputer": "Sunucuyu kaldır",
@@ -3116,17 +3116,17 @@
       "title": "Güncellemeler",
       "updateAll": "Tümünü güncelle",
       "doneNote": "Güncellenen satırlar, bu ekranı bir sonraki açışınızda listeden kalkar.",
-      "orca": "Lany Agent",
+      "lany": "Lany Agent",
       "updatingTo": "{{version}} sürümüne güncelleniyor…",
       "hide": "Gizle",
       "version": "Sürüm",
-      "updateOrca": "Lany Agent'i güncelle",
+      "updateLany": "Lany Agent'i güncelle",
       "restarting": "{{host}} üzerinde Lany Agent yeniden başlatılıyor…",
       "notBack": "{{host}} henüz yeniden bağlanmadı",
       "mayStillInstall": "Kurulum hâlâ sürüyor olabilir.",
       "checkAgain": "Yeniden kontrol et",
       "couldntUpdate": "Güncellenemedi",
-      "restartOrca": "Lany Agent'i yeniden başlat",
+      "restartLany": "Lany Agent'i yeniden başlat",
       "downloading": "İndiriliyor",
       "percent": "%{{percent}}",
       "download": "İndir",
@@ -3945,7 +3945,7 @@
     },
     "contentRow": {
       "dismissCreationWarning": "Çalışma alanı oluşturma uyarısını kapat",
-      "setupNeedsNewerOrca": "Kurulum onaylandı. Burada çalıştırmak daha yeni bir sürüm gerektirir.",
+      "setupNeedsNewerLany": "Kurulum onaylandı. Burada çalıştırmak daha yeni bir sürüm gerektirir.",
       "dismissSetupUpdateNotice": "Güncelleme bildirimini kapat"
     },
     "diffLineRow": {
@@ -3964,7 +3964,7 @@
       "reviewNotesLoadFailed": "İnceleme notları yüklenemedi",
       "commitLoadFailed": "Bu commit yüklenemedi",
       "commitDiffUnavailable": "Commit diff’i kullanılamıyor",
-      "needsNewerOrca": "İnceleme için daha yeni bir sürüm gerekiyor."
+      "needsNewerLany": "İnceleme için daha yeni bir sürüm gerekiyor."
     },
     "diffReviewQueue": {
       "committedOnBranch": "Branch'te commit'lendi",
@@ -4284,7 +4284,7 @@
       "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "Kaydetmek için çok uzun.",
       "terminalCommand": "Terminal Komutu",
-      "longerPromptsNeedNewerOrca": "Bu bilgisayar için çok uzun. Daha uzun istemler daha yeni bir sürüm gerektirir."
+      "longerPromptsNeedNewerLany": "Bu bilgisayar için çok uzun. Daha uzun istemler daha yeni bir sürüm gerektirir."
     },
     "quickCommandLaunch": {
       "defaultLabel": "Hızlı komut",
@@ -4572,7 +4572,7 @@
       "cannotRunHere": "Lany Agent bu ajanı burada bir sohbette çalıştıramıyor.",
       "capacity": "Bu sohbeti çalıştıran bilgisayardaki Lany Agent istek sınırına ulaştı. O bilgisayarda Lany Agent'i güncelleyip yeniden deneyin.",
       "chatNotFound": "Lany Agent'te bu sohbet bulunamadı.",
-      "chatSavedByNewerOrca": "Bu sohbet daha yeni bir Lany Agent sürümüyle kaydedilmiş.",
+      "chatSavedByNewerLany": "Bu sohbet daha yeni bir Lany Agent sürümüyle kaydedilmiş.",
       "clearAfterAnswer": "Ajanın sorusuna veya onay isteğine yanıt verin, ardından /clear komutunu çalıştırın.",
       "clearAfterRetry": "Önceki mesajınızı yeniden göndermeyi deneyin, ardından /clear komutunu çalıştırın.",
       "clearAfterSending": "Önceki mesajınız hâlâ gönderiliyor. Gönderildikten sonra /clear komutunu çalıştırın.",
@@ -4623,7 +4623,7 @@
       "restartFailed": "Ajan yeniden başlatılamadı.",
       "runClearWhenDone": "Tamamlandığında /clear komutunu çalıştırın.",
       "runCompactWhenDone": "Tamamlandığında /compact komutunu çalıştırın.",
-      "savedByNewerOrca": "Sohbetler daha yeni bir Lany Agent sürümüyle kaydedildi.",
+      "savedByNewerLany": "Sohbetler daha yeni bir Lany Agent sürümüyle kaydedildi.",
       "sendOutcomeLost": "Lany Agent mesajınızın ajana ulaştığını doğrulayamadı. Sohbeti kontrol edip gerekirse yeniden gönderin.",
       "settleEarlierMessage": "Önceki mesajınızın iletilmesini bekleyin veya yeniden deneyin.",
       "shortenMessage": "Kısaltın veya bölün, ardından yeniden gönderin.",
@@ -4636,8 +4636,8 @@
       "turnActive": "Ajan hâlâ yanıt veriyor.",
       "unreachable": "Lany Agent ajana ulaşamadı.",
       "unsupported": "Bu işlem, sohbetin çalıştığı bilgisayarda daha yeni bir Lany Agent sürümü gerektiriyor. Oradaki Lany Agent'i güncelleyip tekrar deneyin.",
-      "updateOrcaToKeepUsing": "Kullanmaya devam etmek için Lany Agent'i güncelleyin.",
-      "updateOrcaToOpenChat": "Açmak için Lany Agent'i güncelleyin.",
+      "updateLanyToKeepUsing": "Kullanmaya devam etmek için Lany Agent'i güncelleyin.",
+      "updateLanyToOpenChat": "Açmak için Lany Agent'i güncelleyin.",
       "waitForBackgroundTasks": "Arka plan görevlerinin tamamlanmasını bekleyin.",
       "waitForCommand": "/compact veya /clear işleminin tamamlanmasını bekleyin.",
       "waitForStart": "Ajanın başlatılmasının tamamlanmasını bekleyin.",
@@ -4738,7 +4738,7 @@
       "asks": "Sorular",
       "allowTool": "{{tool}} aracına izin verilsin mi?"
     },
-    "orcaCommands": {
+    "lanyCommands": {
       "desktopOnly": "Masaüstü uygulamasında kullanılabilir"
     },
     "browserProfile": {
@@ -4771,7 +4771,7 @@
       "outsideWorkspace": "Bu dosya çalışma alanının dışında. Görüntülemek için masaüstü uygulamasında açın."
     },
     "linkActionSheet": {
-      "openInOrca": "Lany Agent tarayıcısında aç",
+      "openInLany": "Lany Agent tarayıcısında aç",
       "openInBrowser": "Sistem tarayıcısında aç",
       "copyLink": "Bağlantıyı kopyala"
     },
@@ -4968,7 +4968,7 @@
       "loadFailed": "İletim ayarları yüklenemedi. Yeniden denemek için bu ekranı tekrar açın.",
       "saveFailed": "İletim ayarları kaydedilemedi. Yeniden deneyin.",
       "updateDesktopHint": "Bu telefonda bildirim almak için güncel bir sunucuyla eşleştirin.",
-      "needsNewerOrca": "Bu telefondaki bildirimler daha yeni bir sürüm gerektirir."
+      "needsNewerLany": "Bu telefondaki bildirimler daha yeni bir sürüm gerektirir."
     },
     "notificationDisplayTest": {
       "accepted": "Lany Agent'in anlık bildirim hizmeti tarafından kabul edildi. Bildirimin gelip gelmediğini kontrol edin.",
@@ -4994,7 +4994,7 @@
       "noToken": "Bu telefonda kullanılabilir anlık bildirim belirteci yok.",
       "registrationPending": "Bu masaüstünde anlık bildirim kaydı henüz hazır değil. Kısa süre sonra tekrar deneyin.",
       "liveFallbackScheduled": "{{reason}} Yerel test planlandı. Bildirimi kontrol edin. Lany Agent çalışır ve bağlı durumdayken canlı uyarılar alınabilir.",
-      "needsNewerOrca": "Anlık bildirimler daha yeni bir sürüm gerektirir."
+      "needsNewerLany": "Anlık bildirimler daha yeni bir sürüm gerektirir."
     },
     "notificationSettingsScreen": {
       "description": "Bir ajan sizden yanıt beklediğinde veya bir görevi tamamladığında bu cihazda bildirim alın.",
@@ -5234,7 +5234,7 @@
       "regenerateHint": "Yeniden oluşturmak için mesajı temizleyin.",
       "reconnectingToComputer": "Yeniden bağlanılıyor…",
       "noChanges": "Değişiklik yok",
-      "stageAllNeedsNewerOrca": "Tüm değişiklikleri hazırlamak için daha yeni bir sürüm gerekiyor. Hiçbir şey hazırlanmadı."
+      "stageAllNeedsNewerLany": "Tüm değişiklikleri hazırlamak için daha yeni bir sürüm gerekiyor. Hiçbir şey hazırlanmadı."
     },
     "createPrAction": {
       "checkingStatus": "İnceleme durumu kontrol ediliyor…",
@@ -5373,7 +5373,7 @@
     },
     "loaders": {
       "loadFailed": "Kaynak kontrolü yüklenemedi",
-      "needsNewerOrca": "Kaynak kontrolü için daha yeni bir sürüm gerekiyor."
+      "needsNewerLany": "Kaynak kontrolü için daha yeni bir sürüm gerekiyor."
     },
     "modals": {
       "discardButton": "At",
@@ -5901,7 +5901,7 @@
     },
     "listSurface": {
       "connectLinearButton": "Linear'ı bağla",
-      "needsNewerOrca": "Görevler için daha yeni bir sürüm gerekiyor.",
+      "needsNewerLany": "Görevler için daha yeni bir sürüm gerekiyor.",
       "connectLinearMessage": "Doğrudan Görevler bölümünden size atanan Linear sorunlarına göz atın ve üzerlerinde çalışmaya başlayın.",
       "connectLinearTitle": "Linear hesabınızı bağlayın",
       "jiraStatusFailed": "Jira durumu okunamadı"
@@ -6020,11 +6020,11 @@
       "projectSubtitle": "GitHub Projesi · {{repository}}{{itemNumber}}",
       "pullRequest": "Pull request",
       "reopenItem": "Öğeyi yeniden aç",
-      "repositoryNotInOrca": "Repository Lany Agent'te değil",
+      "repositoryNotInLany": "Repository Lany Agent'te değil",
       "status": "Durum",
       "type": "Tür",
       "workspaceCreationRequirement": "Çalışma alanları yalnızca GitHub sorunlarından ve pull request'lerinden oluşturulabilir.",
-      "notInOrca": "Lany Agent'te değil",
+      "notInLany": "Lany Agent'te değil",
       "cloneTo": "{{host}} üzerine klonla",
       "chooseItsFolder": "Klasörünü seç…"
     },
@@ -6307,7 +6307,7 @@
       "updateHost": "Mobilde Jira’ya göz atmak için bu ana makinede Lany Agent’i güncelleyin."
     },
     "github": {
-      "needsNewerOrca": "GitHub öğelerini düzenlemek için daha yeni bir sürüm gerekiyor.",
+      "needsNewerLany": "GitHub öğelerini düzenlemek için daha yeni bir sürüm gerekiyor.",
       "repositoryServer": "bu depoyu çalıştıran sunucu"
     },
     "trackerAccount": {
@@ -6741,8 +6741,8 @@
       "reset": "Sıfırla",
       "done": "Tamam",
       "noMatchingRuns": "Eşleşen çalıştırma yok",
-      "needsNewerOrca": "Otomasyonları burada çalıştırmak için gerekli",
-      "agentVerificationNeedsNewerOrca": "Bu projenin ajanlarını denetlemek daha yeni bir sürüm gerektirir.",
+      "needsNewerLany": "Otomasyonları burada çalıştırmak için gerekli",
+      "agentVerificationNeedsNewerLany": "Bu projenin ajanlarını denetlemek daha yeni bir sürüm gerektirir.",
       "once": "Bir kez"
     },
     "orphanIssues": {
@@ -7142,7 +7142,7 @@
       "reorder": "Yeniden sırala…"
     },
     "list": {
-      "updateOrcaOn": "{{host}} üzerindeki Lany Agent'i güncelle",
+      "updateLanyOn": "{{host}} üzerindeki Lany Agent'i güncelle",
       "cantReach": "{{host}} yanıt vermiyor. Yeniden bağlandığında botları görünür.",
       "waitingFor": "{{host}} bekleniyor…",
       "notConnected": "{{host}} bağlı değil. Bilgisayarınızda kontrol edin.",
@@ -7365,8 +7365,8 @@
       "postAs": {
         "title": "Şu adla yayımla",
         "changeOn": "{{host}} üzerinde değiştir",
-        "orcaUser": "Lany Agent kullanıcısı",
-        "viaOrca": "{{name}} (Lany Agent aracılığıyla)",
+        "lanyUser": "Lany Agent kullanıcısı",
+        "viaLany": "{{name}} (Lany Agent aracılığıyla)",
         "sample": "Ardından yayına alın",
         "linePlain": "Lany Agent’ten bir Slack ileti dizisini yanıtladığınızda {{name}} olarak paylaşılır.",
         "approve": "Slack’te onayla",
@@ -7680,8 +7680,8 @@
         "description": "{{bot}} botunun Gmail, Takvim ve Drive hesaplarınıza nasıl giriş yapacağını seçin.",
         "self": "Kendi sunucunuzda",
         "selfNote": "Kendi Google uygulamanız.",
-        "orca": "Lany Agent’te barındırılıyor",
-        "orcaNote": "Google ile oturum açın.",
+        "lany": "Lany Agent’te barındırılıyor",
+        "lanyNote": "Google ile oturum açın.",
         "soon": "Yakında"
       },
       "importFromTeam": "Ekibinizin kurulum dosyasını içe aktarın",
@@ -7771,11 +7771,11 @@
       "unreachableSingle": "{{name}} ile bağlantı kurulamadı. Orada Lany Agent’in çalıştığından emin olun ve yeniden deneyin.",
       "workspaceUnavailable": "Bu sohbetin çalışma alanı artık {{name}} üzerinde kullanılamıyor.",
       "workspaceUnavailableUnnamed": "Bu sohbetin çalışma alanı artık bilgisayarınızda kullanılamıyor.",
-      "updateOrca": "Lany Agent’i güncelle",
+      "updateLany": "Lany Agent’i güncelle",
       "openRequestFailed": "İstek açılamadı",
       "botNotFound": "Bot bulunamadı",
       "openOn": "{{name}} öğesini şurada aç",
-      "needsNewerOrca": "Bu bağlantıyı açmak daha yeni bir sürüm gerektirir.",
+      "needsNewerLany": "Bu bağlantıyı açmak daha yeni bir sürüm gerektirir.",
       "itemNotOpened": "Bu açılamıyor",
       "itemNotOwner": "Bu iş, sahibinin Lany Agent’inde izleniyor. Yalnızca ajanın sahibi açabilir.",
       "itemMissing": "O öğe bu bilgisayarda yok."
@@ -7805,7 +7805,7 @@
       "deleteBot": "Botu sil…",
       "accountChecking": "Kontrol ediliyor…",
       "signedOut": "Lany Agent oturumu kapatıldı",
-      "orcaAccount": "Lany Agent hesabı",
+      "lanyAccount": "Lany Agent hesabı",
       "folder": "Klasör",
       "copyPath": "Yolu kopyala",
       "pathCopied": "Yol kopyalandı",
@@ -7984,7 +7984,7 @@
       "remoteShortened": "Kısaltıldı. Yanıtın tamamı {{computer}} üzerinde.",
       "needsLocalBot": "Bu grubun bu bilgisayarda en az bir botu olmalı.",
       "remoteOnComputer": "Başka bilgisayarlardaki botları eklemek veya kaldırmak için {{host}} üzerinde Lany Agent’i açın.",
-      "peerNeedsNewerOrca": "Botlarını bir gruba eklemek için daha yeni bir sürüm gerekiyor.",
+      "peerNeedsNewerLany": "Botlarını bir gruba eklemek için daha yeni bir sürüm gerekiyor.",
       "stoppedBeforeReply": "Yanıt vermeden önce durduruldu",
       "noReply": "Yanıt vermeden sona erdi",
       "continuedInNextMessage": "Sonraki mesajınızla devam etti",
@@ -8016,7 +8016,7 @@
       },
       "blank": "Boş bot",
       "blankLine": "İlk sohbette bota görevini anlatın.",
-      "byOrca": "{{category}} · Lany Agent tarafından hazırlandı",
+      "byLany": "{{category}} · Lany Agent tarafından hazırlandı",
       "originTemplateNamed": "{{template}} şablonundan",
       "noMatch": "“{{query}}” ile eşleşen şablon yok",
       "pr-review": {
@@ -8894,7 +8894,7 @@
       },
       "copiedKey": "Anahtar kopyalandı",
       "back": "Webhook'lara dön",
-      "needsNewerOrca": "Webhook'lar daha yeni bir sürüm gerektirir.",
+      "needsNewerLany": "Webhook'lar daha yeni bir sürüm gerektirir.",
       "startsAutomation": "“{{automation}}” · {{results}}"
     },
     "errors": {
@@ -9099,7 +9099,7 @@
       "valueNew": "Yeni değer",
       "valueSaved": "Kaydedildi",
       "hostMcpServers": "MCP sunucularınız",
-      "signInNeedsNewerOrca": "Uygulamalarda oturum açmak daha yeni bir sürüm gerektirir.",
+      "signInNeedsNewerLany": "Uygulamalarda oturum açmak daha yeni bir sürüm gerektirir.",
       "lostLogin": "Kayıtlı oturum açma bilgisi veya anahtar eksik"
     },
     "handToBot": {
@@ -9155,7 +9155,7 @@
       "makeNew": "Bunun yerine yeni bir bot oluştur",
       "update": "{{bot}} botunu güncelle",
       "updateDraft": "{{app}} içindeki {{name}} kaynağına eklenen yenilikleri aktarın.",
-      "needsNewerOrca": "Bot içe aktarmak daha yeni bir sürüm gerektirir."
+      "needsNewerLany": "Bot içe aktarmak daha yeni bir sürüm gerektirir."
     },
     "saveFailed": "Kaydedilemedi",
     "chats": {
@@ -9456,7 +9456,7 @@
         "originAnonymous": "Paylaşılan bağlantıdan",
         "back": "Geri",
         "continue": "Devam et",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "https://app.lanyxiaosheng.com/bots/share/…",
         "link": "Bağlantı",
         "paste": "Yapıştır",
         "have": "Bu bot zaten sizde var",
@@ -9694,7 +9694,7 @@
       "botsOffOn": "{{host}} üzerinde botlar kapalı",
       "updateDesktopFirst": "Önce {{host}} üzerinde Lany Agent’i güncelleyin",
       "checking": "Kontrol ediliyor…",
-      "longerPurposeNeedsNewerOrca": "Ne için olduğu 200 karakteri aşıyor. Kısaltın ya da daha uzunları için güncelleyin.",
+      "longerPurposeNeedsNewerLany": "Ne için olduğu 200 karakteri aşıyor. Kısaltın ya da daha uzunları için güncelleyin.",
       "agentAsked": "{{bot}}, {{agent}} ajanını istedi.",
       "agentAskedUnavailableOn": "{{bot}}, {{agent}} ajanını istedi ancak {{computer}} bu ajanı çalıştıramıyor."
     },
@@ -9908,8 +9908,8 @@
     "signIn": "Oturum aç",
     "projectsOnly": "Yalnızca {{projects}}",
     "moreFor": "{{name}} için diğer işlemler",
-    "moveToOrca": "Lany Agent'e taşı",
-    "copyToOrca": "Lany Agent'e kopyala",
+    "moveToLany": "Lany Agent'e taşı",
+    "copyToLany": "Lany Agent'e kopyala",
     "signInAgain": "Yeniden oturum aç",
     "signOut": "Oturumu kapat",
     "workspaces": "Çalışma alanları",
@@ -10065,8 +10065,8 @@
     "antigravityKeychainUnanswered": "Anahtar zinciri yanıt vermedi. Kilidini açıp tekrar deneyin.",
     "antigravityKeychainDenied": "Lany Agent’in anahtar zincirindeki agy oturumuna erişimi reddedildi. Hesapları göstermek veya değiştirmek için istendiğinde izin verin.",
     "antigravityMultipleSignInRequests": "Antigravity birden fazla Google oturum açma isteği başlattı.",
-    "orcaAccountOrgPolicyInvalid": "Bu cihazda geçersiz bir kuruluş politikası var ({{error}}). BT yöneticinizle iletişime geçin.",
-    "orcaAccountOrgNotApproved": "Bu cihaz kuruluşunuz tarafından yönetiliyor. Onaylı bir kuruluşa ait hesapla oturum açın.",
+    "lanyAccountOrgPolicyInvalid": "Bu cihazda geçersiz bir kuruluş politikası var ({{error}}). BT yöneticinizle iletişime geçin.",
+    "lanyAccountOrgNotApproved": "Bu cihaz kuruluşunuz tarafından yönetiliyor. Onaylı bir kuruluşa ait hesapla oturum açın.",
     "gitAmInProgress": "Commit yapmadan önce devam eden git am işlemini tamamlayın veya iptal edin.",
     "noMergeInProgress": "Devam eden bir birleştirme yok.",
     "googleSignInNetwork": "Lany Agent bu bilgisayardan Google’a ulaşamadı. VPN, proxy veya HTTPS denetiminizi kontrol edip tekrar deneyin.",

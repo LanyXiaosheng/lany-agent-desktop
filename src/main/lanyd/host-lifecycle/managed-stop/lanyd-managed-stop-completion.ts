@@ -2,57 +2,57 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { writeDurableSecureJsonFile } from '../../../../shared/secure-storage/secure-file'
 import {
-  OrcadManagedStopRequestSchema,
-  orcadManagedStopRequestKey,
-  type OrcadManagedStopInstance,
-  type OrcadManagedStopRequest,
-  type OrcadManagedStopVerdict
+  LanydManagedStopRequestSchema,
+  lanydManagedStopRequestKey,
+  type LanydManagedStopInstance,
+  type LanydManagedStopRequest,
+  type LanydManagedStopVerdict
 } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 import {
-  compareOrcadProcessIdentity,
-  recordedOrcadProcessIncarnation,
-  type OrcadProcessIdentityReaders,
-  type OrcadRecordedIdentity
+  compareLanydProcessIdentity,
+  recordedLanydProcessIncarnation,
+  type LanydProcessIdentityReaders,
+  type LanydRecordedIdentity
 } from '../../instance-lock/lanyd-process-start-time'
 import { getPsProcessIdentityAsync } from '../../../daemon/endpoint/identity/daemon-process-identity-query'
 import {
   hasErrorCode,
   inspectProcessSignal
 } from '../../../daemon/endpoint/identity/daemon-process-inspection'
-import { persistOrcadCompletedStopReceipt } from './lanyd-completed-stop-receipt'
-import { readOrcadManagedStopDecision } from './lanyd-managed-stop-decision'
-import { withdrawOrcadManagedStopRequest } from './lanyd-managed-stop-cancellation'
+import { persistLanydCompletedStopReceipt } from './lanyd-completed-stop-receipt'
+import { readLanydManagedStopDecision } from './lanyd-managed-stop-decision'
+import { withdrawLanydManagedStopRequest } from './lanyd-managed-stop-cancellation'
 import {
-  orcadInstanceLockNames,
-  orcadManagedStopRequestPath,
-  readOrcadInstanceLockNaming,
-  readOrcadManagedStopRequest
+  lanydInstanceLockNames,
+  lanydManagedStopRequestPath,
+  readLanydInstanceLockNaming,
+  readLanydManagedStopRequest
 } from './lanyd-managed-stop-request'
 import {
-  ORCAD_STOP_COMPLETION_POLL_ATTEMPTS,
-  ORCAD_STOP_COMPLETION_POLL_MS
+  LANYD_STOP_COMPLETION_POLL_ATTEMPTS,
+  LANYD_STOP_COMPLETION_POLL_MS
 } from './lanyd-stop-deadlines'
 
-type OrcadProcessProbe = (pid: number) => 'alive' | 'missing' | 'unverifiable'
+type LanydProcessProbe = (pid: number) => 'alive' | 'missing' | 'unverifiable'
 
-export type OrcadManagedStopCompletionOptions = OrcadProcessIdentityReaders & {
-  probeProcess?: OrcadProcessProbe
+export type LanydManagedStopCompletionOptions = LanydProcessIdentityReaders & {
+  probeProcess?: LanydProcessProbe
   sleep?: () => Promise<void>
   attempts?: number
   now?: () => Date
 }
 
-function defaultProbe(pid: number): ReturnType<OrcadProcessProbe> {
+function defaultProbe(pid: number): ReturnType<LanydProcessProbe> {
   const signal = inspectProcessSignal(pid)
   // EPERM proves some process holds the PID; it cannot prove ours exited.
   return signal === 'occupied' ? 'alive' : signal === 'missing' ? 'missing' : 'unverifiable'
 }
 
 async function observeInstance(
-  instance: OrcadManagedStopInstance,
-  recorded: OrcadRecordedIdentity,
-  options: OrcadManagedStopCompletionOptions
-): Promise<OrcadManagedStopVerdict> {
+  instance: LanydManagedStopInstance,
+  recorded: LanydRecordedIdentity,
+  options: LanydManagedStopCompletionOptions
+): Promise<LanydManagedStopVerdict> {
   const probe = (options.probeProcess ?? defaultProbe)(instance.pid)
   if (probe !== 'alive') {
     return probe === 'missing' ? 'exited' : 'unverifiable'
@@ -62,11 +62,11 @@ async function observeInstance(
   const startedAtMs =
     process.platform !== 'darwin' ||
     options.startedAtMs ||
-    recordedOrcadProcessIncarnation(recorded)
+    recordedLanydProcessIncarnation(recorded)
       ? undefined
       : ((await getPsProcessIdentityAsync(instance.pid))?.startedAtMs ?? null)
   // Wall-clock drift alone cannot prove PID reuse.
-  const identity = compareOrcadProcessIdentity(
+  const identity = compareLanydProcessIdentity(
     instance.pid,
     recorded,
     startedAtMs === undefined ? options : { ...options, startedAtMs: () => startedAtMs }
@@ -75,33 +75,33 @@ async function observeInstance(
 }
 
 /** Recover incarnation data from the lock for older clients that omit it. */
-function recordedIdentity(instance: OrcadManagedStopInstance): OrcadRecordedIdentity {
-  if (recordedOrcadProcessIncarnation(instance)) {
+function recordedIdentity(instance: LanydManagedStopInstance): LanydRecordedIdentity {
+  if (recordedLanydProcessIncarnation(instance)) {
     return instance
   }
-  let record: OrcadRecordedIdentity | null = null
+  let record: LanydRecordedIdentity | null = null
   try {
-    record = readOrcadInstanceLockNaming(instance)
+    record = readLanydInstanceLockNaming(instance)
   } catch {
     return instance
   }
   if (!record) {
     return instance
   }
-  return { ...instance, ...recordedOrcadProcessIncarnation(record), identity: record.identity }
+  return { ...instance, ...recordedLanydProcessIncarnation(record), identity: record.identity }
 }
 
-export async function completeOrcadManagedStop(
-  input: OrcadManagedStopRequest,
-  options: OrcadManagedStopCompletionOptions = {}
-): Promise<OrcadManagedStopVerdict> {
-  const request = OrcadManagedStopRequestSchema.parse(input)
-  const attempts = options.attempts ?? ORCAD_STOP_COMPLETION_POLL_ATTEMPTS
+export async function completeLanydManagedStop(
+  input: LanydManagedStopRequest,
+  options: LanydManagedStopCompletionOptions = {}
+): Promise<LanydManagedStopVerdict> {
+  const request = LanydManagedStopRequestSchema.parse(input)
+  const attempts = options.attempts ?? LANYD_STOP_COMPLETION_POLL_ATTEMPTS
   if (!Number.isSafeInteger(attempts) || attempts < 1 || attempts > 240) {
-    throw new Error('orcad_managed_stop_invalid_attempts')
+    throw new Error('lanyd_managed_stop_invalid_attempts')
   }
   const completed = (): 'exited' => {
-    persistOrcadCompletedStopReceipt(request, (options.now ?? (() => new Date()))())
+    persistLanydCompletedStopReceipt(request, (options.now ?? (() => new Date()))())
     return 'exited'
   }
   const recorded = recordedIdentity(request.instance)
@@ -113,23 +113,23 @@ export async function completeOrcadManagedStop(
     // A live process that relinquished its lock is no longer ours to address.
     return 'unverifiable'
   }
-  if (readOrcadManagedStopDecision(request) === 'canceled') {
+  if (readLanydManagedStopDecision(request) === 'canceled') {
     return 'live'
   }
-  const requestPath = orcadManagedStopRequestPath(request.instance)
+  const requestPath = lanydManagedStopRequestPath(request.instance)
   if (!existingRequestMatches(requestPath, request)) {
     return 'unverifiable'
   }
   if (!writeDurableSecureJsonFile(requestPath, request)) {
-    throw new Error('orcad_managed_stop_request_permissions_unconfirmed')
+    throw new Error('lanyd_managed_stop_request_permissions_unconfirmed')
   }
   // A cancel between the first check and write had no request file to remove.
-  if (readOrcadManagedStopDecision(request) === 'canceled') {
-    withdrawOrcadManagedStopRequest(request)
+  if (readLanydManagedStopDecision(request) === 'canceled') {
+    withdrawLanydManagedStopRequest(request)
     return 'live'
   }
   for (let attempt = 0; attempt < attempts; attempt++) {
-    await (options.sleep ?? (() => delay(ORCAD_STOP_COMPLETION_POLL_MS)))()
+    await (options.sleep ?? (() => delay(LANYD_STOP_COMPLETION_POLL_MS)))()
     verdict = await observeInstance(request.instance, recorded, options)
     if (verdict !== 'live') {
       return verdict === 'exited' ? completed() : verdict
@@ -138,19 +138,19 @@ export async function completeOrcadManagedStop(
   return 'live'
 }
 
-function lockStillNamesInstance(instance: OrcadManagedStopInstance): boolean {
+function lockStillNamesInstance(instance: LanydManagedStopInstance): boolean {
   try {
-    return orcadInstanceLockNames(instance)
+    return lanydInstanceLockNames(instance)
   } catch {
     return false
   }
 }
 
-function existingRequestMatches(path: string, request: OrcadManagedStopRequest): boolean {
+function existingRequestMatches(path: string, request: LanydManagedStopRequest): boolean {
   try {
     return (
-      orcadManagedStopRequestKey(readOrcadManagedStopRequest(path)) ===
-      orcadManagedStopRequestKey(request)
+      lanydManagedStopRequestKey(readLanydManagedStopRequest(path)) ===
+      lanydManagedStopRequestKey(request)
     )
   } catch (error) {
     return hasErrorCode(error, 'ENOENT')

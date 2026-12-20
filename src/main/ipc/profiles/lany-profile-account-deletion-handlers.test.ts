@@ -5,7 +5,7 @@ import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
 } from '../../../shared/lany-profiles/account-deletion'
-import type { OrcaProfileAuthStatus } from '../../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileAuthStatus } from '../../../shared/lany-profiles/lany-profiles'
 
 const TRUSTED_WEB_CONTENTS_ID = 7
 
@@ -18,7 +18,7 @@ vi.mock('electron', () => ({
 }))
 
 import { registerAppWindow, resetAppWindowRegistryForTests } from '../../window/app-window-registry'
-import { registerOrcaProfileAccountDeletionHandlers } from './lany-profile-account-deletion-handlers'
+import { registerLanyProfileAccountDeletionHandlers } from './lany-profile-account-deletion-handlers'
 
 type Handler = (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown
 
@@ -37,7 +37,7 @@ function createSenderEvent(
     mainFrame,
     isDestroyed: () => options.destroyed ?? false,
     getType: () => options.type ?? 'window',
-    getURL: () => 'file:///orca/index.html'
+    getURL: () => 'file:///lany/index.html'
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only sender and senderFrame read by isFullTrustUIRendererMainFrame.
   return {
@@ -46,7 +46,7 @@ function createSenderEvent(
   } as unknown as IpcMainInvokeEvent
 }
 
-const SIGNED_IN_AUTH_STATUS: OrcaProfileAuthStatus = {
+const SIGNED_IN_AUTH_STATUS: LanyProfileAuthStatus = {
   activeProfileId: 'local-default',
   configured: true,
   state: 'connected',
@@ -59,9 +59,9 @@ const SIGNED_IN_AUTH_STATUS: OrcaProfileAuthStatus = {
   }
 }
 
-describe('orcaProfiles account deletion IPC security boundary', () => {
+describe('lanyProfiles account deletion IPC security boundary', () => {
   let handlers: Map<string, Handler>
-  let getAuthStatus: ReturnType<typeof vi.fn<() => OrcaProfileAuthStatus>>
+  let getAuthStatus: ReturnType<typeof vi.fn<() => LanyProfileAuthStatus>>
   let accountDeletionPreview: ReturnType<typeof vi.fn<() => Promise<AccountDeletionPreviewResult>>>
   let accountDeletionStart: ReturnType<
     typeof vi.fn<(email: string, expectedUserId: string) => Promise<AccountDeletionStartResult>>
@@ -75,17 +75,17 @@ describe('orcaProfiles account deletion IPC security boundary', () => {
         id: TRUSTED_WEB_CONTENTS_ID,
         isDestroyed: () => false,
         getType: () => 'window' as const,
-        getURL: () => 'file:///orca/index.html'
+        getURL: () => 'file:///lany/index.html'
       })
     })
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: registry reads only lifecycle methods and webContents on the registered window.
     registerAppWindow(mainWindow as unknown as BrowserWindow, { kind: 'main', restore: 'none' })
     handlers = new Map<string, Handler>()
-    getAuthStatus = vi.fn<() => OrcaProfileAuthStatus>(() => SIGNED_IN_AUTH_STATUS)
+    getAuthStatus = vi.fn<() => LanyProfileAuthStatus>(() => SIGNED_IN_AUTH_STATUS)
     accountDeletionPreview = vi.fn<() => Promise<AccountDeletionPreviewResult>>()
     accountDeletionStart =
       vi.fn<(email: string, expectedUserId: string) => Promise<AccountDeletionStartResult>>()
-    registerOrcaProfileAccountDeletionHandlers(
+    registerLanyProfileAccountDeletionHandlers(
       { getAuthStatus, accountDeletionPreview, accountDeletionStart },
       {
         handle: (channel, handler) => {
@@ -100,8 +100,8 @@ describe('orcaProfiles account deletion IPC security boundary', () => {
   })
 
   it('rejects untrusted senders before reading auth state or invoking account deletion', async () => {
-    const start = handlers.get('orcaProfiles:accountDeletionStart')!
-    const preview = handlers.get('orcaProfiles:accountDeletionPreview')!
+    const start = handlers.get('lanyProfiles:accountDeletionStart')!
+    const preview = handlers.get('lanyProfiles:accountDeletionPreview')!
 
     const untrustedEvents = [
       createSenderEvent({ id: 999 }),
@@ -129,7 +129,7 @@ describe('orcaProfiles account deletion IPC security boundary', () => {
   })
 
   it('rejects missing or mismatched email before starting deletion', async () => {
-    const start = handlers.get('orcaProfiles:accountDeletionStart')!
+    const start = handlers.get('lanyProfiles:accountDeletionStart')!
     const trustedEvent = createSenderEvent()
 
     for (const rawArgs of [{ email: '   ' }, { email: 'someone-else@example.com' }]) {
@@ -146,7 +146,7 @@ describe('orcaProfiles account deletion IPC security boundary', () => {
 
   it('submits the canonical signed-in email and userId from the trusted main-frame sender', async () => {
     accountDeletionStart.mockResolvedValue({ status: 'deleting' })
-    const start = handlers.get('orcaProfiles:accountDeletionStart')!
+    const start = handlers.get('lanyProfiles:accountDeletionStart')!
 
     const result = await start(createSenderEvent(), {
       email: '  jane@example.com  ',

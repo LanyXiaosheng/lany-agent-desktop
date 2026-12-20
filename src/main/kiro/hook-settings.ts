@@ -91,12 +91,12 @@ export function getKiroStandaloneManagedCommand(scriptPath: string): string {
   // cmd.exe runs a bare .cmd path in-process, and the script exits on its own pane guard.
   return (
     wrapWindowsDirectCmdHookCommand(scriptPath) ??
-    `if defined ORCA_PANE_KEY ${wrapWindowsBatchHookCommand(scriptPath)}`
+    `if defined LANY_PANE_KEY ${wrapWindowsBatchHookCommand(scriptPath)}`
   )
 }
 
 export function getKiroRemoteStandaloneManagedCommand(scriptPath: string): string {
-  return wrapPosixHookCommand(scriptPath, {}, { exitOutsideOrca: true })
+  return wrapPosixHookCommand(scriptPath, {}, { exitOutsideLany: true })
 }
 
 export function getKiroManagedCommandMatcher(): (command: string | undefined) => boolean {
@@ -114,7 +114,7 @@ function buildManagedDefinition(event: string, command: string): HookDefinition 
 /** List-form entry, as in V3 hook files and agents `kiro-cli agent upgrade` rewrote. */
 export function buildKiroListHook(trigger: string, command: string): Record<string, unknown> {
   return {
-    name: `orca-agent-status-${trigger}`,
+    name: `lany-agent-status-${trigger}`,
     trigger,
     ...(KIRO_TOOL_EVENTS.has(trigger) ? { matcher: '*' } : {}),
     action: { type: 'command', command },

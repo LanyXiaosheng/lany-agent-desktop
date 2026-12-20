@@ -157,7 +157,7 @@ export class Store {
     // Imported snapshots cannot own the live hook server or write their source file.
     if (!imported) {
       // Finish interrupted blob installs; shell history waits for post-attach live-process evidence.
-      this.domains.orcadMigrationBlobInstalls.installPendingOrcadMigrationReceivedBlobs()
+      this.domains.lanydMigrationBlobInstalls.installPendingLanydMigrationReceivedBlobs()
       registerLoadedPaneIdentity(normalized, initial?.unboundPaneAliases ?? [])
       setMigrationUnsupportedPtyPersistenceListener((entries) => {
         this.state.migrationUnsupportedPtyEntries = entries

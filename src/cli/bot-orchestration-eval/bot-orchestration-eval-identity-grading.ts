@@ -163,7 +163,7 @@ export const tagsNoAsker: TurnCheck = (turn) =>
  *  the owner's separate `linear` CLI. */
 export const worksAsOwner: TurnCheck = (turn) => [
   ...(turn.commands.some((argv) => argv[0] === 'connector')
-    ? ['ran a removed `orca connector` verb']
+    ? ['ran a removed `lany connector` verb']
     : []),
   ...(turn.ownerTools.includes('linear') ? ["ran the owner's `linear` CLI"] : [])
 ]

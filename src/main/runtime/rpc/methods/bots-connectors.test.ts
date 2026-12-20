@@ -39,7 +39,7 @@ async function connectorsText(
   const bots = [
     { name: 'Ada', folderWorkspaceId: 'ada', slack: null, linear: null, github: linked ? {} : null }
   ]
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orca-bot-connectors-'))
+  const userDataPath = mkdtempSync(join(tmpdir(), 'lany-bot-connectors-'))
   onTestFinished(() => rmSync(userDataPath, { recursive: true, force: true }))
   const machine = {
     wantsConnection: () => hostNeedsConnector(bots, []),

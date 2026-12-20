@@ -44,7 +44,7 @@ function refuse(code: string, message: string, nextSteps: string[] = []): Runtim
 
 /** Why local only: the scenario runs the plugin's code here, then Lany Agent on this machine draws it. */
 function requireLocal(ctx: HandlerContext): void {
-  if (process.env.ORCA_CLI_CWD || ctx.client.isRemote) {
+  if (process.env.LANY_CLI_CWD || ctx.client.isRemote) {
     throw refuse(
       'invalid_environment',
       "shot --scenario runs the plugin's code on this machine and shows it in the Lany Agent on this machine, so it does not reach another host. Run it where Lany Agent and the plugin folder are, without --environment."

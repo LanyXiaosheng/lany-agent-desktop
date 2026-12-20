@@ -1,31 +1,31 @@
-import type { OrcaProfileAuthStatus } from '../../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileAuthStatus } from '../../../shared/lany-profiles/lany-profiles'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 import { evaluateManagedAuthGate } from '../../../shared/lany-profiles/lany-managed-auth-gate'
-import type { ActiveOrcaProfileState } from '../profile-index-store'
+import type { ActiveLanyProfileState } from '../profile-index-store'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
-import { getOrcaCloudAuthConfig, isOrcaCloudDevAuthEnabled } from './profile-cloud-auth-config'
+import { getLanyCloudAuthConfig, isLanyCloudDevAuthEnabled } from './profile-cloud-auth-config'
 import { readCloudSession } from '../cloud-session/profile-cloud-session-owner'
 import { sessionBelongsToProfile } from '../cloud-session/profile-cloud-session-identity'
 
 function withManagedGate(
-  status: OrcaProfileAuthStatus,
+  status: LanyProfileAuthStatus,
   signInOrigin?: string
-): OrcaProfileAuthStatus {
+): LanyProfileAuthStatus {
   const withOrigin = signInOrigin ? { ...status, signInOrigin } : status
   const managedGate = evaluateManagedAuthGate(getManagedPolicyState(), withOrigin)
   return managedGate ? { ...withOrigin, managedGate } : withOrigin
 }
 
-export function getOrcaProfileAuthStatusFromProfile(
-  active: ActiveOrcaProfileState,
+export function getLanyProfileAuthStatusFromProfile(
+  active: ActiveLanyProfileState,
   userDataPath: string
-): OrcaProfileAuthStatus {
-  const configState = getOrcaCloudAuthConfig()
+): LanyProfileAuthStatus {
+  const configState = getLanyCloudAuthConfig()
   const signInOrigin = configState.configured
     ? new URL(configState.config.authorizeEndpoint).origin
     : undefined
-  const devAuthEnabled = isOrcaCloudDevAuthEnabled()
+  const devAuthEnabled = isLanyCloudDevAuthEnabled()
   const configured = configState.configured || devAuthEnabled
   const cloud = active.profile.cloud
   if (!cloud) {
@@ -66,7 +66,7 @@ export function getOrcaProfileAuthStatusFromProfile(
         persistence: 'none',
         cloud,
         credentialError: translate(
-          'orcaProfiles.auth.errors.differentAccount',
+          'lanyProfiles.auth.errors.differentAccount',
           'The saved sign-in belongs to a different Lany Agent account. Sign in again.'
         )
       },

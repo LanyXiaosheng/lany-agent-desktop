@@ -1,11 +1,11 @@
 import type { BackendTerminalIpcHost } from './backend-terminal-ipc-host'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { startOrcadWithHost } from '../lanyd/host-lifecycle/lanyd-lifecycle'
-import type { OrcadHandle, OrcadOptions } from '../lanyd/serve-startup/lanyd-start-contract'
+import { startLanydWithHost } from '../lanyd/host-lifecycle/lanyd-lifecycle'
+import type { LanydHandle, LanydOptions } from '../lanyd/serve-startup/lanyd-start-contract'
 import type { AutomationService } from '../automations/automation-service'
 import type { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import type { StatsCollector } from '../stats/collector'
 import { activateBackendServices, type BackendServiceCleanup } from './service-composition'
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
@@ -20,11 +20,11 @@ export type BackendCoreHost = {
   desktopTerminal?: BackendTerminalIpcHost['desktopTerminal']
   userDataPath: string
   supervised: boolean
-  options: OrcadOptions
+  options: LanydOptions
   agentHookEnv?: 'development' | 'production'
   agentHookEndpointNamespace?: string
   installDesktopAgentStatusPublisher?(
-    runtime: OrcaRuntimeService,
+    runtime: LanyRuntimeService,
     agentHookServer: AgentHookServer,
     registerCleanup: (cleanup: BackendServiceCleanup) => void
   ): void
@@ -34,17 +34,17 @@ export type BackendCoreHost = {
   runQuitHandlers(): void
   onProgress?(stage: string): void
   exposeRuntime?(
-    runtime: OrcaRuntimeService,
+    runtime: LanyRuntimeService,
     store: Store,
     services: BackendExposedCoreServices
   ): void
 }
 
-export async function startBackendCore(host: BackendCoreHost): Promise<OrcadHandle> {
+export async function startBackendCore(host: BackendCoreHost): Promise<LanydHandle> {
   const { userDataPath } = host
   let closeObservability = (): Promise<void> => Promise.resolve()
   const profileShutdown = new BackendCoreProfileShutdown()
-  const { readiness, instance, stop } = await startOrcadWithHost(
+  const { readiness, instance, stop } = await startLanydWithHost(
     userDataPath,
     (registerCleanup) =>
       activateBackendServices({

@@ -29,7 +29,7 @@ export function shouldSkipCodexHomeEnvForWindowsShell(
 }
 
 // System-default real-home launches must remove inherited Lany Agent overrides when no managed home is selected.
-export function shouldStripInheritedOrcaCodexHome(args: {
+export function shouldStripInheritedLanyCodexHome(args: {
   target: CodexAccountSelectionTarget
   selectedCodexHomePath: string | null
   skipCodexHomeEnv: boolean
@@ -40,21 +40,21 @@ export function shouldStripInheritedOrcaCodexHome(args: {
   )
 }
 
-export const CODEX_HOME_ENV_KEYS = ['CODEX_HOME', 'ORCA_CODEX_HOME'] as const
+export const CODEX_HOME_ENV_KEYS = ['CODEX_HOME', 'LANY_CODEX_HOME'] as const
 
 // Remove only overrides matching Lany Agent's private marker, then drop the marker so wrappers cannot restore them; preserve user CODEX_HOME (#8606).
-export function stripInheritedOrcaCodexHomeOverride(baseEnv: Record<string, string>): void {
-  for (const key of getLocalOrcaCodexHomeEnvKeysToDelete(baseEnv)) {
+export function stripInheritedLanyCodexHomeOverride(baseEnv: Record<string, string>): void {
+  for (const key of getLocalLanyCodexHomeEnvKeysToDelete(baseEnv)) {
     delete baseEnv[key]
   }
 }
 
 // Local spawns share this environment; persistent daemons must compare their own inherited values.
-export function getLocalOrcaCodexHomeEnvKeysToDelete(env: Record<string, string>): string[] {
-  const inheritedOrcaOverride = env.ORCA_CODEX_HOME ?? process.env.ORCA_CODEX_HOME
+export function getLocalLanyCodexHomeEnvKeysToDelete(env: Record<string, string>): string[] {
+  const inheritedLanyOverride = env.LANY_CODEX_HOME ?? process.env.LANY_CODEX_HOME
   const inheritedCodexHome = env.CODEX_HOME ?? process.env.CODEX_HOME
-  const keysToDelete = ['ORCA_CODEX_HOME']
-  if (inheritedOrcaOverride && inheritedCodexHome === inheritedOrcaOverride) {
+  const keysToDelete = ['LANY_CODEX_HOME']
+  if (inheritedLanyOverride && inheritedCodexHome === inheritedLanyOverride) {
     keysToDelete.push('CODEX_HOME')
   }
   return keysToDelete

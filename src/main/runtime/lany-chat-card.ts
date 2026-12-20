@@ -1,14 +1,14 @@
-import type { AgentJournalOrcaCardItem } from '../../shared/agent-journal-lany-card-items'
+import type { AgentJournalLanyCardItem } from '../../shared/agent-journal-lany-card-items'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 /** Writes one of Lany Agent's cards into a chat this host runs; never fails what it reports. */
-export async function appendOrcaChatCard(
+export async function appendLanyChatCard(
   sessionId: string,
-  body: AgentJournalOrcaCardItem,
+  body: AgentJournalLanyCardItem,
   what: string
 ): Promise<boolean> {
   const fail = (error: unknown): false => {
-    console.warn(`[orca-chat-card] ${what} failed`, error)
+    console.warn(`[lany-chat-card] ${what} failed`, error)
     return false
   }
   try {

@@ -28,7 +28,7 @@ import { StructuredAgentSessionInputNotAdmitted } from './delivery/structured-ag
 import { structuredAgentSessionRideAlong } from './structured-agent-session-ride-along'
 
 it('carries the earlier journal once for a replacement, including after it has been resumed', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-replacement-context-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'lany-replacement-context-'))
   const record = agentSessionRecordFixture()
   const { sessionId } = record
   const replacement: AgentSessionProviderHandleLink = {
@@ -75,7 +75,7 @@ it('carries the earlier journal once for a replacement, including after it has b
     try {
       const scope = AGENT_JOURNAL_THREAD_SCOPE
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'earlier' },
+        { provider: 'lany', clientMessageId: 'earlier' },
         message('Earlier saved message'),
         {
           fence: 1,
@@ -83,7 +83,7 @@ it('carries the earlier journal once for a replacement, including after it has b
         }
       )
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'retry' },
+        { provider: 'lany', clientMessageId: 'retry' },
         message('Current user message'),
         {
           fence: 1,
@@ -91,7 +91,7 @@ it('carries the earlier journal once for a replacement, including after it has b
         }
       )
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'after' },
+        { provider: 'lany', clientMessageId: 'after' },
         message('After replacement', 'assistant'),
         {
           fence: 2,
@@ -346,7 +346,7 @@ it('carries the earlier journal once for a replacement, including after it has b
         readWith: 'broken-after-restart'
       })
       // Earlier saved transcript remains intact despite the export failure.
-      expect(await journal.reads.itemBody('orca:earlier')).not.toBeNull()
+      expect(await journal.reads.itemBody('lany:earlier')).not.toBeNull()
 
       // Agent-sender turns (body.from) also carry replacement catch-up once and record the receipt.
       const agentTurnLink: AgentSessionProviderHandleLink = {
@@ -396,7 +396,7 @@ it('carries the earlier journal once for a replacement, including after it has b
 })
 
 it('prepares replacement catch-up outside continueInput rebind serialization', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-replacement-handover-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'lany-replacement-handover-'))
   const record = agentSessionRecordFixture()
   const { sessionId } = record
   record.provider = 'antigravity'
@@ -427,7 +427,7 @@ it('prepares replacement catch-up outside continueInput rebind serialization', a
     })
     try {
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'earlier' },
+        { provider: 'lany', clientMessageId: 'earlier' },
         msg('Earlier turn'),
         { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
@@ -523,7 +523,7 @@ it('prepares replacement catch-up outside continueInput rebind serialization', a
 })
 
 it('describes truncated snapshots as recent excerpts and non-truncated snapshots as complete records', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-replacement-truncated-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'lany-replacement-truncated-'))
   try {
     const database = await openTestAgentSessionDatabase(stateDirectory)
     const journal = await AgentSessionJournal.open({
@@ -538,7 +538,7 @@ it('describes truncated snapshots as recent excerpts and non-truncated snapshots
     })
     try {
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'msg-1' },
+        { provider: 'lany', clientMessageId: 'msg-1' },
         { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Short history' }] },
         { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
@@ -621,7 +621,7 @@ it('withdraws queued catch-up exports before reader admission when aborted and r
     'chat-abort'
   )
 
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-replacement-abort-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'lany-replacement-abort-'))
   try {
     const journal = { stateDirectory, reads }
     const cancelledOne = new AbortController()
@@ -679,7 +679,7 @@ it('withdraws queued catch-up exports before reader admission when aborted and r
 })
 
 it('hands a portable rewind its kept history once, and nothing when none was kept', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-portable-catch-up-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'lany-portable-catch-up-'))
   const record = agentSessionRecordFixture()
   const { sessionId } = record
   record.provider = 'pi'
@@ -723,7 +723,7 @@ it('hands a portable rewind its kept history once, and nothing when none was kep
     })
     try {
       const send = async (id: string, text: string) => {
-        await journal.appendItem({ provider: 'orca', clientMessageId: id }, user(text), {
+        await journal.appendItem({ provider: 'lany', clientMessageId: id }, user(text), {
           fence: 2,
           turnScope: AGENT_JOURNAL_THREAD_SCOPE
         })

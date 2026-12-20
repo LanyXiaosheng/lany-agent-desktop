@@ -19,7 +19,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       repoRoot,
       crateRoot,
       binName,
-      label: binName === 'orca' ? 'Windows CLI launcher' : 'Windows administrator restart launcher',
+      label: binName === 'lany' ? 'Windows CLI launcher' : 'Windows administrator restart launcher',
       fingerprintInputs: [
         join(crateRoot, 'src', 'administrator_status.rs'),
         join(crateRoot, 'src', 'administrator_restart.rs'),
@@ -28,11 +28,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         join(repoRoot, 'config/scripts/native-build/windows/build-windows-cli-launcher.mjs')
       ],
       arch: readArg('--arch'),
-      outputPath: binName === 'orca' ? output : join(dirname(output), `${binName}.exe`),
+      outputPath: binName === 'lany' ? output : join(dirname(output), `${binName}.exe`),
       buildEnv: (version) => ({
-        ORCA_LAUNCHER_VERSION: version,
-        ORCA_LAUNCHER_ICON: iconPath,
-        ORCA_LAUNCHER_FILENAME: `${binName}.exe`
+        LANY_LAUNCHER_VERSION: version,
+        LANY_LAUNCHER_ICON: iconPath,
+        LANY_LAUNCHER_FILENAME: `${binName}.exe`
       })
     })
   }

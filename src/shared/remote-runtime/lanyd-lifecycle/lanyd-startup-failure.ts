@@ -1,5 +1,5 @@
 /** lanyd prints this before a startup error, so clients can read its verdict from lanyd.log. */
-export const ORCAD_STARTUP_FAILURE_PREFIX = 'lanyd: failed to start:'
+export const LANYD_STARTUP_FAILURE_PREFIX = 'lanyd: failed to start:'
 
 // Bounded so a hostile log tail cannot backtrack quadratically.
 const HELD_DATA_ROOT_OWNER =
@@ -11,14 +11,14 @@ export type HeldDataRootOwner = {
 }
 
 /** The pid and acquiredAt timestamp lanyd named when the log's last startup failure refused a held data root. */
-export function heldDataRootOwnerFromOrcadLog(log: string): HeldDataRootOwner | null {
-  const last = log.lastIndexOf(ORCAD_STARTUP_FAILURE_PREFIX)
+export function heldDataRootOwnerFromLanydLog(log: string): HeldDataRootOwner | null {
+  const last = log.lastIndexOf(LANYD_STARTUP_FAILURE_PREFIX)
   if (last === -1) {
     return null
   }
   const failure = log.slice(last)
   // Node prints the refusal's own `code` property after its stack; transient lock_held races name no owner.
-  if (!failure.includes("code: 'orcad_instance_lock_held'")) {
+  if (!failure.includes("code: 'lanyd_instance_lock_held'")) {
     return null
   }
   const match = HELD_DATA_ROOT_OWNER.exec(failure)

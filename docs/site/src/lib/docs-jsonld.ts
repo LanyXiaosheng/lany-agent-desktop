@@ -1,6 +1,6 @@
 import type { FaqItem } from './docs-metadata'
 
-const SITE_URL = 'https://orca.dev'
+const SITE_URL = 'https://agent.lanyxiaosheng.com'
 
 const ORGANIZATION = {
   '@type': 'Organization',
@@ -20,8 +20,8 @@ const ORGANIZATION = {
     addressCountry: 'US'
   },
   sameAs: [
-    'https://github.com/stablyai/orca',
-    'https://x.com/orca_build',
+    'https://github.com/LanyXiaosheng/lany-multi-agent-desktop',
+    'https://x.com/lany_build',
     'https://discord.gg/fzjDKHxv8Q'
   ]
 } as const
@@ -82,7 +82,7 @@ export function buildDocJsonLd({
       publisher: ORGANIZATION,
       isPartOf: {
         '@type': 'WebSite',
-        name: 'Orca Docs',
+        name: 'Lany Docs',
         url: `${SITE_URL}/docs`
       }
     }
@@ -91,14 +91,14 @@ export function buildDocJsonLd({
   if (isIndexPage) {
     graph.push({
       '@type': 'SoftwareApplication',
-      name: 'Orca',
+      name: 'Lany',
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'macOS, Windows, Linux',
       url: SITE_URL,
       downloadUrl: `${SITE_URL}/download`,
-      license: 'https://github.com/stablyai/orca/blob/main/LICENSE',
+      license: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/blob/main/LICENSE',
       description:
-        'Orca is the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other coding agents in parallel across isolated git worktrees.',
+        'Lany is the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other coding agents in parallel across isolated git worktrees.',
       offers: {
         '@type': 'Offer',
         price: '0',

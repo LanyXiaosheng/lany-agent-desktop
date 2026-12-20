@@ -119,7 +119,7 @@ export function ConnectorPageBrowserPicker({
             request.revealing = true
             beforeWorkspaceReveal?.()
           },
-          onOpenedInOrca: (page) => {
+          onOpenedInLany: (page) => {
             localPage = page
           }
         })
@@ -179,9 +179,9 @@ export function ConnectorPageBrowserPicker({
       Icon: Globe
     },
     local: {
-      label: t('bots.connectorBrowser.localOrcaBrowser', 'Lany Agent browser on this computer'),
+      label: t('bots.connectorBrowser.localLanyBrowser', 'Lany Agent browser on this computer'),
       description: t(
-        'bots.connectorBrowser.localOrcaSignIn',
+        'bots.connectorBrowser.localLanySignIn',
         '{{service}} sign-in in Lany Agent on this computer.',
         {
           service
@@ -190,11 +190,11 @@ export function ConnectorPageBrowserPicker({
       Icon: Monitor
     },
     paired: {
-      label: t('bots.connectorBrowser.pairedOrcaBrowser', 'Lany Agent browser on {{host}}', {
+      label: t('bots.connectorBrowser.pairedLanyBrowser', 'Lany Agent browser on {{host}}', {
         host
       }),
       description: t(
-        'bots.connectorBrowser.pairedOrcaSignIn',
+        'bots.connectorBrowser.pairedLanySignIn',
         '{{service}} sign-in in Lany Agent for {{host}}.',
         {
           service,

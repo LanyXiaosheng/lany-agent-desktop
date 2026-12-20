@@ -6,9 +6,9 @@ import type {
   ComputerUsePermissionState,
   ComputerUsePermissionStatus
 } from '../../../../../shared/computer/computer-use-permissions-types'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
 import { useAppStore } from '@/store/index'
-import { useOrcaTeamFeatureBlocked } from '@/lib/lany-team-policy'
+import { useLanyTeamFeatureBlocked } from '@/lib/lany-team-policy'
 import { Button } from '../../ui/button'
 import { Badge } from '../../ui/badge'
 import { ComputerUseSkillSetupPanel } from './ComputerUseSkillSetupPanel'
@@ -71,7 +71,7 @@ function statusClass(status: ComputerUsePermissionStatus | undefined): string {
 
 export function ComputerUsePane(): React.JSX.Element {
   const t = useTranslate()
-  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.computerUse)
+  const blocked = useLanyTeamFeatureBlocked(LANY_CLOUD_TEAM_POLICY_FLAGS.computerUse)
   if (blocked) {
     return (
       <SettingsGroup id={COMPUTER_USE_SETTINGS_TARGET_ID}>

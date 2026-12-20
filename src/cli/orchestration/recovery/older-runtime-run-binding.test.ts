@@ -24,7 +24,7 @@ describe('older-runtime Run hint quoting', () => {
     if (process.platform === 'win32') {
       return
     }
-    root = mkdtempSync(path.join(tmpdir(), 'orca-older-runtime-hint-'))
+    root = mkdtempSync(path.join(tmpdir(), 'lany-older-runtime-hint-'))
     const spacedDir = path.join(root, 'a b')
     mkdirSync(spacedDir, { recursive: true })
     spacedStub = path.join(spacedDir, 'lany')
@@ -50,7 +50,7 @@ describe('older-runtime Run hint quoting', () => {
   it.skipIf(process.platform === 'win32')(
     'quotes executable paths with spaces and special run IDs so pasted hints execute intact in sh',
     async () => {
-      vi.stubEnv('ORCA_CLI_COMMAND', spacedStub)
+      vi.stubEnv('LANY_CLI_COMMAND', spacedStub)
 
       const runUseCommand = extractBacktickCommand(olderRuntimeUnboundRunNext('run_1'))
       const runUseResult = spawnSync('/bin/sh', ['-c', runUseCommand], { encoding: 'utf8' })
@@ -77,7 +77,7 @@ describe('older-runtime Run hint quoting', () => {
         '--json'
       ])
 
-      const client = new RuntimeClient('/tmp/orca-unused', 1_000, null, null)
+      const client = new RuntimeClient('/tmp/lany-unused', 1_000, null, null)
       vi.spyOn(client, 'call').mockResolvedValue({
         id: 'status',
         ok: true,
@@ -113,14 +113,14 @@ describe('older-runtime Run hint quoting', () => {
     'quotes executable paths with spaces for Windows shells in older-runtime hints',
     async () => {
       const windowsExe = 'C:\\Program Files\\Lany Agent\\lany.exe'
-      vi.stubEnv('ORCA_CLI_COMMAND', windowsExe)
-      vi.stubEnv('ORCA_TERMINAL_WINDOWS_SHELL', 'powershell.exe')
+      vi.stubEnv('LANY_CLI_COMMAND', windowsExe)
+      vi.stubEnv('LANY_TERMINAL_WINDOWS_SHELL', 'powershell.exe')
 
       expect(extractBacktickCommand(olderRuntimeUnboundRunNext('run_1'))).toBe(
         "& 'C:\\Program Files\\Lany Agent\\lany.exe' orchestration run-use --id run_1 --json"
       )
 
-      const client = new RuntimeClient('C:\\temp\\orca-unused', 1_000, null, null)
+      const client = new RuntimeClient('C:\\temp\\lany-unused', 1_000, null, null)
       vi.spyOn(client, 'call').mockResolvedValue({
         id: 'status',
         ok: true,
@@ -136,7 +136,7 @@ describe('older-runtime Run hint quoting', () => {
         '& \'C:\\Program Files\\Lany Agent\\lany.exe\' orchestration run-create --objective "<goal>" --json'
       )
 
-      vi.stubEnv('ORCA_TERMINAL_WINDOWS_SHELL', 'cmd.exe')
+      vi.stubEnv('LANY_TERMINAL_WINDOWS_SHELL', 'cmd.exe')
       expect(extractBacktickCommand(olderRuntimeUnboundRunNext('run_1'))).toBe(
         '"C:\\Program Files\\Lany Agent\\lany.exe" orchestration run-use --id run_1 --json'
       )

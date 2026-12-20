@@ -117,19 +117,19 @@ describe('botItemQuestionOrigin gating', () => {
     const sameTurn = await turnContext.plan('sess-1', msg, keyOff)
     expect(sameTurn).toBeNull()
 
-    // Flip ON: next turn receives `[Orca rules update]` with the Slack-card rule.
+    // Flip ON: next turn receives `[Lany rules update]` with the Slack-card rule.
     enabled = true
     const onTurn = await turnContext.plan('sess-1', msg, keyOff)
-    expect(onTurn?.text).toContain('[Orca rules update:')
+    expect(onTurn?.text).toContain('[Lany rules update:')
     expect(onTurn?.text).toContain(SLACK_CARD_RULE)
     expect(onTurn?.instructionsKey).toBeTruthy()
     expect(onTurn?.instructionsKey).not.toBe(keyOff)
     onTurn?.given({ instructionsRecorded: true })
 
-    // Flip back OFF: next turn receives `[Orca rules update]` omitting the Slack-card rule.
+    // Flip back OFF: next turn receives `[Lany rules update]` omitting the Slack-card rule.
     enabled = false
     const backOffTurn = await turnContext.plan('sess-1', msg, onTurn?.instructionsKey)
-    expect(backOffTurn?.text).toContain('[Orca rules update:')
+    expect(backOffTurn?.text).toContain('[Lany rules update:')
     expect(backOffTurn?.text).not.toContain(SLACK_CARD_RULE)
     expect(backOffTurn?.instructionsKey).toBe(keyOff)
   })

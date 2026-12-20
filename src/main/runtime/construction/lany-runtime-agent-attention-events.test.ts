@@ -31,7 +31,7 @@ vi.mock('../client/events/terminal-agent-attention-events', async (actual) => {
   }
 })
 
-const { OrcaRuntimeService } = await import('../lany-runtime')
+const { LanyRuntimeService } = await import('../lany-runtime')
 const { partialRuntimeStore } = await import('./test-context/runtime-store-partial-fixture')
 
 const workspace = { worktreeId: 'repo::/work/wt', sshHostId: null }
@@ -47,7 +47,7 @@ const moved = (to: 'done' | 'needs-you' | 'working'): AgentPaneChange => ({
 
 describe('agent attention events in a real runtime', () => {
   it('subscribes once and emits for a finish and a need for input', () => {
-    const runtime = new OrcaRuntimeService(partialRuntimeStore())
+    const runtime = new LanyRuntimeService(partialRuntimeStore())
     expect(published.listeners).toHaveLength(1)
 
     const events: RuntimeClientEvent[] = []

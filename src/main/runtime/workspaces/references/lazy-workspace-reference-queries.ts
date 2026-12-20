@@ -1,5 +1,5 @@
 import type { RuntimeReferenceFindParams } from '../../../../shared/workspace-attachments/runtime-reference-contracts'
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 import type { WorkspaceReferenceQueries } from '../../runtime-workspace-reference-queries'
 import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import type { AgentSessionRecordStore } from '../../agent-session/records/agent-session-record-store'
@@ -7,14 +7,14 @@ import type { AgentSessionRecordStore } from '../../agent-session/records/agent-
 type WorkspaceReferenceQuerySources = ConstructorParameters<typeof WorkspaceReferenceQueries>[0]
 
 export type LazyWorkspaceReferenceHost = {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   store: WorkspaceReferenceQuerySources['store']
   cachedWorktrees: WorkspaceReferenceQuerySources['cachedWorktrees']
   scanWorktrees: WorkspaceReferenceQuerySources['scanWorktrees']
   resolveRepo: WorkspaceReferenceQuerySources['resolveRepo']
   getOrchestrationDbIfAvailable: () => OrchestrationDb | null
   openAgentSessionRecordStore: () => Promise<AgentSessionRecordStore>
-  listRepos: () => ReturnType<OrcaRuntimeService['listRepos']>
+  listRepos: () => ReturnType<LanyRuntimeService['listRepos']>
 }
 
 export function createLazyWorkspaceReferenceQueries(host: LazyWorkspaceReferenceHost) {

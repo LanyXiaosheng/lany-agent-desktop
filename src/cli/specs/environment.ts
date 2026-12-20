@@ -55,7 +55,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Save a remote Lany Agent runtime environment from a pairing code',
     usage: 'lany environment add --name <name> --pairing-code <code> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'pairing-code', 'name'],
-    examples: ['lany environment add --name work-laptop --pairing-code orca://pair?code=...']
+    examples: ['lany environment add --name work-laptop --pairing-code lany://pair?code=...']
   },
   {
     path: ['environment', 'list'],

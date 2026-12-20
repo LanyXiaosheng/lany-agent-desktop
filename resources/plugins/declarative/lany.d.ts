@@ -5,21 +5,21 @@
 // plugin-declarative-typings.test.ts); host methods are generated from the host API.
 
 declare module 'lany' {
-  export type OrcaElement = { readonly $$typeof: symbol }
-  export type OrcaNode =
-    | OrcaElement
+  export type LanyElement = { readonly $$typeof: symbol }
+  export type LanyNode =
+    | LanyElement
     | string
     | number
     | boolean
     | null
     | undefined
-    | readonly OrcaNode[]
+    | readonly LanyNode[]
   /** Catalog tags are JSX-only: write `<Stack>`, never call `Stack()`. */
-  export type OrcaComponent<P> = (props: P) => OrcaNode
+  export type LanyComponent<P> = (props: P) => LanyNode
   /** Read with `read()`; reading while rendering re-renders when it changes. */
-  export type ReadonlyAtom<T> = { readonly __orcaAtom: T }
+  export type ReadonlyAtom<T> = { readonly __lanyAtom: T }
   /** Changed with `set()` or `update()`. */
-  export type Atom<T> = ReadonlyAtom<T> & { readonly __orcaWritable: true }
+  export type Atom<T> = ReadonlyAtom<T> & { readonly __lanyWritable: true }
   export type Disposable = { dispose(): void }
   export type Theme = { colorScheme: 'light' | 'dark' }
   export type JsonValue =
@@ -31,7 +31,7 @@ declare module 'lany' {
     | { [key: string]: JsonValue }
 
   export const Fragment: unique symbol
-  export function h(type: unknown, props: object | null, ...children: OrcaNode[]): OrcaElement
+  export function h(type: unknown, props: object | null, ...children: LanyNode[]): LanyElement
 
   /**
    * Where a keyed atom survives: this panel run, every run of the plugin, per workspace, or the
@@ -59,7 +59,7 @@ declare module 'lany' {
   /** Replaces the value with `updater(previous)`. Batched; throws while rendering. */
   export function update<T>(atom: Atom<T>, updater: (previous: T) => T): void
   /** Optional: the module's default export is mounted automatically. */
-  export function mount(component: () => OrcaNode): void
+  export function mount(component: () => LanyNode): void
 
   /** Passed to the module's optional `export function setup(ctx)`. */
   export type PanelContext = {
@@ -159,13 +159,13 @@ declare module 'lany' {
 }
 
 declare module 'lany/jsx-runtime' {
-  import type { OrcaElement, OrcaNode } from 'lany'
+  import type { LanyElement, LanyNode } from 'lany'
   export { Fragment } from 'lany'
-  export function jsx(type: unknown, props: object, key?: string | number): OrcaElement
-  export function jsxs(type: unknown, props: object, key?: string | number): OrcaElement
+  export function jsx(type: unknown, props: object, key?: string | number): LanyElement
+  export function jsxs(type: unknown, props: object, key?: string | number): LanyElement
   export namespace JSX {
-    type Element = OrcaElement
-    type ElementType = (props: never) => OrcaNode
+    type Element = LanyElement
+    type ElementType = (props: never) => LanyNode
     type ElementChildrenAttribute = { children: unknown }
     type IntrinsicAttributes = { key?: string | number }
     // No lowercase tags: panels never render DOM.
@@ -174,7 +174,7 @@ declare module 'lany/jsx-runtime' {
 }
 
 declare module 'lany/jsx-dev-runtime' {
-  import type { OrcaElement } from 'lany'
+  import type { LanyElement } from 'lany'
   export { Fragment, JSX } from 'lany/jsx-runtime'
-  export function jsxDEV(type: unknown, props: object, key?: string | number): OrcaElement
+  export function jsxDEV(type: unknown, props: object, key?: string | number): LanyElement
 }

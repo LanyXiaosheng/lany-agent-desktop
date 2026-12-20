@@ -1,4 +1,4 @@
-import { serializeOrcadMigrationValue } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { serializeLanydMigrationValue } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { Repo } from '../../../../shared/repository/repo-types'
 
 export function selectNewRows<T extends { id: string }>(
@@ -6,7 +6,7 @@ export function selectNewRows<T extends { id: string }>(
   existing: T[],
   conflictError: (id: string) => string,
   sameRow: (left: T, right: T) => boolean = (left, right) =>
-    serializeOrcadMigrationValue(left) === serializeOrcadMigrationValue(right)
+    serializeLanydMigrationValue(left) === serializeLanydMigrationValue(right)
 ): T[] {
   const existingById = new Map(existing.map((row) => [row.id, row]))
   return incoming.filter((row) => {
@@ -30,17 +30,17 @@ function withoutHostProbeCache(repo: Repo, dropIcon: boolean): Partial<Repo> {
   return dropIcon ? configuration : { ...configuration, repoIcon }
 }
 
-export function sameOrcadRepositoryConfiguration(current: Repo, incoming: Repo): boolean {
+export function sameLanydRepositoryConfiguration(current: Repo, incoming: Repo): boolean {
   // Preserve this host's Git probe and the automatic avatar enriched alongside it.
   const dropIcon = isAutomaticGitHubIcon(current) && isAutomaticGitHubIcon(incoming)
   return (
-    serializeOrcadMigrationValue(withoutHostProbeCache(current, dropIcon)) ===
-    serializeOrcadMigrationValue(withoutHostProbeCache(incoming, dropIcon))
+    serializeLanydMigrationValue(withoutHostProbeCache(current, dropIcon)) ===
+    serializeLanydMigrationValue(withoutHostProbeCache(incoming, dropIcon))
   )
 }
 
 export function assertSameValue(left: unknown, right: unknown, label: string): void {
-  if (serializeOrcadMigrationValue(left) !== serializeOrcadMigrationValue(right)) {
-    throw new Error(`orcad_migration_dormant_id_conflict:${label}`)
+  if (serializeLanydMigrationValue(left) !== serializeLanydMigrationValue(right)) {
+    throw new Error(`lanyd_migration_dormant_id_conflict:${label}`)
   }
 }

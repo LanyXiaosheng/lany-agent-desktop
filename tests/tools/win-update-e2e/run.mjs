@@ -51,8 +51,8 @@ async function main() {
   const isolated = Boolean(installDir)
 
   const runId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-  const canary = `ORCA-E2E-CANARY-${runId}`
-  const runDir = mkdtempSync(path.join(tmpdir(), `orca-win-update-e2e-${runId}-`))
+  const canary = `LANY-E2E-CANARY-${runId}`
+  const runDir = mkdtempSync(path.join(tmpdir(), `lany-win-update-e2e-${runId}-`))
   const userDataDir = path.join(runDir, 'userData')
   const baselinePath = path.join(runDir, 'baseline.json')
   const watchOut = path.join(runDir, 'window-watch.jsonl')
@@ -104,7 +104,7 @@ async function main() {
 
   // Always teardown owned app/marker/watch/install and restore isolated shared state; capture driving diagnostics before surfacing FATAL.
   const ctx = { session: null }
-  const diagDir = process.env.ORCA_E2E_DIAG_DIR || path.join(runDir, 'diag')
+  const diagDir = process.env.LANY_E2E_DIAG_DIR || path.join(runDir, 'diag')
   let passed = false
   try {
     passed = await runProof(ctx, runArgs)
@@ -526,7 +526,7 @@ async function teardown({
   // Uninstall only fully owned targets; leave a pre-existing developer install that this run updated.
   if (hadPreexistingInstall) {
     console.log(
-      '\n*** NOTE: an Orca install existed before this run. It was OVERWRITTEN and the\n' +
+      '\n*** NOTE: an Lany install existed before this run. It was OVERWRITTEN and the\n' +
         '    --to version is now installed. Your prior build was NOT restored — reinstall\n' +
         '    your intended build if needed. Skipping uninstall. ***\n'
     )

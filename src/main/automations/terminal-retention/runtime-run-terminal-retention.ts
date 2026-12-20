@@ -1,12 +1,12 @@
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import type { AutomationService } from '../automation-service'
 import { createRunTerminalRetention, type RunTerminalRetention } from './run-terminal-retention'
 import { runPaneKeepsRunPty, runTabWasFocused } from './run-terminal-workspace-session'
 
 export type RunOwnHandleRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   'getTerminalHandleForPaneKey' | 'getTerminalPtyIdForHandle' | 'getPtyLivenessVerdict'
 >
 
@@ -26,7 +26,7 @@ export function runOwnHandle(runtime: RunOwnHandleRuntime, run: AutomationRun): 
 export function createRuntimeRunTerminalRetention(
   service: AutomationService,
   store: Store,
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
 ): RunTerminalRetention {
   return createRunTerminalRetention({
     listRuns: (automationId) => store.listAutomationRuns(automationId),

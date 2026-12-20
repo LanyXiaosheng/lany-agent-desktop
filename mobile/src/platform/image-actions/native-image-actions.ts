@@ -38,7 +38,7 @@ async function namedForMime(file: FsFile, folder: Directory, mime: string): Prom
 }
 
 async function download(url: string): Promise<Ready> {
-  const folder = freshCacheFolder('orca-image-actions')
+  const folder = freshCacheFolder('lany-image-actions')
   const file = await FsFile.downloadFileAsync(url, folder)
   const raster = isKnownRasterImageMimeType(file.type)
   if (!raster || file.size > CLIPBOARD_IMAGE_MAX_SOURCE_BYTES) {
@@ -76,7 +76,7 @@ function createNativeImageActions(isFocused: () => boolean) {
     }
     if (offset === 0) {
       dropStaged()
-      const folder = freshCacheFolder('orca-image-actions')
+      const folder = freshCacheFolder('lany-image-actions')
       const file = new FsFile(folder, 'image.bin')
       file.create({ overwrite: true })
       staged = { folder, file, handle: file.open(), byteLength: 0 }

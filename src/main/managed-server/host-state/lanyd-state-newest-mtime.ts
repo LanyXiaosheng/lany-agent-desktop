@@ -3,8 +3,8 @@ import {
   isWindowsRemoteHost,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import { orcadWindowsHostOpCommand } from '../install/lanyd-remote-windows-node'
-import { ORCAD_SNAPSHOT_MEMBERS } from './lanyd-state-snapshot-members'
+import { lanydWindowsHostOpCommand } from '../install/lanyd-remote-windows-node'
+import { LANYD_SNAPSHOT_MEMBERS } from './lanyd-state-snapshot-members'
 
 /** Print newest snapshot-member mtime or UNKNOWN; rollback treats unknown state as potentially modified. */
 export function newestStateMtimeCommand(
@@ -13,10 +13,10 @@ export function newestStateMtimeCommand(
   baseDir: string
 ): string {
   if (isWindowsRemoteHost(host)) {
-    return orcadWindowsHostOpCommand(host, baseDir, 'state-newest-mtime', [userDataDir])
+    return lanydWindowsHostOpCommand(host, baseDir, 'state-newest-mtime', [userDataDir])
   }
   const root = quotePosixShell(userDataDir)
-  const paths = ORCAD_SNAPSHOT_MEMBERS.map((member) => `${root}/${quotePosixShell(member)}`).join(
+  const paths = LANYD_SNAPSHOT_MEMBERS.map((member) => `${root}/${quotePosixShell(member)}`).join(
     ' '
   )
   return [

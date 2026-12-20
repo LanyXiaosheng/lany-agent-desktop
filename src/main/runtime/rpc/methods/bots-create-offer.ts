@@ -35,7 +35,7 @@ import {
   boundPayload,
   PROVIDER_FRAME_PAYLOAD_LIMITS
 } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-payload-bounds'
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 import type { OrchestrationWorkerServer } from '../../orchestration/federation/environment-transport'
 import { defineMethod, InvalidArgumentError } from '../core'
 
@@ -55,7 +55,7 @@ const OfferDestinationAgents = lazyZodSchema(() =>
   })
 )
 
-async function resolveOfferServer(runtime: OrcaRuntimeService, selector: string) {
+async function resolveOfferServer(runtime: LanyRuntimeService, selector: string) {
   try {
     return await runtime.resolveOrchestrationWorkerServer(selector)
   } catch (error) {
@@ -67,7 +67,7 @@ async function resolveOfferServer(runtime: OrcaRuntimeService, selector: string)
 }
 
 async function checkBotOfferDestination(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   selector: string,
   name: string,
   agent: BotAgent
@@ -112,7 +112,7 @@ async function checkBotOfferDestination(
 }
 
 async function readBotOfferDestination(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   server: OrchestrationWorkerServer,
   selector: string,
   name: string,
@@ -201,7 +201,7 @@ function remoteBotOfferBody(
     kind: 'status',
     text: botCreateOfferText(offer, botName),
     presentation: AGENT_SESSION_TURN_NOTICE_PRESENTATION,
-    providerFrame: { provider: 'orca', kind: BOT_CREATE_OFFER_DESTINATION_FRAME_KIND, payload }
+    providerFrame: { provider: 'lany', kind: BOT_CREATE_OFFER_DESTINATION_FRAME_KIND, payload }
   }
 }
 

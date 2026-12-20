@@ -8,7 +8,7 @@ import { readIssueCommandUnlessWslStopped } from './issue-command-file'
 const tempDirs: string[] = []
 
 function makeGitRepo(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-issue-cmd-'))
+  const dir = mkdtempSync(join(tmpdir(), 'lany-issue-cmd-'))
   tempDirs.push(dir)
   execFileSync('git', ['init', '-q'], { cwd: dir })
   execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: dir })

@@ -17,7 +17,7 @@ const npm = vi.hoisted(() => {
 vi.mock('../lany-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => npm.userData
 }))
-vi.mock('@orca/process-host', () => ({
+vi.mock('@lany/process-host', () => ({
   runProcess: async (spec: { args: string[]; env: Record<string, string> }) => {
     npm.probeEnvs.push(spec.env)
     if (spec.args[0] === 'install') {

@@ -15,10 +15,10 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { openProfileStateDatabase } from '../persistence/profile-state/database/profile-state-database'
 import {
-  createDefaultLocalOrcaProfile,
-  DEFAULT_LOCAL_ORCA_PROFILE_ID,
-  ORCA_PROFILE_INDEX_SCHEMA_VERSION,
-  type OrcaProfileIndex
+  createDefaultLocalLanyProfile,
+  DEFAULT_LOCAL_LANY_PROFILE_ID,
+  LANY_PROFILE_INDEX_SCHEMA_VERSION,
+  type LanyProfileIndex
 } from '../../shared/lany-profiles/lany-profiles'
 
 const testState = { dir: '' }
@@ -37,7 +37,7 @@ function readJson(path: string): unknown {
 
 describe('profile index store', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-profile-test-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-profile-test-'))
     // Global test setup reinstalls its own fake before each test.
     installFakeAppEnvironment({ getPath: () => testState.dir })
   })
@@ -57,8 +57,8 @@ describe('profile index store', () => {
       JSON.stringify({ schemaVersion: 1, repos: [{ id: 'legacy-repo' }] }),
       'utf-8'
     )
-    const index: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const index: LanyProfileIndex = {
+      schemaVersion: LANY_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: profileId,
       profiles: [
         {
@@ -74,8 +74,8 @@ describe('profile index store', () => {
     }
     writeFileSync(join(testState.dir, 'lany-profile-index.json'), JSON.stringify(index), 'utf-8')
 
-    const { ensureActiveOrcaProfile } = await loadProfileIndexStore()
-    const activeProfile = ensureActiveOrcaProfile()
+    const { ensureActiveLanyProfile } = await loadProfileIndexStore()
+    const activeProfile = ensureActiveLanyProfile()
 
     expect(activeProfile.profile.id).toBe(profileId)
     expect(activeProfile.dataFile).toBe(join(profileDirectory, 'lany-data.json'))
@@ -89,16 +89,16 @@ describe('profile index store', () => {
       JSON.stringify({ settings: { theme: 'legacy' } }),
       'utf-8'
     )
-    const profileDirectory = join(testState.dir, 'profiles', DEFAULT_LOCAL_ORCA_PROFILE_ID)
+    const profileDirectory = join(testState.dir, 'profiles', DEFAULT_LOCAL_LANY_PROFILE_ID)
     mkdirSync(profileDirectory, { recursive: true })
     const database = openProfileStateDatabase(
       join(profileDirectory, 'profile-state.db'),
-      DEFAULT_LOCAL_ORCA_PROFILE_ID
+      DEFAULT_LOCAL_LANY_PROFILE_ID
     )
     database.db.close()
 
-    const { ensureActiveOrcaProfile } = await loadProfileIndexStore()
-    const activeProfile = ensureActiveOrcaProfile()
+    const { ensureActiveLanyProfile } = await loadProfileIndexStore()
+    const activeProfile = ensureActiveLanyProfile()
 
     expect(activeProfile.stateDatabaseFile).toBe(join(profileDirectory, 'profile-state.db'))
     expect(existsSync(activeProfile.dataFile)).toBe(false)
@@ -118,7 +118,7 @@ describe('profile index store', () => {
       JSON.stringify({ settings: { theme: 'legacy' } }),
       'utf-8'
     )
-    const profileDirectory = join(testState.dir, 'profiles', DEFAULT_LOCAL_ORCA_PROFILE_ID)
+    const profileDirectory = join(testState.dir, 'profiles', DEFAULT_LOCAL_LANY_PROFILE_ID)
     mkdirSync(profileDirectory, { recursive: true })
     writeFileSync(
       join(profileDirectory, artifact),
@@ -126,20 +126,20 @@ describe('profile index store', () => {
       'utf-8'
     )
 
-    const { ensureActiveOrcaProfile } = await loadProfileIndexStore()
-    const activeProfile = ensureActiveOrcaProfile()
+    const { ensureActiveLanyProfile } = await loadProfileIndexStore()
+    const activeProfile = ensureActiveLanyProfile()
 
     expect(existsSync(activeProfile.dataFile)).toBe(false)
     expect(readFileSync(join(testState.dir, 'lany-data.json'), 'utf-8')).toContain('legacy')
   })
 
   it('supersedes a sign-in still in flight before the switch is published', async () => {
-    const { createLocalOrcaProfile, setActiveOrcaProfile } = await loadProfileIndexStore()
+    const { createLocalLanyProfile, setActiveLanyProfile } = await loadProfileIndexStore()
     const attempts = await import('./cloud-auth/profile-cloud-connect-attempts')
-    const created = createLocalOrcaProfile({ name: 'Work' })
+    const created = createLocalLanyProfile({ name: 'Work' })
     const attempt = attempts.beginCloudConnectAttempt()
 
-    setActiveOrcaProfile(created.profile.id)
+    setActiveLanyProfile(created.profile.id)
 
     expect(attempts.isCloudConnectAttemptSuperseded(attempt)).toBe(true)
   })
@@ -147,10 +147,10 @@ describe('profile index store', () => {
   const posixIt = process.platform === 'win32' ? it.skip : it
   posixIt('writes a fresh profile index when umask removes owner-write permission', async () => {
     const store = await loadProfileIndexStore()
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
-    const profile = createDefaultLocalOrcaProfile(1)
-    const index: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const indexPath = (await import('./profile-storage-paths')).getLanyProfileIndexPath()
+    const profile = createDefaultLocalLanyProfile(1)
+    const index: LanyProfileIndex = {
+      schemaVersion: LANY_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: profile.id,
       profiles: [profile]
     }
@@ -167,22 +167,22 @@ describe('profile index store', () => {
 
   it('retains the selected profile when only its backup index remains', async () => {
     const store = await loadProfileIndexStore()
-    store.ensureActiveOrcaProfile()
-    const created = store.createLocalOrcaProfile({ name: 'Work' })
-    store.setActiveOrcaProfile(created.profile.id)
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
+    store.ensureActiveLanyProfile()
+    const created = store.createLocalLanyProfile({ name: 'Work' })
+    store.setActiveLanyProfile(created.profile.id)
+    const indexPath = (await import('./profile-storage-paths')).getLanyProfileIndexPath()
     renameSync(indexPath, `${indexPath}.bak`)
 
     expect(store.loadOrCreateProfileIndex(testState.dir).activeProfileId).toBe(created.profile.id)
-    expect(store.ensureActiveOrcaProfile().profile.id).toBe(created.profile.id)
+    expect(store.ensureActiveLanyProfile().profile.id).toBe(created.profile.id)
     expect(readJson(indexPath)).toMatchObject({ activeProfileId: created.profile.id })
   })
 
   it('rejects profile ids that are not safe path segments', async () => {
     const store = await loadProfileIndexStore()
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
-    const index: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const indexPath = (await import('./profile-storage-paths')).getLanyProfileIndexPath()
+    const index: LanyProfileIndex = {
+      schemaVersion: LANY_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: '../../escape',
       profiles: [
         {
@@ -199,16 +199,16 @@ describe('profile index store', () => {
     mkdirSync(testState.dir, { recursive: true })
     writeFileSync(indexPath, JSON.stringify(index), 'utf-8')
 
-    expect(() => store.ensureActiveOrcaProfile()).toThrow('Could not read active profile index')
+    expect(() => store.ensureActiveLanyProfile()).toThrow('Could not read active profile index')
     expect(readJson(indexPath)).toEqual(index)
   })
 
   it('replaces a hard-linked backup without mutating the unrelated inode', async () => {
     const store = await loadProfileIndexStore()
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
-    const first = createDefaultLocalOrcaProfile(1)
-    const firstIndex: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const indexPath = (await import('./profile-storage-paths')).getLanyProfileIndexPath()
+    const first = createDefaultLocalLanyProfile(1)
+    const firstIndex: LanyProfileIndex = {
+      schemaVersion: LANY_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: first.id,
       profiles: [first]
     }
@@ -219,7 +219,7 @@ describe('profile index store', () => {
     linkSync(unrelated, `${indexPath}.bak`)
 
     const second = { ...first, name: 'Updated' }
-    const secondIndex: OrcaProfileIndex = { ...firstIndex, profiles: [second] }
+    const secondIndex: LanyProfileIndex = { ...firstIndex, profiles: [second] }
     store.writeProfileIndex(indexPath, secondIndex)
 
     expect(readFileSync(unrelated, 'utf-8')).toBe('{"preserve":true}')
@@ -229,7 +229,7 @@ describe('profile index store', () => {
 
   it('serves reads from memory and writes through when owned, while unowned callers still read disk', async () => {
     const store = await loadProfileIndexStore()
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
+    const indexPath = (await import('./profile-storage-paths')).getLanyProfileIndexPath()
 
     // Owned process starting with a missing index creates it once and caches it.
     const { acquireDesktopProfileInstanceLock } =
@@ -239,49 +239,49 @@ describe('profile index store', () => {
     if (admission.state === 'acquired') {
       onTestFinished(() => admission.lock.release())
     }
-    const initial = store.ensureActiveOrcaProfile(testState.dir)
-    expect(initial.profile.id).toBe(DEFAULT_LOCAL_ORCA_PROFILE_ID)
+    const initial = store.ensureActiveLanyProfile(testState.dir)
+    expect(initial.profile.id).toBe(DEFAULT_LOCAL_LANY_PROFILE_ID)
     expect(existsSync(indexPath)).toBe(true)
 
     // Deleting the file underneath does not break owned reads or recreate the file.
     unlinkSync(indexPath)
-    expect(store.readProfileIndex(indexPath)?.activeProfileId).toBe(DEFAULT_LOCAL_ORCA_PROFILE_ID)
-    expect(store.getOrcaProfileListState(testState.dir).activeProfileId).toBe(
-      DEFAULT_LOCAL_ORCA_PROFILE_ID
+    expect(store.readProfileIndex(indexPath)?.activeProfileId).toBe(DEFAULT_LOCAL_LANY_PROFILE_ID)
+    expect(store.getLanyProfileListState(testState.dir).activeProfileId).toBe(
+      DEFAULT_LOCAL_LANY_PROFILE_ID
     )
     expect(existsSync(indexPath)).toBe(false)
 
     // Owner writes update memory immediately after atomic rename.
-    const created = store.createLocalOrcaProfile({ name: 'Work' }, testState.dir)
+    const created = store.createLocalLanyProfile({ name: 'Work' }, testState.dir)
     unlinkSync(indexPath)
-    expect(store.getOrcaProfileListState(testState.dir).profiles.map((p) => p.id)).toContain(
+    expect(store.getLanyProfileListState(testState.dir).profiles.map((p) => p.id)).toContain(
       created.profile.id
     )
 
     // Switching active profile updates memory and ensures the new profile directory once.
-    store.setActiveOrcaProfile(created.profile.id, testState.dir)
+    store.setActiveLanyProfile(created.profile.id, testState.dir)
     unlinkSync(indexPath)
-    const switched = store.ensureActiveOrcaProfile(testState.dir)
+    const switched = store.ensureActiveLanyProfile(testState.dir)
     expect(switched.profile.id).toBe(created.profile.id)
     expect(existsSync(switched.profileDirectory)).toBe(true)
 
     // A fresh unowned module instance still reads external disk changes directly.
     const unownedStore = await loadProfileIndexStore()
-    const externalProfile = createDefaultLocalOrcaProfile(2)
-    const externalIndex: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const externalProfile = createDefaultLocalLanyProfile(2)
+    const externalIndex: LanyProfileIndex = {
+      schemaVersion: LANY_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: externalProfile.id,
       profiles: [{ ...externalProfile, name: 'External' }]
     }
     writeFileSync(indexPath, JSON.stringify(externalIndex), 'utf-8')
-    expect(unownedStore.getOrcaProfileListState(testState.dir).profiles[0]?.name).toBe('External')
+    expect(unownedStore.getLanyProfileListState(testState.dir).profiles[0]?.name).toBe('External')
 
-    const updatedExternal: OrcaProfileIndex = {
+    const updatedExternal: LanyProfileIndex = {
       ...externalIndex,
       profiles: [{ ...externalProfile, name: 'External Updated' }]
     }
     writeFileSync(indexPath, JSON.stringify(updatedExternal), 'utf-8')
-    expect(unownedStore.getOrcaProfileListState(testState.dir).profiles[0]?.name).toBe(
+    expect(unownedStore.getLanyProfileListState(testState.dir).profiles[0]?.name).toBe(
       'External Updated'
     )
   })
@@ -290,21 +290,21 @@ describe('profile index store', () => {
     const desktopStore = await loadProfileIndexStore()
     const { acquireDesktopProfileInstanceLock } =
       await import('../startup/profile-startup/desktop-profile-instance-lock')
-    const { acquireOrcadInstanceLock, ORCAD_LOCK_FILE_NAME } =
+    const { acquireLanydInstanceLock, LANYD_LOCK_FILE_NAME } =
       await import('../lanyd/instance-lock/lanyd-instance-lock')
-    const lockPath = join(testState.dir, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(testState.dir, LANYD_LOCK_FILE_NAME)
     mkdirSync(lockPath)
     expect(acquireDesktopProfileInstanceLock(testState.dir).state).toBe('unavailable')
-    expect(desktopStore.getOrcaProfileListState(testState.dir).profiles).toHaveLength(1)
+    expect(desktopStore.getLanyProfileListState(testState.dir).profiles).toHaveLength(1)
 
     removeTreeSync(lockPath)
-    const writerLock = acquireOrcadInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
+    const writerLock = acquireLanydInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
     onTestFinished(() => writerLock.release())
     const writerStore = await loadProfileIndexStore()
-    writerStore.createLocalOrcaProfile({ name: 'From lanyd' }, testState.dir)
+    writerStore.createLocalLanyProfile({ name: 'From lanyd' }, testState.dir)
 
     expect(
-      desktopStore.getOrcaProfileListState(testState.dir).profiles.map(({ name }) => name)
+      desktopStore.getLanyProfileListState(testState.dir).profiles.map(({ name }) => name)
     ).toContain('From lanyd')
   })
 
@@ -312,8 +312,8 @@ describe('profile index store', () => {
     const desktopStore = await loadProfileIndexStore()
     const { acquireDesktopProfileInstanceLock } =
       await import('../startup/profile-startup/desktop-profile-instance-lock')
-    const { acquireOrcadInstanceLock } = await import('../lanyd/instance-lock/lanyd-instance-lock')
-    const { ORCAD_LOCK_HEARTBEAT_MS } =
+    const { acquireLanydInstanceLock } = await import('../lanyd/instance-lock/lanyd-instance-lock')
+    const { LANYD_LOCK_HEARTBEAT_MS } =
       await import('../lanyd/instance-lock/lanyd-lock-clone-machine')
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
     onTestFinished(() => {
@@ -325,28 +325,28 @@ describe('profile index store', () => {
       throw new Error('Could not acquire the desktop profile lock')
     }
     onTestFinished(() => admission.lock.release())
-    expect(desktopStore.getOrcaProfileListState(testState.dir).profiles).toHaveLength(1)
+    expect(desktopStore.getLanyProfileListState(testState.dir).profiles).toHaveLength(1)
 
     unlinkSync(admission.lock.path)
-    const writerLock = acquireOrcadInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
+    const writerLock = acquireLanydInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
     onTestFinished(() => writerLock.release())
     const writerStore = await loadProfileIndexStore()
-    writerStore.createLocalOrcaProfile({ name: 'From the new owner' }, testState.dir)
+    writerStore.createLocalLanyProfile({ name: 'From the new owner' }, testState.dir)
 
-    vi.advanceTimersByTime(ORCAD_LOCK_HEARTBEAT_MS)
+    vi.advanceTimersByTime(LANYD_LOCK_HEARTBEAT_MS)
     await vi.waitFor(() =>
       expect(
-        desktopStore.getOrcaProfileListState(testState.dir).profiles.map(({ name }) => name)
+        desktopStore.getLanyProfileListState(testState.dir).profiles.map(({ name }) => name)
       ).toContain('From the new owner')
     )
   })
 
   it('preserves backup when an owned process recovers from .bak after a corrupt primary', async () => {
     const store = await loadProfileIndexStore()
-    const indexPath = (await import('./profile-storage-paths')).getOrcaProfileIndexPath()
-    const profile = createDefaultLocalOrcaProfile(1)
-    const validIndex: OrcaProfileIndex = {
-      schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    const indexPath = (await import('./profile-storage-paths')).getLanyProfileIndexPath()
+    const profile = createDefaultLocalLanyProfile(1)
+    const validIndex: LanyProfileIndex = {
+      schemaVersion: LANY_PROFILE_INDEX_SCHEMA_VERSION,
       activeProfileId: profile.id,
       profiles: [profile]
     }
@@ -358,14 +358,14 @@ describe('profile index store', () => {
     expect(store.readProfileIndex(indexPath)).toEqual(validIndex)
 
     // Writing a new profile must not back up the corrupt primary over .bak.
-    const created = store.createLocalOrcaProfile({ name: 'Recovered' }, testState.dir)
+    const created = store.createLocalLanyProfile({ name: 'Recovered' }, testState.dir)
     expect(readJson(`${indexPath}.bak`)).toEqual(validIndex)
     expect(readJson(indexPath)).toMatchObject({
       profiles: expect.arrayContaining([expect.objectContaining({ id: created.profile.id })])
     })
 
     // Once a valid primary has been written, the next write rolls it into .bak.
-    store.setActiveOrcaProfile(created.profile.id, testState.dir)
+    store.setActiveLanyProfile(created.profile.id, testState.dir)
     const validBackupAfterSwitch = readJson(`${indexPath}.bak`)
     expect(validBackupAfterSwitch).toMatchObject({
       activeProfileId: profile.id,
@@ -374,7 +374,7 @@ describe('profile index store', () => {
 
     // If the primary becomes corrupt mid-session, a later write must not copy corrupt bytes into .bak.
     writeFileSync(indexPath, '{corrupt-mid-session', 'utf-8')
-    store.createLocalOrcaProfile({ name: 'After Corruption' }, testState.dir)
+    store.createLocalLanyProfile({ name: 'After Corruption' }, testState.dir)
     expect(readJson(`${indexPath}.bak`)).toEqual(validBackupAfterSwitch)
   })
 })

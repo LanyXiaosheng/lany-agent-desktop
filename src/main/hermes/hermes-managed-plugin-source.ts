@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
 import {
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  ORCA_SCRUB_SAFE_PANE_ENV
+  LANY_SCRUB_SAFE_LAUNCH_ENV,
+  LANY_SCRUB_SAFE_PANE_ENV
 } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import {
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
+  LANY_AGENT_SESSION_TOOL_TOKEN_ENV,
   SHARED_TOOL_PROCESS_SESSION_FILES,
   SHARED_TOOL_PROCESS_SESSION_ID_PATTERN
 } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
@@ -15,7 +15,7 @@ import {
 } from './hermes-managed-plugin-session-env'
 export { HERMES_VISUALS_PROMPT_SECTION_ID }
 
-export const HERMES_PLUGIN_NAME = 'orca-status'
+export const HERMES_PLUGIN_NAME = 'lany-status'
 export const HERMES_PLUGIN_MARKER =
   'Managed by Lany Agent. Do not edit; changes may be overwritten.'
 
@@ -33,11 +33,11 @@ export const HERMES_EVENTS = [
 ] as const
 
 // Hermes emits ~500 bytes of bash save/restore per registered session env name, which overflows
-// Windows Git Bash's ~8 KiB -c limit when all 14 ORCA_* names are registered (#51914).
-// Pass only the token, CLI launcher and visuals scratch dir here; `orca` reads the rest from the session file.
+// Windows Git Bash's ~8 KiB -c limit when all 14 LANY_* names are registered (#51914).
+// Pass only the token, CLI launcher and visuals scratch dir here; `lany` reads the rest from the session file.
 export const HERMES_SESSION_ENV_NAMES: readonly string[] = [
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
-  'ORCA_CLI_COMMAND',
+  LANY_AGENT_SESSION_TOOL_TOKEN_ENV,
+  'LANY_CLI_COMMAND',
   NATIVE_CHAT_SCRATCH_DIR_ENV
 ]
 
@@ -63,7 +63,7 @@ export function getPluginManifest(): string {
 
 /** Each process the plugin loads in, with session env registered, writes `<prefix><pid>` here. */
 export const HERMES_PLUGIN_LOADED_PREFIX = '.loaded-'
-const GENERATION_PLACEHOLDER = '__ORCA_PLUGIN_GENERATION__'
+const GENERATION_PLACEHOLDER = '__LANY_PLUGIN_GENERATION__'
 
 /** This build's plugin, by its source: a gateway marked with another one runs an older plugin. */
 export const HERMES_PLUGIN_GENERATION = createHash('sha256')
@@ -101,9 +101,9 @@ except ImportError:
 EVENTS = ${JSON.stringify(HERMES_EVENTS)}
 # Why: the gateway runs every chat's tools, so its own environment names no chat. Lany Agent writes each
 # chat's here, by Hermes session id; only these names go through Hermes' bash wrapper (Windows'
-# bash -c caps at ~8 KiB), and \`orca\` loads the rest from the session file before connecting.
+# bash -c caps at ~8 KiB), and \`lany\` loads the rest from the session file before connecting.
 SESSION_ENV_NAMES = ${JSON.stringify(HERMES_SESSION_ENV_NAMES)}
-# <home>/plugins/orca-status/__init__.py -> <home>/<sessions dir>
+# <home>/plugins/lany-status/__init__.py -> <home>/<sessions dir>
 SESSION_ENV_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "${HERMES_SESSION_ENV_DIR}")
 # Why: under \`plugins.isolation: host\` Hermes loads plugins in a child, so the mark name pairs the
 # served gateway pid with this writer's pid; Lany Agent filters by served pid without reading other marks.
@@ -181,13 +181,13 @@ def _pane_env() -> Optional[dict[str, str]]:
     if client_env is None:
         return None
     env = dict(client_env)
-    env.setdefault("ORCA_PANE_KEY", env.get("${ORCA_SCRUB_SAFE_PANE_ENV}", ""))
-    env.setdefault("ORCA_AGENT_LAUNCH_TOKEN", env.get("${ORCA_SCRUB_SAFE_LAUNCH_ENV}", ""))
+    env.setdefault("LANY_PANE_KEY", env.get("${LANY_SCRUB_SAFE_PANE_ENV}", ""))
+    env.setdefault("LANY_AGENT_LAUNCH_TOKEN", env.get("${LANY_SCRUB_SAFE_LAUNCH_ENV}", ""))
     return env
 
 
 def _endpoint_env(env: dict[str, str]) -> dict[str, str]:
-    endpoint = env.get("ORCA_AGENT_HOOK_ENDPOINT", "")
+    endpoint = env.get("LANY_AGENT_HOOK_ENDPOINT", "")
     if endpoint and os.path.isfile(endpoint):
         try:
             with open(endpoint, "r", encoding="utf-8") as f:
@@ -205,23 +205,23 @@ def _endpoint_env(env: dict[str, str]) -> dict[str, str]:
     return env
 
 
-def _post_to_orca(payload: dict[str, Any]) -> None:
+def _post_to_lany(payload: dict[str, Any]) -> None:
     pane_env = _pane_env()
     if pane_env is None:
         return
     env = _endpoint_env(pane_env)
-    port = env.get("ORCA_AGENT_HOOK_PORT", "")
-    token = env.get("ORCA_AGENT_HOOK_TOKEN", "")
-    pane_key = env.get("ORCA_PANE_KEY", "")
+    port = env.get("LANY_AGENT_HOOK_PORT", "")
+    token = env.get("LANY_AGENT_HOOK_TOKEN", "")
+    pane_key = env.get("LANY_PANE_KEY", "")
     if not port or not token or not pane_key:
         return
     body = {
         "paneKey": pane_key,
-        "launchToken": env.get("ORCA_AGENT_LAUNCH_TOKEN", ""),
-        "tabId": env.get("ORCA_TAB_ID", ""),
-        "worktreeId": env.get("ORCA_WORKTREE_ID", ""),
-        "env": env.get("ORCA_AGENT_HOOK_ENV", ""),
-        "version": env.get("ORCA_AGENT_HOOK_VERSION", ""),
+        "launchToken": env.get("LANY_AGENT_LAUNCH_TOKEN", ""),
+        "tabId": env.get("LANY_TAB_ID", ""),
+        "worktreeId": env.get("LANY_WORKTREE_ID", ""),
+        "env": env.get("LANY_AGENT_HOOK_ENV", ""),
+        "version": env.get("LANY_AGENT_HOOK_VERSION", ""),
         "payload": payload,
     }
     data = json.dumps(body, separators=(",", ":")).encode("utf-8")
@@ -231,7 +231,7 @@ def _post_to_orca(payload: dict[str, Any]) -> None:
         method="POST",
         headers={
             "Content-Type": "application/json",
-            "X-Orca-Agent-Hook-Token": token,
+            "X-Lany-Agent-Hook-Token": token,
         },
     )
     try:
@@ -271,7 +271,7 @@ ${buildHermesSessionEnvPythonSnippet()}
 
 def _make_hook(event_name: str) -> Callable[..., None]:
     def _hook(**kwargs: Any) -> None:
-        _post_to_orca(_payload_for_event(event_name, kwargs))
+        _post_to_lany(_payload_for_event(event_name, kwargs))
 
     return _hook
 

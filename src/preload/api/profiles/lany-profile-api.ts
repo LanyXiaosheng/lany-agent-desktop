@@ -4,59 +4,59 @@ import type {
   AccountDeletionStartResult
 } from '../../../shared/lany-profiles/account-deletion'
 import type {
-  OrcaCloudSignInProgress,
-  ConnectCurrentOrcaProfileResult,
-  CreateCloudLinkedOrcaProfileArgs,
-  CreateCloudLinkedOrcaProfileResult,
-  CreateLocalOrcaProfileArgs,
-  CreateLocalOrcaProfileResult,
-  FindOrcaProfileProjectsByPathArgs,
-  FindOrcaProfileProjectsByPathResult,
-  OrcaProfileAuthStatus,
-  OrcaProfileListResult,
-  RefreshCurrentOrcaProfileAuthResult,
-  SelectOrcaProfileOrgArgs,
-  SelectOrcaProfileOrgResult,
-  SignOutCurrentOrcaProfileResult,
-  SwitchOrcaProfileArgs,
-  SwitchOrcaProfileResult,
-  TransferOrcaProfileProjectArgs,
-  TransferOrcaProfileProjectResult
+  LanyCloudSignInProgress,
+  ConnectCurrentLanyProfileResult,
+  CreateCloudLinkedLanyProfileArgs,
+  CreateCloudLinkedLanyProfileResult,
+  CreateLocalLanyProfileArgs,
+  CreateLocalLanyProfileResult,
+  FindLanyProfileProjectsByPathArgs,
+  FindLanyProfileProjectsByPathResult,
+  LanyProfileAuthStatus,
+  LanyProfileListResult,
+  RefreshCurrentLanyProfileAuthResult,
+  SelectLanyProfileOrgArgs,
+  SelectLanyProfileOrgResult,
+  SignOutCurrentLanyProfileResult,
+  SwitchLanyProfileArgs,
+  SwitchLanyProfileResult,
+  TransferLanyProfileProjectArgs,
+  TransferLanyProfileProjectResult
 } from '../../../shared/lany-profiles/lany-profiles'
 import type {
-  OrcaCloudConsoleOpenArgs,
-  OrcaCloudConsoleOpenResult
+  LanyCloudConsoleOpenArgs,
+  LanyCloudConsoleOpenResult
 } from '../../../shared/lany-cloud-console'
 
-export type OrcaProfileApi = {
+export type LanyProfileApi = {
   /** True when main detected an OS managed policy at birth, before async authStatus resolves. */
   initialManagedDevice?: boolean
-  list: () => Promise<OrcaProfileListResult>
-  authStatus: () => Promise<OrcaProfileAuthStatus>
+  list: () => Promise<LanyProfileListResult>
+  authStatus: () => Promise<LanyProfileAuthStatus>
   /** Fires when main changed the stored auth status on its own (e.g. a revoked session). */
   onAuthStatusChanged: (callback: () => void) => () => void
-  createLocal: (args?: CreateLocalOrcaProfileArgs) => Promise<CreateLocalOrcaProfileResult>
+  createLocal: (args?: CreateLocalLanyProfileArgs) => Promise<CreateLocalLanyProfileResult>
   createCloudLinked: (
-    args?: CreateCloudLinkedOrcaProfileArgs
-  ) => Promise<CreateCloudLinkedOrcaProfileResult>
-  switchProfile: (args: SwitchOrcaProfileArgs) => Promise<SwitchOrcaProfileResult>
+    args?: CreateCloudLinkedLanyProfileArgs
+  ) => Promise<CreateCloudLinkedLanyProfileResult>
+  switchProfile: (args: SwitchLanyProfileArgs) => Promise<SwitchLanyProfileResult>
   transferProject: (
-    args: TransferOrcaProfileProjectArgs
-  ) => Promise<TransferOrcaProfileProjectResult>
+    args: TransferLanyProfileProjectArgs
+  ) => Promise<TransferLanyProfileProjectResult>
   findProjectProfiles: (
-    args: FindOrcaProfileProjectsByPathArgs
-  ) => Promise<FindOrcaProfileProjectsByPathResult>
-  connectCurrent: () => Promise<ConnectCurrentOrcaProfileResult>
-  signInProgress: () => Promise<OrcaCloudSignInProgress | null>
+    args: FindLanyProfileProjectsByPathArgs
+  ) => Promise<FindLanyProfileProjectsByPathResult>
+  connectCurrent: () => Promise<ConnectCurrentLanyProfileResult>
+  signInProgress: () => Promise<LanyCloudSignInProgress | null>
   onSignInProgressChanged: (
-    callback: (progress: OrcaCloudSignInProgress | null) => void
+    callback: (progress: LanyCloudSignInProgress | null) => void
   ) => () => void
   cancelSignIn: () => Promise<void>
-  refreshAuth: () => Promise<RefreshCurrentOrcaProfileAuthResult>
-  signOutCurrent: () => Promise<SignOutCurrentOrcaProfileResult>
-  selectOrg: (args: SelectOrcaProfileOrgArgs) => Promise<SelectOrcaProfileOrgResult>
+  refreshAuth: () => Promise<RefreshCurrentLanyProfileAuthResult>
+  signOutCurrent: () => Promise<SignOutCurrentLanyProfileResult>
+  selectOrg: (args: SelectLanyProfileOrgArgs) => Promise<SelectLanyProfileOrgResult>
   /** Opens a web console page in the system browser, signed in when auth issues a ticket. */
-  openCloudConsole: (args: OrcaCloudConsoleOpenArgs) => Promise<OrcaCloudConsoleOpenResult>
+  openCloudConsole: (args: LanyCloudConsoleOpenArgs) => Promise<LanyCloudConsoleOpenResult>
   accountDeletionPreview: () => Promise<AccountDeletionPreviewResult>
   accountDeletionStart: (args: AccountDeletionStartArgs) => Promise<AccountDeletionStartResult>
 }

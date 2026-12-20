@@ -17,13 +17,13 @@ import {
   parsePairingCode
 } from '../../../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { OrcaRuntimeService } from '../../../lany-runtime'
+import { LanyRuntimeService } from '../../../lany-runtime'
 import type { RpcRequest } from '../../core'
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
-import { OrcaRuntimeRpcServer } from '../runtime-rpc'
+import { LanyRuntimeRpcServer } from '../runtime-rpc'
 import type { DeviceEntry } from './device-entry'
 
-class TestRpcServer extends OrcaRuntimeRpcServer {
+class TestRpcServer extends LanyRuntimeRpcServer {
   inspectPairedDesktopGate(device: DeviceEntry) {
     return this.pairedDesktopMobileOffers(device, undefined)
   }
@@ -82,9 +82,9 @@ describe('paired desktop mobile offers security boundary', () => {
   it('allows only top-level runtime pairings and isolates own-added mobile devices', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-paired-desktop-mobile-offer-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'lany-paired-desktop-mobile-offer-'))
     const server = new TestRpcServer({
-      runtime: new OrcaRuntimeService(),
+      runtime: new LanyRuntimeService(),
       userDataPath,
       enableWebSocket: true,
       wsPort: 0

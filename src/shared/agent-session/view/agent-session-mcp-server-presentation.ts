@@ -10,8 +10,8 @@ export type AgentSessionMcpServerGroup = {
   servers: AgentSessionMcpServer[]
 }
 
-/** Servers Lany Agent added from the host's list (`withOrcaMcpSource` on the host). */
-export const ORCA_MCP_SOURCE = 'orca'
+/** Servers Lany Agent added from the host's list (`withLanyMcpSource` on the host). */
+export const LANY_MCP_SOURCE = 'lany'
 
 /** Lany Agent's group comes first; the others keep the order the agent listed their first server in. */
 export function groupAgentSessionMcpServers(
@@ -26,9 +26,9 @@ export function groupAgentSessionMcpServers(
       groups.set(server.source, { source: server.source, servers: [server] })
     }
   }
-  const orca = groups.get(ORCA_MCP_SOURCE)
-  return orca
-    ? [orca, ...[...groups.values()].filter((group) => group !== orca)]
+  const lany = groups.get(LANY_MCP_SOURCE)
+  return lany
+    ? [lany, ...[...groups.values()].filter((group) => group !== lany)]
     : [...groups.values()]
 }
 
@@ -37,7 +37,7 @@ export function groupAgentSessionMcpServers(
 export function agentSessionMcpShownStatus(
   server: AgentSessionMcpServer
 ): AgentSessionMcpServer['status'] {
-  return server.orcaChange === 'removed' ? 'not-started' : server.status
+  return server.lanyChange === 'removed' ? 'not-started' : server.status
 }
 
 const CLAUDE_AI_PREFIX = 'claude.ai '
@@ -87,9 +87,9 @@ export function agentSessionMcpRowFailure(
 
 /** The ids of an at-rest chat's Lany Agent servers its client can check before the agent starts, as
  *  one key (empty when there are none). */
-export function uncheckedOrcaMcpServerIds(servers: readonly AgentSessionMcpServer[]): string {
+export function uncheckedLanyMcpServerIds(servers: readonly AgentSessionMcpServer[]): string {
   return servers
-    .flatMap((server) => (server.orca && server.status === 'not-started' ? [server.orca.id] : []))
+    .flatMap((server) => (server.lany && server.status === 'not-started' ? [server.lany.id] : []))
     .sort()
     .join(',')
 }
@@ -101,7 +101,7 @@ export function newMcpProblemsRequestId(): string {
 
 /** Lany Agent's check of its host list (`mcpServers.problems`, by server id) on an at-rest chat's rows.
  *  The check signs in as Claude Code or Codex, so only their chats take its sign-in verdict. */
-export function withOrcaMcpProblems(
+export function withLanyMcpProblems(
   servers: readonly AgentSessionMcpServer[],
   problems: Readonly<Record<string, { kind: 'sign-in' | 'failed' | 'unconfirmed' }>>,
   agent: string
@@ -110,9 +110,9 @@ export function withOrcaMcpProblems(
     return servers
   }
   return servers.map((server) => {
-    const problem = server.orca && server.status === 'not-started' && problems[server.orca.id]
+    const problem = server.lany && server.status === 'not-started' && problems[server.lany.id]
     // Lany Agent's own sign-in state is the truth for a server it signs in to, as in its settings.
-    const notTheirs = server.orca?.signsIn || (agent !== 'claude' && agent !== 'codex')
+    const notTheirs = server.lany?.signsIn || (agent !== 'claude' && agent !== 'codex')
     return !problem || problem.kind === 'unconfirmed' || (problem.kind === 'sign-in' && notTheirs)
       ? server
       : { ...server, status: problem.kind === 'sign-in' ? 'needs-auth' : 'failed' }

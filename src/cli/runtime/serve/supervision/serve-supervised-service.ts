@@ -1,6 +1,6 @@
 import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../../shared/app-lifecycle/launch/single-instance-exit-code'
-import { ORCAD_EXIT_TERMINALS_NOT_DURABLE } from '../../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
-import { orcadStaleLockReclaimCommand } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stale-lock-reclaim'
+import { LANYD_EXIT_TERMINALS_NOT_DURABLE } from '../../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
+import { lanydStaleLockReclaimCommand } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stale-lock-reclaim'
 import {
   brakeForBuild,
   clearServeSupervisorBrake,
@@ -25,7 +25,7 @@ import {
 import type { ServeBundlePark } from '../../../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
 import { createSupervisedParkWatch } from './serve-supervised-park-watch'
 import type { AppImageBuildState } from '../updates/serve-appimage-update'
-import type { SupervisedOrcadUpdate } from '../updates/serve-lanyd-update-controller'
+import type { SupervisedLanydUpdate } from '../updates/serve-lanyd-update-controller'
 
 export const SERVE_INSTALL_HOLD_POLL_MS = 2_000
 /** A hold this long is reported as stuck; it still never times out into a spawn. */
@@ -61,7 +61,7 @@ export type SupervisedServeOptions = {
   /** The AppImage this build was unpacked from, checked before each start; null elsewhere. */
   appImageUpdate?: SupervisedAppImageUpdate | null
   /** Runs each generation in place of `runOnce` and settles the standalone server's cutovers; null elsewhere. */
-  orcadUpdate?: SupervisedOrcadUpdate | null
+  lanydUpdate?: SupervisedLanydUpdate | null
 }
 
 export type SupervisedAppImageUpdate = {
@@ -260,13 +260,13 @@ export async function superviseServeService(options: SupervisedServeOptions): Pr
       }
 
       // Read per launch: a failed restart drops the watch, and later children must not offer updates.
-      const run = options.orcadUpdate
-        ? options.orcadUpdate.runGeneration
+      const run = options.lanydUpdate
+        ? options.lanydUpdate.runGeneration
         : () => options.runOnce(appImageUpdate?.relaunchTarget ?? null)
       const attempt = parkWatch
         ? await parkWatch.during(run)
         : { parked: false, settled: await settle(run) }
-      const lanyd = options.orcadUpdate?.takeOutcome() ?? 'none'
+      const lanyd = options.lanydUpdate?.takeOutcome() ?? 'none'
       // Only a build that committed its cutover has earned a clean brake, stop or no stop.
       if (lanyd === 'activated') {
         resetBrake()
@@ -296,13 +296,13 @@ export async function superviseServeService(options: SupervisedServeOptions): Pr
           // An occupied profile warrants standby, not a crash-brake failure.
           const delayMs = standbyDelayMs(standbyAttempt++, random)
           log(
-            `[serve] Another Lany Agent serves this profile, or holds it and cannot be shown to have stopped; checking again in ${Math.round(delayMs / 1000)}s.${process.platform === 'linux' ? ` If its message says it may have stopped, \`${orcadStaleLockReclaimCommand(options.userDataPath, null)}\` checks it.` : ''}`
+            `[serve] Another Lany Agent serves this profile, or holds it and cannot be shown to have stopped; checking again in ${Math.round(delayMs / 1000)}s.${process.platform === 'linux' ? ` If its message says it may have stopped, \`${lanydStaleLockReclaimCommand(options.userDataPath, null)}\` checks it.` : ''}`
           )
           await sleep(delayMs)
           continue
         }
         failure =
-          code === ORCAD_EXIT_TERMINALS_NOT_DURABLE
+          code === LANYD_EXIT_TERMINALS_NOT_DURABLE
             ? `exited with code ${code}: the terminal daemon did not start, and terminals outside it would not survive a restart (lanyd's log above has the cause)`
             : `exited with code ${code}`
       } else {
@@ -326,7 +326,7 @@ export async function superviseServeService(options: SupervisedServeOptions): Pr
     }
     return 0
   } finally {
-    await options.orcadUpdate?.close()
+    await options.lanydUpdate?.close()
     removeStopListener()
     resetSupervisedServeStop()
     parkWatch?.close()

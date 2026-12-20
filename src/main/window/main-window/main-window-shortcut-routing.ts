@@ -64,7 +64,7 @@ export function installMainWindowShortcutRouting(args: {
     }
     if (
       focusedShortcutContext.context === 'terminal' &&
-      focusedShortcutContext.terminalShortcutPolicy === 'orca-first' &&
+      focusedShortcutContext.terminalShortcutPolicy === 'lany-first' &&
       windowShortcutActionCapturesTerminal(action)
     ) {
       mainWindow.webContents.send('ui:terminalShortcutCaptured', {

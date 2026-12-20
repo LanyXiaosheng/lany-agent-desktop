@@ -10,7 +10,7 @@ import {
 import { readAgentToolCall, type AgentToolCallOwner } from './agent-tool-call-reader'
 
 /** Sent by hook scripts that print Lany Agent's answer as Claude Code's PreToolUse decision. */
-export const AGENT_TOOL_DECISION_HEADER = 'x-orca-hook-decision'
+export const AGENT_TOOL_DECISION_HEADER = 'x-lany-hook-decision'
 export const CLAUDE_PRE_TOOL_USE_DECISION = 'claude-pre-tool-use-v1'
 // Why 6 s: the script waits 8 s at most, so Lany Agent answers (or passes) before it gives up.
 const DECISION_BUDGET_MS = 6_000
@@ -84,8 +84,8 @@ export async function answerAgentToolPluginHooks(
   }
 }
 
-const TOOL_HOOKS_DISABLED_HEADERS = { 'x-orca-tool-hooks': '0' } as const
-const TOOL_HOOKS_ENABLED_HEADERS = { 'x-orca-tool-hooks': '1' } as const
+const TOOL_HOOKS_DISABLED_HEADERS = { 'x-lany-tool-hooks': '0' } as const
+const TOOL_HOOKS_ENABLED_HEADERS = { 'x-lany-tool-hooks': '1' } as const
 
 /**
  * Ends a hook post: 200 with the agent's decision when a plugin made one, else 204 as before.
@@ -111,7 +111,7 @@ export async function respondAfterAgentToolPluginHooks(
   const answer = await answerAgentToolPluginHooks(source, body, headers, owner)
   if (answer) {
     res.writeHead(200, {
-      'x-orca-tool-hooks': '1',
+      'x-lany-tool-hooks': '1',
       'content-type': 'application/json'
     })
     res.end(answer)

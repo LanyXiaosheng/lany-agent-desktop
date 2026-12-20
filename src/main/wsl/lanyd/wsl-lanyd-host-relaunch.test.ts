@@ -1,26 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
-import type { OrcadSlotOptions } from '../../managed-server/activation/lanyd-recovery-slot'
-import type { OrcadRemoteContext } from '../../managed-server/install/lanyd-remote-context'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydSlotOptions } from '../../managed-server/activation/lanyd-recovery-slot'
+import type { LanydRemoteContext } from '../../managed-server/install/lanyd-remote-context'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
-import type { WslOrcadIncumbent } from './wsl-lanyd-incumbent'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
+import type { WslLanydIncumbent } from './wsl-lanyd-incumbent'
 
-const { stopIncumbent, wakeStoppedManagedOrcad } = vi.hoisted(() => ({
+const { stopIncumbent, wakeStoppedManagedLanyd } = vi.hoisted(() => ({
   stopIncumbent: vi.fn(),
-  wakeStoppedManagedOrcad: vi.fn()
+  wakeStoppedManagedLanyd: vi.fn()
 }))
 // The real fenced stop runs; only the lock, record and remote stop are faked.
 vi.mock('../../managed-server/activation/lanyd-activation-lock', () => ({
-  withOrcadActivationLock: async (_slot: unknown, run: (lock: unknown) => unknown) =>
+  withLanydActivationLock: async (_slot: unknown, run: (lock: unknown) => unknown) =>
     await run({ retain: () => {} })
 }))
 vi.mock('../../managed-server/activation/lanyd-activation-record-store', () => ({
-  readOrcadActivationRecord: async () => ({ active: '1.4.269' })
+  readLanydActivationRecord: async () => ({ active: '1.4.269' })
 }))
 vi.mock(import('../../managed-server/lifecycle/lanyd-managed-remote-stop'), async (original) => ({
   ...(await original()),
-  readRemoteOrcadManagedStopTarget: async () => ({
+  readRemoteLanydManagedStopTarget: async () => ({
     state: 'ready',
     fencedManagedStop: true,
     context: {
@@ -38,11 +38,11 @@ vi.mock(import('../../managed-server/lifecycle/lanyd-managed-remote-stop'), asyn
 vi.mock('../../managed-server/lifecycle/lanyd-rollback-terminal-barrier', () => ({
   stopIncumbentBehindTerminalBarrier: stopIncumbent
 }))
-vi.mock('../../managed-server/lifecycle/lanyd-managed-wake', () => ({ wakeStoppedManagedOrcad }))
+vi.mock('../../managed-server/lifecycle/lanyd-managed-wake', () => ({ wakeStoppedManagedLanyd }))
 
 const { relaunchAsWslHost } = await import('./wsl-lanyd-host-relaunch')
 
-const IDLE: OrcadTerminalCensus = {
+const IDLE: LanydTerminalCensus = {
   liveSessions: 0,
   startedSinceActivation: 0,
   daemonProtocolVersion: null,
@@ -53,8 +53,8 @@ const IDLE: OrcadTerminalCensus = {
 
 let environment = 0
 
-function relaunch(census: OrcadTerminalCensus, recounted: OrcadTerminalCensus = census) {
-  const incumbent: WslOrcadIncumbent = {
+function relaunch(census: LanydTerminalCensus, recounted: LanydTerminalCensus = census) {
+  const incumbent: WslLanydIncumbent = {
     census,
     readiness: null,
     recount: async () => ({ ...recounted, admissionClosedUntil: 60_000 }),
@@ -65,9 +65,9 @@ function relaunch(census: OrcadTerminalCensus, recounted: OrcadTerminalCensus = 
   return relaunchAsWslHost({
     environmentId: `wsl-${environment}`,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stubbed incumbent read and stop never touch the context.
-    context: {} as OrcadRemoteContext<WslOrcadHostTarget>,
+    context: {} as LanydRemoteContext<WslLanydHostTarget>,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked lock, record, stop and wake never read the slot.
-    slot: {} as OrcadSlotOptions,
+    slot: {} as LanydSlotOptions,
     fullVersion: '1.4.269',
     paired: null,
     moveRunning: false,
@@ -83,16 +83,16 @@ function relaunch(census: OrcadTerminalCensus, recounted: OrcadTerminalCensus = 
 describe('relaunchAsWslHost', () => {
   beforeEach(() => {
     stopIncumbent.mockReset()
-    wakeStoppedManagedOrcad.mockReset()
+    wakeStoppedManagedLanyd.mockReset()
     stopIncumbent.mockResolvedValue({ state: 'retired' })
-    wakeStoppedManagedOrcad.mockResolvedValue({ outcome: 'started' })
+    wakeStoppedManagedLanyd.mockResolvedValue({ outcome: 'started' })
   })
 
   it('restarts a server with no terminals and no chats', async () => {
     const result = await relaunch(IDLE)
     expect(result).toMatchObject({ ready: true, deferredUpdate: null })
     expect(stopIncumbent).toHaveBeenCalledTimes(1)
-    expect(wakeStoppedManagedOrcad).toHaveBeenCalledTimes(1)
+    expect(wakeStoppedManagedLanyd).toHaveBeenCalledTimes(1)
   })
 
   it('keeps a server running a native chat with no terminals', async () => {
@@ -123,6 +123,6 @@ describe('relaunchAsWslHost', () => {
       deferredUpdate: { reason: expect.stringContaining('2 chats run on it') }
     })
     expect(stopIncumbent).not.toHaveBeenCalled()
-    expect(wakeStoppedManagedOrcad).not.toHaveBeenCalled()
+    expect(wakeStoppedManagedLanyd).not.toHaveBeenCalled()
   })
 })

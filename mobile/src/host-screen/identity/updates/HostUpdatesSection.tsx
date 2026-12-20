@@ -13,12 +13,12 @@ import {
   type AgentCliUpdateHostRow
 } from '../../../../../src/shared/agent-launch/installation/agent-cli-update-runs'
 import { REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY } from '../../../../../src/shared/remote-runtime/host-catalog/remote-server-update'
-import { canUpdateOrcaFromPhone } from '../../../host-descriptors/host-lany-update-support'
+import { canUpdateLanyFromPhone } from '../../../host-descriptors/host-lany-update-support'
 import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
 import { useRpcClientContext } from '../../../transport/connection/client-context'
 import { useHostProtocolGates } from '../../../components/host-connection/host-protocol-gates-context'
 import { LIST_LEADING_INSET, ListRow } from '../../../components/list/ListGroup'
-import { OrcaLogo } from '../../../components/icons/LanyLogo'
+import { LanyLogo } from '../../../components/icons/LanyLogo'
 import { MobileBotTextButton } from '../../../bots/MobileBotTextButton'
 import { hostManualUpdateSteps } from '../../../host-descriptors/host-manual-update-steps'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
@@ -31,19 +31,19 @@ import {
   HostAgentCliUpdateFailureSheet,
   type HostAgentCliUpdateFailure
 } from './HostAgentCliUpdateFailureSheet'
-import { HostOrcaUpdateSheet } from './HostLanyUpdateSheet'
+import { HostLanyUpdateSheet } from './HostLanyUpdateSheet'
 import { useHostServerUpdates } from './HostServerUpdateRows'
-import { offeredOrcaVersion } from './host-lany-update-snapshot'
+import { offeredLanyVersion } from './host-lany-update-snapshot'
 import {
-  discardHostOrcaUpdate,
-  downloadHostOrcaUpdate,
-  prepareHostOrcaUpdateSheet,
-  readHostOrcaUpdate,
-  recheckHostOrcaUpdate,
-  restartHostOrcaUpdate,
-  settleHostOrcaUpdate
+  discardHostLanyUpdate,
+  downloadHostLanyUpdate,
+  prepareHostLanyUpdateSheet,
+  readHostLanyUpdate,
+  recheckHostLanyUpdate,
+  restartHostLanyUpdate,
+  settleHostLanyUpdate
 } from './host-lany-update'
-import { useHostOrcaUpdate } from './use-host-lany-update'
+import { useHostLanyUpdate } from './use-host-lany-update'
 import {
   checkHostAgentCliUpdates,
   forgetDoneHostAgentCliUpdates,
@@ -79,11 +79,11 @@ export function HostUpdatesSection(props: {
   const state = useHostAgentCliUpdates(hostId)
   const [failureAgent, setFailureAgent] = useState<AgentCliUpdateAgent | null>(null)
   const connections = useRpcClientContext()
-  const orcaUpdates = hostCapabilities.includes(REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY)
-  const orca = useHostOrcaUpdate(hostId)
+  const lanyUpdates = hostCapabilities.includes(REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY)
+  const lany = useHostLanyUpdate(hostId)
   const [sheetOpen, setSheetOpen] = useState(false)
-  const installed = orca.snapshot?.appVersion ?? desktopAppVersion
-  const offered = offeredOrcaVersion(orca.snapshot)
+  const installed = lany.snapshot?.appVersion ?? desktopAppVersion
+  const offered = offeredLanyVersion(lany.snapshot)
   const servers = useHostServerUpdates({
     hostId,
     client,
@@ -112,25 +112,25 @@ export function HostUpdatesSection(props: {
         void checkHostAgentCliUpdates(hostId, client)
       }
       // Reads the computer's own updater only: a check there would also start one on its screen.
-      if (orcaUpdates && online && client) {
-        void readHostOrcaUpdate(client, hostId)
+      if (lanyUpdates && online && client) {
+        void readHostLanyUpdate(client, hostId)
       }
-    }, [cliUpdates, orcaUpdates, online, client, hostId])
+    }, [cliUpdates, lanyUpdates, online, client, hostId])
   )
-  const updatedTo = orca.entry?.phase === 'updated' ? orca.entry.currentVersion : null
+  const updatedTo = lany.entry?.phase === 'updated' ? lany.entry.currentVersion : null
   const { showToast } = props
-  const foundCurrent = orca.entry?.phase === 'current'
+  const foundCurrent = lany.entry?.phase === 'current'
   // Found already current (another client updated it): nothing to announce, so nothing to keep once
   // the sheet is closed, whenever that check came back.
   useEffect(() => {
     if (foundCurrent && !sheetOpen) {
-      settleHostOrcaUpdate(hostId)
+      settleHostLanyUpdate(hostId)
     }
   }, [foundCurrent, sheetOpen, hostId])
   useEffect(() => {
     if (updatedTo && !sheetOpen) {
       showToast(t('host.updates.updatedTo', 'Updated to {{version}}', { version: updatedTo }))
-      settleHostOrcaUpdate(hostId)
+      settleHostLanyUpdate(hostId)
     }
   }, [updatedTo, sheetOpen, hostId, showToast, t])
 
@@ -198,43 +198,43 @@ export function HostUpdatesSection(props: {
 
   // A sheet under way keeps its row, even once the computer stops offering the version; a failed one
   // only while the computer is still short of that version, so it never hides a newer offer.
-  const entryTarget = orca.entry?.targetVersion ?? null
+  const entryTarget = lany.entry?.targetVersion ?? null
   const entryOutstanding =
-    orca.entry !== null &&
-    orca.entry.phase !== 'updated' &&
-    orca.entry.phase !== 'current' &&
-    (orca.entry.phase !== 'failed' ||
+    lany.entry !== null &&
+    lany.entry.phase !== 'updated' &&
+    lany.entry.phase !== 'current' &&
+    (lany.entry.phase !== 'failed' ||
       (entryTarget !== null && !hasReachedAppVersion(installed ?? '', entryTarget)))
   const latest = entryOutstanding ? entryTarget : offered
-  const support = orca.snapshot?.support ?? hostUpdateSupport
-  const automatic = canUpdateOrcaFromPhone(hostCapabilities, support)
-  const orcaDue = latest !== null && latest !== installed
+  const support = lany.snapshot?.support ?? hostUpdateSupport
+  const automatic = canUpdateLanyFromPhone(hostCapabilities, support)
+  const lanyDue = latest !== null && latest !== installed
   // A finished update is settled by the toast that says so, once the sheet is closed.
   const closeSheet = () => setSheetOpen(false)
   const sheet = (
-    <HostOrcaUpdateSheet
+    <HostLanyUpdateSheet
       visible={sheetOpen}
       hostName={props.hostName}
-      update={orca}
+      update={lany}
       online={online}
       onClose={closeSheet}
-      onDownload={() => void downloadHostOrcaUpdate(connections, hostId, props.hostName)}
-      onRecheck={() => void recheckHostOrcaUpdate(connections, hostId, props.hostName)}
-      onRestart={() => void restartHostOrcaUpdate(connections, hostId)}
+      onDownload={() => void downloadHostLanyUpdate(connections, hostId, props.hostName)}
+      onRecheck={() => void recheckHostLanyUpdate(connections, hostId, props.hostName)}
+      onRestart={() => void restartHostLanyUpdate(connections, hostId)}
     />
   )
   const openSheet = () => {
     // A failure the computer has since moved past would hide the newer offer this row shows.
-    if (orca.entry?.phase === 'failed' && !entryOutstanding) {
-      discardHostOrcaUpdate(hostId)
+    if (lany.entry?.phase === 'failed' && !entryOutstanding) {
+      discardHostLanyUpdate(hostId)
     }
     setSheetOpen(true)
-    prepareHostOrcaUpdateSheet(connections, hostId, props.hostName)
+    prepareHostLanyUpdateSheet(connections, hostId, props.hostName)
   }
 
   const openedFromNotice = useRef(false)
   useEffect(() => {
-    if (props.openUpdate && automatic && orcaDue && !openedFromNotice.current) {
+    if (props.openUpdate && automatic && lanyDue && !openedFromNotice.current) {
       openedFromNotice.current = true
       openSheet()
     }
@@ -248,11 +248,11 @@ export function HostUpdatesSection(props: {
     // Arrived to update with nothing the phone can install: a desktop too old to take it from a
     // phone, or one whose updater hasn't found the version yet, updates from its own window.
     (props.openUpdate &&
-    (!automatic || (!orcaDue && orca.snapshot?.status.state !== 'not-available'))
+    (!automatic || (!lanyDue && lany.snapshot?.status.state !== 'not-available'))
       ? t('host.edit.updateStepsDesktop', 'On the computer, open Lany Agent and check for updates.')
       : null)
-  if (listed.length === 0 && !orcaDue && !servers.anyDue) {
-    const upToDate = orca.snapshot?.status.state === 'not-available'
+  if (listed.length === 0 && !lanyDue && !servers.anyDue) {
+    const upToDate = lany.snapshot?.status.state === 'not-available'
     return (
       <>
         <SettingsSection
@@ -260,7 +260,7 @@ export function HostUpdatesSection(props: {
         >
           <ListRow
             key="version"
-            title={t('host.edit.orcaVersion', 'Lany Agent version')}
+            title={t('host.edit.lanyVersion', 'Lany Agent version')}
             value={installed ?? undefined}
           />
         </SettingsSection>
@@ -309,18 +309,18 @@ export function HostUpdatesSection(props: {
       >
         {installed ? (
           <ListRow
-            key="orca"
-            title={t('host.updates.orca', 'Lany Agent')}
-            leading={<OrcaLogo size={13} />}
+            key="lany"
+            title={t('host.updates.lany', 'Lany Agent')}
+            leading={<LanyLogo size={13} />}
             subtitle={
-              orcaDue
+              lanyDue
                 ? t('host.updates.versions', '{{installed}} → {{latest}}', {
                     installed,
                     latest
                   })
                 : installed
             }
-            {...(orcaDue && automatic
+            {...(lanyDue && automatic
               ? {
                   value: t('host.updates.update', 'Update'),
                   valueColor: colors.accentBlue,

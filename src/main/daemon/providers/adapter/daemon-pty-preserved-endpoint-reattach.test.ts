@@ -59,7 +59,7 @@ describe('daemon endpoint loss', () => {
   })
 
   it('reports host loss only for panes absent from the replacement daemon', async () => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-respawn-'))
+    dir = mkdtempSync(join(tmpdir(), 'lany-respawn-'))
     const endpoint = { socketPath: getDaemonSocketPath(dir), tokenPath: join(dir, 'daemon.token') }
     const options = {
       ...endpoint,
@@ -110,7 +110,7 @@ describe('daemon endpoint loss', () => {
   })
 
   it('recovers a dropped stream once after uninstall validation rolls back without more input', async () => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-reconfirm-'))
+    dir = mkdtempSync(join(tmpdir(), 'lany-reconfirm-'))
     const endpoint = { socketPath: getDaemonSocketPath(dir), tokenPath: join(dir, 'daemon.token') }
     server = new DaemonServer({
       ...endpoint,
@@ -139,7 +139,7 @@ describe('daemon endpoint loss', () => {
   })
 
   it.each(['uninstall', 'restart'])('retries a respawn interrupted by %s', async (guard) => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-rollback-'))
+    dir = mkdtempSync(join(tmpdir(), 'lany-rollback-'))
     const endpoint = { socketPath: getDaemonSocketPath(dir), tokenPath: join(dir, 'daemon.token') }
     const options = {
       ...endpoint,

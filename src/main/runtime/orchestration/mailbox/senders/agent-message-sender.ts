@@ -12,7 +12,7 @@ import {
   workerIdentityName,
   type WorkerIdentity
 } from '../../workers/identity/worker-identity'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
+import { parseLanySessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
 import {
   agentMessageSenderName,
   type AgentMessageSender
@@ -107,9 +107,9 @@ export function senderParty(
     return {
       address,
       terminalHandle: null,
-      orcaSessionId: db?.getFederatedDispatch(id)
+      lanySessionId: db?.getFederatedDispatch(id)
         ? null
-        : (db?.getDispatchContextById(id)?.assignee_orca_session_id ?? null)
+        : (db?.getDispatchContextById(id)?.assignee_lany_session_id ?? null)
     }
   }
   if (address.startsWith('run:')) {
@@ -120,7 +120,7 @@ export function senderParty(
     return {
       address,
       terminalHandle: coordinator?.terminalHandle ?? null,
-      orcaSessionId: coordinator?.orcaSessionId ?? null
+      lanySessionId: coordinator?.lanySessionId ?? null
     }
   }
   try {
@@ -128,7 +128,7 @@ export function senderParty(
     return party
   } catch {
     // If worker identity is lost, retain only what its address proves.
-    return { address, terminalHandle: null, orcaSessionId: parseOrcaSessionAddress(address) }
+    return { address, terminalHandle: null, lanySessionId: parseLanySessionAddress(address) }
   }
 }
 

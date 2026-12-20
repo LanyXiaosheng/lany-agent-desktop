@@ -9,13 +9,13 @@ import {
 } from './serve-service'
 
 describe.skipIf(process.platform !== 'linux')('serve systemd unit paths', () => {
-  const homeDir = '/home/orca-test'
-  const fallbackDir = '/home/orca-test/.config/systemd/user'
+  const homeDir = '/home/lany-test'
+  const fallbackDir = '/home/lany-test/.config/systemd/user'
   const deps: ServeServiceDeps = {
     platform: 'linux',
     env: {
-      ORCA_USER_DATA_PATH: '/tmp/orca-test-profile',
-      XDG_CONFIG_HOME: '/tmp/orca-shell-config',
+      LANY_USER_DATA_PATH: '/tmp/lany-test-profile',
+      XDG_CONFIG_HOME: '/tmp/lany-shell-config',
       XDG_RUNTIME_DIR: '/tmp/lany-runtime'
     },
     homeDir,
@@ -27,8 +27,8 @@ describe.skipIf(process.platform !== 'linux')('serve systemd unit paths', () => 
 
   it('prefers persistent manager paths and rejects runtime-only paths', async () => {
     const directories = [
-      ['/srv/orca config/systemd/user', '/srv/orca config/systemd/user'],
-      ['/home/orca-test/.config/systemd/user', fallbackDir],
+      ['/srv/lany config/systemd/user', '/srv/lany config/systemd/user'],
+      ['/home/lany-test/.config/systemd/user', fallbackDir],
       ['/run/user/1000/systemd/user', fallbackDir],
       ['/tmp/lany-runtime/systemd/user', fallbackDir],
       ['/srv/config/systemd/user', '/srv/config/systemd/user', '/opt/extra/systemd/user.control']
@@ -59,7 +59,7 @@ describe.skipIf(process.platform !== 'linux')('serve systemd unit paths', () => 
   })
 
   it('uses the manager directory for install, status and uninstall alike', async () => {
-    const root = mkdtempSync(join('/var/tmp', 'orca-unit-dir-'))
+    const root = mkdtempSync(join('/var/tmp', 'lany-unit-dir-'))
     try {
       const managerDir = join(root, 'manager config', 'systemd', 'user')
       mkdirSync(managerDir, { recursive: true })

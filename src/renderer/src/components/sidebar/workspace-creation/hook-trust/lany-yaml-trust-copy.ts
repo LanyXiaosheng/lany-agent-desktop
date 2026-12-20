@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { OrcaHookTrustKind as ScriptKind } from '../../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
+import type { LanyHookTrustKind as ScriptKind } from '../../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 
 type SkippedSetupReviewCopy = {
   title: string
@@ -66,43 +66,43 @@ export function getTitle(
     switch (kind) {
       case 'setup':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.setupChangedTitle',
+          'auto.components.sidebar.LanyYamlTrustDialog.setupChangedTitle',
           "{{repo}}'s setup script changed — run the new version?",
           repo
         )
       case 'initialize':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.initializeChangedTitle',
+          'auto.components.sidebar.LanyYamlTrustDialog.initializeChangedTitle',
           "{{repo}}'s initialize script changed — run the new version?",
           repo
         )
       case 'refresh':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.refreshChangedTitle',
+          'auto.components.sidebar.LanyYamlTrustDialog.refreshChangedTitle',
           "{{repo}}'s refresh script changed — run the new version?",
           repo
         )
       case 'commands':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.commandsChangedTitle',
+          'auto.components.sidebar.LanyYamlTrustDialog.commandsChangedTitle',
           "{{repo}}'s project commands changed — run the new version?",
           repo
         )
       case 'archive':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.archiveChangedTitle',
+          'auto.components.sidebar.LanyYamlTrustDialog.archiveChangedTitle',
           "{{repo}}'s archive script changed — run the new version?",
           repo
         )
       case 'issueCommand':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.issueCommandChangedTitle',
+          'auto.components.sidebar.LanyYamlTrustDialog.issueCommandChangedTitle',
           "{{repo}}'s issue command changed — run the new version?",
           repo
         )
       case 'vmRecipe':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.vmRecipeChangedTitle',
+          'auto.components.sidebar.LanyYamlTrustDialog.vmRecipeChangedTitle',
           "{{repo}}'s VM recipe changed — run the new version?",
           repo
         )
@@ -111,43 +111,43 @@ export function getTitle(
   switch (kind) {
     case 'setup':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.setupRunTitle',
+        'auto.components.sidebar.LanyYamlTrustDialog.setupRunTitle',
         'Run setup script from {{repo}}?',
         repo
       )
     case 'initialize':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.initializeRunTitle',
+        'auto.components.sidebar.LanyYamlTrustDialog.initializeRunTitle',
         'Run initialize script from {{repo}}?',
         repo
       )
     case 'refresh':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.refreshRunTitle',
+        'auto.components.sidebar.LanyYamlTrustDialog.refreshRunTitle',
         'Run refresh script from {{repo}}?',
         repo
       )
     case 'commands':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.commandsRunTitle',
+        'auto.components.sidebar.LanyYamlTrustDialog.commandsRunTitle',
         'Run project command from {{repo}}?',
         repo
       )
     case 'archive':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.archiveRunTitle',
+        'auto.components.sidebar.LanyYamlTrustDialog.archiveRunTitle',
         'Run archive script from {{repo}}?',
         repo
       )
     case 'issueCommand':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.issueCommandRunTitle',
+        'auto.components.sidebar.LanyYamlTrustDialog.issueCommandRunTitle',
         'Run issue command from {{repo}}?',
         repo
       )
     case 'vmRecipe':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.vmRecipeRunTitle',
+        'auto.components.sidebar.LanyYamlTrustDialog.vmRecipeRunTitle',
         'Run VM recipe from {{repo}}?',
         repo
       )
@@ -165,11 +165,11 @@ export function getDescription(
   if (kind === 'archive' && sharedFolder) {
     return previouslyApproved
       ? t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.archiveSharedFolderChangedBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.archiveSharedFolderChangedBody',
           '<code>lany.yaml</code> changed since you last approved. Every workspace in this project shares the folder <folder/>, and the archive script runs there when this workspace is removed.'
         )
       : t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.archiveSharedFolderRunBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.archiveSharedFolderRunBody',
           "Every workspace in this project shares the folder <folder/>. This project's <code>lany.yaml</code> archive script runs there when this workspace is removed. Only run if you trust <repo/>."
         )
   }
@@ -177,37 +177,37 @@ export function getDescription(
     switch (kind) {
       case 'setup':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.setupChangedBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.setupChangedBody',
           '<code>lany.yaml</code> changed since you last approved. Re-review before it runs when this workspace is created.'
         )
       case 'initialize':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.initializeChangedBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.initializeChangedBody',
           '<code>lany.yaml</code> changed since you last approved. Re-review before it initializes a fresh checkout.'
         )
       case 'refresh':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.refreshChangedBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.refreshChangedBody',
           '<code>lany.yaml</code> changed since you last approved. Re-review before it refreshes this checkout.'
         )
       case 'commands':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.commandsChangedBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.commandsChangedBody',
           '<code>lany.yaml</code> changed since you last approved. Re-review before running project commands.'
         )
       case 'archive':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.archiveChangedBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.archiveChangedBody',
           '<code>lany.yaml</code> changed since you last approved. Re-review before it runs when this workspace is removed.'
         )
       case 'issueCommand':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.issueCommandChangedBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.issueCommandChangedBody',
           '<code>lany.yaml</code> changed since you last approved. Re-review before it runs when this workspace launches with a linked issue.'
         )
       case 'vmRecipe':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.vmRecipeChangedBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.vmRecipeChangedBody',
           '<code>lany.yaml</code> changed since you last approved. Re-review before it runs before provisioning a VM.'
         )
     }
@@ -216,54 +216,54 @@ export function getDescription(
     case 'setup':
       if (onHost) {
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.setupRunOnHostBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.setupRunOnHostBody',
           "This repository's <code>lany.yaml</code> runs on <host/> when this workspace is created. Only run if you trust <repo/>."
         )
       }
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.setupRunBody',
+        'auto.components.sidebar.LanyYamlTrustDialog.setupRunBody',
         "This repository's <code>lany.yaml</code> runs on your machine when this workspace is created. Only run if you trust <repo/>."
       )
     case 'initialize':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.initializeRunBody',
+        'auto.components.sidebar.LanyYamlTrustDialog.initializeRunBody',
         "This repository's <code>lany.yaml</code> initializes fresh checkouts on your machine. Only run if you trust <repo/>."
       )
     case 'refresh':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.refreshRunBody',
+        'auto.components.sidebar.LanyYamlTrustDialog.refreshRunBody',
         "This repository's <code>lany.yaml</code> refreshes updated checkouts on your machine. Only run if you trust <repo/>."
       )
     case 'commands':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.commandsRunBody',
+        'auto.components.sidebar.LanyYamlTrustDialog.commandsRunBody',
         "This repository's <code>lany.yaml</code> defines commands that run on your machine. Only run if you trust <repo/>."
       )
     case 'archive':
       if (onHost) {
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.archiveRunOnHostBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.archiveRunOnHostBody',
           "This repository's <code>lany.yaml</code> runs on <host/> when this workspace is removed. Only run if you trust <repo/>."
         )
       }
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.archiveRunBody',
+        'auto.components.sidebar.LanyYamlTrustDialog.archiveRunBody',
         "This repository's <code>lany.yaml</code> runs on your machine when this workspace is removed. Only run if you trust <repo/>."
       )
     case 'issueCommand':
       if (onHost) {
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.issueCommandRunOnHostBody',
+          'auto.components.sidebar.LanyYamlTrustDialog.issueCommandRunOnHostBody',
           "This repository's <code>lany.yaml</code> runs on <host/> when this workspace launches with a linked issue. Only run if you trust <repo/>."
         )
       }
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.issueCommandRunBody',
+        'auto.components.sidebar.LanyYamlTrustDialog.issueCommandRunBody',
         "This repository's <code>lany.yaml</code> runs on your machine when this workspace launches with a linked issue. Only run if you trust <repo/>."
       )
     case 'vmRecipe':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.vmRecipeRunBody',
+        'auto.components.sidebar.LanyYamlTrustDialog.vmRecipeRunBody',
         "This repository's <code>lany.yaml</code> runs on your machine before provisioning a VM. Only run if you trust <repo/>."
       )
   }
@@ -277,34 +277,34 @@ export function getScriptHeading(
   switch (kind) {
     case 'setup':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newSetupScript', 'New setup script')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.setupScript', 'Setup script')
+        ? t('auto.components.sidebar.LanyYamlTrustDialog.newSetupScript', 'New setup script')
+        : t('auto.components.sidebar.LanyYamlTrustDialog.setupScript', 'Setup script')
     case 'initialize':
       return previouslyApproved
         ? t(
-            'auto.components.sidebar.OrcaYamlTrustDialog.newInitializeScript',
+            'auto.components.sidebar.LanyYamlTrustDialog.newInitializeScript',
             'New initialize script'
           )
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.initializeScript', 'Initialize script')
+        : t('auto.components.sidebar.LanyYamlTrustDialog.initializeScript', 'Initialize script')
     case 'refresh':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newRefreshScript', 'New refresh script')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.refreshScript', 'Refresh script')
+        ? t('auto.components.sidebar.LanyYamlTrustDialog.newRefreshScript', 'New refresh script')
+        : t('auto.components.sidebar.LanyYamlTrustDialog.refreshScript', 'Refresh script')
     case 'commands':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newCommands', 'New project commands')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.commands', 'Project commands')
+        ? t('auto.components.sidebar.LanyYamlTrustDialog.newCommands', 'New project commands')
+        : t('auto.components.sidebar.LanyYamlTrustDialog.commands', 'Project commands')
     case 'archive':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newArchiveScript', 'New archive script')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.archiveScript', 'Archive script')
+        ? t('auto.components.sidebar.LanyYamlTrustDialog.newArchiveScript', 'New archive script')
+        : t('auto.components.sidebar.LanyYamlTrustDialog.archiveScript', 'Archive script')
     case 'issueCommand':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newIssueCommand', 'New issue command')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.issueCommand', 'Issue command')
+        ? t('auto.components.sidebar.LanyYamlTrustDialog.newIssueCommand', 'New issue command')
+        : t('auto.components.sidebar.LanyYamlTrustDialog.issueCommand', 'Issue command')
     case 'vmRecipe':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newVmRecipe', 'New VM recipe')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.vmRecipe', 'VM recipe')
+        ? t('auto.components.sidebar.LanyYamlTrustDialog.newVmRecipe', 'New VM recipe')
+        : t('auto.components.sidebar.LanyYamlTrustDialog.vmRecipe', 'VM recipe')
   }
 }

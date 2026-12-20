@@ -100,27 +100,27 @@ describe('CallerOwnedSignInFlows host copy failures', () => {
     await vi.waitFor(() => expect(flows.activeFlow()).toBeNull())
     return flows.wait('owner', started.flowId, 0)
   }
-  const coded = () => new HostCopyError('skillSourceRepo', { name: 'orca' })
+  const coded = () => new HostCopyError('skillSourceRepo', { name: 'lany' })
 
   it("sends Lany Agent's own copy with its code and params when the policy passes it through", async () => {
     const status = await failedWith(coded(), (error) => ({ error }))
     expect(status).toMatchObject({
       phase: 'failed',
-      error: 'Repo orca',
+      error: 'Repo lany',
       errorCode: 'skillSourceRepo',
-      errorParams: { name: 'orca' }
+      errorParams: { name: 'lany' }
     })
   })
 
   it('drops the code when the policy cuts or rewords the message, or codes it itself', async () => {
     const cut = await failedWith(coded(), (error) => ({ error: error.slice(0, 6) }))
-    expect(cut.error).toBe('Repo o')
+    expect(cut.error).toBe('Repo l')
     expect(cut).not.toHaveProperty('errorCode')
     expect(cut).not.toHaveProperty('errorParams')
     const own = await failedWith(coded(), () => ({ error: 'Stopped', errorCode: 'superseded' }))
     expect(own).toMatchObject({ error: 'Stopped', errorCode: 'superseded' })
     expect(own).not.toHaveProperty('errorParams')
-    const plain = await failedWith(new Error('Repo orca'), (error) => ({ error }))
+    const plain = await failedWith(new Error('Repo lany'), (error) => ({ error }))
     expect(plain).not.toHaveProperty('errorCode')
   })
 })

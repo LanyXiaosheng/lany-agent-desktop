@@ -16,8 +16,8 @@ import {
 import { PAGE_HOSTING_RUNTIME_CAPABILITIES } from '../../../shared/browser/runtime/page-hosting-runtime-capabilities'
 import { isBrowserEngineSidecarLaunch } from '../rpc/callers/browser-engine-sidecar-launch'
 import {
-  hasOrcaServerSignInInstalled,
-  orcaAccountRuntimeCapabilities
+  hasLanyServerSignInInstalled,
+  lanyAccountRuntimeCapabilities
 } from '../../lany-profiles/lany-server-sign-in-slot'
 import {
   googleRuntimeCapabilities,
@@ -33,11 +33,11 @@ import {
 } from '../browser/installation/runtime-browser-commands-factory'
 import { isBrowserIdentityModeStoreInitialized } from '../../browser/identity/mode/browser-identity-mode-store'
 import {
-  ORCA_E2E_WSL_MOVE_DESTINATION_ENV,
+  LANY_E2E_WSL_MOVE_DESTINATION_ENV,
   servesLocalWslMigrationSource
 } from '../../lanyd/migration/lanyd-migration-wsl-destination'
-import { ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/lanyd-runtime-capabilities'
-import { advertisedOrcadMigrationDestinationCapabilities } from '../../lanyd/migration/lanyd-migration-destination-capabilities'
+import { LANYD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/lanyd-runtime-capabilities'
+import { advertisedLanydMigrationDestinationCapabilities } from '../../lanyd/migration/lanyd-migration-destination-capabilities'
 import {
   MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY,
   USAGE_POLLER_REQUIRED_CAPABILITIES
@@ -87,7 +87,7 @@ import { resolveAvailableWindowsTerminalShell } from '../../../shared/shell/laun
 import { readCachedGitBashAvailability } from '../../pty/shell-startup/git-bash'
 import { buildRuntimeStatusDegradations } from './runtime-status-degradations'
 
-export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEvents {
+export abstract class LanyRuntimeWithGetStatus extends RuntimeWorkspaceChangeEvents {
   private cachedCapabilitiesMask = -1
   private cachedCapabilities: NonNullable<RuntimeStatus['capabilities']> | null = null
 
@@ -110,10 +110,10 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     const supportsProfileCookieClear = engineHas(BROWSER_PROFILE_COOKIE_CLEAR_CAPABILITY)
     const supportsEngineScreencast = engineHas(BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY)
     const localStreamSidecar = canBrowse && isBrowserEngineSidecarLaunch()
-    const disableSharedControl = process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL === '1'
-    const disablePairedParking = process.env.ORCA_E2E_DISABLE_PAIRED_TERMINAL_PARKING === '1'
+    const disableSharedControl = process.env.LANY_E2E_DISABLE_RUNTIME_SHARED_CONTROL === '1'
+    const disablePairedParking = process.env.LANY_E2E_DISABLE_PAIRED_TERMINAL_PARKING === '1'
     const disableAuthSessionTabs =
-      process.env.ORCA_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY === '1'
+      process.env.LANY_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY === '1'
     const durablePromptDelivery = supportsDurableTerminalPromptDelivery()
     const remoteUpdater = isRemoteServerUpdaterConfigured()
     const hasUsageRateLimits = this.getUsageRateLimits() !== null
@@ -122,13 +122,13 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       isBrowserIdentityModeStoreInitialized() || Boolean(runtimeBrowserEngineIdentity())
     const localWslSource = servesLocalWslMigrationSource()
     const wslMovedPaneHistory =
-      localWslSource || process.env[ORCA_E2E_WSL_MOVE_DESTINATION_ENV] === '1'
-    const hasOrcaAccount = hasOrcaServerSignInInstalled()
+      localWslSource || process.env[LANY_E2E_WSL_MOVE_DESTINATION_ENV] === '1'
+    const hasLanyAccount = hasLanyServerSignInInstalled()
     const hasGoogleConnect = hasGoogleConnectInstalled()
     const hasManagedServer = Boolean(getManagedServerActions())
     const hasRecipeVmWaker = Boolean(getRecipeVmWaker())
     const desktopBrowserBridge = isDesktopBrowserBridgeHostEnabled()
-    const olderUnreadHost = process.env.ORCA_E2E_OLDER_UNREAD_HOST === '1'
+    const olderUnreadHost = process.env.LANY_E2E_OLDER_UNREAD_HOST === '1'
     const mobileWebBundle = hasValidBundledMobileWebBundle()
 
     const settings = this.store?.getSettings?.()
@@ -157,7 +157,7 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (hasBrowserIdentity ? 1 << 13 : 0) |
       (localWslSource ? 1 << 14 : 0) |
       (wslMovedPaneHistory ? 1 << 15 : 0) |
-      (hasOrcaAccount ? 1 << 16 : 0) |
+      (hasLanyAccount ? 1 << 16 : 0) |
       (hasGoogleConnect ? 1 << 17 : 0) |
       (hasManagedServer ? 1 << 18 : 0) |
       (hasRecipeVmWaker ? 1 << 19 : 0) |
@@ -212,14 +212,14 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
         // Only initialized identity stores can serve this process-wide, pre-ready mode; lanyd serves its engine's.
         ...(hasBrowserIdentity ? [BROWSER_IDENTITY_RUNTIME_CAPABILITY] : []),
         // Only the daemon inside a distro can receive that distro's projects.
-        ...(localWslSource ? [ORCAD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY] : []),
+        ...(localWslSource ? [LANYD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY] : []),
         // Advertise only installed blob kinds; senders refuse unsupported kinds instead of silently losing staged data.
-        ...advertisedOrcadMigrationDestinationCapabilities(),
+        ...advertisedLanydMigrationDestinationCapabilities(),
         ...(canBrowse ? PAGE_HOSTING_RUNTIME_CAPABILITIES : []),
         // Only an offscreen page swap keeps its viewers' streams; a window's webview remount does not yet.
         ...(hasOffscreen ? [BROWSER_TAB_PROFILE_SWITCH_RUNTIME_CAPABILITY] : []),
         ...(localStreamSidecar ? [BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY] : []),
-        ...(hasOrcaAccount ? orcaAccountRuntimeCapabilities() : []),
+        ...(hasLanyAccount ? lanyAccountRuntimeCapabilities() : []),
         ...(hasGoogleConnect ? googleRuntimeCapabilities() : []),
         ...(hasManagedServer
           ? [MANAGED_SERVER_RUNTIME_CAPABILITY, MANAGED_SERVER_MOBILE_RUNTIME_CAPABILITY]

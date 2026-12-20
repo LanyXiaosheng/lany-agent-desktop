@@ -13,7 +13,7 @@ import {
 } from './home-worker-start.test-support'
 import { openTerminal, startTerminalsOnTheHost } from './teammate-terminals.test-support'
 import { O, rig, SCOPE, settleTeammateRig, TEAMMATE } from './teammate-tabs.test-support'
-import { isOrcaSessionId } from '../../../shared/agent-session/identity/lany-session-address'
+import { isLanySessionId } from '../../../shared/agent-session/identity/lany-session-address'
 import { toAppSshPtyId } from '../../../shared/remote-runtime/ssh/ssh-pty-id'
 
 afterEach(settleTeammateRig)
@@ -120,7 +120,7 @@ it('names a teammate’s own terminal by its id while the owner’s window reloa
 it('lands the workers a teammate’s kept-open worker chat starts in their own workspace', async () => {
   const r = await rig({ home: 'other' })
   const keptOpen = await startWorker(r, sessionCreator(await r.create('mate-desk')), r.home, SCOPE)
-  if (!isOrcaSessionId(keptOpen.sessionId)) {
+  if (!isLanySessionId(keptOpen.sessionId)) {
     throw new Error('a worker chat is named by its Lany Agent session id')
   }
   // Its own Run is done; the chat stays open and starts more work from the owner's runtime.
@@ -134,7 +134,7 @@ it('lands the workers a teammate’s kept-open worker chat starts in their own w
       kind: 'terminal',
       handle: keptOpen.handle,
       paneKey: keptOpen.paneKey,
-      orcaSessionId: keptOpen.sessionId
+      lanySessionId: keptOpen.sessionId
     },
     r.home
   )

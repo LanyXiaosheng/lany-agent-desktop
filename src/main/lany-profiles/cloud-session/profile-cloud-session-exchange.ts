@@ -1,19 +1,19 @@
 import type {
-  OrcaCloudCapabilities,
-  OrcaCloudOrgSummary,
-  OrcaProfileCloudSummary
+  LanyCloudCapabilities,
+  LanyCloudOrgSummary,
+  LanyProfileCloudSummary
 } from '../../../shared/lany-profiles/lany-profiles'
 
-export type OrcaCloudSessionExchangeResponse = {
+export type LanyCloudSessionExchangeResponse = {
   accessToken: string
   refreshToken: string
   expiresAt: number
-  cloud: OrcaProfileCloudSummary
-  organizations?: OrcaCloudOrgSummary[]
-  capabilities: OrcaCloudCapabilities
+  cloud: LanyProfileCloudSummary
+  organizations?: LanyCloudOrgSummary[]
+  capabilities: LanyCloudCapabilities
   /** From a refresh that sent this install's machine id, on an auth service that issues it. */
-  wakeToken?: OrcaCloudWakeToken
+  wakeToken?: LanyCloudWakeToken
 }
 
 /** Opens the invite wake socket only; refused as any other token. */
-export type OrcaCloudWakeToken = { token: string; expiresAt: number }
+export type LanyCloudWakeToken = { token: string; expiresAt: number }

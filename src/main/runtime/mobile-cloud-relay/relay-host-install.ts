@@ -1,15 +1,15 @@
 // The cloud relay on any host: the desktop app, Electron `lany serve` and lanyd.
-import { getOrcaCloudAuthConfig } from '../../lany-profiles/cloud-auth/profile-cloud-auth-config'
+import { getLanyCloudAuthConfig } from '../../lany-profiles/cloud-auth/profile-cloud-auth-config'
 import { onTeamFeatureBlockChanged } from '../../lany-profiles/cloud-auth/active-team-capabilities'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/lany-profiles/lany-cloud-team-policy'
-import type { OrcaRuntimeRpcServer } from '../rpc/server/runtime-rpc'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/lany-profiles/lany-cloud-team-policy'
+import type { LanyRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import { RELAY_HOST_CLOSE_REASON } from '../../../shared/remote-runtime/relay/relay-host-close-reason'
 import type { MobileRelayStatusPublisher } from '../../../shared/remote-runtime/relay/mobile-relay-status'
 import type { DesktopRelayService } from './desktop-relay-service'
 import { createDesktopRelayServiceInstaller } from './desktop-relay-service-installer'
 
 export type RelayHostOptions = {
-  runtimeRpc: OrcaRuntimeRpcServer
+  runtimeRpc: LanyRuntimeRpcServer
   /** This host's own data folder, so the relay serves its own Lany Agent account and keys. */
   userDataPath: string
   appVersion: string
@@ -42,7 +42,7 @@ export function installRelayHost(options: RelayHostOptions): RelayHost {
     whenNetworkReady: options.whenNetworkReady,
     isFenced: options.isFenced,
     create: async () => {
-      const cloudAuth = getOrcaCloudAuthConfig()
+      const cloudAuth = getLanyCloudAuthConfig()
       if (!cloudAuth.configured) {
         return null
       }
@@ -60,7 +60,7 @@ export function installRelayHost(options: RelayHostOptions): RelayHost {
     }
   })
   const stopWatchingPolicy = onTeamFeatureBlockChanged(
-    ORCA_CLOUD_TEAM_POLICY_FLAGS.mobileRelay,
+    LANY_CLOUD_TEAM_POLICY_FLAGS.mobileRelay,
     (blocked) => {
       if (signingOut || options.isFenced()) {
         return

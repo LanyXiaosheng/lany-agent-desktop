@@ -374,7 +374,7 @@ describe('a turn the owner typed in Lany Agent', () => {
         conversation: null
       },
       'm1',
-      'orca_session_id:scout'
+      'lany_session_id:scout'
     )
     expect(view.for).toBe('someone Lany Agent cannot name')
     // The status alone still reads as the owner's, and acts for them.

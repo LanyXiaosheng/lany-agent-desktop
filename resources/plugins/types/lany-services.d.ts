@@ -17,12 +17,12 @@ declare module 'lany' {
   }
   /** Events a panel can subscribe to: the theme, and workspace and agent events (each needs the
    *  read capability of its domain: `workspace:read` or `agent:read`). */
-  export type OrcaEvents = {
+  export type LanyEvents = {
     theme: { colorScheme: 'light' | 'dark' }
   } & PluginEvents
-  export function on<E extends keyof OrcaEvents>(
+  export function on<E extends keyof LanyEvents>(
     event: E,
-    handler: (payload: OrcaEvents[E]) => void
+    handler: (payload: LanyEvents[E]) => void
   ): Disposable
   /**
    * Your panel ↔ worker contract, declared once with declaration merging and imported by both

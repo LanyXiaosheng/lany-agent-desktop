@@ -45,7 +45,7 @@ it("shows Lany Agent's own status move as a plain row, not an avatar card", () =
   const move: BotItemEvent = {
     id: 'o1',
     kind: 'status',
-    actor: { kind: 'orca', why: 'usage-limit' },
+    actor: { kind: 'lany', why: 'usage-limit' },
     data: { from: 'working', to: 'waiting' },
     at: 1
   }
@@ -77,14 +77,14 @@ it('hides the sender header on Lany Agent-authored comments while keeping person
     {
       id: 'c2',
       kind: 'commented',
-      actor: { kind: 'orca', why: 'check_back' },
+      actor: { kind: 'lany', why: 'check_back' },
       data: { text: 'Waited 3 days on "credentials" with nothing set to wake you.' },
       at: at + 60_000
     },
     {
       id: 'c3',
       kind: 'commented',
-      actor: { kind: 'orca', why: 'bot-status' },
+      actor: { kind: 'lany', why: 'bot-status' },
       data: { text: 'Status from QA Helper: Smoke suite passed.' },
       at: at + 120_000
     },
@@ -114,12 +114,12 @@ it('hides the sender header on Lany Agent-authored comments while keeping person
   expect(ownerCard?.querySelector('b')?.textContent).toBe('You')
   expect(ownerCard?.querySelector('[aria-hidden]')).not.toBeNull()
 
-  for (const orcaCard of [checkBackCard, statusNoteCard]) {
-    expect(orcaCard?.querySelector('b')).toBeNull()
-    expect(orcaCard?.querySelector('[aria-hidden]')).toBeNull()
-    expect(orcaCard?.textContent).not.toContain('Lany Agent')
-    expect(orcaCard?.getAttribute('aria-label')).not.toContain('Lany Agent')
-    expect(orcaCard?.querySelector('time')).not.toBeNull()
+  for (const lanyCard of [checkBackCard, statusNoteCard]) {
+    expect(lanyCard?.querySelector('b')).toBeNull()
+    expect(lanyCard?.querySelector('[aria-hidden]')).toBeNull()
+    expect(lanyCard?.textContent).not.toContain('Lany Agent')
+    expect(lanyCard?.getAttribute('aria-label')).not.toContain('Lany Agent')
+    expect(lanyCard?.querySelector('time')).not.toBeNull()
   }
   expect(checkBackCard?.textContent).toContain(
     'Waited 3 days on "credentials" with nothing set to wake you.'

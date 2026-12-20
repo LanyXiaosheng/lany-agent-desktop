@@ -150,7 +150,7 @@ export class BotItemsTables {
       // Automated Lany Agent events and snooze/unsnooze never reset the stale clock; unseen tracks any non-owner event.
       .run(
         id,
-        Number(actor.kind !== 'orca' && kind !== 'snoozed' && kind !== 'unsnoozed'),
+        Number(actor.kind !== 'lany' && kind !== 'snoozed' && kind !== 'unsnoozed'),
         now,
         now,
         Number(botItemAuthorViewer(actor) !== BOT_ITEM_OWNER_VIEWER),

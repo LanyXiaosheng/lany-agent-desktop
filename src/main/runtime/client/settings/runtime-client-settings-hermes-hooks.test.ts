@@ -36,7 +36,7 @@ describe('saving Hermes Arguments', () => {
 
   /** A Hermes home with an empty `work` profile, and a store holding default settings. */
   function setup() {
-    root = mkdtempSync(join(tmpdir(), 'orca-hermes-arguments-'))
+    root = mkdtempSync(join(tmpdir(), 'lany-hermes-arguments-'))
     process.env.HERMES_HOME = root
     const work = join(root, 'profiles', 'work')
     mkdirSync(work, { recursive: true })

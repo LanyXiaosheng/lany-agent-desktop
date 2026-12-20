@@ -1,4 +1,4 @@
-import { OpaqueIdSchema } from '@orca-cloud/push-contract'
+import { OpaqueIdSchema } from '@lany-cloud/push-contract'
 import { z } from 'zod'
 import { ConnectorTurnForSchema } from './connector-wire-scalars.js'
 

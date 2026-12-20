@@ -2,21 +2,21 @@
 import type { SecretStore } from '../../../shared/secure-storage/secret-store'
 import { sweepStaleRecordStaging } from './lanyd-secret-key-record'
 import {
-  orcadSecretStatePath,
+  lanydSecretStatePath,
   resolveState,
-  type OrcadSecretStorePrepareOptions,
+  type LanydSecretStorePrepareOptions,
   type StoreState
 } from './lanyd-secret-key-resolution'
-import { openOrcadSecret, sealOrcadSecret } from './lanyd-secret-sealing'
-import { describeOrcadHostKeyGap } from './lanyd-secret-protection-gap'
+import { openLanydSecret, sealLanydSecret } from './lanyd-secret-sealing'
+import { describeLanydHostKeyGap } from './lanyd-secret-protection-gap'
 
-export type OrcadSecretStore = SecretStore & {
-  prepare(options: OrcadSecretStorePrepareOptions): Promise<boolean>
+export type LanydSecretStore = SecretStore & {
+  prepare(options: LanydSecretStorePrepareOptions): Promise<boolean>
 }
 
-export function createOrcadSecretStore(
+export function createLanydSecretStore(
   log: (message: string) => void = (message) => console.warn(message)
-): OrcadSecretStore {
+): LanydSecretStore {
   let state: StoreState = { kind: 'pending' }
   const readyKey = (): Buffer => {
     if (state.kind === 'ready') {
@@ -25,13 +25,13 @@ export function createOrcadSecretStore(
     throw new Error(
       state.kind === 'unavailable'
         ? state.message
-        : 'orcad_secret_store_not_prepared — the headless secret store has not loaded its key yet'
+        : 'lanyd_secret_store_not_prepared — the headless secret store has not loaded its key yet'
     )
   }
   return {
     isEncryptionAvailable: () => state.kind !== 'plaintext',
-    encryptString: (plainText) => sealOrcadSecret(readyKey(), plainText),
-    decryptString: (cipher) => openOrcadSecret(readyKey(), cipher),
+    encryptString: (plainText) => sealLanydSecret(readyKey(), plainText),
+    decryptString: (cipher) => openLanydSecret(readyKey(), cipher),
     describeProtectionGap: () => {
       switch (state.kind) {
         case 'ready':
@@ -47,7 +47,7 @@ export function createOrcadSecretStore(
     describeSealing: () => {
       switch (state.kind) {
         case 'ready':
-          return { kind: 'host-key', warning: state.gap ?? describeOrcadHostKeyGap(false) }
+          return { kind: 'host-key', warning: state.gap ?? describeLanydHostKeyGap(false) }
         case 'unavailable':
           return { kind: 'none', reason: state.message }
         case 'plaintext':
@@ -60,7 +60,7 @@ export function createOrcadSecretStore(
       }
     },
     async prepare(next) {
-      sweepStaleRecordStaging(orcadSecretStatePath(next))
+      sweepStaleRecordStaging(lanydSecretStatePath(next))
       state = await resolveState(next, log)
       return state.kind === 'ready'
     }

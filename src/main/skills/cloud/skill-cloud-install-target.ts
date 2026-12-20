@@ -1,8 +1,8 @@
 import type { SkillInstallDestination } from '../../../shared/skills/installation/skill-install-contract'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 
 export async function classifySkillCloudInstallTarget(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   input: { environmentId?: string; destination: SkillInstallDestination }
 ): Promise<'local' | 'remote'> {
   return input.environmentId || (await runtime.skillInstallDestinationUsesSsh(input.destination))

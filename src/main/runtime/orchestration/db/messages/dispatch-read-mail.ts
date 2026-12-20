@@ -1,12 +1,12 @@
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLanySessionAddress,
+  isLanySessionId
 } from '../../../../../shared/agent-session/identity/lany-session-address'
 import { dispatchReportMailbox } from '../../workers/reports/dispatch-report-mailbox'
 import { isDispatchAssignee } from '../dispatch-context/dispatch-lookup'
 import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchContextRow } from '../orchestration-records'
-import { currentRunCoordinatorOrcaSessionId } from '../runs/run-coordinator-lany-session'
+import { currentRunCoordinatorLanySessionId } from '../runs/run-coordinator-lany-session'
 import { exposeUtcTimestamp } from '../utc-timestamp'
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null)
@@ -125,18 +125,18 @@ export function coordinatorRecipients(
     const creator = db.getDispatchContextById(dispatch.creator_dispatch_id)
     add(creator?.assignee_handle)
     add(
-      creator?.assignee_orca_session_id &&
-        formatOrcaSessionAddress(creator.assignee_orca_session_id)
+      creator?.assignee_lany_session_id &&
+        formatLanySessionAddress(creator.assignee_lany_session_id)
     )
   }
   add(dispatch.creator_handle)
   add(
-    dispatch.creator_orca_session_id && formatOrcaSessionAddress(dispatch.creator_orca_session_id)
+    dispatch.creator_lany_session_id && formatLanySessionAddress(dispatch.creator_lany_session_id)
   )
   const run = db.getRun(dispatch.run_id)
   add(run?.coordinator_handle)
-  const coordinatorSession = run ? currentRunCoordinatorOrcaSessionId(run) : null
-  add(coordinatorSession && formatOrcaSessionAddress(coordinatorSession))
+  const coordinatorSession = run ? currentRunCoordinatorLanySessionId(run) : null
+  add(coordinatorSession && formatLanySessionAddress(coordinatorSession))
   const workers = nonCreatorRunWorkers(db, dispatch.id)
   for (const row of db.db
     .prepare('SELECT terminal_handle FROM run_coordinator_handles WHERE run_id = ?')
@@ -167,9 +167,9 @@ export function coordinatorReach(
       if (!Number.isNaN(worker.completedAt)) {
         return []
       }
-      const session = worker.assignee_orca_session_id
-      return session && isOrcaSessionId(session)
-        ? [worker.assignee_handle, formatOrcaSessionAddress(session)]
+      const session = worker.assignee_lany_session_id
+      return session && isLanySessionId(session)
+        ? [worker.assignee_handle, formatLanySessionAddress(session)]
         : [worker.assignee_handle]
     })
   )
@@ -178,8 +178,8 @@ export function coordinatorReach(
     if (!run) {
       return false
     }
-    const session = currentRunCoordinatorOrcaSessionId(run)
-    return [run.coordinator_handle, session && formatOrcaSessionAddress(session)].some(
+    const session = currentRunCoordinatorLanySessionId(run)
+    return [run.coordinator_handle, session && formatLanySessionAddress(session)].some(
       (handle) => !!handle && !liveWorkers.has(handle) && recipients.has(handle)
     )
   }
@@ -203,7 +203,7 @@ export function coordinatorReach(
 function nonCreatorRunWorkers(db: OrchestrationDb, dispatchId: string) {
   return db.db
     .prepare(
-      `SELECT d.id, d.assignee_handle, d.assignee_pane_key, d.assignee_orca_session_id, d.created_at, d.completed_at
+      `SELECT d.id, d.assignee_handle, d.assignee_pane_key, d.assignee_lany_session_id, d.created_at, d.completed_at
          FROM dispatch_contexts d JOIN dispatch_contexts own ON own.id = ?
         WHERE d.run_id = own.run_id AND d.id IS NOT own.creator_dispatch_id`
     )
@@ -217,7 +217,7 @@ function nonCreatorRunWorkers(db: OrchestrationDb, dispatchId: string) {
               id,
               assignee_handle: handle,
               assignee_pane_key: text(row.assignee_pane_key),
-              assignee_orca_session_id: text(row.assignee_orca_session_id),
+              assignee_lany_session_id: text(row.assignee_lany_session_id),
               createdAt: parseDispatchUtcMs(text(row.created_at)),
               completedAt: Date.parse(text(row.completed_at) ?? '')
             }

@@ -10,7 +10,7 @@ import {
   configureDevUserDataPath,
   configureDisabledChromiumFeatures,
   configureElectronNetworkCompatibility,
-  configureOrcaUserDataPathEnv,
+  configureLanyUserDataPathEnv,
   enableMainProcessGpuFeatures,
   installDevParentDisconnectQuit,
   installDevParentSignalQuit,
@@ -40,7 +40,7 @@ import {
   recordSubprocessSpawn,
   startMainThreadChurnProbe
 } from '../diagnostics/main-thread-churn-probe'
-import { setSpawnObserver } from '@orca/process-host/spawn-observer'
+import { setSpawnObserver } from '@lany/process-host/spawn-observer'
 import { installMainProcessLaunchers } from './main-process-launchers'
 import { reserveServeStdoutForReadiness } from '../server/serve-stdout-boundary'
 import { createServeDesktopActivationGate } from './serve-launch/serve-desktop-activation'
@@ -63,7 +63,7 @@ import { applyMacPressAndHoldDefaultAtStartup } from '../window/desktop-integrat
 import { configureSessionParseCachePersistence } from '../ai-vault/parse-cache/session-parse-cache-options'
 import '../lany-profiles/profile-index-store'
 // oxfmt-ignore
-import { getProfileUserDataPath, initOrcaProfilePaths } from '../lany-profiles/profile-storage-paths'
+import { getProfileUserDataPath, initLanyProfilePaths } from '../lany-profiles/profile-storage-paths'
 import { recoverPendingProfileProjectMoves } from '../lany-profiles/project-transfer/profile-project-move-intent'
 import { initStatsPath } from '../stats/collector'
 import { registerDocPreviewSchemePrivileges } from '../browser/document-preview/doc-preview-scheme-privileges'
@@ -158,7 +158,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   // #9441: log background rejections so restore failure cannot silently kill main.
   installUnhandledRejectionLogging()
   // Expose version without Electron imports for main/daemon TERM_PROGRAM_VERSION.
-  process.env.ORCA_APP_VERSION = app.getVersion()
+  process.env.LANY_APP_VERSION = app.getVersion()
   configureRemoteServerUpdater(
     {
       getSnapshot: async (runtimeId) =>
@@ -192,7 +192,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   // Register before spawning so CLI/relay-shared tree killing can reach main's gate and breadcrumbs.
   installMainProcessTreeHooks()
   configureDevUserDataPath(isDev)
-  configureOrcaUserDataPathEnv()
+  configureLanyUserDataPathEnv()
   // #16761: install the lazy environment accessor immediately after userData selection or early resolves can throw/memoize the wrong profile.
   setAppEnvironment(new ElectronAppEnvironment())
   // Capture after overrides, before ready-time app naming can change userData on case-sensitive filesystems.
@@ -221,7 +221,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
       platform: process.platform,
       osRelease: os.release(),
       userData: app.getPath('userData'),
-      e2eUserData: Boolean(process.env.ORCA_E2E_USER_DATA_DIR)
+      e2eUserData: Boolean(process.env.LANY_E2E_USER_DATA_DIR)
     })
     void import('./diagnostics/event-loop-stall-probe').then(({ startEventLoopStallProbe }) =>
       startEventLoopStallProbe()
@@ -292,7 +292,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     filePath: join(getCanonicalUserDataPath(), 'ai-vault', 'session-parse-cache.json'),
     appVersion: app.getVersion()
   })
-  initOrcaProfilePaths()
+  initLanyProfilePaths()
   // Recover cross-profile moves before Store opens either profile so no reader sees half-committed ownership.
   const profileUserDataPath = getProfileUserDataPath()
   recoverPendingProfileProjectMoves(

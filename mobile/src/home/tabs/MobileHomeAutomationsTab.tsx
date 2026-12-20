@@ -159,7 +159,7 @@ function HostAutomations(props: {
           hostId={props.host.id}
           hostName={desktop}
           variant="screen"
-          feature={t('home.automationsTab.needsNewerOrca', 'Automations need a newer version.')}
+          feature={t('home.automationsTab.needsNewerLany', 'Automations need a newer version.')}
         />
       ) : (
         <AutomationsEmpty

@@ -137,8 +137,8 @@ export function BotItemCommentCard({
   )
   const { files } = botItemCommentFiles(typeof event.data.text === 'string' ? event.data.text : '')
   const viewerAccountId = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.userId
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) => lanyProfileAuthStatus?.cloud?.userId
   )
   const showSender = showsBotItemSenderHeader(event.actor)
   const name = showSender ? botItemActorName(event, item, t, bot, viewerAccountId) : undefined

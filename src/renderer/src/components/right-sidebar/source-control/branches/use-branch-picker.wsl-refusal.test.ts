@@ -26,7 +26,7 @@ afterEach(() => {
   client.searchRuntimeRemoteBranches.mockReset()
 })
 
-const refusal = wslDistroStoppedMessage('orca-qa', false)
+const refusal = wslDistroStoppedMessage('lany-qa', false)
 const overIpc = (method: string) =>
   new Error(`Error invoking remote method '${method}': WslDistroStoppedError: ${refusal}`)
 
@@ -36,7 +36,7 @@ const options: BranchPickerOptions = {
   context: {
     target: { kind: 'local' },
     worktreeId: 'wt',
-    worktreePath: '\\\\wsl.localhost\\orca-qa\\home\\qa\\repo'
+    worktreePath: '\\\\wsl.localhost\\lany-qa\\home\\qa\\repo'
   },
   repoId: 'repo',
   hostId: 'local',

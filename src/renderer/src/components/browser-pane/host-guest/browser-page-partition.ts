@@ -1,6 +1,6 @@
 import type { BrowserSessionProfile } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { ORCA_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
-import { getOrcaProfileBrowserDefaultPartition } from '../../../../../shared/lany-profiles/lany-profiles'
+import { LANY_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
+import { getLanyProfileBrowserDefaultPartition } from '../../../../../shared/lany-profiles/lany-profiles'
 import { unadmittedBrowserPartition } from '../../../../../shared/browser/profiles/browser-profile-scope'
 
 export function resolveBrowserPagePartition({
@@ -8,17 +8,17 @@ export function resolveBrowserPagePartition({
   sessionPartition,
   localProfiles,
   mirroredProfiles,
-  activeOrcaProfileId
+  activeLanyProfileId
 }: {
   sessionProfileId: string | null
   sessionPartition: string | null
   localProfiles: readonly BrowserSessionProfile[] | undefined
   mirroredProfiles: readonly BrowserSessionProfile[]
-  activeOrcaProfileId: string | null
+  activeLanyProfileId: string | null
 }): string {
   const browserSessionProfiles = localProfiles ?? mirroredProfiles
-  const fallbackBrowserPartition = activeOrcaProfileId
-    ? getOrcaProfileBrowserDefaultPartition(activeOrcaProfileId)
+  const fallbackBrowserPartition = activeLanyProfileId
+    ? getLanyProfileBrowserDefaultPartition(activeLanyProfileId)
     : null
   const defaultSessionProfile = browserSessionProfiles.find((p) => p.id === 'default') ?? null
   const sessionProfile = sessionProfileId
@@ -35,6 +35,6 @@ export function resolveBrowserPagePartition({
     sessionProfile?.partition ??
     defaultSessionProfile?.partition ??
     fallbackBrowserPartition ??
-    ORCA_BROWSER_PARTITION
+    LANY_BROWSER_PARTITION
   )
 }

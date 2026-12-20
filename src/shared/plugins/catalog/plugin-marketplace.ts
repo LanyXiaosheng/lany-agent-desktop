@@ -19,10 +19,10 @@ export const PLUGIN_MARKETPLACE_FILENAME = 'lany-marketplace.json'
 export const PLUGIN_MARKETPLACE_ENTRY_LIMIT = 2_048
 export const PLUGIN_MARKETPLACE_CATEGORY_LIMIT = 16
 
-export const OFFICIAL_PLUGIN_PUBLISHER = 'stablyai'
+export const OFFICIAL_PLUGIN_PUBLISHER = 'lanyxiaosheng'
 export const OFFICIAL_PLUGIN_ID_PREFIX = 'lany-'
-export const OFFICIAL_MARKETPLACE_OWNER = 'stablyai'
-export const OFFICIAL_MARKETPLACE_REPOSITORY = 'orca-plugins'
+export const OFFICIAL_MARKETPLACE_OWNER = 'lanyxiaosheng'
+export const OFFICIAL_MARKETPLACE_REPOSITORY = 'lany-plugins'
 
 // Why: skill contributions are not supported, so a plugin declaring one fails to install.
 // Shared catalogs this build does not control still list such packs; hide them so users never
@@ -190,7 +190,7 @@ export const marketplaceHeaderFields = {
     pluginFieldDoc('Catalog display name.', NEXT, ['Lany Agent Plugins'])
   ),
   owner: marketplaceOwnerSchema.meta(
-    pluginFieldDoc('Account that publishes the catalog.', NEXT, ['stablyai'])
+    pluginFieldDoc('Account that publishes the catalog.', NEXT, ['LanyXiaosheng'])
   )
 }
 
@@ -226,7 +226,7 @@ export type PluginCatalogGitSource = z.infer<typeof catalogV2GitSourceSchema>
 
 export const OFFICIAL_MARKETPLACE_GIT_SOURCE: PluginMarketplaceGitSource = {
   kind: 'git',
-  url: 'https://github.com/stablyai/orca-plugins.git',
+  url: 'https://github.com/LanyXiaosheng/lany-plugins.git',
   ref: 'main'
 }
 

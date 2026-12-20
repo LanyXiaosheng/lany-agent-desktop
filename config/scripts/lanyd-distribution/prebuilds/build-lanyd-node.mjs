@@ -8,11 +8,11 @@ import {
   NODE_RUNTIME_PIN,
   SERVER_TARGETS
 } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
-import { orcadNodeRuntimeRelativePath } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
-import { ORCAD_PREBUILDS_DIR } from './build-lanyd-prebuilds.mjs'
+import { lanydNodeRuntimeRelativePath } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
+import { LANYD_PREBUILDS_DIR } from './build-lanyd-prebuilds.mjs'
 import { findSlotProblems, readManifest } from './lanyd-prebuild-slot-contents.mjs'
 import { ensurePinnedNodeExecutable } from './pinned-node-downloads.mjs'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@lany/process-host'
 import { currentTarget } from './server-build-target.mjs'
 
 const root = resolve(import.meta.dirname, '../../../..')
@@ -26,7 +26,7 @@ function argument(name) {
 export function packagedNodeRuntimePath(outputDir, target) {
   return join(
     outputDir,
-    ...orcadNodeRuntimeRelativePath(target, NODE_RUNTIME_ASSETS[target].executableSha256)
+    ...lanydNodeRuntimeRelativePath(target, NODE_RUNTIME_ASSETS[target].executableSha256)
   )
 }
 
@@ -52,10 +52,10 @@ async function placeRuntime(outputDir, target) {
 
 /** A missing host slot is built here, so `pnpm build:lanyd` needs no separate prebuild step. */
 function ensurePrebuildSlot(target, isCurrent) {
-  if (findSlotProblems(readManifest(ORCAD_PREBUILDS_DIR), ORCAD_PREBUILDS_DIR, [target]).length) {
+  if (findSlotProblems(readManifest(LANYD_PREBUILDS_DIR), LANYD_PREBUILDS_DIR, [target]).length) {
     if (!isCurrent) {
       throw new Error(
-        `No verified node-pty prebuild for ${target} in ${ORCAD_PREBUILDS_DIR}; build it on a ${target} runner`
+        `No verified node-pty prebuild for ${target} in ${LANYD_PREBUILDS_DIR}; build it on a ${target} runner`
       )
     }
     const result = runProcessSync({
@@ -93,10 +93,10 @@ async function main() {
     cwd: root,
     env: {
       ...process.env,
-      ORCAD_BUILD_TARGET: target,
-      ORCAD_OUT_DIR: outputDir,
-      ORCAD_PREBUILDS_DIR: ORCAD_PREBUILDS_DIR,
-      ...(runtimePath ? { ORCAD_NODE_RUNTIME_PATH: runtimePath } : {})
+      LANYD_BUILD_TARGET: target,
+      LANYD_OUT_DIR: outputDir,
+      LANYD_PREBUILDS_DIR: LANYD_PREBUILDS_DIR,
+      ...(runtimePath ? { LANYD_NODE_RUNTIME_PATH: runtimePath } : {})
     },
     stdio: 'inherit',
     timeoutMs: null

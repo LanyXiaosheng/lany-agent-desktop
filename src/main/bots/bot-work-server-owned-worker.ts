@@ -2,7 +2,7 @@
 // record of it, as worker-show reads it, never by a call there.
 import { buildOrchestrationTaskDisplayMetadata } from '../../shared/orchestration/orchestration-task-display'
 import type { OrchestrationSessionWorkerState } from '../../shared/orchestration-session-workers'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import {
   isRemoteDispatchTerminal,
   type RemoteDispatchRow
@@ -12,7 +12,7 @@ import { remoteServerName } from '../runtime/orchestration/federation/remote-own
 import type { BotWorkWorker } from './bot-work-types'
 
 type ServerOwnedRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'
 >
 

@@ -36,7 +36,7 @@ function highlightBlock(
   for (const span of spans) {
     const to = from + span.text.length
     if (span.style) {
-      decorations.push(Decoration.inline(from, to, { class: 'orca-hl', style: span.style }))
+      decorations.push(Decoration.inline(from, to, { class: 'lany-hl', style: span.style }))
     }
     from = to
   }

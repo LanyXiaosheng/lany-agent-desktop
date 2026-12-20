@@ -45,10 +45,10 @@ export const AGENT_SESSION_WRITE_NOTICE_COPY = {
   diskFull: 'The disk on the computer running this chat is full.',
   freeDiskSpace: 'Free up space on that disk, then try again.',
   savedInOtherFolder: 'This conversation was saved in another folder.',
-  savedByNewerOrca: 'Chats were saved by a newer Lany Agent.',
-  updateOrcaToKeepUsing: 'Update Lany Agent to keep using them.',
-  chatSavedByNewerOrca: 'This chat was saved by a newer Lany Agent.',
-  updateOrcaToOpenChat: 'Update Lany Agent to open it.',
+  savedByNewerLany: 'Chats were saved by a newer Lany Agent.',
+  updateLanyToKeepUsing: 'Update Lany Agent to keep using them.',
+  chatSavedByNewerLany: 'This chat was saved by a newer Lany Agent.',
+  updateLanyToOpenChat: 'Update Lany Agent to open it.',
   unsupported:
     'This needs a newer Lany Agent on the computer running this chat. Update Lany Agent there, then try again.',
   notAvailable: "This isn't available in this chat.",
@@ -131,6 +131,6 @@ export const AGENT_SESSION_HISTORY_UNREAD_CAUSES: ReadonlySet<AgentSessionWriteN
     'historyUnusable',
     'historyUnavailable',
     'historyUnreadable',
-    'savedByNewerOrca',
-    'chatSavedByNewerOrca'
+    'savedByNewerLany',
+    'chatSavedByNewerLany'
   ])

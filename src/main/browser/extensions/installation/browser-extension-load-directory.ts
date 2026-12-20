@@ -19,7 +19,7 @@ import {
   withBrowserExtensionModuleShimImport,
   type BrowserExtensionWorkerShimInjection
 } from './browser-extension-worker-shim-injection'
-import { withOrcaContentScript } from './browser-extension-content-script-manifest'
+import { withLanyContentScript } from './browser-extension-content-script-manifest'
 import {
   withPrivateFilesHiddenFromWebAccessibleResources,
   withStaticWebAccessibleResources
@@ -63,7 +63,7 @@ export function chromeExtensionIdFromKey(base64Key: string): string {
  */
 function unpackedManifestKey(sourceDirectory: string): string {
   return createHash('sha256')
-    .update(`orca-unpacked:${resolve(sourceDirectory)}`)
+    .update(`lany-unpacked:${resolve(sourceDirectory)}`)
     .digest('base64')
 }
 
@@ -77,8 +77,8 @@ function parseManifest(text: string): Record<string, unknown> {
 
 async function writeAtomically(path: string, content: string | Buffer): Promise<void> {
   await mkdir(dirname(path), { recursive: true })
-  await writeFile(`${path}.orca-tmp`, content)
-  await renameFileWithWindowsRetryAsync(`${path}.orca-tmp`, path)
+  await writeFile(`${path}.lany-tmp`, content)
+  await renameFileWithWindowsRetryAsync(`${path}.lany-tmp`, path)
 }
 
 // Why compare first: rewriting identical files would churn mtimes under a loaded extension.
@@ -167,17 +167,17 @@ export async function browserExtensionIdForUnpackedFolder(directory: string): Pr
 }
 
 // Why: Lany Agent writes these into the package; none of them is meant for web pages.
-const ORCA_PRIVATE_FILES = [
+const LANY_PRIVATE_FILES = [
   BROWSER_EXTENSION_WORKER_TOKEN_FILE,
   BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE
 ]
-const ORCA_ROOT_FILES = [
-  ...ORCA_PRIVATE_FILES,
+const LANY_ROOT_FILES = [
+  ...LANY_PRIVATE_FILES,
   BROWSER_EXTENSION_WORKER_SHIM_FILE,
   BROWSER_EXTENSION_CONTENT_SCRIPT_FILE
 ]
-const ORCA_GENERATED_FILE_NAMES = new Set([
-  ...ORCA_ROOT_FILES,
+const LANY_GENERATED_FILE_NAMES = new Set([
+  ...LANY_ROOT_FILES,
   BROWSER_EXTENSION_ORIGINAL_WORKER_FILE,
   BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE
 ])
@@ -186,7 +186,7 @@ const ORCA_GENERATED_FILE_NAMES = new Set([
  * Refuses a package that already has a file where Lany Agent writes its own, which would overwrite it.
  * Asks the file system rather than comparing names, so every spelling that aliases one counts.
  */
-export async function refuseOrcaFileCollisions(
+export async function refuseLanyFileCollisions(
   directory: string,
   manifest: Record<string, unknown>
 ): Promise<void> {
@@ -202,7 +202,7 @@ export async function refuseOrcaFileCollisions(
         ...(injection.type === 'classic' ? [injection.movedWorkerPath] : [])
       ]
     : []
-  for (const path of [...ORCA_ROOT_FILES, ...workerFiles]) {
+  for (const path of [...LANY_ROOT_FILES, ...workerFiles]) {
     const target = resolveInsideExtensionDirectory(directory, path)
     if (target && (await stat(target).catch(() => null))) {
       throw new Error(`Lany Agent can't load this extension: ${path} is a name it reserves`)
@@ -221,7 +221,7 @@ function fileIdentity(path: string): string | null {
 
 /** True for a resource that is one of Lany Agent's private files on disk, whatever its spelling. */
 function isPrivateFileOnDisk(directory: string): (resource: string) => boolean {
-  const privateIds = new Set(ORCA_PRIVATE_FILES.map((file) => fileIdentity(join(directory, file))))
+  const privateIds = new Set(LANY_PRIVATE_FILES.map((file) => fileIdentity(join(directory, file))))
   privateIds.delete(null)
   return (resource) => {
     const target = resolveInsideExtensionDirectory(directory, resource)
@@ -234,7 +234,7 @@ function isPrivateFileOnDisk(directory: string): (resource: string) => boolean {
 async function listPackageFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { recursive: true, withFileTypes: true })
   return entries
-    .filter((entry) => entry.isFile() && !ORCA_GENERATED_FILE_NAMES.has(entry.name))
+    .filter((entry) => entry.isFile() && !LANY_GENERATED_FILE_NAMES.has(entry.name))
     .map((entry) => relative(directory, join(entry.parentPath, entry.name)).split(sep).join('/'))
 }
 
@@ -256,14 +256,14 @@ async function prepare(
   const originalPath = join(directory, BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE)
   const { originalText, original } = await readOriginalManifest(directory, extension.source)
   if (unpacked) {
-    await refuseOrcaFileCollisions(directory, original)
+    await refuseLanyFileCollisions(directory, original)
   }
   const key = manifestKey(original, extension)
   const extensionId = chromeExtensionIdFromKey(key)
   const packageFiles = await listPackageFiles(directory)
   const staticResources = withStaticWebAccessibleResources({ ...original, key })
   const injection = buildBrowserExtensionWorkerShimInjection(staticResources)
-  const withContentScript = withOrcaContentScript(injection?.manifest ?? staticResources)
+  const withContentScript = withLanyContentScript(injection?.manifest ?? staticResources)
   await writeIfChanged(originalPath, originalText)
   let workerScripts = ''
   if (injection) {

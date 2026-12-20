@@ -6,7 +6,7 @@ import { profileUsesBotSubsystems } from './bot-subsystems-demand'
 
 const auth = vi.hoisted(() => ({ signedIn: false }))
 vi.mock('../lany-profiles/cloud-auth/active-team-capabilities', () => ({
-  getActiveOrcaProfileAccount: () => (auth.signedIn ? {} : null)
+  getActiveLanyProfileAccount: () => (auth.signedIn ? {} : null)
 }))
 vi.mock('../imessage/imessage-switch', () => ({ imessageConnectorOn: () => false }))
 vi.mock('../lany-profiles/profile-storage-paths', () => ({

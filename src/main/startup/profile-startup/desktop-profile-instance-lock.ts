@@ -3,23 +3,23 @@ import {
   ownProfileIndexInThisProcess,
   releaseProfileIndexInThisProcess
 } from '../../lany-profiles/profile-index-store'
-import { acquireOrcadInstanceLock } from '../../lanyd/instance-lock/lanyd-instance-lock'
-import type { OrcadInstanceLock } from '../../lanyd/instance-lock/lanyd-instance-lock-hold'
-import { OrcadInstanceLockError } from '../../lanyd/instance-lock/lanyd-data-root-privacy'
+import { acquireLanydInstanceLock } from '../../lanyd/instance-lock/lanyd-instance-lock'
+import type { LanydInstanceLock } from '../../lanyd/instance-lock/lanyd-instance-lock-hold'
+import { LanydInstanceLockError } from '../../lanyd/instance-lock/lanyd-data-root-privacy'
 import {
   writeStartupDiagnosticLine,
   type StartupDiagnosticSink
 } from '../diagnostics/startup-diagnostics'
 
 export type DesktopProfileLockResult =
-  | { state: 'acquired'; lock: OrcadInstanceLock }
+  | { state: 'acquired'; lock: LanydInstanceLock }
   | { state: 'held'; message: string }
   /** Unrelated lock failures preserve legacy desktop startup. */
   | { state: 'unavailable' }
 
 export function acquireDesktopProfileInstanceLock(
   userDataPath: string,
-  acquire: typeof acquireOrcadInstanceLock = acquireOrcadInstanceLock,
+  acquire: typeof acquireLanydInstanceLock = acquireLanydInstanceLock,
   write?: StartupDiagnosticSink
 ): DesktopProfileLockResult {
   try {
@@ -34,9 +34,9 @@ export function acquireDesktopProfileInstanceLock(
   } catch (error) {
     // A holder this machine cannot judge may still be running: refusing keeps one writer.
     if (
-      error instanceof OrcadInstanceLockError &&
-      (error.code === 'orcad_instance_lock_held' ||
-        error.code === 'orcad_instance_lock_holder_unverifiable')
+      error instanceof LanydInstanceLockError &&
+      (error.code === 'lanyd_instance_lock_held' ||
+        error.code === 'lanyd_instance_lock_holder_unverifiable')
     ) {
       writeStartupDiagnosticLine(`[single-instance] ${error.message}`, write)
       return { state: 'held', message: error.message }

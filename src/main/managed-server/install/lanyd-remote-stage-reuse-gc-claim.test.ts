@@ -6,11 +6,11 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { createLocalOrcadHostTransport } from './lanyd-local-host-transport'
+import { createLocalLanydHostTransport } from './lanyd-local-host-transport'
 import { acquireInstallLockOrReuse } from './lanyd-remote-stage-reuse'
 import type * as GcClaim from './remote-install-gc-claim'
 import { waitForRelayGcClaimRelease } from './remote-install-gc-claim'
-import { ORCAD_INSTALL_MODEL } from './remote-install-model'
+import { LANYD_INSTALL_MODEL } from './remote-install-model'
 import type * as VersionedInstall from './remote-versioned-install'
 import { isRemoteInstallComplete } from './remote-versioned-install'
 
@@ -40,13 +40,13 @@ afterEach(() => {
 })
 
 function sweep(remoteDir: string, onLockState = vi.fn()) {
-  const conn = createLocalOrcadHostTransport()
+  const conn = createLocalLanydHostTransport()
   return acquireInstallLockOrReuse({
     conn,
     probeConn: conn,
     remoteDir,
     host: getRemoteHostPlatform('linux-x64'),
-    installModel: ORCAD_INSTALL_MODEL,
+    installModel: LANYD_INSTALL_MODEL,
     lockOptions: {},
     reuseOnlySweep: true,
     onLockState
@@ -85,7 +85,7 @@ describeOnPosix('acquireInstallLockOrReuse with a cleanup claim', () => {
     await expect(sweep(slot)).resolves.toBe('reused')
     expect(isRemoteInstallComplete).toHaveBeenCalledWith(
       expect.anything(),
-      ORCAD_INSTALL_MODEL,
+      LANYD_INSTALL_MODEL,
       slot,
       expect.anything(),
       expect.objectContaining({ checkGcClaim: true })
@@ -99,7 +99,7 @@ describeOnPosix('acquireInstallLockOrReuse with a cleanup claim', () => {
       }
     )
     const onWait = vi.fn()
-    const conn = createLocalOrcadHostTransport()
+    const conn = createLocalLanydHostTransport()
 
     await expect(
       acquireInstallLockOrReuse({
@@ -107,7 +107,7 @@ describeOnPosix('acquireInstallLockOrReuse with a cleanup claim', () => {
         probeConn: conn,
         remoteDir: slotDir(),
         host: getRemoteHostPlatform('linux-x64'),
-        installModel: ORCAD_INSTALL_MODEL,
+        installModel: LANYD_INSTALL_MODEL,
         lockOptions: { onWait },
         reuseOnlySweep: false,
         onLockState: () => {}

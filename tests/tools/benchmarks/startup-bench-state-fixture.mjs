@@ -27,7 +27,7 @@ function buildGithubRepoFixtures(fixtureDir, githubRepos) {
         'remote',
         'add',
         'origin',
-        `https://github.com/orca-bench/bench-gh-repo-${i}.git`
+        `https://github.com/lany-bench/bench-gh-repo-${i}.git`
       ],
       { stdio: 'ignore' }
     )
@@ -56,7 +56,7 @@ function buildUnreachableSshTargets(count) {
       label: `Unreachable Host ${i}`,
       host: `203.0.113.${i + 1}`,
       port: 22,
-      username: 'orca',
+      username: 'lany',
       source: 'manual',
       lastRequiredPassphrase: false
     })

@@ -1,8 +1,8 @@
 import { copyFileSync, existsSync, mkdirSync, renameSync } from 'node:fs'
 import { dirname } from 'node:path'
 import {
-  getOrcaProfileBrowserSessionMetaFile,
-  getOrcaProfileDataFile,
+  getLanyProfileBrowserSessionMetaFile,
+  getLanyProfileDataFile,
   LEGACY_BACKUP_COUNT,
   legacyBackupPath,
   legacyBrowserSessionMetaPath,
@@ -22,11 +22,11 @@ function copyIfPresent(source: string, target: string): void {
 }
 
 export function copyLegacyStateToProfile(userDataPath: string, profileId: string): void {
-  const profileDataFile = getOrcaProfileDataFile(profileId, userDataPath)
+  const profileDataFile = getLanyProfileDataFile(profileId, userDataPath)
   copyIfPresent(legacyDataFilePath(userDataPath), profileDataFile)
   copyIfPresent(
     legacyBrowserSessionMetaPath(userDataPath),
-    getOrcaProfileBrowserSessionMetaFile(profileId, userDataPath)
+    getLanyProfileBrowserSessionMetaFile(profileId, userDataPath)
   )
   for (let i = 0; i < LEGACY_BACKUP_COUNT; i++) {
     copyIfPresent(legacyBackupPath(userDataPath, i), profileBackupPath(profileDataFile, i))

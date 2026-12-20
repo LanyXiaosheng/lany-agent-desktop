@@ -95,7 +95,7 @@ export function toLegacyDetectedWorktreeResult(
     source: 'session-fallback',
     worktrees: worktrees.map((worktree) => ({
       ...worktree,
-      ownership: 'orca-managed',
+      ownership: 'lany-managed',
       selectedCheckout: false,
       visible: true
     }))

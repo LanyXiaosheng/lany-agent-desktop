@@ -1,25 +1,25 @@
-import { OrcadCrashLoopError, wakeManagedOrcadUnlessCrashLooping } from './lanyd-managed-crash-loop'
-import { wakeStoppedManagedOrcad } from './lanyd-managed-wake'
-import type { OrcadSlotOptions } from '../activation/lanyd-recovery-slot'
-import { refreshManagedOrcadSshAuthSock } from '../install/lanyd-ssh-auth-sock'
+import { LanydCrashLoopError, wakeManagedLanydUnlessCrashLooping } from './lanyd-managed-crash-loop'
+import { wakeStoppedManagedLanyd } from './lanyd-managed-wake'
+import type { LanydSlotOptions } from '../activation/lanyd-recovery-slot'
+import { refreshManagedLanydSshAuthSock } from '../install/lanyd-ssh-auth-sock'
 
 /** Already-active deploys launch nothing; wake that slot only on proven exit, including after reboot. Return whether it was started. */
-export async function wakeAlreadyActiveOrcad(
-  options: OrcadSlotOptions,
+export async function wakeAlreadyActiveLanyd(
+  options: LanydSlotOptions,
   /** SSH-managed hosts share the crash-loop brake with every other automatic wake. */
   managed?: { environmentId: string; hostLabel: string }
 ): Promise<boolean> {
   const wake = managed
-    ? await wakeManagedOrcadUnlessCrashLooping(managed.environmentId, managed.hostLabel, options)
-    : await wakeStoppedManagedOrcad(options)
+    ? await wakeManagedLanydUnlessCrashLooping(managed.environmentId, managed.hostLabel, options)
+    : await wakeStoppedManagedLanyd(options)
   if (wake.outcome === 'crash-loop') {
-    throw new OrcadCrashLoopError(wake.detail)
+    throw new LanydCrashLoopError(wake.detail)
   }
   if (wake.outcome === 'recovery-refused') {
     throw new Error(wake.reason)
   }
   if (wake.outcome === 'serving') {
-    await refreshManagedOrcadSshAuthSock({
+    await refreshManagedLanydSshAuthSock({
       connection: options.conn,
       host: options.host,
       userDataDir: options.userDataDir,

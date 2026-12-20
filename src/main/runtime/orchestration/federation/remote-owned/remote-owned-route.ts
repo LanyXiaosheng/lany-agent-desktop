@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import type { RpcContext, RpcMethod, RpcRequest } from '../../../rpc/core'
 import {
   checkDeclaredOrchestrationAccess,
@@ -71,7 +71,7 @@ type Values = Record<string, unknown>
  * worker of its own. A paired Lany Agent's calls always run here: pairing is one-way.
  */
 export async function routeRemoteOwnedCall(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   method: RpcMethod,
   request: RpcRequest,
   params: unknown,
@@ -143,7 +143,7 @@ export async function routeRemoteOwnedCall(
 
 /** `--on <server>`: a start, a list, or a receipt lookup there; send and reply --on to anything else stay peer mail. */
 async function routeServerCall(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   request: RpcRequest,
   access: OrchestrationMethodAccessDeclaration,
   values: Values,
@@ -268,7 +268,7 @@ function remoteSubject(
 }
 
 async function forwardToLink(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   subject: RemoteSubject,
   method: string,
   access: OrchestrationMethodAccessDeclaration,

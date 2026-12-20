@@ -4,9 +4,9 @@ import type { WslDistroHolder } from '../../wsl/discovery/wsl-distro-holder-type
 import { ensureWindowsAppDataPath } from '../windows-startup/windows-app-data-path'
 
 /** The NSIS uninstaller's flag (config/nsis/lany-installer-hooks.nsh); keep the two in sync. */
-export const WSL_HOLDER_UNINSTALL_FLAG = '--orca-uninstall-release-wsl-holders'
+export const WSL_HOLDER_UNINSTALL_FLAG = '--lany-uninstall-release-wsl-holders'
 /** Added only by the last install for this user: its HKCU/HKLM twin shares these hosts' servers. */
-export const WSL_SERVER_UNINSTALL_FLAG = '--orca-uninstall-stop-wsl-servers'
+export const WSL_SERVER_UNINSTALL_FLAG = '--lany-uninstall-stop-wsl-servers'
 
 // Uninstall must finish even if the process table or a distro never answers.
 const UNINSTALL_RELEASE_TIMEOUT_MS = 60_000
@@ -51,7 +51,7 @@ export function runWslHolderUninstallPreflight(argv: readonly string[] = process
   let holder: WslDistroHolder
   let userDataPath: string
   try {
-    process.env.ORCA_BACKGROUND_LAUNCH = '1'
+    process.env.LANY_BACKGROUND_LAUNCH = '1'
     // The same userData the app records holders under; before any other preflight step.
     ensureWindowsAppDataPath(app)
     userDataPath = app.getPath('userData')

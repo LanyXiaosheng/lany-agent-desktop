@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({ profile: { cloud: { userId: 'usr_1' } } })
+  ensureActiveLanyProfile: () => ({ profile: { cloud: { userId: 'usr_1' } } })
 }))
 vi.mock('../cloud-session/profile-cloud-session-refresh', () => ({
-  runWithFreshOrcaCloudSession: async (
+  runWithFreshLanyCloudSession: async (
     _config: unknown,
     _active: unknown,
     _path: string,
@@ -20,19 +20,25 @@ import { setMainHttpClient } from '../../network/http-client'
 import {
   acceptedTicketUrl,
   CLOUD_CONSOLE_TICKET_PATH,
-  openOrcaCloudConsole
+  openLanyCloudConsole
 } from './cloud-console-link'
 
 describe('acceptedTicketUrl', () => {
-  const allowed = ['https://console.orca.dev', 'https://login.onorca.dev']
+  const allowed = ['https://console.lanyxiaosheng.com', 'https://login.lanyxiaosheng.com']
 
   it('opens a ticket URL only on an allowed origin, without credentials, over http(s)', () => {
-    const ticket = 'https://console.orca.dev/console/ticket?t=abc'
+    const ticket = 'https://console.lanyxiaosheng.com/console/ticket?t=abc'
     expect(acceptedTicketUrl(ticket, allowed)).toBe(ticket)
-    expect(acceptedTicketUrl('https://console.orca.dev.evil.test/console', allowed)).toBeNull()
-    expect(acceptedTicketUrl('https://evil.test/?u=https://console.orca.dev', allowed)).toBeNull()
-    expect(acceptedTicketUrl('https://user:pw@console.orca.dev/console', allowed)).toBeNull()
-    expect(acceptedTicketUrl('http://console.orca.dev/console', allowed)).toBeNull()
+    expect(
+      acceptedTicketUrl('https://console.lanyxiaosheng.com.evil.test/console', allowed)
+    ).toBeNull()
+    expect(
+      acceptedTicketUrl('https://evil.test/?u=https://console.lanyxiaosheng.com', allowed)
+    ).toBeNull()
+    expect(
+      acceptedTicketUrl('https://user:pw@console.lanyxiaosheng.com/console', allowed)
+    ).toBeNull()
+    expect(acceptedTicketUrl('http://console.lanyxiaosheng.com/console', allowed)).toBeNull()
     expect(acceptedTicketUrl('javascript:alert(1)', allowed)).toBeNull()
     expect(acceptedTicketUrl('file:///etc/passwd', allowed)).toBeNull()
     expect(acceptedTicketUrl({ url: ticket }, allowed)).toBeNull()
@@ -40,7 +46,7 @@ describe('acceptedTicketUrl', () => {
   })
 })
 
-describe('openOrcaCloudConsole', () => {
+describe('openLanyCloudConsole', () => {
   afterEach(() => {
     setMainHttpClient(null)
     installFakeAppEnvironment()
@@ -54,7 +60,7 @@ describe('openOrcaCloudConsole', () => {
     installFakeAppEnvironment({ isPackaged: () => true })
     setMainHttpClient({ fetch: sessionFetch, proxySession: () => null })
     const openBrowser = vi.fn(async () => undefined)
-    await expect(openOrcaCloudConsole('/tmp/orca', 'home', openBrowser)).resolves.toEqual({
+    await expect(openLanyCloudConsole('/tmp/lany', 'home', openBrowser)).resolves.toEqual({
       status: 'opened',
       signedIn: true
     })

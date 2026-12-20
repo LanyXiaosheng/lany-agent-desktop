@@ -8,10 +8,10 @@ import type { GlobalSettings } from '../../shared/settings/global-settings-types
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 
 type HomePermissionRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   'bots' | 'ensureStructuredAgentSessionHost' | 'requireStore'
 >
 

@@ -1,20 +1,20 @@
 import { realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { ORCAD_CLI_ENTRY_FILENAME } from '../../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { LANYD_CLI_ENTRY_FILENAME } from '../../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import { isBunCompiledExecutable } from '../../../../shared/runtime/bun-compiled-executable'
-import { buildOrcaInternalChildArgs } from '../../../../shared/runtime/lanyd-internal-child'
+import { buildLanyInternalChildArgs } from '../../../../shared/runtime/lanyd-internal-child'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   hasStrippedCaPolicy,
-  ORCA_OS_CA_POLICY_SET_ENV
+  LANY_OS_CA_POLICY_SET_ENV
 } from '../../../../shared/network/os-ca-policy'
 import {
   execveThisProcess,
   SERVE_SUPERVISOR_APP_ROOT_ENV
 } from '../supervision/serve-supervisor-relocation'
 import type {
-  ResolvedActiveOrcadSlot,
-  SupervisedOrcadBootBlocked
+  ResolvedActiveLanydSlot,
+  SupervisedLanydBootBlocked
 } from './serve-lanyd-slot-selection'
 
 function canonicalPath(filePath: string): string {
@@ -27,15 +27,15 @@ function canonicalPath(filePath: string): string {
 
 /** A successful re-exec replaces this process; a failed one must not boot the base tarball instead. */
 export function reexecSupervisorIntoSlot(options: {
-  slot: ResolvedActiveOrcadSlot
+  slot: ResolvedActiveLanydSlot
   baseAppRoot: string
   argv?: readonly string[]
   execArgv?: readonly string[]
   env?: NodeJS.ProcessEnv
   execve?: (file: string, args: string[], env: NodeJS.ProcessEnv) => void
-}): { kind: 'in-slot' } | { kind: 'reexeced' } | SupervisedOrcadBootBlocked {
+}): { kind: 'in-slot' } | { kind: 'reexeced' } | SupervisedLanydBootBlocked {
   const argv = options.argv ?? process.argv
-  const cliEntry = join(options.slot.slotDir, ORCAD_CLI_ENTRY_FILENAME)
+  const cliEntry = join(options.slot.slotDir, LANYD_CLI_ENTRY_FILENAME)
   const isStandalone = options.slot.nodeSha256 === null
   if (
     (argv[1] && canonicalPath(argv[1]) === canonicalPath(cliEntry)) ||
@@ -52,19 +52,19 @@ export function reexecSupervisorIntoSlot(options: {
       [SERVE_SUPERVISOR_APP_ROOT_ENV]: options.baseAppRoot
     }
     if (hasStrippedCaPolicy(nextEnv, ['BUN_OPTIONS'], options.execArgv ?? process.execArgv)) {
-      nextEnv[ORCA_OS_CA_POLICY_SET_ENV] = '1'
+      nextEnv[LANY_OS_CA_POLICY_SET_ENV] = '1'
     }
     delete nextEnv.BUN_OPTIONS
     delete nextEnv.BUN_BE_BUN
     const execArgs = isStandalone
-      ? [options.slot.runtime, ...buildOrcaInternalChildArgs('cli', argv.slice(2))]
+      ? [options.slot.runtime, ...buildLanyInternalChildArgs('cli', argv.slice(2))]
       : [options.slot.runtime, cliEntry, ...argv.slice(2)]
     ;(options.execve ?? execveThisProcess)(options.slot.runtime, execArgs, nextEnv)
     return { kind: 'reexeced' }
   } catch (error) {
     return {
       kind: 'blocked',
-      code: 'orcad_boot_reexec_failed',
+      code: 'lanyd_boot_reexec_failed',
       slot: options.slot.version,
       retry: true,
       diagnostic: `Could not restart the supervisor from active server slot ${options.slot.version}: ${errorMessage(error)}`

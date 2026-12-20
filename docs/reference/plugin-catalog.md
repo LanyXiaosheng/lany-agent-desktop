@@ -4,7 +4,7 @@
 
 The lany-catalog.json file that lists installable plugins and their releases.
 
-Add `"$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/lany-catalog.v2.schema.json"` to `lany-catalog.json` for completion and inline errors in your editor.
+Add `"$schema": "https://raw.githubusercontent.com/LanyXiaosheng/lany-multi-agent-desktop/main/docs/schemas/plugins/lany-catalog.v2.schema.json"` to `lany-catalog.json` for completion and inline errors in your editor.
 `Since` is the first Lany Agent release that reads the field. Older releases ignore fields they do not know.
 
 ## Fields
@@ -14,7 +14,7 @@ Add `"$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schem
 | `$schema` | string | no | 1.4.245 | JSON Schema URL for editor completion. Ignored by Lany Agent. |
 | `catalogVersion` | `2` | yes | 1.4.245 | Catalog format. Raised only for a change older Lany Agent cannot ignore; a newer Lany Agent reads this one. |
 | `name` | string | yes | 1.4.245 | Catalog display name. Example: `"Lany Agent Plugins"` |
-| `owner` | string | yes | 1.4.245 | Account that publishes the catalog. Example: `"stablyai"` |
+| `owner` | string | yes | 1.4.245 | Account that publishes the catalog. Example: `"LanyXiaosheng"` |
 | `plugins` | [CatalogEntry](#catalogentry)[] | yes | 1.4.245 | Listed plugins, at most 2048. Each `id` should appear once; Lany Agent keeps the first. An entry this Lany Agent cannot read is skipped, never fatal. |
 
 ## CatalogEntry
@@ -28,7 +28,7 @@ One installable plugin.
 | `ownerId` | integer | no | 1.4.246 | GitHub's numeric id of the repository owner, recorded the first time the plugin was listed. Names can be renamed or re-registered; this id cannot. Informational: Lany Agent does not read it yet, and older Lany Agent ignores it. Example: `1234567` |
 | `description` | string | no | 1.4.245 | Listing text shown in the catalog. |
 | `categories` | string[] | no | 1.4.245 | Lowercase slugs used to filter the catalog, each listed once. At most 16; extras are ignored. |
-| `releases` | [CatalogRelease](#catalogrelease)[] | yes | 1.4.245 | Installable releases, newest first. Lany Agent installs the first one whose `minimumOrca` it meets, so keep older releases listed when you raise `engines.lany`. At most 32. |
+| `releases` | [CatalogRelease](#catalogrelease)[] | yes | 1.4.245 | Installable releases, newest first. Lany Agent installs the first one whose `minimumLany` it meets, so keep older releases listed when you raise `engines.lany`. At most 32. |
 
 ## CatalogGitSource
 
@@ -51,7 +51,7 @@ The exact release the catalog vouches for. Lany Agent refuses bytes that differ.
 | `commit` | string | yes | 1.4.245 | Full SHA-1 commit Lany Agent checks out for this release. |
 | `contentHash` | string | yes | 1.4.245 | SHA-256 of the plugin's installed files, as Lany Agent computes it at install. |
 | `execution` | `"data"` \| `"declarative"` \| `"sandboxed-ui"` \| `"trusted-worker"` | yes | 1.4.245 | The manifest's `execution` profile. Example: `"data"` |
-| `minimumOrca` | string | yes | 1.4.245 | The manifest's `engines.lany` without `>=`. Older Lany Agent lists the plugin but will not install it. Example: `"1.4.245"` |
+| `minimumLany` | string | yes | 1.4.245 | The manifest's `engines.lany` without `>=`. Older Lany Agent lists the plugin but will not install it. Example: `"1.4.245"` |
 | `types` | (`"interface-language"` \| `"app-theme"` \| `"terminal-theme"` \| `"icon-theme"` \| `"syntax"` \| `"instructions"` \| `"panel"` \| `"editor"` \| `"worker"`)[] | no | 1.4.245 | Optional; Lany Agent derives it from `contributes` and `execution`. When present, every kind of contribution the release carries, matching its manifest exactly. `instructions` needs the `declarative` profile or higher, `panel` and `editor` need `sandboxed-ui`, and `worker` needs `trusted-worker`. Example: `["syntax"]` |
 | `name` | string | no | 1.4.245 | The manifest's `name`, so Lany Agent can suggest the plugin before downloading it. Example: `"Gleam"` |
 | `license` | string | no | 1.4.245 | SPDX license expression. Example: `"MIT"` |
@@ -116,13 +116,13 @@ One thing the release adds to Lany Agent.
 
 - **What only lists is tolerant.** A catalog never decides what runs (installing re-checks the exact bytes), so Lany Agent keeps whatever it can read: unknown keys are ignored at every level, an entry it cannot read is skipped, an invalid display-only field is dropped, a list over its limit is trimmed, and a repeated `id` keeps the first entry. Validation in CI is where these become errors.
 - **The file name never changes.** `catalogVersion` (now 2) rises only for a change older clients cannot ignore; a Lany Agent that sees a higher number refuses the catalog with "update Lany Agent to browse this catalog" rather than misreading it.
-- **Releases are a list, newest first.** Lany Agent offers the first release whose `minimumOrca` it meets, so keep the previous release listed when a new one raises `engines.lany`; Lany Agent shows "Needs Lany Agent X" only when none fits.
+- **Releases are a list, newest first.** Lany Agent offers the first release whose `minimumLany` it meets, so keep the previous release listed when a new one raises `engines.lany`; Lany Agent shows "Needs Lany Agent X" only when none fits.
 
 ## Publisher names and trust
 
 - **Publisher is the repository owner.** Like a Go module path, a plugin's publisher is where it lives, never what its manifest says: the official and community catalogs set each entry's `id` to `<owner>.<manifest id>` from the GitHub user or organization that owns the repository (`acme` for `github.com/acme/gleam-syntax`), and Lany Agent installs under that `id`. A Git URL install uses the URL's owner and a folder uses `local`. The manifest's `publisher` is deprecated and ignored. Lany Agent does not check the owner for catalogs you add yourself; their `id` is what they say.
-- **Listed names are pinned to GitHub ids.** The community catalog records the numeric owner and repository ids when a plugin is first listed, pauses new versions after a rename or transfer until Stably confirms it, and refuses a repository that was deleted and recreated under the same name. Each listed version is permanent: a moved tag never replaces it.
-- **Reserved names install only from Lany Agent's official catalog.** The publishers `stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `lany` (any case), and ids starting `lany-`, are refused from any other catalog, a Git URL or a local folder. A catalog that lists one is refused whole. `pnpm validate:plugin` rejects these publishers except `stablyai`.
+- **Listed names are pinned to GitHub ids.** The community catalog records the numeric owner and repository ids when a plugin is first listed, pauses new versions after a rename or transfer until Lany confirms it, and refuses a repository that was deleted and recreated under the same name. Each listed version is permanent: a moved tag never replaces it.
+- **Reserved names install only from Lany Agent's official catalog.** The publishers `LanyXiaosheng`, `official`, `anthropic`, `openai`, `github` and any starting `lany` (any case), and ids starting `lany-`, are refused from any other catalog, a Git URL or a local folder. A catalog that lists one is refused whole. `pnpm validate:plugin` rejects these publishers except `LanyXiaosheng`.
 - **Trust comes from the catalog's address.** Lany Agent labels a plugin with where it came from: the Official mark for Lany Agent's catalog, otherwise the catalog's name and the owner in its Git URL (`github.com/acme`, `gitlab.com/acme/tools`), never the manifest's text. Development folders show `Dev · unverified`, Git URL installs `Unverified`.
 - **An install stays with its catalog.** Lany Agent records the catalog each plugin was installed from and updates it only from there. When another catalog lists the same id, the plugin page says so, and switching means removing the plugin and installing it again.
 
@@ -153,12 +153,12 @@ lany://plugins/<publisher>.<id>?catalog=<official | community | catalog Git URL>
 
 - `catalog` defaults to `official`. `community` is Lany Agent's community catalog. Any other value must be an HTTPS or SSH Git URL of at most 512 characters, read at its `main` branch, without a password or token. Lany Agent asks **Add catalog …?** before fetching a catalog the user hasn't added, and that includes `community`.
 - Reserved publishers (above) are accepted only with the official catalog. A link longer than 2048 characters, with another query parameter, or with an id that isn't `<publisher>.<id>` shows a short error and does nothing else. Repeats of the same link within a few seconds are ignored.
-- Browsers and README viewers often block custom schemes, so link to the directory page instead. It opens the `lany://` link and shows install steps when Lany Agent is missing: `https://orca.dev/plugins/<publisher>.<id>?catalog=<same value>`.
+- Browsers and README viewers often block custom schemes, so link to the directory page instead. It opens the `lany://` link and shows install steps when Lany Agent is missing: `https://agent.lanyxiaosheng.com/plugins/<publisher>.<id>?catalog=<same value>`.
 
 For a README:
 
 ```md
-[Open in Lany Agent](https://orca.dev/plugins/acme.gleam-syntax?catalog=community)
+[Open in Lany Agent](https://agent.lanyxiaosheng.com/plugins/acme.gleam-syntax?catalog=community)
 ```
 
 ## Clients before format 2

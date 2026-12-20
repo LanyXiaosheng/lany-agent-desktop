@@ -141,7 +141,7 @@ export function MobileNativeChatPermissionContext({
         </Pressable>
       ) : null}
       {newerSubject ? (
-        <Text testID="native-chat-approval-needs-newer-orca" style={styles.description}>
+        <Text testID="native-chat-approval-needs-newer-lany" style={styles.description}>
           {t(
             'chat.permission.newerVersionRequired',
             'This request needs a newer version of Lany Agent.'

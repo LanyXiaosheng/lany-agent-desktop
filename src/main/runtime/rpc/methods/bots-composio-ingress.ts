@@ -7,12 +7,12 @@ import {
 import type { Bot } from '../../../../shared/bot-types'
 import { hookIdOfRule } from '../../../../shared/connector-webhook-contract'
 import type { ComposioIngress } from '../../../composio/composio-events-ingress'
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 import { InvalidArgumentError } from '../core'
 
 export const COMPOSIO_INGRESS_NAME = 'Composio events'
 
-export function webhooksOf(runtime: OrcaRuntimeService) {
+export function webhooksOf(runtime: LanyRuntimeService) {
   const service = runtime.getWebhooks()
   if (!service) {
     throw new InvalidArgumentError('Webhooks aren’t available on this computer.')
@@ -21,7 +21,7 @@ export function webhooksOf(runtime: OrcaRuntimeService) {
 }
 
 /** The agent a webhook belongs to; null for a hook this host doesn't have, or without webhooks. */
-export function webhookAgentOf(runtime: OrcaRuntimeService, hookId: string): string | null {
+export function webhookAgentOf(runtime: LanyRuntimeService, hookId: string): string | null {
   try {
     return webhooksOf(runtime).automationOf(hookId).bot?.botId ?? null
   } catch {
@@ -30,7 +30,7 @@ export function webhookAgentOf(runtime: OrcaRuntimeService, hookId: string): str
 }
 
 export async function createComposioIngress(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   bot: Bot
 ): Promise<ComposioIngress> {
   const automation = await runtime.createAutomation({

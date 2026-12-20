@@ -1,6 +1,6 @@
-import { OrcaRuntimeWithWslMoveTerminalFacts } from '../../workspaces/metadata/runtime-wsl-move-terminal-facts'
+import { LanyRuntimeWithWslMoveTerminalFacts } from '../../workspaces/metadata/runtime-wsl-move-terminal-facts'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LANY_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
 import type { RuntimeTerminalSplit } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -23,11 +23,11 @@ import {
 } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { isOwnerPty } from '../../terminal/records/pty-audience'
 
-type Runtime = OrcaRuntimeWithWslMoveTerminalFacts
+type Runtime = LanyRuntimeWithWslMoveTerminalFacts
 
 /** A window stamps Recent when a terminal starts or exits; on a headless host main does, so its
  *  phones still sort by it. */
-export abstract class OrcaRuntimeWithWindowlessTerminalActivity extends OrcaRuntimeWithWslMoveTerminalFacts {
+export abstract class LanyRuntimeWithWindowlessTerminalActivity extends LanyRuntimeWithWslMoveTerminalFacts {
   // Coalesce bursts (a fleet's terminal starts, streaming titles) into one re-list notice; store writes already landed.
   protected readonly sortStampNotices = createKeyedTrailingEdgeCoalescer(
     (worktreeId) => this.notifySortStampsChanged(worktreeId),
@@ -94,7 +94,7 @@ export abstract class OrcaRuntimeWithWindowlessTerminalActivity extends OrcaRunt
   // Switch point: main's sort stamps own Recent. Only a headless host (serve, lanyd) stamps here: a
   // window stamps its own, and a desktop between windows (null) stays unstamped, as before.
   private stampsTerminalActivity(): boolean {
-    return !ORCA_SIDEBAR_INPUTS_IS_MAIN && this.authoritativeWindowId === HEADLESS_RUNTIME_WINDOW_ID
+    return !LANY_SIDEBAR_INPUTS_IS_MAIN && this.authoritativeWindowId === HEADLESS_RUNTIME_WINDOW_ID
   }
 
   private stampSplit(split: RuntimeTerminalSplit): RuntimeTerminalSplit {

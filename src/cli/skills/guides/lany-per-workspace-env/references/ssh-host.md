@@ -119,18 +119,18 @@ provisioning, but still emit the `connection.type:"ssh"` block above instead of 
 ## Provisioned root
 
 For an explicitly requested one-VM-per-workspace checkout, the create script reads
-`ORCA_RECIPE_RESULT_SCHEMA_VERSION`, `ORCA_REPO_URL`, `ORCA_REPO_REF`, `ORCA_REPO_REF_HEAD`, and
-`ORCA_REPO_BRANCH`. Use `ORCA_REPO_REF` to fetch the selected source, but create `ORCA_REPO_BRANCH`
-at the exact `ORCA_REPO_REF_HEAD` commit, because resolving the symbolic ref again can race with an
-upstream update. `ORCA_REPO_URL` and `ORCA_REPO_REF` are a matched fetch pair, and the URL is the
+`LANY_RECIPE_RESULT_SCHEMA_VERSION`, `LANY_REPO_URL`, `LANY_REPO_REF`, `LANY_REPO_REF_HEAD`, and
+`LANY_REPO_BRANCH`. Use `LANY_REPO_REF` to fetch the selected source, but create `LANY_REPO_BRANCH`
+at the exact `LANY_REPO_REF_HEAD` commit, because resolving the symbolic ref again can race with an
+upstream update. `LANY_REPO_URL` and `LANY_REPO_REF` are a matched fetch pair, and the URL is the
 remote Lany Agent resolved the base ref against, which is not necessarily named `origin` on the desktop.
 Fetch from the URL the pair supplies:
 
 ```bash
-[ -n "${ORCA_REPO_REF_HEAD:-}" ] || { echo "missing pinned source commit" >&2; exit 1; }
-git fetch "$ORCA_REPO_URL" "$ORCA_REPO_REF"
-git cat-file -e "${ORCA_REPO_REF_HEAD}^{commit}"
-git checkout -B "$ORCA_REPO_BRANCH" "$ORCA_REPO_REF_HEAD"
+[ -n "${LANY_REPO_REF_HEAD:-}" ] || { echo "missing pinned source commit" >&2; exit 1; }
+git fetch "$LANY_REPO_URL" "$LANY_REPO_REF"
+git cat-file -e "${LANY_REPO_REF_HEAD}^{commit}"
+git checkout -B "$LANY_REPO_BRANCH" "$LANY_REPO_REF_HEAD"
 ```
 
 Return that primary checkout at `projectRoot` and emit schema version 2:

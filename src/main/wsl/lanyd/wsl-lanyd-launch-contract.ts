@@ -5,14 +5,14 @@ import type {
   WslHostPastLiveTerminals
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import type { InstallLockWait } from '../../managed-server/install/remote-install-lock'
-import type { OrcadUpdateIntent } from '../../managed-server/lifecycle/lanyd-managed-update-decision'
+import type { LanydUpdateIntent } from '../../managed-server/lifecycle/lanyd-managed-update-decision'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
-import type { readWslOrcadIncumbent } from './wsl-lanyd-incumbent'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
+import type { readWslLanydIncumbent } from './wsl-lanyd-incumbent'
 
-export type WslOrcadLaunch =
+export type WslLanydLaunch =
   | {
       outcome: 'ready'
       distro: string
@@ -37,20 +37,20 @@ export type WslOrcadLaunch =
     }
   | ({ outcome: 'deferred'; distro: string } & WslHostDeferredUpdate)
 
-export type WslOrcadDeployOptions = {
+export type WslLanydDeployOptions = {
   /** The WSL environment's id; keys host-scoped state (wake dedupe). Defaults per distro. */
   environmentId?: string
   label?: string
   /** Defaults to a connect. */
-  intent?: OrcadUpdateIntent
+  intent?: LanydUpdateIntent
   /** With intent `update`: pass live terminals (or a confirmed uncounted census), only over this build. */
   pastLiveTerminals?: WslHostPastLiveTerminals
   signal?: AbortSignal
   /** Defaults to one created over `userData`; the app should pass its shared instance. */
   holder?: WslDistroHolder
-  createTransport?: (target: WslOrcadHostTarget) => OrcadHostTransport & { dispose?(): void }
+  createTransport?: (target: WslLanydHostTarget) => LanydHostTransport & { dispose?(): void }
   readRegistryId?: (distro: string) => Promise<string | null>
-  readIncumbent?: typeof readWslOrcadIncumbent
+  readIncumbent?: typeof readWslLanydIncumbent
   /** This desktop's enrolled pairing, which the incumbent's terminal count authenticates with. */
   pairedOffer?: PairingOffer | null
   /** The lanyd template to deploy from; defaults to the packaged one (the C10 lane swaps it). */
@@ -65,7 +65,7 @@ export type WslOrcadDeployOptions = {
 }
 
 /** What a bridge connect passes straight through to its deploy. */
-export type WslOrcadConnectDeployOptions = Pick<
-  WslOrcadDeployOptions,
+export type WslLanydConnectDeployOptions = Pick<
+  WslLanydDeployOptions,
   'pastLiveTerminals' | 'requireInstalled'
 >

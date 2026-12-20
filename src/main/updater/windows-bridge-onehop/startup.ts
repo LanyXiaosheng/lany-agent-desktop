@@ -7,7 +7,7 @@ import { awaitProxySessionApplication } from '../../network/proxy-settings'
 import { getActiveTeamCapabilities } from '../../lany-profiles/cloud-auth/active-team-capabilities'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import { mainProcessState as state } from '../../startup/main-process-state'
-import { isOrcadSidecarLaunch } from '../../window/activation/foreground-activation-policy'
+import { isLanydSidecarLaunch } from '../../window/activation/foreground-activation-policy'
 import { loadElectronAutoUpdater } from '../electron-updater-loader'
 import {
   handleElectronUpdaterProxyLogin,
@@ -50,7 +50,7 @@ export async function runWindowsBridgeOneHopStartup(
 
     const result = await runWindowsBridgeOneHop({
       arch: process.arch,
-      isOrcadSidecar: isOrcadSidecarLaunch(),
+      isLanydSidecar: isLanydSidecarLaunch(),
       currentVersion,
       originVersion,
       teamPolicy,

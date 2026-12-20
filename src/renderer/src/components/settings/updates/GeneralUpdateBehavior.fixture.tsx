@@ -1,11 +1,11 @@
 import type { ComponentFixture } from '../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../../shared/lany-profiles/constants'
-import type { OrcaProfileAuthStatus } from '../../../../../shared/lany-profiles/lany-profiles'
-import type { OrcaCloudTeamPolicy } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
+import type { LanyProfileAuthStatus } from '../../../../../shared/lany-profiles/lany-profiles'
+import type { LanyCloudTeamPolicy } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
 import { NEXT, about, narrow } from './general-update-settings-test-fixtures'
 
 /** Made-up team sign-in whose policy governs updates. */
-function teamAuth(policy: Partial<OrcaCloudTeamPolicy>): OrcaProfileAuthStatus {
+function teamAuth(policy: Partial<LanyCloudTeamPolicy>): LanyProfileAuthStatus {
   return {
     activeProfileId: 'fixture-profile',
     configured: true,
@@ -44,7 +44,7 @@ export const modeOffNarrow = narrow(modeOff)
 
 /** The team turned updates off: no mode to pick, no delay, and Check is disabled. */
 export const teamDisabled = withStore(about({ state: 'idle' }), {
-  orcaProfileAuthStatus: teamAuth({ disableUpdates: true })
+  lanyProfileAuthStatus: teamAuth({ disableUpdates: true })
 })
 export const teamDisabledNarrow = narrow(teamDisabled)
 
@@ -61,12 +61,12 @@ export const teamDisabledHeld = withStore(
       delayDays: 7
     }
   }),
-  { orcaProfileAuthStatus: teamAuth({ disableUpdates: true }) }
+  { lanyProfileAuthStatus: teamAuth({ disableUpdates: true }) }
 )
 export const teamDisabledHeldNarrow = narrow(teamDisabledHeld)
 
 /** The team requires updates: the mode is fixed and the delay stays. */
 export const teamRequired = withStore(about({ state: 'not-available' }), {
-  orcaProfileAuthStatus: teamAuth({ forceUpdates: true })
+  lanyProfileAuthStatus: teamAuth({ forceUpdates: true })
 })
 export const teamRequiredNarrow = narrow(teamRequired)

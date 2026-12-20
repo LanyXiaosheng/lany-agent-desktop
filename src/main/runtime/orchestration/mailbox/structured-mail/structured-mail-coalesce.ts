@@ -16,7 +16,7 @@ export function isFyi(message: CoalesceFields): boolean {
     message.priority === 'normal' &&
     !message.thread_id &&
     !message.reply_to &&
-    !message.from_handle.startsWith('orca:')
+    !message.from_handle.startsWith('lany:')
   )
 }
 
@@ -47,7 +47,7 @@ function scanUnread(
     .prepare(
       `SELECT MAX(sequence) AS through,
               MAX(NOT (type = 'status' AND priority = 'normal' AND thread_id IS NULL
-                AND reply_to IS NULL AND from_handle NOT LIKE 'orca:%')) AS action
+                AND reply_to IS NULL AND from_handle NOT LIKE 'lany:%')) AS action
          FROM messages
         WHERE to_handle = ? AND read = 0 AND sequence > ? AND delivered_at IS NULL`
     )

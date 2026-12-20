@@ -1,8 +1,8 @@
 import {
-  orcadManagedStatusOffersUpdate,
-  orcadUpdateAnywayConfirmation
+  lanydManagedStatusOffersUpdate,
+  lanydUpdateAnywayConfirmation
 } from '../lanyd-lifecycle/lanyd-managed-runtime'
-import type { OrcadManagedDeferral } from '../lanyd-lifecycle/lanyd-managed-runtime'
+import type { LanydManagedDeferral } from '../lanyd-lifecycle/lanyd-managed-runtime'
 import {
   describeRemoteServerUpdateError,
   type RemoteServerUpdateEntry,
@@ -27,11 +27,11 @@ export function managedOverSshTransport(
 /** Held for terminals Update anyway can pass, so only the row's own confirmation runs it; else null. */
 function heldForTerminals(
   entry: RemoteServerUpdateEntry,
-  deferral: OrcadManagedDeferral,
+  deferral: LanydManagedDeferral,
   incumbentVersion: string | null,
   transport: ManagedTransport
 ): RemoteServerUpdateEntry | null {
-  const forceable = orcadUpdateAnywayConfirmation(deferral)
+  const forceable = lanydUpdateAnywayConfirmation(deferral)
   if (!forceable) {
     return null
   }
@@ -58,7 +58,7 @@ export async function inspectManagedRemoteServerUpdate(
   try {
     const status = await transport.getManagedStatus(entry.environmentId)
     // A stored hold can be hours old; Update anyway comes only from this desktop's fresh attempt.
-    return orcadManagedStatusOffersUpdate(status)
+    return lanydManagedStatusOffersUpdate(status)
       ? { ...entry, phase: 'available', targetVersion: entry.clientVersion ?? null }
       : null
   } catch (error) {

@@ -10,9 +10,9 @@ import {
   forgetAbandonedInstallLock,
   markAbandonedInstallLock
 } from '../activation/lanyd-abandoned-install-locks'
-import type { OrcadHostTransport } from './lanyd-host-transport'
-import { cachedOrcadSlotInstalled } from './lanyd-remote-install-cached-probe'
-import { sweepReusedLocalInstall, type OrcadLocalInstallOptions } from './lanyd-install-artifacts'
+import type { LanydHostTransport } from './lanyd-host-transport'
+import { cachedLanydSlotInstalled } from './lanyd-remote-install-cached-probe'
+import { sweepReusedLocalInstall, type LanydLocalInstallOptions } from './lanyd-install-artifacts'
 import { sweepLockedRemotePosixStagesCommand } from './lanyd-remote-stage-commands'
 import { REMOTE_INSTALL_TIMEOUT_MS } from './remote-deploy-timing'
 import {
@@ -26,10 +26,10 @@ import type { InstallLockHolder } from './remote-install-lock-holder'
 import type { RemoteInstallModel } from './remote-install-model'
 import { abandonInstall, isRemoteInstallComplete } from './remote-versioned-install'
 
-export type InstallOrcadBundleOptions = {
-  conn: OrcadHostTransport
+export type InstallLanydBundleOptions = {
+  conn: LanydHostTransport
   host: RemoteHostPlatform
-  localOrcadDir: string
+  localLanydDir: string
   target: NodeRuntimeTarget
   /** Lazily acquire verified runtime bytes only if the host needs them. */
   nodeRuntimeArchive: () => Promise<string>
@@ -44,11 +44,11 @@ export type InstallOrcadBundleOptions = {
   /** Another holder keeps the install lock: called at each recheck, then with null once taken. */
   onInstallLockWait?: (wait: InstallLockWait | null) => void
   signal?: AbortSignal
-} & OrcadLocalInstallOptions
+} & LanydLocalInstallOptions
 
 /** Check the cached-slot fast path and whether orphaned stages require an opportunistic sweep. */
 export async function checkCachedSlotReuseBeforeLock(
-  options: InstallOrcadBundleOptions,
+  options: InstallLanydBundleOptions,
   remoteDir: string,
   isStandaloneSlot: boolean,
   signal?: AbortSignal
@@ -59,7 +59,7 @@ export async function checkCachedSlotReuseBeforeLock(
     isStandaloneSlot ||
     !options.recordedNodeRuntimeProbe ||
     options.requiredArtifacts ||
-    !(await cachedOrcadSlotInstalled({ ...options, signal }, remoteDir, () => {
+    !(await cachedLanydSlotInstalled({ ...options, signal }, remoteDir, () => {
       stages = true
     }))
   ) {
@@ -70,7 +70,7 @@ export async function checkCachedSlotReuseBeforeLock(
 
 /** Decide whether a pre-lock completed remote slot can be reused immediately or needs an opportunistic orphan-stage sweep. */
 export async function checkCompleteSlotReuseBeforeLock(options: {
-  conn: OrcadHostTransport
+  conn: LanydHostTransport
   host: RemoteHostPlatform
   remoteDir: string
   installModel: RemoteInstallModel
@@ -108,7 +108,7 @@ export async function checkCompleteSlotReuseBeforeLock(options: {
 
 /** Sweep orphaned install stages when reusing a completed slot while the caller already holds `.install-lock`. */
 export async function sweepLockedReusedSlotInstall(
-  conn: OrcadHostTransport,
+  conn: LanydHostTransport,
   host: RemoteHostPlatform,
   remoteDir: string,
   installCompleteFilename: string,
@@ -142,8 +142,8 @@ export async function sweepLockedReusedSlotInstall(
 
 /** Acquire the install lock, falling back to 'reused' only when an opportunistic orphan-sweep lock is busy and the slot is still complete. */
 export async function acquireInstallLockOrReuse(options: {
-  conn: OrcadHostTransport
-  probeConn: OrcadHostTransport
+  conn: LanydHostTransport
+  probeConn: LanydHostTransport
   remoteDir: string
   host: RemoteHostPlatform
   installModel: RemoteInstallModel
@@ -196,8 +196,8 @@ export async function acquireInstallLockOrReuse(options: {
 
 /** Returns true when this attempt's lock is no longer held remotely and its token can be forgotten. */
 export async function releaseInstallLockAfterAttempt(options: {
-  conn: OrcadHostTransport
-  cleanupConn?: OrcadHostTransport
+  conn: LanydHostTransport
+  cleanupConn?: LanydHostTransport
   remoteDir: string
   host: RemoteHostPlatform
   owner: InstallLockOwnerFile

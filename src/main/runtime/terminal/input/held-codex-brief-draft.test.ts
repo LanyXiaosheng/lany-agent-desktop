@@ -101,7 +101,7 @@ async function paintScrolledComposer(
       : `\x1b[${row};3H${text}`
   })
   await emulator.write(
-    `\x1b[2J\x1b[1;3H>_ OpenAI Codex (v0.172.0)\x1b[2;6H~\\orca\\workspaces\\orca-codex-repro\\codex-zh-repro-1${rows.join('')}`
+    `\x1b[2J\x1b[1;3H>_ OpenAI Codex (v0.172.0)\x1b[2;6H~\\lany\\workspaces\\lany-codex-repro\\codex-zh-repro-1${rows.join('')}`
   )
   return emulator
 }
@@ -114,7 +114,7 @@ it.each([0, 5])(
 
     expect(screen.lines).toEqual([
       '  >_ OpenAI Codex (v0.172.0)',
-      '     ~\\orca\\workspaces\\orca-codex-repro\\codex-zh-repro-1',
+      '     ~\\lany\\workspaces\\lany-codex-repro\\codex-zh-repro-1',
       '›'
     ])
     expect(screen.draft?.startsWith(COMPOSER_ROWS[firstRow])).toBe(true)

@@ -31,7 +31,7 @@ export function HomeSlide({ tapping }: { tapping: boolean }): React.JSX.Element 
     <div className="mp-device-screen">
       <div className="mp-app-topbar">
         <div className="mp-app-brand">
-          <OrcaLogo />
+          <LanyLogo />
           <span className="mp-app-brand-name">
             {t('auto.components.mobile.slides.HomeSlide.5d94e8ddcc', 'Lany Agent')}
           </span>
@@ -196,9 +196,9 @@ function HomeSectionRow({
   )
 }
 
-function OrcaLogo(): React.JSX.Element {
+function LanyLogo(): React.JSX.Element {
   return (
-    <svg className="mp-orca-logo" viewBox="0 0 64 64" fill="currentColor" aria-hidden>
+    <svg className="mp-lany-logo" viewBox="0 0 64 64" fill="currentColor" aria-hidden>
       <path d="M14 13C14 11.343 15.343 10 17 10H24C25.657 10 27 11.343 27 13V39H47C48.657 39 50 40.343 50 42V49C50 50.657 48.657 52 47 52H17C15.343 52 14 50.657 14 49V13Z" />
       <path d="M41.5 10.5L44.6 19.4L53.5 22.5L44.6 25.6L41.5 34.5L38.4 25.6L29.5 22.5L38.4 19.4L41.5 10.5Z" />
     </svg>

@@ -7,7 +7,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { copyLinkText } from '@/lib/clipboard/copy-link-text'
 import type { Bot } from '../../../../../shared/bot-types'
 import { BOT_SHARE_ERRORS } from '../../../../../shared/bots/bot-share-errors'
-import { useOrcaCloudSignedOut } from '../lany-cloud-signed-out'
+import { useLanyCloudSignedOut } from '../lany-cloud-signed-out'
 import { botShareFlagPage } from './bot-share-flags'
 import {
   botShareFlagSpot,
@@ -42,7 +42,7 @@ export function BotShareFlow({
   shareId,
   ...props
 }: BotShareFlowProps & { link?: BotShareLink | null; shareId?: string }): React.JSX.Element {
-  const signedOut = useOrcaCloudSignedOut()
+  const signedOut = useLanyCloudSignedOut()
   const linkState = useBotShareLink(props.bot, link, signedOut, shareId)
   return <BotSharePreview {...props} linkState={linkState} />
 }

@@ -1,4 +1,4 @@
-import { EpochMsSchema, OpaqueIdSchema, SequenceSchema } from '@orca-cloud/push-contract'
+import { EpochMsSchema, OpaqueIdSchema, SequenceSchema } from '@lany-cloud/push-contract'
 import { z } from 'zod'
 import { CONNECTOR_LIMITS } from './connector-limits.js'
 import {
@@ -20,13 +20,13 @@ const textEncoder = new TextEncoder()
 const utf8Bytes = (text: string) => textEncoder.encode(text).byteLength
 
 // Who raised a prompt, sent with a bot link's prompts only to a cloud that lists prompts.audience.
-// 'conversation': the turn its conversation asked for; 'orca': anything else (mail from another bot,
+// 'conversation': the turn its conversation asked for; 'lany': anything else (mail from another bot,
 // a turn typed in Lany Agent, a conversation the chat no longer answers). Absent (an older machine) reads
-// 'conversation', as before; a value this cloud can't read reads 'orca', the most restrictive.
-// wokenBy: with 'orca', who woke the turn. open: the chat (and its item) a Lany Agent link opens.
+// 'conversation', as before; a value this cloud can't read reads 'lany', the most restrictive.
+// wokenBy: with 'lany', who woke the turn. open: the chat (and its item) a Lany Agent link opens.
 // byReply: exactly one option-less free-text question, so the owner's reply can answer it.
 const PromptAudience = {
-  raisedBy: z.enum(['conversation', 'orca']).optional().catch('orca'),
+  raisedBy: z.enum(['conversation', 'lany']).optional().catch('lany'),
   wokenBy: z
     .string()
     .min(1)
@@ -295,9 +295,9 @@ export const ConnectorEventsRequestSchema = z
       v === CONNECTOR_AUDIENCE_EVENTS_VERSION ||
       events.every((event) =>
         event.kind === 'prompt'
-          ? event.prompt.raisedBy !== 'orca'
+          ? event.prompt.raisedBy !== 'lany'
           : event.kind !== 'snapshot' ||
-            event.conversations.every((conversation) => conversation.prompt?.raisedBy !== 'orca')
+            event.conversations.every((conversation) => conversation.prompt?.raisedBy !== 'lany')
       ),
     { message: 'Private prompts require audience-aware event requests' }
   )

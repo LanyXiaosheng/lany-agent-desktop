@@ -178,7 +178,7 @@ function collectRuntimeClosure(outDir, artifactRoot = dirname(outDir)) {
 function runCli(outDir, args, timeoutMs = CLI_COMMAND_TIMEOUT_MS) {
   const entry = resolve(outDir, 'cli', 'index.js')
   const env = { ...process.env, NODE_PATH: '' }
-  delete env.ORCA_CLI_CWD
+  delete env.LANY_CLI_CWD
   const result = spawnSync(process.execPath, [entry, ...args], {
     cwd: dirname(outDir),
     encoding: 'utf8',
@@ -219,16 +219,16 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
   }
   const list = parseJson('skills list', runCli(absoluteOutDir, ['skills', 'list', '--json']))
   const topicNames = new Set(list.topics?.map((topic) => topic.name))
-  // Every renamed skill must keep serving under its lany name, and its orca name must keep resolving.
+  // Every renamed skill must keep serving under its lany name, and its lany name must keep resolving.
   const renamedTopics = [
-    ['lany-cli', 'orca-cli'],
-    ['lany-computer-use', 'orca-computer-use'],
-    ['lany-emulator', 'orca-emulator'],
-    ['lany-emulator-android', 'orca-emulator-android'],
-    ['lany-jira', 'orca-jira'],
-    ['lany-linear', 'orca-linear'],
-    ['lany-per-workspace-env', 'orca-per-workspace-env'],
-    ['lany-plugin-authoring', 'orca-plugin-authoring']
+    ['lany-cli', 'lany-cli'],
+    ['lany-computer-use', 'lany-computer-use'],
+    ['lany-emulator', 'lany-emulator'],
+    ['lany-emulator-android', 'lany-emulator-android'],
+    ['lany-jira', 'lany-jira'],
+    ['lany-linear', 'lany-linear'],
+    ['lany-per-workspace-env', 'lany-per-workspace-env'],
+    ['lany-plugin-authoring', 'lany-plugin-authoring']
   ]
   for (const [topic, former] of renamedTopics) {
     if (!topicNames.has(topic)) {

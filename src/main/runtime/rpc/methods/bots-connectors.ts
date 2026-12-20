@@ -7,7 +7,7 @@ import {
 } from '../../../../shared/bots/bot-connectors-view'
 import { BotConnectors } from '../../../../shared/rpc-contract/bots-look-around-params'
 import { readGhSignIn } from '../../../bots/bot-local-sign-ins'
-import { orcaSignInServer } from '../../../bots/lany-sign-in-server'
+import { lanySignInServer } from '../../../bots/lany-sign-in-server'
 import { resolveGoogleConnect } from '../../../google/google-connect-slot'
 import { readGoogleDefaultAccount } from '../../../google/google-credential-store'
 import { botOfSession } from '../../../bots/bot-session-tabs'
@@ -81,7 +81,7 @@ export const BOT_CONNECTORS_METHOD = defineMethod({
         bot,
         {
           gh,
-          server: orcaSignInServer(runtime),
+          server: lanySignInServer(runtime),
           cloudFailure:
             capabilities instanceof Error
               ? capabilities.message

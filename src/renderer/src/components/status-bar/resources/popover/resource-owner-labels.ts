@@ -1,11 +1,11 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-export type ResourceOwnerKey = 'orca' | 'browsers' | 'agents' | 'yourProcesses' | 'teammates'
+export type ResourceOwnerKey = 'lany' | 'browsers' | 'agents' | 'yourProcesses' | 'teammates'
 
 export function resourceOwnerLabels(t: Translate = translate): Record<ResourceOwnerKey, string> {
   return {
-    orca: t('resourceManager.owner.orca', 'Lany Agent'),
+    lany: t('resourceManager.owner.lany', 'Lany Agent'),
     browsers: t('resourceManager.owner.browser', 'Browser'),
     agents: t('resourceManager.owner.agents', 'Agents'),
     yourProcesses: t('resourceManager.owner.otherTerminals', 'Other terminals'),

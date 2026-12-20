@@ -9,7 +9,7 @@ import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire
 import { agentSessionRecordFixture } from '../native-chat/testing/agent-session-record-test-fixture'
 import { ClientSessionTabSelectionStore } from '../runtime/client/navigation/client-session-tab-selection'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { OrcaRuntimeService } from '../runtime/lany-runtime'
+import { LanyRuntimeService } from '../runtime/lany-runtime'
 import { BOT_KICKOFF_METHODS } from '../runtime/rpc/methods/bots-kickoff'
 import { botHomeMailSession } from './bot-mail-chat'
 
@@ -88,8 +88,8 @@ function makeFleetHeadlessRig(workspaceCount: number) {
     getRepo: () => undefined,
     getRepos: () => []
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless OrcaRuntimeService perf contract.
-  const runtime = new OrcaRuntimeService(storeStub as never)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless LanyRuntimeService perf contract.
+  const runtime = new LanyRuntimeService(storeStub as never)
   Object.defineProperty(runtime, 'bots', {
     value: {
       assertEnabled: () => {},

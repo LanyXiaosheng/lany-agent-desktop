@@ -4,7 +4,7 @@ import {
   pairedRuntimeConnectionFromOffer,
   type PairedRuntimeConnection
 } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { ORCAD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import { LANYD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import {
   isRecoverableRemoteRuntimeConnectionError,
   toRemoteRuntimeClientErrorLike
@@ -16,27 +16,27 @@ import {
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { verifyRuntimePairingIdentity } from '../../runtime/hosts/identity/runtime-environment-identity-verification'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { orcadBoundPort } from './lanyd-managed-bound-port'
-import { tunneledOrcadPairingCode } from './lanyd-tunneled-pairing'
-import { OrcadManagedPairingRepairFailedError } from './lanyd-managed-pairing-repair-failure'
+import { lanydBoundPort } from './lanyd-managed-bound-port'
+import { tunneledLanydPairingCode } from './lanyd-tunneled-pairing'
+import { LanydManagedPairingRepairFailedError } from './lanyd-managed-pairing-repair-failure'
 import { quotePosixShellUnlessPlain } from '../../../shared/shell/launch/shell-argument-quoting'
 import { RUNTIME_SERVER_REPLACED_STATUS_CODE } from '../../../shared/remote-runtime/host-status/runtime-host-status'
 
 /** Unreachable proves no identity; unpaired is a refusal sealed by the pinned server key. */
-export type OrcadTunnelIdentity =
+export type LanydTunnelIdentity =
   | { verdict: 'verified' }
   /** `sealed`: the pinned key's handshake itself refused (close 4001/4003), not a guess from an odd answer. */
   | { verdict: 'foreign' | 'unreachable' | 'unpaired'; detail: string; sealed?: true }
 
-export const ORCAD_IDENTITY_MISMATCH_CODE = 'orcad_identity_mismatch'
+export const LANYD_IDENTITY_MISMATCH_CODE = 'lanyd_identity_mismatch'
 
 /** `foreign-port`: another process answered; `replaced-server`: the host's own slot serves another key. */
-export type OrcadIdentityMismatchKind = 'foreign-port' | 'replaced-server'
+export type LanydIdentityMismatchKind = 'foreign-port' | 'replaced-server'
 
-export class OrcadManagedIdentityError extends Error {
-  readonly code = ORCAD_IDENTITY_MISMATCH_CODE
+export class LanydManagedIdentityError extends Error {
+  readonly code = LANYD_IDENTITY_MISMATCH_CODE
   private constructor(
-    readonly kind: OrcadIdentityMismatchKind,
+    readonly kind: LanydIdentityMismatchKind,
     explanation: string,
     detail: string,
     /** A sealed refusal, not a catch-all `foreign` answer a restart can produce. */
@@ -44,16 +44,16 @@ export class OrcadManagedIdentityError extends Error {
     /** A pinned WSL host's server now holds another key; already WSL-worded, never wrapped twice. */
     readonly wslHostKeyChanged = false
   ) {
-    super(`${ORCAD_IDENTITY_MISMATCH_CODE}: ${explanation}: ${detail}`)
-    this.name = 'OrcadManagedIdentityError'
+    super(`${LANYD_IDENTITY_MISMATCH_CODE}: ${explanation}: ${detail}`)
+    this.name = 'LanydManagedIdentityError'
   }
 
   static foreignPort(
     remotePort: number,
     detail: string,
     sealed = false
-  ): OrcadManagedIdentityError {
-    return new OrcadManagedIdentityError(
+  ): LanydManagedIdentityError {
+    return new LanydManagedIdentityError(
       'foreign-port',
       `the server on remote port ${remotePort} is not this host’s Lany Agent server ` +
         '(another Lany Agent may be using that port)',
@@ -66,11 +66,11 @@ export class OrcadManagedIdentityError extends Error {
   static replacedServer(
     environment: { id: string; name: string },
     detail: string
-  ): OrcadManagedIdentityError {
+  ): LanydManagedIdentityError {
     const environmentName = environment.name
     // Why the id: a name is free text, so pasting it into a shell could expand or pick another server.
     const selector = quotePosixShellUnlessPlain(environment.id)
-    return new OrcadManagedIdentityError(
+    return new LanydManagedIdentityError(
       'replaced-server',
       `${environmentName} is not the Lany Agent server this desktop paired with (Lany Agent now connects ` +
         'to the host as a different SSH user, or the server was reinstalled), so reconnecting ' +
@@ -85,13 +85,13 @@ export class OrcadManagedIdentityError extends Error {
   /** A WSL host's distro serves another key under its own account (#49180); keeps the refusal's kind. */
   static wslHostServer(
     distro: string,
-    refused: OrcadManagedIdentityError
-  ): OrcadManagedIdentityError {
+    refused: LanydManagedIdentityError
+  ): LanydManagedIdentityError {
     if (refused.wslHostKeyChanged) {
       return refused
     }
-    const detail = refused.message.replace(`${ORCAD_IDENTITY_MISMATCH_CODE}: `, '')
-    return new OrcadManagedIdentityError(
+    const detail = refused.message.replace(`${LANYD_IDENTITY_MISMATCH_CODE}: `, '')
+    return new LanydManagedIdentityError(
       refused.kind,
       wslHostServerExplanation(distro),
       detail,
@@ -100,8 +100,8 @@ export class OrcadManagedIdentityError extends Error {
   }
 
   /** A pinned WSL host refused by a server whose account holds another key: sealed, it ends retries. */
-  static wslHostKeyChanged(distro: string, detail: string): OrcadManagedIdentityError {
-    return new OrcadManagedIdentityError(
+  static wslHostKeyChanged(distro: string, detail: string): LanydManagedIdentityError {
+    return new LanydManagedIdentityError(
       'foreign-port',
       wslHostServerExplanation(distro),
       detail,
@@ -120,45 +120,45 @@ function wslHostServerExplanation(distro: string): string {
 }
 
 /** The refusal `wslHostKeyChanged` builds: this host's paired server no longer exists. */
-export function isWslHostKeyChangedRefusal(error: unknown): error is OrcadManagedIdentityError {
-  return error instanceof OrcadManagedIdentityError && error.wslHostKeyChanged
+export function isWslHostKeyChangedRefusal(error: unknown): error is LanydManagedIdentityError {
+  return error instanceof LanydManagedIdentityError && error.wslHostKeyChanged
 }
 
 /** Status code of a refusal automatic retries can't clear (the pairing must change); null otherwise. */
-export function managedOrcadRefusalNeedingUserCode(error: unknown): string | null {
-  if (error instanceof OrcadManagedIdentityError && error.kind === 'replaced-server') {
+export function managedLanydRefusalNeedingUserCode(error: unknown): string | null {
+  if (error instanceof LanydManagedIdentityError && error.kind === 'replaced-server') {
     return RUNTIME_SERVER_REPLACED_STATUS_CODE
   }
-  return error instanceof OrcadManagedPairingRepairFailedError ? 'unauthorized' : null
+  return error instanceof LanydManagedPairingRepairFailedError ? 'unauthorized' : null
 }
 
-export const ORCAD_PAIRING_REJECTED_CODE = 'orcad_pairing_rejected'
+export const LANYD_PAIRING_REJECTED_CODE = 'lanyd_pairing_rejected'
 
-export class OrcadManagedPairingRejectedError extends Error {
-  readonly code = ORCAD_PAIRING_REJECTED_CODE
+export class LanydManagedPairingRejectedError extends Error {
+  readonly code = LANYD_PAIRING_REJECTED_CODE
   constructor(detail: string) {
     super(
-      `${ORCAD_PAIRING_REJECTED_CODE}: this host’s Lany Agent server no longer accepts ` +
+      `${LANYD_PAIRING_REJECTED_CODE}: this host’s Lany Agent server no longer accepts ` +
         `this desktop's pairing (its saved devices were reset, or this desktop was removed ` +
         `there), so reconnecting alone won't restore access: ${detail}`
     )
-    this.name = 'OrcadManagedPairingRejectedError'
+    this.name = 'LanydManagedPairingRejectedError'
   }
 }
 
-export function orcadIdentityRefusal(
+export function lanydIdentityRefusal(
   remotePort: number,
-  identity: Exclude<OrcadTunnelIdentity, { verdict: 'verified' }>
+  identity: Exclude<LanydTunnelIdentity, { verdict: 'verified' }>
 ): Error {
   return identity.verdict === 'unpaired'
-    ? new OrcadManagedPairingRejectedError(identity.detail)
-    : OrcadManagedIdentityError.foreignPort(remotePort, identity.detail, identity.sealed === true)
+    ? new LanydManagedPairingRejectedError(identity.detail)
+    : LanydManagedIdentityError.foreignPort(remotePort, identity.detail, identity.sealed === true)
 }
 
 // Key rejection closes the socket instead of returning a status reply.
 const FOREIGN_CLOSE_CODES = new Set([4001, 4003])
 
-export function classifyOrcadTunnelIdentityFailure(error: unknown): OrcadTunnelIdentity {
+export function classifyLanydTunnelIdentityFailure(error: unknown): LanydTunnelIdentity {
   const detail = error instanceof Error ? error.message : String(error)
   // Only sealed access-grant refusals prove the pinned server answered.
   if (
@@ -176,47 +176,47 @@ export function classifyOrcadTunnelIdentityFailure(error: unknown): OrcadTunnelI
     : { verdict: 'foreign', detail }
 }
 
-export async function verifyOrcadPairingIdentity(
+export async function verifyLanydPairingIdentity(
   connection: PairedRuntimeConnection,
   expected: Pick<KnownRuntimeEnvironment, 'runtimeId' | 'pairedDeviceId'>
-): Promise<OrcadTunnelIdentity> {
+): Promise<LanydTunnelIdentity> {
   try {
     await verifyRuntimePairingIdentity(connection, expected)
     return { verdict: 'verified' }
   } catch (error) {
-    return classifyOrcadTunnelIdentityFailure(error)
+    return classifyLanydTunnelIdentityFailure(error)
   }
 }
 
-export function verifyManagedOrcadTunnelIdentity(
+export function verifyManagedLanydTunnelIdentity(
   environment: KnownRuntimeEnvironment
-): Promise<OrcadTunnelIdentity> {
-  if (!environment.orcadDeployment) {
+): Promise<LanydTunnelIdentity> {
+  if (!environment.lanydDeployment) {
     return Promise.resolve({ verdict: 'verified' })
   }
   // Runtime/device IDs can change or become stale; pinned-key handshake and token acceptance prove identity.
-  return verifyOrcadPairingIdentity(getPreferredPairedRuntimeConnection(environment), {
+  return verifyLanydPairingIdentity(getPreferredPairedRuntimeConnection(environment), {
     runtimeId: null
   })
 }
 
 /** Fresh deploys have no saved pairing; reread readiness after foreign answers to follow port changes. */
-export function deployedOrcadTunnelChecks(
+export function deployedLanydTunnelChecks(
   initial: ServeReadiness,
   rereadReadiness: () => Promise<ServeReadiness>
 ) {
   let readiness = initial
   return {
     readiness: () => readiness,
-    remotePort: orcadBoundPort(initial) ?? ORCAD_MANAGED_REMOTE_PORT,
+    remotePort: lanydBoundPort(initial) ?? LANYD_MANAGED_REMOTE_PORT,
     rereadRemotePort: async () => {
       readiness = await rereadReadiness()
-      return orcadBoundPort(readiness) ?? ORCAD_MANAGED_REMOTE_PORT
+      return lanydBoundPort(readiness) ?? LANYD_MANAGED_REMOTE_PORT
     },
-    verify: async (localPort: number): Promise<OrcadTunnelIdentity> => {
-      const pairing = parsePairingCode(tunneledOrcadPairingCode(readiness, localPort))
+    verify: async (localPort: number): Promise<LanydTunnelIdentity> => {
+      const pairing = parsePairingCode(tunneledLanydPairingCode(readiness, localPort))
       return pairing
-        ? verifyOrcadPairingIdentity(pairedRuntimeConnectionFromOffer(pairing), {
+        ? verifyLanydPairingIdentity(pairedRuntimeConnectionFromOffer(pairing), {
             runtimeId: readiness.runtimeId || null
           })
         : {

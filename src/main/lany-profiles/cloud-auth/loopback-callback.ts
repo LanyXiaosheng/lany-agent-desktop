@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { Socket } from 'node:net'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
-import { ORCA_CLOUD_CALLBACK_RESPONSE_HEADERS } from './profile-cloud-callback-page'
+import { LANY_CLOUD_CALLBACK_RESPONSE_HEADERS } from './profile-cloud-callback-page'
 
 /** What one request to the callback path means for the flow waiting on it. */
 export type LoopbackCallbackHit<T> =
@@ -42,7 +42,7 @@ const MAX_HEADER_BYTES = 16 * 1024
 // A browser sends its return at once; a connection that dribbles it in is not one.
 const READ_DEADLINE_MS = 10_000
 const TEXT_HEADERS = {
-  ...ORCA_CLOUD_CALLBACK_RESPONSE_HEADERS,
+  ...LANY_CLOUD_CALLBACK_RESPONSE_HEADERS,
   'content-type': 'text/plain; charset=utf-8'
 }
 
@@ -101,7 +101,7 @@ type LoopbackCallbackOptions<T> = {
 /** How a held return's tab reads: `received` at once, `pending` if no outcome comes in `ms`. */
 export type LoopbackCallbackHold = {
   received: string
-  /** An outcome part (orcaCallbackOutcome), also shown when `signal` aborts after the return. */
+  /** An outcome part (lanyCallbackOutcome), also shown when `signal` aborts after the return. */
   pending: string
   ms: number
 }
@@ -196,7 +196,7 @@ export function serveLoopbackCallback<T>(
     }
 
     async function finishPage(response: ServerResponse, value: T): Promise<void> {
-      response.writeHead(200, ORCA_CLOUD_CALLBACK_RESPONSE_HEADERS)
+      response.writeHead(200, LANY_CLOUD_CALLBACK_RESPONSE_HEADERS)
       if (typeof successPage === 'string') {
         response.end(successPage)
         resolveFlow(value)

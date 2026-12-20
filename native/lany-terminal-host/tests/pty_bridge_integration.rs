@@ -38,7 +38,7 @@ impl HostHarness {
     }
 
     fn start_with(configure: impl FnOnce(&mut Command)) -> Self {
-        let bin = env!("CARGO_BIN_EXE_orca-terminal-host");
+        let bin = env!("CARGO_BIN_EXE_lany-terminal-host");
         let mut command = Command::new(bin);
         command
             .arg("--pty-bridge")
@@ -296,7 +296,7 @@ impl Drop for HostHarness {
 
 #[test]
 fn ping_and_version_work() {
-    let bin = env!("CARGO_BIN_EXE_orca-terminal-host");
+    let bin = env!("CARGO_BIN_EXE_lany-terminal-host");
     let out = Command::new(bin)
         .arg("--version")
         .output()
@@ -332,7 +332,7 @@ fn spawn_write_fenced_write_resize_inspect_and_exit_work() {
         "env": [
             ["PATH", "/usr/bin:/bin"],
             ["TERM", "xterm-256color"],
-            ["ORCA_TEST_TOKEN", "BRIDGE_OK_42"],
+            ["LANY_TEST_TOKEN", "BRIDGE_OK_42"],
             ["PS1", "PROMPT> "]
         ],
         "cols": 90,
@@ -347,7 +347,7 @@ fn spawn_write_fenced_write_resize_inspect_and_exit_work() {
     host.wait_for_output(1, "PROMPT>", Duration::from_secs(5));
 
     // Verify env + write + live fgPgid stamped on EVT_DATA.
-    host.write_pty(1, b"echo ENV=$ORCA_TEST_TOKEN\n");
+    host.write_pty(1, b"echo ENV=$LANY_TEST_TOKEN\n");
     host.wait_for_output(1, "ENV=BRIDGE_OK_42", Duration::from_secs(5));
     let fg_pgid = *host
         .last_fg_pgid
@@ -357,7 +357,7 @@ fn spawn_write_fenced_write_resize_inspect_and_exit_work() {
 
     // Verify fenced write skips when expectedFgPgid mismatches and succeeds when it matches.
     host.fenced_write_pty(1, fg_pgid + 999_999, b"echo SHOULD_NOT_RUN\n");
-    host.fenced_write_pty(1, fg_pgid, b"echo FENCED_$ORCA_TEST_TOKEN\n");
+    host.fenced_write_pty(1, fg_pgid, b"echo FENCED_$LANY_TEST_TOKEN\n");
     // Wait until the shell returns to PROMPT> (ignoring intervening ANSI sequences such as Bash
     // 5.1+ bracketed paste mode) so readline does not restore its prior winsize.
     let out =
@@ -448,7 +448,7 @@ fn ctrl_c_interrupts_conpty_child_of_host_started_in_new_process_group() {
     use std::os::windows::process::CommandExt;
     const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 
-    // Orca starts the host detached; Windows disables Ctrl+C for a new process group.
+    // Lany starts the host detached; Windows disables Ctrl+C for a new process group.
     let mut host = HostHarness::start_with(|command| {
         command.creation_flags(CREATE_NEW_PROCESS_GROUP);
     });
@@ -876,7 +876,7 @@ fn listen_preserves_meta_512k_replay_ring_and_pending_exit_across_controller_dro
     let token = "0123456789abcdef0123456789abcdef";
     std::fs::write(&token_path, format!("{token}\n")).expect("write token");
 
-    let bin = env!("CARGO_BIN_EXE_orca-terminal-host");
+    let bin = env!("CARGO_BIN_EXE_lany-terminal-host");
     let child = Command::new(bin)
         .args([
             "--listen",

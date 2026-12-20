@@ -11,7 +11,7 @@ import {
   isCrashBlankedFileContent
 } from '../../../shared/file-content/blank-file-content'
 import { MCP_FILE_AGENTS, type McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
-import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-lany-cli-launcher'
+import { thisAppLanyCliLauncher } from '../../cli/launchers/this-app-lany-cli-launcher'
 import {
   createAgentConfig,
   readAgentConfigBackupText,
@@ -45,9 +45,9 @@ import {
   isEmptyMcpAgentFile,
   mcpAgentFileServerNames,
   mcpAgentFileValue,
-  otherOrcasServerNames,
-  withOrcaEntries,
-  withoutOrcaEntries,
+  otherLanysServerNames,
+  withLanyEntries,
+  withoutLanyEntries,
   type McpAgentFileEdit
 } from './mcp-agent-file-text'
 
@@ -198,7 +198,7 @@ async function syncFileOnce(
     (base === null ||
       (edit.format === 'toml'
         ? !base.includes(edit.markers.startMarker)
-        : !base.includes('ORCA_USER_DATA_PATH') ||
+        : !base.includes('LANY_USER_DATA_PATH') ||
           !hasOwnAgentFileEntries(edit, base, deps.userDataPath)))
   ) {
     markUnrecordedClean(cleanKey)
@@ -217,7 +217,7 @@ async function syncFileOnce(
       ? record.before
       : base === null
         ? null
-        : withoutOrcaEntries(
+        : withoutLanyEntries(
             edit,
             base,
             record?.entries ?? {},
@@ -231,15 +231,15 @@ async function syncFileOnce(
   // keeps in the agent itself: that server runs from there, not twice. Another Lany Agent's bridge entry
   // under the bare name (an older build) doesn't count as the user's; a copy of this Lany Agent's own entry
   // the user renamed does.
-  const orcaNames =
-    before === null ? new Set<string>() : otherOrcasServerNames(edit, before, deps.userDataPath)
+  const lanyNames =
+    before === null ? new Set<string>() : otherLanysServerNames(edit, before, deps.userDataPath)
   const adding = new Map(
     [...wanted].filter(([name, entry]) => {
       const serverName = mcpHostServerNameOfEntry(name, entry.env, deps.userDataPath) ?? name
-      return !taken?.has(name) && !(taken?.has(serverName) && !orcaNames.has(serverName))
+      return !taken?.has(name) && !(taken?.has(serverName) && !lanyNames.has(serverName))
     })
   )
-  const added = adding.size > 0 ? withOrcaEntries(edit, before, adding) : before
+  const added = adding.size > 0 ? withLanyEntries(edit, before, adding) : before
   if (taken === null || (added !== null && mcpAgentFileServerNames(edit, added) === null)) {
     deps.log(`[mcp-servers] Lany Agent's entries wouldn't fit ${path}, so it's left as it is`)
     return true
@@ -307,7 +307,7 @@ export function startMcpAgentFileSync(): () => void {
   const folder = mcpHostListFolder()
   const userDataPath = getAppEnvironment().getPath('userData')
   // Once: this run of Lany Agent's launcher doesn't move.
-  const launcher = thisAppOrcaCliLauncher(userDataPath)
+  const launcher = thisAppLanyCliLauncher(userDataPath)
   const deps = (): McpAgentFileSyncDeps => ({
     folder,
     userDataPath,

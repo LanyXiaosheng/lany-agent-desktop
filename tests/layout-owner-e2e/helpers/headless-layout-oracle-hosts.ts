@@ -5,8 +5,8 @@ import { createServer, type AddressInfo } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { RuntimeClient } from '../../../src/cli/runtime/client'
-import { resolveBundledOrcadRuntime } from '../../../src/main/lanyd/runtime-launch/lanyd-bundled-runtime'
-import { runProcess } from '@orca/process-host'
+import { resolveBundledLanydRuntime } from '../../../src/main/lanyd/runtime-launch/lanyd-bundled-runtime'
+import { runProcess } from '@lany/process-host'
 import { NODE_RUNTIME_PIN } from '../../../src/shared/node-runtime/node-runtime-pin'
 import { cleanupE2EDaemons } from './electron-process-shutdown'
 import { launchHeadlessPairedRuntimeHost } from './headless-paired-runtime-host'
@@ -32,15 +32,15 @@ export type HeadlessOracleHost = {
   dispose: () => Promise<void>
 }
 
-const ORCAD_SLOT = path.resolve('out/lanyd')
+const LANYD_SLOT = path.resolve('out/lanyd')
 const PROFILE_REMOVAL = { recursive: true, force: true, maxRetries: 50, retryDelay: 100 }
 
 /** The pinned Node an unpackaged `out/lanyd` runs on (its natives are built for it). */
-export function orcadNodeExecutable(): string | null {
-  if (!existsSync(path.join(ORCAD_SLOT, 'lanyd.js'))) {
+export function lanydNodeExecutable(): string | null {
+  if (!existsSync(path.join(LANYD_SLOT, 'lanyd.js'))) {
     return null
   }
-  const packaged = resolveBundledOrcadRuntime(ORCAD_SLOT)
+  const packaged = resolveBundledLanydRuntime(LANYD_SLOT)
   if (packaged) {
     return packaged
   }
@@ -64,7 +64,7 @@ async function reserveLoopbackPort(): Promise<number> {
   return port
 }
 
-function parseOrcadReadiness(stdout: string): { pairingUrl: string; daemon: string } | null {
+function parseLanydReadiness(stdout: string): { pairingUrl: string; daemon: string } | null {
   const newline = stdout.indexOf('\n')
   if (newline === -1) {
     return null
@@ -85,20 +85,20 @@ type StartedHost = Omit<HeadlessOracleHost, 'cleanups'>
 /** `mobilePairing`: the host's only offer is mobile-scoped, for a phone client. */
 type HostOptions = { extraEnv?: Record<string, string>; mobilePairing?: boolean }
 
-async function startOrcadHost(
+async function startLanydHost(
   scratch: string,
   node: string,
   { extraEnv = {}, mobilePairing }: HostOptions
 ): Promise<StartedHost> {
   const profile = cliServeProfile(scratch)
   const port = await reserveLoopbackPort()
-  const env = { ...profile.env, ...extraEnv, ORCA_USER_DATA: profile.userDataDir }
+  const env = { ...profile.env, ...extraEnv, LANY_USER_DATA: profile.userDataDir }
   const launch = (): Promise<ReadyProcess<{ pairingUrl: string; daemon: string }>> =>
     spawnUntilReady({
       label: 'lanyd serve',
       program: node,
       args: [
-        path.join(ORCAD_SLOT, 'lanyd.js'),
+        path.join(LANYD_SLOT, 'lanyd.js'),
         // A mobile offer needs every interface; the offer still names loopback for this machine's client.
         ...(mobilePairing
           ? ['--mobile-pairing', '--pairing-address', '127.0.0.1']
@@ -109,7 +109,7 @@ async function startOrcadHost(
       ],
       env,
       timeoutMs: 120_000,
-      parseReady: parseOrcadReadiness
+      parseReady: parseLanydReadiness
     })
   let serve: ReadyProcess<{ pairingUrl: string; daemon: string }> | null = await launch()
   if (!serve.ready.pairingUrl || !serve.ready.daemon.includes('"live"')) {
@@ -178,7 +178,7 @@ function profileParent(): string {
   if (process.platform === 'win32' || tmp.length <= 32) {
     return tmp
   }
-  const parent = path.join(os.homedir(), '.orca-lo')
+  const parent = path.join(os.homedir(), '.lany-lo')
   mkdirSync(parent, { recursive: true })
   return parent
 }
@@ -189,12 +189,12 @@ export async function startHeadlessOracleHost(
 ): Promise<HeadlessOracleHost> {
   const scratch = mkdtempSync(path.join(profileParent(), 'lo-'))
   try {
-    const node = kind === 'lanyd' ? orcadNodeExecutable() : null
+    const node = kind === 'lanyd' ? lanydNodeExecutable() : null
     if (kind === 'lanyd' && !node) {
       throw new Error('out/lanyd or its pinned Node is missing (pnpm build:lanyd)')
     }
     const started = node
-      ? await startOrcadHost(scratch, node, options)
+      ? await startLanydHost(scratch, node, options)
       : await startElectronHost(scratch, options)
     const cleanups: (() => void)[] = []
     return {

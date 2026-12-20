@@ -23,7 +23,7 @@ export type ReportFact =
 
 /** The Dispatch whose start outcome this is when Lany Agent itself wrote it: only the runtime mints that
  *  id, and the Dispatch is the one recorded when the mail was filed, not one the mail claims. */
-export function orcaStartOutcome(
+export function lanyStartOutcome(
   message: MailSourceMessage,
   recorded: WorkerIdentity | null
 ): string | undefined {

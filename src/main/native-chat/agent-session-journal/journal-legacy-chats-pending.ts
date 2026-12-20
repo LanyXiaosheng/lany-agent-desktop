@@ -22,7 +22,7 @@ export function journalLegacySourcePending(
 }
 
 /** Chats an older Lany Agent saved that a later launch may still absorb into this store. */
-export async function readOlderOrcaChatsPending(
+export async function readOlderLanyChatsPending(
   database: Pick<JournalSqlDatabase, 'readers' | 'stateDirectory'>
 ): Promise<boolean> {
   const [saved, current] = await Promise.all([

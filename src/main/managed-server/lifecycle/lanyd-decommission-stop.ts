@@ -1,33 +1,33 @@
 // Lost stop answers are unverifiable; only confirmed exit or cancellation releases the fence.
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import {
-  cancelRemoteOrcadManagedStop,
-  completeRemoteOrcadManagedStop,
-  OrcadManagedStopDispatchExpiredError
+  cancelRemoteLanydManagedStop,
+  completeRemoteLanydManagedStop,
+  LanydManagedStopDispatchExpiredError
 } from './lanyd-managed-remote-stop'
-import type { OrcadSlotOptions } from '../activation/lanyd-recovery-slot'
+import type { LanydSlotOptions } from '../activation/lanyd-recovery-slot'
 import type {
-  OrcadDaemonRetirementVerdict,
-  OrcadManagedStopRequest
+  LanydDaemonRetirementVerdict,
+  LanydManagedStopRequest
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 import { errorMessage } from '../../../shared/errors/error-message'
 
-type OrcadDecommissionStopSettlement =
-  | { state: 'exited'; retirement: OrcadDaemonRetirementVerdict }
+type LanydDecommissionStopSettlement =
+  | { state: 'exited'; retirement: LanydDaemonRetirementVerdict }
   /** Confirmed cancellation leaves the incumbent serving. */
   | { state: 'withdrawn'; verdict: 'live' | 'unverifiable'; reason: string }
   /** Stop underway or unconfirmed; retain the fence. */
   | { state: 'unsettled'; verdict: 'live' | 'unverifiable'; reason: string }
 
-export async function settleOrcadDecommissionStop(
-  options: OrcadSlotOptions,
-  request: OrcadManagedStopRequest,
+export async function settleLanydDecommissionStop(
+  options: LanydSlotOptions,
+  request: LanydManagedStopRequest,
   stillFenced?: () => boolean
-): Promise<OrcadDecommissionStopSettlement> {
+): Promise<LanydDecommissionStopSettlement> {
   let verdict: 'live' | 'unverifiable'
   let reason: string
   try {
-    const completion = await completeRemoteOrcadManagedStop(options, request, stillFenced)
+    const completion = await completeRemoteLanydManagedStop(options, request, stillFenced)
     if (completion.verdict === 'exited') {
       // A completion without a recorded outcome proves exit but not retirement.
       return { state: 'exited', retirement: completion.retirement ?? 'unverifiable' }
@@ -35,7 +35,7 @@ export async function settleOrcadDecommissionStop(
     verdict = completion.verdict
     reason = `lanyd ${request.version} did not exit (${completion.verdict}).`
   } catch (error) {
-    if (error instanceof OrcadManagedStopDispatchExpiredError) {
+    if (error instanceof LanydManagedStopDispatchExpiredError) {
       return { state: 'withdrawn', verdict: 'unverifiable', reason: error.message }
     }
     if (isUnconfirmedSshCommandTermination(error)) {
@@ -45,7 +45,7 @@ export async function settleOrcadDecommissionStop(
     reason = `The host gave no verifiable stop verdict: ${errorMessage(error)}`
   }
   try {
-    const cancellation = await cancelRemoteOrcadManagedStop(options, request)
+    const cancellation = await cancelRemoteLanydManagedStop(options, request)
     if (cancellation.outcome === 'canceled') {
       return {
         state: 'withdrawn',
@@ -71,12 +71,12 @@ export async function settleOrcadDecommissionStop(
 }
 
 /** Completion can publish. Recovery first arbitrates with the listener over an unclaimed intent. */
-export async function recoverFencedOrcadStop(
-  options: OrcadSlotOptions,
-  request: OrcadManagedStopRequest
-): Promise<OrcadDecommissionStopSettlement> {
-  const cancellation = await cancelRemoteOrcadManagedStop(options, request)
+export async function recoverFencedLanydStop(
+  options: LanydSlotOptions,
+  request: LanydManagedStopRequest
+): Promise<LanydDecommissionStopSettlement> {
+  const cancellation = await cancelRemoteLanydManagedStop(options, request)
   return cancellation.outcome === 'canceled'
     ? { state: 'withdrawn', verdict: 'live', reason: 'The unclaimed stop was withdrawn.' }
-    : settleOrcadDecommissionStop(options, request)
+    : settleLanydDecommissionStop(options, request)
 }

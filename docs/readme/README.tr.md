@@ -1,13 +1,13 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <a href="https://agent.lanyxiaosheng.com"><img src="../../resources/build/icon.png" alt="Lany" width="64" valign="middle" /></a> Lany
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub yıldızları" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="Tüm sürümlerdeki toplam indirme sayısı" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-multi-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub yıldızları" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="Tüm sürümlerdeki toplam indirme sayısı" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Lisans: MIT" />
-  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Orca Discord'una katılın" /></a>
-  <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Orca'yı X'te takip edin" /></a>
+  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Lany Discord'una katılın" /></a>
+  <a href="https://x.com/lany_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Lany'yı X'te takip edin" /></a>
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat-square" alt="Desteklenen platformlar: macOS, Windows ve Linux" />
 </p>
 
@@ -20,10 +20,10 @@
   Codex, Claude Code, OpenCode veya Pi'yi yan yana çalıştırın - her biri kendi worktree'sinde, hepsi tek yerden takip edilir.
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Orca'yı indirin</ins></a></h3>
+<h3 align="center"><a href="https://agent.lanyxiaosheng.com/download"><ins>Lany'yı indirin</ins></a></h3>
 
 <p align="center">
-  <img src="../assets/readme-hero.jpg" alt="Paralel worktree'lerde ajan çalıştıran Orca masaüstü uygulaması, köşede Orca mobil yardımcı uygulaması" width="960" />
+  <img src="../assets/readme-hero.jpg" alt="Paralel worktree'lerde ajan çalıştıran Lany masaüstü uygulaması, köşede Lany mobil yardımcı uygulaması" width="960" />
 </p>
 
 ## Özellikler
@@ -36,11 +36,11 @@
 
 Ajanlarınızı telefonunuzdan izleyin ve yönlendirin - bir ajan işini bitirdiğinde bildirim alın, nerede olursanız olun takip talimatı gönderin.
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK](https://orca.dev/download/android) · [Dokümanlar →](https://orca.dev/docs/mobile)
+[iOS App Store](https://apps.apple.com/us/app/lany-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=com.lany.mobile) · [Android APK](https://agent.lanyxiaosheng.com/download/android) · [Dokümanlar →](https://agent.lanyxiaosheng.com/docs/mobile)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/feature-wall/mobile-companion-app-showcase.gif" type="image/gif"><img src="../assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Mobil yardımcı uygulamayla birlikte Orca masaüstü" width="100%" /></picture></a>
+  <a href="https://agent.lanyxiaosheng.com/docs/mobile"><picture><source srcset="../assets/feature-wall/mobile-companion-app-showcase.gif" type="image/gif"><img src="../assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Mobil yardımcı uygulamayla birlikte Lany masaüstü" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -50,11 +50,11 @@ Ajanlarınızı telefonunuzdan izleyin ve yönlendirin - bir ajan işini bitirdi
 
 Tek bir prompt'u beş ajana birden dağıtın; her biri kendi izole git worktree'sinde çalışsın - sonuçları karşılaştırıp kazananı merge edin.
 
-[Dokümanlar →](https://orca.dev/docs/model/worktrees)
+[Dokümanlar →](https://agent.lanyxiaosheng.com/docs/model/worktrees)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/model/worktrees"><picture><source srcset="https://orca.dev/whats-new/tab-split.gif" type="image/gif"><img src="https://orca.dev/whats-new/posters/tab-split.jpg" alt="Paralel worktree orkestrasyonu" width="100%" /></picture></a>
+  <a href="https://agent.lanyxiaosheng.com/docs/model/worktrees"><picture><source srcset="https://agent.lanyxiaosheng.com/whats-new/tab-split.gif" type="image/gif"><img src="https://agent.lanyxiaosheng.com/whats-new/posters/tab-split.jpg" alt="Paralel worktree orkestrasyonu" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -64,11 +64,11 @@ Tek bir prompt'u beş ajana birden dağıtın; her biri kendi izole git worktree
 
 WebGL ile çizilen Ghostty ayarında terminaller, sınırsız bölme ve yeniden başlatmadan sağ çıkan scrollback.
 
-[Dokümanlar →](https://orca.dev/docs/terminal)
+[Dokümanlar →](https://agent.lanyxiaosheng.com/docs/terminal)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/terminal"><picture><source srcset="../../resources/onboarding/feature-wall/tile-02.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-02.poster.jpg" alt="Terminal bölmeleri" width="100%" /></picture></a>
+  <a href="https://agent.lanyxiaosheng.com/docs/terminal"><picture><source srcset="../../resources/onboarding/feature-wall/tile-02.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-02.poster.jpg" alt="Terminal bölmeleri" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -78,11 +78,11 @@ WebGL ile çizilen Ghostty ayarında terminaller, sınırsız bölme ve yeniden 
 
 Gerçek bir Chromium penceresindeki herhangi bir arayüz öğesine tıklayın; öğenin HTML'i, CSS'i ve kırpılmış ekran görüntüsü doğrudan ajanınızın prompt'una gitsin.
 
-[Dokümanlar →](https://orca.dev/docs/browser/design-mode)
+[Dokümanlar →](https://agent.lanyxiaosheng.com/docs/browser/design-mode)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="https://orca.dev/whats-new/orca-design-mode.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-05.poster.jpg" alt="Gömülü tarayıcı ve Tasarım Modu" width="100%" /></picture></a>
+  <a href="https://agent.lanyxiaosheng.com/docs/browser/design-mode"><picture><source srcset="https://agent.lanyxiaosheng.com/whats-new/lany-design-mode.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-05.poster.jpg" alt="Gömülü tarayıcı ve Tasarım Modu" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -92,11 +92,11 @@ Gerçek bir Chromium penceresindeki herhangi bir arayüz öğesine tıklayın; �
 
 PR'ları, issue'ları ve proje panolarını uygulamanın içinde gezin - herhangi bir görevden worktree açın, bağlam değiştirmeden inceleyin.
 
-[Dokümanlar →](https://orca.dev/docs/review/linear)
+[Dokümanlar →](https://agent.lanyxiaosheng.com/docs/review/linear)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../../resources/onboarding/feature-wall/tile-03.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-03.poster.jpg" alt="Orca'da GitHub ve Linear görev akışları" width="100%" /></picture></a>
+  <a href="https://agent.lanyxiaosheng.com/docs/review/linear"><picture><source srcset="../../resources/onboarding/feature-wall/tile-03.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-03.poster.jpg" alt="Lany'da GitHub ve Linear görev akışları" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -106,11 +106,11 @@ PR'ları, issue'ları ve proje panolarını uygulamanın içinde gezin - herhang
 
 Ajanları güçlü bir uzak makinede çalıştırın; dosya düzenleme, git ve terminaller eksiksiz - otomatik yeniden bağlanma ve port yönlendirme dahil.
 
-[Dokümanlar →](https://orca.dev/docs/ssh)
+[Dokümanlar →](https://agent.lanyxiaosheng.com/docs/ssh)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/ssh"><picture><source srcset="../../resources/onboarding/feature-wall/tile-06.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-06.poster.jpg" alt="SSH üzerinden uzak worktree'ler" width="100%" /></picture></a>
+  <a href="https://agent.lanyxiaosheng.com/docs/ssh"><picture><source srcset="../../resources/onboarding/feature-wall/tile-06.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-06.poster.jpg" alt="SSH üzerinden uzak worktree'ler" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -118,13 +118,13 @@ Ajanları güçlü bir uzak makinede çalıştırın; dosya düzenleme, git ve t
 
 ### Yapay Zekâ Diff'lerine Not Düşün
 
-Herhangi bir diff satırına yorum bırakın ve ajana geri gönderin - Orca'dan çıkmadan inceleyin, düzenleyin ve commit edin.
+Herhangi bir diff satırına yorum bırakın ve ajana geri gönderin - Lany'dan çıkmadan inceleyin, düzenleyin ve commit edin.
 
-[Dokümanlar →](https://orca.dev/docs/review/annotate-ai-diff)
+[Dokümanlar →](https://agent.lanyxiaosheng.com/docs/review/annotate-ai-diff)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/annotate-ai-diff"><picture><source srcset="https://orca.dev/whats-new/annotate-ai-diff.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-08.poster.jpg" alt="Yapay zekâ tarafından üretilen diff'lere not düşme" width="100%" /></picture></a>
+  <a href="https://agent.lanyxiaosheng.com/docs/review/annotate-ai-diff"><picture><source srcset="https://agent.lanyxiaosheng.com/whats-new/annotate-ai-diff.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-08.poster.jpg" alt="Yapay zekâ tarafından üretilen diff'lere not düşme" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -134,43 +134,43 @@ Herhangi bir diff satırına yorum bırakın ve ajana geri gönderin - Orca'dan 
 
 Her yerde otomatik kaydeden VS Code editörü - dosyaları veya görselleri doğrudan bir ajan prompt'una sürükleyin.
 
-[Dokümanlar →](https://orca.dev/docs/editing/file-explorer)
+[Dokümanlar →](https://agent.lanyxiaosheng.com/docs/editing/file-explorer)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/editing/file-explorer"><picture><source srcset="../../resources/onboarding/feature-wall/tile-07.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-07.poster.jpg" alt="Bir ajan prompt'una dosya ve görsel sürükleme" width="100%" /></picture></a>
+  <a href="https://agent.lanyxiaosheng.com/docs/editing/file-explorer"><picture><source srcset="../../resources/onboarding/feature-wall/tile-07.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-07.poster.jpg" alt="Bir ajan prompt'una dosya ve görsel sürükleme" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Orca CLI
+### Lany CLI
 
-Orca'yı ajanlar da kullanır - her akışı `orca worktree create`, `snapshot`, `click` ve `fill` ile script'leyin.
+Lany'yı ajanlar da kullanır - her akışı `lany worktree create`, `snapshot`, `click` ve `fill` ile script'leyin.
 
-[Dokümanlar →](https://orca.dev/docs/cli/overview)
+[Dokümanlar →](https://agent.lanyxiaosheng.com/docs/cli/overview)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../../resources/onboarding/feature-wall/tile-09.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-09.poster.jpg" alt="Orca'yı CLI'dan script'leme" width="100%" /></picture></a>
+  <a href="https://agent.lanyxiaosheng.com/docs/cli/overview"><picture><source srcset="../../resources/onboarding/feature-wall/tile-09.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-09.poster.jpg" alt="Lany'yı CLI'dan script'leme" width="100%" /></picture></a>
 </td>
 </tr>
 </table>
 
 **Kutudan çıkan diğerleri:**
 
-- **[Hızlı açma](https://orca.dev/docs/model/quick-open)** - Worktree'ler, dosyalar, ajanlar, komutlar ve repo bağlamı arasında akışınızdan çıkmadan arama yapın.
-- **[Hesap değiştirme ve kullanım takibi](https://orca.dev/docs/agents/usage-tracking)** - Claude ve Codex kullanımınızı ve limit sıfırlanma zamanlarını görün, yeniden giriş yapmadan hesaplar arasında geçiş yapın.
-- **[Zengin repo önizlemeleri](https://orca.dev/docs/editing/markdown)** - Çalışma alanında Markdown, görsel, PDF ve repo dokümanlarını önizleyin.
-- **[Bilgisayar Kullanımı](https://orca.dev/docs/cli/computer-use)** - Bir akış gerçek etkileşim gerektirdiğinde ajanların masaüstü uygulamalarını ve görünür arayüzü kullanmasına izin verin.
-- **[Bildirimler ve okunmadı durumu](https://orca.dev/docs/notifications)** - Bir ajan bittiğinde ya da ilginizi istediğinde haberiniz olsun; sonra dönmek için konuşmaları okunmadı olarak işaretleyin.
-- **Ve çok daha fazlası** - her gün sürüm çıkarıyoruz, bu liste sürekli geride kalıyor. Asıl özellik listesi [changelog](https://github.com/stablyai/orca/releases).
+- **[Hızlı açma](https://agent.lanyxiaosheng.com/docs/model/quick-open)** - Worktree'ler, dosyalar, ajanlar, komutlar ve repo bağlamı arasında akışınızdan çıkmadan arama yapın.
+- **[Hesap değiştirme ve kullanım takibi](https://agent.lanyxiaosheng.com/docs/agents/usage-tracking)** - Claude ve Codex kullanımınızı ve limit sıfırlanma zamanlarını görün, yeniden giriş yapmadan hesaplar arasında geçiş yapın.
+- **[Zengin repo önizlemeleri](https://agent.lanyxiaosheng.com/docs/editing/markdown)** - Çalışma alanında Markdown, görsel, PDF ve repo dokümanlarını önizleyin.
+- **[Bilgisayar Kullanımı](https://agent.lanyxiaosheng.com/docs/cli/computer-use)** - Bir akış gerçek etkileşim gerektirdiğinde ajanların masaüstü uygulamalarını ve görünür arayüzü kullanmasına izin verin.
+- **[Bildirimler ve okunmadı durumu](https://agent.lanyxiaosheng.com/docs/notifications)** - Bir ajan bittiğinde ya da ilginizi istediğinde haberiniz olsun; sonra dönmek için konuşmaları okunmadı olarak işaretleyin.
+- **Ve çok daha fazlası** - her gün sürüm çıkarıyoruz, bu liste sürekli geride kalıyor. Asıl özellik listesi [changelog](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases).
 
 ---
 
 ## Desteklenen Ajanlar
 
-**Herhangi bir CLI ajanıyla** çalışır - terminalde çalışan her şey Orca'da da çalışır.
+**Herhangi bir CLI ajanıyla** çalışır - terminalde çalışan her şey Lany'da da çalışır.
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="../assets/claude-logo.svg" alt="Claude Code logosu" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -216,39 +216,39 @@ Orca'yı ajanlar da kullanır - her akışı `orca worktree create`, `snapshot`,
 
 ### Masaüstü - macOS, Windows, Linux
 
-- **[orca.dev üzerinden indirin](https://orca.dev/download)**
-- Ya da derlemeyi doğrudan alın: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Tüm derlemeler](https://github.com/stablyai/orca/releases/latest)
+- **[agent.lanyxiaosheng.com üzerinden indirin](https://agent.lanyxiaosheng.com/download)**
+- Ya da derlemeyi doğrudan alın: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-linux.AppImage) · [Tüm derlemeler](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest)
 
 _Ya da bir paket yöneticisiyle:_
 
 ```bash
 # macOS (Homebrew)
-brew install --cask stablyai/orca/orca
+brew install --cask LanyXiaosheng/lany-multi-agent-desktop/lany
 
-# Arch Linux (AUR) - kaynaktan derlemek için stably-orca-git
-yay -S stably-orca-bin
+# Arch Linux (AUR) - kaynaktan derlemek için lany-git
+yay -S lany-bin
 ```
 
 ### Mobil Yardımcı - iOS, Android
 
 Ajanlarınızı telefonunuzdan izlemek ve yönlendirmek için masaüstü uygulamanızla eşleştirin.
 
-- **iOS:** [App Store'dan indirin](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [APK'yı indirin](https://orca.dev/download/android) · [Kurulum rehberi](https://orca.dev/docs/android-apk)
+- **iOS:** [App Store'dan indirin](https://apps.apple.com/us/app/lany-ide/id6766130217)
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=com.lany.mobile) · [APK'yı indirin](https://agent.lanyxiaosheng.com/download/android) · [Kurulum rehberi](https://agent.lanyxiaosheng.com/docs/android-apk)
 
 ---
 
 ## Topluluk ve Destek
 
 - **Discord:** Topluluğa **[Discord](https://discord.gg/fzjDKHxv8Q)** üzerinden katılın.
-- **Twitter / X:** Güncellemeler ve duyurular için **[@orca_build](https://x.com/orca_build)** hesabını takip edin.
-- **WeChat:** Orca topluluğunun bir WeChat grubuna katılmak için karekodu okutun.
+- **Twitter / X:** Güncellemeler ve duyurular için **[@lany_build](https://x.com/lany_build)** hesabını takip edin.
+- **WeChat:** Lany topluluğunun bir WeChat grubuna katılmak için karekodu okutun.
 
-  <img src="../assets/wechat-qr.png" alt="Orca topluluğunun WeChat grubu karekodu" width="160" />
+  <img src="../assets/wechat-qr.png" alt="Lany topluluğunun WeChat grubu karekodu" width="160" />
 
-- **Geri bildirim ve fikirler:** Hızlı sürüm çıkarıyoruz. Eksik bulduğunuz bir şey mi var? [Yeni bir özellik isteyin](https://github.com/stablyai/orca/issues).
-- **Gizlilik:** Orca'nın hangi anonim kullanım verisini topladığını ve bunu nasıl kapatacağınızı [gizlilik ve telemetri dokümanlarında](https://orca.dev/docs/telemetry) bulabilirsiniz.
-- **Destek olun:** Günlük sürümleri takip etmek için bu repoyu [yıldızlayın](https://github.com/stablyai/orca).
+- **Geri bildirim ve fikirler:** Hızlı sürüm çıkarıyoruz. Eksik bulduğunuz bir şey mi var? [Yeni bir özellik isteyin](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues).
+- **Gizlilik:** Lany'nın hangi anonim kullanım verisini topladığını ve bunu nasıl kapatacağınızı [gizlilik ve telemetri dokümanlarında](https://agent.lanyxiaosheng.com/docs/telemetry) bulabilirsiniz.
+- **Destek olun:** Günlük sürümleri takip etmek için bu repoyu [yıldızlayın](https://github.com/LanyXiaosheng/lany-multi-agent-desktop).
 
 ---
 
@@ -259,12 +259,12 @@ Katkıda bulunmak veya yerelde çalıştırmak ister misiniz? [CONTRIBUTING.md](
 Mobil uygulamayı bir masaüstü sunucusuyla eşleştiren relay de bu repoda,
 [`cloud/`](../../cloud/README.md) altında yer alıyor; ayrı bir pnpm workspace'i ve kurulum rehberi var.
 
-<a href="https://github.com/stablyai/orca/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=stablyai/orca" alt="Orca katkıda bulunanlar" />
+<a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-multi-agent-desktop" alt="Lany katkıda bulunanlar" />
 </a>
 
 <p align="center">
-  <img src="../assets/star-history.png" alt="stablyai/orca için GitHub yıldız geçmişi grafiği" width="880" />
+  <img src="../assets/star-history.png" alt="LanyXiaosheng/lany-multi-agent-desktop için GitHub yıldız geçmişi grafiği" width="880" />
 </p>
 
 ## İmzalı Derlemeler
@@ -273,4 +273,4 @@ Windows kod imzalama [SignPath.io](https://signpath.io) tarafından sağlanmakta
 
 ## Lisans
 
-Orca, [MIT Lisansı](../../LICENSE) altında ücretsiz ve açık kaynaktır.
+Lany, [MIT Lisansı](../../LICENSE) altında ücretsiz ve açık kaynaktır.

@@ -51,13 +51,13 @@ export function isAgentCliInviteAllowed(onboardingClosedAt: number | null, now: 
 
 // The CLI invitation is independent of the app updater's sidebar pill.
 function agentCliCardGate(
-  { agentCliUpdates, settings, orcaProfileAuthStatus }: AppState,
+  { agentCliUpdates, settings, lanyProfileAuthStatus }: AppState,
   inviteAllowed: boolean | null
 ) {
   if (!agentCliUpdates.size) {
     return null
   }
-  const policy = agentCliPolicy(orcaProfileAuthStatus)
+  const policy = agentCliPolicy(lanyProfileAuthStatus)
   const mode = effectiveAgentCliUpdateMode(settings, policy)
   if (mode === 'off' && agentCliUpdates.size === 1 && agentCliUpdates.has('')) {
     return null

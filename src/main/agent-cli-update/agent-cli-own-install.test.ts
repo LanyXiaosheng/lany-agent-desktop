@@ -31,7 +31,7 @@ vi.mock('../runtime/agent-session/launch/structured-agent-launch-support', () =>
   resolveHostStructuredAgentLaunchEnvironment: async () => launchEnv
 }))
 vi.mock('../lany-profiles/profile-storage-paths', () => ({
-  getProfileUserDataPath: () => join(tmpdir(), 'orca-profile')
+  getProfileUserDataPath: () => join(tmpdir(), 'lany-profile')
 }))
 vi.mock('../acp/launch/acp-launch-registry', () => ({ acpLaunchSpecFor: () => null }))
 // The host's package managers are not part of these cases.

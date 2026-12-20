@@ -244,7 +244,7 @@ export async function cleanupCompanionMembersForWorktree(args: {
           args.deleteBranch &&
           member.branch &&
           !member.branch.startsWith('-') &&
-          member.branchCreatedByOrca === true &&
+          member.branchCreatedByLany === true &&
           checkedOutBranch === member.branch
         ) {
           const wslDistro = parseWslUncPath(member.sourcePath)?.distro

@@ -1,7 +1,7 @@
 import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import {
-  AGENT_SESSION_ORCA_STOP_PRESENTATION,
-  isAgentSessionOrcaStopCause
+  AGENT_SESSION_LANY_STOP_PRESENTATION,
+  isAgentSessionLanyStopCause
 } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-lany-stop'
 import type { AgentSessionResumeTrigger } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
 import {
@@ -11,16 +11,16 @@ import {
 import { isRootAgentJournalItem } from '../../../../shared/agent-session/journal/agent-session-journal-producer'
 import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { AgentJournalStatusItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { orcaShutdownRowClientMessageId } from '../../../../shared/native-chat/transcript/continuation/native-chat-lany-stop-cut'
+import { lanyShutdownRowClientMessageId } from '../../../../shared/native-chat/transcript/continuation/native-chat-lany-stop-cut'
 import type { SqlAgentSessionJournal as AgentSessionJournal } from '../../agent-session-journal/journal-sql-store'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
 
-type OrcaStopRowJournal = Pick<AgentSessionJournal, 'appendShutdownCut'>
+type LanyStopRowJournal = Pick<AgentSessionJournal, 'appendShutdownCut'>
 
 /** Keep legacy stop wording/tone alongside the cause that newer clients render muted. */
-export function orcaStopRowBody(
+export function lanyStopRowBody(
   context: AgentSessionFailureWordsContext | undefined,
-  orcaEnd: unknown
+  lanyEnd: unknown
 ): AgentJournalStatusItem {
   return {
     kind: 'status',
@@ -29,8 +29,8 @@ export function orcaStopRowBody(
       surface: 'row'
     }),
     tone: 'error',
-    ...(isAgentSessionOrcaStopCause(orcaEnd)
-      ? { presentation: AGENT_SESSION_ORCA_STOP_PRESENTATION, orcaStop: { cause: orcaEnd } }
+    ...(isAgentSessionLanyStopCause(lanyEnd)
+      ? { presentation: AGENT_SESSION_LANY_STOP_PRESENTATION, lanyStop: { cause: lanyEnd } }
       : {})
   }
 }
@@ -47,7 +47,7 @@ export async function runningRootTurnItemId(
 
 /** Explain quit-cut turns after settlement, excluding completed/personal stops; never block quit on failure. */
 export async function recordStructuredAgentSessionShutdownCut(input: {
-  journal: OrcaStopRowJournal
+  journal: LanyStopRowJournal
   sessionId: string
   /** Stopped-child fence keys row identity. */
   fence: number
@@ -64,14 +64,14 @@ export async function recordStructuredAgentSessionShutdownCut(input: {
     if (turnItemId === null) {
       return
     }
-    const clientMessageId = orcaShutdownRowClientMessageId(
+    const clientMessageId = lanyShutdownRowClientMessageId(
       input.sessionId,
       input.fence,
       input.generation
     )
     await input.journal.appendShutdownCut({
-      identity: { provider: 'orca', clientMessageId },
-      body: orcaStopRowBody(input.failureTextContext, input.trigger),
+      identity: { provider: 'lany', clientMessageId },
+      body: lanyStopRowBody(input.failureTextContext, input.trigger),
       fence: input.rowFence,
       turnItemId
     })

@@ -15,14 +15,14 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 function manifest(version: string, extensions: string[][]): PluginManifest {
   return pluginManifestSchema.parse({
     manifestVersion: 2,
-    id: 'orca-excalidraw',
-    publisher: 'stablyai',
+    id: 'lany-excalidraw',
+    publisher: 'LanyXiaosheng',
     name: 'Excalidraw',
     version,
     execution: 'sandboxed-ui',
     description: 'Draw and edit .excalidraw diagrams.',
     license: 'MIT',
-    engines: { orca: '>=1.4.248' },
+    engines: { lany: '>=1.4.248' },
     capabilities: [],
     contributes: {
       customEditors: extensions.map((ext, index) => ({
@@ -38,9 +38,9 @@ function manifest(version: string, extensions: string[][]): PluginManifest {
 }
 
 const installed: PluginHostListEntry = {
-  pluginKey: 'stablyai.orca-excalidraw',
+  pluginKey: 'lanyxiaosheng.lany-excalidraw',
   name: 'Excalidraw',
-  publisher: 'stablyai',
+  publisher: 'LanyXiaosheng',
   version: '2.1.0',
   status: 'idle',
   execution: 'sandboxed-ui',
@@ -63,10 +63,14 @@ function hoverSetup(): void {
   window.api.plugins.previewMarketplaceUpdate = async () => ({
     marketplaceSourceId: 'official',
     marketplaceName: 'Lany Agent Plugins',
-    marketplaceOwner: 'stablyai',
+    marketplaceOwner: 'LanyXiaosheng',
     marketplaceCommit: 'c',
     pluginKey: installed.pluginKey,
-    source: { kind: 'git', url: 'https://github.com/stablyai/orca-excalidraw.git', ref: 'v2.3.1' },
+    source: {
+      kind: 'git',
+      url: 'https://github.com/LanyXiaosheng/lany-excalidraw.git',
+      ref: 'v2.3.1'
+    },
     resolvedCommit: 'd'.repeat(40),
     contentHash: 'e'.repeat(64),
     consentFingerprint: 'next',

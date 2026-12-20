@@ -1,9 +1,9 @@
-# @orca/docs
+# @lany/docs
 
 This package contains the product documentation and public media intended to
-ship alongside Orca's source code.
+ship alongside Lany's source code.
 
-Open-source product documentation for [Orca](https://orca.dev), served at `/docs` (same URL shape as `https://orca.dev/docs`).
+Open-source product documentation for [Lany](https://agent.lanyxiaosheng.com), served at `/docs` (same URL shape as `https://agent.lanyxiaosheng.com/docs`).
 
 This package is a **self-contained Next.js app**. It is intentionally **not** a root monorepo workspace member, so installing Electron app dependencies does not pull Next/fumadocs.
 
@@ -45,17 +45,17 @@ pnpm start
 
 `pnpm start` serves the production build on port 3004. Paths:
 
-| Path                | Purpose                                                                                                  |
-| ------------------- | -------------------------------------------------------------------------------------------------------- |
-| `/`                 | Redirects to `/docs`                                                                                     |
-| `/robots.txt`       | Blocks crawling on standalone `*.vercel.app` origins (`orca.dev/robots.txt` stays on the marketing zone) |
-| `/docs`             | Docs index                                                                                               |
-| `/docs/...`         | Nested doc pages from `content/docs`                                                                     |
-| `/docs/api/search`  | CDN-cached Fumadocs search index                                                                         |
-| `/docs/og/...`      | Per-page Open Graph PNG image route (1200×630)                                                           |
-| `/docs/sitemap.xml` | XML sitemap with per-page `lastModified` timestamps                                                      |
-| `/docs/llms.txt`    | Structured AI/LLM documentation index                                                                    |
-| `/docs/raw/...`     | Clean raw Markdown per page (`X-Robots-Tag: noindex, follow`)                                            |
+| Path                | Purpose                                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `/`                 | Redirects to `/docs`                                                                                                    |
+| `/robots.txt`       | Blocks crawling on standalone `*.vercel.app` origins (`agent.lanyxiaosheng.com/robots.txt` stays on the marketing zone) |
+| `/docs`             | Docs index                                                                                                              |
+| `/docs/...`         | Nested doc pages from `content/docs`                                                                                    |
+| `/docs/api/search`  | CDN-cached Fumadocs search index                                                                                        |
+| `/docs/og/...`      | Per-page Open Graph PNG image route (1200×630)                                                                          |
+| `/docs/sitemap.xml` | XML sitemap with per-page `lastModified` timestamps                                                                     |
+| `/docs/llms.txt`    | Structured AI/LLM documentation index                                                                                   |
+| `/docs/raw/...`     | Clean raw Markdown per page (`X-Robots-Tag: noindex, follow`)                                                           |
 
 ## Layout
 
@@ -66,19 +66,19 @@ pnpm start
 
 ## Media budget & large assets
 
-To prevent binary bloat in the public `stablyai/orca` repository, `pnpm check:media` (enforced in `.github/workflows/docs.yml`) enforces:
+To prevent binary bloat in the public `LanyXiaosheng/lany-multi-agent-desktop` repository, `pnpm check:media` (enforced in `.github/workflows/docs.yml`) enforces:
 
-- **No video or GIF binaries in `docs/site/public/`** (`.gif`, `.mp4`, `.mov`, `.webm`, etc.). Animated demo clips resolve via `src/lib/demoMedia.mjs` from `NEXT_PUBLIC_DOCS_MEDIA_BASE` (defaulting to Cloudflare R2 at `https://media.orca.dev/docs`).
+- **No video or GIF binaries in `docs/site/public/`** (`.gif`, `.mp4`, `.mov`, `.webm`, etc.). Animated demo clips resolve via `src/lib/demoMedia.mjs` from `NEXT_PUBLIC_DOCS_MEDIA_BASE` (defaulting to Cloudflare R2 at `https://media.lanyxiaosheng.com/docs`).
 - **250 KB max per static image** under `docs/site/public/` (prefer compressed WebP/AVIF screenshots) and **3 MB total budget** for `docs/site/public/`.
-- **Reference integrity**: every `/docs/...` image referenced in `content/docs/**/*.mdx` must exist on disk, and `/whats-new/` or legacy `onorca.dev` site links are rejected.
+- **Reference integrity**: every `/docs/...` image referenced in `content/docs/**/*.mdx` must exist on disk, and `/whats-new/` or legacy `orca.dev`/`onorca.dev` site links are rejected.
 
 ## SEO checks & structured data
 
 `pnpm check:seo` (also enforced in CI) verifies every MDX page has a unique `title`, a unique meta `description` (40–220 chars), and zero broken internal `/docs/...` links.
 
-- Every page emits canonical `https://orca.dev/docs/...` URLs, `openGraph` / `twitter` metadata with per-page 1200×630 OG PNGs, `googleBot` large-preview directives, and JSON-LD structured data (`BreadcrumbList`, `TechArticle`, `SoftwareApplication` on `/docs`, and `FAQPage` on `/docs/troubleshooting`).
-- `src/app/robots.ts` returns `Disallow: /` on the standalone `*.vercel.app` deployment so search engines never duplicate-index the preview/origin host, while `https://orca.dev/robots.txt` (marketing zone) keeps `https://orca.dev/docs/*` fully indexable.
-- When cutting over `orca-marketing-website`, add `https://orca.dev/docs/sitemap.xml` to `orca-marketing-website/src/app/robots.ts` (or merge it in `sitemap.ts`) before deleting the old `content/docs/` directory.
+- Every page emits canonical `https://agent.lanyxiaosheng.com/docs/...` URLs, `openGraph` / `twitter` metadata with per-page 1200×630 OG PNGs, `googleBot` large-preview directives, and JSON-LD structured data (`BreadcrumbList`, `TechArticle`, `SoftwareApplication` on `/docs`, and `FAQPage` on `/docs/troubleshooting`).
+- `src/app/robots.ts` returns `Disallow: /` on the standalone `*.vercel.app` deployment so search engines never duplicate-index the preview/origin host, while `https://agent.lanyxiaosheng.com/robots.txt` (marketing zone) keeps `https://agent.lanyxiaosheng.com/docs/*` fully indexable.
+- When cutting over `lany-marketing-website`, add `https://agent.lanyxiaosheng.com/docs/sitemap.xml` to `lany-marketing-website/src/app/robots.ts` (or merge it in `sitemap.ts`) before deleting the old `content/docs/` directory.
 
 ## Updating content
 
@@ -92,7 +92,7 @@ repository so a docs-only pull request can be reviewed and built independently.
 
 The docs app is a separate Vercel project (the **docs zone**) and keeps the
 public `/docs` URL namespace. The marketing site remains the default zone for
-`orca.dev`; configure its Next/Vercel proxy with these `beforeFiles`
+`agent.lanyxiaosheng.com`; configure its Next/Vercel proxy with these `beforeFiles`
 rewrites, replacing `DOCS_ORIGIN` with the docs project's production URL:
 
 ```js
@@ -140,7 +140,7 @@ deployment needs `basePath`, first move the route tree to an unprefixed
    `github-actions[bot]`-authored stable `vX.Y.Z` releases; a manual approval gate
    stalls automated release deploys and queues subsequent dispatches behind the
    `docs-production` concurrency group).
-5. Prepare the three rewrites above in the `orca.dev` marketing project,
+5. Prepare the three rewrites above in the `agent.lanyxiaosheng.com` marketing project,
    but leave them disabled until the docs deployment is verified. A Vercel
    custom domain cannot delegate only `/docs` by itself; the default zone must
    proxy both page/API/media requests and `/docs-static` assets. Keep the

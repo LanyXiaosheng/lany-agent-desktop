@@ -7,7 +7,7 @@ import { getLocalPtyProvider } from '../ipc/pty/provider/registry'
 import { dropUnhostedClientBrowserTabs } from '../runtime/browser/client-pages/client-hosted-browser-tab-records'
 import type { RuntimeConstructionDependencies } from '../runtime/construction/runtime-construction-dependencies'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import { OrcaRuntimeService } from '../runtime/lany-runtime'
+import { LanyRuntimeService } from '../runtime/lany-runtime'
 import { setFreshLocalPtysPersistentCheck } from '../runtime/hosts/runtime-status-degradations'
 import {
   AgentStatusObservedPaneIdentities,
@@ -30,7 +30,7 @@ export type SharedRuntimeConstructionOptions = {
   observedPaneIdentities?: AgentStatusObservedPaneIdentities
   attestAgentHookCompatibilityAuthority?: boolean
   legacyStructuredSessionTabIds?: readonly string[]
-  servedOrcaProfileId?: string
+  servedLanyProfileId?: string
   skillTransactionRecovery?: Promise<unknown>
   applySessionSearchSettings?: RuntimeConstructionDependencies['applySessionSearchSettings']
   workspaceSleepPlatform?: RuntimeConstructionDependencies['workspaceSleepPlatform']
@@ -41,7 +41,7 @@ export type SharedRuntimeConstructionOptions = {
 }
 
 export type SharedRuntimeConstructionResult = {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   observedPaneIdentities: AgentStatusObservedPaneIdentities
 }
 
@@ -80,8 +80,8 @@ export function buildSharedRuntimeConstructionDeps(options: SharedRuntimeConstru
       : {}),
     // Headless hosts cannot promote into desktop windows unless a desktop host port says otherwise.
     getDesktopWindowStatus: desktopHost?.getDesktopWindowStatus ?? (() => 'blocked'),
-    ...(options.servedOrcaProfileId !== undefined
-      ? { servedOrcaProfileId: options.servedOrcaProfileId }
+    ...(options.servedLanyProfileId !== undefined
+      ? { servedLanyProfileId: options.servedLanyProfileId }
       : {}),
     ...(options.attestAgentHookCompatibilityAuthority
       ? {
@@ -110,11 +110,11 @@ export function buildSharedRuntimeConstructionDeps(options: SharedRuntimeConstru
 }
 
 /** Single plain-Node runtime constructor shared by Electron desktop and headless/backend hosts. */
-export function createSharedOrcaRuntime(
+export function createSharedLanyRuntime(
   options: SharedRuntimeConstructionOptions
 ): SharedRuntimeConstructionResult {
   const { deps, observedPaneIdentities } = buildSharedRuntimeConstructionDeps(options)
-  const runtime = new OrcaRuntimeService(options.store, options.stats, deps)
+  const runtime = new LanyRuntimeService(options.store, options.stats, deps)
   if (options.ptyHost?.awaitLocalPtyProviderStartup) {
     runtime.setLocalPtyProviderStartupAwaiter(options.ptyHost.awaitLocalPtyProviderStartup)
   }
@@ -125,7 +125,7 @@ export function createSharedOrcaRuntime(
 }
 
 export function bindSharedRuntimeAgentHooks(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   agentHookServer: AgentHookServer,
   observedPaneIdentities: AgentStatusObservedPaneIdentities,
   observedStatusCapture?: AgentStatusObservedPaneIdentityCapture
@@ -154,7 +154,7 @@ export function bindSharedRuntimeAgentHooks(
 
 /** Rehydrates browser state and attaches optional desktop browser and appearance ports. */
 export function attachSharedRuntimeHostPorts(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   options: SharedRuntimeHostAttachmentOptions
 ): void {
   // Rehydrate before clients attach so restarted runtimes can return their owned pages.
@@ -170,7 +170,7 @@ export function attachSharedRuntimeHostPorts(
 }
 
 export function configureSharedBotShareClient(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   options: { userDataPath: string; isPackaged: boolean }
 ): void {
   const { userDataPath, isPackaged } = options

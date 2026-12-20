@@ -1,8 +1,8 @@
-import type { OrcadDeltaMoveRow } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import type { LanydDeltaMoveRow } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-export function deltaMoveRowLabel(row: OrcadDeltaMoveRow, t: Translate = translate): string {
+export function deltaMoveRowLabel(row: LanydDeltaMoveRow, t: Translate = translate): string {
   switch (row.kind) {
     case 'repository':
       return t('auto.components.settings.deltaMove.kind.repository', 'Repository {{name}}', {

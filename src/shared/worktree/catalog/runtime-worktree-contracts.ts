@@ -40,7 +40,7 @@ export type RuntimeWorktreeAgentRow = {
   /** What `worker-start --terminal` takes for this agent: its terminal handle, or a chat's session address. Old hosts omit it. */
   address?: string
   /** The host's Lany Agent id for this agent's conversation (a chat's /clear root); old hosts omit it. */
-  orcaSessionId?: string
+  lanySessionId?: string
   parentPaneKey: string | null
   state: AgentStatusState
   workingMode?: AgentWorkingMode

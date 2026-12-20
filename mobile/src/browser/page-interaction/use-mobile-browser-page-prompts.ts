@@ -34,9 +34,9 @@ const PROMPT_KINDS: ReadonlySet<string> = new Set([
   'external-app'
 ])
 
-/** A host page's link the phone may open; never the app's own `orca:` links. */
+/** A host page's link the phone may open; never the app's own `lany:` links. */
 function phoneCanOpen(url: string | undefined): url is string {
-  return url !== undefined && !/^orca:/i.test(url) && canOpenExternalLink(url)
+  return url !== undefined && !/^lany:/i.test(url) && canOpenExternalLink(url)
 }
 
 function downloadNotice(event: PageEvent): string | null {

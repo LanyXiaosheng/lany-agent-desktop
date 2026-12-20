@@ -186,7 +186,7 @@ export function connectorHello(
   const envelope = {
     v: 1,
     contract: CONNECTOR_CONTRACT_VERSION,
-    orcaVersion: machine.orcaVersion,
+    lanyVersion: machine.lanyVersion,
     platform: process.platform,
     runtime: machine.runtime,
     hostName: machine.hostName(),

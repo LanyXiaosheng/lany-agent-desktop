@@ -18,7 +18,7 @@ vi.mock('./bot-team-share-rpc', () => ({
   resendBotTeamShare: vi.fn(async () => ({ emailed: true }))
 }))
 vi.mock('@/lib/bot-host-lany-account', () => ({
-  useBotHostOrcaAccount: () => ({ state: 'signed-in', email: 'jo@acme.co', displayName: 'Jo' }),
+  useBotHostLanyAccount: () => ({ state: 'signed-in', email: 'jo@acme.co', displayName: 'Jo' }),
   useBotHostOnOwnAccount: () => true
 }))
 // A Slack workspace with a member and a search that finds people: none of it may reach the dialog.
@@ -40,7 +40,7 @@ vi.mock('../slack/use-slack-who-can-ask', () => ({
   })
 }))
 vi.mock('../use-bot-host-label', () => ({ useBotHostLabel: () => 'Jo’s Mac' }))
-vi.mock('../lany-cloud-signed-out', () => ({ useOrcaCloudSignedOut: () => false }))
+vi.mock('../lany-cloud-signed-out', () => ({ useLanyCloudSignedOut: () => false }))
 vi.mock('../sharing/use-shared-bot-request-answer', () => ({
   useSharedBotRequestAnswer: () => ({ answering: false, answer: async () => {} })
 }))

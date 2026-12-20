@@ -1,16 +1,16 @@
 import {
   getPreferredPairedRuntimeConnection,
-  getOrcadSshDeployment,
+  getLanydSshDeployment,
   runtimePairingRepairRoute
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { runtimeEnvironmentConnectionPairingKey } from '../connections/runtime-environment-capability-evidence'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { isRuntimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { managedOrcadRefusalNeedingUserCode } from '../../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
+import { managedLanydRefusalNeedingUserCode } from '../../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
 import {
-  managedOrcadPairingFailureStands,
-  recoverRefusedManagedOrcadPairing
+  managedLanydPairingFailureStands,
+  recoverRefusedManagedLanydPairing
 } from '../../../managed-server/lifecycle/lanyd-managed-tunnel'
 import { withRuntimeEnvironmentStatusOwner } from '../connections/runtime-environment-request-connections'
 
@@ -18,10 +18,10 @@ import { withRuntimeEnvironmentStatusOwner } from '../connections/runtime-enviro
 export async function recoverRefusedManagedPairing(
   userDataPath: string,
   environmentId: string,
-  recover: typeof recoverRefusedManagedOrcadPairing = recoverRefusedManagedOrcadPairing
+  recover: typeof recoverRefusedManagedLanydPairing = recoverRefusedManagedLanydPairing
 ): Promise<'built' | 'repaired' | null> {
   try {
-    if (!getOrcadSshDeployment(await resolveEnvironment(userDataPath, environmentId))) {
+    if (!getLanydSshDeployment(await resolveEnvironment(userDataPath, environmentId))) {
       return null
     }
   } catch {
@@ -35,8 +35,8 @@ export async function handleManagedSharedControlRefusal(
   userDataPath: string,
   environmentId: string,
   refusedPairingKey: string | null = null,
-  recover: typeof recoverRefusedManagedOrcadPairing = recoverRefusedManagedOrcadPairing,
-  failureStands: typeof managedOrcadPairingFailureStands = managedOrcadPairingFailureStands
+  recover: typeof recoverRefusedManagedLanydPairing = recoverRefusedManagedLanydPairing,
+  failureStands: typeof managedLanydPairingFailureStands = managedLanydPairingFailureStands
 ): Promise<'retry' | 'stop' | null> {
   const expected = await resolveEnvironment(userDataPath, environmentId).catch(() => null)
   if (
@@ -60,7 +60,7 @@ export async function handleManagedSharedControlRefusal(
     return outcome === null ? null : outcome === 'repaired' ? 'stop' : 'retry'
   } catch (error: unknown) {
     // A concurrent pairing has a successor owner this failure never judged.
-    const code = managedOrcadRefusalNeedingUserCode(error)
+    const code = managedLanydRefusalNeedingUserCode(error)
     if (code && error instanceof Error && (await failureStands(userDataPath, environmentId))) {
       // Authentication refusal blocks retries until an explicit user connect.
       await reportAuthenticationRejected(

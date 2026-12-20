@@ -58,15 +58,15 @@ Everything a components panel (`"ui": "components"`) imports comes from `lany`. 
 
 ## Runtime
 
-- `h(type: unknown, props: object | null, ...children: OrcaNode[]): OrcaElement`
+- `h(type: unknown, props: object | null, ...children: LanyNode[]): LanyElement`
 - `atom<T>(initial: T): Atom<T>`: State for this panel run.
 - `atom<T>(key: string, initial: T, options?: AtomOptions<T>): Atom<T>`: Named state, unique per plugin, optionally persisted.
 - `derived<T>(compute: () => T): ReadonlyAtom<T>`: Computed from other atoms; reading it while rendering subscribes to what it reads.
 - `read<T>(atom: ReadonlyAtom<T>): T`
 - `set<T>(atom: Atom<T>, value: T): void`: Stores `value` as is (functions included). Batched; throws while rendering.
 - `update<T>(atom: Atom<T>, updater: (previous: T) => T): void`: Replaces the value with `updater(previous)`. Batched; throws while rendering.
-- `mount(component: () => OrcaNode): void`: Optional: the module's default export is mounted automatically.
-- `on<E extends keyof OrcaEvents>(event: E, handler: (payload: OrcaEvents[E]) => void): Disposable`
+- `mount(component: () => LanyNode): void`: Optional: the module's default export is mounted automatically.
+- `on<E extends keyof LanyEvents>(event: E, handler: (payload: LanyEvents[E]) => void): Disposable`
 - `host.call(method, ...args)`
 - `host.has(method: string)`: Whether this Lany Agent offers `method` to this panel.
 - `api: { readonly major: number; readonly minor: number }`: The host API this Lany Agent implements.

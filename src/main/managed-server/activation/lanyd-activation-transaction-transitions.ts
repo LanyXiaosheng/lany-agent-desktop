@@ -1,22 +1,22 @@
-import type { OrcadActivationRecord } from './lanyd-activation-record'
-import { ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from './lanyd-activation-transaction-schema'
-import type { OrcadCandidateProcess } from './lanyd-foreground-candidate-process'
+import type { LanydActivationRecord } from './lanyd-activation-record'
+import { LANYD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from './lanyd-activation-transaction-schema'
+import type { LanydCandidateProcess } from './lanyd-foreground-candidate-process'
 import type {
-  OrcadActivateTransaction,
-  OrcadRollbackTransaction
+  LanydActivateTransaction,
+  LanydRollbackTransaction
 } from './lanyd-activation-transaction'
 
-export function createOrcadActivationTransaction(options: {
+export function createLanydActivationTransaction(options: {
   transactionId: string
   candidateVersion: string
   appVersion?: string
-  recordBefore: OrcadActivationRecord
+  recordBefore: LanydActivationRecord
   snapshotDirName: string
   now: Date
-}): OrcadActivateTransaction {
+}): LanydActivateTransaction {
   const timestamp = options.now.toISOString()
   return {
-    schemaVersion: ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
+    schemaVersion: LANYD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
     transactionId: options.transactionId,
     operation: 'activate',
     phase: 'prepared',
@@ -30,10 +30,10 @@ export function createOrcadActivationTransaction(options: {
   }
 }
 
-export function withOrcadActivationIncumbentStopped(
-  transaction: OrcadActivateTransaction,
+export function withLanydActivationIncumbentStopped(
+  transaction: LanydActivateTransaction,
   now: Date
-): OrcadActivateTransaction {
+): LanydActivateTransaction {
   return {
     ...transaction,
     phase: 'incumbent-stopped',
@@ -41,11 +41,11 @@ export function withOrcadActivationIncumbentStopped(
   }
 }
 
-export function withOrcadActivationSnapshot(
-  transaction: OrcadActivateTransaction,
+export function withLanydActivationSnapshot(
+  transaction: LanydActivateTransaction,
   state: 'captured' | 'empty',
   now: Date
-): OrcadActivateTransaction {
+): LanydActivateTransaction {
   return {
     ...transaction,
     phase: 'snapshot-captured',
@@ -54,19 +54,19 @@ export function withOrcadActivationSnapshot(
   }
 }
 
-export function withOrcadActivationCandidateProcess(
-  transaction: OrcadActivateTransaction,
-  candidateProcess: OrcadCandidateProcess,
+export function withLanydActivationCandidateProcess(
+  transaction: LanydActivateTransaction,
+  candidateProcess: LanydCandidateProcess,
   now: Date
-): OrcadActivateTransaction {
+): LanydActivateTransaction {
   return { ...transaction, updatedAt: now.toISOString(), candidateProcess }
 }
 
-export function withOrcadActivationCandidateReady(
-  transaction: OrcadActivateTransaction,
-  recordAfter: OrcadActivationRecord,
+export function withLanydActivationCandidateReady(
+  transaction: LanydActivateTransaction,
+  recordAfter: LanydActivationRecord,
   now: Date
-): OrcadActivateTransaction {
+): LanydActivateTransaction {
   return {
     ...transaction,
     phase: 'candidate-ready',
@@ -75,18 +75,18 @@ export function withOrcadActivationCandidateReady(
   }
 }
 
-export function createOrcadRollbackTransaction(options: {
+export function createLanydRollbackTransaction(options: {
   transactionId: string
   incumbentVersion: string
   targetVersion: string
-  recordBefore: OrcadActivationRecord
-  recordAfter: OrcadActivationRecord
+  recordBefore: LanydActivationRecord
+  recordAfter: LanydActivationRecord
   rescueDirName: string
   now: Date
-}): OrcadRollbackTransaction {
+}): LanydRollbackTransaction {
   const timestamp = options.now.toISOString()
   return {
-    schemaVersion: ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
+    schemaVersion: LANYD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
     transactionId: options.transactionId,
     operation: 'rollback',
     phase: 'prepared',
@@ -100,19 +100,19 @@ export function createOrcadRollbackTransaction(options: {
   }
 }
 
-export function withOrcadRollbackPhase(
-  { stopRequest: _stopRequest, ...transaction }: OrcadRollbackTransaction,
+export function withLanydRollbackPhase(
+  { stopRequest: _stopRequest, ...transaction }: LanydRollbackTransaction,
   phase: 'incumbent-stopped' | 'rollback-state-restored' | 'target-ready',
   now: Date
-): OrcadRollbackTransaction {
+): LanydRollbackTransaction {
   return { ...transaction, phase, updatedAt: now.toISOString() }
 }
 
-export function withOrcadRollbackRescue(
-  transaction: OrcadRollbackTransaction,
+export function withLanydRollbackRescue(
+  transaction: LanydRollbackTransaction,
   state: 'captured' | 'empty',
   now: Date
-): OrcadRollbackTransaction {
+): LanydRollbackTransaction {
   return {
     ...transaction,
     phase: 'rescue-captured',

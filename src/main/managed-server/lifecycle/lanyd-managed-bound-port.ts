@@ -5,55 +5,55 @@ import {
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { PRIMARY_RUNTIME_METADATA_FILE } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import {
-  ORCAD_LAUNCHER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME
+  LANYD_LAUNCHER_FILENAME,
+  LANYD_SERVER_ENTRY_FILENAME
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
+import { LANYD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { ORCAD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
+import { LANYD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
 import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { managedOrcadInstallDir } from './lanyd-managed-runtime-context'
-import { resolveOrcadRemoteContext, type OrcadRemoteContext } from '../install/lanyd-remote-context'
+import { managedLanydInstallDir } from './lanyd-managed-runtime-context'
+import { resolveLanydRemoteContext, type LanydRemoteContext } from '../install/lanyd-remote-context'
 import {
   posixProcessAliveShellFunction,
   posixProcessArgsShellFunction
 } from '../install/lanyd-remote-host-support'
 import { posixSlotServerArgsMatchShellFunction } from '../install/lanyd-remote-pid-marker'
-import { selectOrcadSlotRuntimeCommand } from '../install/lanyd-remote-runtime'
+import { selectLanydSlotRuntimeCommand } from '../install/lanyd-remote-runtime'
 import {
-  parseOrcadReadinessWaitOutput,
-  readOrcadReadinessNowCommand
+  parseLanydReadinessWaitOutput,
+  readLanydReadinessNowCommand
 } from '../install/lanyd-remote-readiness-wait'
 import {
-  execOrcadRemote,
-  type OrcadRemoteExecTarget
+  execLanydRemote,
+  type LanydRemoteExecTarget
 } from '../install/lanyd-remote-runtime-control'
-import { refreshManagedOrcadSshAuthSock } from '../install/lanyd-ssh-auth-sock'
+import { refreshManagedLanydSshAuthSock } from '../install/lanyd-ssh-auth-sock'
 import {
-  ORCAD_RUNTIME_METADATA_MAX_BYTES,
+  LANYD_RUNTIME_METADATA_MAX_BYTES,
   parseEndpointPort,
-  parseOrcadRuntimeMetadataEndpoint,
+  parseLanydRuntimeMetadataEndpoint,
   posixMetadataIncarnationCheckShell
 } from '../install/lanyd-runtime-metadata-parse'
-import type { OrcadHostTarget, OrcadHostTransport } from '../install/lanyd-host-transport'
+import type { LanydHostTarget, LanydHostTransport } from '../install/lanyd-host-transport'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 
-export { parseEndpointPort, parseOrcadRuntimeMetadataEndpoint }
+export { parseEndpointPort, parseLanydRuntimeMetadataEndpoint }
 
-export type OrcadTunnelPortInput = {
+export type LanydTunnelPortInput = {
   environment: KnownRuntimeEnvironment
   target: SshTarget
-  connection: OrcadHostTransport
+  connection: LanydHostTransport
 }
 
-export function orcadBoundPort(readiness: Pick<ServeReadiness, 'boundEndpoint'>): number | null {
+export function lanydBoundPort(readiness: Pick<ServeReadiness, 'boundEndpoint'>): number | null {
   return parseEndpointPort(readiness.boundEndpoint)
 }
 
 async function readLiveRuntimeMetadataPort(
-  context: OrcadRemoteContext,
+  context: LanydRemoteContext,
   remoteInstallDir: string
 ): Promise<number | null> {
   if (isWindowsRemoteHost(context.host)) {
@@ -63,16 +63,16 @@ async function readLiveRuntimeMetadataPort(
     joinRemotePath(context.host, context.userDataDir, PRIMARY_RUNTIME_METADATA_FILE)
   )
   const launcher = quotePosixShell(
-    joinRemotePath(context.host, remoteInstallDir, ORCAD_LAUNCHER_FILENAME)
+    joinRemotePath(context.host, remoteInstallDir, LANYD_LAUNCHER_FILENAME)
   )
   const server = quotePosixShell(
-    joinRemotePath(context.host, remoteInstallDir, ORCAD_SERVER_ENTRY_FILENAME)
+    joinRemotePath(context.host, remoteInstallDir, LANYD_SERVER_ENTRY_FILENAME)
   )
   const standalone = quotePosixShell(
-    joinRemotePath(context.host, remoteInstallDir, ORCAD_STANDALONE_POSIX_EXECUTABLE)
+    joinRemotePath(context.host, remoteInstallDir, LANYD_STANDALONE_POSIX_EXECUTABLE)
   )
   const lockPath = quotePosixShell(
-    joinRemotePath(context.host, context.userDataDir, ORCAD_LOCK_FILE_NAME)
+    joinRemotePath(context.host, context.userDataDir, LANYD_LOCK_FILE_NAME)
   )
   const statStampExpr =
     context.host.os === 'darwin'
@@ -80,84 +80,84 @@ async function readLiveRuntimeMetadataPort(
       : `stat -c "%Y:%i" ${metadataPath} 2>/dev/null`
   const incarnationCheck = posixMetadataIncarnationCheckShell(
     context.host,
-    '"$orcad_mpid"',
+    '"$lanyd_mpid"',
     lockPath
   )
   // Read, validate incarnation, and emit the exact same metadata snapshot in one command so a concurrent rewrite cannot split port and PID checks.
   const probe = [
     `[ -r ${metadataPath} ] || exit 0;`,
-    `orcad_st1=$(${statStampExpr}); [ -n "$orcad_st1" ] || exit 0;`,
-    `orcad_raw=$(head -c ${ORCAD_RUNTIME_METADATA_MAX_BYTES + 1} ${metadataPath} 2>/dev/null) || exit 0;`,
-    `orcad_st2=$(${statStampExpr}); [ "$orcad_st1" = "$orcad_st2" ] || exit 0;`,
-    'orcad_mm=${orcad_st1%%:*};',
-    'orcad_mpid=$(printf "%s\\n" "$orcad_raw" | sed -n \'s/.*"pid"[[:space:]]*:[[:space:]]*\\([1-9][0-9]*\\).*/\\1/p\' | head -n 1);',
-    'case "$orcad_mpid" in "" | 0* | *[!0-9]* | ??????????*) exit 0 ;; esac;',
+    `lanyd_st1=$(${statStampExpr}); [ -n "$lanyd_st1" ] || exit 0;`,
+    `lanyd_raw=$(head -c ${LANYD_RUNTIME_METADATA_MAX_BYTES + 1} ${metadataPath} 2>/dev/null) || exit 0;`,
+    `lanyd_st2=$(${statStampExpr}); [ "$lanyd_st1" = "$lanyd_st2" ] || exit 0;`,
+    'lanyd_mm=${lanyd_st1%%:*};',
+    'lanyd_mpid=$(printf "%s\\n" "$lanyd_raw" | sed -n \'s/.*"pid"[[:space:]]*:[[:space:]]*\\([1-9][0-9]*\\).*/\\1/p\' | head -n 1);',
+    'case "$lanyd_mpid" in "" | 0* | *[!0-9]* | ??????????*) exit 0 ;; esac;',
     posixProcessAliveShellFunction(),
     posixProcessArgsShellFunction(),
-    `orcad_runtime=$( { ${selectOrcadSlotRuntimeCommand(context.host, remoteInstallDir, '')}; } >/dev/null 2>&1 && printf "%s" "$orcad_runtime" ) || orcad_runtime=;`,
-    `orcad_launcher=${launcher}; orcad_server=${server}; orcad_standalone=${standalone};`,
+    `lanyd_runtime=$( { ${selectLanydSlotRuntimeCommand(context.host, remoteInstallDir, '')}; } >/dev/null 2>&1 && printf "%s" "$lanyd_runtime" ) || lanyd_runtime=;`,
+    `lanyd_launcher=${launcher}; lanyd_server=${server}; lanyd_standalone=${standalone};`,
     posixSlotServerArgsMatchShellFunction(),
-    'orcad_alive "$orcad_mpid" || exit 0;',
-    'orcad_ma=$(orcad_args "$orcad_mpid") && orcad_matches_args "$orcad_ma" || exit 0;',
+    'lanyd_alive "$lanyd_mpid" || exit 0;',
+    'lanyd_ma=$(lanyd_args "$lanyd_mpid") && lanyd_matches_args "$lanyd_ma" || exit 0;',
     incarnationCheck,
-    'printf "%s\\n%s\\n" "$orcad_mpid" "$orcad_raw"'
+    'printf "%s\\n%s\\n" "$lanyd_mpid" "$lanyd_raw"'
   ].join(' ')
-  const output = await execOrcadRemote({ conn: context.connection, host: context.host }, probe)
+  const output = await execLanydRemote({ conn: context.connection, host: context.host }, probe)
   const newline = output.indexOf('\n')
   if (newline === -1) {
     return null
   }
   const validatedPid = Number(output.slice(0, newline).trim())
-  const candidate = parseOrcadRuntimeMetadataEndpoint(output.slice(newline + 1))
+  const candidate = parseLanydRuntimeMetadataEndpoint(output.slice(newline + 1))
   return candidate && candidate.pid === validatedPid ? candidate.port : null
 }
 
-async function readManagedOrcadSlotReadiness(
-  target: OrcadRemoteExecTarget & { remoteInstallDir: string }
+async function readManagedLanydSlotReadiness(
+  target: LanydRemoteExecTarget & { remoteInstallDir: string }
 ): Promise<ServeReadiness | null> {
-  const parsed = parseOrcadReadinessWaitOutput(
+  const parsed = parseLanydReadinessWaitOutput(
     target.host,
-    await execOrcadRemote(
+    await execLanydRemote(
       target,
-      readOrcadReadinessNowCommand(target.host, target.remoteInstallDir)
+      readLanydReadinessNowCommand(target.host, target.remoteInstallDir)
     )
   )
   return parsed.state === 'ready' ? parsed.readiness : null
 }
 
-export async function readActiveManagedOrcadReadiness(input: {
-  target: OrcadHostTarget
-  connection: OrcadHostTransport
+export async function readActiveManagedLanydReadiness(input: {
+  target: LanydHostTarget
+  connection: LanydHostTransport
 }): Promise<ServeReadiness | null> {
-  const context = await resolveOrcadRemoteContext(input.target, input.connection)
+  const context = await resolveLanydRemoteContext(input.target, input.connection)
   const active = context.activationRecord.active
   if (!active) {
     return null
   }
-  return readManagedOrcadSlotReadiness({
+  return readManagedLanydSlotReadiness({
     conn: context.connection,
     host: context.host,
     remoteHome: context.remoteHome,
-    remoteInstallDir: managedOrcadInstallDir(context, active)
+    remoteInstallDir: managedLanydInstallDir(context, active)
   })
 }
 
 async function readActiveSlotBoundPort(
-  input: OrcadTunnelPortInput,
+  input: LanydTunnelPortInput,
   options?: { refreshSshAuthSock?: boolean }
 ): Promise<number | null> {
-  if (!input.environment.orcadDeployment) {
+  if (!input.environment.lanydDeployment) {
     return null
   }
-  const context = await resolveOrcadRemoteContext(input.target, input.connection)
+  const context = await resolveLanydRemoteContext(input.target, input.connection)
   if (options?.refreshSshAuthSock) {
-    await refreshManagedOrcadSshAuthSock(context)
+    await refreshManagedLanydSshAuthSock(context)
   }
   const active = context.activationRecord.active
   if (!active) {
     return null
   }
-  const remoteInstallDir = managedOrcadInstallDir(context, active)
+  const remoteInstallDir = managedLanydInstallDir(context, active)
   // Prefer the active slot's live runtime metadata so a restarted server or stale readiness never pins an obsolete port.
   try {
     const livePort = await readLiveRuntimeMetadataPort(context, remoteInstallDir)
@@ -167,16 +167,16 @@ async function readActiveSlotBoundPort(
   } catch {
     // Fall back to the slot readiness file when live metadata probing fails.
   }
-  const readiness = await readManagedOrcadSlotReadiness({
+  const readiness = await readManagedLanydSlotReadiness({
     conn: context.connection,
     host: context.host,
     remoteHome: context.remoteHome,
     remoteInstallDir
   })
-  return readiness ? orcadBoundPort(readiness) : null
+  return readiness ? lanydBoundPort(readiness) : null
 }
 
-export async function resolveManagedOrcadTunnelPort(input: OrcadTunnelPortInput): Promise<number> {
+export async function resolveManagedLanydTunnelPort(input: LanydTunnelPortInput): Promise<number> {
   const access = getRuntimeSshAccess(input.environment)
   if (!access) {
     throw new Error('Managed lanyd environment is missing its SSH tunnel dependency.')
@@ -194,8 +194,8 @@ export async function resolveManagedOrcadTunnelPort(input: OrcadTunnelPortInput)
 }
 
 /** Missing or unreadable published ports never justify moving an existing tunnel. */
-export async function readManagedOrcadPublishedPort(
-  input: OrcadTunnelPortInput
+export async function readManagedLanydPublishedPort(
+  input: LanydTunnelPortInput
 ): Promise<number | null> {
   try {
     return await readActiveSlotBoundPort(input)
@@ -205,14 +205,14 @@ export async function readManagedOrcadPublishedPort(
 }
 
 /** The server key the active slot offers to new pairings; null when unpublished or unreadable. */
-export async function readManagedOrcadPublishedKey(
-  input: OrcadTunnelPortInput
+export async function readManagedLanydPublishedKey(
+  input: LanydTunnelPortInput
 ): Promise<string | null> {
-  if (!input.environment.orcadDeployment) {
+  if (!input.environment.lanydDeployment) {
     return null
   }
   try {
-    const readiness = await readActiveManagedOrcadReadiness(input)
+    const readiness = await readActiveManagedLanydReadiness(input)
     return readiness?.pairing.available
       ? (parsePairingCode(readiness.pairing.url)?.publicKeyB64 ?? null)
       : null

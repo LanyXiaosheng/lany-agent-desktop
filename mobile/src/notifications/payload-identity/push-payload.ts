@@ -1,5 +1,5 @@
 // APNs nests custom fields under lany; FCM data is flat/string-valued. Read both and coerce numeric fields.
-export type OrcaPushPayload = {
+export type LanyPushPayload = {
   readonly kind?: 'alert' | 'dismiss'
   readonly hostFingerprint: string
   readonly notificationId?: string
@@ -21,7 +21,7 @@ function readSeq(value: unknown): number | undefined {
   return Number.isFinite(raw) ? raw : undefined
 }
 
-export function readOrcaPushPayload(data: unknown): OrcaPushPayload | null {
+export function readLanyPushPayload(data: unknown): LanyPushPayload | null {
   if (!data || typeof data !== 'object') {
     return null
   }

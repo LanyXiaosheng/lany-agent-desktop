@@ -3,43 +3,43 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type {
-  OrcaCloudSignInProgress,
-  OrcaProfileAuthStatus,
-  OrcaProfileSummary,
-  SwitchOrcaProfileResult,
-  TransferOrcaProfileProjectArgs,
-  TransferOrcaProfileProjectResult
+  LanyCloudSignInProgress,
+  LanyProfileAuthStatus,
+  LanyProfileSummary,
+  SwitchLanyProfileResult,
+  TransferLanyProfileProjectArgs,
+  TransferLanyProfileProjectResult
 } from '../../../../../shared/lany-profiles/lany-profiles'
 import type { AppState } from '../../types'
 import { deferAsyncActions } from '../../lazy-async-slice-actions'
-import type { OrcaProfilesAuthActions } from './lany-profiles-auth-actions'
+import type { LanyProfilesAuthActions } from './lany-profiles-auth-actions'
 
-export type OrcaProfilesSlice = OrcaProfilesAuthActions & {
-  orcaProfiles: OrcaProfileSummary[]
-  activeOrcaProfileId: string | null
-  orcaProfileAuthStatus: OrcaProfileAuthStatus | null
-  orcaProfileAuthStatusError: string | null
-  orcaProfileAuthStatusLoading: boolean
-  orcaProfileSignInProgress: OrcaCloudSignInProgress | null
-  orcaProfilesMultiProfileUi: boolean
-  orcaProfilesLoading: boolean
-  orcaProfileSwitching: boolean
-  fetchOrcaProfiles: () => Promise<void>
-  fetchOrcaProfileAuthStatus: (
+export type LanyProfilesSlice = LanyProfilesAuthActions & {
+  lanyProfiles: LanyProfileSummary[]
+  activeLanyProfileId: string | null
+  lanyProfileAuthStatus: LanyProfileAuthStatus | null
+  lanyProfileAuthStatusError: string | null
+  lanyProfileAuthStatusLoading: boolean
+  lanyProfileSignInProgress: LanyCloudSignInProgress | null
+  lanyProfilesMultiProfileUi: boolean
+  lanyProfilesLoading: boolean
+  lanyProfileSwitching: boolean
+  fetchLanyProfiles: () => Promise<void>
+  fetchLanyProfileAuthStatus: (
     reason?: 'initial' | 'retry' | 'refresh' | 'mount'
-  ) => Promise<OrcaProfileAuthStatus | null>
-  createLocalOrcaProfile: (name?: string) => Promise<OrcaProfileSummary | null>
-  switchOrcaProfile: (profileId: string) => Promise<SwitchOrcaProfileResult | null>
-  transferOrcaProfileProject: (
-    args: TransferOrcaProfileProjectArgs
-  ) => Promise<TransferOrcaProfileProjectResult | null>
+  ) => Promise<LanyProfileAuthStatus | null>
+  createLocalLanyProfile: (name?: string) => Promise<LanyProfileSummary | null>
+  switchLanyProfile: (profileId: string) => Promise<SwitchLanyProfileResult | null>
+  transferLanyProfileProject: (
+    args: TransferLanyProfileProjectArgs
+  ) => Promise<TransferLanyProfileProjectResult | null>
 }
 
 function formatAuthStatusError(err: unknown): string {
   return (
     readIpcErrorDetail(err) ??
     translate(
-      'auto.store.slices.orca.profiles.authStatusFailed',
+      'auto.store.slices.lany.profiles.authStatusFailed',
       'Could not verify your organization sign-in status.'
     )
   )
@@ -49,7 +49,7 @@ function formatAuthStatusError(err: unknown): string {
 function authActionLoadFailure(error: unknown): null {
   console.error('Failed to load Lany Agent profile auth actions:', error)
   toast.error(
-    translate('auto.store.slices.orca.profiles.33290e88ed', 'Failed to connect profile'),
+    translate('auto.store.slices.lany.profiles.33290e88ed', 'Failed to connect profile'),
     {
       description: readIpcErrorDetail(error) ?? String(error)
     }
@@ -64,105 +64,105 @@ const createAuthStatusReader: StateCreator<
   AppState,
   [],
   [],
-  OrcaProfilesSlice['fetchOrcaProfileAuthStatus']
+  LanyProfilesSlice['fetchLanyProfileAuthStatus']
 > = (set, get) => {
-  let pending: Promise<OrcaProfileAuthStatus | null> | null = null
+  let pending: Promise<LanyProfileAuthStatus | null> | null = null
   let readAt = Number.NEGATIVE_INFINITY
 
   return (reason = 'refresh') => {
-    const { orcaProfileAuthStatus, orcaProfileAuthStatusError } = get()
-    if (reason === 'initial' && (orcaProfileAuthStatus || orcaProfileAuthStatusError)) {
-      return Promise.resolve(orcaProfileAuthStatus)
+    const { lanyProfileAuthStatus, lanyProfileAuthStatusError } = get()
+    if (reason === 'initial' && (lanyProfileAuthStatus || lanyProfileAuthStatusError)) {
+      return Promise.resolve(lanyProfileAuthStatus)
     }
     if (
       reason === 'mount' &&
-      orcaProfileAuthStatus &&
-      !orcaProfileAuthStatusError &&
+      lanyProfileAuthStatus &&
+      !lanyProfileAuthStatusError &&
       Date.now() - readAt < MOUNT_READ_FRESH_MS
     ) {
-      return Promise.resolve(orcaProfileAuthStatus)
+      return Promise.resolve(lanyProfileAuthStatus)
     }
     // Gate mounts and retries share a read. An auth-change notification needs a fresh snapshot.
     if (pending && reason !== 'refresh') {
       return pending
     }
     const request = Promise.resolve()
-      .then(() => window.api.orcaProfiles.authStatus())
+      .then(() => window.api.lanyProfiles.authStatus())
       .then((status) => {
         if (pending === request) {
           readAt = Date.now()
-          set({ orcaProfileAuthStatus: status, orcaProfileAuthStatusError: null })
+          set({ lanyProfileAuthStatus: status, lanyProfileAuthStatusError: null })
         }
         return status
       })
       .catch((err: unknown) => {
         if (pending === request) {
           console.error('Failed to fetch Lany Agent profile auth status:', err)
-          set({ orcaProfileAuthStatusError: formatAuthStatusError(err) })
+          set({ lanyProfileAuthStatusError: formatAuthStatusError(err) })
         }
         return null
       })
       .finally(() => {
         if (pending === request) {
           pending = null
-          set({ orcaProfileAuthStatusLoading: false })
+          set({ lanyProfileAuthStatusLoading: false })
         }
       })
     pending = request
-    set({ orcaProfileAuthStatusLoading: true })
+    set({ lanyProfileAuthStatusLoading: true })
     return request
   }
 }
 
-export const createOrcaProfilesSlice: StateCreator<AppState, [], [], OrcaProfilesSlice> = (
+export const createLanyProfilesSlice: StateCreator<AppState, [], [], LanyProfilesSlice> = (
   set,
   get,
   api
 ) => ({
-  orcaProfiles: [],
-  activeOrcaProfileId: null,
-  orcaProfileAuthStatus: null,
-  orcaProfileAuthStatusError: null,
-  orcaProfileAuthStatusLoading: false,
-  orcaProfileSignInProgress: null,
-  orcaProfilesMultiProfileUi: false,
-  orcaProfilesLoading: false,
-  orcaProfileSwitching: false,
+  lanyProfiles: [],
+  activeLanyProfileId: null,
+  lanyProfileAuthStatus: null,
+  lanyProfileAuthStatusError: null,
+  lanyProfileAuthStatusLoading: false,
+  lanyProfileSignInProgress: null,
+  lanyProfilesMultiProfileUi: false,
+  lanyProfilesLoading: false,
+  lanyProfileSwitching: false,
 
-  fetchOrcaProfiles: async () => {
-    set({ orcaProfilesLoading: true })
+  fetchLanyProfiles: async () => {
+    set({ lanyProfilesLoading: true })
     try {
       const [state] = await Promise.all([
-        window.api.orcaProfiles.list(),
-        get().fetchOrcaProfileAuthStatus('initial')
+        window.api.lanyProfiles.list(),
+        get().fetchLanyProfileAuthStatus('initial')
       ])
       set({
-        activeOrcaProfileId: state.activeProfileId,
-        orcaProfiles: state.profiles,
-        orcaProfilesMultiProfileUi: state.multiProfileUi
+        activeLanyProfileId: state.activeProfileId,
+        lanyProfiles: state.profiles,
+        lanyProfilesMultiProfileUi: state.multiProfileUi
       })
     } catch (err) {
       console.error('Failed to fetch Lany Agent profiles:', err)
     } finally {
-      set({ orcaProfilesLoading: false })
+      set({ lanyProfilesLoading: false })
     }
   },
 
-  fetchOrcaProfileAuthStatus: createAuthStatusReader(set, get, api),
+  fetchLanyProfileAuthStatus: createAuthStatusReader(set, get, api),
 
-  createLocalOrcaProfile: async (name) => {
+  createLocalLanyProfile: async (name) => {
     try {
-      const state = await window.api.orcaProfiles.createLocal({ name })
+      const state = await window.api.lanyProfiles.createLocal({ name })
       set({
-        activeOrcaProfileId: state.activeProfileId,
-        orcaProfiles: state.profiles
+        activeLanyProfileId: state.activeProfileId,
+        lanyProfiles: state.profiles
       })
-      void get().fetchOrcaProfileAuthStatus()
+      void get().fetchLanyProfileAuthStatus()
       return state.profile
     } catch (err) {
       console.error('Failed to create Lany Agent profile:', err)
       toast.error(
-        translate('auto.store.slices.orca.profiles.612f7f6861', 'Failed to create profile'),
+        translate('auto.store.slices.lany.profiles.612f7f6861', 'Failed to create profile'),
         {
           description: readIpcErrorDetail(err) ?? String(err)
         }
@@ -175,41 +175,41 @@ export const createOrcaProfilesSlice: StateCreator<AppState, [], [], OrcaProfile
   ...deferAsyncActions(
     () =>
       import('./lany-profiles-auth-actions').then((m) =>
-        m.createOrcaProfilesAuthActions(set, get, api)
+        m.createLanyProfilesAuthActions(set, get, api)
       ),
     [
-      'createCloudLinkedOrcaProfile',
-      'connectCurrentOrcaProfile',
-      'refreshCurrentOrcaProfileAuth',
-      'signOutCurrentOrcaProfile',
-      'selectOrcaProfileOrg'
+      'createCloudLinkedLanyProfile',
+      'connectCurrentLanyProfile',
+      'refreshCurrentLanyProfileAuth',
+      'signOutCurrentLanyProfile',
+      'selectLanyProfileOrg'
     ],
     {
-      createCloudLinkedOrcaProfile: authActionLoadFailure,
-      connectCurrentOrcaProfile: authActionLoadFailure,
-      refreshCurrentOrcaProfileAuth: authActionLoadFailure,
-      signOutCurrentOrcaProfile: authActionLoadFailure,
-      selectOrcaProfileOrg: authActionLoadFailure
+      createCloudLinkedLanyProfile: authActionLoadFailure,
+      connectCurrentLanyProfile: authActionLoadFailure,
+      refreshCurrentLanyProfileAuth: authActionLoadFailure,
+      signOutCurrentLanyProfile: authActionLoadFailure,
+      selectLanyProfileOrg: authActionLoadFailure
     }
   ),
 
-  switchOrcaProfile: async (profileId) => {
-    if (!profileId || profileId === get().activeOrcaProfileId) {
+  switchLanyProfile: async (profileId) => {
+    if (!profileId || profileId === get().activeLanyProfileId) {
       return { status: 'already-active' }
     }
-    set({ orcaProfileSwitching: true })
+    set({ lanyProfileSwitching: true })
     try {
-      const result = await window.api.orcaProfiles.switchProfile({ profileId })
+      const result = await window.api.lanyProfiles.switchProfile({ profileId })
       if (result?.status !== 'relaunching' && result?.status !== 'relaunch-failed') {
         // Only a committed switch locks the switcher; stale already-active answers must unlock it.
-        set({ orcaProfileSwitching: false })
+        set({ lanyProfileSwitching: false })
       }
       return result
     } catch (err) {
       console.error('Failed to switch Lany Agent profile:', err)
-      set({ orcaProfileSwitching: false })
+      set({ lanyProfileSwitching: false })
       toast.error(
-        translate('auto.store.slices.orca.profiles.7d4bc516ee', 'Failed to switch profile'),
+        translate('auto.store.slices.lany.profiles.7d4bc516ee', 'Failed to switch profile'),
         {
           description: readIpcErrorDetail(err) ?? String(err)
         }
@@ -218,25 +218,25 @@ export const createOrcaProfilesSlice: StateCreator<AppState, [], [], OrcaProfile
     }
   },
 
-  transferOrcaProfileProject: async (args) => {
+  transferLanyProfileProject: async (args) => {
     try {
-      const result = await window.api.orcaProfiles.transferProject(args)
+      const result = await window.api.lanyProfiles.transferProject(args)
       if (result.status === 'duplicate-target') {
         toast.error(
           translate(
-            'auto.store.slices.orca.profiles.f518e89aa5',
+            'auto.store.slices.lany.profiles.f518e89aa5',
             'Project already exists in that profile'
           )
         )
       }
       if (result.status === 'transferred' && result.appExit) {
-        set({ orcaProfileSwitching: true })
+        set({ lanyProfileSwitching: true })
       }
       return result
     } catch (err) {
       console.error('Failed to transfer Lany Agent profile project:', err)
       toast.error(
-        translate('auto.store.slices.orca.profiles.f03ae7f27b', 'Failed to transfer project'),
+        translate('auto.store.slices.lany.profiles.f03ae7f27b', 'Failed to transfer project'),
         {
           description: readIpcErrorDetail(err) ?? String(err)
         }

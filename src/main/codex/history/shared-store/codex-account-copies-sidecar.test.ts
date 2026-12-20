@@ -38,7 +38,7 @@ function put(path: string, content: string): string {
 
 describe('codex account copies sidecar link safety', () => {
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'orca-codex-copies-sidecar-'))
+    root = mkdtempSync(join(tmpdir(), 'lany-codex-copies-sidecar-'))
     home = join(root, 'codex-accounts', 'acct-1', 'home')
     store = join(root, 'codex')
     mkdirSync(home, { recursive: true })
@@ -56,10 +56,10 @@ describe('codex account copies sidecar link safety', () => {
     const keptTarget = put(join(root, 'outside-kept.txt'), '{"version":2,"differs":{"x":"y"}}\n')
     const oversizedTarget = put(join(root, 'outside-oversized.txt'), '["big.jsonl"]\n')
 
-    symlinkSync(quietTarget, join(home, '.orca-history-copies-quiet'))
-    symlinkSync(addedTarget, join(home, '.orca-history-copies-kept.added.jsonl'))
+    symlinkSync(quietTarget, join(home, '.lany-history-copies-quiet'))
+    symlinkSync(addedTarget, join(home, '.lany-history-copies-kept.added.jsonl'))
     symlinkSync(keptTarget, join(home, '.lany-history-copies-kept.json'))
-    symlinkSync(oversizedTarget, join(home, '.orca-history-copies-oversized.json'))
+    symlinkSync(oversizedTarget, join(home, '.lany-history-copies-oversized.json'))
 
     expect(skipQuietHome(home)).toBe(false)
     expect(readKeptCopies(home)).toEqual({ differs: {}, oversized: [] })
@@ -83,12 +83,12 @@ describe('codex account copies sidecar link safety', () => {
     expect(readFileSync(addedTarget, 'utf8')).toBe('["a","k"]\n')
     expect(readFileSync(keptTarget, 'utf8')).toBe('{"version":2,"differs":{"x":"y"}}\n')
     expect(readFileSync(oversizedTarget, 'utf8')).toBe('["big.jsonl"]\n')
-    expect(lstatSync(join(home, '.orca-history-copies-quiet')).isSymbolicLink()).toBe(true)
-    expect(lstatSync(join(home, '.orca-history-copies-kept.added.jsonl')).isSymbolicLink()).toBe(
+    expect(lstatSync(join(home, '.lany-history-copies-quiet')).isSymbolicLink()).toBe(true)
+    expect(lstatSync(join(home, '.lany-history-copies-kept.added.jsonl')).isSymbolicLink()).toBe(
       true
     )
     expect(lstatSync(join(home, '.lany-history-copies-kept.json')).isSymbolicLink()).toBe(true)
-    expect(lstatSync(join(home, '.orca-history-copies-oversized.json')).isSymbolicLink()).toBe(true)
+    expect(lstatSync(join(home, '.lany-history-copies-oversized.json')).isSymbolicLink()).toBe(true)
   })
 
   it('refuses hard-link aliases at sidecar dotfiles without modifying targets', () => {
@@ -97,10 +97,10 @@ describe('codex account copies sidecar link safety', () => {
     const keptTarget = put(join(root, 'hard-kept.txt'), '{"version":2,"differs":{"x":"y"}}\n')
     const oversizedTarget = put(join(root, 'hard-oversized.txt'), '["big.jsonl"]\n')
 
-    linkSync(quietTarget, join(home, '.orca-history-copies-quiet'))
-    linkSync(addedTarget, join(home, '.orca-history-copies-kept.added.jsonl'))
+    linkSync(quietTarget, join(home, '.lany-history-copies-quiet'))
+    linkSync(addedTarget, join(home, '.lany-history-copies-kept.added.jsonl'))
     linkSync(keptTarget, join(home, '.lany-history-copies-kept.json'))
-    linkSync(oversizedTarget, join(home, '.orca-history-copies-oversized.json'))
+    linkSync(oversizedTarget, join(home, '.lany-history-copies-oversized.json'))
 
     expect(skipQuietHome(home)).toBe(false)
     expect(readKeptCopies(home)).toEqual({ differs: {}, oversized: [] })
@@ -154,7 +154,7 @@ describe('codex account copies sidecar link safety', () => {
     expect(readSidecarFile(exact, 3)).toBeNull()
 
     if (process.platform !== 'win32') {
-      const fifo = join(home, '.orca-history-copies-kept.added.jsonl')
+      const fifo = join(home, '.lany-history-copies-kept.added.jsonl')
       execFileSync('mkfifo', [fifo])
       expect(readSidecarFile(fifo, 1024)).toBeNull()
       expect(appendSidecarFile(fifo, 'line\n')).toBe(false)

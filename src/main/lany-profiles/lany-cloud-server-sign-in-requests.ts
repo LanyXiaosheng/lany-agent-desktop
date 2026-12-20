@@ -1,6 +1,6 @@
 import { mainSessionFetch } from '../network/main-session-fetch'
-import type { OrcaAccountMachinePlatform } from '../../shared/lany-account-server-sign-in'
-import type { OrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
+import type { LanyAccountMachinePlatform } from '../../shared/lany-account-server-sign-in'
+import type { LanyCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
 
 const REQUEST_TIMEOUT_MS = 15_000
 const USER_CODE_PATTERN = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/
@@ -15,7 +15,7 @@ export type ServerSignInRequestBody = {
   nonce: string
   scope: string
   machineLabel: string
-  machinePlatform: OrcaAccountMachinePlatform
+  machinePlatform: LanyAccountMachinePlatform
   localProfileId: string
 }
 
@@ -54,7 +54,7 @@ export class ServerSignInRequestUnsupportedError extends Error {
 }
 
 export async function startServerSignInRequest(
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
+  config: Pick<LanyCloudAuthConfig, 'apiBaseUrl'>,
   body: ServerSignInRequestBody,
   signal: AbortSignal,
   move?: ServerSignInMoveContext
@@ -79,7 +79,7 @@ export async function startServerSignInRequest(
 }
 
 export async function pollServerSignInRequest(
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
+  config: Pick<LanyCloudAuthConfig, 'apiBaseUrl'>,
   request: Pick<ServerSignInRequest, 'requestId' | 'claimToken'>,
   signal: AbortSignal
 ): Promise<ServerSignInPollResult> {
@@ -105,7 +105,7 @@ export async function pollServerSignInRequest(
  * so. Best effort: an older cloud without the route, or no network, leaves the request to expire.
  */
 export async function closeServerSignInRequest(
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
+  config: Pick<LanyCloudAuthConfig, 'apiBaseUrl'>,
   request: Pick<ServerSignInRequest, 'requestId' | 'claimToken'>
 ): Promise<void> {
   await post(
@@ -117,7 +117,7 @@ export async function closeServerSignInRequest(
 }
 
 async function post(
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
+  config: Pick<LanyCloudAuthConfig, 'apiBaseUrl'>,
   path: string,
   body: unknown,
   signal: AbortSignal

@@ -10,7 +10,7 @@ import {
   BrowserTunnelDestinationBlockedError,
   browserTunnelTargetBlockReason,
   createBrowserTunnelGuardedLookup,
-  reserveBrowserTunnelOrcaListenerPort
+  reserveBrowserTunnelLanyListenerPort
 } from './browser-network-tunnel-destination-policy'
 import type { BrowserNetworkTunnelSocket } from './browser-network-tunnel-stream-state'
 
@@ -53,7 +53,7 @@ describe('browser tunnel destination policy', () => {
   })
 
   it("blocks only the host's own reserved Lany Agent listener ports, and only while reserved", () => {
-    const release = reserveBrowserTunnelOrcaListenerPort(6768)
+    const release = reserveBrowserTunnelLanyListenerPort(6768)
     cleanups.push(release)
 
     for (const host of [
@@ -70,7 +70,7 @@ describe('browser tunnel destination policy', () => {
       '[::1]',
       '[::ffff:127.0.0.1]'
     ]) {
-      expect(browserTunnelTargetBlockReason(host, 6768)).toBe('orca_listener')
+      expect(browserTunnelTargetBlockReason(host, 6768)).toBe('lany_listener')
     }
     expect(browserTunnelTargetBlockReason('127.0.0.1', 6769)).toBeNull()
     expect(browserTunnelTargetBlockReason('203.0.113.9', 6768)).toBeNull()
@@ -113,7 +113,7 @@ describe('browser tunnel destination policy', () => {
 describe('remote (SSH/WSL) browser tunnel routes', () => {
   it("refuse the remote machine's metadata but keep its loopback and Lany Agent-port-numbered servers", () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    cleanups.push(reserveBrowserTunnelOrcaListenerPort(6768))
+    cleanups.push(reserveBrowserTunnelLanyListenerPort(6768))
     const dialed: string[] = []
     const connect = guardRemoteBrowserNetworkConnect((target) => {
       dialed.push(`${target.host}:${target.port}`)
@@ -187,13 +187,13 @@ describe('native browser tunnel dial', () => {
 
   it('restores unrestricted dialing when the host opts out', async () => {
     const port = await startServer()
-    cleanups.push(reserveBrowserTunnelOrcaListenerPort(port))
+    cleanups.push(reserveBrowserTunnelLanyListenerPort(port))
 
     await expect(
       outcome(
         connectNativeBrowserNetworkTarget(
           { host: '127.0.0.1', port },
-          { ORCA_BROWSER_TUNNEL_ALLOW_ALL_DESTINATIONS: '1' }
+          { LANY_BROWSER_TUNNEL_ALLOW_ALL_DESTINATIONS: '1' }
         )
       )
     ).resolves.toBe('connected')

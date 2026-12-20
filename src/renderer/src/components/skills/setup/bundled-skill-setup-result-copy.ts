@@ -59,7 +59,7 @@ export function bundledSkillSetupAttentionMessage(plan: BundledSkillPlan): strin
       )
     case 'edited':
       return translate(
-        'auto.components.settings.bundledSkillSetupCopy.attentionDiffersFromOrca',
+        'auto.components.settings.bundledSkillSetupCopy.attentionDiffersFromLany',
         "Needs attention · This copy differs from Lany Agent's"
       )
     case 'other':

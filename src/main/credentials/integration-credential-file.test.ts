@@ -14,7 +14,7 @@ import {
   DesktopSecretsSealParamsSchema,
   DesktopSecretsUnsealParamsSchema
 } from '../../shared/backend/desktop-secrets-contract'
-import { createOrcadSecretStore } from '../lanyd/credentials/lanyd-secret-store'
+import { createLanydSecretStore } from '../lanyd/credentials/lanyd-secret-store'
 import {
   CredentialDecryptionError,
   readStoredCredentialToken,
@@ -27,16 +27,16 @@ describe('integration-credential-file async secret sealing', () => {
   let syncStore: SecretStore
 
   beforeEach(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-integration-cred-'))
-    const orcadStore = createOrcadSecretStore()
-    await orcadStore.prepare({
+    dir = mkdtempSync(join(tmpdir(), 'lany-integration-cred-'))
+    const lanydStore = createLanydSecretStore()
+    await lanydStore.prepare({
       keyDir: dir,
       platform: 'linux',
       env: {},
       legacyKeyring: null,
       machineIdentity: () => '0123456789abcdef0123456789abcdef'
     })
-    syncStore = orcadStore
+    syncStore = lanydStore
   })
 
   afterEach(() => {

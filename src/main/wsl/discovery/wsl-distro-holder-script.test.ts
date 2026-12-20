@@ -4,8 +4,8 @@ import { tmpdir, userInfo } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
-  ORCAD_WSL_HOLDER_BLOCKED_FILENAME,
-  ORCAD_WSL_HOLDER_RELEASE_FILENAME
+  LANYD_WSL_HOLDER_BLOCKED_FILENAME,
+  LANYD_WSL_HOLDER_RELEASE_FILENAME
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
 import { buildWslDistroHolderScript, WSL_DISTRO_HOLDER_MARKER } from './wsl-distro-holder-command'
 
@@ -21,7 +21,7 @@ const POLL_SECONDS = 0.1
 const RELEASE_BOUND_MS = 15_000
 
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'orca-holder-script-'))
+  home = mkdtempSync(join(tmpdir(), 'lany-holder-script-'))
   mkdirSync(join(home, '.lany'))
   proc = join(home, 'proc')
   mkdirSync(proc)
@@ -46,7 +46,7 @@ function fakeProcess(pid: number, fields: { name: string; ppid?: number; uid?: n
   )
 }
 
-const blockedPath = (): string => join(home, '.lany', ORCAD_WSL_HOLDER_BLOCKED_FILENAME)
+const blockedPath = (): string => join(home, '.lany', LANYD_WSL_HOLDER_BLOCKED_FILENAME)
 const readBlocked = (): string =>
   existsSync(blockedPath()) ? readFileSync(blockedPath(), 'utf8') : ''
 
@@ -67,7 +67,7 @@ async function holderWithRequest(): Promise<{ exited: Promise<number | null> }> 
   await expect.poll(() => existsSync(started), { timeout: RELEASE_BOUND_MS }).toBe(false)
   const lanyd = spawn('/bin/sh', ['-c', 'exit 0'], { stdio: 'ignore' })
   await new Promise((resolve) => lanyd.once('exit', resolve))
-  writeFileSync(join(home, '.lany', ORCAD_WSL_HOLDER_RELEASE_FILENAME), `${lanyd.pid}\n`)
+  writeFileSync(join(home, '.lany', LANYD_WSL_HOLDER_RELEASE_FILENAME), `${lanyd.pid}\n`)
   return { exited }
 }
 

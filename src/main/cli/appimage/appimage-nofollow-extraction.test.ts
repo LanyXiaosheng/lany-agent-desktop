@@ -77,7 +77,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
   const tempDirs: string[] = []
 
   function makeTempDir(): string {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-appimage-nofollow-'))
+    const dir = mkdtempSync(join(tmpdir(), 'lany-appimage-nofollow-'))
     tempDirs.push(dir)
     return dir
   }

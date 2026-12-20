@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
-import { signedInOrcaAccount } from './signed-in-lany-account'
+import { signedInLanyAccount } from './signed-in-lany-account'
 import type { BotSlackResult } from '../../../shared/connector-bot-slack-contract'
 import {
   CONNECTOR_CONNECT_SOURCES,
@@ -128,9 +128,9 @@ function watchSignedInAccount(): void {
     return
   }
   watching = true
-  shownAccount = signedInOrcaAccount()
+  shownAccount = signedInLanyAccount()
   useAppStore.subscribe(() => {
-    const account = signedInOrcaAccount()
+    const account = signedInLanyAccount()
     if (account === shownAccount) {
       return
     }

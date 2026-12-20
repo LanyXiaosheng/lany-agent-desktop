@@ -1,12 +1,12 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { requireLoadedBotSubsystems } from '../runtime/construction/bot-subsystems-slot'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import type { BackendServiceCleanup } from '../backend/service-composition'
 
 /** lanyd's connector, as its own Lany Agent account and install id; installed before RPC admits a sign-in. */
-export function installOrcadConnector(
-  runtime: OrcaRuntimeService,
+export function installLanydConnector(
+  runtime: LanyRuntimeService,
   store: Store,
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 ): { connect: () => void } {

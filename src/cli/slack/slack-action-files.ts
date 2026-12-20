@@ -29,7 +29,7 @@ type Fetch = typeof fetch
 
 // A forwarded shell's files are on another machine, out of this process's reach; a WSL shell's are here.
 export function refuseForwardedShell(): void {
-  if (process.env.ORCA_CLI_CWD && !getWslCallerDistro()) {
+  if (process.env.LANY_CLI_CWD && !getWslCallerDistro()) {
     throw new RuntimeClientError(
       'invalid_environment',
       "This shell forwards lany to another machine, whose files this command can't reach. Run it from a shell on the machine that has them."
@@ -223,7 +223,7 @@ async function streamDownload(
       await response.body.cancel().catch(() => {})
       throw brokeOff(file.name, written)
     }
-    const total = Number(response.headers.get('x-orca-file-size') ?? Number.NaN)
+    const total = Number(response.headers.get('x-lany-file-size') ?? Number.NaN)
     if (Number.isSafeInteger(total)) {
       expected = total
     }

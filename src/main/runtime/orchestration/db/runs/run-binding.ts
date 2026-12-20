@@ -3,7 +3,7 @@ import { OrchestrationError } from '../../orchestration-error'
 import { LEGACY_CONTRACT_VERSION } from '../contract-constants'
 import { isEquivalentPaneKey } from '../pane-key-match'
 import type { OrchestrationDb } from '../orchestration-db'
-import type { OrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address'
+import type { LanySessionId } from '../../../../../shared/agent-session/identity/lany-session-address'
 import { findCallerWorkerDispatches, workerRunBindingRefusal } from './worker-run-binding'
 import { repointUnreadRunMail } from './run-coordinator-handover'
 import { noteRunQuestionTakers } from '../questions/run-question-takers'
@@ -19,8 +19,8 @@ export function bindRun(
     runId: string
     coordinatorHandle: string | null
     coordinatorPaneKey: string | null
-    /** The coordinator's bare Lany Agent session id when it is a structured session; see orca-session-address. */
-    coordinatorOrcaSessionId?: OrcaSessionId | null
+    /** The coordinator's bare Lany Agent session id when it is a structured session; see lany-session-address. */
+    coordinatorLanySessionId?: LanySessionId | null
     takeoverLegacy?: boolean
     legacyCoordinatorAuthority?: {
       runId: string
@@ -34,7 +34,7 @@ export function bindRun(
   const coordinator = {
     terminalHandle: params.coordinatorHandle,
     paneKey: params.coordinatorPaneKey,
-    orcaSessionId: params.coordinatorOrcaSessionId ?? null
+    lanySessionId: params.coordinatorLanySessionId ?? null
   }
   // Why: the mailboxes this call actually changed; a call that changed none notifies no one.
   const changed = new Set<string>()
@@ -42,7 +42,7 @@ export function bindRun(
   let coordinatorBound = false
   let rebound = false
   // Chats whose Other chats rows count workers on the Runs this call rebinds or unbinds.
-  const coordinatorSources = new Set<OrcaSessionId>()
+  const coordinatorSources = new Set<LanySessionId>()
   const runMailbox = `run:${params.runId}`
   this.db.exec('BEGIN IMMEDIATE')
   try {
@@ -53,8 +53,8 @@ export function bindRun(
     }
     const sameBinding = runBoundToCoordinator(run, coordinator)
     const previous = runCoordinatorKey(run)
-    if (previous.orcaSessionId !== coordinator.orcaSessionId) {
-      for (const source of [previous.orcaSessionId, coordinator.orcaSessionId]) {
+    if (previous.lanySessionId !== coordinator.lanySessionId) {
+      for (const source of [previous.lanySessionId, coordinator.lanySessionId]) {
         if (source !== null) {
           coordinatorSources.add(source)
         }
@@ -170,8 +170,8 @@ export function bindRun(
     for (const address of unbound) {
       changed.add(address)
     }
-    if (unbound.length > 0 && coordinator.orcaSessionId !== null) {
-      coordinatorSources.add(coordinator.orcaSessionId)
+    if (unbound.length > 0 && coordinator.lanySessionId !== null) {
+      coordinatorSources.add(coordinator.lanySessionId)
     }
     for (const address of new Set([mailboxAddressOf(previous), mailboxAddressOf(coordinator)])) {
       if (address === null) {
@@ -201,8 +201,8 @@ export function bindRun(
       this.db
         .prepare(
           `UPDATE runs
-           SET coordinator_handle = ?, coordinator_pane_key = ?, coordinator_orca_session_id = ?,
-               coordinator_orca_session_id_generation = consumer_generation + 1,
+           SET coordinator_handle = ?, coordinator_pane_key = ?, coordinator_lany_session_id = ?,
+               coordinator_lany_session_id_generation = consumer_generation + 1,
                consumer_generation = consumer_generation + 1,
                updated_at = datetime('now')
            WHERE id = ?`
@@ -210,7 +210,7 @@ export function bindRun(
         .run(
           coordinator.terminalHandle,
           coordinator.paneKey,
-          coordinator.orcaSessionId,
+          coordinator.lanySessionId,
           params.runId
         )
       changed.add(runMailbox)
@@ -218,10 +218,10 @@ export function bindRun(
       coordinatorBound =
         coordinator.terminalHandle !== null ||
         coordinator.paneKey !== null ||
-        coordinator.orcaSessionId !== null
+        coordinator.lanySessionId !== null
       this.fenceUnacknowledgedMailboxDeliveries(`run:${params.runId}`)
       if (
-        previous.orcaSessionId !== coordinator.orcaSessionId ||
+        previous.lanySessionId !== coordinator.lanySessionId ||
         previous.terminalHandle !== coordinator.terminalHandle
       ) {
         // A pointer the old coordinator was handed points the new one at nothing.
@@ -231,17 +231,17 @@ export function bindRun(
         this.promoteLegacyCoordinatorMailForTakeover(params.runId, retainedCoordinatorHandle)
         movedLegacyMail = true
       }
-    } else if (previous.orcaSessionId !== coordinator.orcaSessionId) {
+    } else if (previous.lanySessionId !== coordinator.lanySessionId) {
       // Same consumer: backfill the session id omitted by an older writer.
       changed.add(runMailbox)
-      coordinatorBound = coordinator.orcaSessionId !== null
+      coordinatorBound = coordinator.lanySessionId !== null
       this.db
         .prepare(
-          `UPDATE runs SET coordinator_orca_session_id = ?,
-             coordinator_orca_session_id_generation = consumer_generation
+          `UPDATE runs SET coordinator_lany_session_id = ?,
+             coordinator_lany_session_id_generation = consumer_generation
            WHERE id = ?`
         )
-        .run(coordinator.orcaSessionId, params.runId)
+        .run(coordinator.lanySessionId, params.runId)
     }
     this.db.exec('COMMIT')
   } catch (error) {

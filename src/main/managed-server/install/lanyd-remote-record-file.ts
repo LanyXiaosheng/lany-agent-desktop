@@ -2,42 +2,42 @@
 import { randomUUID } from 'node:crypto'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { removeRemoteFileCommand } from '../../ssh/remote-exec/ssh-remote-commands'
-import { execOrcadRemote, type OrcadRemoteExecTarget } from './lanyd-remote-runtime-control'
+import { execLanydRemote, type LanydRemoteExecTarget } from './lanyd-remote-runtime-control'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  orcadRemoteBaseDir,
-  orcadWindowsHostOpCommand,
-  readOrcadWindowsEncodedAnswer
+  lanydRemoteBaseDir,
+  lanydWindowsHostOpCommand,
+  readLanydWindowsEncodedAnswer
 } from './lanyd-remote-windows-node'
 import {
-  ORCAD_RECORD_ABSENT_MARKER as ABSENT_MARKER,
-  ORCAD_RECORD_PRESENT_MARKER as PRESENT_MARKER
+  LANYD_RECORD_ABSENT_MARKER as ABSENT_MARKER,
+  LANYD_RECORD_PRESENT_MARKER as PRESENT_MARKER
 } from '../host-state/lanyd-windows-host-script'
 
 /** Callers validate the schema of present records. */
-type OrcadRemoteRecordRead = { state: 'absent' } | { state: 'present'; raw: string }
+type LanydRemoteRecordRead = { state: 'absent' } | { state: 'present'; raw: string }
 
-function windowsBaseDir(target: OrcadRemoteExecTarget): string {
+function windowsBaseDir(target: LanydRemoteExecTarget): string {
   if (!target.remoteHome) {
     throw new Error(
       'lanyd host records on Windows need the remote home to find the pinned node.exe'
     )
   }
-  return orcadRemoteBaseDir(target.host, target.remoteHome)
+  return lanydRemoteBaseDir(target.host, target.remoteHome)
 }
 
-export async function readBoundedOrcadRemoteRecord(
-  target: OrcadRemoteExecTarget,
+export async function readBoundedLanydRemoteRecord(
+  target: LanydRemoteExecTarget,
   path: string,
   maxBytes: number
-): Promise<OrcadRemoteRecordRead> {
+): Promise<LanydRemoteRecordRead> {
   if (isWindowsRemoteHost(target.host)) {
     return readWindowsRecord(target, path, maxBytes)
   }
   const file = quotePosixShell(path)
   // Explicit markers distinguish absent records from failed reads with empty stdout.
-  const output = await execOrcadRemote(
+  const output = await execLanydRemote(
     target,
     `if [ ! -e ${file} ] && [ ! -L ${file} ]; then printf '%s\\n' ${ABSENT_MARKER}; exit 0; fi; ` +
       `[ -f ${file} ] || exit 65; size=$(wc -c < ${file}) || exit 65; ` +
@@ -56,13 +56,13 @@ export async function readBoundedOrcadRemoteRecord(
 }
 
 async function readWindowsRecord(
-  target: OrcadRemoteExecTarget,
+  target: LanydRemoteExecTarget,
   path: string,
   maxBytes: number
-): Promise<OrcadRemoteRecordRead> {
-  const output = await execOrcadRemote(
+): Promise<LanydRemoteRecordRead> {
+  const output = await execLanydRemote(
     target,
-    orcadWindowsHostOpCommand(target.host, windowsBaseDir(target), 'record-read', [
+    lanydWindowsHostOpCommand(target.host, windowsBaseDir(target), 'record-read', [
       path,
       String(maxBytes)
     ])
@@ -70,15 +70,15 @@ async function readWindowsRecord(
   if (output.split(/\r?\n/u).some((line) => line.trim() === ABSENT_MARKER)) {
     return { state: 'absent' }
   }
-  const raw = readOrcadWindowsEncodedAnswer(output, PRESENT_MARKER)
+  const raw = readLanydWindowsEncodedAnswer(output, PRESENT_MARKER)
   if (raw === null) {
     throw new Error('lanyd host record read returned no verifiable answer')
   }
   return { state: 'present', raw }
 }
 
-export async function writeAtomicOrcadRemoteRecord(
-  target: OrcadRemoteExecTarget,
+export async function writeAtomicLanydRemoteRecord(
+  target: LanydRemoteExecTarget,
   path: string,
   contents: string
 ): Promise<void> {
@@ -90,13 +90,13 @@ export async function writeAtomicOrcadRemoteRecord(
         hostPlatform: target.host,
         signal: target.signal
       })
-      await execOrcadRemote(
+      await execLanydRemote(
         target,
-        orcadWindowsHostOpCommand(target.host, baseDir, 'record-publish', [partialPath, path])
+        lanydWindowsHostOpCommand(target.host, baseDir, 'record-publish', [partialPath, path])
       )
       return
     }
-    await execOrcadRemote(
+    await execLanydRemote(
       target,
       `umask 077; printf %s ${quotePosixShell(contents)} > ${quotePosixShell(partialPath)} && ` +
         `mv -f ${quotePosixShell(partialPath)} ${quotePosixShell(path)}`
@@ -105,9 +105,9 @@ export async function writeAtomicOrcadRemoteRecord(
     // Unconfirmed writes may still be running; preserve their partial file.
     if (!isUnconfirmedSshCommandTermination(error)) {
       const discard = baseDir
-        ? orcadWindowsHostOpCommand(target.host, baseDir, 'remove-file', [partialPath])
+        ? lanydWindowsHostOpCommand(target.host, baseDir, 'remove-file', [partialPath])
         : removeRemoteFileCommand(target.host, partialPath)
-      await execOrcadRemote(target, discard).catch(() => {})
+      await execLanydRemote(target, discard).catch(() => {})
     }
     throw error
   }

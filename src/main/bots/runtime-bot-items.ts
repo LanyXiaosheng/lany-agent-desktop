@@ -1,10 +1,10 @@
 // The runtime's items host, wired to its stores, chat records and bots.
 import type { Bot } from '../../shared/bot-types'
 import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address'
+import { isLanySessionId } from '../../shared/agent-session/identity/lany-session-address'
 import { allLinks } from '../external-conversations/external-conversation-links'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
+import { createCanonicalLanySessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { BotItemsHost, type BotItemsHostDeps } from './bot-items-runtime'
 import { installBotItemSlackQuestionCardsReader } from './bot-item-question-origin-card'
@@ -39,8 +39,8 @@ export function runtimeBotItems(runtime: {
   runtime.db.setSlackIntentsEnabledReader(readSlackQuestionCards)
   const rootOf = (sessionId: string) => {
     const records = readAgentSessionRecordStore()
-    return records && isOrcaSessionId(sessionId)
-      ? createCanonicalOrcaSessionResolver(records)(sessionId)
+    return records && isLanySessionId(sessionId)
+      ? createCanonicalLanySessionResolver(records)(sessionId)
       : sessionId
   }
   const host = new BotItemsHost({

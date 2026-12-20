@@ -113,7 +113,7 @@ export type StubOptions = {
   webhooks?: { hooks: WebhookSummary[]; calls: WebhookCallRow[] }
 }
 
-const HOST_PAGE = 'https://mcp.acme-notes.example/authorize?client_id=orca&state=fixture'
+const HOST_PAGE = 'https://mcp.acme-notes.example/authorize?client_id=lany&state=fixture'
 
 export function stub(options: StubOptions): void {
   const bots = options.bots ?? [base, empty, slackOnly, switchedToCodex, twoOfEach]
@@ -123,9 +123,9 @@ export function stub(options: StubOptions): void {
   resetComposioClientForTest()
   resetBotToolSignInsForTest()
   if (options.host) {
-    Reflect.set(window, '__ORCA_WEB_CLIENT__', true)
+    Reflect.set(window, '__LANY_WEB_CLIENT__', true)
   } else {
-    Reflect.deleteProperty(window, '__ORCA_WEB_CLIENT__')
+    Reflect.deleteProperty(window, '__LANY_WEB_CLIENT__')
   }
   const keys = options.keys ?? ['ok']
   let statusReads = 0
@@ -183,7 +183,7 @@ export function stub(options: StubOptions): void {
       ok: true,
       value: {
         installUrl: 'https://github.com/apps/lany-ide/installations/new',
-        account: { userId: '42', login: 'cos-orca' },
+        account: { userId: '42', login: 'cos-lany' },
         installations: [
           ...(options.sameService
             ? [
@@ -194,13 +194,13 @@ export function stub(options: StubOptions): void {
                 }
               ]
             : []),
-          { installationId: '1', accountLogin: 'stablyai', repositories: null }
+          { installationId: '1', accountLogin: 'LanyXiaosheng', repositories: null }
         ],
         defaultBotId: null,
         accounts: [
           {
             userId: '42',
-            login: 'cos-orca',
+            login: 'cos-lany',
             installations: [...(options.sameService ? ['2'] : []), '1'],
             defaultBotId: null,
             linkedAccounts: []
@@ -324,7 +324,7 @@ export function stub(options: StubOptions): void {
             expiresAt: Date.now() + 300_000,
             state: 'waiting',
             authorizationUrl: HOST_PAGE,
-            redirectUri: 'http://127.0.0.1:41234/orca/app-callback'
+            redirectUri: 'http://127.0.0.1:41234/lany/app-callback'
           },
     // Like the host's long poll: the change once, then nothing until it settles.
     'bots.tools.signIn.wait': () =>

@@ -7,7 +7,7 @@ export type AgentConversationKind = 'chat' | 'terminal'
 export type AgentConversationRow = {
   /** The conversation's Lany Agent session ID (a chat's /clear root); null for a terminal agent the
    *  host has not named yet, which no command can address by ID. */
-  orcaSessionId: string | null
+  lanySessionId: string | null
   kind: AgentConversationKind
   agent: string | null
   state: AgentStatusState
@@ -30,7 +30,7 @@ export type AgentListResult = {
 }
 
 export type AgentShowResult = {
-  orcaSessionId: string
+  lanySessionId: string
   kind: AgentConversationKind
   /** Open places, each with the same title and last reply as its `list` row. */
   places: AgentConversationRow[]
@@ -49,7 +49,7 @@ type AgentReadEntryBody =
   | { kind: 'error'; text: string }
 
 export type AgentReadResult = {
-  orcaSessionId: string
+  lanySessionId: string
   kind: AgentConversationKind
   agent: string | null
   /** `chat`: the chat's own history; `transcript`: the terminal agent's transcript file. */
@@ -91,7 +91,7 @@ export type AgentSendDelivery = 'admitted_queued' | 'admitted_submitted'
 export type AgentSendReceipt = {
   v: 1
   kind: 'chat'
-  orcaSessionId: string
+  lanySessionId: string
   requestId: string
   delivery: AgentSendDelivery
   chat: AgentSendChatTarget
@@ -116,7 +116,7 @@ export type AgentSendResult =
   | { status: 'refused'; code: string; message: string }
 
 /** Only `done` says the turn that took this message ended, and only `success` that it answered. */
-export type AgentWaitResult = { orcaSessionId?: string; requestId: string } & AgentWaitVerdict
+export type AgentWaitResult = { lanySessionId?: string; requestId: string } & AgentWaitVerdict
 
 export type AgentWaitVerdict =
   | {

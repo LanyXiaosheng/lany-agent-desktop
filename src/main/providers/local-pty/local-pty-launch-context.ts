@@ -6,20 +6,20 @@ import { expandWindowsEnvironmentVariables } from '../../../shared/shell/launch/
 import { resolveSafePtyDefaultCwd } from '../working-directory/default-cwd'
 import { FIGTERM_SESSION_ENV_KEYS } from '../../pty/shell-startup/figterm-session-env'
 import { REMOTE_VIEWER_CLIPBOARD_ENV } from '../../../shared/clipboard/remote-viewer-clipboard-env'
-import { ORCAD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import { LANYD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 import { isLocalCounterPtyId } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 
 const PANE_IDENTITY_ENV_KEYS = [
-  'ORCA_PANE_KEY',
-  'ORCA_TAB_ID',
-  'ORCA_WORKTREE_ID',
-  'ORCA_AGENT_LAUNCH_TOKEN',
+  'LANY_PANE_KEY',
+  'LANY_TAB_ID',
+  'LANY_WORKTREE_ID',
+  'LANY_AGENT_LAUNCH_TOKEN',
   'JCODE_RUNTIME_DIR',
   ...FIGTERM_SESSION_ENV_KEYS,
   // Per-viewer: a Lany Agent started from a remote viewer's pane must not mark its own local panes.
   REMOTE_VIEWER_CLIPBOARD_ENV,
   // A server's own launch env; a user's `lanyd` in this shell is not that server.
-  ...ORCAD_SERVER_LAUNCH_ENV_KEYS
+  ...LANYD_SERVER_LAUNCH_ENV_KEYS
 ] as const
 
 export function getDefaultCwd(): string {
@@ -41,7 +41,7 @@ export function promoteAgentTeamsShimPath(
   env: Record<string, string>,
   requestedPath: string | undefined
 ): void {
-  if (!env.ORCA_AGENT_TEAMS_TEAM_ID || !requestedPath) {
+  if (!env.LANY_AGENT_TEAMS_TEAM_ID || !requestedPath) {
     return
   }
   const normalizedRequestedPath =

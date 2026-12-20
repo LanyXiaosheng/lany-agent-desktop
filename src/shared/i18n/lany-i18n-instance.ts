@@ -12,7 +12,7 @@ import { DEFAULT_UI_LOCALE } from './ui-locale'
 import type { PluginLanguagePackRegistration } from '../plugins/artifacts/plugin-language-pack-artifact'
 import { replacePluginLanguagePackResources } from '../plugins/plugin-language-pack-i18n-resources'
 
-export type OrcaI18n = {
+export type LanyI18n = {
   i18n: I18nInstance
   translate: (key: string, fallback: string, options?: TOptions) => string
   /** Returns whether any pack's resources changed. */
@@ -23,13 +23,13 @@ export type OrcaI18n = {
 }
 
 /** Main and renderer share one setup; only how a built-in catalog loads differs. */
-export function createOrcaI18n(options: {
+export function createLanyI18n(options: {
   /** Undefined for English and unknown locales, which use caller fallbacks. */
   loadCatalog: (language: string) => Promise<Record<string, unknown>> | undefined
   englishResources: Record<string, unknown>
   modules?: Module[]
   initOptions?: InitOptions
-}): OrcaI18n {
+}): LanyI18n {
   const i18n = i18next.createInstance()
   let pluginLanguagePacks: readonly PluginLanguagePackRegistration[] = []
 

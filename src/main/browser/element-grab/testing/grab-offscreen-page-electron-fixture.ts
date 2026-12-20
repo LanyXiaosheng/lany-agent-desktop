@@ -34,7 +34,7 @@ async function run(): Promise<void> {
       sandbox: true,
       contextIsolation: true,
       backgroundThrottling: false,
-      preload: process.env.ORCA_BROWSER_OFFSCREEN_PRELOAD
+      preload: process.env.LANY_BROWSER_OFFSCREEN_PRELOAD
     }
   })
   await window.loadURL(`data:text/html,${encodeURIComponent(PAGE)}`)
@@ -44,7 +44,7 @@ async function run(): Promise<void> {
     const deadline = Date.now() + 10_000
     while (
       !(await page.executeJavaScript(
-        "Boolean(document.getElementById('__orca-grab-host')?.hasAttribute('data-orca-grab-awaiting'))"
+        "Boolean(document.getElementById('__lany-grab-host')?.hasAttribute('data-lany-grab-awaiting'))"
       ))
     ) {
       if (Date.now() > deadline) {

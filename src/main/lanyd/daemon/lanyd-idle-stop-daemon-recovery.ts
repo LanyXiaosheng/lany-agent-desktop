@@ -1,12 +1,12 @@
 // Cancelled idle stops may leave daemon admission closed. Replace only after atomic retirement
 // agreement: replacement could otherwise kill the old daemon’s live sessions.
 import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
-import type { OrcadDaemonRetirement } from './lanyd-daemon-retirement'
-import { ORCAD_DAEMON_RETIREMENT_TIMEOUT_MS } from '../host-lifecycle/managed-stop/lanyd-stop-deadlines'
+import type { LanydDaemonRetirement } from './lanyd-daemon-retirement'
+import { LANYD_DAEMON_RETIREMENT_TIMEOUT_MS } from '../host-lifecycle/managed-stop/lanyd-stop-deadlines'
 
-type RetirementOutcome = Pick<OrcadDaemonRetirement, 'retirement' | 'lateRetirement'>
+type RetirementOutcome = Pick<LanydDaemonRetirement, 'retirement' | 'lateRetirement'>
 
-type OrcadIdleStopDaemonRecoveryPorts = {
+type LanydIdleStopDaemonRecoveryPorts = {
   admissionClosed: () => boolean
   /** Atomically recheck census and retirement fence in the daemon. */
   retireAgain: () => Promise<RetirementOutcome>
@@ -16,9 +16,9 @@ type OrcadIdleStopDaemonRecoveryPorts = {
 
 export async function recoverDaemonAfterCancelledIdleStop(
   outcome: RetirementOutcome,
-  ports: OrcadIdleStopDaemonRecoveryPorts
+  ports: LanydIdleStopDaemonRecoveryPorts
 ): Promise<'serving' | 'unservable'> {
-  const timeoutMs = ports.timeoutMs ?? ORCAD_DAEMON_RETIREMENT_TIMEOUT_MS
+  const timeoutMs = ports.timeoutMs ?? LANYD_DAEMON_RETIREMENT_TIMEOUT_MS
   const retired = async (candidate: RetirementOutcome): Promise<boolean> =>
     candidate.retirement === 'retired' ||
     (candidate.lateRetirement !== undefined &&

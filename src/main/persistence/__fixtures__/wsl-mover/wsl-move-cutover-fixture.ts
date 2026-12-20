@@ -1,25 +1,25 @@
-import { ORCAD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
-import type { OrcadMigrationDormantStatePayload } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { LANYD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
+import type { LanydMigrationDormantStatePayload } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import {
   wslMoveCutoverVersionFor,
   wslMoveJournalKey,
   type WslMoveCutover,
   type WslMoveCutoverPhase
 } from '../../../../shared/wsl-move/wsl-move-cutover'
-import { computeOrcadMigrationManifestSha256 } from '../../../lanyd/migration/lanyd-migration-manifest-digest'
+import { computeLanydMigrationManifestSha256 } from '../../../lanyd/migration/lanyd-migration-manifest-digest'
 
 export function wslMoveCutoverFixture(
   migrationId = 'move-1',
   phase: WslMoveCutoverPhase = 'prepared',
   extra: Partial<WslMoveCutover> = {},
   scope: { repoIds?: string[]; folderWorkspaceIds?: string[] } = {},
-  dormantState?: OrcadMigrationDormantStatePayload,
+  dormantState?: LanydMigrationDormantStatePayload,
   distro = 'Ubuntu'
 ): WslMoveCutover {
   const repoIds = scope.repoIds ?? ['repo-1']
   const folderWorkspaceIds = scope.folderWorkspaceIds ?? []
   const unsigned = {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
+    version: LANYD_MIGRATION_MANIFEST_VERSION,
     migrationId,
     createdAt: '2026-10-13T00:00:00.000Z',
     source: {
@@ -57,7 +57,7 @@ export function wslMoveCutoverFixture(
     },
     destinationEnvironmentId: `wsl:${distro}`
   }
-  const manifest = { ...unsigned, manifestSha256: computeOrcadMigrationManifestSha256(unsigned) }
+  const manifest = { ...unsigned, manifestSha256: computeLanydMigrationManifestSha256(unsigned) }
   return {
     version: wslMoveCutoverVersionFor(extra.mappedDrives),
     migrationId,

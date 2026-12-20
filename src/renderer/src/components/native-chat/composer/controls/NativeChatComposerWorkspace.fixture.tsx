@@ -11,7 +11,7 @@ function workspaceFixture({
   width = 640,
   hostId = 'local',
   folder = false,
-  checkout = 'orca',
+  checkout = 'lany',
   expectedCheckout = checkout,
   isMainWorktree = true,
   openBranchPicker = false,
@@ -33,8 +33,8 @@ function workspaceFixture({
 } = {}) {
   const repo: Repo = {
     id: 'composer-preview',
-    path: '/preview/orca',
-    displayName: 'orca',
+    path: '/preview/lany',
+    displayName: 'lany',
     badgeColor: '',
     addedAt: 1,
     kind: folder ? 'folder' : 'git',
@@ -228,19 +228,19 @@ export const shortBranch = workspaceFixture()
 export const branchNamedWorktree = workspaceFixture({
   branch: 'worktree-branch-name',
   checkout: 'worktree-branch-name',
-  expectedCheckout: 'orca',
+  expectedCheckout: 'lany',
   isMainWorktree: false
 })
 export const branchNamedMainCheckout = workspaceFixture({
   branch: 'main',
   checkout: 'main',
-  expectedCheckout: 'orca',
+  expectedCheckout: 'lany',
   isMainWorktree: true
 })
 export const branchNamedWorktreePicker = workspaceFixture({
   branch: 'worktree-branch-name',
   checkout: 'worktree-branch-name',
-  expectedCheckout: 'orca',
+  expectedCheckout: 'lany',
   isMainWorktree: false,
   openBranchPicker: true
 })

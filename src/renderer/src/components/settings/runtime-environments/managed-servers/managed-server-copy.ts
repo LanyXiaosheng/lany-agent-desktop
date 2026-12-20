@@ -1,21 +1,21 @@
 import {
-  ORCAD_UPDATE_CHATS_RUNNING_CODE,
-  ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
-  type OrcadManagedPendingMigrationRow,
-  type OrcadManagedRuntimeStatus
+  LANYD_UPDATE_CHATS_RUNNING_CODE,
+  LANYD_UPDATE_CHATS_UNCOUNTED_CODE,
+  type LanydManagedPendingMigrationRow,
+  type LanydManagedRuntimeStatus
 } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
-import { countOrcadTerminals } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
-import type { OrcadMigrationBlocker } from '../../../../../../shared/lanyd-migration/lanyd-migration-preflight'
+import { countLanydTerminals } from '../../../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydMigrationBlocker } from '../../../../../../shared/lanyd-migration/lanyd-migration-preflight'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
-  ORCAD_HOST_NEWER_DEFERRAL_CODE,
-  ORCAD_UPDATE_WSL_MOVE_RUNNING_CODE
+  LANYD_HOST_NEWER_DEFERRAL_CODE,
+  LANYD_UPDATE_WSL_MOVE_RUNNING_CODE
 } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { dependencyKindLabel } from './managed-server-dependency-kinds'
 
 export function migrationPhaseLabel(
-  phase: OrcadManagedPendingMigrationRow['phase'],
+  phase: LanydManagedPendingMigrationRow['phase'],
   t: Translate = translate
 ): string {
   switch (phase) {
@@ -31,7 +31,7 @@ export function migrationPhaseLabel(
 }
 
 export function recoveryLabel(
-  recovery: NonNullable<OrcadManagedRuntimeStatus['recovery']>,
+  recovery: NonNullable<LanydManagedRuntimeStatus['recovery']>,
   t: Translate = translate
 ): string {
   switch (recovery.operation) {
@@ -55,10 +55,10 @@ export function recoveryLabel(
 
 /** `null` counts are unknown, never zero: the server did not answer. */
 export function terminalCensusLabel(
-  terminals: OrcadManagedRuntimeStatus['terminals'],
+  terminals: LanydManagedRuntimeStatus['terminals'],
   t: Translate = translate
 ): string {
-  const count = countOrcadTerminals(terminals)
+  const count = countLanydTerminals(terminals)
   if (count === null) {
     return t(
       'auto.components.settings.managedServers.terminals.unknown',
@@ -100,37 +100,37 @@ export function uncountedForceUpdateMessage(t: Translate = translate): string {
   )
 }
 
-export function conversionBlockerLabel(blocker: OrcadMigrationBlocker): string {
+export function conversionBlockerLabel(blocker: LanydMigrationBlocker): string {
   switch (blocker.code) {
-    case 'orcad_migration_target_not_found':
+    case 'lanyd_migration_target_not_found':
       return translate(
         'auto.components.settings.managedServers.blocker.notFound',
         'The SSH host is gone.'
       )
-    case 'orcad_migration_target_owned':
-    case 'orcad_migration_owner_unrecorded':
+    case 'lanyd_migration_target_owned':
+    case 'lanyd_migration_owner_unrecorded':
       return translate(
         'auto.components.settings.managedServers.blocker.owned',
         'Lany Agent already runs on this SSH host.'
       )
-    case 'orcad_migration_direct_ssh_repositories':
-    case 'orcad_migration_direct_ssh_folder_workspaces':
+    case 'lanyd_migration_direct_ssh_repositories':
+    case 'lanyd_migration_direct_ssh_folder_workspaces':
       return translate(
         'auto.components.settings.managedServers.blocker.catalog',
         'Projects on this host cannot move yet.'
       )
-    case 'orcad_migration_direct_ssh_terminal_leases':
+    case 'lanyd_migration_direct_ssh_terminal_leases':
       return translate(
         'auto.components.settings.managedServers.blocker.terminals',
         'Terminals on this host are still running ({{count}}). Close them first.',
         { count: blocker.terminalLeases.length }
       )
-    case 'orcad_migration_saved_port_forwards':
+    case 'lanyd_migration_saved_port_forwards':
       return translate(
         'auto.components.settings.managedServers.blocker.portForwards',
         'Saved port forwards stay with the SSH host.'
       )
-    case 'orcad_migration_dependent_state':
+    case 'lanyd_migration_dependent_state':
       return translate(
         'auto.components.settings.managedServers.blocker.dependents',
         'State that cannot move yet: {{kinds}}.',
@@ -140,7 +140,7 @@ export function conversionBlockerLabel(blocker: OrcadMigrationBlocker): string {
             .join(', ')
         }
       )
-    case 'orcad_migration_dependency_unverifiable':
+    case 'lanyd_migration_dependency_unverifiable':
       return translate(
         'auto.components.settings.managedServers.blocker.unverifiable',
         'Lany Agent could not read its saved {{sources}}, so it cannot tell what would move.',
@@ -151,32 +151,32 @@ export function conversionBlockerLabel(blocker: OrcadMigrationBlocker): string {
 
 // Main's refusal codes, grouped by what the user does next; its English `reason` never reaches UI.
 const LIVE_TERMINAL_CODES = new Set([
-  'orcad_initial_runtime_live',
-  'orcad_update_strands_live_terminals',
-  'orcad_update_terminals_running',
-  'orcad_update_ends_in_process_terminals',
-  'orcad_rollback_orphans_live_terminals',
-  'orcad_rollback_strands_live_terminals',
-  'orcad_recovery_orphans_live_terminals',
-  'orcad_stop_still_running'
+  'lanyd_initial_runtime_live',
+  'lanyd_update_strands_live_terminals',
+  'lanyd_update_terminals_running',
+  'lanyd_update_ends_in_process_terminals',
+  'lanyd_rollback_orphans_live_terminals',
+  'lanyd_rollback_strands_live_terminals',
+  'lanyd_recovery_orphans_live_terminals',
+  'lanyd_stop_still_running'
 ])
 const UNVERIFIABLE_CODES = new Set([
-  'orcad_initial_runtime_unverifiable',
-  'orcad_update_terminal_census_unavailable',
-  'orcad_update_daemon_protocol_unverifiable',
-  'orcad_incumbent_identity_unverifiable',
-  'orcad_candidate_preflight_unanswered',
-  'orcad_rollback_active_identity_unverifiable',
-  'orcad_rollback_census_unavailable',
-  'orcad_rollback_daemon_protocol_unverifiable',
-  'orcad_rollback_snapshot_unverifiable',
-  'orcad_recovery_census_required',
-  'orcad_recovery_unverifiable',
-  'orcad_stop_cancel_unverifiable'
+  'lanyd_initial_runtime_unverifiable',
+  'lanyd_update_terminal_census_unavailable',
+  'lanyd_update_daemon_protocol_unverifiable',
+  'lanyd_incumbent_identity_unverifiable',
+  'lanyd_candidate_preflight_unanswered',
+  'lanyd_rollback_active_identity_unverifiable',
+  'lanyd_rollback_census_unavailable',
+  'lanyd_rollback_daemon_protocol_unverifiable',
+  'lanyd_rollback_snapshot_unverifiable',
+  'lanyd_recovery_census_required',
+  'lanyd_recovery_unverifiable',
+  'lanyd_stop_cancel_unverifiable'
 ])
 const MIGRATION_CODES = new Set([
-  'orcad_rollback_migration_in_progress',
-  'orcad_rollback_crosses_migration'
+  'lanyd_rollback_migration_in_progress',
+  'lanyd_rollback_crosses_migration'
 ])
 
 export function managedServerOutcomeLabel(
@@ -188,50 +188,50 @@ export function managedServerOutcomeLabel(
   t: Translate = translate
 ): string {
   const code = result.code ?? ''
-  if (code === 'orcad_stop_active_environment') {
+  if (code === 'lanyd_stop_active_environment') {
     return t(
       'auto.components.settings.managedServers.outcome.defaultServerRowMenu',
       'Not done: this server is the default host for new projects. Change the default from a server’s ⋯ menu before stopping it.'
     )
   }
   // Checked before verdicts: Stop reports a held host as unverifiable.
-  if (code === 'orcad_activation_recovery_required') {
+  if (code === 'lanyd_activation_recovery_required') {
     return t(
       'auto.components.settings.managedServers.outcome.recoveryRequired',
       'Not done: an interrupted update or stop holds this host. Use Recover or Cancel stop if Lany Agent offers it, then try again.'
     )
   }
-  if (code === 'orcad_snapshot_space_insufficient') {
+  if (code === 'lanyd_snapshot_space_insufficient') {
     return t(
       'auto.components.settings.managedServers.outcome.snapshotSpace',
       'Not done: this host has no room for the copy Lany Agent takes before updating. Free space on the host, then try again.'
     )
   }
-  if (code === 'orcad_activation_policy_refused') {
+  if (code === 'lanyd_activation_policy_refused') {
     return t(
       'auto.components.settings.managedServers.outcome.policyRefused',
       'Not done: Lany Agent won’t activate this build on this host. Check the host and update again, or update Lany Agent first if a newer Lany Agent last ran it.'
     )
   }
-  if (code === ORCAD_HOST_NEWER_DEFERRAL_CODE) {
+  if (code === LANYD_HOST_NEWER_DEFERRAL_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.hostNewer',
       'Not done: a newer Lany Agent last ran this host’s server. Update Lany Agent, then try again.'
     )
   }
-  if (code === 'orcad_candidate_preflight_failed') {
+  if (code === 'lanyd_candidate_preflight_failed') {
     return t(
       'auto.components.settings.managedServers.outcome.preflightFailed',
       'Not done: the new Lany Agent server failed its startup check on this host, so Lany Agent left the host as it was.'
     )
   }
-  if (code === ORCAD_UPDATE_CHATS_RUNNING_CODE) {
+  if (code === LANYD_UPDATE_CHATS_RUNNING_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.chatsRunning',
       'Not done yet: chats are running on this host. Update when they finish.'
     )
   }
-  if (code === ORCAD_UPDATE_CHATS_UNCOUNTED_CODE) {
+  if (code === LANYD_UPDATE_CHATS_UNCOUNTED_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.chatsUncounted',
       'Not done yet: this host’s server can’t say whether chats are running, and updating would end them. Update when the host is idle.'
@@ -249,7 +249,7 @@ export function managedServerOutcomeLabel(
       'Not done: Lany Agent couldn’t confirm what is running on this server. Try again when the host is reachable.'
     )
   }
-  if (code === ORCAD_UPDATE_WSL_MOVE_RUNNING_CODE) {
+  if (code === LANYD_UPDATE_WSL_MOVE_RUNNING_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.wslMoveRunning',
       'Not done: a project is moving onto this server. Lany Agent updates it once the move finishes.'
@@ -261,13 +261,13 @@ export function managedServerOutcomeLabel(
       'Not done: a move onto this server is unfinished. Resume it first.'
     )
   }
-  if (code === 'orcad_outgoing_stop_incomplete') {
+  if (code === 'lanyd_outgoing_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.stopIncomplete',
       'Not done: Lany Agent couldn’t confirm the current server exited, so it did not start the update. Check lanyd.log in the server’s install folder under ~/.lany-remote on the host before trying again.'
     )
   }
-  if (code === 'orcad_rollback_stop_incomplete') {
+  if (code === 'lanyd_rollback_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.rollbackStopIncomplete',
       'Not done: Lany Agent couldn’t confirm the current server exited, so it did not roll back. Check lanyd.log in the server’s install folder under ~/.lany-remote on the host before trying again.'

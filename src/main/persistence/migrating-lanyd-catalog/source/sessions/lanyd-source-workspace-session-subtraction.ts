@@ -2,44 +2,44 @@ import type { WorkspaceSessionState } from '../../../../../shared/workspace-sess
 import { markdownFileIdCandidates } from '../../../../lany-profiles/project-transfer/profile-session-markdown-transfer'
 import { removeWorkspaceSessionOwners } from '../../../restoring-sessions/session-owner-removal'
 import {
-  createOrcadMigrationSourceScope,
-  orcadMigrationOwnerMatchesScope,
-  orcadMigrationOwnsRepoId,
-  orcadMigrationPartitionScope,
-  type OrcadMigrationSourceScope
+  createLanydMigrationSourceScope,
+  lanydMigrationOwnerMatchesScope,
+  lanydMigrationOwnsRepoId,
+  lanydMigrationPartitionScope,
+  type LanydMigrationSourceScope
 } from '../catalog/lanyd-source-scope'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { collectSessionOwnerKeys } from './lanyd-source-workspace-session-fragments'
-import type { OrcadMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationManifest } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { PersistedState } from '../../../../../shared/lany-profiles/persisted-state-types'
 
 /** Mutate a delta-view copy only. */
-export function subtractOrcadMigrationSourceWorkspaceSession(
+export function subtractLanydMigrationSourceWorkspaceSession(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
 ): void {
   if (!manifest.payload.dormantState?.workspaceSession) {
     return
   }
-  subtractOrcadMigrationScopeWorkspaceSession(state, manifest)
+  subtractLanydMigrationScopeWorkspaceSession(state, manifest)
 }
 
 /** Include scoped session state that earlier migrations could not carry. */
-export function subtractOrcadMigrationScopeWorkspaceSession(
+export function subtractLanydMigrationScopeWorkspaceSession(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
 ): void {
-  const scope = createOrcadMigrationSourceScope({
+  const scope = createLanydMigrationSourceScope({
     source: manifest.source,
     catalog: manifest.payload,
     repos: state.repos
   })
   state.workspaceSession = removeOwnedSessionState(
     state.workspaceSession,
-    orcadMigrationPartitionScope(scope, LOCAL_EXECUTION_HOST_ID)
+    lanydMigrationPartitionScope(scope, LOCAL_EXECUTION_HOST_ID)
   )
   const partitions = state.workspaceSessionsByHostId
   if (partitions) {
@@ -47,7 +47,7 @@ export function subtractOrcadMigrationScopeWorkspaceSession(
       Object.entries(partitions).map(([hostId, session]) => [
         hostId,
         session
-          ? removeOwnedSessionState(session, orcadMigrationPartitionScope(scope, hostId))
+          ? removeOwnedSessionState(session, lanydMigrationPartitionScope(scope, hostId))
           : session
       ])
     )
@@ -56,16 +56,16 @@ export function subtractOrcadMigrationScopeWorkspaceSession(
 
 function removeOwnedSessionState(
   session: WorkspaceSessionState,
-  scope: OrcadMigrationSourceScope
+  scope: LanydMigrationSourceScope
 ): WorkspaceSessionState {
   const ownerKeys = new Set(
     [...collectSessionOwnerKeys(session)].filter((ownerKey) =>
-      orcadMigrationOwnerMatchesScope(ownerKey, scope)
+      lanydMigrationOwnerMatchesScope(ownerKey, scope)
     )
   )
   const removedMarkdownFileIds = new Set<string>()
   for (const [ownerKey, files] of Object.entries(session.openFilesByWorktree ?? {})) {
-    if (!orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+    if (!lanydMigrationOwnerMatchesScope(ownerKey, scope)) {
       continue
     }
     for (const file of files) {
@@ -75,7 +75,7 @@ function removeOwnedSessionState(
     }
   }
   // Destination focus names the same IDs and must survive source subtraction.
-  const retargetedFocus = isOrcadRuntimeHostFocus(session)
+  const retargetedFocus = isLanydRuntimeHostFocus(session)
     ? {
         activeRepoId: session.activeRepoId,
         activeWorktreeId: session.activeWorktreeId,
@@ -89,13 +89,13 @@ function removeOwnedSessionState(
   if (retargetedFocus) {
     Object.assign(retired, retargetedFocus)
   } else {
-    if (orcadMigrationOwnsRepoId(scope, retired.activeRepoId)) {
+    if (lanydMigrationOwnsRepoId(scope, retired.activeRepoId)) {
       retired.activeRepoId = null
     }
-    if (orcadMigrationOwnerMatchesScope(retired.activeWorktreeId, scope)) {
+    if (lanydMigrationOwnerMatchesScope(retired.activeWorktreeId, scope)) {
       retired.activeWorktreeId = null
     }
-    if (orcadMigrationOwnerMatchesScope(retired.activeWorkspaceKey, scope)) {
+    if (lanydMigrationOwnerMatchesScope(retired.activeWorkspaceKey, scope)) {
       retired.activeWorkspaceKey = null
     }
   }
@@ -117,6 +117,6 @@ function removeOwnedSessionState(
   return retired
 }
 
-function isOrcadRuntimeHostFocus(session: WorkspaceSessionState): boolean {
+function isLanydRuntimeHostFocus(session: WorkspaceSessionState): boolean {
   return parseExecutionHostId(session.activeWorkspaceExecutionHostId)?.kind === 'runtime'
 }

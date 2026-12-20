@@ -9,12 +9,12 @@ import {
   type AgentSessionAccountHome
 } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type {
-  AgentSessionMcpOrcaServer,
+  AgentSessionMcpLanyServer,
   AgentSessionMcpResult,
   AgentSessionMcpServer,
   AgentSessionMcpServerStatus
 } from '../../shared/agent-session/options/protocol/agent-session-mcp'
-import { ORCA_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-mcp-server-presentation'
+import { LANY_MCP_SOURCE } from '../../shared/agent-session/view/agent-session-mcp-server-presentation'
 import { mcpServerWorkspaceKeyOf } from '../../shared/mcp-servers/mcp-servers'
 import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
 import { botOwnTools } from '../bots/bot-tools-file'
@@ -60,7 +60,7 @@ export async function withKnownSessionMcpServers(
         return answer
       }
       const taken = new Set(answer.servers.map(({ name }) => name))
-      return { ...answer, servers: [...answer.servers, ...(await orcaRows(launch, taken))] }
+      return { ...answer, servers: [...answer.servers, ...(await lanyRows(launch, taken))] }
     }
     const listsNothing = answer.status === 'unsupported' && !launch.manages
     if (answer.status !== 'not-running' && !listsNothing) {
@@ -119,7 +119,7 @@ async function readOmpOwnMcpNames(env: NodeJS.ProcessEnv, cwd: string | null): P
     defined.PI_CODING_AGENT_DIR = join(homedir(), '.omp', 'agent')
   }
   // A non-existent folder avoids reading relative `.omp/mcp.json` when the chat's cwd is unknown.
-  const projectDir = cwd ?? join(defined.PI_CODING_AGENT_DIR, '__orca_no_project__')
+  const projectDir = cwd ?? join(defined.PI_CODING_AGENT_DIR, '__lany_no_project__')
   const servers = await readOmpMcpServers({ cwd: projectDir, env: defined, version: '18.12.6' })
   return servers.map((server) => server.name)
 }
@@ -139,7 +139,7 @@ async function knownRows(
         ...config.disabledBridged.map((name) => [name, 'disabled'] as const)
       ])
     : new Map()
-  const orca = await orcaRows(
+  const lany = await lanyRows(
     launch,
     new Set([...config.names, ...ompNames]),
     new Set(directBridged ? [] : config.bridged),
@@ -149,7 +149,7 @@ async function knownRows(
   // One row per file entry, Lany Agent's own bridges left out (they show under Lany Agent).
   const own = new Map<string, AgentSessionMcpServer>()
   for (const entry of config.entries) {
-    if (!config.orcaOwned.has(entry.name)) {
+    if (!config.lanyOwned.has(entry.name)) {
       const disabled = entry.disabled || config.folderDisabled.has(entry.name)
       own.set(
         `${entry.scope}\0${entry.projectPath ?? ''}\0${entry.name}`,
@@ -160,7 +160,7 @@ async function knownRows(
   for (const name of ompNames) {
     own.set(`omp\0${name}`, row(name, null, status))
   }
-  return [...orca, ...own.values()]
+  return [...lany, ...own.values()]
 }
 
 /**
@@ -168,7 +168,7 @@ async function knownRows(
  * delivery skips them, and those `bridged` reach it through Lany Agent's entries in its own files. A
  * running agent has what its launch delivered.
  */
-async function orcaRows(
+async function lanyRows(
   launch: KnownMcpLaunch,
   taken: ReadonlySet<string>,
   bridged: ReadonlySet<string> = new Set(),
@@ -205,13 +205,13 @@ async function orcaRows(
     folder
   )
   // The client checks at-rest rows and signs in to Lany Agent-OAuth rows (at rest or running), by id.
-  const orcaMeta = orcaMetaByName(entries, signIns)
+  const lanyMeta = lanyMetaByName(entries, signIns)
   return names.map((name) => {
     const held = heldStatus(name)
     const signIn = signIns.get(name)
-    const orca = held ? undefined : orcaMeta.get(name)
+    const lany = held ? undefined : lanyMeta.get(name)
     const rowStatus = held ?? (signIn && signIn.state !== 'signed-in' ? 'needs-auth' : status)
-    return { ...row(name, ORCA_MCP_SOURCE, rowStatus), ...(orca ? { orca } : {}) }
+    return { ...row(name, LANY_MCP_SOURCE, rowStatus), ...(lany ? { lany } : {}) }
   })
 }
 
@@ -252,12 +252,12 @@ function readSignInsByName(
   return signIns
 }
 
-function orcaMetaByName(
+function lanyMetaByName(
   entries: Awaited<ReturnType<typeof mcpServerEntriesForLaunch>>['entries'],
   signIns: ReadonlyMap<string, ReturnType<typeof botOwnTools>[number]['signIn']>
-): ReadonlyMap<string, AgentSessionMcpOrcaServer> {
+): ReadonlyMap<string, AgentSessionMcpLanyServer> {
   return new Map(
-    entries.flatMap(({ id, server }): [string, AgentSessionMcpOrcaServer][] =>
+    entries.flatMap(({ id, server }): [string, AgentSessionMcpLanyServer][] =>
       id
         ? [
             [
@@ -278,12 +278,12 @@ function orcaMetaByName(
  * Lany Agent metadata (id, url, signsIn) for each host server `sessionId` got in `result`, so a running
  * chat's `/mcp` tray can offer Lany Agent's Sign in flow directly on Lany Agent-OAuth rows.
  */
-export async function readRunningOrcaMcpMeta(
+export async function readRunningLanyMcpMeta(
   sessionId: string,
   agent: string,
   workspaceKey: string | null,
   result: AgentSessionMcpResult
-): Promise<ReadonlyMap<string, AgentSessionMcpOrcaServer> | undefined> {
+): Promise<ReadonlyMap<string, AgentSessionMcpLanyServer> | undefined> {
   const names = peekSessionHostMcpDelivered(sessionId)
   if (result.status !== 'ok' || !names || names.size === 0) {
     return undefined
@@ -310,7 +310,7 @@ export async function readRunningOrcaMcpMeta(
     shown.map(({ server }) => server),
     folder
   )
-  return orcaMetaByName(shown, signIns)
+  return lanyMetaByName(shown, signIns)
 }
 
 function ownRow(

@@ -1,13 +1,13 @@
 import type {
-  OrcadMigrationDormantStatePayload,
-  OrcadMigrationManifest
+  LanydMigrationDormantStatePayload,
+  LanydMigrationManifest
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 import type { SparsePreset } from '../../../../shared/worktree/create-types'
 import type { WorkspaceLineage, WorktreeLineage } from '../../../../shared/worktree/lineage-types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import { omitDefaultWorktreeMetaFields } from '../../../../shared/worktree/metadata/meta-persisted-defaults'
-import { assertOrcadDestinationCanonicalMetadata } from './lanyd-destination-worktree-metadata'
+import { assertLanydDestinationCanonicalMetadata } from './lanyd-destination-worktree-metadata'
 import { assertSameValue } from '../catalog-commit/lanyd-catalog-row-identity'
 import {
   mergeRetiredNameRegistries,
@@ -15,19 +15,19 @@ import {
 } from '../../../../shared/worktree/naming/retired-name-registry'
 import { recordRetirementNamespaceRegistry } from '../../../workspaces/removal/retirement/worktree-retirement-namespace'
 import {
-  applyPreparedOrcadMigrationWorkspaceSession,
-  prepareOrcadMigrationWorkspaceSession,
-  type PreparedOrcadMigrationWorkspaceSession
+  applyPreparedLanydMigrationWorkspaceSession,
+  prepareLanydMigrationWorkspaceSession,
+  type PreparedLanydMigrationWorkspaceSession
 } from './lanyd-destination-workspace-session'
 import {
-  applyPreparedOrcadMigrationAutomationState,
-  prepareOrcadMigrationAutomationState,
-  type PreparedOrcadMigrationAutomationState
+  applyPreparedLanydMigrationAutomationState,
+  prepareLanydMigrationAutomationState,
+  type PreparedLanydMigrationAutomationState
 } from './lanyd-destination-automation-state'
 import {
-  applyPreparedOrcadMigrationClientState,
-  prepareOrcadMigrationClientState,
-  type PreparedOrcadMigrationClientState
+  applyPreparedLanydMigrationClientState,
+  prepareLanydMigrationClientState,
+  type PreparedLanydMigrationClientState
 } from './lanyd-destination-client-state'
 import {
   applyImportedLineage,
@@ -38,27 +38,27 @@ import {
 type KeyedRow<T> = { key: string; value: T }
 type RegistryUpdate = { key: string; value: RetiredNameRegistry }
 
-export type PreparedOrcadMigrationDormantState = {
-  payload: OrcadMigrationDormantStatePayload | undefined
+export type PreparedLanydMigrationDormantState = {
+  payload: LanydMigrationDormantStatePayload | undefined
   newWorktreeMeta: KeyedRow<WorktreeMeta>[]
   lineage: PreparedChildLineage[]
   newSparsePresets: SparsePreset[]
   retiredNameUpdates: RegistryUpdate[]
   retirementNamespaceUpdates: RegistryUpdate[]
-  workspaceSession: PreparedOrcadMigrationWorkspaceSession
-  automationState: PreparedOrcadMigrationAutomationState
-  clientState: PreparedOrcadMigrationClientState
+  workspaceSession: PreparedLanydMigrationWorkspaceSession
+  automationState: PreparedLanydMigrationAutomationState
+  clientState: PreparedLanydMigrationClientState
 }
 
-export function prepareOrcadMigrationDormantState(
-  manifest: OrcadMigrationManifest,
+export function prepareLanydMigrationDormantState(
+  manifest: LanydMigrationManifest,
   state: PersistedState
-): PreparedOrcadMigrationDormantState {
+): PreparedLanydMigrationDormantState {
   const payload = manifest.payload.dormantState
   if (!payload) {
     return emptyPreparedDormantState()
   }
-  assertOrcadDestinationCanonicalMetadata(state, payload.worktreeMeta)
+  assertLanydDestinationCanonicalMetadata(state, payload.worktreeMeta)
   const worktreeMeta = payload.worktreeMeta.map((entry) => ({
     key: entry.worktreeId,
     value: structuredClone(entry.meta)
@@ -111,18 +111,18 @@ export function prepareOrcadMigrationDormantState(
         entry.registry
       )
     })),
-    workspaceSession: prepareOrcadMigrationWorkspaceSession(payload.workspaceSession, state),
-    automationState: prepareOrcadMigrationAutomationState(
+    workspaceSession: prepareLanydMigrationWorkspaceSession(payload.workspaceSession, state),
+    automationState: prepareLanydMigrationAutomationState(
       payload.automations,
       payload.automationRuns,
       state
     ),
-    clientState: prepareOrcadMigrationClientState(payload.clientState, state)
+    clientState: prepareLanydMigrationClientState(payload.clientState, state)
   }
 }
 
-export function applyPreparedOrcadMigrationDormantState(
-  prepared: PreparedOrcadMigrationDormantState,
+export function applyPreparedLanydMigrationDormantState(
+  prepared: PreparedLanydMigrationDormantState,
   state: PersistedState
 ): void {
   for (const entry of prepared.newWorktreeMeta) {
@@ -151,9 +151,9 @@ export function applyPreparedOrcadMigrationDormantState(
       )
     }
   }
-  applyPreparedOrcadMigrationWorkspaceSession(prepared.workspaceSession, state)
-  applyPreparedOrcadMigrationAutomationState(prepared.automationState, state)
-  applyPreparedOrcadMigrationClientState(prepared.clientState, state)
+  applyPreparedLanydMigrationWorkspaceSession(prepared.workspaceSession, state)
+  applyPreparedLanydMigrationAutomationState(prepared.automationState, state)
+  applyPreparedLanydMigrationClientState(prepared.clientState, state)
 }
 
 /** Same-key mismatches refuse first, as for every dormant row; then each child gets one parent. */
@@ -186,7 +186,7 @@ function selectNewKeyedRows<T>(
 const sparsePresetKey = (preset: Pick<SparsePreset, 'id' | 'repoId'>): string =>
   `${preset.repoId}\0${preset.id}`
 
-function emptyPreparedDormantState(): PreparedOrcadMigrationDormantState {
+function emptyPreparedDormantState(): PreparedLanydMigrationDormantState {
   return {
     payload: undefined,
     newWorktreeMeta: [],

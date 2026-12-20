@@ -21,10 +21,10 @@ import { useHostSetting, useSettingsHostLabel } from '../../host-scope/use-host-
 import { formatBytes } from '../../../../../../shared/text/format-bytes'
 import {
   getDeleteAgentHistorySearchEntry,
-  getDeleteOrcaChatsSearchEntry
+  getDeleteLanyChatsSearchEntry
 } from './delete-agent-history-search'
 import { useCodexHistoryDiskUsage } from './use-codex-history-disk-usage'
-import { useOrcaChatHistoryDiskUsage } from './use-lany-chat-history-disk-usage'
+import { useLanyChatHistoryDiskUsage } from './use-lany-chat-history-disk-usage'
 import { matchesSettingsSearch } from '../../search/settings-search'
 import { appStoreActions } from '@/store/actions'
 
@@ -36,18 +36,18 @@ export function DeleteAgentHistoryWithWorkspaceSetting(
 ): React.JSX.Element {
   return (
     <>
-      <DeleteOrcaChatsSwitch {...props} />
+      <DeleteLanyChatsSwitch {...props} />
       <DeleteCliHistorySwitch {...props} />
     </>
   )
 }
 
-function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
+function DeleteLanyChatsSwitch(props: HistorySettingProps): React.JSX.Element {
   const t = useTranslate()
-  const search = getDeleteOrcaChatsSearchEntry()
+  const search = getDeleteLanyChatsSearchEntry()
   const hostLabel = useSettingsHostLabel(props.hostScope.target)
   const query = useAppStateValue((state) => state.settingsSearchQuery)
-  const diskUsage = useOrcaChatHistoryDiskUsage(
+  const diskUsage = useLanyChatHistoryDiskUsage(
     props.hostScope.target,
     matchesSettingsSearch(query, search)
   )
@@ -55,7 +55,7 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
   return (
     <HistoryDeletionSwitch
       {...props}
-      settingKey="deleteOrcaChatsWithWorkspace"
+      settingKey="deleteLanyChatsWithWorkspace"
       search={search}
       // An older host has only the combined switch: keep it visible so it can still be turned off.
       whenUnsupported={<LegacyCombinedHistorySwitch {...props} />}
@@ -71,7 +71,7 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
               >
                 <SettingsBadge tone="muted" className="wrap-anywhere">
                   {t(
-                    'components.settings.agents.deleteHistoryWithWorkspace.orcaChatHistoryBadge',
+                    'components.settings.agents.deleteHistoryWithWorkspace.lanyChatHistoryBadge',
                     'Chat history: {{size}}',
                     { size: historySize }
                   )}
@@ -80,7 +80,7 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
             </TooltipTrigger>
             <TooltipContent side="bottom" className="max-w-72">
               {t(
-                'components.settings.agents.deleteHistoryWithWorkspace.orcaChatHistoryTooltip',
+                'components.settings.agents.deleteHistoryWithWorkspace.lanyChatHistoryTooltip',
                 'Total Lany Agent chat history on {{host}}, including current workspaces.',
                 { host: hostLabel }
               )}
@@ -89,11 +89,11 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
         ) : null
       }
       confirmTitle={t(
-        'components.settings.agents.deleteHistoryWithWorkspace.orcaConfirmTitle',
+        'components.settings.agents.deleteHistoryWithWorkspace.lanyConfirmTitle',
         'Delete Lany Agent chats from deleted workspaces?'
       )}
       confirmDescription={t(
-        'components.settings.agents.deleteHistoryWithWorkspace.orcaConfirmDescription',
+        'components.settings.agents.deleteHistoryWithWorkspace.lanyConfirmDescription',
         "Lany Agent will delete its chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
       )}
     />
@@ -172,7 +172,7 @@ function DeleteCliHistorySwitch(props: HistorySettingProps): React.JSX.Element {
 /** The single switch hosts before the split read: Lany Agent, Claude Code and Codex history together. */
 function LegacyCombinedHistorySwitch(props: HistorySettingProps): React.JSX.Element {
   const t = useTranslate()
-  const search = getDeleteOrcaChatsSearchEntry()
+  const search = getDeleteLanyChatsSearchEntry()
   return (
     <HistoryDeletionSwitch
       {...props}
@@ -213,7 +213,7 @@ function HistoryDeletionSwitch({
 }: HistorySettingProps & {
   settingKey: Extract<
     HostOwnedSettingKey,
-    | 'deleteOrcaChatsWithWorkspace'
+    | 'deleteLanyChatsWithWorkspace'
     | 'deleteAgentTranscriptsWithWorkspace'
     | 'deleteChatHistoryWithWorkspace'
   >

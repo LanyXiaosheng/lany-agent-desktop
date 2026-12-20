@@ -258,7 +258,7 @@ export class LoadedStateParsingOperations {
       chatUiLaunchTipAudience ?? this.cohorts.captureChatUiLaunchTipAudience(undefined)
     const migrated = {
       ...this.cohorts.carryChatUiChoices(
-        this.cohorts.seedDeleteOrcaChatsWithWorkspace(
+        this.cohorts.seedDeleteLanyChatsWithWorkspace(
           this.cohorts.keepMobileButtonForExistingProfiles(
             this.cohorts.keepAppRailAndActivityCenterOffForExistingProfiles(
               this.cohorts.seedWorktreeCardStyle(

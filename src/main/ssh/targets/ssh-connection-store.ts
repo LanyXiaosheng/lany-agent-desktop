@@ -10,7 +10,7 @@ import { findSshRouteDuplicates, sshRouteSnapshotFingerprint } from './ssh-targe
 
 import type { SshRouteResolvers, SshRouteSnapshot } from './ssh-target-route-resolution'
 
-import { SshTargetOrcadClaims } from './ssh-target-lanyd-claims'
+import { SshTargetLanydClaims } from './ssh-target-lanyd-claims'
 import {
   buildRemovedSshTargetTombstone,
   readoptOrphanedWorkspacesForTarget
@@ -19,7 +19,7 @@ import {
 import {
   getRuntimeOwnedSshTargetId,
   isRuntimeOwnedSshTarget,
-  isManagedOrcadSshTarget
+  isManagedLanydSshTarget
 } from './ssh-target-runtime-ownership'
 
 // Reuse a snapshot while nothing it was built from changed, but re-resolve now and then: /etc/ssh_config and Match exec can change too.
@@ -103,12 +103,12 @@ export class SshConnectionStore {
   }
 
   /** Exclusive managed-lanyd ownership of a target; see ssh-target-lanyd-claims. */
-  getOrcadRuntimeClaims(): SshTargetOrcadClaims {
-    return new SshTargetOrcadClaims(this.store)
+  getLanydRuntimeClaims(): SshTargetLanydClaims {
+    return new SshTargetLanydClaims(this.store)
   }
 
   /** The profile reads and scrollback reservations a migration exports from. */
-  getOrcadMigrationSource(): Store {
+  getLanydMigrationSource(): Store {
     return this.store
   }
 
@@ -266,7 +266,7 @@ export class SshConnectionStore {
       if (
         existing.source === 'manual' ||
         isRuntimeOwnedSshTarget(existing) ||
-        isManagedOrcadSshTarget(existing) ||
+        isManagedLanydSshTarget(existing) ||
         (existing.source === undefined && !isLegacyConfigImportTarget(existing))
       ) {
         manualAliases.add(alias)

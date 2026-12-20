@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
 /** The previous lanyd on this data root died on this boot without releasing its instance lock. */
-export const OrcadUnexpectedExitSchema = lazyZodSchema(() =>
+export const LanydUnexpectedExitSchema = lazyZodSchema(() =>
   z.object({
     pid: z.number().int().positive(),
     version: z.string().max(255),
@@ -11,4 +11,4 @@ export const OrcadUnexpectedExitSchema = lazyZodSchema(() =>
   })
 )
 
-export type OrcadUnexpectedExit = z.infer<typeof OrcadUnexpectedExitSchema>
+export type LanydUnexpectedExit = z.infer<typeof LanydUnexpectedExitSchema>

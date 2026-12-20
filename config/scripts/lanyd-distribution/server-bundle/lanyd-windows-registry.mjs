@@ -1,8 +1,8 @@
 import { copyFileSync, existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { runProcessSync } from '@orca/process-host'
-import { ORCAD_WINDOWS_REGISTRY_FILENAME } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
+import { runProcessSync } from '@lany/process-host'
+import { LANYD_WINDOWS_REGISTRY_FILENAME } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
 import { windowsRegistryAddonOutput } from '../../native-build/windows/build-windows-registry-addon.mjs'
 
 const { PE_MACHINE, describePeMachine, readPeMachine } = createRequire(import.meta.url)(
@@ -10,12 +10,12 @@ const { PE_MACHINE, describePeMachine, readPeMachine } = createRequire(import.me
 )
 
 // Required: without it every registry read in lanyd fails (WSL install check, managed policy, PATH).
-export function stageOrcadWindowsRegistry(
+export function stageLanydWindowsRegistry(
   root,
   outputDir,
   target,
   host = { platform: process.platform },
-  compile = compileOrcadWindowsRegistry
+  compile = compileLanydWindowsRegistry
 ) {
   if (!target.startsWith('win32-')) {
     return
@@ -25,7 +25,7 @@ export function stageOrcadWindowsRegistry(
   if (!existsSync(source)) {
     if (host.platform !== 'win32') {
       throw new Error(
-        `Orcad ${target} requires the Windows registry addon. On Windows, run: ` +
+        `Lanyd ${target} requires the Windows registry addon. On Windows, run: ` +
           `node config/scripts/native-build/windows/build-windows-registry-addon.mjs --arch=${arch}`
       )
     }
@@ -33,12 +33,12 @@ export function stageOrcadWindowsRegistry(
   }
   const machine = readPeMachine(source)
   if (machine !== PE_MACHINE[arch]) {
-    throw new Error(`Orcad ${target} Windows registry addon has ${describePeMachine(machine)}`)
+    throw new Error(`Lanyd ${target} Windows registry addon has ${describePeMachine(machine)}`)
   }
-  copyFileSync(source, join(outputDir, ORCAD_WINDOWS_REGISTRY_FILENAME))
+  copyFileSync(source, join(outputDir, LANYD_WINDOWS_REGISTRY_FILENAME))
 }
 
-function compileOrcadWindowsRegistry(root, arch, run = runProcessSync) {
+function compileLanydWindowsRegistry(root, arch, run = runProcessSync) {
   const result = run({
     program: process.execPath,
     args: [

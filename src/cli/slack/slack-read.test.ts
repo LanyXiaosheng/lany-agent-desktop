@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 async function runRead(flags: Record<string, string>, result: unknown, cwd = tmpdir()) {
-  vi.stubEnv('ORCA_AGENT_SESSION_ID', 'session-1')
+  vi.stubEnv('LANY_AGENT_SESSION_ID', 'session-1')
   const printed: string[] = []
   vi.spyOn(console, 'log').mockImplementation((line: string) => printed.push(line))
   const calls: unknown[] = []
@@ -40,7 +40,7 @@ describe('Slack reads', () => {
     const { printed, calls } = await runRead(
       { ref: SLACK_REF },
       {
-        target: { ref: SLACK_REF, label: '#orca-releases thread' },
+        target: { ref: SLACK_REF, label: '#lany-releases thread' },
         messages: [
           { ref: SLACK_REF, label: 'root', author: 'Jinjing', text: 'Release notes', at: 0 },
           {
@@ -64,7 +64,7 @@ describe('Slack reads', () => {
     const { printed } = await runRead(
       { ref: SLACK_REF },
       {
-        target: { ref: SLACK_REF, label: '#orca-releases thread' },
+        target: { ref: SLACK_REF, label: '#lany-releases thread' },
         messages: [
           {
             ref: SLACK_REF,
@@ -80,8 +80,8 @@ describe('Slack reads', () => {
         ]
       }
     )
-    expect(printed).toContain('[Orca: file F1: crash.log, 2 KB;')
-    expect(printed).toContain('[Orca: file F2: trace.zip, 26.0 MB;')
+    expect(printed).toContain('[Lany: file F1: crash.log, 2 KB;')
+    expect(printed).toContain('[Lany: file F2: trace.zip, 26.0 MB;')
   })
 
   it('streams a downloaded attachment to disk with its ticket', async () => {
@@ -182,7 +182,7 @@ const readRefusal = (result: Record<string, string>, ref = SLACK_REF) =>
   )
 
 describe('Slack refs from other sources', () => {
-  it.each(['STA-335', '4K-12', 'linear:org:ENG-1', 'stablyai/orca#12'])(
+  it.each(['STA-335', '4K-12', 'linear:org:ENG-1', 'LanyXiaosheng/lany-multi-agent-desktop#12'])(
     'refuses %s before calling Lany Agent Cloud',
     async (ref) => {
       await expect(runRead({ ref }, {})).rejects.toThrow('`lany slack` works only in Slack')

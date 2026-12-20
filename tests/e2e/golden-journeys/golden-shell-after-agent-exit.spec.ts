@@ -27,34 +27,34 @@ function buildSplitMarkerEcho(prefix: string, suffix: string): { command: string
   return { command, marker: `${prefix}${suffix}` }
 }
 
-test('opens a clean live shell after an agent exits', async ({ orcaPage }) => {
-  await waitForSessionReady(orcaPage)
-  await waitForActiveWorktree(orcaPage)
-  await ensureTerminalVisible(orcaPage)
-  await configureGoldenStubAgent(orcaPage)
-  await launchGoldenStubAgentFromNewTab(orcaPage)
+test('opens a clean live shell after an agent exits', async ({ lanyPage }) => {
+  await waitForSessionReady(lanyPage)
+  await waitForActiveWorktree(lanyPage)
+  await ensureTerminalVisible(lanyPage)
+  await configureGoldenStubAgent(lanyPage)
+  await launchGoldenStubAgentFromNewTab(lanyPage)
 
-  await orcaPage.keyboard.type('exit')
-  await orcaPage.keyboard.press('Enter')
-  await waitForTerminalOutput(orcaPage, GOLDEN_STUB_EXIT_MARKER, 15_000)
+  await lanyPage.keyboard.type('exit')
+  await lanyPage.keyboard.press('Enter')
+  await waitForTerminalOutput(lanyPage, GOLDEN_STUB_EXIT_MARKER, 15_000)
 
-  const tabsBeforeShell = await orcaPage.locator('[data-testid="sortable-tab"]').count()
-  await createTerminalTabFromMenu(orcaPage)
-  await expect(orcaPage.locator('[data-testid="sortable-tab"]')).toHaveCount(tabsBeforeShell + 1)
-  const shellPtyId = await waitForActivePanePtyId(orcaPage)
+  const tabsBeforeShell = await lanyPage.locator('[data-testid="sortable-tab"]').count()
+  await createTerminalTabFromMenu(lanyPage)
+  await expect(lanyPage.locator('[data-testid="sortable-tab"]')).toHaveCount(tabsBeforeShell + 1)
+  const shellPtyId = await waitForActivePanePtyId(lanyPage)
   // A bound pane can precede transport readiness; wait or marker keystrokes may be dropped.
-  expect(await waitForRestoredTerminalInputReady(orcaPage, shellPtyId)).toBe(true)
+  expect(await waitForRestoredTerminalInputReady(lanyPage, shellPtyId)).toBe(true)
 
   const afterAgent = buildSplitMarkerEcho('after-', 'agent')
-  await focusActiveTerminalInput(orcaPage)
-  await orcaPage.keyboard.type(afterAgent.command)
-  await orcaPage.keyboard.press('Enter')
-  await waitForTerminalOutput(orcaPage, afterAgent.marker, 15_000)
+  await focusActiveTerminalInput(lanyPage)
+  await lanyPage.keyboard.type(afterAgent.command)
+  await lanyPage.keyboard.press('Enter')
+  await waitForTerminalOutput(lanyPage, afterAgent.marker, 15_000)
 
   const afterShiftEnter = buildSplitMarkerEcho('after-shift-', 'enter')
-  await orcaPage.keyboard.press('Shift+Enter')
-  await orcaPage.keyboard.type(afterShiftEnter.command)
-  await orcaPage.keyboard.press('Enter')
-  await waitForTerminalOutput(orcaPage, afterShiftEnter.marker, 15_000)
-  await expect(orcaPage.locator('[data-testid="sortable-tab"]')).toHaveCount(tabsBeforeShell + 1)
+  await lanyPage.keyboard.press('Shift+Enter')
+  await lanyPage.keyboard.type(afterShiftEnter.command)
+  await lanyPage.keyboard.press('Enter')
+  await waitForTerminalOutput(lanyPage, afterShiftEnter.marker, 15_000)
+  await expect(lanyPage.locator('[data-testid="sortable-tab"]')).toHaveCount(tabsBeforeShell + 1)
 })

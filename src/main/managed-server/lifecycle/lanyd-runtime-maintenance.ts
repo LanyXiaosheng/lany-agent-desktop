@@ -1,93 +1,93 @@
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { redactRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type {
-  OrcadManagedDeployResult,
-  OrcadManagedPastLiveTerminals
+  LanydManagedDeployResult,
+  LanydManagedPastLiveTerminals
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
 
-import { materializeOrcadArtifact } from '../../lanyd/artifact-slots/lanyd-artifact-materializer'
+import { materializeLanydArtifact } from '../../lanyd/artifact-slots/lanyd-artifact-materializer'
 import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
-import { wakeAlreadyActiveOrcad } from './lanyd-already-active-wake'
+import { wakeAlreadyActiveLanyd } from './lanyd-already-active-wake'
 import {
-  clearManagedOrcadUpdateDeferral,
-  recordManagedOrcadUpdateDeferral
+  clearManagedLanydUpdateDeferral,
+  recordManagedLanydUpdateDeferral
 } from './lanyd-managed-update-deferrals'
 
 import {
-  isForceableOrcadDeferral,
-  managedOrcadSlot,
-  probeManagedOrcadReadiness,
-  resolveLinkedOrcadContext
+  isForceableLanydDeferral,
+  managedLanydSlot,
+  probeManagedLanydReadiness,
+  resolveLinkedLanydContext
 } from './lanyd-managed-runtime-context'
 
-import type { requireManagedOrcadEnvironment } from './lanyd-managed-runtime-context'
+import type { requireManagedLanydEnvironment } from './lanyd-managed-runtime-context'
 
-import type { OrcadRemoteContext } from '../install/lanyd-remote-context'
-import { deployOrcad } from '../install/lanyd-remote-deploy'
-import type { OrcadDeployOptions } from '../install/lanyd-remote-deploy'
-import type { OrcadUpdateForce } from '../activation/lanyd-update-plan'
-import { ORCAD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/lanyd-installed-activation'
+import type { LanydRemoteContext } from '../install/lanyd-remote-context'
+import { deployLanyd } from '../install/lanyd-remote-deploy'
+import type { LanydDeployOptions } from '../install/lanyd-remote-deploy'
+import type { LanydUpdateForce } from '../activation/lanyd-update-plan'
+import { LANYD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/lanyd-installed-activation'
 import {
-  pruneManagedOrcadVersions,
-  pruneSupersededOrcadCandidates
+  pruneManagedLanydVersions,
+  pruneSupersededLanydCandidates
 } from './lanyd-managed-version-gc'
 
-import { clearOrcadUpdateFailedThisLaunch } from './lanyd-managed-update-failure-memory'
+import { clearLanydUpdateFailedThisLaunch } from './lanyd-managed-update-failure-memory'
 import {
   admitConfirmedIncumbent,
-  admitOrcadRecordForIntent,
-  managedOrcadUpdateForce
+  admitLanydRecordForIntent,
+  managedLanydUpdateForce
 } from './lanyd-managed-update-decision'
 import { collectManagedTerminalCensus } from './lanyd-terminal-census-client'
 import { updateTerminalCounts } from '../activation/lanyd-fenced-stop'
-import { refreshMaintainedOrcadPairing } from './lanyd-maintenance-pairing-refresh'
+import { refreshMaintainedLanydPairing } from './lanyd-maintenance-pairing-refresh'
 import type { LifecycleArgs } from './lanyd-managed-lifecycle'
-import { withManagedOrcadLifecycle, followLaunchedServerPort } from './lanyd-managed-lifecycle'
+import { withManagedLanydLifecycle, followLaunchedServerPort } from './lanyd-managed-lifecycle'
 
-export async function updateManagedOrcadEnvironment(
+export async function updateManagedLanydEnvironment(
   userDataPath: string,
   args: LifecycleArgs & {
     force?: boolean
-    pastLiveTerminals?: OrcadManagedPastLiveTerminals
+    pastLiveTerminals?: LanydManagedPastLiveTerminals
     endInProcessTerminals?: boolean
   }
-): Promise<OrcadManagedDeployResult> {
+): Promise<LanydManagedDeployResult> {
   const { pastLiveTerminals } = args
   // Update anyway keeps Update's version admission even if a caller also passed force.
   const intent = args.force && !pastLiveTerminals ? 'force' : 'update'
-  return await withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
-    const admitIntent = admitOrcadRecordForIntent(intent, getAppEnvironment().getVersion())
+  return await withManagedLanydLifecycle(userDataPath, args.selector, async (managed) => {
+    const admitIntent = admitLanydRecordForIntent(intent, getAppEnvironment().getVersion())
     // Checked under the host fence: another desktop may have activated a build since the confirm.
-    const admitRecord: NonNullable<OrcadDeployOptions['admitRecord']> = pastLiveTerminals
+    const admitRecord: NonNullable<LanydDeployOptions['admitRecord']> = pastLiveTerminals
       ? admitConfirmedIncumbent(admitIntent, pastLiveTerminals.incumbentVersion)
       : admitIntent
     // A confirmed uncounted census needs full force, which still requires proof no daemon is running.
-    const force = managedOrcadUpdateForce(args)
-    const result = await runManagedOrcadUpdate(
+    const force = managedLanydUpdateForce(args)
+    const result = await runManagedLanydUpdate(
       userDataPath,
       managed,
-      await resolveLinkedOrcadContext(managed.environment, managed.deployment, args.signal),
+      await resolveLinkedLanydContext(managed.environment, managed.deployment, args.signal),
       { signal: args.signal, force, admitRecord }
     )
     // A completed manual update clears automatic failure suppression; deferred attempts do not.
     if (result.outcome !== 'deferred') {
-      clearOrcadUpdateFailedThisLaunch({ kind: 'ssh', id: managed.deployment.sshTargetId })
+      clearLanydUpdateFailedThisLaunch({ kind: 'ssh', id: managed.deployment.sshTargetId })
     }
     return result
   })
 }
 
-export async function runManagedOrcadUpdate(
+export async function runManagedLanydUpdate(
   userDataPath: string,
-  { environment, deployment }: Awaited<ReturnType<typeof requireManagedOrcadEnvironment>>,
-  context: OrcadRemoteContext,
+  { environment, deployment }: Awaited<ReturnType<typeof requireManagedLanydEnvironment>>,
+  context: LanydRemoteContext,
   args: {
-    force?: OrcadUpdateForce
+    force?: LanydUpdateForce
     signal?: AbortSignal
-    localOrcadDir?: string
-    admitRecord?: OrcadDeployOptions['admitRecord']
+    localLanydDir?: string
+    admitRecord?: LanydDeployOptions['admitRecord']
   }
-): Promise<OrcadManagedDeployResult> {
+): Promise<LanydManagedDeployResult> {
   const { signal } = args
   // Windows can idle out a loopback WSL distro mid-upload; keep it running for this update.
   const hold = await holdWslForSshUpgrade(context, signal)
@@ -103,12 +103,12 @@ export async function runManagedOrcadUpdate(
       )
     )
     const census = await countFirst()
-    const localOrcadDir =
-      args.localOrcadDir ?? (await materializeOrcadArtifact(context.serverTarget, { signal }))
-    const slot = managedOrcadSlot(context, deployment.remotePort, signal)
-    const result = await deployOrcad({
+    const localLanydDir =
+      args.localLanydDir ?? (await materializeLanydArtifact(context.serverTarget, { signal }))
+    const slot = managedLanydSlot(context, deployment.remotePort, signal)
+    const result = await deployLanyd({
       ...slot,
-      localOrcadDir,
+      localLanydDir,
       target: context.serverTarget,
       census,
       ...recount,
@@ -126,32 +126,32 @@ export async function runManagedOrcadUpdate(
         ...(result.liveTerminals !== undefined ? { liveTerminals: result.liveTerminals } : {}),
         // Force may override policy deferrals, including a newer host build.
         forceable:
-          isForceableOrcadDeferral(result) || result.code === ORCAD_ACTIVATION_POLICY_REFUSED_CODE
+          isForceableLanydDeferral(result) || result.code === LANYD_ACTIVATION_POLICY_REFUSED_CODE
       }
       // Policy refusal is final for this host, not a transient update to retry.
-      if (result.code !== ORCAD_ACTIVATION_POLICY_REFUSED_CODE) {
-        recordManagedOrcadUpdateDeferral(environment.id, deferral, context.activationRecord)
+      if (result.code !== LANYD_ACTIVATION_POLICY_REFUSED_CODE) {
+        recordManagedLanydUpdateDeferral(environment.id, deferral, context.activationRecord)
       }
-      await pruneSupersededOrcadCandidates(slot, context.serverTarget, result.fullVersion)
+      await pruneSupersededLanydCandidates(slot, context.serverTarget, result.fullVersion)
       return deferral
     }
-    clearManagedOrcadUpdateDeferral(environment.id)
+    clearManagedLanydUpdateDeferral(environment.id)
     const alreadyActive = result.outcome === 'already-active'
     const managed = { environmentId: environment.id, hostLabel: context.target.label }
-    const started = alreadyActive && (await wakeAlreadyActiveOrcad(slot, managed))
-    const readiness = await probeManagedOrcadReadiness(
+    const started = alreadyActive && (await wakeAlreadyActiveLanyd(slot, managed))
+    const readiness = await probeManagedLanydReadiness(
       context,
-      localOrcadDir,
+      localLanydDir,
       result.fullVersion,
       signal
     )
-    await pruneManagedOrcadVersions({
+    await pruneManagedLanydVersions({
       slot,
       serverTarget: context.serverTarget,
       activeVersion: result.fullVersion,
       readiness
     })
-    const updated = await refreshMaintainedOrcadPairing(userDataPath, environment.id, readiness)
+    const updated = await refreshMaintainedLanydPairing(userDataPath, environment.id, readiness)
     if (started || result.outcome !== 'already-active') {
       await followLaunchedServerPort(userDataPath, environment.id)
     }

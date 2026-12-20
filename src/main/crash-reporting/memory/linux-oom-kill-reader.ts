@@ -7,7 +7,7 @@ import { getKnownLocalDaemonPid } from '../../memory/local-daemon-pid'
 const CGROUP_V2_MOUNT = '/sys/fs/cgroup'
 const BYTES_PER_MB = 1024 * 1024
 
-export type LinuxCgroupLeafKind = 'orca' | 'login-session' | 'root' | 'other'
+export type LinuxCgroupLeafKind = 'lany' | 'login-session' | 'root' | 'other'
 
 export type MemoryStallAverages = {
   someAvg10?: number
@@ -157,7 +157,7 @@ export function classifyCgroupLeafKind(cgroupPath: string): LinuxCgroupLeafKind 
   if (/^session-[^/]+\.scope$/.test(leaf)) {
     return 'login-session'
   }
-  return /orca/i.test(leaf) ? 'orca' : 'other'
+  return /lany/i.test(leaf) ? 'lany' : 'other'
 }
 
 export function cgroupV2AncestorDirs(dir: string): string[] {

@@ -28,7 +28,7 @@ function savedStateWithSidebarWidth(sidebarWidth: number, migrated?: boolean) {
 
 describe('default sidebar width migration', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-sidebar-width-migration-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-sidebar-width-migration-'))
   })
 
   afterEach(async () => {

@@ -101,7 +101,7 @@ export async function dispatchTaskToWorker(params: {
   })
 
   // Dev workers need lany-dev to reach the dev socket.
-  const devMode = process.env.ORCA_USER_DATA_PATH?.includes('lany-dev')
+  const devMode = process.env.LANY_USER_DATA_PATH?.includes('lany-dev')
   const cliTarget = runtime.getTerminalOrchestrationCliTarget?.(targetHandle)
   const preamble = buildDispatchPreamble({
     taskId: task.id,

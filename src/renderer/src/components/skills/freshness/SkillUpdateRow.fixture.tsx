@@ -16,7 +16,7 @@ import { skillBackupLocation, type SkillBackupHost } from './skill-backup-locati
 const HOME = '/home/dev'
 const NAME = 'lany-cli'
 const SHARED = `${HOME}/.agents/skills/${NAME}`
-const FORMER = `${HOME}/.codex/skills/orca`
+const FORMER = `${HOME}/.codex/skills/lany`
 const LOCAL: SkillBackupHost = { kind: 'local' }
 const REMOTE: SkillBackupHost = { kind: 'remote', name: 'build-box' }
 const BACKUP = `${HOME}/.agents/.lany-skill-backups/${NAME}-2026-11-22T09-14-03-512Z-4f1c2a9e-7b3d-4e8a-9c21-6d0e5f3b8a17`

@@ -6,25 +6,25 @@
  * and the host row offers "Restart as WSL host".
  */
 import {
-  ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
+  LANYD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
   type WslHostDeferredUpdate
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import type { OrcadSlotOptions } from '../../managed-server/activation/lanyd-recovery-slot'
-import type { OrcadRemoteContext } from '../../managed-server/install/lanyd-remote-context'
-import { stopIdleOrcadForRestart } from '../../managed-server/lifecycle/lanyd-idle-restart-stop'
-import { wakeStoppedManagedOrcad } from '../../managed-server/lifecycle/lanyd-managed-wake'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
-import { readWslOrcadIncumbent } from './wsl-lanyd-incumbent'
-import type { WslOrcadLaunchMode } from './wsl-lanyd-active-probe'
+import type { LanydSlotOptions } from '../../managed-server/activation/lanyd-recovery-slot'
+import type { LanydRemoteContext } from '../../managed-server/install/lanyd-remote-context'
+import { stopIdleLanydForRestart } from '../../managed-server/lifecycle/lanyd-idle-restart-stop'
+import { wakeStoppedManagedLanyd } from '../../managed-server/lifecycle/lanyd-managed-wake'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
+import { readWslLanydIncumbent } from './wsl-lanyd-incumbent'
+import type { WslLanydLaunchMode } from './wsl-lanyd-active-probe'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import {
-  describeOrcadLiveWork,
-  type OrcadTerminalCensus
+  describeLanydLiveWork,
+  type LanydTerminalCensus
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 
 /** What the connect serves after checking a server started without the WSL host marker. */
-export type WslOrcadHostRelaunch =
+export type WslLanydHostRelaunch =
   | {
       ready: true
       /** Set when the server restarted and was probed again. */
@@ -42,7 +42,7 @@ const restartedThisSession = new Set<string>()
 function wslHostNotWslLaunchedDeferral(fullVersion: string, reason: string): WslHostDeferredUpdate {
   return {
     candidateVersion: fullVersion,
-    code: ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
+    code: LANYD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
     reason,
     // Its own action, Restart as WSL host, ends the terminals; Force update would not help.
     forceable: false
@@ -55,17 +55,17 @@ const WSL_HOST_RELAUNCH_LOST_REASON =
 
 export async function relaunchAsWslHost(args: {
   environmentId: string
-  context: OrcadRemoteContext<WslOrcadHostTarget>
-  slot: OrcadSlotOptions
+  context: LanydRemoteContext<WslLanydHostTarget>
+  slot: LanydSlotOptions
   fullVersion: string
   paired: PairingOffer | null
   /** A project move to this distro runs here: a restart would cut it off, as an update would. */
   moveRunning: boolean
-  readIncumbent?: typeof readWslOrcadIncumbent
+  readIncumbent?: typeof readWslLanydIncumbent
   /** Reads the restarted server again: its readiness, and whether it carries the marker now. */
-  reprobe: () => Promise<{ readiness: ServeReadiness; launch: WslOrcadLaunchMode }>
-}): Promise<WslOrcadHostRelaunch> {
-  const deferred = (reason: string): Extract<WslOrcadHostRelaunch, { ready: true }> => ({
+  reprobe: () => Promise<{ readiness: ServeReadiness; launch: WslLanydLaunchMode }>
+}): Promise<WslLanydHostRelaunch> {
+  const deferred = (reason: string): Extract<WslLanydHostRelaunch, { ready: true }> => ({
     ready: true,
     readiness: null,
     deferredUpdate: wslHostNotWslLaunchedDeferral(args.fullVersion, reason)
@@ -78,7 +78,7 @@ export async function relaunchAsWslHost(args: {
       'A project is moving to this host; its server restarts as a WSL host once the move finishes.'
     )
   }
-  const incumbent = await (args.readIncumbent ?? readWslOrcadIncumbent)({
+  const incumbent = await (args.readIncumbent ?? readWslLanydIncumbent)({
     context: args.context,
     slot: args.slot,
     paired: args.paired
@@ -92,7 +92,7 @@ export async function relaunchAsWslHost(args: {
   if (chats !== null) {
     return deferred(chats)
   }
-  const stopped = await stopIdleOrcadForRestart(args.slot, {
+  const stopped = await stopIdleLanydForRestart(args.slot, {
     recountCensus: incumbent.recount,
     releaseIncumbentAdmission: incumbent.releaseAdmission,
     refuseOtherWork: chatsRunning
@@ -112,7 +112,7 @@ export async function relaunchAsWslHost(args: {
   }
   restartedThisSession.add(args.environmentId)
   // The WSL transport starts it detached, with the marker.
-  const wake = await wakeStoppedManagedOrcad(args.slot)
+  const wake = await wakeStoppedManagedLanyd(args.slot)
   // Fenced: another client (an SSH host) is starting it now; the probe that follows decides.
   if (wake.outcome !== 'started' && wake.outcome !== 'serving' && wake.outcome !== 'fenced') {
     throw new Error(
@@ -137,7 +137,7 @@ function terminalsRunning(liveSessions: number | null, liveRelays?: number | nul
     liveSessions === null
       ? 'Lany Agent could not count its terminals'
       : liveRelays
-        ? `it still has ${describeOrcadLiveWork(liveSessions, liveRelays)}`
+        ? `it still has ${describeLanydLiveWork(liveSessions, liveRelays)}`
         : `${liveSessions} terminal${liveSessions === 1 ? ' runs' : 's run'} on it`
   return (
     `This host’s Lany Agent server was not started as a WSL host (an SSH host usually started it), and ${what}. ` +
@@ -146,7 +146,7 @@ function terminalsRunning(liveSessions: number | null, liveRelays?: number | nul
 }
 
 /** A chat's provider runs inside lanyd, so the stop would end its turn; an unreported count is unknown. */
-function chatsRunning(census: OrcadTerminalCensus): string | null {
+function chatsRunning(census: LanydTerminalCensus): string | null {
   const chats = census.chatSessions
   if (chats === 0) {
     return null

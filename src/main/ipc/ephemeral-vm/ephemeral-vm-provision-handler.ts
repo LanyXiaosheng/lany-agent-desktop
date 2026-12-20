@@ -37,7 +37,7 @@ import {
 export type EphemeralVmProvisionIpcResult =
   | {
       ok: true
-      connectionType: 'orca-server'
+      connectionType: 'lany-server'
       runtime: EphemeralVmProvisionedRuntimeRecord
       environment: PublicKnownRuntimeEnvironment
       stderr: string
@@ -253,7 +253,7 @@ export async function handleEphemeralVmProvision(
     )
     return {
       ok: true,
-      connectionType: 'orca-server',
+      connectionType: 'lany-server',
       runtime,
       environment: redactRuntimeEnvironment(environment),
       stderr: redactEphemeralVmRecipeDiagnosticText(result.start.stderr),

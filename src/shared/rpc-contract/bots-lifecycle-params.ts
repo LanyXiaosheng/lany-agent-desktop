@@ -223,7 +223,7 @@ export const BotAccessDecide = lazyZodSchema(() =>
   })
 )
 
-/** The owner's "Review in Lany Agent" link (orca://bot/<botId>/access-request): its single-use token, and the bot it names. */
+/** The owner's "Review in Lany Agent" link (lany://bot/<botId>/access-request): its single-use token, and the bot it names. */
 export const BotAccessRedeem = lazyZodSchema(() =>
   z.object({
     token: z.string().regex(ACCESS_REQUEST_TOKEN_PATTERN),

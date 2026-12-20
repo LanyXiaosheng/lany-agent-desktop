@@ -8,30 +8,30 @@ vi.mock('../cloud-session/profile-cloud-session-commit', () => ({
   commitExchangedCloudSession: commit
 }))
 vi.mock('../profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({ profile: { id: 'p1' } })
+  ensureActiveLanyProfile: () => ({ profile: { id: 'p1' } })
 }))
 vi.mock('./profile-cloud-auth-status', () => ({
-  getOrcaProfileAuthStatusFromProfile: () => ({ state: 'signed-out' })
+  getLanyProfileAuthStatusFromProfile: () => ({ state: 'signed-out' })
 }))
 vi.mock('./profile-cloud-auth-config', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  isOrcaCloudDevAuthEnabled: () => false,
-  getOrcaCloudAuthConfig: () => ({ configured: true, config: {} })
+  isLanyCloudDevAuthEnabled: () => false,
+  getLanyCloudAuthConfig: () => ({ configured: true, config: {} })
 }))
 vi.mock('./profile-cloud-client', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  exchangeOrcaCloudAuthCode: vi.fn(async () => ({}))
+  exchangeLanyCloudAuthCode: vi.fn(async () => ({}))
 }))
 vi.mock('./profile-cloud-pkce', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  beginOrcaCloudPkceFlow: vi.fn(async () => ({ code: 'c', respond: vi.fn() }))
+  beginLanyCloudPkceFlow: vi.fn(async () => ({ code: 'c', respond: vi.fn() }))
 }))
 vi.mock('../../runtime/hosts/platform-probe/host-descriptor', () => ({
   loadOrCreateHostInstallationId: async () => 'machine-1'
 }))
 
-import { signInCurrentOrcaProfileWithCode } from './profile-cloud-code-sign-in'
-import { connectCurrentOrcaProfile } from './profile-cloud-service'
+import { signInCurrentLanyProfileWithCode } from './profile-cloud-code-sign-in'
+import { connectCurrentLanyProfile } from './profile-cloud-service'
 
 // The real config reader, loaded during collection: the module itself is mocked above.
 const actual = await vi.importActual<typeof AuthConfig>('./profile-cloud-auth-config')
@@ -39,14 +39,14 @@ const actual = await vi.importActual<typeof AuthConfig>('./profile-cloud-auth-co
 const POLICY_ERROR = 'Invalid ssoDomainHint value in managed policy.'
 const refusal = {
   status: 'refused',
-  error: hostCopyEnglish('orcaAccountOrgPolicyInvalid', { error: POLICY_ERROR }),
-  errorCode: 'orcaAccountOrgPolicyInvalid',
+  error: hostCopyEnglish('lanyAccountOrgPolicyInvalid', { error: POLICY_ERROR }),
+  errorCode: 'lanyAccountOrgPolicyInvalid',
   errorParams: { error: POLICY_ERROR }
 }
 const failed = {
   status: 'failed',
   error: refusal.error,
-  errorCode: 'orcaAccountOrgPolicyInvalid',
+  errorCode: 'lanyAccountOrgPolicyInvalid',
   errorParams: { error: POLICY_ERROR }
 }
 
@@ -55,15 +55,15 @@ describe('an organization-policy refusal keeps its code on the way out', () => {
 
   it('through a code sign-in', async () => {
     commit.mockResolvedValue(refusal)
-    const configState = actual.getOrcaCloudAuthConfig(
-      { ORCA_CLOUD_API_URL: 'http://127.0.0.1:9', ORCA_CLOUD_CLIENT_ID: 'client' },
+    const configState = actual.getLanyCloudAuthConfig(
+      { LANY_CLOUD_API_URL: 'http://127.0.0.1:9', LANY_CLOUD_CLIENT_ID: 'client' },
       false,
       false
     )
     if (!configState.configured) {
       throw new Error('expected a configured Lany Agent Cloud')
     }
-    const result = await signInCurrentOrcaProfileWithCode('/user-data', configState.config, {
+    const result = await signInCurrentLanyProfileWithCode('/user-data', configState.config, {
       code: 'c',
       codeVerifier: 'v',
       nonce: 'n',
@@ -75,14 +75,14 @@ describe('an organization-policy refusal keeps its code on the way out', () => {
 
   it('through the desktop browser sign-in', async () => {
     commit.mockResolvedValue(refusal)
-    await expect(connectCurrentOrcaProfile('/user-data', async () => {})).resolves.toMatchObject(
+    await expect(connectCurrentLanyProfile('/user-data', async () => {})).resolves.toMatchObject(
       failed
     )
   })
 
   it('leaves an uncoded refusal without a code', async () => {
     commit.mockResolvedValue({ status: 'refused', error: 'This link belongs to another account.' })
-    const result = await connectCurrentOrcaProfile('/user-data', async () => {})
+    const result = await connectCurrentLanyProfile('/user-data', async () => {})
     expect(result).toMatchObject({
       status: 'failed',
       error: 'This link belongs to another account.'

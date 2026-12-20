@@ -17,15 +17,15 @@ import { publishSystemResume, publishSystemSuspend } from '../../power/system-po
 import { renewRelayAuthorization } from '../../runtime/mobile-cloud-relay/session-lifecycle/relay-renewal-origin'
 import { RelaySessionBroker } from '../../runtime/mobile-cloud-relay/session-lifecycle/relay-session-broker'
 import type { MobileSocketWiring } from '../../runtime/rpc/mobile/mobile-socket-wiring'
-import { OrcaCloudRequestError, refreshOrcaCloudSession } from '../cloud-auth/profile-cloud-client'
+import { LanyCloudRequestError, refreshLanyCloudSession } from '../cloud-auth/profile-cloud-client'
 import {
-  getOrcaCloudAuthConfig,
-  type OrcaCloudAuthConfig
+  getLanyCloudAuthConfig,
+  type LanyCloudAuthConfig
 } from '../cloud-auth/profile-cloud-auth-config'
 
-function testAuthConfig(apiUrl: string): OrcaCloudAuthConfig {
-  const resolved = getOrcaCloudAuthConfig(
-    { ORCA_CLOUD_API_URL: apiUrl, ORCA_CLOUD_CLIENT_ID: 'orca-desktop' },
+function testAuthConfig(apiUrl: string): LanyCloudAuthConfig {
+  const resolved = getLanyCloudAuthConfig(
+    { LANY_CLOUD_API_URL: apiUrl, LANY_CLOUD_CLIENT_ID: 'lany-desktop' },
     false,
     false
   )
@@ -87,7 +87,7 @@ describe('sleep-gate follow-up regression proofs', () => {
   const cleanups: (() => void | Promise<void>)[] = []
 
   beforeEach(() => {
-    userDataPath = mkdtempSync(join(tmpdir(), 'orca-sleep-followup-'))
+    userDataPath = mkdtempSync(join(tmpdir(), 'lany-sleep-followup-'))
     publishSystemResume()
   })
 
@@ -290,8 +290,8 @@ describe('sleep-gate follow-up regression proofs', () => {
   })
 
   // Follow-up 4 (relay-renewal-origin.ts:105 + profile-cloud-client.ts)
-  it('propagates Retry-After on OrcaCloudRequestError and honors it across suspend and resume on RelaySessionBroker renewal', async () => {
-    // Part A: real HTTP 429 with Retry-After: 60 through refreshOrcaCloudSession -> OrcaCloudRequestError.retryAfterMs.
+  it('propagates Retry-After on LanyCloudRequestError and honors it across suspend and resume on RelaySessionBroker renewal', async () => {
+    // Part A: real HTTP 429 with Retry-After: 60 through refreshLanyCloudSession -> LanyCloudRequestError.retryAfterMs.
     const srv: Server = createServer((_req, res) => {
       res.writeHead(429, { 'content-type': 'application/json', 'retry-after': '60' })
       res.end(JSON.stringify({ error: 'rate_limited' }))
@@ -305,7 +305,7 @@ describe('sleep-gate follow-up regression proofs', () => {
     const authConfig = testAuthConfig(`http://127.0.0.1:${addr.port}`)
     let caughtError: unknown = null
     try {
-      await refreshOrcaCloudSession(authConfig, {
+      await refreshLanyCloudSession(authConfig, {
         accessToken: 'at_fu4',
         refreshToken: 'rt_fu4',
         expiresAt: 1_000,
@@ -316,14 +316,14 @@ describe('sleep-gate follow-up regression proofs', () => {
     } catch (error) {
       caughtError = error
     }
-    expect(caughtError).toBeInstanceOf(OrcaCloudRequestError)
-    if (!(caughtError instanceof OrcaCloudRequestError)) {
-      throw new Error('expected OrcaCloudRequestError')
+    expect(caughtError).toBeInstanceOf(LanyCloudRequestError)
+    if (!(caughtError instanceof LanyCloudRequestError)) {
+      throw new Error('expected LanyCloudRequestError')
     }
     expect(caughtError.statusCode).toBe(429)
     expect(caughtError.retryAfterMs).toBe(60_000)
 
-    // Part B: live RelaySessionBroker preserves that OrcaCloudRequestError Retry-After floor across suspend/resume.
+    // Part B: live RelaySessionBroker preserves that LanyCloudRequestError Retry-After floor across suspend/resume.
     vi.useFakeTimers({ now: 1_700_000_000_000 })
     const kp = nacl.box.keyPair()
     let refreshCalls = 0

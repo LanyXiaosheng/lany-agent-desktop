@@ -24,8 +24,8 @@ function createLazyManagedServerActions(
         import('./managed-lanyd/managed-lanyd-actions'),
         import('./managed-lanyd/runtime-environment-managed-tunnel')
       ])
-        .then(([{ createManagedOrcadActions }, { clearManagedServerNotes }]) =>
-          createManagedOrcadActions({
+        .then(([{ createManagedLanydActions }, { clearManagedServerNotes }]) =>
+          createManagedLanydActions({
             getUserDataPath: options.getUserDataPath,
             getActiveEnvironmentId: () => options.store.getSettings().activeRuntimeEnvironmentId,
             invalidateTransport: options.invalidateTransport,
@@ -101,43 +101,43 @@ export function registerLazyRuntimeEnvironmentHandlers(
   )
 
   registerLazyIpcHandleGroup(
-    ['runtimeEnvironments:deployOrcad', 'runtimeEnvironments:getOrcadStatus'],
+    ['runtimeEnvironments:deployLanyd', 'runtimeEnvironments:getLanydStatus'],
     async (ipc) => {
-      const { registerOrcadRuntimeLifecycleHandlers } =
+      const { registerLanydRuntimeLifecycleHandlers } =
         await import('./managed-lanyd/lanyd-runtime-lifecycle-handlers')
-      registerOrcadRuntimeLifecycleHandlers({ getUserDataPath }, ipc)
+      registerLanydRuntimeLifecycleHandlers({ getUserDataPath }, ipc)
     }
   )
 
   registerLazyIpcHandleGroup(
     [
-      'runtimeEnvironments:convertSshHostToManagedOrcad',
-      'runtimeEnvironments:listPendingOrcadMigrations'
+      'runtimeEnvironments:convertSshHostToManagedLanyd',
+      'runtimeEnvironments:listPendingLanydMigrations'
     ],
     async (ipc) => {
-      const { registerOrcadRuntimeConversionHandlers } =
+      const { registerLanydRuntimeConversionHandlers } =
         await import('./managed-lanyd/lanyd-runtime-conversion-handlers')
-      registerOrcadRuntimeConversionHandlers(getUserDataPath, ipc)
+      registerLanydRuntimeConversionHandlers(getUserDataPath, ipc)
     }
   )
 
   registerLazyIpcHandleGroup(
     [
-      'runtimeEnvironments:previewOrcadDeltaMove',
-      'runtimeEnvironments:moveOrcadDelta',
-      'runtimeEnvironments:keepOrcadServerVersion'
+      'runtimeEnvironments:previewLanydDeltaMove',
+      'runtimeEnvironments:moveLanydDelta',
+      'runtimeEnvironments:keepLanydServerVersion'
     ],
     async (ipc) => {
-      const { registerOrcadDeltaMoveHandlers } =
+      const { registerLanydDeltaMoveHandlers } =
         await import('./managed-lanyd/lanyd-delta-move-handlers')
-      registerOrcadDeltaMoveHandlers(getUserDataPath, ipc)
+      registerLanydDeltaMoveHandlers(getUserDataPath, ipc)
     }
   )
 
-  registerLazyIpcHandleGroup(['runtimeEnvironments:allowOrcadMoveLeavingBehind'], async (ipc) => {
-    const { registerOrcadLeaveBehindHandlers } =
+  registerLazyIpcHandleGroup(['runtimeEnvironments:allowLanydMoveLeavingBehind'], async (ipc) => {
+    const { registerLanydLeaveBehindHandlers } =
       await import('./managed-lanyd/lanyd-leave-behind-handlers')
-    registerOrcadLeaveBehindHandlers(ipc)
+    registerLanydLeaveBehindHandlers(ipc)
   })
 
   // CLI runtime RPC uses managedServer actions even before any desktop maintenance IPC fires.
@@ -149,22 +149,22 @@ export function registerLazyRuntimeEnvironmentHandlers(
   })
   registerLazyIpcHandleGroup(
     [
-      'runtimeEnvironments:updateOrcad',
-      'runtimeEnvironments:rollbackOrcad',
-      'runtimeEnvironments:recoverOrcad',
-      'runtimeEnvironments:restartOrcad',
-      'runtimeEnvironments:reclaimOrcadStaleLock',
-      'runtimeEnvironments:stopOrcad',
-      'runtimeEnvironments:cancelOrcadStop',
-      'runtimeEnvironments:forgetOrcad'
+      'runtimeEnvironments:updateLanyd',
+      'runtimeEnvironments:rollbackLanyd',
+      'runtimeEnvironments:recoverLanyd',
+      'runtimeEnvironments:restartLanyd',
+      'runtimeEnvironments:reclaimLanydStaleLock',
+      'runtimeEnvironments:stopLanyd',
+      'runtimeEnvironments:cancelLanydStop',
+      'runtimeEnvironments:forgetLanyd'
     ],
     async (ipc) => {
-      const [{ registerOrcadRuntimeMaintenanceHandlers }, { clearManagedServerNotes }] =
+      const [{ registerLanydRuntimeMaintenanceHandlers }, { clearManagedServerNotes }] =
         await Promise.all([
           import('./managed-lanyd/lanyd-runtime-maintenance-handlers'),
           import('./managed-lanyd/runtime-environment-managed-tunnel')
         ])
-      registerOrcadRuntimeMaintenanceHandlers(
+      registerLanydRuntimeMaintenanceHandlers(
         {
           getUserDataPath,
           getActiveEnvironmentId: () => store.getSettings().activeRuntimeEnvironmentId,

@@ -18,7 +18,7 @@ export type WslLivenessEvidence = {
   /** What the connection recorded when it last reached ready. */
   expected: { distroInstance: string | null; lanyd: string | null }
   /** A fresh bridge to lanyd's port, opened only when process identity cannot decide. */
-  orcadPort?: 'ready' | 'refused' | 'unverifiable'
+  lanydPort?: 'ready' | 'refused' | 'unverifiable'
 }
 
 export type WslLivenessVerdict =
@@ -56,10 +56,10 @@ export function nextWslLivenessProbe(evidence: WslLivenessEvidence): WslLiveness
   if (expected.lanyd !== null) {
     return null
   }
-  return evidence.orcadPort === undefined ? 'lanyd-port' : null
+  return evidence.lanydPort === undefined ? 'lanyd-port' : null
 }
 
-export function classifyWslOrcadLiveness(evidence: WslLivenessEvidence): WslLivenessVerdict {
+export function classifyWslLanydLiveness(evidence: WslLivenessEvidence): WslLivenessVerdict {
   const { running, trigger, expected } = evidence
   if (running.status !== 'confirmed') {
     return { kind: 'unverifiable', reason: 'running-list-unavailable' }
@@ -82,10 +82,10 @@ export function classifyWslOrcadLiveness(evidence: WslLivenessEvidence): WslLive
     return identity.lanyd === expected.lanyd ? { kind: 'live' } : { kind: 'lanyd-exited' }
   }
   // No process identity to compare (no pid file): lanyd's own port has to answer.
-  if (evidence.orcadPort === 'ready') {
+  if (evidence.lanydPort === 'ready') {
     return { kind: 'live' }
   }
-  if (evidence.orcadPort === 'refused') {
+  if (evidence.lanydPort === 'refused') {
     return { kind: 'lanyd-exited' }
   }
   return { kind: 'unverifiable', reason: 'lanyd-unanswered' }

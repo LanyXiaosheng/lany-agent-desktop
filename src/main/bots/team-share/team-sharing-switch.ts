@@ -2,17 +2,17 @@
 // signed-in session (its last saved copy at launch, so nothing pops in late). Off, before sign-in
 // loads, signed out or offline with no saved session: nothing of sharing shows or runs, and what
 // is stored stays as it was. A dev build may force it on for rigs and tests.
-import { ORCA_CLOUD_TEAM_SHARING_FLAG } from '../../../shared/lany-profiles/lany-cloud-capabilities'
+import { LANY_CLOUD_TEAM_SHARING_FLAG } from '../../../shared/lany-profiles/lany-cloud-capabilities'
 import { unshippedTestSwitchOn } from '../../../shared/app-lifecycle/unshipped-test-switch'
 import {
   isActiveCloudFlagOn,
   onTeamCapabilitiesInvalidated
 } from '../../lany-profiles/cloud-auth/active-team-capabilities'
 
-const TEAM_SHARING_TEST_SWITCH = 'ORCA_TEST_TEAM_SHARING'
+const TEAM_SHARING_TEST_SWITCH = 'LANY_TEST_TEAM_SHARING'
 
 export function teamSharingOn(): boolean {
-  return isActiveCloudFlagOn(ORCA_CLOUD_TEAM_SHARING_FLAG) || teamSharingForcedForRigs()
+  return isActiveCloudFlagOn(LANY_CLOUD_TEAM_SHARING_FLAG) || teamSharingForcedForRigs()
 }
 
 /** A dev build's forced switch: a rig has no Lany Agent Cloud to answer that it takes shares. */

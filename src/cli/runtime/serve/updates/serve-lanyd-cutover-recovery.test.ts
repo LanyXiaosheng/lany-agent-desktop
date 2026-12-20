@@ -4,29 +4,29 @@ import { chmodSync, existsSync } from 'node:fs'
 import { chmod, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { OrcadCandidateProcess } from '../../../../main/managed-server/activation/lanyd-foreground-candidate-process'
+import type { LanydCandidateProcess } from '../../../../main/managed-server/activation/lanyd-foreground-candidate-process'
 import {
-  captureOrcadActivationSnapshot,
-  createOrcadActivationTransaction,
-  readOrcadActivationRecordStrict,
-  readOrcadCandidateProcess,
-  recoverInterruptedOrcadActivation,
+  captureLanydActivationSnapshot,
+  createLanydActivationTransaction,
+  readLanydActivationRecordStrict,
+  readLanydCandidateProcess,
+  recoverInterruptedLanydActivation,
   withActivatedVersion,
-  withOrcadActivationCandidateProcess,
-  withOrcadActivationCandidateReady,
-  withOrcadActivationIncumbentStopped,
-  withOrcadActivationLock,
-  withOrcadActivationSnapshot,
-  writeOrcadActivationRecord,
-  writeOrcadActivationTransaction
+  withLanydActivationCandidateProcess,
+  withLanydActivationCandidateReady,
+  withLanydActivationIncumbentStopped,
+  withLanydActivationLock,
+  withLanydActivationSnapshot,
+  writeLanydActivationRecord,
+  writeLanydActivationTransaction
 } from '../../../../main/managed-server/lanyd-serve-update-runtime'
 import { acquireProfileStateRuntimeAdmission } from '../../../../main/persistence/profile-state/access/profile-state-access'
 import {
   reserveSupervisedProfileState,
-  supervisedOrcadRecoveryOptions,
-  supervisedOrcadSlotOptions
+  supervisedLanydRecoveryOptions,
+  supervisedLanydSlotOptions
 } from './serve-lanyd-recovery-options'
-import { selectSupervisedOrcadBoot } from './serve-lanyd-slot-selection'
+import { selectSupervisedLanydBoot } from './serve-lanyd-slot-selection'
 import {
   ACTIVE,
   alive,
@@ -46,7 +46,7 @@ async function strandCutover(
   options: {
     /** `journal-only`: the commit was journaled but the record was never written. */
     committed?: boolean | 'journal-only'
-    identity?: (real: OrcadCandidateProcess) => OrcadCandidateProcess
+    identity?: (real: LanydCandidateProcess) => LanydCandidateProcess
     /** Written once the snapshot exists, as a starting server writes its own state. */
     changesState?: boolean
   }
@@ -56,8 +56,8 @@ async function strandCutover(
   })
   children.push(stranded)
   await once(stranded, 'message')
-  const slotOpts = supervisedOrcadSlotOptions({ ...profile, host: HOST })
-  const real = (await readOrcadCandidateProcess(stranded.pid!))!
+  const slotOpts = supervisedLanydSlotOptions({ ...profile, host: HOST })
+  const real = (await readLanydCandidateProcess(stranded.pid!))!
   await writeFile(
     profile.paths.lock,
     JSON.stringify({
@@ -68,13 +68,13 @@ async function strandCutover(
       nonce: 'candidate-lock'
     })
   )
-  await withOrcadActivationLock(
+  await withLanydActivationLock(
     slotOpts,
     async (lock) => {
-      const recordBefore = await readOrcadActivationRecordStrict(slotOpts)
+      const recordBefore = await readLanydActivationRecordStrict(slotOpts)
       const now = new Date('2026-12-01T00:00:00.000Z')
-      let transaction = withOrcadActivationIncumbentStopped(
-        createOrcadActivationTransaction({
+      let transaction = withLanydActivationIncumbentStopped(
+        createLanydActivationTransaction({
           transactionId: '0b6f1c57-51b3-4b7e-8f0e-3f1c2d9a7e55',
           candidateVersion: CANDIDATE,
           appVersion: '1.4.301',
@@ -84,10 +84,10 @@ async function strandCutover(
         }),
         now
       )
-      const captured = await captureOrcadActivationSnapshot(slotOpts, transaction, recordBefore)
+      const captured = await captureLanydActivationSnapshot(slotOpts, transaction, recordBefore)
       expect(captured.state).toBe('captured')
-      transaction = withOrcadActivationCandidateProcess(
-        withOrcadActivationSnapshot(transaction, 'captured', now),
+      transaction = withLanydActivationCandidateProcess(
+        withLanydActivationSnapshot(transaction, 'captured', now),
         options.identity?.(real) ?? real,
         now
       )
@@ -99,12 +99,12 @@ async function strandCutover(
           now,
           '1.4.301'
         )
-        transaction = withOrcadActivationCandidateReady(transaction, after, now)
+        transaction = withLanydActivationCandidateReady(transaction, after, now)
         if (options.committed === true) {
-          await writeOrcadActivationRecord(slotOpts, after)
+          await writeLanydActivationRecord(slotOpts, after)
         }
       }
-      await writeOrcadActivationTransaction(slotOpts, transaction)
+      await writeLanydActivationTransaction(slotOpts, transaction)
       if (options.changesState) {
         await writeFile(join(profile.userDataPath, PROFILE_MEMBER), '{"state":"candidate"}\n')
       }
@@ -189,8 +189,8 @@ describe.skipIf(process.platform === 'win32')(
 
     it('starts a committed slot after an unproven stop only when nothing owns the profile', async () => {
       const recover = (profile: CandidateProfile) =>
-        recoverInterruptedOrcadActivation({
-          ...supervisedOrcadRecoveryOptions({ ...profile, host: HOST }),
+        recoverInterruptedLanydActivation({
+          ...supervisedLanydRecoveryOptions({ ...profile, host: HOST }),
           stopForegroundCandidate: async () => 'still-running'
         })
       const owned = await createCandidateProfile()
@@ -237,7 +237,7 @@ describe.skipIf(process.platform === 'win32')(
 
       const logs: string[] = []
       expect(
-        await selectSupervisedOrcadBoot({
+        await selectSupervisedLanydBoot({
           appRoot: profile.appRoot,
           userDataPath: profile.userDataPath,
           conn: profile.conn,
@@ -309,8 +309,8 @@ describe.skipIf(process.platform === 'win32')(
           return undefined
         })
         const recover = (): Promise<string> =>
-          recoverInterruptedOrcadActivation(
-            supervisedOrcadRecoveryOptions({ ...profile, conn, host: HOST })
+          recoverInterruptedLanydActivation(
+            supervisedLanydRecoveryOptions({ ...profile, conn, host: HOST })
           ).then(
             (result) => result.outcome,
             () => 'threw'

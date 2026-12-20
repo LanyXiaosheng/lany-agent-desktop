@@ -15,7 +15,7 @@ const REPLACEMENT_TOKEN = '1'.repeat(48)
 let dir: string
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-device-token-hash-'))
+  dir = mkdtempSync(join(tmpdir(), 'lany-device-token-hash-'))
 })
 
 afterEach(() => {

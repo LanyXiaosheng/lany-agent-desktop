@@ -116,7 +116,7 @@ describe("Stage 2's own failures", () => {
       ? true
       : false = true
     expect(everyReason).toBe(true)
-    const notOrcas = new Set<WslMoveOrchestratorParkReason>([
+    const notLanys = new Set<WslMoveOrchestratorParkReason>([
       'not-now',
       'declined',
       'removal-pending',
@@ -128,7 +128,7 @@ describe("Stage 2's own failures", () => {
         const state = { kind: 'parked' as const, reason }
         const forGood = !parkedMayStart(state, true, attempts < WSL_MOVE_ORCHESTRATOR_MAX_ATTEMPTS)
         const notice = wslMoveNeedsAttention(record({}), record({ state, attempts }))
-        expect(notice !== null, `${reason} at ${attempts}`).toBe(forGood && !notOrcas.has(reason))
+        expect(notice !== null, `${reason} at ${attempts}`).toBe(forGood && !notLanys.has(reason))
         if (notice) {
           told.push(`${reason}@${attempts}`)
         }

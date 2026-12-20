@@ -56,8 +56,8 @@ import {
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
-import { OrcadMigrationBlobChunkRequestSchema } from '../lanyd-migration/lanyd-migration-blob-transfer'
-import { OrcadMigrationSnapshotChunkRequestSchema } from '../lanyd-migration/lanyd-migration-scrollback'
+import { LanydMigrationBlobChunkRequestSchema } from '../lanyd-migration/lanyd-migration-blob-transfer'
+import { LanydMigrationSnapshotChunkRequestSchema } from '../lanyd-migration/lanyd-migration-scrollback'
 import {
   WorkerDockAcknowledge,
   WorkerDockRead,
@@ -71,14 +71,14 @@ import {
 } from '../orchestration/orchestration-crew'
 import { PeerRunCancelParams } from '../orchestration/remote-owned-wire'
 import {
-  OrcadDeclareClientParamsSchema,
-  OrcadPeerDesktopsParamsSchema
+  LanydDeclareClientParamsSchema,
+  LanydPeerDesktopsParamsSchema
 } from '../remote-runtime/lanyd-lifecycle/lanyd-peer-desktops-contract'
-import { OrcadTerminalCensusParamsSchema } from '../remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import { LanydTerminalCensusParamsSchema } from '../remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import { DelegatedMobileDeviceSyncParamsSchema } from '../remote-runtime/pairing/delegated-mobile-device-contract'
 import { DelegatedPhoneServerOfferParamsSchema } from '../remote-runtime/pairing/delegated-phone-server-offer-contract'
 import { RegisterDeviceKeyParamsSchema } from '../remote-runtime/pairing/device-key-registration-contract'
-import { DeclareOrcaAccountParamsSchema } from '../remote-runtime/pairing/paired-desktop-account-contract'
+import { DeclareLanyAccountParamsSchema } from '../remote-runtime/pairing/paired-desktop-account-contract'
 import {
   DesktopOpenMobilePairingParamsSchema,
   PairedDesktopCreateMobileOfferParamsSchema,
@@ -432,7 +432,7 @@ import {
   PRBotAuthorOverrideUpdate,
   SettingsUpdate
 } from './client-ui/client-settings-params'
-import { UiMutateOrcaHookTrust } from './client-ui/client-ui-hook-trust-params'
+import { UiMutateLanyHookTrust } from './client-ui/client-ui-hook-trust-params'
 import { UiSetWorkspaceNotificationMuted } from './client-ui/client-ui-notification-mute-params'
 import { FeatureInteractionIdParam, UiUpdate } from './client-ui/client-ui-params'
 import { ClientWorkspaceViewParams } from './client-ui/client-workspace-view-params'
@@ -680,9 +680,9 @@ import {
   ManagedServerUpdate
 } from './host-management/managed-server-params'
 import {
-  OrcadMigrationCatalogParams,
-  OrcadMigrationCatalogReferenceParams,
-  OrcadMigrationCommitCatalogParams
+  LanydMigrationCatalogParams,
+  LanydMigrationCatalogReferenceParams,
+  LanydMigrationCommitCatalogParams
 } from './host-management/lanyd-migration-params'
 import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
 import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
@@ -783,12 +783,12 @@ import {
   NotificationsSubscribeParams
 } from './notifications/notifications-params'
 import {
-  OrcaAccountSelectOrgParams,
-  OrcaAccountSignInCompleteParams,
-  OrcaAccountSignInFlowParams,
-  OrcaAccountSignInStartParams,
-  OrcaAccountSignInWaitParams,
-  OrcaAccountUnsubscribeParams
+  LanyAccountSelectOrgParams,
+  LanyAccountSignInCompleteParams,
+  LanyAccountSignInFlowParams,
+  LanyAccountSignInStartParams,
+  LanyAccountSignInWaitParams,
+  LanyAccountUnsubscribeParams
 } from './lany-account-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
@@ -1209,7 +1209,7 @@ import {
 import {
   WorkspaceCleanupApplyRulesParams,
   WorkspaceCleanupCodexHistoryDiskUsageParams,
-  WorkspaceCleanupDeleteOldOrcaChatsParams,
+  WorkspaceCleanupDeleteOldLanyChatsParams,
   WorkspaceCleanupPreviewParams,
   WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   WorkspaceCleanupReportUnsavedEditorsParams,
@@ -2097,10 +2097,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'google.signIn.start': GoogleSignInStartParams,
   'google.signIn.wait': GoogleSignInWaitParams,
   'google.status': GoogleStatusParams,
-  'host.declareAccount': DeclareOrcaAccountParamsSchema,
-  'host.declareClient': OrcadDeclareClientParamsSchema,
+  'host.declareAccount': DeclareLanyAccountParamsSchema,
+  'host.declareClient': LanydDeclareClientParamsSchema,
   'host.gitBash.isAvailable': null,
-  'host.peerDesktops': OrcadPeerDesktopsParamsSchema,
+  'host.peerDesktops': LanydPeerDesktopsParamsSchema,
   'host.platform': null,
   'host.pwsh.isAvailable': null,
   'host.wsl.isAvailable': null,
@@ -2247,23 +2247,23 @@ export const RPC_PARAMS_BY_METHOD = {
   'notifications.testPush': null,
   'notifications.unregisterPush': null,
   'notifications.unsubscribe': NotificationUnsubscribeParams,
-  'orcaAccount.selectOrg': OrcaAccountSelectOrgParams,
-  'orcaAccount.signIn.cancel': OrcaAccountSignInFlowParams,
-  'orcaAccount.signIn.complete': OrcaAccountSignInCompleteParams,
-  'orcaAccount.signIn.start': OrcaAccountSignInStartParams,
-  'orcaAccount.signIn.wait': OrcaAccountSignInWaitParams,
-  'orcaAccount.signOut': null,
-  'orcaAccount.status': null,
-  'orcaAccount.subscribe': null,
-  'orcaAccount.unsubscribe': OrcaAccountUnsubscribeParams,
-  'lanyd.migration.abortCatalog': OrcadMigrationCatalogParams,
-  'lanyd.migration.abortCatalogByReference': OrcadMigrationCatalogReferenceParams,
-  'lanyd.migration.catalogState': OrcadMigrationCatalogParams,
-  'lanyd.migration.commitCatalog': OrcadMigrationCommitCatalogParams,
-  'lanyd.migration.stageBlobChunk': OrcadMigrationBlobChunkRequestSchema,
-  'lanyd.migration.stageCatalog': OrcadMigrationCatalogParams,
-  'lanyd.migration.stageSnapshotChunk': OrcadMigrationSnapshotChunkRequestSchema,
-  'lanyd.terminalCensus': OrcadTerminalCensusParamsSchema,
+  'lanyAccount.selectOrg': LanyAccountSelectOrgParams,
+  'lanyAccount.signIn.cancel': LanyAccountSignInFlowParams,
+  'lanyAccount.signIn.complete': LanyAccountSignInCompleteParams,
+  'lanyAccount.signIn.start': LanyAccountSignInStartParams,
+  'lanyAccount.signIn.wait': LanyAccountSignInWaitParams,
+  'lanyAccount.signOut': null,
+  'lanyAccount.status': null,
+  'lanyAccount.subscribe': null,
+  'lanyAccount.unsubscribe': LanyAccountUnsubscribeParams,
+  'lanyd.migration.abortCatalog': LanydMigrationCatalogParams,
+  'lanyd.migration.abortCatalogByReference': LanydMigrationCatalogReferenceParams,
+  'lanyd.migration.catalogState': LanydMigrationCatalogParams,
+  'lanyd.migration.commitCatalog': LanydMigrationCommitCatalogParams,
+  'lanyd.migration.stageBlobChunk': LanydMigrationBlobChunkRequestSchema,
+  'lanyd.migration.stageCatalog': LanydMigrationCatalogParams,
+  'lanyd.migration.stageSnapshotChunk': LanydMigrationSnapshotChunkRequestSchema,
+  'lanyd.terminalCensus': LanydTerminalCensusParamsSchema,
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
   'orchestration.brief': BriefParams,
@@ -2477,19 +2477,19 @@ export const RPC_PARAMS_BY_METHOD = {
   'sidebarInputs.workspaceCreations': null,
   'sidebarInputs.workspaceRows': null,
   'sidebarSession.begin': SidebarSessionBeginParams,
-  'skills.autoUpdateBundledOrca': BundledSkillAutoUpdateRequestSchema,
+  'skills.autoUpdateBundledLany': BundledSkillAutoUpdateRequestSchema,
   'skills.beginUpload': SkillUploadBeginRequestSchema,
   'skills.cancelInstall': SkillsCancelInstallParams,
   'skills.cancelUpload': SkillUploadCommitRequestSchema,
   'skills.commitUpload': SkillUploadCommitRequestSchema,
   'skills.delete': SkillDeleteRequestSchema,
   'skills.discover': SkillsDiscoverParams,
-  'skills.executeBundledOrca': BundledSkillExecuteRequestSchema,
+  'skills.executeBundledLany': BundledSkillExecuteRequestSchema,
   'skills.getInstallProgress': SkillsGetInstallProgressParams,
   'skills.install': SkillInstallRequestSchema,
   'skills.installBundle': SkillBundleInstallRequestSchema,
   'skills.listManagedInstalls': null,
-  'skills.planBundledOrca': BundledSkillPlanRequestSchema,
+  'skills.planBundledLany': BundledSkillPlanRequestSchema,
   'skills.previewDelete': SkillDeleteRequestSchema,
   'skills.previewInstall': SkillInstallPreviewRequestSchema,
   'skills.removeInstall': SkillRemoveRequestSchema,
@@ -2573,7 +2573,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'ui.getJiraQuickFilters': null,
   'ui.getJiraSavedFilters': null,
   'ui.mutateJiraSavedFilters': JiraSavedFilterMutationParam,
-  'ui.mutateOrcaHookTrust': UiMutateOrcaHookTrust,
+  'ui.mutateLanyHookTrust': UiMutateLanyHookTrust,
   'ui.recordFeatureInteraction': FeatureInteractionIdParam,
   'ui.set': UiUpdate,
   'ui.setCollapsed': SetCollapsedParams,
@@ -2604,10 +2604,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'window.release': WindowReleaseParams,
   'workspaceCleanup.applyRules': WorkspaceCleanupApplyRulesParams,
   'workspaceCleanup.codexHistoryDiskUsage': WorkspaceCleanupCodexHistoryDiskUsageParams,
-  'workspaceCleanup.deleteOldOrcaChats': WorkspaceCleanupDeleteOldOrcaChatsParams,
+  'workspaceCleanup.deleteOldLanyChats': WorkspaceCleanupDeleteOldLanyChatsParams,
   'workspaceCleanup.getCachedScan': null,
-  'workspaceCleanup.oldOrcaChats': null,
-  'workspaceCleanup.orcaChatHistoryDiskUsage': null,
+  'workspaceCleanup.oldLanyChats': null,
+  'workspaceCleanup.lanyChatHistoryDiskUsage': null,
   'workspaceCleanup.preview': WorkspaceCleanupPreviewParams,
   'workspaceCleanup.releaseCodexHistoryDiskUsage':
     WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,

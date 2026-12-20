@@ -7,7 +7,7 @@ vi.mock('electron', () => ({
 
 const { registerAppWindow, resetAppWindowRegistryForTests } =
   await import('../../window/app-window-registry')
-const { isOrcaAppWindowRenderer, routeAppRestartRequest } = await import('./app-restart-request')
+const { isLanyAppWindowRenderer, routeAppRestartRequest } = await import('./app-restart-request')
 
 function fakeWindow(id: number, type: ReturnType<WebContents['getType']> = 'window') {
   let destroyed = false
@@ -17,7 +17,7 @@ function fakeWindow(id: number, type: ReturnType<WebContents['getType']> = 'wind
     send,
     isDestroyed: () => destroyed,
     getType: () => type,
-    getURL: () => 'file:///orca/index.html',
+    getURL: () => 'file:///lany/index.html',
     once: vi.fn()
   }
   const win = {
@@ -63,11 +63,11 @@ afterEach(() => {
 })
 
 it('accepts only Lany Agent app windows, never guest content', () => {
-  expect(isOrcaAppWindowRenderer(main.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(space.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(popout.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(workspace.contents)).toBe(true)
-  expect(isOrcaAppWindowRenderer(guest.contents)).toBe(false)
+  expect(isLanyAppWindowRenderer(main.contents)).toBe(true)
+  expect(isLanyAppWindowRenderer(space.contents)).toBe(true)
+  expect(isLanyAppWindowRenderer(popout.contents)).toBe(true)
+  expect(isLanyAppWindowRenderer(workspace.contents)).toBe(true)
+  expect(isLanyAppWindowRenderer(guest.contents)).toBe(false)
   expect(() => routeAppRestartRequest(guest.contents)).toThrow('Unauthorized app restart request')
 })
 

@@ -5,7 +5,7 @@ import { splitWorktreeId } from '../../shared/worktree/id'
 import { findLink, findLinkForSession } from '../external-conversations/external-conversation-links'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { getProfileUserDataPath } from '../lany-profiles/profile-storage-paths'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import {
   BotWorkRecord,
@@ -37,7 +37,7 @@ import {
 type TurnMessage = Pick<AgentJournalMessageItem, 'origin'>
 
 export type BotWorkRuntime = Pick<
-  OrcaRuntimeService,
+  LanyRuntimeService,
   | 'getOrchestrationDb'
   | 'resolveOrchestrationWorkerServer'
   | 'callOrchestrationWorkerServer'

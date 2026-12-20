@@ -1,27 +1,27 @@
 import { describe, expect, it } from 'vitest'
 import {
-  parseOrcadActivationTransaction,
-  planOrcadTransactionRecovery,
-  serializeOrcadActivationTransaction
+  parseLanydActivationTransaction,
+  planLanydTransactionRecovery,
+  serializeLanydActivationTransaction
 } from '../activation/lanyd-activation-transaction'
 import {
-  committedOrcadDecommissionRecord,
-  createOrcadDecommissionTransaction,
-  withOrcadDecommissionProcessExited,
-  withOrcadDecommissionStopDispatched
+  committedLanydDecommissionRecord,
+  createLanydDecommissionTransaction,
+  withLanydDecommissionProcessExited,
+  withLanydDecommissionStopDispatched
 } from './lanyd-decommission-transaction'
-import { FakeOrcadHost, NEW } from '../activation/lanyd-activation-host-test-harness'
-import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import { FakeLanydHost, NEW } from '../activation/lanyd-activation-host-test-harness'
+import type { LanydManagedStopRequest } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 
 const T = new Date('2026-02-02T00:00:00.000Z')
 const ID = '7f1c2a7e-6c1b-4a8e-9f0e-0a1b2c3d4e5f'
-const before = { ...FakeOrcadHost.newRecord(), active: NEW }
-const prepared = createOrcadDecommissionTransaction({
+const before = { ...FakeLanydHost.newRecord(), active: NEW }
+const prepared = createLanydDecommissionTransaction({
   transactionId: ID,
   recordBefore: before,
   now: T
 })
-const request: OrcadManagedStopRequest = {
+const request: LanydManagedStopRequest = {
   schemaVersion: 1,
   transactionId: ID,
   version: NEW,
@@ -29,8 +29,8 @@ const request: OrcadManagedStopRequest = {
   instance: { pid: 42, startedAtMs: 5, nonce: 'nonce', lockPath: '/home/u/.lany/lanyd.lock' },
   retireIdleDaemon: true
 }
-const dispatched = withOrcadDecommissionStopDispatched(prepared, request, T)
-const exited = withOrcadDecommissionProcessExited(dispatched, T)
+const dispatched = withLanydDecommissionStopDispatched(prepared, request, T)
+const exited = withLanydDecommissionProcessExited(dispatched, T)
 
 describe('the decommission journal entry', () => {
   it('journals a recordAfter released desktops still read, and commits the app version', () => {
@@ -50,26 +50,26 @@ describe('the decommission journal entry', () => {
         : 'recordAfter is not the deactivated recordBefore'
     }
     const versionedBefore = { ...before, activeAppVersion: '1.5.0', rolledBackFrom: '0.9.0+ff01' }
-    const versioned = createOrcadDecommissionTransaction({
+    const versioned = createLanydDecommissionTransaction({
       transactionId: ID,
       recordBefore: versionedBefore,
       now: T
     })
-    const journal = JSON.parse(serializeOrcadActivationTransaction(versioned))
+    const journal = JSON.parse(serializeLanydActivationTransaction(versioned))
     expect(releasedDefect(journal)).toBeNull()
-    const interrupted = withOrcadDecommissionProcessExited(
-      withOrcadDecommissionStopDispatched(versioned, request, T),
+    const interrupted = withLanydDecommissionProcessExited(
+      withLanydDecommissionStopDispatched(versioned, request, T),
       T
     )
-    const stored = parseOrcadActivationTransaction(serializeOrcadActivationTransaction(interrupted))
+    const stored = parseLanydActivationTransaction(serializeLanydActivationTransaction(interrupted))
     if (stored.state !== 'ok') {
       throw new Error('Expected the persisted decommission transaction to be readable')
     }
-    expect(planOrcadTransactionRecovery(stored.transaction, versionedBefore)).toMatchObject({
+    expect(planLanydTransactionRecovery(stored.transaction, versionedBefore)).toMatchObject({
       action: 'confirm-decommissioned',
       record: { active: null, activeAppVersion: '1.5.0', rolledBackFrom: '0.9.0+ff01' }
     })
-    expect(committedOrcadDecommissionRecord(versioned)).toMatchObject({
+    expect(committedLanydDecommissionRecord(versioned)).toMatchObject({
       previous: NEW,
       activeAppVersion: '1.5.0'
     })
@@ -91,33 +91,33 @@ describe('the decommission journal entry', () => {
     ],
     ['a recordAfter that still serves', { ...prepared, recordAfter: before }]
   ])('reads %s as unreadable, keeping the fence', (_name, transaction) => {
-    expect(parseOrcadActivationTransaction(JSON.stringify(transaction))).toMatchObject({
+    expect(parseLanydActivationTransaction(JSON.stringify(transaction))).toMatchObject({
       state: 'unreadable'
     })
   })
 
   it('plans recovery from what the host is known to have done', () => {
     const after = prepared.recordAfter
-    expect(planOrcadTransactionRecovery(prepared, before)).toEqual({
+    expect(planLanydTransactionRecovery(prepared, before)).toEqual({
       action: 'keep-serving',
       version: NEW
     })
-    expect(planOrcadTransactionRecovery(dispatched, before)).toEqual({
+    expect(planLanydTransactionRecovery(dispatched, before)).toEqual({
       action: 'resume-stop',
       request,
       record: after
     })
-    expect(planOrcadTransactionRecovery(exited, before)).toEqual({
+    expect(planLanydTransactionRecovery(exited, before)).toEqual({
       action: 'confirm-decommissioned',
       version: NEW,
       record: after
     })
-    expect(planOrcadTransactionRecovery(dispatched, after)).toEqual({
+    expect(planLanydTransactionRecovery(dispatched, after)).toEqual({
       action: 'confirm-decommissioned',
       version: NEW,
       record: null
     })
-    expect(planOrcadTransactionRecovery(dispatched, { ...after, previous: null })).toMatchObject({
+    expect(planLanydTransactionRecovery(dispatched, { ...after, previous: null })).toMatchObject({
       action: 'refuse'
     })
   })

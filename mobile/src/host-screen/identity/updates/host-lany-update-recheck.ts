@@ -17,10 +17,10 @@ import {
   RemoteServerUpdaterStatusError
 } from '../../../../../src/shared/remote-runtime/host-updates/remote-server-updater-polling'
 import { PHONE_UPDATE_TIMING, startEntry, withoutInstall } from './host-lany-update-entry'
-import { offeredOrcaVersion } from './host-lany-update-snapshot'
+import { offeredLanyVersion } from './host-lany-update-snapshot'
 
 /** Runs a fresh update check on the host's current runtime after a stale-runtime refusal. */
-export async function runHostOrcaUpdateRecheck(
+export async function runHostLanyUpdateRecheck(
   hostId: string,
   name: string,
   current: { entry: RemoteServerUpdateEntry | null; snapshot: RemoteServerUpdaterSnapshot | null },
@@ -35,7 +35,7 @@ export async function runHostOrcaUpdateRecheck(
     ? { ...withoutInstall(current.entry), name }
     : startEntry(hostId, name, current.snapshot!)
   callbacks.onProgress({ ...base, phase: 'checking', progress: null, error: null })
-  const target = current.entry?.targetVersion ?? offeredOrcaVersion(current.snapshot)
+  const target = current.entry?.targetVersion ?? offeredLanyVersion(current.snapshot)
   let failedBase = base
   let receivedFreshSnapshot = false
   try {

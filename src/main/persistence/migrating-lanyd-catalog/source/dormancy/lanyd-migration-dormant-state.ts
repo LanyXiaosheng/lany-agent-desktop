@@ -1,6 +1,6 @@
-import type { OrcadMigrationDormantStatePayload } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationDormantStatePayload } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
 
-export function hasDormantState(state: OrcadMigrationDormantStatePayload): boolean {
+export function hasDormantState(state: LanydMigrationDormantStatePayload): boolean {
   return (
     state.worktreeMeta.length > 0 ||
     state.worktreeLineage.length > 0 ||

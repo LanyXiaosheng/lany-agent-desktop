@@ -1,20 +1,20 @@
 /** Keep local WSL move journals outside the profile store so SSH-only builds never read them (mover design §4.4). */
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import { parseOrcadMigrationManifest } from '../lanyd-migration/lanyd-migration-manifest-validation'
+import { parseLanydMigrationManifest } from '../lanyd-migration/lanyd-migration-manifest-validation'
 import type {
-  OrcadMigrationLocalWslManifestSource,
-  OrcadMigrationManifest
+  LanydMigrationLocalWslManifestSource,
+  LanydMigrationManifest
 } from '../lanyd-migration/lanyd-migration-manifest'
-import { isOrcadMigrationLocalWslSource } from '../lanyd-migration/lanyd-migration-source-kind'
+import { isLanydMigrationLocalWslSource } from '../lanyd-migration/lanyd-migration-source-kind'
 import { WslMoveBrowserCookieCopySchema } from './wsl-move-browser-cookie-copy'
 import { WslMappedDrivesSchema } from './wsl-mapped-drive-paths'
 import { isWorkspaceKey } from '../workspace/identity/workspace-scope'
 import { parseExecutionHostId, type ExecutionHostId } from '../execution-host/execution-host'
 import {
-  MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS,
-  isOrcadMigrationTerminalRestoreHintCwd,
-  isOrcadMigrationTerminalRestoreHintPaneKey
+  MAX_LANYD_MIGRATION_TERMINAL_RESTORE_HINTS,
+  isLanydMigrationTerminalRestoreHintCwd,
+  isLanydMigrationTerminalRestoreHintPaneKey
 } from '../lanyd-migration/lanyd-migration-terminal-restore-hints'
 
 const isExecutionHostId = (value: string): value is ExecutionHostId =>
@@ -75,11 +75,11 @@ const WslMoveCutoverSchema = lazyZodSchema(() =>
     terminalRestoreHints: z
       .array(
         z.object({
-          paneKey: z.string().refine(isOrcadMigrationTerminalRestoreHintPaneKey),
-          cwd: z.string().refine(isOrcadMigrationTerminalRestoreHintCwd)
+          paneKey: z.string().refine(isLanydMigrationTerminalRestoreHintPaneKey),
+          cwd: z.string().refine(isLanydMigrationTerminalRestoreHintCwd)
         })
       )
-      .max(MAX_ORCAD_MIGRATION_TERMINAL_RESTORE_HINTS)
+      .max(MAX_LANYD_MIGRATION_TERMINAL_RESTORE_HINTS)
       .optional()
       .catch(undefined),
     // Automations the manifest carries disabled (the wire only takes disabled ones) that were on
@@ -129,7 +129,7 @@ const WslMoveCutoverSchema = lazyZodSchema(() =>
 )
 
 export type WslMoveCutover = Omit<z.infer<typeof WslMoveCutoverSchema>, 'manifest'> & {
-  manifest: OrcadMigrationManifest & { source: OrcadMigrationLocalWslManifestSource }
+  manifest: LanydMigrationManifest & { source: LanydMigrationLocalWslManifestSource }
 }
 
 /** The local session's focus a move journals before its pause clears it. */
@@ -154,10 +154,10 @@ export function parseWslMoveCutover(value: unknown): WslMoveCutover {
   if (record.version !== wslMoveCutoverVersionFor(record.mappedDrives)) {
     throw new Error('wsl_move_cutover_version_mismatch')
   }
-  const manifest = parseOrcadMigrationManifest(record.manifest)
+  const manifest = parseLanydMigrationManifest(record.manifest)
   const { source } = manifest
   if (
-    !isOrcadMigrationLocalWslSource(source) ||
+    !isLanydMigrationLocalWslSource(source) ||
     manifest.migrationId !== record.migrationId ||
     manifest.manifestSha256 !== record.manifestSha256 ||
     manifest.destinationEnvironmentId !== record.destinationEnvironmentId ||

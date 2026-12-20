@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { getBundledLauncherPath } from '../cli/packaged-assets/bundled-cli-launcher-path'
 
@@ -23,7 +23,7 @@ async function readStatus(): Promise<boolean | null> {
   }
   const result = await runProcess({
     program: launcher,
-    args: ['--orca-administrator-status'],
+    args: ['--lany-administrator-status'],
     timeoutMs: 3_000,
     maxOutputBytes: 64
   })

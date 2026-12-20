@@ -6,7 +6,7 @@ import { CONNECTOR_PATHS } from '../../shared/connectors/connector-cloud-contrac
 import { makeTestBot } from '../bots/bot.test-fixture'
 import { BotSlackIconShownRecords } from '../bots/bot-slack-icon-shown'
 import type { Store } from '../persistence/loading-store/store'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import type { ConnectorCloud } from './connector-cloud'
 import { ConnectorTurnEvents } from './connector-turn-events'
 import { FakeConnectorCloud } from './fake-connector-cloud.test-fixture'
@@ -36,7 +36,7 @@ const fetchWithAvatarRoute: typeof globalThis.fetch = async (input, init) => {
 }
 
 vi.mock('../lany-profiles/cloud-auth/profile-cloud-auth-config', () => ({
-  getOrcaCloudAuthConfig: () => ({
+  getLanyCloudAuthConfig: () => ({
     configured: true,
     config: { connectorTokenEndpoint: 'https://auth.test/token' }
   })
@@ -113,7 +113,7 @@ it('retries a 404 avatar upload immediately when PUT /hello succeeds through ins
     toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date', 'performance'],
     now: 1_800_000_000_000
   })
-  userDataPath = mkdtempSync(join(tmpdir(), 'orca-host-hello-avatar-'))
+  userDataPath = mkdtempSync(join(tmpdir(), 'lany-host-hello-avatar-'))
   state.fake = new FakeConnectorCloud()
   state.avatarAttempts = []
 
@@ -178,7 +178,7 @@ it('retries a 404 avatar upload immediately when PUT /hello succeeds through ins
   state.fake.holdBefore.add(CONNECTOR_PATHS.hello)
   const host = installConnectorHost({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: installConnectorHost reads only these stubbed runtime fields.
-    runtime: runtimeStub as unknown as OrcaRuntimeService,
+    runtime: runtimeStub as unknown as LanyRuntimeService,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: installConnectorHost reads only these stubbed store fields.
     store: storeStub as unknown as Store,
     userDataPath,

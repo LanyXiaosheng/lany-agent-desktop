@@ -1,11 +1,11 @@
-import { spawnProcess } from '@orca/process-host'
-import { forkProcess } from '@orca/process-host/fork-process'
+import { spawnProcess } from '@lany/process-host'
+import { forkProcess } from '@lany/process-host/fork-process'
 import type { ChildProcess } from 'node:child_process'
 import { access } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
 import { deleteEnvKeys, nodeModeEnv } from '../../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../../shared/runtime/lanyd-internal-child'
+import { buildLanyInternalChildArgs } from '../../../shared/runtime/lanyd-internal-child'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { RuntimeClientError } from '../runtime-client-error'
 import { COMPUTER_SIDECAR_DEV_BUILD_ENV } from './computer-sidecar-dev-build-env'
@@ -166,14 +166,14 @@ export class ComputerSidecarProcess {
 
     const baseEnv = {
       ...process.env,
-      ORCA_COMPUTER_SIDECAR: '1',
+      LANY_COMPUTER_SIDECAR: '1',
       [COMPUTER_SIDECAR_DEV_BUILD_ENV]:
         hasAppEnvironment() && !getAppEnvironment().isPackaged() ? '1' : '0'
     }
     const child = internalRuntimeExec
       ? spawnProcess({
           program: internalRuntimeExec,
-          args: buildOrcaInternalChildArgs('computer-sidecar'),
+          args: buildLanyInternalChildArgs('computer-sidecar'),
           cwd: dirname(internalRuntimeExec),
           stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
           env: (() => {

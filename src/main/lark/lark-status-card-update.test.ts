@@ -18,7 +18,7 @@ import { larkConversationExternalId, larkReplyAccount } from './lark-message-tex
 import { LarkStateStore } from './lark-state-store'
 
 const APP_SCOUT = 'cli_a1b2c3d4e5f60001'
-const SECRET_STORE_SLOT = Symbol.for('orca.host.secretStore')
+const SECRET_STORE_SLOT = Symbol.for('lany.host.secretStore')
 
 describe('LarkHostService in-place status card updates against FakeLarkServer', () => {
   const dirs: string[] = []

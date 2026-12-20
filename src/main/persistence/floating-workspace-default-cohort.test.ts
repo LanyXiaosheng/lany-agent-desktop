@@ -17,8 +17,8 @@ import {
   updateAgentHookSettingsFromProfileState,
   updateAgentHookSettingsInProfileState
 } from './profile-state/offline-access/profile-state-offline-settings'
-import { initializeNewOrcaProfileState } from '../lany-profiles/storage/new-profile-state'
-import { getOrcaProfileDataFile } from '../lany-profiles/profile-storage-paths'
+import { initializeNewLanyProfileState } from '../lany-profiles/storage/new-profile-state'
+import { getLanyProfileDataFile } from '../lany-profiles/profile-storage-paths'
 import { migrateProfileProjectTransferParticipant } from '../lany-profiles/project-transfer/profile-project-transfer-migration'
 import { normalizeProfileProjectState } from '../lany-profiles/project-transfer/profile-project-state-file'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
@@ -89,7 +89,7 @@ async function loadedCohort(): Promise<[boolean | undefined, boolean]> {
 
 describe('floating workspace default cohort', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-floating-cohort-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'lany-floating-cohort-'))
   })
 
   afterEach(async () => {
@@ -102,8 +102,8 @@ describe('floating workspace default cohort', () => {
     await store.flushAsync()
     await closeTestStores()
     expect(await loadedCohort()).toEqual([false, false])
-    initializeNewOrcaProfileState('created', undefined, testState.dir)
-    const created = readPersistedState(getOrcaProfileDataFile('created', testState.dir), 'created')
+    initializeNewLanyProfileState('created', undefined, testState.dir)
+    const created = readPersistedState(getLanyProfileDataFile('created', testState.dir), 'created')
     expect(created.settings.floatingWorkspaceInSettings).toBe(false)
     expect(created.settings.floatingTerminalEnabled).toBe(false)
   })
@@ -158,7 +158,7 @@ describe('floating workspace default cohort', () => {
         floatingTerminalEnabled: settings.floatingTerminalEnabled,
         claudeCodeThemeSync: settings.claudeCodeThemeSync,
         claudeCodeThemeSyncOffer: settings.claudeCodeThemeSyncOffer,
-        deleteOrcaChatsWithWorkspace: settings.deleteOrcaChatsWithWorkspace,
+        deleteLanyChatsWithWorkspace: settings.deleteLanyChatsWithWorkspace,
         deleteAgentTranscriptsWithWorkspace: settings.deleteAgentTranscriptsWithWorkspace
       }
     }
@@ -185,7 +185,7 @@ describe('floating workspace default cohort', () => {
       floatingTerminalEnabled: false,
       claudeCodeThemeSync: false,
       claudeCodeThemeSyncOffer: 'pending',
-      deleteOrcaChatsWithWorkspace: true,
+      deleteLanyChatsWithWorkspace: true,
       deleteAgentTranscriptsWithWorkspace: false
     })
     rmSync(testState.dir, { recursive: true, force: true })
@@ -227,19 +227,19 @@ describe('floating workspace default cohort', () => {
   })
 
   it('seeds new worktree cards and suppresses card notices when creating a new profile', () => {
-    initializeNewOrcaProfileState('created', undefined, testState.dir)
-    const created = readPersistedState(getOrcaProfileDataFile('created', testState.dir), 'created')
+    initializeNewLanyProfileState('created', undefined, testState.dir)
+    const created = readPersistedState(getLanyProfileDataFile('created', testState.dir), 'created')
     expect(created.settings.experimentalNewWorktreeCardStyle).toBe(true)
     expect(created.ui.worktreeCardsIntroNoticeSeen).toBe(true)
     expect(created.ui.worktreeCardsUpdateNoticeSeen).toBe(true)
 
-    initializeNewOrcaProfileState(
+    initializeNewLanyProfileState(
       'created-with-telemetry',
       TELEMETRY_ONLY.settings.telemetry,
       testState.dir
     )
     const withTelemetry = readPersistedState(
-      getOrcaProfileDataFile('created-with-telemetry', testState.dir),
+      getLanyProfileDataFile('created-with-telemetry', testState.dir),
       'created-with-telemetry'
     )
     expect(withTelemetry.settings.experimentalNewWorktreeCardStyle).toBe(true)
@@ -297,7 +297,7 @@ describe('floating workspace default cohort', () => {
     migrateProfileProjectTransferParticipant('target', testState.dir, {
       state: normalizeProfileProjectState({})
     })
-    const target = readPersistedState(getOrcaProfileDataFile('target', testState.dir), 'target')
+    const target = readPersistedState(getLanyProfileDataFile('target', testState.dir), 'target')
     expect(target.settings.floatingWorkspaceInSettings).toBe(false)
     expect(target.settings.floatingTerminalEnabled).toBe(false)
 

@@ -27,7 +27,7 @@ function row(
     keybindings,
     commonOverrides: {},
     conflictByAction: new Map(),
-    terminalShortcutPolicy: 'orca-first',
+    terminalShortcutPolicy: 'lany-first',
     platform,
     managedBrowserCreationEnabled: true,
     mobileEmulatorCreationEnabled: true,

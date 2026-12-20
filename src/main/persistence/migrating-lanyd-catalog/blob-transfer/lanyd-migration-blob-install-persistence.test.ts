@@ -12,23 +12,23 @@ import type * as NodeFsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ORCAD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
-import type { OrcadMigrationImportReceipt } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { LANYD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
+import type { LanydMigrationImportReceipt } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import { getDefaultPersistedState } from '../../../../shared/lany-profiles/constants'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { TerminalTab } from '../../../../shared/workspace-layout/terminal-tab-types'
 import { getDaemonHistoryDir } from '../../../daemon/launch/daemon-launch-paths'
 import { directoryFsyncSupported } from '../../../filesystem/directory-fsync-support.test-support'
 import { getHistorySessionDirName } from '../../../daemon/history/storage/history-paths'
-import { ORCA_E2E_WSL_MOVE_DESTINATION_ENV } from '../../../lanyd/migration/lanyd-migration-wsl-destination'
+import { LANY_E2E_WSL_MOVE_DESTINATION_ENV } from '../../../lanyd/migration/lanyd-migration-wsl-destination'
 import { claimMovedPaneHistorySession } from '../../../runtime/session-lifecycle/projection/moved-pane-history-claim'
 import {
   movedPaneHistorySessionId,
-  orcadMigrationTerminalHistoryKey
+  lanydMigrationTerminalHistoryKey
 } from '../terminal-history/lanyd-terminal-history-installer'
-import { OrcadTerminalRestoreHintStore } from '../terminal-history/lanyd-terminal-restore-hint-store'
-import { OrcadMigrationBlobInstallPersistence } from './lanyd-migration-blob-install-persistence'
-import { getOrcadMigrationReceivedBlobPath } from './lanyd-migration-blob-staging'
+import { LanydTerminalRestoreHintStore } from '../terminal-history/lanyd-terminal-restore-hint-store'
+import { LanydMigrationBlobInstallPersistence } from './lanyd-migration-blob-install-persistence'
+import { getLanydMigrationReceivedBlobPath } from './lanyd-migration-blob-staging'
 
 /** fsyncs and removals in call order, so the test can tell what was durable before the blob went. */
 const syscalls: { op: 'fsync' | 'rm'; path: string }[] = []
@@ -70,12 +70,12 @@ const checkpoint = {
   checkpointedAt: '2026-11-30T00:00:00.000Z'
 }
 
-describe('OrcadMigrationBlobInstallPersistence terminal history', () => {
+describe('LanydMigrationBlobInstallPersistence terminal history', () => {
   let root: string
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'orca-moved-history-'))
-    vi.stubEnv(ORCA_E2E_WSL_MOVE_DESTINATION_ENV, '1')
+    root = mkdtempSync(join(tmpdir(), 'lany-moved-history-'))
+    vi.stubEnv(LANY_E2E_WSL_MOVE_DESTINATION_ENV, '1')
   })
 
   afterEach(() => {
@@ -85,8 +85,8 @@ describe('OrcadMigrationBlobInstallPersistence terminal history', () => {
 
   // #53168: the history must be durable before its blob goes, and a first start must wait for it.
   it('makes the moved session durable before deleting its blob, and a first start claims it', async () => {
-    const migration: OrcadMigrationImportReceipt = {
-      version: ORCAD_MIGRATION_MANIFEST_VERSION,
+    const migration: LanydMigrationImportReceipt = {
+      version: LANYD_MIGRATION_MANIFEST_VERSION,
       migrationId: `migration-${randomUUID()}`,
       manifestSha256: 'a'.repeat(64),
       source: {
@@ -105,9 +105,9 @@ describe('OrcadMigrationBlobInstallPersistence terminal history', () => {
     const tabId = `tab-${randomUUID()}`
     const leafId = randomUUID()
     const paneKey = makePaneKey(tabId, leafId)
-    const blob = getOrcadMigrationReceivedBlobPath(root, migration, {
+    const blob = getLanydMigrationReceivedBlobPath(root, migration, {
       blobKind: 'terminal-history',
-      key: orcadMigrationTerminalHistoryKey(paneKey)
+      key: lanydMigrationTerminalHistoryKey(paneKey)
     })
     mkdirSync(dirname(blob), { recursive: true })
     writeFileSync(
@@ -132,26 +132,26 @@ describe('OrcadMigrationBlobInstallPersistence terminal history', () => {
       createdAt: 0
     }
     const defaults = getDefaultPersistedState(root)
-    const runtime: ConstructorParameters<typeof OrcadMigrationBlobInstallPersistence>[0] = {
+    const runtime: ConstructorParameters<typeof LanydMigrationBlobInstallPersistence>[0] = {
       state: {
         ...defaults,
-        orcadMigrationImportReceipts: [migration],
+        lanydMigrationImportReceipts: [migration],
         workspaceSession: { ...defaults.workspaceSession, tabsByWorktree: { [worktreeId]: [tab] } }
       },
-      orcadMigrationBlobRoot: root,
-      orcadTerminalRestoreHints: new OrcadTerminalRestoreHintStore(root),
+      lanydMigrationBlobRoot: root,
+      lanydTerminalRestoreHints: new LanydTerminalRestoreHintStore(root),
       paneShellPath: () => '/bin/bash',
       deferredShellHistoryWorktreeIds: new Set<string>(),
       writeGeneration: 0,
       lastDurableWriteGeneration: 0,
-      orcadMigrationCommitWriteGenerations: new Map<string, number>()
+      lanydMigrationCommitWriteGenerations: new Map<string, number>()
     }
-    const persistence = new OrcadMigrationBlobInstallPersistence(runtime)
+    const persistence = new LanydMigrationBlobInstallPersistence(runtime)
     const historyRoot = getDaemonHistoryDir()
     const directoryFsync = directoryFsyncSupported(historyRoot)
     syscalls.length = 0
 
-    persistence.installPendingOrcadMigrationReceivedBlobs()
+    persistence.installPendingLanydMigrationReceivedBlobs()
     const claimed = await claimMovedPaneHistorySession({
       worktreeId,
       tab: { parentTabId: tabId, leafId },

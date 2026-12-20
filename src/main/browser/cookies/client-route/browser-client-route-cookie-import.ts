@@ -183,19 +183,19 @@ function deriveRoutePartition(
   return resolveBrowserRoutePartitionBinding({
     bindings,
     identity: {
-      orcaProfileId: routeIdentity.orcaProfileId,
+      lanyProfileId: routeIdentity.lanyProfileId,
       browserProfileId,
       authorityConnectionIdentity: routeIdentity.authorityConnectionIdentity,
       executionHostIdentity: routeIdentity.executionHostIdentity
     },
     compatibleIdentity: {
-      orcaProfileId: routeIdentity.orcaProfileId,
+      lanyProfileId: routeIdentity.lanyProfileId,
       browserProfileId,
       authorityConnectionIdentity: routeIdentity.pairingAuthorityConnectionIdentity,
       executionHostIdentity: routeIdentity.executionHostIdentity
     },
     legacyIdentity: {
-      orcaProfileId: routeIdentity.orcaProfileId,
+      lanyProfileId: routeIdentity.lanyProfileId,
       browserProfileId,
       authorityConnectionIdentity: routeIdentity.legacyAuthorityConnectionIdentity,
       executionHostIdentity: routeIdentity.legacyExecutionHostIdentity

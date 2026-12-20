@@ -1,1 +1,1 @@
-export const ORCA_BROWSER_PARTITION = 'persist:orca-browser'
+export const LANY_BROWSER_PARTITION = 'persist:lany-browser'

@@ -8,46 +8,46 @@ import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform
 import { setupFailure } from '../../ssh/host-server/ssh-host-server-setup-failure'
 import { sshHostServerSetupRemedy } from '../../../shared/remote-runtime/ssh/ssh-host-server-setup-remedy'
 import {
-  heldDataRootOwnerFromOrcadLog,
-  ORCAD_STARTUP_FAILURE_PREFIX
+  heldDataRootOwnerFromLanydLog,
+  LANYD_STARTUP_FAILURE_PREFIX
 } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-startup-failure'
 import {
-  acquireOrcadInstanceLock,
-  ORCAD_LOCK_FILE_NAME
+  acquireLanydInstanceLock,
+  LANYD_LOCK_FILE_NAME
 } from '../../lanyd/instance-lock/lanyd-instance-lock'
-import { OrcadInstanceLockError } from '../../lanyd/instance-lock/lanyd-data-root-privacy'
-import type { OrcadHostTransport } from '../install/lanyd-host-transport'
+import { LanydInstanceLockError } from '../../lanyd/instance-lock/lanyd-data-root-privacy'
+import type { LanydHostTransport } from '../install/lanyd-host-transport'
 import type * as RuntimeControl from '../install/lanyd-remote-runtime-control'
 import type * as LogTail from '../install/lanyd-remote-log-tail'
 import {
   buildPosixOwnerAdmissionProbeScript,
-  parseInitialOrcadActivationAdmission
+  parseInitialLanydActivationAdmission
 } from './lanyd-initial-activation-admission'
 import {
-  ensureOrcadSlotServing,
-  launchOrcadSlot,
-  type OrcadSlotOptions
+  ensureLanydSlotServing,
+  launchLanydSlot,
+  type LanydSlotOptions
 } from './lanyd-recovery-slot'
 
 // Host answers in order: slot liveness before the launch, then the data-root owner probe after it failed.
 const host = vi.hoisted((): { exec: string[]; log: string } => ({ exec: [], log: '' }))
 vi.mock('../install/lanyd-remote-runtime-control', async (importOriginal) => ({
   ...(await importOriginal<typeof RuntimeControl>()),
-  execOrcadRemote: async () => host.exec.shift() ?? 'UNKNOWN',
+  execLanydRemote: async () => host.exec.shift() ?? 'UNKNOWN',
   // The launched lanyd exits before readiness, as one refused the instance lock does.
-  launchOrcadAndAwaitReadiness: async () => ({ state: 'pending' })
+  launchLanydAndAwaitReadiness: async () => ({ state: 'pending' })
 }))
 vi.mock('../install/lanyd-remote-log-tail', async (importOriginal) => {
   const actual = await importOriginal<typeof LogTail>()
   // The real parser applies the same bounds and redaction as a host read.
-  const withOrcadLogTail: typeof actual.withOrcadLogTail = async (target, _dir, message) =>
-    `${message}\nLast lines of lanyd.log:\n${actual.parseOrcadLogTail(target.host, host.log)}`
-  return { ...actual, withOrcadLogTail }
+  const withLanydLogTail: typeof actual.withLanydLogTail = async (target, _dir, message) =>
+    `${message}\nLast lines of lanyd.log:\n${actual.parseLanydLogTail(target.host, host.log)}`
+  return { ...actual, withLanydLogTail }
 })
 
-const options: OrcadSlotOptions = {
+const options: LanydSlotOptions = {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked runtime control answers every host command this test reaches.
-  conn: {} as OrcadHostTransport,
+  conn: {} as LanydHostTransport,
   host: getRemoteHostPlatform('linux-x64'),
   remoteHome: '/home/u',
   nodePath: 'node',
@@ -62,15 +62,15 @@ let dataRoot = ''
 /** What lanyd's failStartup writes to lanyd.log when acquiring the data root's lock is refused. */
 function refusedStartupFailure(): string {
   try {
-    acquireOrcadInstanceLock(dataRoot)
+    acquireLanydInstanceLock(dataRoot)
     throw new Error('expected the acquire to be refused')
   } catch (error) {
-    return format(ORCAD_STARTUP_FAILURE_PREFIX, error)
+    return format(LANYD_STARTUP_FAILURE_PREFIX, error)
   }
 }
 
 function heldLockStartupFailure(): string {
-  const lock = acquireOrcadInstanceLock(dataRoot)
+  const lock = acquireLanydInstanceLock(dataRoot)
   try {
     return refusedStartupFailure()
   } finally {
@@ -79,7 +79,7 @@ function heldLockStartupFailure(): string {
 }
 
 async function failedStart(): Promise<unknown> {
-  return await ensureOrcadSlotServing(options, identity).then(
+  return await ensureLanydSlotServing(options, identity).then(
     () => {
       throw new Error('expected the start to fail')
     },
@@ -87,14 +87,14 @@ async function failedStart(): Promise<unknown> {
   )
 }
 
-describe('ensureOrcadSlotServing', () => {
+describe('ensureLanydSlotServing', () => {
   let heldStartedAt = ''
 
   beforeEach(() => {
     dataRoot = mkdtempSync(join(tmpdir(), 'lanyd-recovery-slot-'))
     host.log = heldLockStartupFailure()
-    heldStartedAt = heldDataRootOwnerFromOrcadLog(host.log)?.startedAt ?? ''
-    host.exec = ['DEAD', `LIVE ${ORCAD_LOCK_FILE_NAME} ${process.pid} ${heldStartedAt}`]
+    heldStartedAt = heldDataRootOwnerFromLanydLog(host.log)?.startedAt ?? ''
+    host.exec = ['DEAD', `LIVE ${LANYD_LOCK_FILE_NAME} ${process.pid} ${heldStartedAt}`]
   })
   afterEach(() => rmSync(dataRoot, { recursive: true, force: true }))
 
@@ -105,20 +105,20 @@ describe('ensureOrcadSlotServing', () => {
   })
 
   it('does not misattribute a recycled PID whose start timestamp differs from the logged refusal', async () => {
-    host.exec = ['DEAD', `LIVE ${ORCAD_LOCK_FILE_NAME} ${process.pid} 2099-01-01T00:00:00.000Z`]
+    host.exec = ['DEAD', `LIVE ${LANYD_LOCK_FILE_NAME} ${process.pid} 2099-01-01T00:00:00.000Z`]
     expect(setupFailure(await failedStart()).code).toBeUndefined()
   })
 
   it('does not misattribute a live PID without start timestamp when the logged refusal recorded one', async () => {
-    host.exec = ['DEAD', `LIVE ${ORCAD_LOCK_FILE_NAME} ${process.pid}`]
+    host.exec = ['DEAD', `LIVE ${LANYD_LOCK_FILE_NAME} ${process.pid}`]
     expect(setupFailure(await failedStart()).code).toBeUndefined()
   })
 
-  it('applies held-data-root attribution to direct launchOrcadSlot rollback callers', async () => {
-    host.exec = [`LIVE ${ORCAD_LOCK_FILE_NAME} ${process.pid} ${heldStartedAt}`]
-    const error = await launchOrcadSlot(options, identity).then(
+  it('applies held-data-root attribution to direct launchLanydSlot rollback callers', async () => {
+    host.exec = [`LIVE ${LANYD_LOCK_FILE_NAME} ${process.pid} ${heldStartedAt}`]
+    const error = await launchLanydSlot(options, identity).then(
       () => {
-        throw new Error('expected launchOrcadSlot to fail')
+        throw new Error('expected launchLanydSlot to fail')
       },
       (err: unknown) => err
     )
@@ -127,18 +127,18 @@ describe('ensureOrcadSlotServing', () => {
 
   it('parses optional liveStartedAt from owner admission output', () => {
     expect(
-      parseInitialOrcadActivationAdmission(
-        `LIVE ${ORCAD_LOCK_FILE_NAME} 1234 2026-12-06T10:00:00.000Z`
+      parseInitialLanydActivationAdmission(
+        `LIVE ${LANYD_LOCK_FILE_NAME} 1234 2026-12-06T10:00:00.000Z`
       )
     ).toMatchObject({
       decision: 'defer',
-      code: 'orcad_initial_runtime_live',
+      code: 'lanyd_initial_runtime_live',
       livePid: '1234',
       liveStartedAt: '2026-12-06T10:00:00.000Z'
     })
   })
 
-  it.each(['CLEAR', `LIVE ${ORCAD_LOCK_FILE_NAME} 4242`])(
+  it.each(['CLEAR', `LIVE ${LANYD_LOCK_FILE_NAME} 4242`])(
     'keeps a plain retry when the refused owner no longer holds the data root (%s)',
     async (owner) => {
       host.exec = ['DEAD', owner]
@@ -147,21 +147,21 @@ describe('ensureOrcadSlotServing', () => {
   )
 
   it('keeps a plain retry when lanyd refused a lock that is still being written', async () => {
-    writeFileSync(join(dataRoot, ORCAD_LOCK_FILE_NAME), '{')
+    writeFileSync(join(dataRoot, LANYD_LOCK_FILE_NAME), '{')
     host.log = refusedStartupFailure()
-    expect(host.log).toContain("code: 'orcad_instance_lock_held'")
+    expect(host.log).toContain("code: 'lanyd_instance_lock_held'")
     expect(setupFailure(await failedStart()).code).toBeUndefined()
   })
 
   it('keeps a plain retry when a later startup failure follows the refusal', async () => {
-    host.log += `\n${format(ORCAD_STARTUP_FAILURE_PREFIX, new Error('EADDRINUSE'))}`
+    host.log += `\n${format(LANYD_STARTUP_FAILURE_PREFIX, new Error('EADDRINUSE'))}`
     expect(setupFailure(await failedStart()).code).toBeUndefined()
   })
 
   it('keeps a plain retry when lanyd could not judge a holder on another machine', async () => {
     host.log = format(
-      ORCAD_STARTUP_FAILURE_PREFIX,
-      new OrcadInstanceLockError('orcad_instance_lock_holder_unverifiable', 'held on login1')
+      LANYD_STARTUP_FAILURE_PREFIX,
+      new LanydInstanceLockError('lanyd_instance_lock_holder_unverifiable', 'held on login1')
     )
     expect(setupFailure(await failedStart()).code).toBeUndefined()
   })
@@ -171,19 +171,19 @@ describe('ensureOrcadSlotServing', () => {
     const foreignMachineId = 'b'.repeat(32)
     const machineIdPath = join(dataRoot, 'machine-id')
     const bootIdPath = join(dataRoot, 'boot-id')
-    const lockPath = join(dataRoot, ORCAD_LOCK_FILE_NAME)
+    const lockPath = join(dataRoot, LANYD_LOCK_FILE_NAME)
     writeFileSync(machineIdPath, `${hostMachineId}\n`)
     writeFileSync(bootIdPath, 'boot-host-2\n')
 
-    const runProbe = (): ReturnType<typeof parseInitialOrcadActivationAdmission> => {
+    const runProbe = (): ReturnType<typeof parseInitialLanydActivationAdmission> => {
       const script = buildPosixOwnerAdmissionProbeScript({ machineIdPath, bootIdPath })
       const result = spawnSync(
         process.execPath,
-        ['-e', script, JSON.stringify([{ name: ORCAD_LOCK_FILE_NAME, path: lockPath }])],
+        ['-e', script, JSON.stringify([{ name: LANYD_LOCK_FILE_NAME, path: lockPath }])],
         { encoding: 'utf8', timeout: 10_000 }
       )
       expect(result.status).toBe(0)
-      return parseInitialOrcadActivationAdmission(result.stdout)
+      return parseInitialLanydActivationAdmission(result.stdout)
     }
 
     // Foreign machine with a different bootId must NEVER be treated as CLEAR.
@@ -198,7 +198,7 @@ describe('ensureOrcadSlotServing', () => {
     )
     expect(runProbe()).toMatchObject({
       decision: 'defer',
-      code: 'orcad_initial_runtime_unverifiable'
+      code: 'lanyd_initial_runtime_unverifiable'
     })
 
     // Unknown machineIdentity with a different bootId and live PID must remain LIVE, not CLEAR.
@@ -212,7 +212,7 @@ describe('ensureOrcadSlotServing', () => {
     )
     expect(runProbe()).toMatchObject({
       decision: 'defer',
-      code: 'orcad_initial_runtime_live',
+      code: 'lanyd_initial_runtime_live',
       livePid: String(process.pid),
       liveStartedAt: '2026-12-06T10:00:00.000Z'
     })

@@ -1,4 +1,4 @@
-import type { AgentJournalOrcaCardItem } from '../../../../shared/agent-journal-lany-card-items'
+import type { AgentJournalLanyCardItem } from '../../../../shared/agent-journal-lany-card-items'
 import type { AgentJournalCursor } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type {
   AgentJournalPlainStatusItem,
@@ -68,7 +68,7 @@ export type JournalWriterStep =
       epoch: string
       reservedBytes: number
       /** Lany Agent's own cards and status lines; each named once by its identity. */
-      body: AgentJournalOrcaCardItem | AgentJournalPlainStatusItem
+      body: AgentJournalLanyCardItem | AgentJournalPlainStatusItem
     })
   | {
       kind: 'resolved-item'

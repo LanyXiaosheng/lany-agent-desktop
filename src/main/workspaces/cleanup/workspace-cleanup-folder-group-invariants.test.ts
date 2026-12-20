@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { RuntimeWorktreePsSummary } from '../../../shared/worktree/catalog/runtime-worktree-contracts'
 import { buildFolderMembership } from './workspace-cleanup-folder-membership'
@@ -26,13 +26,13 @@ function createStubStore(): RuntimeStore {
   return raw as unknown as RuntimeStore
 }
 
-function createStubRuntime(): OrcaRuntimeService {
+function createStubRuntime(): LanyRuntimeService {
   const raw = {
     getLocalProvider: () => ({ listProcesses: async () => [] }),
     listTerminals: async () => ({ terminals: [], truncated: false })
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Minimal test double implementing only the terminal methods read by decideWorkspaceCleanups.
-  return raw as unknown as OrcaRuntimeService
+  return raw as unknown as LanyRuntimeService
 }
 
 function summary(worktreeId: string, folderId: string): RuntimeWorktreePsSummary {
@@ -216,7 +216,7 @@ describe('workspace cleanup folder-group and paired-host invariants', () => {
   })
 
   it('keeps a checkout whose own lany.yaml adds an archive script and removes one without', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-cleanup-archive-'))
+    const dir = mkdtempSync(join(tmpdir(), 'lany-cleanup-archive-'))
     try {
       writeFileSync(join(dir, 'lany.yaml'), 'scripts:\n  archive: ./teardown.sh\n')
       const store = createStubStore()

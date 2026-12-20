@@ -1,12 +1,12 @@
 /** Fake host with mutation-boundary crashes before or after applying each step. */
 import {
-  emptyOrcadActivationRecord,
-  parseOrcadActivationRecord,
+  emptyLanydActivationRecord,
+  parseLanydActivationRecord,
   withActivatedVersion,
-  type OrcadActivationRecord
+  type LanydActivationRecord
 } from './lanyd-activation-record'
 import { isSnapshotCaptureCommand } from './testing/lanyd-snapshot-capture-command'
-import { ORCAD_LAUNCH_SPAWNED_MARKER } from '../install/lanyd-remote-pid-marker'
+import { LANYD_LAUNCH_SPAWNED_MARKER } from '../install/lanyd-remote-pid-marker'
 import { sshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 
 export const OLD = '0.1.0+aa01'
@@ -18,14 +18,14 @@ const MIGRATION = '|migrated-by-new'
 export type CrashMode = 'before' | 'after'
 
 export function isReadinessRead(command: string): boolean {
-  return command.startsWith('head -c ') || command.includes('orcad_readiness_wait')
+  return command.startsWith('head -c ') || command.includes('lanyd_readiness_wait')
 }
 
 const WAKE_OWNER = '.lany-fence-owner'
 const FENCE_GUARD =
-  /^\[ "\$\(cat '[^']*' 2>\/dev\/null\)" = '([^']*)' \] \|\| \{ echo (__ORCAD_FENCE_LOST__; exit 75|SUPERSEDED; exit 0); \};\s*/u
+  /^\[ "\$\(cat '[^']*' 2>\/dev\/null\)" = '([^']*)' \] \|\| \{ echo (__LANYD_FENCE_LOST__; exit 75|SUPERSEDED; exit 0); \};\s*/u
 
-export class FakeOrcadHost {
+export class FakeLanydHost {
   record: string | null = null
   journal: string | null = null
   fence = false
@@ -45,31 +45,31 @@ export class FakeOrcadHost {
   retirement: 'retired' | 'live' | 'unverifiable' = 'retired'
   readonly dispatched = new Set<string>()
 
-  static deployedOld(): FakeOrcadHost {
-    const host = new FakeOrcadHost()
+  static deployedOld(): FakeLanydHost {
+    const host = new FakeLanydHost()
     host.record = JSON.stringify(
-      withActivatedVersion(emptyOrcadActivationRecord(), OLD, null, new Date(0))
+      withActivatedVersion(emptyLanydActivationRecord(), OLD, null, new Date(0))
     )
     host.alive.add(OLD)
     host.pidFiles.add(OLD)
     return host
   }
 
-  static activatedNew(): FakeOrcadHost {
-    const host = FakeOrcadHost.deployedOld()
+  static activatedNew(): FakeLanydHost {
+    const host = FakeLanydHost.deployedOld()
     host.alive.clear()
     host.pidFiles.add(NEW)
     host.alive.add(NEW)
     host.snapshots.set('pre-0.2.0+bb01-1000', host.data)
     host.data += MIGRATION
-    host.record = JSON.stringify(FakeOrcadHost.newRecord())
+    host.record = JSON.stringify(FakeLanydHost.newRecord())
     return host
   }
 
-  static newRecord(): OrcadActivationRecord {
+  static newRecord(): LanydActivationRecord {
     return withActivatedVersion(
       {
-        ...emptyOrcadActivationRecord(),
+        ...emptyLanydActivationRecord(),
         active: OLD,
         activatedAt: new Date(0).toISOString()
       },
@@ -85,7 +85,7 @@ export class FakeOrcadHost {
   }
 
   activeVersion(): string | null {
-    const parsed = parseOrcadActivationRecord(this.record)
+    const parsed = parseLanydActivationRecord(this.record)
     return parsed.state === 'ok' ? parsed.record.active : null
   }
 
@@ -146,7 +146,7 @@ export class FakeOrcadHost {
           : 'SUPERSEDED'
       }
       if (!owned) {
-        throw sshCommandExitError(command, 75, '__ORCAD_FENCE_LOST__\n')
+        throw sshCommandExitError(command, 75, '__LANYD_FENCE_LOST__\n')
       }
       return this.execInner(command.slice(guard[0].length))
     }
@@ -157,23 +157,23 @@ export class FakeOrcadHost {
     // Fence release removes its owner token; mutation heartbeats only inspect it.
     if (command.includes(WAKE_OWNER) && !command.includes('lanyd-state-mutation.lock')) {
       return this.wakeOwner === null || !this.fence
-        ? '__ORCAD_RECORD_ABSENT__\n'
-        : `__ORCAD_RECORD_PRESENT__\n${this.wakeOwner}`
+        ? '__LANYD_RECORD_ABSENT__\n'
+        : `__LANYD_RECORD_PRESENT__\n${this.wakeOwner}`
     }
     const version = /\/lanyd-(\d+\.\d+\.\d+\+[0-9a-f]+)/u.exec(command)?.[1] ?? null
     const snapshot = /lanyd-state-snapshots\/([A-Za-z0-9][A-Za-z0-9.+-]*)/u.exec(command)?.[1]
-    if (command.includes('__ORCAD_RECORD_PRESENT__') && command.includes('lanyd.lock')) {
+    if (command.includes('__LANYD_RECORD_PRESENT__') && command.includes('lanyd.lock')) {
       const owner = [...this.alive][0]
       return owner
-        ? `__ORCAD_RECORD_PRESENT__\n${JSON.stringify(lockRecord(owner))}`
-        : '__ORCAD_RECORD_ABSENT__\n'
+        ? `__LANYD_RECORD_PRESENT__\n${JSON.stringify(lockRecord(owner))}`
+        : '__LANYD_RECORD_ABSENT__\n'
     }
     if (command.includes('-managed-stop ') && version) {
       return this.runManagedStopCommand(command, version)
     }
-    if (command.includes('__ORCAD_RECORD_PRESENT__')) {
+    if (command.includes('__LANYD_RECORD_PRESENT__')) {
       const value = command.includes('transaction.json') ? this.journal : this.record
-      return value === null ? '__ORCAD_RECORD_ABSENT__\n' : `__ORCAD_RECORD_PRESENT__\n${value}`
+      return value === null ? '__LANYD_RECORD_ABSENT__\n' : `__LANYD_RECORD_PRESENT__\n${value}`
     }
     if (command.includes('echo LOCKED || echo OPEN')) {
       return this.fence ? 'LOCKED' : 'OPEN'
@@ -185,8 +185,8 @@ export class FakeOrcadHost {
         return ''
       })
     }
-    if (command.includes('__ORCAD_BUILD_HASH__')) {
-      return `__ORCAD_BUILD_HASH__ ${BUILD_HASH}\n`
+    if (command.includes('__LANYD_BUILD_HASH__')) {
+      return `__LANYD_BUILD_HASH__ ${BUILD_HASH}\n`
     }
     if (command.includes('lany-runtime.json') && !command.includes('nohup')) {
       return this.alive.size > 0 ? 'LIVE lanyd.lock 1' : 'CLEAR'
@@ -213,7 +213,7 @@ export class FakeOrcadHost {
             this.data += MIGRATION
           }
         }
-        return `${ORCAD_LAUNCH_SPAWNED_MARKER}\n9999`
+        return `${LANYD_LAUNCH_SPAWNED_MARKER}\n9999`
       })
     }
     if (isReadinessRead(command) && version) {
@@ -260,7 +260,7 @@ export class FakeOrcadHost {
     const request = JSON.parse(command.slice(command.lastIndexOf(" '{") + 2, -1))
     if (command.includes('--cancel-managed-stop')) {
       const outcome = this.dispatched.has(request.transactionId) ? 'dispatched' : 'canceled'
-      return JSON.stringify({ ...request, kind: 'orcad_managed_stop_cancellation', outcome })
+      return JSON.stringify({ ...request, kind: 'lanyd_managed_stop_cancellation', outcome })
     }
     const verdict = this.mutate(() => {
       if (this.managedStop === 'exits') {
@@ -273,7 +273,7 @@ export class FakeOrcadHost {
     })
     return JSON.stringify({
       ...request,
-      kind: 'orcad_managed_stop_completion',
+      kind: 'lanyd_managed_stop_completion',
       verdict,
       receiptPersisted: verdict === 'exited',
       ...(verdict === 'exited' ? { retirement: this.retirement } : {})
@@ -294,7 +294,7 @@ function lockRecord(version: string) {
 
 export function readyLine(version: string): string {
   return JSON.stringify({
-    type: 'orca_server_ready',
+    type: 'lany_server_ready',
     schemaVersion: 1,
     runtimeId: 'r1',
     boundEndpoint: 'ws://127.0.0.1:7777',

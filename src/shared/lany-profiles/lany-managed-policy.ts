@@ -1,34 +1,34 @@
 export const DEFAULT_MANAGED_OFFLINE_GRACE_HOURS = 72
 export const MAX_MANAGED_OFFLINE_GRACE_HOURS = 720
 
-export type OrcaManagedPolicySource =
+export type LanyManagedPolicySource =
   | 'macos-mdm'
   | 'windows-registry'
   | 'linux-etc'
   | 'dev-override'
 
-export type OrcaManagedPolicy = {
+export type LanyManagedPolicy = {
   requireSignIn: boolean
   allowedOrgIds?: string[]
   ssoDomainHint?: string
   offlineGraceHours: number
   disableTelemetry?: boolean
-  source: OrcaManagedPolicySource
+  source: LanyManagedPolicySource
 }
 
-export type OrcaManagedPolicyLoadState =
+export type LanyManagedPolicyLoadState =
   | { status: 'none' }
-  | { status: 'active'; policy: OrcaManagedPolicy }
+  | { status: 'active'; policy: LanyManagedPolicy }
   | {
       status: 'invalid'
-      source: OrcaManagedPolicySource
+      source: LanyManagedPolicySource
       /** English; RPC refusals and logs embed it as is. */
       error: string
       /** Set for policy-value errors, so the UI can translate them; absent for read failures. */
-      errorCode?: OrcaManagedPolicyErrorCode
+      errorCode?: LanyManagedPolicyErrorCode
     }
 
-export type OrcaManagedPolicyErrorCode =
+export type LanyManagedPolicyErrorCode =
   | 'not-object'
   | 'invalid-require-sign-in'
   | 'invalid-allowed-org-ids'
@@ -37,24 +37,24 @@ export type OrcaManagedPolicyErrorCode =
   | 'invalid-disable-telemetry'
   | 'allowed-org-ids-without-sign-in'
 
-export type OrcaManagedAuthGateReason =
+export type LanyManagedAuthGateReason =
   | 'sign-in-required'
   | 'org-switch-required'
   | 'org-mismatch'
   | 'offline-grace-expired'
   | 'policy-invalid'
 
-export type OrcaManagedAuthGateState = {
+export type LanyManagedAuthGateState = {
   managed: true
   blocked: boolean
-  reason?: OrcaManagedAuthGateReason
+  reason?: LanyManagedAuthGateReason
   allowedOrgIds?: string[]
   suggestedOrgId?: string
   ssoDomainHint?: string
   offlineGraceHours: number
-  source: OrcaManagedPolicySource
+  source: LanyManagedPolicySource
   error?: string
-  errorCode?: OrcaManagedPolicyErrorCode
+  errorCode?: LanyManagedPolicyErrorCode
 }
 
 const ORG_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
@@ -130,8 +130,8 @@ function parseOfflineGraceHours(value: unknown): number | null {
 
 export function parseRawManagedPolicy(
   raw: unknown,
-  source: OrcaManagedPolicySource
-): OrcaManagedPolicyLoadState {
+  source: LanyManagedPolicySource
+): LanyManagedPolicyLoadState {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return {
       status: 'invalid',

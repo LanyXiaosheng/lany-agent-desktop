@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadHostTransport } from '../install/lanyd-host-transport'
+import type { LanydHostTransport } from '../install/lanyd-host-transport'
 import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
 import type * as InstallLockModule from '../install/remote-install-lock'
 import type * as RuntimeControlModule from '../install/lanyd-remote-runtime-control'
 import type * as FenceScopeModule from './lanyd-activation-fence-scope'
-import { shortOrcadActivationFailureReason } from './lanyd-activation-failure-note'
-import { withOrcadActivationLock } from './lanyd-activation-lock'
-import { recoverInterruptedOrcadActivation } from './lanyd-activation-recovery'
+import { shortLanydActivationFailureReason } from './lanyd-activation-failure-note'
+import { withLanydActivationLock } from './lanyd-activation-lock'
+import { recoverInterruptedLanydActivation } from './lanyd-activation-recovery'
 
 const remote = vi.hoisted(() => ({ fenceFree: true, journal: false }))
 
@@ -22,7 +22,7 @@ vi.mock('../install/remote-install-lock', async (original) => ({
 }))
 vi.mock('../install/lanyd-remote-runtime-control', async (original) => ({
   ...(await original<typeof RuntimeControlModule>()),
-  execOrcadRemote: async (_target: unknown, command: string) => {
+  execLanydRemote: async (_target: unknown, command: string) => {
     if (command.includes('echo RELEASED')) {
       remote.fenceFree = true
       return 'RELEASED'
@@ -31,22 +31,22 @@ vi.mock('../install/lanyd-remote-runtime-control', async (original) => ({
   }
 }))
 vi.mock('./lanyd-activation-transaction-store', () => ({
-  readOrcadActivationTransaction: async () => (remote.journal ? { operation: 'activate' } : null),
-  writeOrcadActivationTransaction: async () => undefined
+  readLanydActivationTransaction: async () => (remote.journal ? { operation: 'activate' } : null),
+  writeLanydActivationTransaction: async () => undefined
 }))
 vi.mock('./lanyd-held-fence-tokens', () => ({
-  rememberHeldOrcadFence: () => undefined,
-  forgetHeldOrcadFence: () => undefined
+  rememberHeldLanydFence: () => undefined,
+  forgetHeldLanydFence: () => undefined
 }))
 vi.mock('./lanyd-activation-fence-scope', async (original) => ({
   ...(await original<typeof FenceScopeModule>()),
-  runWithOrcadFence: async <T>(_fence: unknown, run: () => Promise<T>) => await run()
+  runWithLanydFence: async <T>(_fence: unknown, run: () => Promise<T>) => await run()
 }))
 
 function slotFor(id: string) {
   return {
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: execOrcadRemote is mocked; only the target is read.
-    conn: { getTarget: () => ({ kind: 'wsl', id, distro: id, label: id }) } as OrcadHostTransport,
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: execLanydRemote is mocked; only the target is read.
+    conn: { getTarget: () => ({ kind: 'wsl', id, distro: id, label: id }) } as LanydHostTransport,
     host: getRemoteHostPlatform('linux-x64'),
     remoteHome: '/home/u'
   }
@@ -58,7 +58,7 @@ function lostConnection(message: string): Error {
 }
 
 async function busyReason(slot: ReturnType<typeof slotFor>): Promise<string> {
-  const result = await recoverInterruptedOrcadActivation({
+  const result = await recoverInterruptedLanydActivation({
     ...slot,
     nodePath: '/usr/bin/node',
     userDataDir: '/home/u/.lany',
@@ -67,7 +67,7 @@ async function busyReason(slot: ReturnType<typeof slotFor>): Promise<string> {
   })
   expect(result).toMatchObject({
     outcome: 'pending',
-    code: 'orcad_recovery_transaction_still_fresh'
+    code: 'lanyd_recovery_transaction_still_fresh'
   })
   return 'reason' in result ? result.reason : ''
 }
@@ -81,7 +81,7 @@ describe('a fence left by this desktop failed activation', () => {
   it('names the failure behind "may still be working", until an activation settles', async () => {
     const slot = slotFor('Fedora')
     await expect(
-      withOrcadActivationLock(
+      withLanydActivationLock(
         slot,
         async () => {
           throw lostConnection('awk: command not found\n    at stack frame (secret.js:1)')
@@ -98,7 +98,7 @@ describe('a fence left by this desktop failed activation', () => {
     expect(await busyReason(slotFor('Ubuntu'))).not.toContain('last activation')
 
     remote.fenceFree = true
-    await withOrcadActivationLock(
+    await withLanydActivationLock(
       slot,
       async () => 'served',
       () => 'held'
@@ -110,7 +110,7 @@ describe('a fence left by this desktop failed activation', () => {
   it('forgets the failure once this desktop releases its fence, even after failing again', async () => {
     const slot = slotFor('Fedora')
     const fail = (error: Error) =>
-      withOrcadActivationLock(
+      withLanydActivationLock(
         slot,
         async () => {
           throw error
@@ -129,7 +129,7 @@ describe('a fence left by this desktop failed activation', () => {
   it('forgets the failure once a run succeeds, even with its fence retained', async () => {
     const slot = slotFor('Fedora')
     await expect(
-      withOrcadActivationLock(
+      withLanydActivationLock(
         slot,
         async () => {
           throw lostConnection('awk: command not found')
@@ -138,7 +138,7 @@ describe('a fence left by this desktop failed activation', () => {
       )
     ).rejects.toThrow()
     remote.fenceFree = true
-    await withOrcadActivationLock(
+    await withLanydActivationLock(
       slot,
       async (control) => {
         control.retain()
@@ -151,7 +151,7 @@ describe('a fence left by this desktop failed activation', () => {
 
   it('keeps only a short, redacted first line', () => {
     const token = `ghp_${'a'.repeat(36)}`
-    const reason = shortOrcadActivationFailureReason(
+    const reason = shortLanydActivationFailureReason(
       new Error(`clone failed with ${token} and password=hunter2 ${'x'.repeat(400)}\nstack`)
     )
     expect(reason).not.toContain(token)

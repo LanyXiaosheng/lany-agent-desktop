@@ -59,7 +59,7 @@ function addLedgerRecognizedHashes(
 }
 
 /** Read Codex's recorded hashes only for matching Lany Agent hook signatures. */
-export function readLedgerOrcaHashes(
+export function readLedgerLanyHashes(
   runtimeHomePath: string,
   command: string,
   timeoutSec: number

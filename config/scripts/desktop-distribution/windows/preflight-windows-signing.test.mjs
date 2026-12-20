@@ -16,8 +16,8 @@ function seedValidWorkspace(
   const manifestEntries = {}
 
   for (const [arch, unpackedName, updateManifest, installerName] of [
-    ['x64', 'win-unpacked', 'latest.yml', 'orca-windows-setup.exe'],
-    ['arm64', 'win-arm64-unpacked', 'latest-arm64.yml', 'orca-windows-setup-arm64.exe']
+    ['x64', 'win-unpacked', 'latest.yml', 'lany-windows-setup.exe'],
+    ['arm64', 'win-arm64-unpacked', 'latest-arm64.yml', 'lany-windows-setup-arm64.exe']
   ].filter(([arch]) => arches.includes(arch))) {
     const unpacked = join(rootDir, 'dist', unpackedName)
     for (const rel of [
@@ -50,7 +50,7 @@ function seedValidWorkspace(
     writeFileSync(join(rootDir, `inner-signing-list-${arch}.txt`), `${listRelPaths.join('\n')}\n`)
 
     manifestEntries[arch] = {}
-    for (const rel of [...listRelPaths, 'uninstaller/orca-uninstaller.exe']) {
+    for (const rel of [...listRelPaths, 'uninstaller/lany-uninstaller.exe']) {
       if (needsSigning && rel.endsWith('conpty_console_list.node') && includeNodeInStage) {
         const stagedPath = `${arch}/${rel}`
         const fullStage = join(rootDir, 'combined-inner-stage', ...stagedPath.split('/'))
@@ -98,7 +98,7 @@ describe('preflight-windows-signing', () => {
   })
 
   it('passes when payload layout, NSIS updater manifests without blockMapSize, and cached/staged entries are complete', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-preflight-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'lany-win-preflight-'))
     const { cacheDir } = seedValidWorkspace(rootDir, { needsSigning: true })
     const result = runWindowsSigningPreflight({
       workspaceDir: rootDir,
@@ -109,7 +109,7 @@ describe('preflight-windows-signing', () => {
   })
 
   it('passes when 100% of inner PEs hit cache (empty combined-inner-stage, needsSigning=false)', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-preflight-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'lany-win-preflight-'))
     const { cacheDir } = seedValidWorkspace(rootDir, { needsSigning: false })
     const result = runWindowsSigningPreflight({
       workspaceDir: rootDir,
@@ -120,13 +120,13 @@ describe('preflight-windows-signing', () => {
   })
 
   it('rejects bare file-level sha512 and contradictory needsSigning flags before SignPath submission', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-preflight-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'lany-win-preflight-'))
     const { cacheDir } = seedValidWorkspace(rootDir, { needsSigning: true })
 
     // Corrupt files[0].sha512 to null while keeping top-level sha512 populated.
     writeFileSync(
       join(rootDir, 'dist', 'latest.yml'),
-      'version: 1.4.302\nfiles:\n  - url: orca-windows-setup.exe\n    sha512:\n    size: 1000\npath: orca-windows-setup.exe\nsha512: abc123==\n'
+      'version: 1.4.302\nfiles:\n  - url: lany-windows-setup.exe\n    sha512:\n    size: 1000\npath: lany-windows-setup.exe\nsha512: abc123==\n'
     )
     // Flip needsSigning to false even though signed entries exist.
     const manifestPath = join(rootDir, 'inner-signing-manifest.json')
@@ -145,7 +145,7 @@ describe('preflight-windows-signing', () => {
   })
 
   it('fails before SignPath submission when combined-inner-stage has no .node file or cached PE is missing', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-preflight-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'lany-win-preflight-'))
     const { cacheDir } = seedValidWorkspace(rootDir, {
       needsSigning: true,
       includeNodeInStage: false
@@ -163,7 +163,7 @@ describe('preflight-windows-signing', () => {
   })
 
   it('passes in x64-only and arm64-only modes for default-off cuts and off->on recoveries', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-preflight-single-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'lany-win-preflight-single-'))
     const x64Dir = join(rootDir, 'x64-only')
     const { cacheDir: x64Cache } = seedValidWorkspace(x64Dir, {
       needsSigning: true,
@@ -194,7 +194,7 @@ describe('preflight-windows-signing', () => {
   })
 
   it('verifies elevate.exe cache preflight dry-run passes only when authoritative toolset copy exists', async () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-elevate-check-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'lany-elevate-check-'))
     const nsisDir = join(rootDir, 'nsis-3.0.4.1')
     mkdirSync(nsisDir, { recursive: true })
     const elevatePath = join(nsisDir, 'elevate.exe')
@@ -248,26 +248,26 @@ describe('preflight-windows-signing', () => {
     }
     const sha = (buf) => createHash('sha256').update(buf).digest('hex')
 
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-preflight-promote-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'lany-win-preflight-promote-'))
     const runScenario = (name, { missOnly }) => {
       const dir = join(rootDir, name)
       const cacheDir = join(dir, 'pe-cache')
       mkdirSync(cacheDir, { recursive: true })
       const files = {
-        'Lany.exe': makePe('orca-'.repeat(200)),
+        'Lany.exe': makePe('lany-'.repeat(200)),
         'resources/bin/lany.exe': makePe('cli'),
         'resources/bin/lany-agent-hook.exe': makePe('hook'),
         'resources/bin/lany-terminal-host.exe': makePe('host'),
         'resources/elevate.exe': makePe('el'),
         'resources/node_modules/node-pty/build/Release/conpty_console_list.node': makePe('node'),
-        'uninstaller/orca-uninstaller.exe': makePe('uninstaller')
+        'uninstaller/lany-uninstaller.exe': makePe('uninstaller')
       }
       for (const [rel, buf] of Object.entries(files)) {
         const unpackedPath = join(dir, 'dist', 'win-unpacked', ...rel.split('/'))
         const stagePath = join(dir, 'inner-in', 'x64', 'signing-stage', ...rel.split('/'))
         mkdirSync(join(unpackedPath, '..'), { recursive: true })
         mkdirSync(join(stagePath, '..'), { recursive: true })
-        if (rel !== 'uninstaller/orca-uninstaller.exe') {
+        if (rel !== 'uninstaller/lany-uninstaller.exe') {
           writeFileSync(unpackedPath, buf)
         }
         writeFileSync(stagePath, buf)
@@ -281,12 +281,12 @@ describe('preflight-windows-signing', () => {
       }
       writeFileSync(
         join(dir, 'dist', 'latest.yml'),
-        'version: 1.4.302\nfiles:\n  - url: orca-windows-setup.exe\n    sha512: abc123==\n    size: 1000\npath: orca-windows-setup.exe\nsha512: abc123==\n'
+        'version: 1.4.302\nfiles:\n  - url: lany-windows-setup.exe\n    sha512: abc123==\n    size: 1000\npath: lany-windows-setup.exe\nsha512: abc123==\n'
       )
       writeFileSync(
         join(dir, 'inner-in', 'x64', 'inner-signing-list.txt'),
         `${Object.keys(files)
-          .filter((r) => r !== 'uninstaller/orca-uninstaller.exe')
+          .filter((r) => r !== 'uninstaller/lany-uninstaller.exe')
           .map((r) => r.replaceAll('/', '\\'))
           .join('\n')}\n`
       )

@@ -1,16 +1,16 @@
 import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 
 import {
-  type OrcadMigrationDormantStatePayload,
-  serializeOrcadMigrationValue
+  type LanydMigrationDormantStatePayload,
+  serializeLanydMigrationValue
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import { canonicalWorktreeIdentity } from '../../../../shared/worktree/identity'
 import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
 import { omitDefaultWorktreeMetaFields } from '../../../../shared/worktree/metadata/meta-persisted-defaults'
 
-export function assertOrcadDestinationCanonicalMetadata(
+export function assertLanydDestinationCanonicalMetadata(
   state: PersistedState,
-  entries: OrcadMigrationDormantStatePayload['worktreeMeta']
+  entries: LanydMigrationDormantStatePayload['worktreeMeta']
 ): void {
   for (const { worktreeId, meta } of entries) {
     const alias = composeWorktreeHostIdentity('local', worktreeId)
@@ -33,12 +33,12 @@ export function assertOrcadDestinationCanonicalMetadata(
         return (
           !current ||
           key !== expectedKey ||
-          serializeOrcadMigrationValue(omitDefaultWorktreeMetaFields(current)) !==
-            serializeOrcadMigrationValue(omitDefaultWorktreeMetaFields(meta))
+          serializeLanydMigrationValue(omitDefaultWorktreeMetaFields(current)) !==
+            serializeLanydMigrationValue(omitDefaultWorktreeMetaFields(meta))
         )
       })
     ) {
-      throw new Error(`orcad_migration_dormant_id_conflict:worktree_meta:${worktreeId}`)
+      throw new Error(`lanyd_migration_dormant_id_conflict:worktree_meta:${worktreeId}`)
     }
   }
 }

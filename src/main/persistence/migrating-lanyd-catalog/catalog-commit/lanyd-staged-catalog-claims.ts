@@ -1,31 +1,31 @@
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import type {
-  OrcadMigrationManifest,
-  OrcadMigrationStagedCatalog
+  LanydMigrationManifest,
+  LanydMigrationStagedCatalog
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
-import { collectOrcadMigrationSessionEntityOwners } from '../destination/lanyd-destination-workspace-session'
+import { collectLanydMigrationSessionEntityOwners } from '../destination/lanyd-destination-workspace-session'
 
-export function assertOrcadMigrationStagedCatalogClaims(
-  manifest: OrcadMigrationManifest,
-  staged: readonly OrcadMigrationStagedCatalog[]
+export function assertLanydMigrationStagedCatalogClaims(
+  manifest: LanydMigrationManifest,
+  staged: readonly LanydMigrationStagedCatalog[]
 ): void {
   const requested = catalogClaims(manifest)
   for (const entry of staged) {
     if (entry.manifest.migrationId === manifest.migrationId) {
       if (entry.manifest.manifestSha256 !== manifest.manifestSha256) {
-        throw new Error('orcad_migration_id_reused_with_different_manifest')
+        throw new Error('lanyd_migration_id_reused_with_different_manifest')
       }
       continue
     }
     for (const claim of catalogClaims(entry.manifest)) {
       if (requested.has(claim)) {
-        throw new Error(`orcad_migration_staged_claim_conflict:${claim}`)
+        throw new Error(`lanyd_migration_staged_claim_conflict:${claim}`)
       }
     }
   }
 }
 
-function catalogClaims(manifest: OrcadMigrationManifest): Set<string> {
+function catalogClaims(manifest: LanydMigrationManifest): Set<string> {
   const { payload } = manifest
   const claims = new Set<string>()
   for (const repo of payload.repositories) {
@@ -50,7 +50,7 @@ function catalogClaims(manifest: OrcadMigrationManifest): Set<string> {
       for (const tabId of Object.keys(dormant.workspaceSession.terminalLayoutsByTabId ?? {})) {
         claims.add(`session:terminal-layout:${tabId}`)
       }
-      for (const entity of collectOrcadMigrationSessionEntityOwners(
+      for (const entity of collectLanydMigrationSessionEntityOwners(
         dormant.workspaceSession
       ).keys()) {
         claims.add(`session:${entity}`)

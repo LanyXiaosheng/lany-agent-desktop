@@ -13,15 +13,15 @@ import {
 } from '../../../lib/workspace/creation/workspace-create-error-format'
 
 const REPO: Repo = {
-  id: 'orca-fixture-repo',
-  path: '/src/orca',
-  displayName: 'orca',
+  id: 'lany-fixture-repo',
+  path: '/src/lany',
+  displayName: 'lany',
   badgeColor: 'var(--muted-foreground)',
   addedAt: 0
 }
 
 const LONG_REPO: Repo = {
-  id: 'orca-fixture-repo-long',
+  id: 'lany-fixture-repo-long',
   path: '/src/platform-monorepo-workspace-orchestration-service',
   displayName: 'platform-monorepo-workspace-orchestration-service',
   badgeColor: 'var(--muted-foreground)',
@@ -74,7 +74,7 @@ const SETUP_CONFIG: SetupConfig = {
   kind: 'setup',
   source: 'yaml',
   command:
-    'pnpm install --frozen-lockfile --prefer-offline\npnpm --filter @orca/shared build --mode=production'
+    'pnpm install --frozen-lockfile --prefer-offline\npnpm --filter @lany/shared build --mode=production'
 }
 
 const SETUP_FAILURE: ComposerSetupFailure = {

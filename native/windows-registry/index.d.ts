@@ -16,7 +16,7 @@ export type RegistryValue = {
 }
 
 export declare const REQUIRED_CONTRACT_VERSION: 2
-export declare const STALE_ADDON_ERROR_CODE: 'ERR_ORCA_STALE_NATIVE_ADDON'
+export declare const STALE_ADDON_ERROR_CODE: 'ERR_LANY_STALE_NATIVE_ADDON'
 
 /**
  * Every value under `path`, keyed by value name. Null only when the key does not exist; throws

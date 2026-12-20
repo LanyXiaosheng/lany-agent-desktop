@@ -2,18 +2,18 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { errorMessage } from '../../../shared/errors/error-message'
-import type { OrcadDecommissionResult } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-decommission'
-import { ORCAD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydDecommissionResult } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-decommission'
+import { LANYD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import type { RuntimeTerminalListResult } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { wslHostServerStopReason } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import type { WslHostServerStop } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
-import { readRemoteOrcadManagedStopTarget } from '../../managed-server/lifecycle/lanyd-managed-remote-stop'
-import { managedOrcadSlot } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
-import { resolveOrcadRemoteContext } from '../../managed-server/install/lanyd-remote-context'
-import { decommissionRemoteOrcad } from '../../managed-server/install/lanyd-remote-decommission'
-import type { WslOrcadHostTarget } from '../lanyd/wsl-lanyd-host-target'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import { readRemoteLanydManagedStopTarget } from '../../managed-server/lifecycle/lanyd-managed-remote-stop'
+import { managedLanydSlot } from '../../managed-server/lifecycle/lanyd-managed-runtime-context'
+import { resolveLanydRemoteContext } from '../../managed-server/install/lanyd-remote-context'
+import { decommissionRemoteLanyd } from '../../managed-server/install/lanyd-remote-decommission'
+import type { WslLanydHostTarget } from '../lanyd/wsl-lanyd-host-target'
 import { readWslHostPeerDesktops, type WslHostPeerDesktops } from './wsl-host-peer-desktops'
 
 const CENSUS_ATTEMPTS = 20
@@ -27,15 +27,15 @@ export type WslHostServerStopSteps = {
   peerDesktops: () => Promise<WslHostPeerDesktops>
   /** Closes every terminal lanyd runs; returns the ones that refused instead of stopping. */
   endTerminals: () => Promise<WslHostTerminalLeftover[]>
-  census: () => Promise<OrcadTerminalCensus>
+  census: () => Promise<LanydTerminalCensus>
   /** The runtime id of the lanyd the bridge is serving; read before the bridge closes. */
   servingRuntimeId: () => Promise<string | null>
   /** After the bridge closed: liveness must not see this exit as a crash to recover. */
   closeBridge: () => Promise<void>
   decommission: (
-    census: OrcadTerminalCensus,
+    census: LanydTerminalCensus,
     servingRuntimeId: string | null
-  ) => Promise<OrcadDecommissionResult>
+  ) => Promise<LanydDecommissionResult>
   sleep?: (ms: number) => Promise<void>
   /** A census that already waits on its own needs no retries; default 20, 250 ms apart. */
   censusAttempts?: number
@@ -124,7 +124,7 @@ export async function stopWslHostServer(steps: WslHostServerStopSteps): Promise<
 export type WslHostRuntimeAccess = {
   isReady?: (environmentId: string) => boolean | Promise<boolean>
   call: (environmentId: string, method: string, params: unknown) => Promise<unknown>
-  census: (environmentId: string) => Promise<OrcadTerminalCensus>
+  census: (environmentId: string) => Promise<LanydTerminalCensus>
 }
 
 // Only what removal reads from each live terminal.
@@ -169,27 +169,27 @@ export function wslHostRuntimeStopSteps(
 }
 
 /** After bridge close, decommission via wsl.exe only if recorded active lanyd matches the previously serving runtime; re-add may have adopted another instance. */
-export function decommissionWslHostOrcad(
-  target: WslOrcadHostTarget,
-  transport: OrcadHostTransport
+export function decommissionWslHostLanyd(
+  target: WslLanydHostTarget,
+  transport: LanydHostTransport
 ): WslHostServerStopSteps['decommission'] {
   return async (census, servingRuntimeId) => {
-    const context = await resolveOrcadRemoteContext(target, transport)
-    const slot = managedOrcadSlot(context, ORCAD_MANAGED_REMOTE_PORT)
+    const context = await resolveLanydRemoteContext(target, transport)
+    const slot = managedLanydSlot(context, LANYD_MANAGED_REMOTE_PORT)
     const active = context.activationRecord.active
     if (active) {
-      const stopTarget = await readRemoteOrcadManagedStopTarget(slot, active)
+      const stopTarget = await readRemoteLanydManagedStopTarget(slot, active)
       const recordedRuntimeId = stopTarget.state === 'ready' ? stopTarget.context.runtimeId : null
       if (!servingRuntimeId || recordedRuntimeId !== servingRuntimeId) {
         return {
           outcome: 'refused',
           verdict: 'unverifiable',
-          code: 'orcad_wsl_host_serving_instance_unproven',
+          code: 'lanyd_wsl_host_serving_instance_unproven',
           reason:
             'the lanyd this computer was connected to is not the one the distro records as active, so Lany Agent could not prove it stopped.'
         }
       }
     }
-    return decommissionRemoteOrcad({ ...slot, record: context.activationRecord, census })
+    return decommissionRemoteLanyd({ ...slot, record: context.activationRecord, census })
   }
 }

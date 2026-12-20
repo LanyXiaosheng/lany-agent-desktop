@@ -10,16 +10,16 @@ const root = join(import.meta.dirname, '../../..', '..')
 const require = createRequire(import.meta.url)
 // require avoids MODULE_TYPELESS_PACKAGE_JSON from ESM-importing TS under typeless package.json.
 const {
-  ORCAD_SERVER_ENTRY_FILENAME
+  LANYD_SERVER_ENTRY_FILENAME
 } = require('../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts')
 const { darkBuildDefines } = require('../../../dark-build-switches.cjs')
 
-export const ORCAD_ENTRY_POINT = 'src/main/lanyd/main.ts'
-export const ORCAD_LAUNCHER_ENTRY_POINT = 'src/main/lanyd/launcher.ts'
-export const ORCAD_SERVER_BUILD_TARGET = 'node24'
+export const LANYD_ENTRY_POINT = 'src/main/lanyd/main.ts'
+export const LANYD_LAUNCHER_ENTRY_POINT = 'src/main/lanyd/launcher.ts'
+export const LANYD_SERVER_BUILD_TARGET = 'node24'
 // Host entry points must load before Lany Agent selects its bundled runtime.
-const ORCAD_COMPAT_BUILD_TARGET = 'node18'
-export const ORCAD_CHILD_ENTRY_POINTS = {
+const LANYD_COMPAT_BUILD_TARGET = 'node18'
+export const LANYD_CHILD_ENTRY_POINTS = {
   environmentStore:
     'src/shared/remote-runtime/host-store/runtime-environment-store-worker-entry.ts',
   watcher: 'src/main/ipc/filesystem/watcher-process/parcel-watcher-process-entry.ts',
@@ -62,26 +62,26 @@ export const ORCAD_CHILD_ENTRY_POINTS = {
 }
 
 /** Each child ships flat beside lanyd.js under its source basename; the runtime resolvers look there. */
-export function orcadChildOutputFilename(entryPoint) {
+export function lanydChildOutputFilename(entryPoint) {
   return basename(entryPoint).replace(/\.ts$/, '.js')
 }
 
-export const ORCAD_EXTERNAL_MODULES = ['electron', 'node-pty', '@parcel/watcher', 'fsevents']
+export const LANYD_EXTERNAL_MODULES = ['electron', 'node-pty', '@parcel/watcher', 'fsevents']
 
 // Bundled ESM resolves from the deployed bundle, like CommonJS __filename.
-// Shipped lanyd builds always fold e2e-only paths away; E2E builds pass ORCA_E2E_BUILD=1 without a release identity.
-const ORCAD_BUILD_MODE =
-  process.env.ORCA_E2E_BUILD === '1' && !process.env.ORCA_BUILD_IDENTITY ? 'e2e' : 'production'
+// Shipped lanyd builds always fold e2e-only paths away; E2E builds pass LANY_E2E_BUILD=1 without a release identity.
+const LANYD_BUILD_MODE =
+  process.env.LANY_E2E_BUILD === '1' && !process.env.LANY_BUILD_IDENTITY ? 'e2e' : 'production'
 
-export const ORCAD_COMMONJS_MODULE_OPTIONS = {
+export const LANYD_COMMONJS_MODULE_OPTIONS = {
   banner: {
-    js: 'var __orcadModuleUrl = require("node:url").pathToFileURL(__filename).href;'
+    js: 'var __lanydModuleUrl = require("node:url").pathToFileURL(__filename).href;'
   },
   define: {
-    'import.meta.url': '__orcadModuleUrl',
-    'import.meta.env.MODE': JSON.stringify(ORCAD_BUILD_MODE),
+    'import.meta.url': '__lanydModuleUrl',
+    'import.meta.env.MODE': JSON.stringify(LANYD_BUILD_MODE),
     // Slot-only natives (the registry binding) fail closed instead of searching parent node_modules.
-    'process.env.ORCA_ORCAD_SLOT_BUNDLE': JSON.stringify('1'),
+    'process.env.LANY_LANYD_SLOT_BUNDLE': JSON.stringify('1'),
     // Define every dark switch explicitly so shipped lanyd builds fold dark-switch branches to false.
     ...darkBuildDefines()
   },
@@ -154,7 +154,7 @@ const undiciDisableNodeSqliteProbe = {
 }
 
 // Every lanyd bundle (server, children, CLI) must share these, or one ships a UMD build that cannot load (#33592).
-export const ORCAD_BUNDLE_PLUGINS = [
+export const LANYD_BUNDLE_PLUGINS = [
   jsoncParserEsm,
   externalNativeAddons,
   claudeSdkAsciiDeviceNames,
@@ -205,7 +205,7 @@ export function moduleAtOffset(source, offset) {
 async function nonAsciiModule(outfile) {
   const unminified = `${outfile}.unminified.js`
   try {
-    await buildOrcadEntryBundle(unminified, false)
+    await buildLanydEntryBundle(unminified, false)
     const source = readFileSync(unminified, 'utf8')
     const nonAscii = findNonAsciiSource(source)
     return nonAscii ? moduleAtOffset(source, nonAscii.offset) : null
@@ -214,8 +214,8 @@ async function nonAsciiModule(outfile) {
   }
 }
 
-export async function buildOrcadEntry(outfile) {
-  const result = await buildOrcadEntryBundle(outfile, true)
+export async function buildLanydEntry(outfile) {
+  const result = await buildLanydEntryBundle(outfile, true)
   const source = escapeLegalCommentTail(readFileSync(outfile, 'utf8'))
   writeFileSync(outfile, source)
   const nonAscii = findNonAsciiSource(source)
@@ -227,45 +227,45 @@ export async function buildOrcadEntry(outfile) {
         'Write it as a \\uXXXX escape in the source regex or String.raw template.'
     )
   }
-  if (ORCAD_BUILD_MODE === 'production') {
+  if (LANYD_BUILD_MODE === 'production') {
     verifyProductionTestSeamsInTarget(outfile, 'lanyd server bundle')
   }
   return result
 }
 
-function buildOrcadEntryBundle(outfile, minify) {
+function buildLanydEntryBundle(outfile, minify) {
   return build({
-    ...ORCAD_COMMONJS_MODULE_OPTIONS,
-    entryPoints: [join(root, ORCAD_ENTRY_POINT)],
+    ...LANYD_COMMONJS_MODULE_OPTIONS,
+    entryPoints: [join(root, LANYD_ENTRY_POINT)],
     bundle: true,
     platform: 'node',
-    target: ORCAD_SERVER_BUILD_TARGET,
+    target: LANYD_SERVER_BUILD_TARGET,
     format: 'cjs',
     outfile,
-    external: ORCAD_EXTERNAL_MODULES,
-    plugins: ORCAD_BUNDLE_PLUGINS,
+    external: LANYD_EXTERNAL_MODULES,
+    plugins: LANYD_BUNDLE_PLUGINS,
     metafile: true,
     minify,
     // Licenses stay in the bundle as a trailing comment, which `escapeLegalCommentTail` keeps ASCII.
     legalComments: 'eof',
     sourcemap: false,
     define: {
-      ...ORCAD_COMMONJS_MODULE_OPTIONS.define,
+      ...LANYD_COMMONJS_MODULE_OPTIONS.define,
       'process.env.NODE_ENV': '"production"'
     },
     logLevel: 'error'
   })
 }
 
-export function buildOrcadCli(outfile) {
+export function buildLanydCli(outfile) {
   return build({
     entryPoints: [join(root, 'src/cli/index.ts')],
     bundle: true,
     platform: 'node',
-    target: ORCAD_COMPAT_BUILD_TARGET,
+    target: LANYD_COMPAT_BUILD_TARGET,
     format: 'cjs',
     outfile,
-    plugins: ORCAD_BUNDLE_PLUGINS,
+    plugins: LANYD_BUNDLE_PLUGINS,
     metafile: true,
     minify: true,
     sourcemap: false,
@@ -273,24 +273,24 @@ export function buildOrcadCli(outfile) {
   })
 }
 
-export function buildOrcadLauncher(outfile) {
+export function buildLanydLauncher(outfile) {
   const serverSha256 = createHash('sha256')
-    .update(readFileSync(join(dirname(outfile), ORCAD_SERVER_ENTRY_FILENAME)))
+    .update(readFileSync(join(dirname(outfile), LANYD_SERVER_ENTRY_FILENAME)))
     .digest('hex')
   return build({
-    ...ORCAD_COMMONJS_MODULE_OPTIONS,
-    entryPoints: [join(root, ORCAD_LAUNCHER_ENTRY_POINT)],
+    ...LANYD_COMMONJS_MODULE_OPTIONS,
+    entryPoints: [join(root, LANYD_LAUNCHER_ENTRY_POINT)],
     bundle: true,
     platform: 'node',
-    target: ORCAD_COMPAT_BUILD_TARGET,
+    target: LANYD_COMPAT_BUILD_TARGET,
     format: 'cjs',
     outfile,
     metafile: true,
     minify: true,
     sourcemap: false,
     define: {
-      ...ORCAD_COMMONJS_MODULE_OPTIONS.define,
-      ORCAD_SERVER_SHA256: JSON.stringify(serverSha256)
+      ...LANYD_COMMONJS_MODULE_OPTIONS.define,
+      LANYD_SERVER_SHA256: JSON.stringify(serverSha256)
     },
     logLevel: 'error'
   })

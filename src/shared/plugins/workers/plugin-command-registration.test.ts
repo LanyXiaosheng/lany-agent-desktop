@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mountWorker } from '../declarative/testing/testing-worker'
 import { createMockHost } from '../declarative/testing/testing-host'
-import type { PluginWorkerOrcaApi } from './plugin-worker-lany-api'
+import type { PluginWorkerLanyApi } from './plugin-worker-lany-api'
 
 describe('commands.register', () => {
   it('lets only the current registration dispose a re-registered command', async () => {
@@ -10,7 +10,7 @@ describe('commands.register', () => {
     let current: { dispose(): void } | undefined
     const mounted = await mountWorker(
       {
-        default(lany: PluginWorkerOrcaApi) {
+        default(lany: PluginWorkerLanyApi) {
           stale = lany.commands.register('ping', handler)
           current = lany.commands.register('ping', handler)
         }

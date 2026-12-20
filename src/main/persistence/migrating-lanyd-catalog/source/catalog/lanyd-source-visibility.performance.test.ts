@@ -8,7 +8,7 @@ import { visibleFolderWorkspace } from './lanyd-source-visibility'
 import { runtimeVisibleFolderWorkspace } from '../../../../runtime/workspaces/catalog/runtime-visible-catalog'
 
 // An unreadable cutover journal keeps a fenced target's retained source hidden.
-const userData = mkdtempSync(join(tmpdir(), 'orca-visibility-'))
+const userData = mkdtempSync(join(tmpdir(), 'lany-visibility-'))
 mkdirSync(join(userData, 'lanyd-migration-cutovers'))
 writeFileSync(join(userData, 'lanyd-migration-cutovers', 'unreadable.json'), 'not json')
 afterAll(() => rmSync(userData, { recursive: true, force: true }))
@@ -19,7 +19,7 @@ const fencedTarget = (id: string): SshTarget => ({
   host: 'example.invalid',
   port: 22,
   username: 'user',
-  orcadFence: { environmentId: 'env-1' }
+  lanydFence: { environmentId: 'env-1' }
 })
 
 function folder(id: string): FolderWorkspace {

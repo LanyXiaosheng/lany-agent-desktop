@@ -71,8 +71,8 @@ export function botCreateHosts(input: BotCreateHostsInput): BotCreateHost[] {
       hostId,
       label: labels.get(hostId) ?? environment.name,
       environmentId: environment.id,
-      ...(environment.orcadDeployment?.kind === 'wsl'
-        ? { wslDistro: environment.orcadDeployment.distro }
+      ...(environment.lanydDeployment?.kind === 'wsl'
+        ? { wslDistro: environment.lanydDeployment.distro }
         : {})
     }
     const entry = input.runtimeStatusByEnvironmentId?.get(environment.id)
@@ -190,8 +190,8 @@ export function useBotCreateHost(
   const sshTargetLabels = useAppStoreKey('sshTargetLabels')
   const wslHostStatuses = useAppStoreKey('wslHostStatuses')
   const settings = useAppStoreKey('settings', (settings) => settings?.hostSettingOverrides)
-  const ownEmail = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    orcaProfileAuthStatus?.state === 'connected' ? orcaProfileAuthStatus.cloud?.email : undefined
+  const ownEmail = useAppStoreKey('lanyProfileAuthStatus', (lanyProfileAuthStatus) =>
+    lanyProfileAuthStatus?.state === 'connected' ? lanyProfileAuthStatus.cloud?.email : undefined
   )
   const onlyKey = only?.join('\n')
   const t = useTranslate()

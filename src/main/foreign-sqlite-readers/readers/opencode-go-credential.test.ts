@@ -34,7 +34,7 @@ let root: string
 let dbPath: string
 
 beforeEach(() => {
-  root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-opencode-go-credential-')))
+  root = realpathSync(mkdtempSync(join(tmpdir(), 'lany-opencode-go-credential-')))
   dbPath = join(root, 'opencode.db')
 })
 

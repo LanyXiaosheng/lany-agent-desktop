@@ -1,14 +1,14 @@
 import type { BridgeRpcClientOptions } from '../client-state/bridge-rpc-client-contract'
 
 // Expose only postMessage/onmessage, the common surface of Android’s injected listener and Swift’s document-start installer; the page cannot address the wider WebView.
-export type OrcaBridgePageChannel = {
+export type LanyBridgePageChannel = {
   postMessage: (json: string) => void
   onmessage: ((event: { data: string }) => void) | null
 }
 
 // No channel is valid in a browser or bridge-disabled WebView; let the caller substitute rather than throw.
-export function readOrcaBridgePageChannel(): OrcaBridgePageChannel | null {
-  const scope: typeof globalThis & { lanyBridge?: OrcaBridgePageChannel } = globalThis
+export function readLanyBridgePageChannel(): LanyBridgePageChannel | null {
+  const scope: typeof globalThis & { lanyBridge?: LanyBridgePageChannel } = globalThis
   const channel = scope.lanyBridge
   if (channel === undefined || typeof channel.postMessage !== 'function') {
     return null
@@ -17,8 +17,8 @@ export function readOrcaBridgePageChannel(): OrcaBridgePageChannel | null {
 }
 
 // One onmessage slot requires one page client; a second would silently steal the first client’s frames.
-export function createOrcaBridgePageTransport(
-  channel: OrcaBridgePageChannel
+export function createLanyBridgePageTransport(
+  channel: LanyBridgePageChannel
 ): Pick<BridgeRpcClientOptions, 'send' | 'onMessage'> {
   return {
     send: (json) => {

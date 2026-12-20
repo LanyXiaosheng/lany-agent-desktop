@@ -1,33 +1,33 @@
 import type {
-  CreateCloudLinkedOrcaProfileArgs,
-  OrcaProfileListState
+  CreateCloudLinkedLanyProfileArgs,
+  LanyProfileListState
 } from '../../../shared/lany-profiles/lany-profiles'
-import type { ActiveOrcaProfileState } from '../profile-index-store'
-import { createCloudLinkedOrcaProfileRecord, linkOrcaProfileToCloud } from './profile-cloud-index'
+import type { ActiveLanyProfileState } from '../profile-index-store'
+import { createCloudLinkedLanyProfileRecord, linkLanyProfileToCloud } from './profile-cloud-index'
 import { readCloudSession, signInCloudSession } from '../cloud-session/profile-cloud-session-owner'
-import { createDevOrcaCloudSession } from './profile-cloud-dev-auth'
+import { createDevLanyCloudSession } from './profile-cloud-dev-auth'
 
 type DevCreateProfileResult =
   | {
       status: 'created'
-      list: ReturnType<typeof createCloudLinkedOrcaProfileRecord>
+      list: ReturnType<typeof createCloudLinkedLanyProfileRecord>
     }
   | { status: 'reconnect-required' }
 
 type DevMutationResult =
   | {
       status: 'updated'
-      list: OrcaProfileListState
+      list: LanyProfileListState
     }
   | { status: 'reconnect-required' }
 
-export function connectDevOrcaCloudProfile(
-  active: ActiveOrcaProfileState,
+export function connectDevLanyCloudProfile(
+  active: ActiveLanyProfileState,
   userDataPath: string
-): OrcaProfileListState {
-  const session = createDevOrcaCloudSession({ localProfileId: active.profile.id })
+): LanyProfileListState {
+  const session = createDevLanyCloudSession({ localProfileId: active.profile.id })
   signInCloudSession(active.profile.id, userDataPath, session)
-  return linkOrcaProfileToCloud(
+  return linkLanyProfileToCloud(
     active.profile.id,
     session.cloud,
     userDataPath,
@@ -35,16 +35,16 @@ export function connectDevOrcaCloudProfile(
   )
 }
 
-export function createDevCloudLinkedOrcaProfile(
-  active: ActiveOrcaProfileState,
+export function createDevCloudLinkedLanyProfile(
+  active: ActiveLanyProfileState,
   userDataPath: string,
-  args: CreateCloudLinkedOrcaProfileArgs
+  args: CreateCloudLinkedLanyProfileArgs
 ): DevCreateProfileResult {
   if (readCloudSession(active.profile.id, userDataPath).status !== 'found') {
     return { status: 'reconnect-required' }
   }
-  const session = createDevOrcaCloudSession({ orgId: args.orgId })
-  const list = createCloudLinkedOrcaProfileRecord(
+  const session = createDevLanyCloudSession({ orgId: args.orgId })
+  const list = createCloudLinkedLanyProfileRecord(
     session.cloud,
     { name: args.name, capabilities: session.capabilities },
     userDataPath
@@ -53,8 +53,8 @@ export function createDevCloudLinkedOrcaProfile(
   return { status: 'created', list }
 }
 
-export function refreshDevOrcaCloudProfile(
-  active: ActiveOrcaProfileState,
+export function refreshDevLanyCloudProfile(
+  active: ActiveLanyProfileState,
   userDataPath: string
 ): DevMutationResult {
   if (
@@ -63,7 +63,7 @@ export function refreshDevOrcaCloudProfile(
   ) {
     return { status: 'reconnect-required' }
   }
-  const session = createDevOrcaCloudSession({
+  const session = createDevLanyCloudSession({
     localProfileId: active.profile.id,
     cloudProfileId: active.profile.cloud.cloudProfileId,
     orgId: active.profile.cloud.activeOrgId
@@ -71,7 +71,7 @@ export function refreshDevOrcaCloudProfile(
   signInCloudSession(active.profile.id, userDataPath, session)
   return {
     status: 'updated',
-    list: linkOrcaProfileToCloud(
+    list: linkLanyProfileToCloud(
       active.profile.id,
       session.cloud,
       userDataPath,
@@ -80,8 +80,8 @@ export function refreshDevOrcaCloudProfile(
   }
 }
 
-export function selectDevOrcaCloudOrg(
-  active: ActiveOrcaProfileState,
+export function selectDevLanyCloudOrg(
+  active: ActiveLanyProfileState,
   userDataPath: string,
   orgId: string
 ): DevMutationResult {
@@ -91,7 +91,7 @@ export function selectDevOrcaCloudOrg(
   ) {
     return { status: 'reconnect-required' }
   }
-  const session = createDevOrcaCloudSession({
+  const session = createDevLanyCloudSession({
     localProfileId: active.profile.id,
     cloudProfileId: active.profile.cloud.cloudProfileId,
     orgId
@@ -99,7 +99,7 @@ export function selectDevOrcaCloudOrg(
   signInCloudSession(active.profile.id, userDataPath, session)
   return {
     status: 'updated',
-    list: linkOrcaProfileToCloud(
+    list: linkLanyProfileToCloud(
       active.profile.id,
       session.cloud,
       userDataPath,

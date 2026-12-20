@@ -22,7 +22,7 @@ import {
   createFakeWslHostConnector,
   readFakeWslHostsConfig
 } from '../../wsl/host-lifecycle/wsl-host-e2e-fake-connector'
-import { hasOrcadTemplate } from '../../lanyd/artifact-slots/lanyd-artifact-materializer'
+import { hasLanydTemplate } from '../../lanyd/artifact-slots/lanyd-artifact-materializer'
 import { WslHostService } from '../../wsl/host-lifecycle/wsl-host-service'
 import { WslHostVisibleWorkByWindow } from './wsl-host-visible-work-windows'
 import type { WslHostAutomationWake } from '../../wsl/host-lifecycle/wsl-host-automation-wake'
@@ -83,7 +83,7 @@ async function createService(args: WslHostHandlerArgs): Promise<WslHostService |
   let automationWake: WslHostAutomationWake | null = null
   const runGate = {
     isEnabled: () => isWslHostsSettingOn(args.store.getSettings()),
-    hasServerFiles: fake ? () => fake.serverFiles !== 'missing' : hasOrcadTemplate
+    hasServerFiles: fake ? () => fake.serverFiles !== 'missing' : hasLanydTemplate
   }
   const created = new WslHostService({
     userDataPath: args.getUserDataPath,

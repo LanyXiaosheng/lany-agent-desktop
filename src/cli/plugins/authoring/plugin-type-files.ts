@@ -42,7 +42,7 @@ const TYPES_TSCONFIG = {
 }
 
 /** The `lany` module's typings, split by size; written as one `lany/index.d.ts`. */
-export const ORCA_MODULE_TYPINGS = [
+export const LANY_MODULE_TYPINGS = [
   'lany.d.ts',
   'lany-components.d.ts',
   'lany-components-layout.d.ts',
@@ -60,17 +60,17 @@ function defaultTypingsRoot(): string {
     : join(appRoot, 'resources', 'plugins')
 }
 
-async function readOrcaPluginTypings(typingsRoot: string): Promise<string> {
+async function readLanyPluginTypings(typingsRoot: string): Promise<string> {
   const parts = await Promise.all(
-    ORCA_MODULE_TYPINGS.map((file) => readFile(join(typingsRoot, 'declarative', file), 'utf8'))
+    LANY_MODULE_TYPINGS.map((file) => readFile(join(typingsRoot, 'declarative', file), 'utf8'))
   )
   return parts.join('\n')
 }
 
 /** Every typings file `lany plugin types` writes, keyed by its `.lany/types` folder. */
-export async function readOrcaAuthorTypings(): Promise<Record<string, string>> {
+export async function readLanyAuthorTypings(): Promise<Record<string, string>> {
   const typingsRoot = defaultTypingsRoot()
-  const typings: Record<string, string> = { lany: await readOrcaPluginTypings(typingsRoot) }
+  const typings: Record<string, string> = { lany: await readLanyPluginTypings(typingsRoot) }
   for (const { dir, file } of PLUGIN_SURFACE_TYPINGS) {
     typings[dir] = await readFile(join(typingsRoot, 'types', file), 'utf8')
   }
@@ -80,7 +80,7 @@ export async function readOrcaAuthorTypings(): Promise<Record<string, string>> {
 /** Writes `.lany/types/<folder>/index.d.ts` per typings file, a `tsconfig.json` listing them, and
  *  a `.gitignore` that ignores `.lany/`. */
 export async function writePluginTypeFiles(pluginDir: string): Promise<string[]> {
-  const typings = await readOrcaAuthorTypings()
+  const typings = await readLanyAuthorTypings()
   const files: Record<string, string> = { '.lany/.gitignore': '*\n' }
   for (const [dir, text] of Object.entries(typings)) {
     await mkdir(join(pluginDir, '.lany', 'types', dir), { recursive: true })

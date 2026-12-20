@@ -20,7 +20,7 @@ export function nativeChatMessageSenderFields(
   | 'asker'
   | 'typist'
   | 'itemOwner'
-  | 'orcaNotice'
+  | 'lanyNotice'
   | 'tookOver'
   | 'automationRun'
   | 'restartContinuation'
@@ -38,11 +38,11 @@ export function nativeChatMessageSenderFields(
     return { automationRun }
   }
   if (body.origin === 'bot-created' || body.origin === 'card-answer') {
-    return { orcaNotice: body.origin }
+    return { lanyNotice: body.origin }
   }
   if (body.origin === 'took-over') {
     const tookOver = readTookOverNotice(body.tookOver)
-    return { orcaNotice: 'took-over', ...(tookOver ? { tookOver } : {}) }
+    return { lanyNotice: 'took-over', ...(tookOver ? { tookOver } : {}) }
   }
   const from = readAgentMessageSource(body.from)
   const asker = body.origin === 'connector' ? readConnectorMessageAsker(body.asker) : undefined

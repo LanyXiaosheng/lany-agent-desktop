@@ -4,7 +4,7 @@
 import { MAIL_EXAMPLE_NOTE } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { resolveStructuredWorkerAuthority } from './structured-worker-authority'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
+import { parseLanySessionAddress } from '../../../../../shared/agent-session/identity/lany-session-address'
 
 const TERMINAL_HANDLE_STALE = 'terminal_handle_stale'
 const AGENT_SESSION_HAS_NO_TERMINAL = 'terminal_unsupported_for_agent_session'
@@ -22,7 +22,7 @@ export function structuredWorkerTerminalRefusal(
     )
   }
   // A chat address never names a terminal, live or not.
-  if (parseOrcaSessionAddress(handle)) {
+  if (parseLanySessionAddress(handle)) {
     return agentSessionRefusal(
       `${handle} is a chat session, not a terminal, so terminal commands cannot address it. ` +
         `Message it with \`lany orchestration send --to ${handle} --subject '<topic>' --body '<message>'\` ${MAIL_EXAMPLE_NOTE}.`

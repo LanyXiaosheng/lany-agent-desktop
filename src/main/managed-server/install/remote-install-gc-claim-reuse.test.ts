@@ -6,18 +6,18 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadHostTransport } from './lanyd-host-transport'
-import { createLocalOrcadHostTransport } from './lanyd-local-host-transport'
+import type { LanydHostTransport } from './lanyd-host-transport'
+import { createLocalLanydHostTransport } from './lanyd-local-host-transport'
 import type * as RecordedProbe from './lanyd-remote-node-runtime-recorded-probe'
 import { REMOTE_NODE_RUNTIME_READY } from './lanyd-remote-node-runtime-report'
 import {
   acquireInstallLockOrReuse,
   checkCachedSlotReuseBeforeLock,
   checkCompleteSlotReuseBeforeLock,
-  type InstallOrcadBundleOptions
+  type InstallLanydBundleOptions
 } from './lanyd-remote-stage-reuse'
 import { relayGcClaimPath } from './remote-install-gc-claim'
-import { ORCAD_INSTALL_MODEL, RELAY_INSTALL_MODEL } from './remote-install-model'
+import { LANYD_INSTALL_MODEL, RELAY_INSTALL_MODEL } from './remote-install-model'
 
 vi.mock('./lanyd-remote-node-runtime-recorded-probe', async (importOriginal) => ({
   ...(await importOriginal<typeof RecordedProbe>()),
@@ -55,7 +55,7 @@ describeOnPosix('pre-lock reuse with a held cleanup claim', () => {
   ]
   const completeCheck = (slot: string) =>
     checkCompleteSlotReuseBeforeLock({
-      conn: createLocalOrcadHostTransport(),
+      conn: createLocalLanydHostTransport(),
       host,
       remoteDir: slot,
       installModel: RELAY_INSTALL_MODEL,
@@ -71,18 +71,18 @@ describeOnPosix('pre-lock reuse with a held cleanup claim', () => {
 
   it('falls through to the lock path from the cached-slot probe', async () => {
     const { slot, claim } = completeSlot([
-      ...ORCAD_INSTALL_MODEL.requiredArtifacts(host, target),
-      ORCAD_INSTALL_MODEL.installCompleteFilename
+      ...LANYD_INSTALL_MODEL.requiredArtifacts(host, target),
+      LANYD_INSTALL_MODEL.installCompleteFilename
     ])
     // A remote slot: the local transport's cleanup hook would skip the cached fast path.
-    const conn: OrcadHostTransport = Object.create(createLocalOrcadHostTransport(), {
+    const conn: LanydHostTransport = Object.create(createLocalLanydHostTransport(), {
       cleanupTransport: { value: undefined }
     })
-    const options: InstallOrcadBundleOptions = {
+    const options: InstallLanydBundleOptions = {
       conn,
       host,
       target,
-      localOrcadDir: slot,
+      localLanydDir: slot,
       nodeRuntimeArchive: () => Promise.reject(new Error('a cached slot needs no runtime archive')),
       recordedNodeRuntimeProbe: true
     }
@@ -100,12 +100,12 @@ describeOnPosix('zero-wait sweep that loses its recheck to a cleanup claim', () 
       RELAY_INSTALL_MODEL.installCompleteFilename
     ])
     const lockDir = join(slot, RELAY_INSTALL_LOCK_NAME)
-    const base = createLocalOrcadHostTransport()
+    const base = createLocalLanydHostTransport()
     let claimed = false
     let claimProbes = 0
     // GC claims the slot right after the sweep creates its lock (so the under-lock recheck loses),
     // then finishes before the full wait probes the claim again.
-    const conn: OrcadHostTransport = Object.create(base, {
+    const conn: LanydHostTransport = Object.create(base, {
       exec: {
         value: async (command: string, options?: object) => {
           if (command.includes(claim) && command.includes('LOCKED') && ++claimProbes === 3) {

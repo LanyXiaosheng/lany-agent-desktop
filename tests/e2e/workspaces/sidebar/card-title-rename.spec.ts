@@ -4,12 +4,12 @@ import { test } from '../../desktop/electron-fixtures/lany-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../../desktop/renderer-probes/store'
 import { dismissSetupScriptPrompts } from './sidebar-setup-prompt'
 
-test.beforeEach(async ({ orcaPage }) => {
-  await orcaPage.setViewportSize({ width: 1440, height: 900 })
-  await waitForSessionReady(orcaPage)
-  await waitForActiveWorktree(orcaPage)
+test.beforeEach(async ({ lanyPage }) => {
+  await lanyPage.setViewportSize({ width: 1440, height: 900 })
+  await waitForSessionReady(lanyPage)
+  await waitForActiveWorktree(lanyPage)
   // New-style cards wrap the title in the details hover.
-  await orcaPage.evaluate(() =>
+  await lanyPage.evaluate(() =>
     window.__store!.getState().updateSettings({ experimentalNewWorktreeCardStyle: true })
   )
 })
@@ -26,21 +26,21 @@ async function renameByDoubleClick(page: Page, from: string, to: string): Promis
 }
 
 // Renaming shuts the details hover; dropping it instead would remount the title and end the rename.
-test('double-click renames the active new-style card', async ({ orcaPage }) => {
-  await renameByDoubleClick(orcaPage, 'main', 'renamed-active-card')
+test('double-click renames the active new-style card', async ({ lanyPage }) => {
+  await renameByDoubleClick(lanyPage, 'main', 'renamed-active-card')
 })
 
 // The first click wakes a sleeping workspace; un-dimming it must not remount the title mid-rename.
-test('double-click renames a sleeping new-style card', async ({ orcaPage }) => {
-  const sidebar = orcaPage.locator('#workspace-list-region')
+test('double-click renames a sleeping new-style card', async ({ lanyPage }) => {
+  const sidebar = lanyPage.locator('#workspace-list-region')
   await expect(
     sidebar.locator('[data-worktree-sleeping-dim]').getByText('e2e-secondary', { exact: true })
   ).toBeVisible()
-  await renameByDoubleClick(orcaPage, 'e2e-secondary', 'renamed-sleeping-card')
+  await renameByDoubleClick(lanyPage, 'e2e-secondary', 'renamed-sleeping-card')
 })
 
 test('Escape restores focus to the remounted tooltip trigger for a truncated title', async ({
-  orcaPage: page
+  lanyPage: page
 }) => {
   await dismissSetupScriptPrompts(page)
   await page.evaluate(async () => {

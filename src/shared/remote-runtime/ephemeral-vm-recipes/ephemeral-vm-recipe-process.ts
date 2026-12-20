@@ -3,10 +3,10 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { StringDecoder } from 'node:string_decoder'
 import type { EphemeralVmRecipeContext } from './ephemeral-vm-recipe-runner'
 import { buildRecipeInheritedEnv } from './ephemeral-vm-recipe-env'
-import { admitProcessTreeKill } from '@orca/process-host/process-tree-kill-gate'
-import { childProcessHasExited } from '@orca/process-host/process-tree-termination'
-import { GrowingByteBuffer } from '@orca/process-host/growing-byte-buffer'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+import { admitProcessTreeKill } from '@lany/process-host/process-tree-kill-gate'
+import { childProcessHasExited } from '@lany/process-host/process-tree-termination'
+import { GrowingByteBuffer } from '@lany/process-host/growing-byte-buffer'
+import { windowsSystem32Binary } from '@lany/process-host/windows-system-binary'
 
 export const DEFAULT_MAX_CAPTURE_BYTES = 1024 * 1024
 const CANCEL_FORCE_KILL_DELAY_MS = 5_000
@@ -266,18 +266,18 @@ function buildRecipeEnv(
     // Why: without passEnv recipes keep inheriting everything; provider CLIs and git auth rely on it.
     ...buildRecipeInheritedEnv(process.env, passEnv),
     ...env,
-    ORCA_VM_MODE: mode,
-    ORCA_VM_INSTANCE_ID: context.instanceId ?? '',
-    ORCA_RECIPE_ID: context.recipeId,
-    ORCA_PROJECT_ID: context.projectId ?? '',
-    ORCA_WORKSPACE_ID: context.workspaceId ?? '',
-    ORCA_WORKSPACE_NAME: context.workspaceName ?? '',
-    ORCA_REPO_PATH: context.repoPath,
-    ORCA_REPO_URL: context.repoUrl ?? '',
-    ORCA_REPO_BRANCH: context.branch ?? '',
-    ORCA_REPO_REF: context.ref ?? '',
-    ORCA_REPO_REF_HEAD: context.expectedRefHead ?? '',
-    ORCA_RECIPE_RESULT_SCHEMA_VERSION: String(resultSchemaVersion),
-    ORCA_VERSION: context.orcaVersion ?? ''
+    LANY_VM_MODE: mode,
+    LANY_VM_INSTANCE_ID: context.instanceId ?? '',
+    LANY_RECIPE_ID: context.recipeId,
+    LANY_PROJECT_ID: context.projectId ?? '',
+    LANY_WORKSPACE_ID: context.workspaceId ?? '',
+    LANY_WORKSPACE_NAME: context.workspaceName ?? '',
+    LANY_REPO_PATH: context.repoPath,
+    LANY_REPO_URL: context.repoUrl ?? '',
+    LANY_REPO_BRANCH: context.branch ?? '',
+    LANY_REPO_REF: context.ref ?? '',
+    LANY_REPO_REF_HEAD: context.expectedRefHead ?? '',
+    LANY_RECIPE_RESULT_SCHEMA_VERSION: String(resultSchemaVersion),
+    LANY_VERSION: context.lanyVersion ?? ''
   }
 }

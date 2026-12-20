@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { hashOrcaHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
+import { hashLanyHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
 import {
   buildChainedTaskFolderSetupScript,
   resolveTrustedCompanionSetupSteps
@@ -22,7 +22,7 @@ async function makeTempDir(prefix: string): Promise<string> {
 
 describe('companion-setup-script', () => {
   it('fails closed when approval hashes are supplied and a companion setup script is unapproved', async () => {
-    const root = await makeTempDir('orca-comp-setup-')
+    const root = await makeTempDir('lany-comp-setup-')
     const apiCheckout = path.join(root, 'acme-api')
     const webCheckout = path.join(root, 'acme-web')
     await fs.mkdir(apiCheckout, { recursive: true })
@@ -55,15 +55,15 @@ describe('companion-setup-script', () => {
         }
       ],
       setupDecision: 'run',
-      approved: { approvedSetupHash: hashOrcaHookTrustContent('echo "different"') }
+      approved: { approvedSetupHash: hashLanyHookTrustContent('echo "different"') }
     })
 
     expect(result.steps).toEqual([])
     expect(result.untrustedMismatch?.scriptContent).toBe('echo "evil-unapproved"')
   })
 
-  it('chains approved companion setup scripts with isolated subshells and per-repo ORCA paths', async () => {
-    const root = await makeTempDir('orca-comp-setup-ok-')
+  it('chains approved companion setup scripts with isolated subshells and per-repo LANY paths', async () => {
+    const root = await makeTempDir('lany-comp-setup-ok-')
     const apiCheckout = path.join(root, 'acme-api')
     const webCheckout = path.join(root, 'acme-web')
     await fs.mkdir(apiCheckout, { recursive: true })
@@ -93,7 +93,7 @@ describe('companion-setup-script', () => {
         }
       ],
       setupDecision: 'run',
-      approved: { approvedSetupHashes: [hashOrcaHookTrustContent(webScript)] }
+      approved: { approvedSetupHashes: [hashLanyHookTrustContent(webScript)] }
     })
 
     expect(result.untrustedMismatch).toBeUndefined()
@@ -106,13 +106,13 @@ describe('companion-setup-script', () => {
     })
     expect(combined).toContain('echo "anchor"')
     expect(combined).toContain(`cd '${webCheckout}'`)
-    expect(combined).toContain(`export ORCA_ROOT_PATH='/src/acme-web'`)
-    expect(combined).toContain(`export ORCA_WORKTREE_PATH='${webCheckout}'`)
+    expect(combined).toContain(`export LANY_ROOT_PATH='/src/acme-web'`)
+    expect(combined).toContain(`export LANY_WORKTREE_PATH='${webCheckout}'`)
     expect(combined).toContain('pnpm install')
   })
 
   it('skips companion lany.yaml when anchor policy is local-only', async () => {
-    const root = await makeTempDir('orca-comp-localonly-')
+    const root = await makeTempDir('lany-comp-localonly-')
     const apiCheckout = path.join(root, 'acme-api')
     const webCheckout = path.join(root, 'acme-web')
     await fs.mkdir(apiCheckout, { recursive: true })

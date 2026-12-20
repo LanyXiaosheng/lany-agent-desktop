@@ -532,7 +532,7 @@ it('protects prior-provider history across a harness switch when reconciling Ant
 
   const live = await harness.openForWrite()
   const claudeUser = await live.appendItem(
-    { provider: 'orca', clientMessageId: 'claude-msg-1' },
+    { provider: 'lany', clientMessageId: 'claude-msg-1' },
     { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Claude prompt' }] },
     { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   )
@@ -745,7 +745,7 @@ it('protects prior minted Antigravity turns after handle replacement and prefers
   const live = await harness.openForWrite()
   // Earlier Antigravity conversation had a minted turn before the native handle was replaced.
   const oldUser = await live.appendItem(
-    { provider: 'orca', clientMessageId: 'old-mint-1' },
+    { provider: 'lany', clientMessageId: 'old-mint-1' },
     { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Old conversation prompt' }] },
     { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   )

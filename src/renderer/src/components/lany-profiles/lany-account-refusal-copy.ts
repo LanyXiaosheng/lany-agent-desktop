@@ -4,26 +4,26 @@ import { HOST_COPY } from '../../../../shared/host-copy/host-copy'
 
 /** A Lany Agent account sign-in failure in the UI language; null for any other code or a
  *  message missing its parameters, so the caller shows the host's English. */
-export function orcaAccountRefusalText(
+export function lanyAccountRefusalText(
   code: string,
   t: Translate,
   params?: Record<string, string>
 ): string | null {
   switch (code) {
-    case 'orcaAccountCertificateFailed':
+    case 'lanyAccountCertificateFailed':
       return typeof params?.code === 'string'
-        ? t('hostCopy.orcaAccountCertificateFailed', HOST_COPY.orcaAccountCertificateFailed, {
+        ? t('hostCopy.lanyAccountCertificateFailed', HOST_COPY.lanyAccountCertificateFailed, {
             code: params.code
           })
         : null
-    case 'orcaAccountOrgPolicyInvalid':
+    case 'lanyAccountOrgPolicyInvalid':
       return typeof params?.error === 'string'
-        ? t('hostCopy.orcaAccountOrgPolicyInvalid', HOST_COPY.orcaAccountOrgPolicyInvalid, {
+        ? t('hostCopy.lanyAccountOrgPolicyInvalid', HOST_COPY.lanyAccountOrgPolicyInvalid, {
             error: params.error
           })
         : null
-    case 'orcaAccountOrgNotApproved':
-      return t('hostCopy.orcaAccountOrgNotApproved', HOST_COPY.orcaAccountOrgNotApproved)
+    case 'lanyAccountOrgNotApproved':
+      return t('hostCopy.lanyAccountOrgNotApproved', HOST_COPY.lanyAccountOrgNotApproved)
     default:
       return null
   }

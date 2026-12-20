@@ -61,7 +61,7 @@ function matchesRendererProfile(profileId: string | null): boolean {
 }
 
 export function useOnboardingSettingsGate(settings: GlobalSettings | null) {
-  const profileId = useAppStoreKey('activeOrcaProfileId')
+  const profileId = useAppStoreKey('activeLanyProfileId')
   const settingsAvailable = settings !== null
   const telemetry = settings?.telemetry
   const hydratedTreatment =
@@ -81,7 +81,7 @@ export function useOnboardingSettingsGate(settings: GlobalSettings | null) {
     const current = useAppStore.getState()
     return (
       !isTreatment ||
-      (current.settings !== null && matchesRendererProfile(current.activeOrcaProfileId))
+      (current.settings !== null && matchesRendererProfile(current.activeLanyProfileId))
     )
   }, [isTreatment])
   return { isTreatment, waitingForSettings: isTreatment && !settingsAvailable, canNavigate }

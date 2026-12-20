@@ -1,66 +1,66 @@
 import type * as core from './runtime-environment-managed-lanyd-operations'
 import { submitEnvironmentStoreCommand } from './runtime-environment-store-worker-client'
 
-export async function addManagedOrcadEnvironment(
-  ...args: Parameters<typeof core.addManagedOrcadEnvironment>
-): Promise<ReturnType<typeof core.addManagedOrcadEnvironment>> {
+export async function addManagedLanydEnvironment(
+  ...args: Parameters<typeof core.addManagedLanydEnvironment>
+): Promise<ReturnType<typeof core.addManagedLanydEnvironment>> {
   const reply = await submitEnvironmentStoreCommand({
-    operation: 'addManagedOrcadEnvironment',
+    operation: 'addManagedLanydEnvironment',
     args
   })
-  if (reply.operation !== 'addManagedOrcadEnvironment') {
+  if (reply.operation !== 'addManagedLanydEnvironment') {
     throw new Error('Unexpected environment store response')
   }
   return reply.value
 }
 
-export async function removeManagedOrcadEnvironment(
-  ...args: Parameters<typeof core.removeManagedOrcadEnvironment>
-): Promise<ReturnType<typeof core.removeManagedOrcadEnvironment>> {
+export async function removeManagedLanydEnvironment(
+  ...args: Parameters<typeof core.removeManagedLanydEnvironment>
+): Promise<ReturnType<typeof core.removeManagedLanydEnvironment>> {
   const reply = await submitEnvironmentStoreCommand({
-    operation: 'removeManagedOrcadEnvironment',
+    operation: 'removeManagedLanydEnvironment',
     args
   })
-  if (reply.operation !== 'removeManagedOrcadEnvironment') {
+  if (reply.operation !== 'removeManagedLanydEnvironment') {
     throw new Error('Unexpected environment store response')
   }
   return reply.value
 }
 
-export async function refreshManagedOrcadPairing(
-  ...args: Parameters<typeof core.refreshManagedOrcadPairing>
-): Promise<ReturnType<typeof core.refreshManagedOrcadPairing>> {
+export async function refreshManagedLanydPairing(
+  ...args: Parameters<typeof core.refreshManagedLanydPairing>
+): Promise<ReturnType<typeof core.refreshManagedLanydPairing>> {
   const reply = await submitEnvironmentStoreCommand({
-    operation: 'refreshManagedOrcadPairing',
+    operation: 'refreshManagedLanydPairing',
     args
   })
-  if (reply.operation !== 'refreshManagedOrcadPairing') {
+  if (reply.operation !== 'refreshManagedLanydPairing') {
     throw new Error('Unexpected environment store response')
   }
   return reply.value
 }
 
-export async function moveManagedOrcadLocalPort(
-  ...args: Parameters<typeof core.moveManagedOrcadLocalPort>
-): Promise<ReturnType<typeof core.moveManagedOrcadLocalPort>> {
+export async function moveManagedLanydLocalPort(
+  ...args: Parameters<typeof core.moveManagedLanydLocalPort>
+): Promise<ReturnType<typeof core.moveManagedLanydLocalPort>> {
   const reply = await submitEnvironmentStoreCommand({
-    operation: 'moveManagedOrcadLocalPort',
+    operation: 'moveManagedLanydLocalPort',
     args
   })
-  if (reply.operation !== 'moveManagedOrcadLocalPort') {
+  if (reply.operation !== 'moveManagedLanydLocalPort') {
     throw new Error('Unexpected environment store response')
   }
   return reply.value
 }
 
-export async function recordManagedOrcadMigration(
-  ...args: Parameters<typeof core.recordManagedOrcadMigration>
-): Promise<ReturnType<typeof core.recordManagedOrcadMigration>> {
+export async function recordManagedLanydMigration(
+  ...args: Parameters<typeof core.recordManagedLanydMigration>
+): Promise<ReturnType<typeof core.recordManagedLanydMigration>> {
   const reply = await submitEnvironmentStoreCommand({
-    operation: 'recordManagedOrcadMigration',
+    operation: 'recordManagedLanydMigration',
     args
   })
-  if (reply.operation !== 'recordManagedOrcadMigration') {
+  if (reply.operation !== 'recordManagedLanydMigration') {
     throw new Error('Unexpected environment store response')
   }
   return reply.value

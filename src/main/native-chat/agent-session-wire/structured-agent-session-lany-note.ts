@@ -27,14 +27,14 @@ import { structuredAgentSessionConversationFence } from './host/structured-agent
 import type { HostUsageLimitCut } from './recovery/structured-agent-session-usage-limit-chain'
 
 /** Writing the same id again revises the note in place. */
-export async function writeStructuredAgentSessionOrcaNote(
+export async function writeStructuredAgentSessionLanyNote(
   host: Pick<StructuredAgentSessionHost, 'deps' | 'conversation'>,
   sessionId: string,
   clientMessageId: string,
   body: AgentJournalPlainStatusItem
 ): Promise<void> {
   const { journal } = await host.conversation(sessionId)
-  await journal.appendItem({ provider: 'orca', clientMessageId }, body, {
+  await journal.appendItem({ provider: 'lany', clientMessageId }, body, {
     fence: structuredAgentSessionConversationFence(host.deps.store, sessionId),
     turnScope: AGENT_JOURNAL_THREAD_SCOPE
   })
@@ -92,7 +92,7 @@ export function createAutomaticSwitchNoteWriter(
     const baseId = automaticSwitchNoteClientMessageId(cut.turnItemId)
     const clientMessageId = hop !== undefined ? `${baseId}:${hop}` : baseId
     try {
-      await writeStructuredAgentSessionOrcaNote(host, id, clientMessageId, {
+      await writeStructuredAgentSessionLanyNote(host, id, clientMessageId, {
         kind: 'status',
         text,
         tone: 'notice',
@@ -219,14 +219,14 @@ export function createAutomaticSwitchNoteWriter(
 }
 
 /** Removes a note written under `clientMessageId`. */
-export async function removeStructuredAgentSessionOrcaNote(
+export async function removeStructuredAgentSessionLanyNote(
   host: Pick<StructuredAgentSessionHost, 'deps' | 'conversation'>,
   sessionId: string,
   clientMessageId: string
 ): Promise<void> {
   const { journal } = await host.conversation(sessionId)
   await journal.appendTombstone(
-    { provider: 'orca', clientMessageId },
+    { provider: 'lany', clientMessageId },
     { fence: structuredAgentSessionConversationFence(host.deps.store, sessionId) }
   )
 }

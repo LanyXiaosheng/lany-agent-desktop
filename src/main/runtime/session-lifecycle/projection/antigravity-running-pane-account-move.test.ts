@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import { AGY_HOST_SELECTION } from '../../../antigravity/agy-account-selection'
 import { getDefaultWorkspaceSession } from '../../../../shared/lany-profiles/constants'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -21,14 +21,14 @@ const TAB = 'tab-1'
 const LEAF = '11111111-1111-4111-8111-111111111111'
 const AGY = 'pty-agy'
 
-class AgyTerminalTestRuntime extends OrcaRuntimeService {
+class AgyTerminalTestRuntime extends LanyRuntimeService {
   pruneDisconnectedPty(ptyId: string): void {
     this.dropDisconnectedPtyRecord(ptyId)
   }
 }
 
 let folder: string
-const createdRuntimes: OrcaRuntimeService[] = []
+const createdRuntimes: LanyRuntimeService[] = []
 afterEach(() => {
   for (const runtime of createdRuntimes.splice(0)) {
     runtime.onPtyExit(AGY, 0)
@@ -53,7 +53,7 @@ async function runtimeWithAgyTerminal(
   } = {}
 ) {
   const conversation = options.conversation === undefined ? 'conv' : options.conversation
-  folder = mkdtempSync(join(tmpdir(), 'orca-agy-switch-'))
+  folder = mkdtempSync(join(tmpdir(), 'lany-agy-switch-'))
   let session: WorkspaceSessionState = {
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: {
@@ -285,7 +285,7 @@ it('hands a CLI switch on a desktop host to its window, which restarts its own t
 
 /** What a switch made in the window lists for it: the host's agy terminals off the new account. */
 async function listedForWindow(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   from: string,
   to: string
 ): Promise<unknown> {

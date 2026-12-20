@@ -2,8 +2,8 @@
 import { existsSync, accessSync, constants } from 'node:fs'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
-import { runProcessSync } from '@orca/process-host'
-import type { ProcessResult } from '@orca/process-host/process-spec'
+import { runProcessSync } from '@lany/process-host'
+import type { ProcessResult } from '@lany/process-host/process-spec'
 import { nodeModeEnv } from '../../../shared/runtime/install-sibling-require'
 import { usesNodePtySpawnHelper } from './node-pty-spawn-helper'
 import type { RuntimeTerminalUnavailableReason } from '../../../shared/remote-runtime/protocol/runtime-capability-degradation'
@@ -17,9 +17,9 @@ import { classifyNodePtyLoaderMessage, firstErrorLine } from './node-pty-loader-
 import { installPrebuiltSlot, type PrebuiltSlotOutcome } from './node-pty-prebuilt-slot'
 
 // Parse stdout verdicts only; Node may echo the script’s own token strings into stderr.
-const PROBE_OK_TOKEN = 'ORCA_NODE_PTY_LOAD_OK'
-const NO_BINARY_TOKEN = 'ORCA_NODE_PTY_NO_BINARY'
-const LOAD_ERROR_TOKEN = 'ORCA_NODE_PTY_LOAD_ERROR'
+const PROBE_OK_TOKEN = 'LANY_NODE_PTY_LOAD_OK'
+const NO_BINARY_TOKEN = 'LANY_NODE_PTY_NO_BINARY'
+const LOAD_ERROR_TOKEN = 'LANY_NODE_PTY_LOAD_ERROR'
 const PROBE_TIMEOUT_MS = 20_000
 
 /** Degraded allows other services; blocked proves unloadable; unverifiable proves nothing about the addon. */
@@ -136,7 +136,7 @@ export function buildNodePtyLoadProbeScript(nodePtyDir: string): string {
     `const fs=require('fs'),p=require('path');`,
     `const n=process.platform==='win32'&&Number(require('os').release().split('.')[2])>=18309?'conpty':'pty';`,
     `let f=null;`,
-    `for(const d of ['build/orca-napi-'+process.platform+'-'+process.arch,'build/Release','build/Debug','prebuilds/'+process.platform+'-'+process.arch]){`,
+    `for(const d of ['build/lany-napi-'+process.platform+'-'+process.arch,'build/Release','build/Debug','prebuilds/'+process.platform+'-'+process.arch]){`,
     `for(const r of [${root},p.join(${root},'lib')]){`,
     `const c=p.join(r,d,n+'.node');if(fs.existsSync(c)){f=c;break}}if(f)break}`,
     `if(!f){console.log(${JSON.stringify(NO_BINARY_TOKEN)});process.exit(3)}`,

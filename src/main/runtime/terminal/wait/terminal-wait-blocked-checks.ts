@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithOnPtyData } from '../output/pty-output-ingestion'
+import { LanyRuntimeWithOnPtyData } from '../output/pty-output-ingestion'
 
 import {
   appendWaitBlockedCarry,
@@ -17,29 +17,29 @@ import type { ProcessedAgentStatusChunk } from '../../../../shared/agent-status/
 import { createTerminalAgentStatusProcessor } from '../../../../shared/program-status/terminal-agent-status-processor'
 import type { RuntimePtyTitleTrackerEntry } from '../records/runtime-terminal-state-records'
 
-import type { OrcaRuntimeWithRecordAgentPromptLifecycleState } from '../output/terminal-output-generation'
-import type { OrcaRuntimeWithEmitDaemonPtyTransientFact } from '../output/terminal-transient-facts'
-import type { OrcaRuntimeWithGetUnpersistedTrackedTitleForPty } from '../output/terminal-title-tracker'
+import type { LanyRuntimeWithRecordAgentPromptLifecycleState } from '../output/terminal-output-generation'
+import type { LanyRuntimeWithEmitDaemonPtyTransientFact } from '../output/terminal-transient-facts'
+import type { LanyRuntimeWithGetUnpersistedTrackedTitleForPty } from '../output/terminal-title-tracker'
 const WAIT_BLOCKED_CHECK_MIN_INTERVAL_MS = 50
 
-export abstract class OrcaRuntimeWithScheduleWaitBlockedCheck extends OrcaRuntimeWithOnPtyData {
+export abstract class LanyRuntimeWithScheduleWaitBlockedCheck extends LanyRuntimeWithOnPtyData {
   protected abstract recordAgentPromptPermissionObservation(
     ...args: Parameters<
-      OrcaRuntimeWithRecordAgentPromptLifecycleState['recordAgentPromptPermissionObservation']
+      LanyRuntimeWithRecordAgentPromptLifecycleState['recordAgentPromptPermissionObservation']
     >
   ): ReturnType<
-    OrcaRuntimeWithRecordAgentPromptLifecycleState['recordAgentPromptPermissionObservation']
+    LanyRuntimeWithRecordAgentPromptLifecycleState['recordAgentPromptPermissionObservation']
   >
 
   protected abstract emitTerminalSideEffectBatch(
-    ...args: Parameters<OrcaRuntimeWithEmitDaemonPtyTransientFact['emitTerminalSideEffectBatch']>
-  ): ReturnType<OrcaRuntimeWithEmitDaemonPtyTransientFact['emitTerminalSideEffectBatch']>
+    ...args: Parameters<LanyRuntimeWithEmitDaemonPtyTransientFact['emitTerminalSideEffectBatch']>
+  ): ReturnType<LanyRuntimeWithEmitDaemonPtyTransientFact['emitTerminalSideEffectBatch']>
 
   protected abstract getOrCreatePtyTitleTrackerEntry(
     ...args: Parameters<
-      OrcaRuntimeWithGetUnpersistedTrackedTitleForPty['getOrCreatePtyTitleTrackerEntry']
+      LanyRuntimeWithGetUnpersistedTrackedTitleForPty['getOrCreatePtyTitleTrackerEntry']
     >
-  ): ReturnType<OrcaRuntimeWithGetUnpersistedTrackedTitleForPty['getOrCreatePtyTitleTrackerEntry']>
+  ): ReturnType<LanyRuntimeWithGetUnpersistedTrackedTitleForPty['getOrCreatePtyTitleTrackerEntry']>
 
   protected scheduleWaitBlockedCheck(ptyId: string, appendedText: string, at: number): void {
     let state = this.waitBlockedCheckStateByPtyId.get(ptyId)

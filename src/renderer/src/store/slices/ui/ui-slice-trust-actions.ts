@@ -1,48 +1,48 @@
 import { findLastVisitedLiveWorkspaceId } from './workspace-navigation-history'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { getSetupScriptPromptDismissalKey } from '../../../runtime/repo-hooks/setup-script-prompt'
-import { syncPairedHostOrcaHookTrustMutation } from '../../../runtime/repo-hooks/remote-lany-hook-trust'
+import { syncPairedHostLanyHookTrustMutation } from '../../../runtime/repo-hooks/remote-lany-hook-trust'
 import {
-  withOrcaHookRepoAlwaysTrusted,
-  withOrcaHookScriptConfirmed
+  withLanyHookRepoAlwaysTrusted,
+  withLanyHookScriptConfirmed
 } from '../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 
 export function createUiTrustActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
-    trustedOrcaHooks: {},
-    markOrcaHookScriptConfirmed: (repoId, kind, contentHash, hostId) => {
+    trustedLanyHooks: {},
+    markLanyHookScriptConfirmed: (repoId, kind, contentHash, hostId) => {
       set((s) => {
-        const next = withOrcaHookScriptConfirmed(s.trustedOrcaHooks, repoId, kind, contentHash)
-        if (next === s.trustedOrcaHooks) {
+        const next = withLanyHookScriptConfirmed(s.trustedLanyHooks, repoId, kind, contentHash)
+        if (next === s.trustedLanyHooks) {
           return s
         }
-        window.api.ui.set({ trustedOrcaHooks: next }).catch(console.error)
-        return { trustedOrcaHooks: next }
+        window.api.ui.set({ trustedLanyHooks: next }).catch(console.error)
+        return { trustedLanyHooks: next }
       })
-      syncPairedHostOrcaHookTrustMutation(hostId, { action: 'confirm', repoId, kind, contentHash })
+      syncPairedHostLanyHookTrustMutation(hostId, { action: 'confirm', repoId, kind, contentHash })
     },
-    markOrcaHookRepoAlwaysTrusted: (repoId, hostId) => {
+    markLanyHookRepoAlwaysTrusted: (repoId, hostId) => {
       set((s) => {
-        const next = withOrcaHookRepoAlwaysTrusted(s.trustedOrcaHooks, repoId)
-        if (next === s.trustedOrcaHooks) {
+        const next = withLanyHookRepoAlwaysTrusted(s.trustedLanyHooks, repoId)
+        if (next === s.trustedLanyHooks) {
           return s
         }
-        window.api.ui.set({ trustedOrcaHooks: next }).catch(console.error)
-        return { trustedOrcaHooks: next }
+        window.api.ui.set({ trustedLanyHooks: next }).catch(console.error)
+        return { trustedLanyHooks: next }
       })
-      syncPairedHostOrcaHookTrustMutation(hostId, { action: 'alwaysTrust', repoId })
+      syncPairedHostLanyHookTrustMutation(hostId, { action: 'alwaysTrust', repoId })
     },
-    clearOrcaHookTrustForRepo: (repoId, hostId, options) => {
+    clearLanyHookTrustForRepo: (repoId, hostId, options) => {
       set((s) => {
-        if (!(repoId in s.trustedOrcaHooks)) {
+        if (!(repoId in s.trustedLanyHooks)) {
           return s
         }
-        const next = { ...s.trustedOrcaHooks }
+        const next = { ...s.trustedLanyHooks }
         delete next[repoId]
-        window.api.ui.set({ trustedOrcaHooks: next }).catch(console.error)
-        return { trustedOrcaHooks: next }
+        window.api.ui.set({ trustedLanyHooks: next }).catch(console.error)
+        return { trustedLanyHooks: next }
       })
-      syncPairedHostOrcaHookTrustMutation(hostId, { action: 'clear', repoId }, options)
+      syncPairedHostLanyHookTrustMutation(hostId, { action: 'clear', repoId }, options)
     },
     setupScriptPromptDismissedRepoIds: [],
     dismissSetupScriptPrompt: (repoHostIdentity) =>

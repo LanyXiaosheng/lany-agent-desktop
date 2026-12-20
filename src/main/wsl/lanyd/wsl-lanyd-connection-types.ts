@@ -1,18 +1,18 @@
 import type { WslHostDeferredUpdate } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import type { OrcadTunnelIdentity } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
+import type { LanydTunnelIdentity } from '../../managed-server/lifecycle/lanyd-managed-tunnel-identity'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import type { StartedPortForward } from '../../ssh/port-forwarding/ssh-port-forward-provider'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
-import type { WslOrcadConnectionStatus } from './wsl-lanyd-connection-status'
-import type { WslOrcadDeployOptions, WslOrcadLaunch } from './wsl-lanyd-launch-contract'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
-import type { WslOrcadPairingRecovery } from './wsl-lanyd-pairing-identity'
-import type { WslOrcadStdioBridgeOptions } from './wsl-lanyd-stdio-bridge'
+import type { WslLanydConnectionStatus } from './wsl-lanyd-connection-status'
+import type { WslLanydDeployOptions, WslLanydLaunch } from './wsl-lanyd-launch-contract'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
+import type { WslLanydPairingRecovery } from './wsl-lanyd-pairing-identity'
+import type { WslLanydStdioBridgeOptions } from './wsl-lanyd-stdio-bridge'
 
 /** One open bridge to a distro's lanyd, as the connection manager publishes it. */
-export type WslOrcadConnection = {
+export type WslLanydConnection = {
   distro: string
   environmentId: string
   /** The loopback port on this machine the pairing offer points at. */
@@ -33,24 +33,24 @@ export type WslOrcadConnection = {
   close(): Promise<void>
 }
 
-export type WslOrcadConnectionDependencies = {
+export type WslLanydConnectionDependencies = {
   holder?: WslDistroHolder
   getPairingOffer?: (environmentId: string) => PairingOffer | null | Promise<PairingOffer | null>
   /** The bridge port the host's record saved: rebinding it keeps the pairing across app restarts. */
   recordedLocalPort?: (environmentId: string) => number | null | Promise<number | null>
-  deployAndLaunch?: (distro: string, options: WslOrcadDeployOptions) => Promise<WslOrcadLaunch>
-  createTransport?: (target: WslOrcadHostTarget) => OrcadHostTransport
+  deployAndLaunch?: (distro: string, options: WslLanydDeployOptions) => Promise<WslLanydLaunch>
+  createTransport?: (target: WslLanydHostTarget) => LanydHostTransport
   listen?: (
-    transport: OrcadHostTransport,
-    options: WslOrcadStdioBridgeOptions
+    transport: LanydHostTransport,
+    options: WslLanydStdioBridgeOptions
   ) => Promise<StartedPortForward>
-  verifyIdentity?: (pairingOffer: string, readiness: ServeReadiness) => Promise<OrcadTunnelIdentity>
+  verifyIdentity?: (pairingOffer: string, readiness: ServeReadiness) => Promise<LanydTunnelIdentity>
   /** Re-pairs a refused enrolled token; without it a refusal fails the connect. */
-  pairingRecovery?: Omit<WslOrcadPairingRecovery, 'environmentId'>
+  pairingRecovery?: Omit<WslLanydPairingRecovery, 'environmentId'>
   /** A connection (re)opened, its offer changed, or its status moved; null once it closed. */
   onChange?: (
     distro: string,
-    connection: WslOrcadConnection | null,
-    status: WslOrcadConnectionStatus
+    connection: WslLanydConnection | null,
+    status: WslLanydConnectionStatus
   ) => void
 }

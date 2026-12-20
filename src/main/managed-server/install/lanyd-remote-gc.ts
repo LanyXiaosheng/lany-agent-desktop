@@ -1,40 +1,40 @@
 // GC only lanyd-owned slots; pin active, rollback, live-daemon and journal versions, skipping collection when recovery state is unreadable.
-import type { OrcadHostTransport } from './lanyd-host-transport'
+import type { LanydHostTransport } from './lanyd-host-transport'
 import {
   execCommand,
   isUnconfirmedSshCommandTermination
 } from '../../ssh/remote-exec/remote-exec-command'
-import { ORCAD_INSTALL_MODEL } from './remote-install-model'
+import { LANYD_INSTALL_MODEL } from './remote-install-model'
 import { gcOldRemoteInstallVersions } from './remote-install-gc'
 import {
-  orcadGcPinnedDirNames,
-  orcadInstallDirNames,
-  type OrcadActivationRecord
+  lanydGcPinnedDirNames,
+  lanydInstallDirNames,
+  type LanydActivationRecord
 } from '../activation/lanyd-activation-record'
 import {
-  ORCAD_NEVER_LAUNCHED,
-  orcadLivenessAnswerBlocksGc,
-  orcadLivenessProbeCommand
+  LANYD_NEVER_LAUNCHED,
+  lanydLivenessAnswerBlocksGc,
+  lanydLivenessProbeCommand
 } from './lanyd-remote-launch'
 import { gcRemoteNodeRuntimeStore } from './remote-node-runtime-store-gc'
-import { readOrcadGcTransactionPins } from '../activation/lanyd-gc-transaction-pins'
+import { readLanydGcTransactionPins } from '../activation/lanyd-gc-transaction-pins'
 import {
   isWindowsRemoteHost,
   joinRemotePath,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import { RELAY_REMOTE_DIR } from './remote-install-root'
-import { orcadWindowsHomeOpCommand } from './lanyd-remote-windows-node'
+import { lanydWindowsHomeOpCommand } from './lanyd-remote-windows-node'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { ORCAD_INSTALL_COMPLETE_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { ORCAD_WINDOWS_LIVENESS_MANY_MARKER } from '../host-state/lanyd-windows-host-script'
+import { LANYD_INSTALL_COMPLETE_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { LANYD_WINDOWS_LIVENESS_MANY_MARKER } from '../host-state/lanyd-windows-host-script'
 
-type OrcadGcOptions = {
-  conn: OrcadHostTransport
+type LanydGcOptions = {
+  conn: LanydHostTransport
   host: RemoteHostPlatform
   remoteHome: string
   currentDirAbsPath: string
-  record: OrcadActivationRecord
+  record: LanydActivationRecord
   /** A live daemon can still execute an outgoing bundle no longer active or previous; keep its bytes. */
   liveDaemonVersion?: string | null
   /** Further versions something still executes from, such as older daemon generations. */
@@ -49,13 +49,13 @@ type OrcadGcOptions = {
 }
 
 /** True when no stale version dir was left behind (skipped, kept or unlistable ones make it false). */
-export async function gcOldOrcadVersions(options: OrcadGcOptions): Promise<boolean> {
+export async function gcOldLanydVersions(options: LanydGcOptions): Promise<boolean> {
   const keepDays = options.keepStagedWithinDays
   if (keepDays !== undefined && isWindowsRemoteHost(options.host)) {
     // The Windows host script cannot date staged builds, so keep them all.
     return false
   }
-  const transaction = await readOrcadGcTransactionPins(options)
+  const transaction = await readLanydGcTransactionPins(options)
   if (transaction.state === 'keep-all') {
     console.warn('[lanyd-gc] An activation transaction is unreadable or unjournaled; skipping GC.')
     return false
@@ -63,14 +63,14 @@ export async function gcOldOrcadVersions(options: OrcadGcOptions): Promise<boole
   let keptRecent = false
   const versionsClean = await gcOldRemoteInstallVersions(
     options.conn,
-    ORCAD_INSTALL_MODEL,
+    LANYD_INSTALL_MODEL,
     options.remoteHome,
     options.currentDirAbsPath,
     options.host,
     {
       pinnedDirNames: [
-        ...orcadGcPinnedDirNames(options.record, options.liveDaemonVersion),
-        ...orcadInstallDirNames(options.extraPinnedVersions ?? []),
+        ...lanydGcPinnedDirNames(options.record, options.liveDaemonVersion),
+        ...lanydInstallDirNames(options.extraPinnedVersions ?? []),
         ...transaction.dirNames
       ],
       // Screen Windows candidates together, then recheck dead candidates individually under the GC claim.
@@ -85,7 +85,7 @@ export async function gcOldOrcadVersions(options: OrcadGcOptions): Promise<boole
               }
             }
           : {}),
-      isDirLive: (dir) => isOrcadInstallDirLive(options, dir),
+      isDirLive: (dir) => isLanydInstallDirLive(options, dir),
       ...(options.removeIncomplete ? { removeIncomplete: true } : {}),
       signal: options.signal
     }
@@ -102,16 +102,16 @@ export async function gcOldOrcadVersions(options: OrcadGcOptions): Promise<boole
 }
 
 /** True unless the slot's lanyd is proven not running from `dir`. */
-export async function isOrcadInstallDirLive(
-  options: Pick<OrcadGcOptions, 'conn' | 'host' | 'signal'>,
+export async function isLanydInstallDirLive(
+  options: Pick<LanydGcOptions, 'conn' | 'host' | 'signal'>,
   dir: string
 ): Promise<boolean> {
   try {
-    const probe = await execCommand(options.conn, orcadLivenessProbeCommand(options.host, dir), {
+    const probe = await execCommand(options.conn, lanydLivenessProbeCommand(options.host, dir), {
       wrapCommand: options.host.commandDialect !== 'powershell',
       signal: options.signal
     })
-    return orcadLivenessAnswerBlocksGc(probe)
+    return lanydLivenessAnswerBlocksGc(probe)
   } catch (error) {
     if (isUnconfirmedSshCommandTermination(error)) {
       throw error
@@ -123,7 +123,7 @@ export async function isOrcadInstallDirLive(
 
 /** Null means unknown host state and keeps every candidate; otherwise pin anything not proven dead. */
 async function windowsLiveCandidates(
-  options: OrcadGcOptions,
+  options: LanydGcOptions,
   candidates: readonly string[]
 ): Promise<readonly string[] | null> {
   const dirs = candidates.map((name) =>
@@ -133,7 +133,7 @@ async function windowsLiveCandidates(
   try {
     output = await execCommand(
       options.conn,
-      orcadWindowsHomeOpCommand(options.host, options.remoteHome, 'liveness-many', dirs),
+      lanydWindowsHomeOpCommand(options.host, options.remoteHome, 'liveness-many', dirs),
       { wrapCommand: false, signal: options.signal }
     )
   } catch (error) {
@@ -145,19 +145,19 @@ async function windowsLiveCandidates(
   const line = output
     .split(/\r?\n/u)
     .map((candidate) => candidate.trim())
-    .find((candidate) => candidate.startsWith(`${ORCAD_WINDOWS_LIVENESS_MANY_MARKER} `))
-  const states = line?.slice(ORCAD_WINDOWS_LIVENESS_MANY_MARKER.length + 1).split(',') ?? []
+    .find((candidate) => candidate.startsWith(`${LANYD_WINDOWS_LIVENESS_MANY_MARKER} `))
+  const states = line?.slice(LANYD_WINDOWS_LIVENESS_MANY_MARKER.length + 1).split(',') ?? []
   if (states.length !== candidates.length) {
     return null
   }
   return candidates.filter(
-    (_name, index) => states[index] !== 'DEAD' && states[index] !== ORCAD_NEVER_LAUNCHED
+    (_name, index) => states[index] !== 'DEAD' && states[index] !== LANYD_NEVER_LAUNCHED
   )
 }
 
 /** Null on any failure or unanswerable date, which keeps every candidate. */
 async function recentlyStagedCandidates(
-  options: OrcadGcOptions,
+  options: LanydGcOptions,
   candidates: readonly string[],
   days: number
 ): Promise<readonly string[] | null> {
@@ -171,7 +171,7 @@ async function recentlyStagedCandidates(
         options.remoteHome,
         RELAY_REMOTE_DIR,
         name,
-        ORCAD_INSTALL_COMPLETE_FILENAME
+        LANYD_INSTALL_COMPLETE_FILENAME
       )
     )
     // A find without -mtime must read as unknown, not as an old build.
@@ -197,4 +197,4 @@ async function recentlyStagedCandidates(
   }
 }
 
-const RECENT_DONE = 'ORCAD_RECENT_STAGED_DONE'
+const RECENT_DONE = 'LANYD_RECENT_STAGED_DONE'

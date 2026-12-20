@@ -18,7 +18,7 @@
 
 ## 简介
 
-**Lany Agent** 是基于开源项目 [stablyai/orca](https://github.com/stablyai/orca)（MIT License）打造的个人多智能体桌面工作台，支持以独立 Git Worktree / 文件夹工作区并行运行与编排 Claude Code、Codex、Gemini CLI、OpenCode 等主流 AI Coding Agents，内置 WebGL 终端、代码 Diff 审阅、内置浏览器、MCP 与 Skills 扩展能力。
+**Lany Agent** 是基于开源项目 [LanyXiaosheng/lany-multi-agent-desktop](https://github.com/LanyXiaosheng/lany-multi-agent-desktop)（MIT License）打造的个人多智能体桌面工作台，支持以独立 Git Worktree / 文件夹工作区并行运行与编排 Claude Code、Codex、Gemini CLI、OpenCode 等主流 AI Coding Agents，内置 WebGL 终端、代码 Diff 审阅、内置浏览器、MCP 与 Skills 扩展能力。
 
 ## 个人定制亮点（v1）
 
@@ -56,4 +56,4 @@ pnpm run build:mac
 
 ## 致谢与许可
 
-本项目基于 [stablyai/orca](https://github.com/stablyai/orca)（上游提交 `cde7e227`）进行个人化二次开发，遵循原项目 [MIT License](./LICENSE)。
+本项目基于 [LanyXiaosheng/lany-multi-agent-desktop](https://github.com/LanyXiaosheng/lany-multi-agent-desktop)（上游提交 `cde7e227`）进行个人化二次开发，遵循原项目 [MIT License](./LICENSE)。

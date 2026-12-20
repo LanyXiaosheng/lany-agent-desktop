@@ -2,30 +2,30 @@
 // unsupported packaging/runtime/native conditions fall back to Electron with a diagnostic.
 import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import { deleteEnvKeys } from '../../../shared/runtime/install-sibling-require'
 import {
   NODE_RUNTIME_ASSETS,
   type ServerTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
 import {
-  ORCAD_SERVER_ENTRY_FILENAME,
-  ORCAD_VERSION_FILENAME,
-  orcadNodeRuntimeRelativePath
+  LANYD_SERVER_ENTRY_FILENAME,
+  LANYD_VERSION_FILENAME,
+  lanydNodeRuntimeRelativePath
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { orcadStandaloneExecutable } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
+import { lanydStandaloneExecutable } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
 import {
-  ORCAD_NATIVE_PREFLIGHT_FLAG,
-  parseOrcadNativePreflightReport
+  LANYD_NATIVE_PREFLIGHT_FLAG,
+  parseLanydNativePreflightReport
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-native-preflight-report'
 import {
   SERVE_RUNTIME_ELECTRON,
   SERVE_RUNTIME_ENV,
   type ServeRuntimeSelection
 } from '../../../shared/remote-runtime/serve-supervisor/lanyd-local-serve-selection'
-import { resolveBundledOrcadRuntime } from '../runtime-launch/lanyd-bundled-runtime'
+import { resolveBundledLanydRuntime } from '../runtime-launch/lanyd-bundled-runtime'
 import { detectNativeHostAbi, nativeSlotName } from '../native-runtime/native-host-abi'
-import { materializeOrcadArtifact } from '../artifact-slots/lanyd-artifact-materializer'
+import { materializeLanydArtifact } from '../artifact-slots/lanyd-artifact-materializer'
 import { materializeCachedNodeRuntime } from '../../node-runtime/pinned-runtime-materializer'
 import {
   copyVerifiedAppImageNodeRuntime,
@@ -42,7 +42,7 @@ export type ServeRuntimeSelectionInput = {
   userDataPath: string
   templateDirs: readonly string[]
   hostTarget?: () => string
-  materializeSlot?: typeof materializeOrcadArtifact
+  materializeSlot?: typeof materializeLanydArtifact
   materializeRuntime?: typeof materializeCachedNodeRuntime
   /** Try the AppImage’s pinned Node before downloading. */
   bundledNodeRuntime?: AppImageNodeRuntime | null
@@ -85,11 +85,11 @@ export async function selectServeRuntime(
   let slotDir: string
   let isStandalone = false
   try {
-    slotDir = await (input.materializeSlot ?? materializeOrcadArtifact)(target, {
+    slotDir = await (input.materializeSlot ?? materializeLanydArtifact)(target, {
       templateDir,
       cacheRoot
     })
-    isStandalone = existsSync(join(slotDir, orcadStandaloneExecutable(target)))
+    isStandalone = existsSync(join(slotDir, lanydStandaloneExecutable(target)))
     if (!isStandalone) {
       await placeSlotRuntime(slotDir, target, cacheRoot, input)
     }
@@ -98,10 +98,10 @@ export async function selectServeRuntime(
   }
   let runtime: string | null
   if (isStandalone) {
-    runtime = join(slotDir, orcadStandaloneExecutable(target))
+    runtime = join(slotDir, lanydStandaloneExecutable(target))
   } else {
     try {
-      runtime = resolveBundledOrcadRuntime(slotDir)
+      runtime = resolveBundledLanydRuntime(slotDir)
     } catch (error) {
       return electron(`the lanyd slot is incomplete: ${errorMessage(error)}`)
     }
@@ -109,8 +109,8 @@ export async function selectServeRuntime(
   if (!runtime) {
     return electron('the lanyd slot names no pinned runtime')
   }
-  const entry = isStandalone ? '' : join(slotDir, ORCAD_SERVER_ENTRY_FILENAME)
-  const report = parseOrcadNativePreflightReport(
+  const entry = isStandalone ? '' : join(slotDir, LANYD_SERVER_ENTRY_FILENAME)
+  const report = parseLanydNativePreflightReport(
     await (input.nativePreflight ?? runNativePreflight)(runtime, entry).catch(() => '')
   )
   if (!report) {
@@ -125,7 +125,7 @@ export async function selectServeRuntime(
     kind: 'lanyd',
     runtime,
     entry,
-    version: readFileSync(join(slotDir, ORCAD_VERSION_FILENAME), 'utf8').trim()
+    version: readFileSync(join(slotDir, LANYD_VERSION_FILENAME), 'utf8').trim()
   }
 }
 
@@ -151,7 +151,7 @@ async function placeSlotRuntime(
 ): Promise<void> {
   const destination = join(
     slotDir,
-    ...orcadNodeRuntimeRelativePath(target, NODE_RUNTIME_ASSETS[target].executableSha256)
+    ...lanydNodeRuntimeRelativePath(target, NODE_RUNTIME_ASSETS[target].executableSha256)
   )
   if (existsSync(destination)) {
     return
@@ -181,7 +181,7 @@ async function runNativePreflight(runtime: string, entry: string): Promise<strin
   }
   const result = await runProcess({
     program: runtime,
-    args: entry ? [entry, ORCAD_NATIVE_PREFLIGHT_FLAG] : [ORCAD_NATIVE_PREFLIGHT_FLAG],
+    args: entry ? [entry, LANYD_NATIVE_PREFLIGHT_FLAG] : [LANYD_NATIVE_PREFLIGHT_FLAG],
     ...(env ? { env } : {}),
     timeoutMs: NATIVE_PREFLIGHT_TIMEOUT_MS
   })

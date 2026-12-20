@@ -1,12 +1,12 @@
 import { withTimeoutResult } from '../../shared/concurrency/promise-timeout-fallback'
 import {
-  getOrcaUninstallStepStates,
-  markOrcaUninstallStepFailed
+  getLanyUninstallStepStates,
+  markLanyUninstallStepFailed
 } from '../../shared/uninstall/lany-uninstall-steps'
 import {
-  ORCA_UNINSTALL_STEPS,
-  type OrcaUninstallPlan,
-  type OrcaUninstallStep
+  LANY_UNINSTALL_STEPS,
+  type LanyUninstallPlan,
+  type LanyUninstallStep
 } from '../../shared/uninstall/lany-uninstall-types'
 import {
   areTerminalDaemonTargetsApproved,
@@ -26,24 +26,24 @@ import {
 } from '../startup/quit/host-shutdown-state'
 import { terminalDaemonEntry } from './lany-uninstall-background-processes'
 import {
-  buildOrcaUninstallPlan,
-  runOrcaUninstallStep,
-  type OrcaUninstallHost
+  buildLanyUninstallPlan,
+  runLanyUninstallStep,
+  type LanyUninstallHost
 } from './lany-uninstall-cleanup'
-import { orcaUninstallErrorText } from './lany-uninstall-error-text'
+import { lanyUninstallErrorText } from './lany-uninstall-error-text'
 
 const UNINSTALL_LAUNCH_DRAIN_MS = 10_000
 const DAEMON_STILL_RUNNING = 'The terminal background process is still running.'
 
-export type UninstallHost = OrcaUninstallHost & {
+export type UninstallHost = LanyUninstallHost & {
   listTerminalDaemonTargets: () => Promise<string[]>
 }
 
-export type UninstallPreview = { plan: OrcaUninstallPlan; targets: string[] }
+export type UninstallPreview = { plan: LanyUninstallPlan; targets: string[] }
 
 export async function previewUninstall(
   host: UninstallHost,
-  previous?: OrcaUninstallPlan
+  previous?: LanyUninstallPlan
 ): Promise<UninstallPreview> {
   let targets: string[] = []
   let detail: string | null = null
@@ -56,7 +56,7 @@ export async function previewUninstall(
             'settings.uninstall.detail.unverifiedDaemon',
             'Lany Agent could not verify the process ID. Stop the terminal background process manually.'
           )
-        : orcaUninstallErrorText(error)
+        : lanyUninstallErrorText(error)
   }
   // Derive the warning and the shutdown approval from the same observation.
   const snapshot = {
@@ -65,7 +65,7 @@ export async function previewUninstall(
   }
   const plan = previous
     ? { ...previous, terminalDaemon: await terminalDaemonEntry(snapshot) }
-    : await buildOrcaUninstallPlan(snapshot)
+    : await buildLanyUninstallPlan(snapshot)
   if (detail !== null && plan.terminalDaemon) {
     plan.terminalDaemon = { ...plan.terminalDaemon, state: 'needs-user', detail }
   }
@@ -95,7 +95,7 @@ export async function verifyUninstallDaemon(
 
 // With no approved targets the stop can only release verified stopped launchd jobs.
 async function cleanupStoppedMacJobs(
-  plan: OrcaUninstallPlan,
+  plan: LanyUninstallPlan,
   host: UninstallHost
 ): Promise<UninstallResult> {
   const preview = { plan, targets: [] }
@@ -107,7 +107,7 @@ async function cleanupStoppedMacJobs(
     latest.preview.plan.terminalDaemon ??= {
       location: 'launchd',
       state: 'error',
-      detail: orcaUninstallErrorText(error)
+      detail: lanyUninstallErrorText(error)
     }
     return latest
   }
@@ -149,7 +149,7 @@ export async function runConfirmedTerminalStep(
       return latest
     }
   }
-  const next = await runOrcaUninstallStep(plan, 'terminal-daemon', {
+  const next = await runLanyUninstallStep(plan, 'terminal-daemon', {
     ...host,
     stopTerminalDaemon: async () => {
       await host.stopTerminalDaemon()
@@ -166,10 +166,10 @@ async function fenceDeferredTerminalDaemon(): Promise<void> {
   await cancelDeferredDaemonProviderInit('disconnect')
 }
 
-export async function commitOrcaUninstall(
+export async function commitLanyUninstall(
   approved: UninstallPreview,
   host: UninstallHost,
-  onProgress: (plan: OrcaUninstallPlan, step: OrcaUninstallStep) => void
+  onProgress: (plan: LanyUninstallPlan, step: LanyUninstallStep) => void
 ): Promise<UninstallResult> {
   const releaseHostFence = acquireHostUninstallValidationFence()
   const releaseDeferredFence = acquireDeferredAdmissionFence()
@@ -192,19 +192,19 @@ export async function commitOrcaUninstall(
     }
 
     await fenceDeferredTerminalDaemon()
-    for (const step of ORCA_UNINSTALL_STEPS) {
+    for (const step of LANY_UNINSTALL_STEPS) {
       if (
         step === 'terminal-daemon' ||
-        !getOrcaUninstallStepStates(plan, step).includes('present')
+        !getLanyUninstallStepStates(plan, step).includes('present')
       ) {
         continue
       }
       onProgress(plan, step)
       try {
-        plan = await runOrcaUninstallStep(plan, step, host)
+        plan = await runLanyUninstallStep(plan, step, host)
       } catch (error) {
         console.error(`[uninstall] step ${step} failed:`, error)
-        plan = markOrcaUninstallStepFailed(
+        plan = markLanyUninstallStepFailed(
           plan,
           { step },
           translateMain('settings.uninstall.stepFailed', 'Lany Agent could not finish this step.')

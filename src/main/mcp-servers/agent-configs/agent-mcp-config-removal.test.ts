@@ -27,10 +27,10 @@ const CLAUDE_JSON = `{
     "playwright": { "type": "stdio", "command": "npx", "args": ["@playwright/mcp"] }
   },
   "projects": {
-    "/work/orca": { "mcpServers": { "db": { "command": "pg-mcp", "args": [] } }, "disabledMcpServers": ["db"] },
+    "/work/lany": { "mcpServers": { "db": { "command": "pg-mcp", "args": [] } }, "disabledMcpServers": ["db"] },
     "/work/docs": { "mcpServers": { "db": { "command": "pg-mcp", "args": [] } } },
     "/elsewhere": { "mcpServers": { "lost": { "command": "lost-mcp" } } },
-    "/orca-data/bot-tool-sign-in/b1": { "mcpServers": { "bot": { "type": "http", "url": "https://bot.dev/mcp" } } }
+    "/lany-data/bot-tool-sign-in/b1": { "mcpServers": { "bot": { "type": "http", "url": "https://bot.dev/mcp" } } }
   }
 }
 `
@@ -46,7 +46,7 @@ url = "https://mcp.linear.app/mcp"
 `
 
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'orca-mcp-import-'))
+  home = mkdtempSync(join(tmpdir(), 'lany-mcp-import-'))
   write('.claude.json', CLAUDE_JSON)
   write('.codex/config.toml', CODEX_TOML)
   write(
@@ -75,7 +75,7 @@ beforeEach(() => {
   )
   write(
     '.cursor/mcp.json',
-    '{ "mcpServers": { "cur": { "url": "https://cur.dev/mcp" }, "orca-linear": { "command": "/Applications/Lany Agent.app/Contents/Resources/bin/lany", "args": ["mcp", "connect", "linear"] } } }'
+    '{ "mcpServers": { "cur": { "url": "https://cur.dev/mcp" }, "lany-linear": { "command": "/Applications/Lany Agent.app/Contents/Resources/bin/lany", "args": ["mcp", "connect", "linear"] } } }'
   )
   write(
     '.factory/mcp.json',
@@ -90,7 +90,7 @@ afterEach(() => {
 
 describe('agent MCP config discovery and move', () => {
   it('lists every agent’s own servers, merged by name and URL, without Lany Agent’s own entries', async () => {
-    const found = await discoverAgentMcpServers(context(), (path) => path.startsWith('/orca-data/'))
+    const found = await discoverAgentMcpServers(context(), (path) => path.startsWith('/lany-data/'))
     expect(
       found.map((row) => [
         row.server.name,
@@ -124,7 +124,7 @@ describe('agent MCP config discovery and move', () => {
   it('moves a server: removes exactly its entries, keeps formatting, and backs each file up', async () => {
     const profile = (id: string, auth: string) =>
       write(
-        `orca-data/claude-profiles/${id}/home/.claude.json`,
+        `lany-data/claude-profiles/${id}/home/.claude.json`,
         `{\n  "mcpServers": {\n    "github": { "type": "http", "url": "${GITHUB}"${auth} },\n    "own": { "command": "own" }\n  }\n}\n`
       )
     profile('same', '')
@@ -134,13 +134,13 @@ describe('agent MCP config discovery and move', () => {
     write('.gemini/settings.json', gemini)
     const host: AgentMcpImportHost = {
       context: context(),
-      userDataPath: join(home, 'orca-data'),
+      userDataPath: join(home, 'lany-data'),
       workspaceFor: async () => (path) =>
         ({
-          '/work/orca': { key: 'repo-1', name: 'orca' },
+          '/work/lany': { key: 'repo-1', name: 'lany' },
           '/work/docs': { key: 'repo-2', name: 'docs' }
         })[path] ?? null,
-      isOrcaProject: (path) => path.startsWith('/orca-data/'),
+      isLanyProject: (path) => path.startsWith('/lany-data/'),
       listReaches: async () => (agent) => agent !== 'gemini'
     }
     const rows = await listAgentMcpServers(host)
@@ -163,7 +163,7 @@ describe('agent MCP config discovery and move', () => {
       [{ name: 'github', url: GITHUB }, { workspaces: null, agentsOff: [] }, false],
       [
         { name: 'db', command: 'pg-mcp', args: [] },
-        // Off in orca and in Droid, on in docs: only docs gets it, and Droid stays off.
+        // Off in lany and in Droid, on in docs: only docs gets it, and Droid stays off.
         { workspaces: { later: false, on: ['repo-2'], off: [] }, agentsOff: ['droid'] },
         false
       ],
@@ -178,8 +178,8 @@ describe('agent MCP config discovery and move', () => {
     expect(read('.claude.json')).toBe(
       CLAUDE_JSON.replace(`\n    "github": { "type": "http", "url": "${GITHUB}" },`, '')
         .replace(
-          `\n    "/work/orca": { "mcpServers": { "db": { "command": "pg-mcp", "args": [] } }, "disabledMcpServers": ["db"] },`,
-          `\n    "/work/orca": { "mcpServers": { }, "disabledMcpServers": ["db"] },`
+          `\n    "/work/lany": { "mcpServers": { "db": { "command": "pg-mcp", "args": [] } }, "disabledMcpServers": ["db"] },`,
+          `\n    "/work/lany": { "mcpServers": { }, "disabledMcpServers": ["db"] },`
         )
         .replace(
           `\n    "/work/docs": { "mcpServers": { "db": { "command": "pg-mcp", "args": [] } } },`,
@@ -191,17 +191,17 @@ describe('agent MCP config discovery and move', () => {
     )
     expect(read('.codex/config.toml.bak')).toBe(CODEX_TOML)
     expect(read('.gemini/settings.json')).toBe(gemini)
-    expect(read('orca-data/claude-profiles/same/home/.claude.json')).not.toContain('github')
-    expect(read('orca-data/claude-profiles/edited/home/.claude.json')).toContain('github')
+    expect(read('lany-data/claude-profiles/same/home/.claude.json')).not.toContain('github')
+    expect(read('lany-data/claude-profiles/edited/home/.claude.json')).toContain('github')
   })
 
   it('keeps an agent’s copy when Lany Agent stops reaching that agent while Move adds the server', async () => {
     const reached = new Set(['cursor'])
     const host: AgentMcpImportHost = {
       context: context(),
-      userDataPath: join(home, 'orca-data'),
+      userDataPath: join(home, 'lany-data'),
       workspaceFor: async () => () => null,
-      isOrcaProject: () => false,
+      isLanyProject: () => false,
       listReaches: async () => (agent) => reached.has(agent)
     }
     const cursor = read('.cursor/mcp.json')
@@ -217,9 +217,9 @@ describe('agent MCP config discovery and move', () => {
   it('takes a server out of only the agents its confirm named', async () => {
     const host: AgentMcpImportHost = {
       context: context(),
-      userDataPath: join(home, 'orca-data'),
+      userDataPath: join(home, 'lany-data'),
       workspaceFor: async () => () => null,
-      isOrcaProject: () => false,
+      isLanyProject: () => false,
       // Claude's delivery problem cleared after the confirm named Codex alone.
       listReaches: async () => () => true
     }

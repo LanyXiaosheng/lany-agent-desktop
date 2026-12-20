@@ -4,42 +4,42 @@ import type {
   AccountDeletionStartResult
 } from '../../shared/lany-profiles/account-deletion'
 import type {
-  ConnectCurrentOrcaProfileResult,
-  CreateCloudLinkedOrcaProfileArgs,
-  CreateCloudLinkedOrcaProfileResult,
-  OrcaProfileAuthStatus,
-  RefreshCurrentOrcaProfileAuthResult,
-  SelectOrcaProfileOrgResult,
-  SignOutCurrentOrcaProfileResult
+  ConnectCurrentLanyProfileResult,
+  CreateCloudLinkedLanyProfileArgs,
+  CreateCloudLinkedLanyProfileResult,
+  LanyProfileAuthStatus,
+  RefreshCurrentLanyProfileAuthResult,
+  SelectLanyProfileOrgResult,
+  SignOutCurrentLanyProfileResult
 } from '../../shared/lany-profiles/lany-profiles'
 import { getProfileUserDataPath } from './profile-storage-paths'
 import {
-  connectCurrentOrcaProfile,
-  createCloudLinkedOrcaProfile,
-  getCurrentOrcaProfileAuthStatus,
-  selectCurrentOrcaProfileOrg,
-  signOutCurrentOrcaProfile
+  connectCurrentLanyProfile,
+  createCloudLinkedLanyProfile,
+  getCurrentLanyProfileAuthStatus,
+  selectCurrentLanyProfileOrg,
+  signOutCurrentLanyProfile
 } from './cloud-auth/profile-cloud-service'
 import {
-  previewCurrentOrcaAccountDeletion,
-  startCurrentOrcaAccountDeletion
+  previewCurrentLanyAccountDeletion,
+  startCurrentLanyAccountDeletion
 } from './cloud-auth/account-deletion-service'
-import { refreshCurrentOrcaProfileAuth } from './cloud-auth/profile-cloud-capability-refresh'
-import { openOrcaCloudConsole } from './cloud-console/cloud-console-link'
+import { refreshCurrentLanyProfileAuth } from './cloud-auth/profile-cloud-capability-refresh'
+import { openLanyCloudConsole } from './cloud-console/cloud-console-link'
 import type {
-  OrcaCloudConsoleOpenResult,
-  OrcaCloudConsoleSection
+  LanyCloudConsoleOpenResult,
+  LanyCloudConsoleSection
 } from '../../shared/lany-cloud-console'
-import type { OrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
-import { signInCurrentOrcaProfileWithCode } from './cloud-auth/profile-cloud-code-sign-in'
-import type { OrcaCloudAuthorizationCode } from './cloud-auth/profile-cloud-pkce'
+import type { LanyCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
+import { signInCurrentLanyProfileWithCode } from './cloud-auth/profile-cloud-code-sign-in'
+import type { LanyCloudAuthorizationCode } from './cloud-auth/profile-cloud-pkce'
 import type {
   CloudAccountTransition,
   CloudSessionCommitGuards
 } from './cloud-session/profile-cloud-session-commit'
 
 /** Side effects every account change must run, whichever caller (window or runtime RPC) made it. */
-export type OrcaAccountLifecycleHooks = {
+export type LanyAccountLifecycleHooks = {
   /** After a sign-in, org change or capability refresh succeeds. */
   onAuthMutation?: () => void
   /** After `onAuthMutation`, for a completed sign-in only (never a refresh), even as the same account. */
@@ -49,11 +49,11 @@ export type OrcaAccountLifecycleHooks = {
   onAfterSignOut?: () => void
 }
 
-export type OrcaAccountServicePorts = {
+export type LanyAccountServicePorts = {
   /** Hosts without a browser (lanyd) never start the loopback flow, so they pass a refusing opener. */
   openBrowser: (url: string) => Promise<void>
   userDataPath?: () => string
-  hooks?: OrcaAccountLifecycleHooks
+  hooks?: LanyAccountLifecycleHooks
   /** Links other features made under an account; while they exist, only that account may be
    * signed in (D5). */
   accountBoundLinks?: AccountBoundLinks
@@ -70,14 +70,14 @@ export type AccountBoundLinks = {
 }
 
 /** One Lany Agent account per host; Electron-free so desktop and lanyd share it. */
-export class OrcaAccountService {
+export class LanyAccountService {
   private readonly openBrowser: (url: string) => Promise<void>
   private readonly userDataPath: () => string
-  private readonly hooks: OrcaAccountLifecycleHooks
+  private readonly hooks: LanyAccountLifecycleHooks
   private readonly accountBoundLinks: AccountBoundLinks | undefined
   private readonly signOutListeners = new Set<() => void>()
 
-  constructor(ports: OrcaAccountServicePorts) {
+  constructor(ports: LanyAccountServicePorts) {
     this.openBrowser = ports.openBrowser
     this.userDataPath = ports.userDataPath ?? getProfileUserDataPath
     this.hooks = ports.hooks ?? {}
@@ -96,8 +96,8 @@ export class OrcaAccountService {
     return links.refusal(transition.nextUserId, transition.currentUserId)
   }
 
-  getAuthStatus(): OrcaProfileAuthStatus {
-    return getCurrentOrcaProfileAuthStatus(this.userDataPath())
+  getAuthStatus(): LanyProfileAuthStatus {
+    return getCurrentLanyProfileAuthStatus(this.userDataPath())
   }
 
   /** What a sign-in's approval page shows before it moves this host to another account: the
@@ -112,8 +112,8 @@ export class OrcaAccountService {
     return { previous, links: links && links.ownerUserIds.length > 0 ? links : null }
   }
 
-  async connect(): Promise<ConnectCurrentOrcaProfileResult> {
-    const result = await connectCurrentOrcaProfile(
+  async connect(): Promise<ConnectCurrentLanyProfileResult> {
+    const result = await connectCurrentLanyProfile(
       this.userDataPath(),
       this.openBrowser,
       this.mayCommit
@@ -122,21 +122,21 @@ export class OrcaAccountService {
       this.hooks.onAuthMutation?.()
       this.hooks.onSignedIn?.()
     } else if (result.status === 'failed') {
-      console.warn('[orca-account] Sign-in failed:', result.error)
+      console.warn('[lany-account] Sign-in failed:', result.error)
     }
     return result
   }
 
   /** Finishes a sign-in whose browser leg ran on another device. */
   async signInWithCode(
-    config: OrcaCloudAuthConfig,
-    code: OrcaCloudAuthorizationCode,
+    config: LanyCloudAuthConfig,
+    code: LanyCloudAuthorizationCode,
     guards: Pick<
       CloudSessionCommitGuards,
       'signal' | 'requireSealedStorage' | 'expectedLinkEpoch'
     > = {}
-  ): Promise<ConnectCurrentOrcaProfileResult> {
-    const result = await signInCurrentOrcaProfileWithCode(this.userDataPath(), config, code, {
+  ): Promise<ConnectCurrentLanyProfileResult> {
+    const result = await signInCurrentLanyProfileWithCode(this.userDataPath(), config, code, {
       ...guards,
       mayCommit: this.mayCommit
     })
@@ -149,10 +149,10 @@ export class OrcaAccountService {
 
   /** `onCreated` runs before the account hooks, for per-profile setup the caller owns. */
   async createCloudLinked(
-    args: CreateCloudLinkedOrcaProfileArgs,
+    args: CreateCloudLinkedLanyProfileArgs,
     onCreated?: (profileId: string) => void
-  ): Promise<CreateCloudLinkedOrcaProfileResult> {
-    const result = await createCloudLinkedOrcaProfile(this.userDataPath(), args)
+  ): Promise<CreateCloudLinkedLanyProfileResult> {
+    const result = await createCloudLinkedLanyProfile(this.userDataPath(), args)
     if (result.status === 'created') {
       onCreated?.(result.profile.id)
       this.hooks.onAuthMutation?.()
@@ -160,23 +160,23 @@ export class OrcaAccountService {
     return result
   }
 
-  openConsole(section: OrcaCloudConsoleSection): Promise<OrcaCloudConsoleOpenResult> {
-    return openOrcaCloudConsole(this.userDataPath(), section, this.openBrowser)
+  openConsole(section: LanyCloudConsoleSection): Promise<LanyCloudConsoleOpenResult> {
+    return openLanyCloudConsole(this.userDataPath(), section, this.openBrowser)
   }
 
   accountDeletionPreview(): Promise<AccountDeletionPreviewResult> {
-    return previewCurrentOrcaAccountDeletion(this.userDataPath())
+    return previewCurrentLanyAccountDeletion(this.userDataPath())
   }
 
   accountDeletionStart(email: string, expectedUserId: string): Promise<AccountDeletionStartResult> {
-    return startCurrentOrcaAccountDeletion(this.userDataPath(), email, expectedUserId)
+    return startCurrentLanyAccountDeletion(this.userDataPath(), email, expectedUserId)
   }
 
   async refreshAuth(options?: {
     notifyUnchanged?: boolean
-  }): Promise<RefreshCurrentOrcaProfileAuthResult> {
+  }): Promise<RefreshCurrentLanyProfileAuthResult> {
     const previous = options?.notifyUnchanged === false ? this.getAuthStatus() : undefined
-    const result = await refreshCurrentOrcaProfileAuth(this.userDataPath())
+    const result = await refreshCurrentLanyProfileAuth(this.userDataPath())
     const statusChanged =
       result.status === 'refreshed' ||
       (result.status === 'reconnect-required' && previous?.state !== result.auth.state) ||
@@ -189,8 +189,8 @@ export class OrcaAccountService {
     return result
   }
 
-  async selectOrg(orgId: string): Promise<SelectOrcaProfileOrgResult> {
-    const result = await selectCurrentOrcaProfileOrg(this.userDataPath(), orgId)
+  async selectOrg(orgId: string): Promise<SelectLanyProfileOrgResult> {
+    const result = await selectCurrentLanyProfileOrg(this.userDataPath(), orgId)
     if (result.status === 'selected') {
       this.hooks.onAuthMutation?.()
     }
@@ -205,16 +205,16 @@ export class OrcaAccountService {
     }
   }
 
-  async signOut(): Promise<SignOutCurrentOrcaProfileResult> {
+  async signOut(): Promise<SignOutCurrentLanyProfileResult> {
     for (const listener of this.signOutListeners) {
       listener()
     }
     this.hooks.onBeforeSignOut?.()
-    return signOutCurrentOrcaProfile(this.userDataPath()).finally(this.hooks.onAfterSignOut)
+    return signOutCurrentLanyProfile(this.userDataPath()).finally(this.hooks.onAfterSignOut)
   }
 }
 
-function authPolicyChanged(previous: OrcaProfileAuthStatus, next: OrcaProfileAuthStatus): boolean {
+function authPolicyChanged(previous: LanyProfileAuthStatus, next: LanyProfileAuthStatus): boolean {
   return (
     agentCliPolicy(previous) !== agentCliPolicy(next) ||
     previous.cloud?.activeOrgId !== next.cloud?.activeOrgId ||

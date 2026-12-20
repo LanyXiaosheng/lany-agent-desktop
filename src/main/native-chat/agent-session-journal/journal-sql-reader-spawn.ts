@@ -13,7 +13,7 @@ export type JournalSqlReaderSpawner = (
 
 const spawnJournalSqlReaderThread: JournalSqlReaderSpawner = (workerPath, workerData, inProcess) =>
   spawnWorkerThread(workerPath, {
-    name: 'orca-journal-sql-reader',
+    name: 'lany-journal-sql-reader',
     workerData: { ...workerData, ...inProcess },
     execArgv: []
   })

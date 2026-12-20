@@ -9,8 +9,8 @@ import {
 } from '../../../shared/secure-storage/secret-store'
 import { readStoredCredentialToken } from '../../credentials/integration-credential-file'
 import { migratePlaintextCredentials } from './lanyd-plaintext-credential-migration'
-import { orcadSecretStateFileName } from './lanyd-secret-key-record'
-import { createOrcadSecretStore } from './lanyd-secret-store'
+import { lanydSecretStateFileName } from './lanyd-secret-key-record'
+import { createLanydSecretStore } from './lanyd-secret-store'
 
 describe('migratePlaintextCredentials', () => {
   let dir: string
@@ -22,15 +22,15 @@ describe('migratePlaintextCredentials', () => {
 
   beforeEach(async () => {
     dir = mkdtempSync(join(tmpdir(), 'lanyd-credential-migration-'))
-    const orcadStore = createOrcadSecretStore()
-    await orcadStore.prepare({
+    const lanydStore = createLanydSecretStore()
+    await lanydStore.prepare({
       keyDir: dir,
       platform: 'linux',
       env: {},
       legacyKeyring: null,
       machineIdentity: () => '0123456789abcdef0123456789abcdef'
     })
-    store = orcadStore
+    store = lanydStore
     setSecretStore(store)
     logs.length = 0
   })
@@ -60,7 +60,7 @@ describe('migratePlaintextCredentials', () => {
 
   it('rewrites a plaintext envelope as an encrypted one', async () => {
     const path = join(dir, 'minimax-api-key.enc')
-    const prefix = 'orca-minimax-api-key:v1:'
+    const prefix = 'lany-minimax-api-key:v1:'
     writeFileSync(path, `${prefix}plaintext:${Buffer.from('mm-key').toString('base64')}`)
 
     await migratePlaintextCredentials(store, [{ path, envelopePrefix: prefix }], log)
@@ -98,8 +98,8 @@ describe('migratePlaintextCredentials', () => {
     const path = join(dir, 'jira.enc')
     writeFileSync(path, 'jira-plaintext', 'utf8')
     const otherMachine = 'fedcba9876543210fedcba9876543210'
-    writeFileSync(join(dir, orcadSecretStateFileName(otherMachine)), '{', 'utf8')
-    const locked = createOrcadSecretStore()
+    writeFileSync(join(dir, lanydSecretStateFileName(otherMachine)), '{', 'utf8')
+    const locked = createLanydSecretStore()
     await locked.prepare({
       keyDir: dir,
       platform: 'linux',

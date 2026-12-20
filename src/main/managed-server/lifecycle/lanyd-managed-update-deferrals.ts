@@ -1,22 +1,22 @@
-import type { OrcadManagedDeferral } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
-import type { OrcadActivationRecord } from '../activation/lanyd-activation-record'
+import type { LanydManagedDeferral } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import type { LanydActivationRecord } from '../activation/lanyd-activation-record'
 
-type RecordedDeferral = OrcadManagedDeferral & { deferredAt: string }
+type RecordedDeferral = LanydManagedDeferral & { deferredAt: string }
 
 /** Which activation a host is on: a version alone repeats when a host moves away and back. */
-export type OrcadIncumbent = Pick<OrcadActivationRecord, 'active' | 'activatedAt'>
+export type LanydIncumbent = Pick<LanydActivationRecord, 'active' | 'activatedAt'>
 
 type StoredDeferral = RecordedDeferral & {
   /** The host's activation when the deferral was recorded. */
-  incumbentAtDeferral: OrcadIncumbent
+  incumbentAtDeferral: LanydIncumbent
 }
 
 const deferrals = new Map<string, StoredDeferral>()
 
-export function recordManagedOrcadUpdateDeferral(
+export function recordManagedLanydUpdateDeferral(
   environmentId: string,
-  deferral: OrcadManagedDeferral,
-  incumbent: OrcadIncumbent,
+  deferral: LanydManagedDeferral,
+  incumbent: LanydIncumbent,
   now = new Date()
 ): void {
   deferrals.set(environmentId, {
@@ -26,16 +26,16 @@ export function recordManagedOrcadUpdateDeferral(
   })
 }
 
-export function clearManagedOrcadUpdateDeferral(environmentId: string): void {
+export function clearManagedLanydUpdateDeferral(environmentId: string): void {
   deferrals.delete(environmentId)
 }
 
 /** Forget a deferral once the host's activation moves, since it described a host state that is gone
  *  (builds of one release differ only by an unorderable content hash, #38400), or once its candidate
  *  is the build the host runs, since nothing is left to update. */
-export function currentManagedOrcadUpdateDeferral(
+export function currentManagedLanydUpdateDeferral(
   environmentId: string,
-  incumbent: OrcadIncumbent
+  incumbent: LanydIncumbent
 ): RecordedDeferral | null {
   const stored = deferrals.get(environmentId)
   if (!stored) {
@@ -47,7 +47,7 @@ export function currentManagedOrcadUpdateDeferral(
     incumbentAtDeferral.active !== incumbent.active ||
     incumbentAtDeferral.activatedAt !== incumbent.activatedAt
   ) {
-    clearManagedOrcadUpdateDeferral(environmentId)
+    clearManagedLanydUpdateDeferral(environmentId)
     return null
   }
   return deferral

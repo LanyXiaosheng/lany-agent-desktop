@@ -1,9 +1,9 @@
 import type { OauthLoopbackOutcome } from '../../shared/oauth-loopback-ipc'
 import { translateMain } from '../i18n/main-i18n'
-import { orcaCallbackOutcome } from '../lany-profiles/cloud-auth/profile-cloud-callback-page'
+import { lanyCallbackOutcome } from '../lany-profiles/cloud-auth/profile-cloud-callback-page'
 
 export const oauthLoopbackOutcomeHtml = ({ ok, heading, line }: OauthLoopbackOutcome): string =>
-  orcaCallbackOutcome({
+  lanyCallbackOutcome({
     ok,
     heading:
       heading ??
@@ -14,18 +14,18 @@ export const oauthLoopbackOutcomeHtml = ({ ok, heading, line }: OauthLoopbackOut
       line ??
       (ok
         ? translateMain(
-            'auth.callback.closeTabReturnOrca',
+            'auth.callback.closeTabReturnLany',
             'You can close this tab and return to Lany Agent.'
           )
         : translateMain('auth.callback.returnAndTryAgain', 'Return to Lany Agent and try again.'))
   })
 
 export const oauthLoopbackHoldPendingHtml = (): string =>
-  orcaCallbackOutcome({
+  lanyCallbackOutcome({
     ok: null,
-    heading: translateMain('auth.callback.finishingInOrca', 'Finishing in Lany Agent'),
+    heading: translateMain('auth.callback.finishingInLany', 'Finishing in Lany Agent'),
     line: translateMain(
-      'auth.callback.checkInOrca',
+      'auth.callback.checkInLany',
       'Return to Lany Agent to check whether sign-in completed.'
     )
   })

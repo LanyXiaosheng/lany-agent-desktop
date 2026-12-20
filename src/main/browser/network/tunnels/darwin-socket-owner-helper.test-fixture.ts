@@ -15,7 +15,7 @@ export async function useVouchingSocketOwnerHelper(
   releaseFirstAnswer: () => Promise<void>
   restore: () => Promise<void>
 }> {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-socket-owner-'))
+  const dir = await mkdtemp(join(tmpdir(), 'lany-socket-owner-'))
   const path = join(dir, 'lany-socket-owner')
   const log = join(dir, 'scans.log')
   const released = join(dir, 'released')

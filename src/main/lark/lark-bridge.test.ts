@@ -23,7 +23,7 @@ import { LarkStateStore } from './lark-state-store'
 
 const APP_SCOUT = 'cli_a1b2c3d4e5f60001'
 const APP_PIP = 'cli_a1b2c3d4e5f60002'
-const SECRET_STORE_SLOT = Symbol.for('orca.host.secretStore')
+const SECRET_STORE_SLOT = Symbol.for('lany.host.secretStore')
 
 const dmMessage = (messageId: string, chatId: string, text: string, openId = 'ou_owner_ada') => ({
   sender: { sender_id: { open_id: openId }, sender_type: 'user' },

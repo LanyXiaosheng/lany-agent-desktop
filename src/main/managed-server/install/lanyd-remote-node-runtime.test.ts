@@ -11,14 +11,14 @@ import {
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@lany/process-host'
 import {
   NODE_RUNTIME_ASSETS,
   type ServerTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
-import { ORCAD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
+import { LANYD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import {
-  ensureRemoteOrcadNodeRuntime,
+  ensureRemoteLanydNodeRuntime,
   installNodeRuntimeFromHostArchiveCommand,
   nodeRuntimeStoreDir,
   probeRemoteNodeRuntimeCommand,
@@ -30,8 +30,8 @@ import {
   REMOTE_NODE_RUNTIME_READY,
   REMOTE_NODE_RUNTIME_SELFTEST_FAILED
 } from './lanyd-remote-node-runtime-report'
-import { orcadNodeSlotRuntimeCommand } from './lanyd-remote-runtime'
-import { createLocalOrcadHostTransport } from './lanyd-local-host-transport'
+import { lanydNodeSlotRuntimeCommand } from './lanyd-remote-runtime'
+import { createLocalLanydHostTransport } from './lanyd-local-host-transport'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 const directories: string[] = []
@@ -62,7 +62,7 @@ function hostTarget(): ServerTarget | null {
 
 const target = hostTarget()
 const archive = target
-  ? [process.env.ORCA_NODE_RUNTIME_CACHE_DIR, resolve('out/node-runtime-cache')]
+  ? [process.env.LANY_NODE_RUNTIME_CACHE_DIR, resolve('out/node-runtime-cache')]
       .filter((dir): dir is string => !!dir)
       .map((dir) => join(dir, NODE_RUNTIME_ASSETS[target].archive))
       .find((path) => existsSync(path))
@@ -77,12 +77,12 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
     const target = 'linux-x64-glibc'
     const sha = NODE_RUNTIME_ASSETS[target].executableSha256
     mkdirSync(slotDir)
-    writeFileSync(join(slotDir, ORCAD_NODE_RUNTIME_MARKER_FILENAME), `${sha}\n`)
+    writeFileSync(join(slotDir, LANYD_NODE_RUNTIME_MARKER_FILENAME), `${sha}\n`)
     const runtimeDir = remoteNodeRuntimeDir(host, slotDir, target)
     expect(runtimeDir).toBe(join(root, 'runtimes', `node-${sha}`))
     mkdirSync(join(runtimeDir, 'bin'), { recursive: true })
     writeFileSync(join(runtimeDir, 'bin', 'node'), '#!/bin/sh\n', { mode: 0o755 })
-    expect(sh(`${orcadNodeSlotRuntimeCommand(host, slotDir)}echo "$orcad_runtime"`)).toBe(
+    expect(sh(`${lanydNodeSlotRuntimeCommand(host, slotDir)}echo "$lanyd_runtime"`)).toBe(
       join(runtimeDir, 'bin', 'node')
     )
   })
@@ -143,7 +143,7 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
       target: 'linux-x64-glibc',
       token: 'test'
     })
-    expect(() => sh(install, source)).toThrow('ORCA_NODE_RUNTIME_EXTRACT_FAILED')
+    expect(() => sh(install, source)).toThrow('LANY_NODE_RUNTIME_EXTRACT_FAILED')
     expect(readdirSync(join(root, 'runtimes'))).toEqual([])
   })
 
@@ -199,13 +199,13 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
   it.skipIf(process.platform !== 'linux')(
     'promotes a bundled Node runtime and checks its digest and version on reuse',
     async () => {
-      const root = mkdtempSync(join(tmpdir(), 'orca-bundled-node-'))
+      const root = mkdtempSync(join(tmpdir(), 'lany-bundled-node-'))
       directories.push(root)
       const executable = join(root, 'bundled-node')
       const body = '#!/bin/sh\necho v24.99.1\n'
       writeFileSync(executable, body, { mode: 0o755 })
       const options = {
-        conn: createLocalOrcadHostTransport(),
+        conn: createLocalLanydHostTransport(),
         host: getRemoteHostPlatform('linux-x64'),
         slotDir: join(root, 'lanyd-0.1.0+111111111111'),
         target: 'linux-x64-glibc',
@@ -214,18 +214,18 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
         expectedNodeSha256: createHash('sha256').update(body).digest('hex'),
         expectedNodeVersion: '24.99.1'
       } as const
-      await expect(ensureRemoteOrcadNodeRuntime(options)).resolves.toMatchObject({
+      await expect(ensureRemoteLanydNodeRuntime(options)).resolves.toMatchObject({
         transfer: 'uploaded'
       })
-      await expect(ensureRemoteOrcadNodeRuntime(options)).resolves.toMatchObject({
+      await expect(ensureRemoteLanydNodeRuntime(options)).resolves.toMatchObject({
         transfer: 'cached'
       })
       await expect(
-        ensureRemoteOrcadNodeRuntime({ ...options, expectedNodeVersion: '24.99.2' })
+        ensureRemoteLanydNodeRuntime({ ...options, expectedNodeVersion: '24.99.2' })
       ).rejects.toThrow()
       await expect(
-        ensureRemoteOrcadNodeRuntime({ ...options, expectedNodeSha256: 'f'.repeat(64) })
-      ).rejects.toThrow('ORCA_NODE_RUNTIME_HASH_MISMATCH')
+        ensureRemoteLanydNodeRuntime({ ...options, expectedNodeSha256: 'f'.repeat(64) })
+      ).rejects.toThrow('LANY_NODE_RUNTIME_HASH_MISMATCH')
       expect(
         existsSync(
           remoteNodeRuntimeDir(options.host, options.slotDir, options.target, 'f'.repeat(64))

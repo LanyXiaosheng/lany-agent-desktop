@@ -1,5 +1,5 @@
 import {
-  canSourceOwnerOpenInOrca,
+  canSourceOwnerOpenInLany,
   type HttpLinkActionDestinations
 } from '@/lib/browser/navigation/http-link-destinations'
 import type { HttpLinkSourceOwner } from '@/lib/browser/navigation/http-link-routing'
@@ -32,25 +32,25 @@ export function getTerminalFileOpenHint(showActions = true): string {
       )
 }
 
-export function getTerminalOrcaFileOpenHint(showActions = true): string {
+export function getTerminalLanyFileOpenHint(showActions = true): string {
   if (isMacPlatform()) {
     return showActions
       ? translate(
-          'auto.components.terminal.pane.linkOpenHints.orcaFileMacActions',
+          'auto.components.terminal.pane.linkOpenHints.lanyFileMacActions',
           'Click for actions or ⌘+click to open in Lany Agent'
         )
       : translate(
-          'auto.components.terminal.pane.linkOpenHints.orcaFileMac',
+          'auto.components.terminal.pane.linkOpenHints.lanyFileMac',
           '⌘+click to open in Lany Agent'
         )
   }
   return showActions
     ? translate(
-        'auto.components.terminal.pane.linkOpenHints.orcaFileOtherActions',
+        'auto.components.terminal.pane.linkOpenHints.lanyFileOtherActions',
         'Click for actions or Ctrl+click to open in Lany Agent'
       )
     : translate(
-        'auto.components.terminal.pane.linkOpenHints.orcaFileOther',
+        'auto.components.terminal.pane.linkOpenHints.lanyFileOther',
         'Ctrl+click to open in Lany Agent'
       )
 }
@@ -61,7 +61,7 @@ export function getTerminalHtmlFileOpenHint(
   showActions = true
 ): string {
   return getTerminalUrlOpenHint({
-    openLinksInApp: destinations.primary === 'orca',
+    openLinksInApp: destinations.primary === 'lany',
     modifierInverts: true,
     showActions
   })
@@ -86,38 +86,38 @@ export function terminalUrlOpenHintOptionsFor(
   sourceOwner?: HttpLinkSourceOwner,
   canOpenOwnedBrowser = false
 ): TerminalUrlOpenHintOptions {
-  const sourceCanOpenInOrca = sourceOwner
-    ? canSourceOwnerOpenInOrca(sourceOwner, canOpenOwnedBrowser)
+  const sourceCanOpenInLany = sourceOwner
+    ? canSourceOwnerOpenInLany(sourceOwner, canOpenOwnedBrowser)
     : !settings?.activeRuntimeEnvironmentId?.trim()
   return {
     openLinksInApp: settings?.openLinksInApp === true,
-    modifierInverts: settings?.openLinksInAppModifierInverts === true && sourceCanOpenInOrca
+    modifierInverts: settings?.openLinksInAppModifierInverts === true && sourceCanOpenInLany
   }
 }
 
 // With inversion, Shift means the other destination; name the resolved one instead of always promising the system browser.
 export function getTerminalUrlOpenHint(options: TerminalUrlOpenHintOptions = {}): string {
-  const invertsToOrca = options.modifierInverts === true && options.openLinksInApp !== true
+  const invertsToLany = options.modifierInverts === true && options.openLinksInApp !== true
   const showActions = options.showActions !== false
-  if (invertsToOrca) {
+  if (invertsToLany) {
     if (isMacPlatform()) {
       return showActions
         ? translate(
-            'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaMacActions',
+            'auto.components.terminal.pane.linkOpenHints.urlInvertLanyMacActions',
             'Click for actions, ⌘+click to open, or ⇧⌘+click to open in Lany Agent'
           )
         : translate(
-            'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaMac',
+            'auto.components.terminal.pane.linkOpenHints.urlInvertLanyMac',
             '⌘+click to open, or ⇧⌘+click to open in Lany Agent'
           )
     }
     return showActions
       ? translate(
-          'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaOtherActions',
+          'auto.components.terminal.pane.linkOpenHints.urlInvertLanyOtherActions',
           'Click for actions, Ctrl+click to open, or Shift+Ctrl+click to open in Lany Agent'
         )
       : translate(
-          'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaOther',
+          'auto.components.terminal.pane.linkOpenHints.urlInvertLanyOther',
           'Ctrl+click to open, or Shift+Ctrl+click to open in Lany Agent'
         )
   }
@@ -156,14 +156,14 @@ export function getTerminalUrlSystemBrowserHint(): string {
 }
 
 // Invert the hint too when plain click already opens the system browser.
-export function getTerminalUrlOrcaBrowserHint(): string {
+export function getTerminalUrlLanyBrowserHint(): string {
   return isMacPlatform()
     ? translate(
-        'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyMac',
+        'auto.components.terminal.pane.linkOpenHints.urlLanyOnlyMac',
         '⇧⌘+click to open in Lany Agent'
       )
     : translate(
-        'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyOther',
+        'auto.components.terminal.pane.linkOpenHints.urlLanyOnlyOther',
         'Shift+Ctrl+click to open in Lany Agent'
       )
 }

@@ -1,21 +1,21 @@
-import type { OrcaCloudCapabilities } from './lany-cloud-capabilities'
+import type { LanyCloudCapabilities } from './lany-cloud-capabilities'
 import type {
-  OrcaCloudOrgSummary,
-  OrcaProfileAuthState,
-  OrcaProfileAuthStatus,
-  OrcaProfileCloudSummary
+  LanyCloudOrgSummary,
+  LanyProfileAuthState,
+  LanyProfileAuthStatus,
+  LanyProfileCloudSummary
 } from './lany-profiles'
 import {
   DEFAULT_MANAGED_OFFLINE_GRACE_HOURS,
-  type OrcaManagedAuthGateState,
-  type OrcaManagedPolicyLoadState
+  type LanyManagedAuthGateState,
+  type LanyManagedPolicyLoadState
 } from './lany-managed-policy'
 
 export const MAX_CLOCK_ROLLBACK_TOLERANCE_MS = 5 * 60 * 1000
 
 /** True if the user holds membership in at least one allowed organization (even if not yet active). */
 export function hasAllowedOrgMembership(
-  organizations: readonly OrcaCloudOrgSummary[] | undefined,
+  organizations: readonly LanyCloudOrgSummary[] | undefined,
   activeOrgId: string | undefined,
   allowedOrgIds: readonly string[] | undefined
 ): boolean {
@@ -31,7 +31,7 @@ export function hasAllowedOrgMembership(
 
 /** True only when an allowed organization is actively selected and governing the session. */
 export function sessionMatchesAllowedOrgs(
-  organizations: readonly OrcaCloudOrgSummary[] | undefined,
+  organizations: readonly LanyCloudOrgSummary[] | undefined,
   activeOrgId: string | undefined,
   allowedOrgIds: readonly string[] | undefined
 ): boolean {
@@ -52,7 +52,7 @@ export function sessionMatchesAllowedOrgs(
 }
 
 export function findPreferredAllowedOrgId(
-  organizations: readonly OrcaCloudOrgSummary[] | undefined,
+  organizations: readonly LanyCloudOrgSummary[] | undefined,
   activeOrgId: string | undefined,
   allowedOrgIds: readonly string[] | undefined
 ): string | undefined {
@@ -67,15 +67,15 @@ export function findPreferredAllowedOrgId(
 }
 
 export function evaluateManagedAuthGate(
-  loadState: OrcaManagedPolicyLoadState,
+  loadState: LanyManagedPolicyLoadState,
   auth: {
-    state: OrcaProfileAuthState
-    cloud?: OrcaProfileCloudSummary
-    organizations?: OrcaCloudOrgSummary[]
-    capabilities?: OrcaCloudCapabilities
+    state: LanyProfileAuthState
+    cloud?: LanyProfileCloudSummary
+    organizations?: LanyCloudOrgSummary[]
+    capabilities?: LanyCloudCapabilities
   },
   now = Date.now()
-): OrcaManagedAuthGateState | undefined {
+): LanyManagedAuthGateState | undefined {
   if (loadState.status === 'none') {
     return undefined
   }
@@ -130,6 +130,6 @@ export function evaluateManagedAuthGate(
   return { ...base, blocked: false }
 }
 
-export function isManagedAuthBlocked(auth: OrcaProfileAuthStatus | null | undefined): boolean {
+export function isManagedAuthBlocked(auth: LanyProfileAuthStatus | null | undefined): boolean {
   return auth?.managedGate?.blocked === true
 }

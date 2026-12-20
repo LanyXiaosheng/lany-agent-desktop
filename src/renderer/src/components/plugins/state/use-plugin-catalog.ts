@@ -11,8 +11,8 @@ import { PluginPreviewCache } from './plugin-preview-cache'
 import { requestPluginInstallCounts } from '@/store/plugins/installation/plugin-install-counts'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
-  getOrcaCloudTeamCapabilities,
-  ORCA_CLOUD_TEAM_POLICY_FLAGS as flags
+  getLanyCloudTeamCapabilities,
+  LANY_CLOUD_TEAM_POLICY_FLAGS as flags
 } from '../../../../../shared/lany-profiles/lany-cloud-team-policy'
 
 /** A plugin page's manifest read; a failure means nothing is known, not "nothing needed". */
@@ -62,8 +62,8 @@ export function usePluginCatalog({
   const mountedRef = useRef(false)
   const requestRef = useRef(0)
   const [previewCache] = useState(createPluginPagePreviewCache)
-  const teamCapabilities = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)
+  const teamCapabilities = useAppStoreKey('lanyProfileAuthStatus', (lanyProfileAuthStatus) =>
+    getLanyCloudTeamCapabilities(lanyProfileAuthStatus)
   )
   const catalogPolicy = useMemo(() => {
     const policy = teamCapabilities?.teamPolicy

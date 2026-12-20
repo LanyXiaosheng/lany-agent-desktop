@@ -51,7 +51,7 @@ const refused = (
 
 const LONG = 'lany-cli-orchestration-and-worktree-handoff'
 const REVIEW_BACKUP =
-  '/Users/sam/.agents/.lany-skill-backups/orca-review-2026-11-24T10-00-00-000Z-1'
+  '/Users/sam/.agents/.lany-skill-backups/lany-review-2026-11-24T10-00-00-000Z-1'
 const FORMER_ROOT_COPY = `/Users/sam/.gemini/skills/.${LONG}.lany-old-0c6e2f19-91aa-4d0b-8f3e-5a2b7c9d1e44`
 const linked = (name: string): BundledSkillOpOutcome => ({
   path: `/Users/sam/.claude/skills/${name}`,
@@ -59,7 +59,7 @@ const linked = (name: string): BundledSkillOpOutcome => ({
   status: 'done'
 })
 
-const NARROW_ROWS: ReadonlySet<string> = new Set(['lany-cli', 'electron', 'orca-review', LONG])
+const NARROW_ROWS: ReadonlySet<string> = new Set(['lany-cli', 'electron', 'lany-review', LONG])
 
 function Rows({
   backup,
@@ -98,11 +98,11 @@ function Rows({
           ],
           backup
         )}
-      {show('orca-plan') &&
+      {show('lany-plan') &&
         row(
-          'orca-plan',
+          'lany-plan',
           [
-            refused('orca-plan', 'moved-aside', `${SKILLS}/.orca-planner.lany-old-5c09b7d2`, {
+            refused('lany-plan', 'moved-aside', `${SKILLS}/.lany-planner.lany-old-5c09b7d2`, {
               kind: 'keep',
               currentConfirmed: true
             })
@@ -137,11 +137,11 @@ function Rows({
           ],
           backup
         )}
-      {show('orca-review') &&
+      {show('lany-review') &&
         row(
-          'orca-review',
+          'lany-review',
           [
-            refused('orca-review', 'moved-aside', `${SKILLS}/.orca-review.lany-old-2e8f`, {
+            refused('lany-review', 'moved-aside', `${SKILLS}/.lany-review.lany-old-2e8f`, {
               kind: 'update',
               contentApplied: true,
               backupPath: REVIEW_BACKUP,

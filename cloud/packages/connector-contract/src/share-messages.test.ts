@@ -15,7 +15,7 @@ import {
 const hello = {
   v: 1,
   contract: 1,
-  orcaVersion: '1.4.230',
+  lanyVersion: '1.4.230',
   platform: 'darwin',
   runtime: 'desktop',
   hostName: 'mac',
@@ -71,26 +71,26 @@ describe('bot shares contract', () => {
     const invite = (email: string) =>
       ConnectorHelloRequestSchema.safeParse({ ...hello, bots: [{ ...bot, sharedWith: [{ shareId: 's1', email }] }] })
         .success
-    expect(invite('alice@stably.ai')).toBe(true)
-    expect(invite('Alice@stably.ai')).toBe(false)
-    expect(invite(' alice@stably.ai')).toBe(false)
+    expect(invite('alice@lanyxiaosheng.com')).toBe(true)
+    expect(invite('Alice@lanyxiaosheng.com')).toBe(false)
+    expect(invite(' alice@lanyxiaosheng.com')).toBe(false)
     for (const malformed of ['a@@b.co', '@ab.co', 'ab@']) {
       expect(invite(malformed)).toBe(false)
     }
   })
 
-  it('never reads orca as a place: no workspace rows, no rules, only share deliveries on it', () => {
+  it('never reads lany as a place: no workspace rows, no rules, only share deliveries on it', () => {
     const parsed = ConnectorHelloRequestSchema.parse({
       ...hello,
-      bots: [{ ...bot, sharedAppWorkspaces: [{ source: 'orca', workspaceId: 'w', members: [] }] }]
+      bots: [{ ...bot, sharedAppWorkspaces: [{ source: 'lany', workspaceId: 'w', members: [] }] }]
     })
     expect(parsed.bots?.[0]?.sharedAppWorkspaces).toEqual([])
-    const rule = { id: 't1', automationId: 'a1', botId: 'bot-1', source: 'orca', event: 'x', graceMinutes: 60 }
+    const rule = { id: 't1', automationId: 'a1', botId: 'bot-1', source: 'lany', event: 'x', graceMinutes: 60 }
     expect(ConnectorHelloRequestSchema.parse({ ...hello, triggers: [rule] }).triggers).toEqual([])
 
     const base = { deliveryId: 'd1', seq: 1, expiresAt: 1, shareId: 's1', botId: 'bot-1' }
-    const resolved = { ...base, kind: 'share_resolved', email: 'alice@stably.ai', accountId: 'acct-1' }
-    const onShare = { source: 'orca', externalId: 's1' }
+    const resolved = { ...base, kind: 'share_resolved', email: 'alice@lanyxiaosheng.com', accountId: 'acct-1' }
+    const onShare = { source: 'lany', externalId: 's1' }
     expect(ConnectorDeliverySchema.safeParse({ ...resolved, conversation: onShare }).success).toBe(true)
     // Another share's queue would let it pass that share's accept.
     expect(
@@ -125,7 +125,7 @@ describe('bot shares contract', () => {
       botId: 'bot-1',
       accountId: 'acct-1'
     }
-    const onShare = { source: 'orca', externalId: 's1' }
+    const onShare = { source: 'lany', externalId: 's1' }
     expect(ConnectorDeliverySchema.safeParse({ ...declined, conversation: onShare }).success).toBe(true)
     expect(
       ConnectorDeliverySchema.safeParse({ ...declined, conversation: { ...onShare, externalId: 's2' } }).success

@@ -104,7 +104,7 @@ export const ORCHESTRATION_ASK_METHODS = [
           {
             address: from,
             paneKey: paneKey ?? null,
-            orcaSessionId: orchestrationCaller?.orcaSessionId ?? null,
+            lanySessionId: orchestrationCaller?.lanySessionId ?? null,
             // A restart-reissued reporter proves its process by the same recovered incarnation.
             processIncarnation: () => reporter.processIncarnation() ?? undefined
           },

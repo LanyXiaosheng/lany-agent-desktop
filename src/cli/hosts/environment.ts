@@ -184,7 +184,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
 
 /** Each paired machine's own WSL hosts, dialed in parallel; reads only their catalogs. */
 async function listRelayedWslHostsForCli(
-  paired: readonly { id: string; name: string; source?: string; orcadDeployment?: unknown }[]
+  paired: readonly { id: string; name: string; source?: string; lanydDeployment?: unknown }[]
 ) {
   if (paired.length === 0) {
     return { hosts: [], unknown: [] }

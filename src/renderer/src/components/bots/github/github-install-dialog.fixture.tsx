@@ -4,19 +4,19 @@ import type { ConnectorGitHubInstallation } from '../../../../../shared/connecto
 import {
   Setup,
   clickAddRepositories,
-  inOrcaStore,
+  inLanyStore,
   marketing,
   settle,
   setGitHubInstallations,
-  stablyai,
+  LanyXiaosheng,
   stubGitHub
 } from './github-setup-dialog.test-fixture'
 
 // What GitHub's install page saved: a repository on the first install, and a new organization.
 const afterGitHub: ConnectorGitHubInstallation[] = [
   {
-    ...stablyai,
-    repositories: [...(stablyai.repositories ?? []), { fullName: 'stablyai/handbook' }]
+    ...LanyXiaosheng,
+    repositories: [...(LanyXiaosheng.repositories ?? []), { fullName: 'LanyXiaosheng/handbook' }]
   },
   {
     installationId: '2',
@@ -62,7 +62,7 @@ function Scene({ chatWidth = 300 }: { chatWidth?: number }): React.JSX.Element {
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="border-b border-border px-3 py-2.5 text-xs text-muted-foreground">
-            github.com/organizations/stablyai/settings/installations
+            github.com/organizations/LanyXiaosheng/settings/installations
           </div>
           <div className="grid flex-1 place-items-center text-sm text-muted-foreground">
             GitHub&apos;s install page (Lany Agent browser pane)
@@ -79,7 +79,7 @@ function Scene({ chatWidth = 300 }: { chatWidth?: number }): React.JSX.Element {
 
 export const before = defineFixture({
   width: 1100,
-  store: inOrcaStore,
+  store: inLanyStore,
   setup: () => stubGitHub(),
   render: () => <Scene />
 })
@@ -99,9 +99,9 @@ export const done = defineFixture({
       with: [
         {
           installationId: '1',
-          accountLogin: 'stablyai',
-          repositories: ['orca', 'website', 'handbook', 'api', 'plugins', 'devex', 'widgets'].map(
-            (name) => ({ fullName: `stablyai/${name}` })
+          accountLogin: 'LanyXiaosheng',
+          repositories: ['lany', 'website', 'handbook', 'api', 'plugins', 'devex', 'widgets'].map(
+            (name) => ({ fullName: `LanyXiaosheng/${name}` })
           )
         }
       ]
@@ -110,18 +110,18 @@ export const done = defineFixture({
 })
 
 // GitHub's page opened in Lany Agent's browser: setup minimized to the pill by itself.
-export const inOrcaMinimized = defineFixture({
+export const inLanyMinimized = defineFixture({
   width: 1100,
-  store: inOrcaStore,
+  store: inLanyStore,
   setup: () => stubGitHub(),
   render: () => <Scene />,
   interact: () => clickAddRepositories()
 })
 
 // GitHub reported the save: the pill says what was added, before it expands.
-export const inOrcaDone = defineFixture({
+export const inLanyDone = defineFixture({
   width: 1100,
-  store: inOrcaStore,
+  store: inLanyStore,
   setup: () => stubGitHub(),
   render: () => <Scene />,
   interact: async () => {
@@ -133,9 +133,9 @@ export const inOrcaDone = defineFixture({
 })
 
 // Then the dialog opens again on the new repositories.
-export const inOrcaExpanded = defineFixture({
+export const inLanyExpanded = defineFixture({
   width: 1100,
-  store: inOrcaStore,
+  store: inLanyStore,
   setup: () => stubGitHub(),
   render: () => <Scene />,
   interact: async () => {

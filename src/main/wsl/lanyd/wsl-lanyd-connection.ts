@@ -1,13 +1,13 @@
 /** One in-memory connection per distro: C4 launch, C5 stdio bridge and loopback-rewritten pairing. Rebind when lanyd moves ports; C7 persists onChange results. */
 import type {
-  WslOrcadConnection,
-  WslOrcadConnectionDependencies
+  WslLanydConnection,
+  WslLanydConnectionDependencies
 } from './wsl-lanyd-connection-types'
 import {
   assertWslDistroMayStart,
   isQuietConnectFailure,
-  WslOrcadConnectionSupersededError,
-  WslOrcadLaunchDeferredError,
+  WslLanydConnectionSupersededError,
+  WslLanydLaunchDeferredError,
   joinUnlessRefused
 } from './wsl-lanyd-connection-errors'
 import type { WslHostUpdateIntent } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
@@ -18,19 +18,19 @@ import type { StartedPortForward } from '../../ssh/port-forwarding/ssh-port-forw
 import {
   wslConnectFailedStatus,
   wslAddProgressReporter,
-  type WslOrcadConnectionStatus
+  type WslLanydConnectionStatus
 } from './wsl-lanyd-connection-status'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
-import { defaultWslOrcadEnvironmentId, deployAndLaunchWslOrcad } from './wsl-lanyd-deploy'
-import type { WslOrcadLaunch } from './wsl-lanyd-launch-contract'
-import { createWslOrcadHostTransport } from './wsl-lanyd-host-transport'
-import { resolveWslOrcadPairing } from './wsl-lanyd-pairing-identity'
+import { defaultWslLanydEnvironmentId, deployAndLaunchWslLanyd } from './wsl-lanyd-deploy'
+import type { WslLanydLaunch } from './wsl-lanyd-launch-contract'
+import { createWslLanydHostTransport } from './wsl-lanyd-host-transport'
+import { resolveWslLanydPairing } from './wsl-lanyd-pairing-identity'
 import * as pairing from './wsl-lanyd-connect-pairing'
-import { trackWslOrcadHostEnvironment } from './wsl-lanyd-host-environments'
-import { listenWslOrcadStdioBridgeOnPreferredPort } from './wsl-lanyd-stdio-bridge'
+import { trackWslLanydHostEnvironment } from './wsl-lanyd-host-environments'
+import { listenWslLanydStdioBridgeOnPreferredPort } from './wsl-lanyd-stdio-bridge'
 import { wslConnectDeploySpawns } from './wsl-lanyd-connect-stop-fence'
 
-export type WslOrcadConnectOptions = pairing.WslConnectPairingOptions & {
+export type WslLanydConnectOptions = pairing.WslConnectPairingOptions & {
   environmentId?: string
   label?: string
   /** Rebinds a port a persisted pairing offer already names; 0 or absent picks a free one. */
@@ -38,32 +38,32 @@ export type WslOrcadConnectOptions = pairing.WslConnectPairingOptions & {
   intent?: WslHostUpdateIntent
   signal?: AbortSignal
   /** What `onChange` reports while this connect runs and once it is ready (liveness recovery). */
-  status?: WslOrcadConnectStatus
+  status?: WslLanydConnectStatus
   /** E9 no-boot reconnect: refuse unless this confirms the distro runs, right before any spawn. */
   requireRunning?: (distro: string) => Promise<boolean>
 }
 
-type WslOrcadConnectStatus = { pending: WslOrcadConnectionStatus; ready: WslOrcadConnectionStatus }
+type WslLanydConnectStatus = { pending: WslLanydConnectionStatus; ready: WslLanydConnectionStatus }
 
-const CONNECTING: WslOrcadConnectionStatus = { state: 'connecting' }
-const READY: WslOrcadConnectionStatus = { state: 'ready', census: null }
+const CONNECTING: WslLanydConnectionStatus = { state: 'connecting' }
+const READY: WslLanydConnectionStatus = { state: 'ready', census: null }
 
-type ActiveWslOrcadConnection = {
-  connection: WslOrcadConnection
+type ActiveWslLanydConnection = {
+  connection: WslLanydConnection
   forward: StartedPortForward
 }
 
-type InFlightWslOrcadConnect = { promise: Promise<WslOrcadConnection>; noBoot: boolean }
+type InFlightWslLanydConnect = { promise: Promise<WslLanydConnection>; noBoot: boolean }
 
-export class WslOrcadConnectionManager {
-  private readonly active = new Map<string, ActiveWslOrcadConnection>()
-  private readonly inFlight = new Map<string, InFlightWslOrcadConnect>()
+export class WslLanydConnectionManager {
+  private readonly active = new Map<string, ActiveWslLanydConnection>()
+  private readonly inFlight = new Map<string, InFlightWslLanydConnect>()
   private readonly generations = new Map<string, number>()
 
-  constructor(private readonly dependencies: WslOrcadConnectionDependencies = {}) {}
+  constructor(private readonly dependencies: WslLanydConnectionDependencies = {}) {}
 
   /** Joins a connect already running for this distro rather than racing a second bridge. */
-  ensure(distro: string, options: WslOrcadConnectOptions = {}): Promise<WslOrcadConnection> {
+  ensure(distro: string, options: WslLanydConnectOptions = {}): Promise<WslLanydConnection> {
     const name = distro.trim()
     if (!name) {
       return Promise.reject(new Error('A WSL distro name is required'))
@@ -81,7 +81,7 @@ export class WslOrcadConnectionManager {
         .catch(() => {})
         .then(() => {
           if (this.generation(key) !== generation) {
-            throw new WslOrcadConnectionSupersededError(name)
+            throw new WslLanydConnectionSupersededError(name)
           }
           return this.ensure(distro, options)
         })
@@ -96,13 +96,13 @@ export class WslOrcadConnectionManager {
     const operation = this.connect(name, key, options, status).catch((error: unknown) => {
       // Liveness owns reconnect status; superseded and no-boot-refused connects publish nothing.
       if (!options.status && !isQuietConnectFailure(error)) {
-        const deferral = error instanceof WslOrcadLaunchDeferredError ? error.launch : null
+        const deferral = error instanceof WslLanydLaunchDeferredError ? error.launch : null
         const failed = wslConnectFailedStatus(errorMessage(error), deferral)
         this.dependencies.onChange?.(name, this.get(name), failed)
       }
       throw error
     })
-    const tracked: Promise<WslOrcadConnection> = operation.finally(() => {
+    const tracked: Promise<WslLanydConnection> = operation.finally(() => {
       if (this.inFlight.get(key)?.promise === tracked) {
         this.inFlight.delete(key)
       }
@@ -120,7 +120,7 @@ export class WslOrcadConnectionManager {
     )
   }
 
-  get(distro: string): WslOrcadConnection | null {
+  get(distro: string): WslLanydConnection | null {
     return this.active.get(wslDistroHolderKey(distro))?.connection ?? null
   }
 
@@ -130,11 +130,11 @@ export class WslOrcadConnectionManager {
   }
 
   /** Liveness reports a status change for a distro, with whatever connection it has now. */
-  publish(distro: string, status: WslOrcadConnectionStatus): void {
+  publish(distro: string, status: WslLanydConnectionStatus): void {
     this.dependencies.onChange?.(distro, this.get(distro), status)
   }
 
-  list(): WslOrcadConnection[] {
+  list(): WslLanydConnection[] {
     return [...this.active.values()].map((entry) => entry.connection)
   }
 
@@ -163,12 +163,12 @@ export class WslOrcadConnectionManager {
   }
 
   /** Retires one bridge; unlike close, a connect queued behind it still runs. */
-  private async drop(key: string, entry: ActiveWslOrcadConnection): Promise<void> {
+  private async drop(key: string, entry: ActiveWslLanydConnection): Promise<void> {
     if (this.active.get(key) === entry) {
       this.active.delete(key)
     }
     await entry.forward.close()
-    trackWslOrcadHostEnvironment(entry.connection, null)
+    trackWslLanydHostEnvironment(entry.connection, null)
   }
 
   async dispose(): Promise<void> {
@@ -183,21 +183,21 @@ export class WslOrcadConnectionManager {
   private async connect(
     distro: string,
     key: string,
-    options: WslOrcadConnectOptions,
-    status: WslOrcadConnectStatus
-  ): Promise<WslOrcadConnection> {
+    options: WslLanydConnectOptions,
+    status: WslLanydConnectStatus
+  ): Promise<WslLanydConnection> {
     // Taken before any await, so a close during the running-list read still supersedes this.
     const generation = this.generation(key)
     const stillCurrent = (): boolean => this.generation(key) === generation
     await assertWslDistroMayStart(distro, options.requireRunning, stillCurrent)
-    const environmentId = options.environmentId ?? defaultWslOrcadEnvironmentId(distro)
+    const environmentId = options.environmentId ?? defaultWslLanydEnvironmentId(distro)
     const label = options.label ?? distro
     const target = { kind: 'wsl', id: environmentId, distro, label } as const
     const transport =
-      this.dependencies.createTransport?.(target) ?? createWslOrcadHostTransport({ target })
+      this.dependencies.createTransport?.(target) ?? createWslLanydHostTransport({ target })
     const spawns = wslConnectDeploySpawns(distro, transport, this.dependencies, options)
     // Relaunch stopped lanyd on each connect so distro restarts recover.
-    const launch = await (this.dependencies.deployAndLaunch ?? deployAndLaunchWslOrcad)(distro, {
+    const launch = await (this.dependencies.deployAndLaunch ?? deployAndLaunchWslLanyd)(distro, {
       environmentId,
       label,
       intent: options.intent,
@@ -213,10 +213,10 @@ export class WslOrcadConnectionManager {
       ...spawns.options
     }).finally(spawns.dispose)
     if (launch.outcome === 'deferred') {
-      throw new WslOrcadLaunchDeferredError(launch)
+      throw new WslLanydLaunchDeferredError(launch)
     }
     if (this.generation(key) !== generation) {
-      throw new WslOrcadConnectionSupersededError(distro)
+      throw new WslLanydConnectionSupersededError(distro)
     }
     const current = this.active.get(key)
     const enrolled = () => this.enrolledOffer(key, environmentId)
@@ -230,7 +230,7 @@ export class WslOrcadConnectionManager {
       current.connection.remotePort === launch.port &&
       current.connection.environmentId === environmentId
     ) {
-      const pairingOffer = await resolveWslOrcadPairing(
+      const pairingOffer = await resolveWslLanydPairing(
         launch,
         current.connection.localPort,
         paired,
@@ -242,7 +242,7 @@ export class WslOrcadConnectionManager {
         throw error
       })
       if (this.generation(key) !== generation) {
-        throw new WslOrcadConnectionSupersededError(distro)
+        throw new WslLanydConnectionSupersededError(distro)
       }
       return this.refreshOffer(
         key,
@@ -262,7 +262,7 @@ export class WslOrcadConnectionManager {
       await this.drop(key, current)
       this.dependencies.onChange?.(distro, null, status.pending)
     }
-    const forward = await listenWslOrcadStdioBridgeOnPreferredPort(
+    const forward = await listenWslLanydStdioBridgeOnPreferredPort(
       transport,
       {
         environmentId,
@@ -275,9 +275,9 @@ export class WslOrcadConnectionManager {
     )
     try {
       if (this.generation(key) !== generation) {
-        throw new WslOrcadConnectionSupersededError(distro)
+        throw new WslLanydConnectionSupersededError(distro)
       }
-      const pairingOffer = await resolveWslOrcadPairing(
+      const pairingOffer = await resolveWslLanydPairing(
         launch,
         forward.entry.localPort,
         paired,
@@ -285,9 +285,9 @@ export class WslOrcadConnectionManager {
         recovery
       )
       if (this.generation(key) !== generation) {
-        throw new WslOrcadConnectionSupersededError(distro)
+        throw new WslLanydConnectionSupersededError(distro)
       }
-      const entry: ActiveWslOrcadConnection = {
+      const entry: ActiveWslLanydConnection = {
         forward,
         connection: {
           distro,
@@ -304,7 +304,7 @@ export class WslOrcadConnectionManager {
         }
       }
       this.active.set(key, entry)
-      trackWslOrcadHostEnvironment(entry.connection, entry.connection)
+      trackWslLanydHostEnvironment(entry.connection, entry.connection)
       this.dependencies.onChange?.(distro, entry.connection, status.ready)
       return entry.connection
     } catch (error) {
@@ -315,12 +315,12 @@ export class WslOrcadConnectionManager {
 
   private refreshOffer(
     key: string,
-    entry: ActiveWslOrcadConnection,
-    launch: Extract<WslOrcadLaunch, { outcome: 'ready' }>,
+    entry: ActiveWslLanydConnection,
+    launch: Extract<WslLanydLaunch, { outcome: 'ready' }>,
     pairingOffer: string,
     /** Reported even when nothing changed; null stays quiet then. */
-    announce: WslOrcadConnectionStatus | null
-  ): WslOrcadConnection {
+    announce: WslLanydConnectionStatus | null
+  ): WslLanydConnection {
     const deferredUpdate = launch.deferredUpdate ?? null
     const changed =
       pairingOffer !== entry.connection.pairingOffer ||
@@ -332,14 +332,14 @@ export class WslOrcadConnectionManager {
       entry.connection = { ...entry.connection, pairingOffer, fullVersion, pid, deferredUpdate }
       this.active.set(key, entry)
     }
-    trackWslOrcadHostEnvironment(entry.connection, entry.connection)
+    trackWslLanydHostEnvironment(entry.connection, entry.connection)
     if (changed || announce) {
       this.dependencies.onChange?.(entry.connection.distro, entry.connection, announce ?? READY)
     }
     return entry.connection
   }
 
-  private async closeEntry(key: string, entry: ActiveWslOrcadConnection): Promise<void> {
+  private async closeEntry(key: string, entry: ActiveWslLanydConnection): Promise<void> {
     if (this.active.get(key) === entry) {
       await this.close(key)
     }

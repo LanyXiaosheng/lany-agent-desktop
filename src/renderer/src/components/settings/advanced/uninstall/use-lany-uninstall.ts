@@ -1,45 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import {
-  ORCA_UNINSTALL_STEPS,
-  type OrcaUninstallFinishAction,
-  type OrcaUninstallPlan,
-  type OrcaUninstallRunStepArgs,
-  type OrcaUninstallStep
+  LANY_UNINSTALL_STEPS,
+  type LanyUninstallFinishAction,
+  type LanyUninstallPlan,
+  type LanyUninstallRunStepArgs,
+  type LanyUninstallStep
 } from '../../../../../../shared/uninstall/lany-uninstall-types'
 import {
-  getOrcaUninstallStepStates,
-  markOrcaUninstallStepFailed
+  getLanyUninstallStepStates,
+  markLanyUninstallStepFailed
 } from '../../../../../../shared/uninstall/lany-uninstall-steps'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { translate } from '@/i18n/i18n'
-import { mergeOrcaUninstallStepResult } from './lany-uninstall-plan-state'
+import { mergeLanyUninstallStepResult } from './lany-uninstall-plan-state'
 
-export type OrcaUninstallPhase = 'idle' | 'reconfirm' | 'running' | 'done'
+export type LanyUninstallPhase = 'idle' | 'reconfirm' | 'running' | 'done'
 
-function reviewPhase(plan: OrcaUninstallPlan): OrcaUninstallPhase {
-  const hasResults = ORCA_UNINSTALL_STEPS.some((step) =>
-    getOrcaUninstallStepStates(plan, step).some(
+function reviewPhase(plan: LanyUninstallPlan): LanyUninstallPhase {
+  const hasResults = LANY_UNINSTALL_STEPS.some((step) =>
+    getLanyUninstallStepStates(plan, step).some(
       (state) => state === 'removed' || state === 'error' || state === 'kept-shared'
     )
   )
   return hasResults ? 'reconfirm' : 'idle'
 }
 
-export type OrcaUninstallModel = {
-  plan: OrcaUninstallPlan | null
+export type LanyUninstallModel = {
+  plan: LanyUninstallPlan | null
   loadFailed: boolean
-  phase: OrcaUninstallPhase
-  runningStep: OrcaUninstallStep | null
+  phase: LanyUninstallPhase
+  runningStep: LanyUninstallStep | null
   /** `step` or `step:id` keys with a retry in flight. */
   retrying: ReadonlySet<string>
   start: () => void
-  retry: (args: OrcaUninstallRunStepArgs) => void
+  retry: (args: LanyUninstallRunStepArgs) => void
   reload: () => void
-  finish: (action: OrcaUninstallFinishAction) => void
+  finish: (action: LanyUninstallFinishAction) => void
 }
 
-export function orcaUninstallRetryKey(step: OrcaUninstallStep, id?: string): string {
+export function lanyUninstallRetryKey(step: LanyUninstallStep, id?: string): string {
   return id ? `${step}:${id}` : step
 }
 
@@ -47,23 +47,23 @@ const failureDetail = (): string =>
   translate('settings.uninstall.stepFailed', 'Lany Agent could not finish this step.')
 
 /** Main owns cleanup through Settings unmounts. This view observes progress and submits retries. */
-export function useOrcaUninstall(): OrcaUninstallModel {
+export function useLanyUninstall(): LanyUninstallModel {
   const mountedRef = useMountedRef()
-  const [plan, setPlan] = useState<OrcaUninstallPlan | null>(null)
+  const [plan, setPlan] = useState<LanyUninstallPlan | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
-  const [phase, setPhase] = useState<OrcaUninstallPhase>('idle')
-  const [runningStep, setRunningStep] = useState<OrcaUninstallStep | null>(null)
+  const [phase, setPhase] = useState<LanyUninstallPhase>('idle')
+  const [runningStep, setRunningStep] = useState<LanyUninstallStep | null>(null)
   const [retrying, setRetrying] = useState<ReadonlySet<string>>(() => new Set())
   const loadGeneration = useRef(0)
-  const planRef = useRef<OrcaUninstallPlan | null>(null)
+  const planRef = useRef<LanyUninstallPlan | null>(null)
 
-  const applyPlan = useCallback((next: OrcaUninstallPlan): void => {
+  const applyPlan = useCallback((next: LanyUninstallPlan): void => {
     planRef.current = next
     setPlan(next)
   }, [])
 
   const review = useCallback(
-    (next: OrcaUninstallPlan) => {
+    (next: LanyUninstallPlan) => {
       applyPlan(next)
       setRunningStep(null)
       setRetrying(new Set())
@@ -81,7 +81,7 @@ export function useOrcaUninstall(): OrcaUninstallModel {
   const reload = useCallback((): void => {
     const generation = ++loadGeneration.current
     setLoadFailed(false)
-    window.api.orcaUninstall.getPlan().then(
+    window.api.lanyUninstall.getPlan().then(
       (next) => {
         if (mountedRef.current && generation === loadGeneration.current) {
           applyPlan(next)
@@ -109,9 +109,9 @@ export function useOrcaUninstall(): OrcaUninstallModel {
     loadGeneration.current += 1
     setPhase('running')
     void (async () => {
-      let committed: Awaited<ReturnType<typeof window.api.orcaUninstall.commitPlan>>
+      let committed: Awaited<ReturnType<typeof window.api.lanyUninstall.commitPlan>>
       try {
-        committed = await window.api.orcaUninstall.commitPlan(planId, (next, step) => {
+        committed = await window.api.lanyUninstall.commitPlan(planId, (next, step) => {
           if (mountedRef.current) {
             applyPlan(next)
             setRunningStep(step)
@@ -141,22 +141,22 @@ export function useOrcaUninstall(): OrcaUninstallModel {
   }, [applyPlan, mountedRef, phase, plan, review])
 
   const retry = useCallback(
-    (args: OrcaUninstallRunStepArgs): void => {
+    (args: LanyUninstallRunStepArgs): void => {
       const planId = plan?.planId
       if (!planId || phase !== 'done') {
         return
       }
-      const keys = args.only?.map((id) => orcaUninstallRetryKey(args.step, id)) ?? [
-        orcaUninstallRetryKey(args.step)
+      const keys = args.only?.map((id) => lanyUninstallRetryKey(args.step, id)) ?? [
+        lanyUninstallRetryKey(args.step)
       ]
       setRetrying((prev) => new Set([...prev, ...keys]))
-      const fold = (update: (current: OrcaUninstallPlan) => OrcaUninstallPlan): void => {
+      const fold = (update: (current: LanyUninstallPlan) => LanyUninstallPlan): void => {
         if (mountedRef.current && planRef.current?.planId === planId) {
           // Into the latest plan, since retries can finish out of order.
           applyPlan(update(planRef.current))
         }
       }
-      window.api.orcaUninstall
+      window.api.lanyUninstall
         .runStep({ ...args, planId })
         .then(
           (next) => {
@@ -167,11 +167,11 @@ export function useOrcaUninstall(): OrcaUninstallModel {
               review(next.plan)
               return
             }
-            fold((current) => mergeOrcaUninstallStepResult(current, next.plan, args))
+            fold((current) => mergeLanyUninstallStepResult(current, next.plan, args))
           },
           (error) => {
             console.error(`[uninstall] retry of ${args.step} failed:`, error)
-            fold((current) => markOrcaUninstallStepFailed(current, args, failureDetail()))
+            fold((current) => markLanyUninstallStepFailed(current, args, failureDetail()))
           }
         )
         .finally(() => {
@@ -184,12 +184,12 @@ export function useOrcaUninstall(): OrcaUninstallModel {
   )
 
   const finish = useCallback(
-    (action: OrcaUninstallFinishAction): void => {
+    (action: LanyUninstallFinishAction): void => {
       const planId = plan?.planId
       if (!planId || phase !== 'done') {
         return
       }
-      window.api.orcaUninstall
+      window.api.lanyUninstall
         .finish(action, planId)
         .then((updated) => {
           if (!updated || !mountedRef.current || planRef.current?.planId !== planId) {

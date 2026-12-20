@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { access, constants, mkdir, rm, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import { currentWorkerEntryLayout } from '../../../worker-threads/worker-thread-entry-path'
 import {
   hashMachineIdentityTag,
@@ -193,8 +193,8 @@ async function buildCowStagePath(dstPath: string, stageParentDir?: string): Prom
   const machineTag = hashMachineIdentityTag(await readCowTemplateMachineIdentity())
   const nonce = randomBytes(8).toString('hex')
   const name = machineTag
-    ? `.orca-cow-stage.${process.pid}.${machineTag}.${nonce}`
-    : `.orca-cow-stage.${process.pid}.${nonce}`
+    ? `.lany-cow-stage.${process.pid}.${machineTag}.${nonce}`
+    : `.lany-cow-stage.${process.pid}.${nonce}`
   if (stageParentDir) {
     const ensured = await mkdir(stageParentDir, { recursive: true }).then(
       () => true,

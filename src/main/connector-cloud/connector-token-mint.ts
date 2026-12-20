@@ -3,15 +3,15 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { mainSessionFetch } from '../network/main-session-fetch'
 import { isBackgroundRefreshSuspended } from '../power/system-power-lifecycle'
-import type { OrcaCloudAuthConfig } from '../lany-profiles/cloud-auth/profile-cloud-auth-config'
-import type { OrcaCloudSession } from '../lany-profiles/cloud-session/profile-cloud-session-store'
+import type { LanyCloudAuthConfig } from '../lany-profiles/cloud-auth/profile-cloud-auth-config'
+import type { LanyCloudSession } from '../lany-profiles/cloud-session/profile-cloud-session-store'
 import {
-  readFreshOrcaCloudSession,
+  readFreshLanyCloudSession,
   refreshAfterRejectedAccessToken,
-  runWithFreshOrcaCloudSession
+  runWithFreshLanyCloudSession
 } from '../lany-profiles/cloud-session/profile-cloud-session-refresh'
-import { ensureActiveOrcaProfile } from '../lany-profiles/profile-index-store'
-import type { OrcaCloudWakeToken } from '../lany-profiles/cloud-session/profile-cloud-session-exchange'
+import { ensureActiveLanyProfile } from '../lany-profiles/profile-index-store'
+import type { LanyCloudWakeToken } from '../lany-profiles/cloud-session/profile-cloud-session-exchange'
 import { loadOrCreateHostInstallationId } from '../runtime/hosts/platform-probe/host-descriptor'
 import {
   requestConnector,
@@ -113,21 +113,21 @@ function withServerTime(fetchImpl: typeof globalThis.fetch): {
  * refreshing once on a 401, as the connector's own token mint does; for calls beyond the connector's.
  */
 export function connectorAccountCloudCall(
-  authConfig: OrcaCloudAuthConfig,
+  authConfig: LanyCloudAuthConfig,
   userDataPath: string
 ): <T>(
-  operation: (accessToken: string, apiBaseUrl: string, session: OrcaCloudSession) => Promise<T>
+  operation: (accessToken: string, apiBaseUrl: string, session: LanyCloudSession) => Promise<T>
 ) => Promise<{ status: 'ok'; value: T } | { status: 'reconnect-required' }> {
   return (operation) =>
-    runWithFreshOrcaCloudSession(
+    runWithFreshLanyCloudSession(
       authConfig,
-      ensureActiveOrcaProfile(userDataPath),
+      ensureActiveLanyProfile(userDataPath),
       userDataPath,
       (session) => operation(session.accessToken, authConfig.apiBaseUrl, session)
     )
 }
 
-function wakeTokenOf(session: OrcaCloudSession): OrcaCloudWakeToken | null {
+function wakeTokenOf(session: LanyCloudSession): LanyCloudWakeToken | null {
   const token = session.wakeToken
   return typeof token?.token === 'string' && typeof token.expiresAt === 'number' ? token : null
 }
@@ -135,7 +135,7 @@ function wakeTokenOf(session: OrcaCloudSession): OrcaCloudWakeToken | null {
 /** This host's Lany Agent sign-in as the connector cloud uses it: connector tokens for one account at a
  *  time, and the sign-in's own share-list reads and invite wake. */
 export function desktopConnectorCredentials(
-  authConfig: OrcaCloudAuthConfig,
+  authConfig: LanyCloudAuthConfig,
   userDataPath: string
 ): Pick<ConnectorCloudOptions, 'mintFor' | 'signIn'> {
   // The sign-in's access token (refreshed once on a 401), this install's id, and its wake token.
@@ -156,12 +156,12 @@ export function desktopConnectorCredentials(
 
 /** The account the connector serves, read like the relay's: the active profile's cloud user. */
 export function connectorAccount(userDataPath: string): string | null {
-  return ensureActiveOrcaProfile(userDataPath).profile.cloud?.userId ?? null
+  return ensureActiveLanyProfile(userDataPath).profile.cloud?.userId ?? null
 }
 
 /** That account's name as people see it, as a mirrored Slack post names its author. */
 export function connectorAccountName(userDataPath: string): string {
-  return accountDisplayName(ensureActiveOrcaProfile(userDataPath).profile.cloud)
+  return accountDisplayName(ensureActiveLanyProfile(userDataPath).profile.cloud)
 }
 
 export function accountDisplayName(
@@ -175,7 +175,7 @@ export function accountDisplayName(
  * No answer from the connector-token route ever clears the Lany Agent session: a refusal comes back as is.
  */
 export function desktopConnectorTokenMint(
-  authConfig: OrcaCloudAuthConfig,
+  authConfig: LanyCloudAuthConfig,
   userDataPath: string,
   account: string,
   fetchImpl: typeof globalThis.fetch = mainSessionFetch
@@ -184,17 +184,17 @@ export function desktopConnectorTokenMint(
     if ((options?.background ?? true) && isBackgroundRefreshSuspended()) {
       return UNREADABLE_ANSWER
     }
-    const active = ensureActiveOrcaProfile(userDataPath)
+    const active = ensureActiveLanyProfile(userDataPath)
     if (active.profile.cloud?.userId !== account) {
       return SIGNED_OUT
     }
     try {
       // Only a refresh the auth service itself refuses can sign out here, as for any Lany Agent Cloud call.
-      const fresh = await readFreshOrcaCloudSession(authConfig, active, userDataPath)
+      const fresh = await readFreshLanyCloudSession(authConfig, active, userDataPath)
       if (fresh.status !== 'found') {
         return SIGNED_OUT
       }
-      const mint = (session: OrcaCloudSession) =>
+      const mint = (session: LanyCloudSession) =>
         mintConnectorToken(authConfig, userDataPath, account, fetchImpl, session)
       let answer = await mint(fresh.session)
       let refreshedNow = false
@@ -233,11 +233,11 @@ function sessionMayLiftRefusal(answer: ConnectorResult<ConnectorToken>): boolean
 }
 
 async function mintConnectorToken(
-  authConfig: OrcaCloudAuthConfig,
+  authConfig: LanyCloudAuthConfig,
   userDataPath: string,
   account: string,
   fetchImpl: typeof globalThis.fetch,
-  session: OrcaCloudSession
+  session: LanyCloudSession
 ): Promise<ConnectorResult<ConnectorToken>> {
   // The per-install id the host descriptor already keeps; the cloud keys this machine on it.
   const machineId = await loadOrCreateHostInstallationId(userDataPath)

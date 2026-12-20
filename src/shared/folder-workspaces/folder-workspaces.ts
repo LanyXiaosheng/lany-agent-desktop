@@ -7,7 +7,7 @@ import { isWorkspaceLinkedItemSourceContextMatch } from '../workspace-attachment
 import { normalizeWorkspaceCreatorProvenance } from '../workspace/identity/workspace-creator-provenance'
 import { getWorkspaceAttachments } from '../workspace-attachments/workspace-attachments'
 import { isSmartTier } from '../sidebar-list/sorting/sort-stamps'
-import { normalizeOrcadRetainedMarker } from '../remote-runtime/lanyd-lifecycle/lanyd-retained-marker'
+import { normalizeLanydRetainedMarker } from '../remote-runtime/lanyd-lifecycle/lanyd-retained-marker'
 import type { OrchestrationWorkspaceProvenance, WorkspaceBotOwner } from '../worktree/types'
 
 function normalizeWorkspaceBotOwner(value: unknown): WorkspaceBotOwner | undefined {
@@ -114,7 +114,7 @@ export function normalizeFolderWorkspaces(
     const creatorProvenance = normalizeWorkspaceCreatorProvenance(raw.creatorProvenance)
     const orchestrationProvenance = normalizeOrchestrationProvenance(raw.orchestrationProvenance)
     const botOwner = normalizeWorkspaceBotOwner(raw.botOwner)
-    const orcadRetained = normalizeOrcadRetainedMarker(raw.orcadRetained)
+    const lanydRetained = normalizeLanydRetainedMarker(raw.lanydRetained)
     seen.add(raw.id)
     // Do not persist fetch-time executionHostId: it may name an unowned runtime authority and lacks a generation fence.
     // connectionId is the durable pin main projects from.
@@ -196,7 +196,7 @@ export function normalizeFolderWorkspaces(
       ...(Array.isArray(raw.externalConversations)
         ? { externalConversations: raw.externalConversations }
         : {}),
-      ...(orcadRetained ? { orcadRetained } : {})
+      ...(lanydRetained ? { lanydRetained } : {})
     })
   }
   return workspaces.sort(

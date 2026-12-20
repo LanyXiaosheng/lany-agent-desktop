@@ -16,11 +16,11 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const SOURCES: PluginMarketplaceHostSourceState[] = [
   {
     id: OFFICIAL_ID,
-    source: { kind: 'git', url: 'https://github.com/stablyai/orca-plugins.git', ref: 'main' },
+    source: { kind: 'git', url: 'https://github.com/LanyXiaosheng/lany-plugins.git', ref: 'main' },
     addedAt: 0,
     marketplace: {
       name: 'Lany Agent Official Plugins',
-      owner: 'stablyai',
+      owner: 'LanyXiaosheng',
       resolvedCommit: 'a',
       fetchedAt: 0
     },
@@ -31,13 +31,13 @@ const SOURCES: PluginMarketplaceHostSourceState[] = [
     id: COMMUNITY_ID,
     source: {
       kind: 'git',
-      url: 'https://github.com/stablyai/orca-community-plugins.git',
+      url: 'https://github.com/LanyXiaosheng/lany-community-plugins.git',
       ref: 'main'
     },
     addedAt: 0,
     marketplace: {
       name: 'Lany Agent Community Plugins',
-      owner: 'stablyai',
+      owner: 'LanyXiaosheng',
       resolvedCommit: 'b',
       fetchedAt: 0
     },
@@ -211,7 +211,7 @@ function themeRelease(index: number): PluginMarketplaceHostListing['release'] {
     commit: 'd'.repeat(40),
     contentHash: 'e'.repeat(64),
     execution: 'data',
-    minimumOrca: '1.4.0',
+    minimumLany: '1.4.0',
     themePreview: [
       {
         label: 'Dark',
@@ -245,7 +245,7 @@ function listing(
   return {
     marketplaceSourceId: sourceId,
     marketplaceName: official ? 'Lany Agent Official Plugins' : 'Lany Agent Community Plugins',
-    marketplaceOwner: 'stablyai',
+    marketplaceOwner: 'LanyXiaosheng',
     marketplaceCommit: 'c'.repeat(40),
     pluginKey,
     source: { kind: 'git', url: 'https://github.com/example/plugins.git', ref: 'main' },
@@ -271,19 +271,19 @@ function buildCatalog(): {
   const counts: Record<string, number> = {}
   const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
   for (const [name, description, categories, installs] of OFFICIAL) {
-    const key = `stablyai.orca-${slug(name)}`
+    const key = `lanyxiaosheng.lany-${slug(name)}`
     listings.push(listing(OFFICIAL_ID, key, name, description, categories))
     counts[key] = installs
   }
   OFFICIAL_SYNTAX.forEach((name, index) => {
-    const key = `stablyai.orca-${slug(name)}-syntax`
+    const key = `lanyxiaosheng.lany-${slug(name)}-syntax`
     listings.push(
       listing(OFFICIAL_ID, key, name, `Syntax highlighting for ${name}.`, ['syntax', 'languages'])
     )
     counts[key] = 1400 - index * 90
   })
   OFFICIAL_TERMINAL.forEach((name, index) => {
-    const key = `stablyai.orca-${slug(name)}-terminal`
+    const key = `lanyxiaosheng.lany-${slug(name)}-terminal`
     listings.push(
       listing(OFFICIAL_ID, key, name, `${name} colors for the terminal.`, ['terminal-themes'])
     )

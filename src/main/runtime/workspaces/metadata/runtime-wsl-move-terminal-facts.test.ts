@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import { getDefaultWorkspaceSession } from '../../../../shared/lany-profiles/constants'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import {
@@ -27,7 +27,7 @@ afterEach(() => {
 function relaunchedRuntime(
   listProcesses: () => Promise<{ id: string; cwd: string; title: string }[]>
 ) {
-  folder = mkdtempSync(join(tmpdir(), 'orca-wsl-move-census-'))
+  folder = mkdtempSync(join(tmpdir(), 'lany-wsl-move-census-'))
   const session: WorkspaceSessionState = {
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: {
@@ -54,7 +54,7 @@ function relaunchedRuntime(
     }
   }
   const workspace = storeFolderWorkspace({ id: 'ws', projectGroupId: 'group', folderPath: folder })
-  const runtime = new OrcaRuntimeService(
+  const runtime = new LanyRuntimeService(
     withDurableRuntimeStore(
       partialRuntimeStore({
         getFolderWorkspaces: () => [workspace],
@@ -74,7 +74,7 @@ function relaunchedRuntime(
   return runtime
 }
 
-const livePtyIds = (runtime: OrcaRuntimeService): string[] =>
+const livePtyIds = (runtime: LanyRuntimeService): string[] =>
   runtime.listWslMoveLiveTerminals([WORKSPACE]).map((terminal) => terminal.ptyId)
 
 describe("a WSL move's terminal census", () => {

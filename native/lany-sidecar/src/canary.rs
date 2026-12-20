@@ -127,13 +127,13 @@ pub enum CanaryStart {
 }
 
 impl DeliveryCanary {
-    /// Starts the OS delivery canary if `ORCA_WATCHER_CANARY_DIR` is set and watchable.
+    /// Starts the OS delivery canary if `LANY_WATCHER_CANARY_DIR` is set and watchable.
     /// Distinguishes unconfigured (`Disabled`) from host-failed/broken (`Failed`).
     pub fn start(emitter: NdjsonEmitter) -> CanaryStart {
-        if std::env::var("ORCA_WATCHER_CANARY_STATUS").ok().as_deref() == Some("failed") {
+        if std::env::var("LANY_WATCHER_CANARY_STATUS").ok().as_deref() == Some("failed") {
             return CanaryStart::Failed;
         }
-        let Ok(dir_str) = std::env::var("ORCA_WATCHER_CANARY_DIR") else {
+        let Ok(dir_str) = std::env::var("LANY_WATCHER_CANARY_DIR") else {
             return CanaryStart::Disabled;
         };
         if dir_str.trim().is_empty() {
@@ -214,7 +214,7 @@ impl DeliveryCanary {
             let r_seq = canary_delivery_seq.clone();
             let r_shared = shared.clone();
             let handle = match thread::Builder::new()
-                .name("orca-canary-rx".into())
+                .name("lany-canary-rx".into())
                 .spawn(move || {
                     run_linux_canary_reader(
                         inotify,
@@ -244,7 +244,7 @@ impl DeliveryCanary {
         let p_stop = stop.clone();
         let p_emitter = emitter.clone();
         let probe_handle = match thread::Builder::new()
-            .name("orca-canary".into())
+            .name("lany-canary".into())
             .spawn(move || {
                 run_canary_loop(
                     canary_dir,
@@ -453,7 +453,7 @@ fn run_canary_loop(
     stop: Arc<AtomicBool>,
     emitter: NdjsonEmitter,
 ) {
-    let probe_path = canary_dir.join("orca-sidecar-canary.probe");
+    let probe_path = canary_dir.join("lany-sidecar-canary.probe");
     let mut seq: u64 = 0;
     let (lock, cv) = &*shared;
 

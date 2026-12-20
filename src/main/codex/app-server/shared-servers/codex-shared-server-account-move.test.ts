@@ -131,9 +131,9 @@ itShared('separates managed identities and drops a superseded fresh start', asyn
 async function runMove(sc: string) {
   const [defU, notL] = [sc === 'deferred', sc === 'not-loaded']
   const [delW, pers] = [sc === 'delayed-write', sc === 'persistent']
-  const root = await mkdtemp(join(tmpdir(), 'orca-codex-account-move-'))
+  const root = await mkdtemp(join(tmpdir(), 'lany-codex-account-move-'))
   const [A, B, H] = (roots.push(root), [join(root, 'a'), join(root, 'b'), join(root, 'h')])
-  const env = { HOME: H, USERPROFILE: H, CODEX_HOME: '', ORCA_USER_DATA_PATH: join(root, 'ud') }
+  const env = { HOME: H, USERPROFILE: H, CODEX_HOME: '', LANY_USER_DATA_PATH: join(root, 'ud') }
   Object.entries(env).forEach(([k, v]) => vi.stubEnv(k, v))
   const [write, rebind, retry] = [defer(), defer(), defer<boolean>()]
   let [home, oldW, sweeps, endWrites, attached] = [A, '', 0, 0, true]

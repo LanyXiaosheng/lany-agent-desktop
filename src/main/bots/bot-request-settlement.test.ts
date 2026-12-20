@@ -41,7 +41,7 @@ import type {
   AgentJournalSnapshot,
   AgentJournalTurnJoin
 } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { testLanySessionId } from '../../shared/agent-session/identity/lany-session-address-test-fixture'
 import type { BotRequestRecord } from './bot-request-view'
 import { TerminalHostCapError } from '../../shared/terminal/pty/lifecycle/terminal-host-cap-refusal'
 import { exposeUtcTimestamp } from '../runtime/orchestration/db/utc-timestamp'
@@ -70,7 +70,7 @@ vi.mock('./bot-chat-session', async (original) => ({
 
 const target = { sessionId: 'chat', epoch: 'epoch' }
 // The chat as orchestration records its starts' creator.
-const CHAT_SESSION = testOrcaSessionId('00000000-0000-4000-8000-00000000c4a7')
+const CHAT_SESSION = testLanySessionId('00000000-0000-4000-8000-00000000c4a7')
 const turnOf = (id: string) => codexTurnLifecycleIdentity('chat', id)
 const TURN_A = turnOf('turn-a')
 const TURN_B = turnOf('turn-b')
@@ -84,7 +84,7 @@ let now = 1_800_000_000_000
 let ordinal = 0
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-bot-request-settlement-'))
+  directory = mkdtempSync(join(tmpdir(), 'lany-bot-request-settlement-'))
   journalDb = new Database(join(directory, 'journal.sqlite'))
   migrateJournalDomainSchema(journalDb)
   ensureAgentSessionAttachmentClaimTables(journalDb)
@@ -106,7 +106,7 @@ beforeEach(() => {
     objective: 'asker',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId('00000000-0000-4000-8000-00000000a5c0')
+    coordinatorLanySessionId: testLanySessionId('00000000-0000-4000-8000-00000000a5c0')
   }).id
 })
 afterEach(() => {
@@ -122,7 +122,7 @@ const runtime = () =>
     bots: { list: () => [] },
     readMachineName: () => 'Receiving computer',
     orchestrationSenderNames: {
-      sender: () => ({ name: 'Helper', party: { orcaSessionId: null } })
+      sender: () => ({ name: 'Helper', party: { lanySessionId: null } })
     },
     getLiveTerminalPaneKey: () => null,
     ensureStructuredAgentSessionHost: async () => {},
@@ -152,7 +152,7 @@ function request(subject: string, purpose: 'handoff' | 'question' = 'handoff'): 
     purpose,
     depth: 1,
     record: JSON.stringify(record),
-    message: { from: ASKER(), to: 'orca_session_id:chat', subject, type: purpose, runId }
+    message: { from: ASKER(), to: 'lany_session_id:chat', subject, type: purpose, runId }
   })
   if (admitted.kind !== 'sent') {
     throw new Error(`not admitted: ${admitted.kind}`)
@@ -344,7 +344,7 @@ it('names the host terminal cap when a worker start the failed turn made was ref
   // The chat's own worker start, refused at the cap while its turn ran.
   const task = db.createTask({ runId, spec: 'review' })
   const { dispatch } = db.createStartingWorkerDispatch({
-    creator: { kind: 'session', orcaSessionId: CHAT_SESSION },
+    creator: { kind: 'session', lanySessionId: CHAT_SESSION },
     maxDepth: Number.MAX_SAFE_INTEGER,
     taskId: task.id,
     startOptions: {}
@@ -452,7 +452,7 @@ const HOST_STOPPED = agentSessionFailureWords({ kind: 'hostStopped' }, { surface
 function reserveMail(messageId: string, operationId: string, replacing?: string) {
   return db.reserveStructuredMailSend(
     {
-      mailbox_handle: 'orca_session_id:chat',
+      mailbox_handle: 'lany_session_id:chat',
       message_id: messageId,
       session_id: 'chat',
       operation_id: operationId,
@@ -751,7 +751,7 @@ it('skips an old failure after its mailbox reserves a later delivery', async () 
 it('skips an old mailbox failure after a rerouted request is delivered as a pointer', async () => {
   const id = request('fix this')
   refuse('m1', id, HOST_STOPPED)
-  const mailbox = 'orca_session_id:next-chat'
+  const mailbox = 'lany_session_id:next-chat'
   db.db.prepare('UPDATE messages SET to_handle = ? WHERE id = ?').run(mailbox, id)
   const attempt = {
     mailbox_handle: mailbox,
@@ -837,7 +837,7 @@ it('relays a pending notice as plain mail and keeps the question open on its hom
   }
 })
 
-const UNVERIFIED_ASKER = `orca_session_id:${testOrcaSessionId('00000000-0000-4000-8000-0000000000a3')}`
+const UNVERIFIED_ASKER = `lany_session_id:${testLanySessionId('00000000-0000-4000-8000-0000000000a3')}`
 const fromUnverified = (id: string): void => {
   db.db.prepare('UPDATE messages SET from_handle = ? WHERE id = ?').run(UNVERIFIED_ASKER, id)
 }

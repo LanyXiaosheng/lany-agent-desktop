@@ -1,7 +1,7 @@
-import type { OrcadMigrationDependencyKind } from '../../../../../../shared/lanyd-migration/lanyd-migration-preflight'
+import type { LanydMigrationDependencyKind } from '../../../../../../shared/lanyd-migration/lanyd-migration-preflight'
 import { translate } from '@/i18n/i18n'
 
-export function dependencyKindLabel(kind: OrcadMigrationDependencyKind): string {
+export function dependencyKindLabel(kind: LanydMigrationDependencyKind): string {
   switch (kind) {
     case 'saved-port-forward':
       return translate('auto.components.settings.managedServers.kind.portForward', 'port forwards')

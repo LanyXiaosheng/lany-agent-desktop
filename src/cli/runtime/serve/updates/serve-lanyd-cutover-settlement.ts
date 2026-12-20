@@ -1,43 +1,43 @@
 /** Ends a cutover on one proven slot. */
 import { join } from 'node:path'
-import type { OrcadPendingActivationIntent } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
-import type { OrcadActivationLockControl } from '../../../../main/managed-server/activation/lanyd-activation-lock'
+import type { LanydPendingActivationIntent } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
+import type { LanydActivationLockControl } from '../../../../main/managed-server/activation/lanyd-activation-lock'
 import type {
-  OrcadActivationRecord,
-  OrcadBaseIdentity,
-  OrcadStateSnapshot
+  LanydActivationRecord,
+  LanydBaseIdentity,
+  LanydStateSnapshot
 } from '../../../../main/managed-server/activation/lanyd-activation-record'
-import type { OrcadActivateTransaction } from '../../../../main/managed-server/activation/lanyd-activation-transaction'
+import type { LanydActivateTransaction } from '../../../../main/managed-server/activation/lanyd-activation-transaction'
 import type {
-  OrcadSlotIdentity,
-  OrcadSlotOptions
+  LanydSlotIdentity,
+  LanydSlotOptions
 } from '../../../../main/managed-server/activation/lanyd-recovery-slot'
 import {
   putTransactionIncumbentBack,
-  readRemoteOrcadBuildHash,
-  resolveOrcadSlotIdentity,
+  readRemoteLanydBuildHash,
+  resolveLanydSlotIdentity,
   withActivatedVersion,
-  withOrcadActivationCandidateReady,
-  writeOrcadActivationRecord,
-  writeOrcadActivationTransaction
+  withLanydActivationCandidateReady,
+  writeLanydActivationRecord,
+  writeLanydActivationTransaction
 } from '../../../../main/managed-server/lanyd-serve-update-runtime'
 import { baseOutranksActiveSlot, readBaseTarballManifest } from './serve-lanyd-slot-selection'
-import { supervisedOrcadRecoveryOptions } from './serve-lanyd-recovery-options'
+import { supervisedLanydRecoveryOptions } from './serve-lanyd-recovery-options'
 import {
-  clearOrcadUpdateFailureNotice,
-  writeOrcadUpdateFailureNotice
+  clearLanydUpdateFailureNotice,
+  writeLanydUpdateFailureNotice
 } from './serve-lanyd-pending-intent'
 
 /** Identifies the build to return to on rollback, matching boot selection when a newer base tarball outranks the record. */
 export async function resolveCutoverIncumbent(options: {
   appRoot: string
   fromVersion: string
-  recordBefore: OrcadActivationRecord
-  slotOpts: OrcadSlotOptions
+  recordBefore: LanydActivationRecord
+  slotOpts: LanydSlotOptions
 }): Promise<{
-  incumbent: OrcadSlotIdentity
-  previousBase?: OrcadBaseIdentity
-  effectiveRecordBefore: OrcadActivationRecord
+  incumbent: LanydSlotIdentity
+  previousBase?: LanydBaseIdentity
+  effectiveRecordBefore: LanydActivationRecord
 }> {
   const { recordBefore, slotOpts } = options
   const base = await readBaseTarballManifest(options.appRoot)
@@ -50,7 +50,7 @@ export async function resolveCutoverIncumbent(options: {
   }
   if (!incumbentIsBase && recordBefore.active) {
     return {
-      incumbent: await resolveOrcadSlotIdentity(slotOpts, recordBefore.active),
+      incumbent: await resolveLanydSlotIdentity(slotOpts, recordBefore.active),
       effectiveRecordBefore: recordBefore
     }
   }
@@ -58,24 +58,24 @@ export async function resolveCutoverIncumbent(options: {
     throw new Error('the base tarball manifest is missing.')
   }
   const remoteDir = join(options.appRoot, 'lanyd')
-  const buildHash = await readRemoteOrcadBuildHash(slotOpts, remoteDir)
+  const buildHash = await readRemoteLanydBuildHash(slotOpts, remoteDir)
   return {
-    incumbent: { version: base.orcadVersion, remoteDir, buildHash },
-    previousBase: { orcadVersion: base.orcadVersion, buildHash },
+    incumbent: { version: base.lanydVersion, remoteDir, buildHash },
+    previousBase: { lanydVersion: base.lanydVersion, buildHash },
     effectiveRecordBefore: { ...recordBefore, active: null, activeAppVersion: undefined }
   }
 }
 
 /** Journal first, then the record: a crash between the two is finished by recovery, never undone. */
-export async function commitActivatedOrcadSlot(options: {
-  slotOpts: OrcadSlotOptions
+export async function commitActivatedLanydSlot(options: {
+  slotOpts: LanydSlotOptions
   userDataPath: string
-  intent: OrcadPendingActivationIntent
-  recordBefore: OrcadActivationRecord
-  snapshot: OrcadStateSnapshot | null
-  transaction: OrcadActivateTransaction
+  intent: LanydPendingActivationIntent
+  recordBefore: LanydActivationRecord
+  snapshot: LanydStateSnapshot | null
+  transaction: LanydActivateTransaction
   /** The base build a first cutover replaces; boot rollback returns to it only against this identity. */
-  previousBase: OrcadBaseIdentity | undefined
+  previousBase: LanydBaseIdentity | undefined
 }): Promise<void> {
   const now = new Date()
   const recordAfter = withActivatedVersion(
@@ -86,13 +86,13 @@ export async function commitActivatedOrcadSlot(options: {
     options.intent.candidateAppVersion,
     options.previousBase
   )
-  await writeOrcadActivationTransaction(
+  await writeLanydActivationTransaction(
     options.slotOpts,
-    withOrcadActivationCandidateReady(options.transaction, recordAfter, now)
+    withLanydActivationCandidateReady(options.transaction, recordAfter, now)
   )
-  await writeOrcadActivationRecord(options.slotOpts, recordAfter)
+  await writeLanydActivationRecord(options.slotOpts, recordAfter)
   // A notice from an earlier attempt at this version would contradict the commit.
-  await clearOrcadUpdateFailureNotice(options.userDataPath).catch(() => undefined)
+  await clearLanydUpdateFailureNotice(options.userDataPath).catch(() => undefined)
 }
 
 /**
@@ -100,20 +100,20 @@ export async function commitActivatedOrcadSlot(options: {
  * profile's exclusive admission. If another owner is live or the restore cannot be done, fence,
  * journal and snapshot stay and nothing is started.
  */
-export async function settleUnactivatedOrcadCandidate(options: {
-  slotOpts: OrcadSlotOptions
+export async function settleUnactivatedLanydCandidate(options: {
+  slotOpts: LanydSlotOptions
   userDataPath: string
-  intent: OrcadPendingActivationIntent
-  transaction: OrcadActivateTransaction
-  incumbent: OrcadSlotIdentity
+  intent: LanydPendingActivationIntent
+  transaction: LanydActivateTransaction
+  incumbent: LanydSlotIdentity
   /** False while the candidate was never spawned, so there is no state to compare. */
   launched: boolean
-  lock: OrcadActivationLockControl
+  lock: LanydActivationLockControl
   why: string
 }): Promise<{ restored: true } | { restored: false; reason: string }> {
   const { intent, transaction } = options
   const failure = await putTransactionIncumbentBack(
-    supervisedOrcadRecoveryOptions({ ...options.slotOpts, userDataPath: options.userDataPath }),
+    supervisedLanydRecoveryOptions({ ...options.slotOpts, userDataPath: options.userDataPath }),
     options.lock,
     {
       transactionStartedAt: transaction.startedAt,
@@ -130,6 +130,6 @@ export async function settleUnactivatedOrcadCandidate(options: {
       `${intent.candidateVersion} is stopped, but the previous build was not restored: ${failure} ` +
       `The activation fence, journal and snapshot ${transaction.snapshot.dirName} are retained.`
     : `Update to ${intent.candidateAppVersion} failed and was rolled back to ${intent.fromVersion}: ${options.why}`
-  await writeOrcadUpdateFailureNotice(options.userDataPath, intent.candidateAppVersion, reason)
+  await writeLanydUpdateFailureNotice(options.userDataPath, intent.candidateAppVersion, reason)
   return failure ? { restored: false, reason } : { restored: true }
 }

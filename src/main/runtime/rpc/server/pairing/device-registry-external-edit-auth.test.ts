@@ -11,7 +11,7 @@ import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
 let dir: string
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-device-registry-auth-'))
+  dir = mkdtempSync(join(tmpdir(), 'lany-device-registry-auth-'))
   vi.useFakeTimers({ toFake: ['performance'] })
 })
 

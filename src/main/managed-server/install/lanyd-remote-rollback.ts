@@ -1,80 +1,80 @@
 // Rollback restores a pre-activation snapshot: older builds may not understand newer state.
 // Stop, rescue, restore, then launch; the rescue and fenced journal allow recovery of interrupted steps.
-import { logOrcadActivationOutcome } from '../activation/lanyd-activation-outcome-log'
-import type { OrcadHostTransport } from './lanyd-host-transport'
-import type { OrcadActivationRecord } from '../activation/lanyd-activation-record'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
-import type { OrcadActivationVerdict } from '../activation/lanyd-activation-gate'
-import type { OrcadDaemonProtocolFacts } from '../activation/lanyd-daemon-protocol-crossing'
-import { readOrcadActivationRecord } from '../activation/lanyd-activation-record-store'
-import { sameOrcadActivationRecord } from '../activation/lanyd-activation-transaction'
+import { logLanydActivationOutcome } from '../activation/lanyd-activation-outcome-log'
+import type { LanydHostTransport } from './lanyd-host-transport'
+import type { LanydActivationRecord } from '../activation/lanyd-activation-record'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydActivationVerdict } from '../activation/lanyd-activation-gate'
+import type { LanydDaemonProtocolFacts } from '../activation/lanyd-daemon-protocol-crossing'
+import { readLanydActivationRecord } from '../activation/lanyd-activation-record-store'
+import { sameLanydActivationRecord } from '../activation/lanyd-activation-transaction'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  resolveOrcadActivationReadinessTimeout,
-  withOrcadActivationLock
+  resolveLanydActivationReadinessTimeout,
+  withLanydActivationLock
 } from '../activation/lanyd-activation-lock'
-import { orcadActivationFenceRefusal } from '../activation/lanyd-activation-fence-hold'
-import { ORCAD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-profile-preflight'
-import { rollbackOrcadLocked } from '../lifecycle/lanyd-rollback-transition'
+import { lanydActivationFenceRefusal } from '../activation/lanyd-activation-fence-hold'
+import { LANYD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-profile-preflight'
+import { rollbackLanydLocked } from '../lifecycle/lanyd-rollback-transition'
 
-export type OrcadRollbackOptions = {
-  conn: OrcadHostTransport
+export type LanydRollbackOptions = {
+  conn: LanydHostTransport
   host: RemoteHostPlatform
   remoteHome: string
-  record: OrcadActivationRecord
+  record: LanydActivationRecord
   nodePath: string
   userDataDir: string
   bindHost: string
   port: number
-  census: OrcadTerminalCensus
+  census: LanydTerminalCensus
   /** Close terminal admission, then recount under the host lock; any failure is unverifiable. */
-  recountCensus: (admissionFenceId?: string) => Promise<OrcadTerminalCensus>
+  recountCensus: (admissionFenceId?: string) => Promise<LanydTerminalCensus>
   /** Reopen admission if rollback leaves the incumbent serving. */
   releaseIncumbentAdmission: (admissionFenceId?: string) => Promise<void>
   /** Expected hash from the client's copy of the rollback target. */
   targetBuildHash: string
   /** Protocol facts from the same target bytes. */
-  targetDaemonProtocol: OrcadDaemonProtocolFacts
+  targetDaemonProtocol: LanydDaemonProtocolFacts
   readinessTimeoutMs?: number
   now?: () => Date
   sleep?: (ms: number) => Promise<void>
   signal?: AbortSignal
 }
 
-export type OrcadRollbackResult =
-  | { outcome: 'rolled-back'; target: string; discarded: string[]; verdict: OrcadActivationVerdict }
+export type LanydRollbackResult =
+  | { outcome: 'rolled-back'; target: string; discarded: string[]; verdict: LanydActivationVerdict }
   | { outcome: 'refused'; code: string; reason: string }
   | { outcome: 'failed'; code: string; reason: string }
 
-export async function rollbackOrcad(input: OrcadRollbackOptions): Promise<OrcadRollbackResult> {
+export async function rollbackLanyd(input: LanydRollbackOptions): Promise<LanydRollbackResult> {
   const options = {
     ...input,
-    readinessTimeoutMs: resolveOrcadActivationReadinessTimeout(
+    readinessTimeoutMs: resolveLanydActivationReadinessTimeout(
       input.readinessTimeoutMs,
-      ORCAD_STARTUP_READINESS_TIMEOUT_MS
+      LANYD_STARTUP_READINESS_TIMEOUT_MS
     )
   }
-  return logOrcadActivationOutcome(
+  return logLanydActivationOutcome(
     `rollback to ${options.record.previous ?? 'none'}`,
     () =>
-      withOrcadActivationLock(
+      withLanydActivationLock(
         options,
         async (lock) => {
           if (
-            !sameOrcadActivationRecord(await readOrcadActivationRecord(options), options.record)
+            !sameLanydActivationRecord(await readLanydActivationRecord(options), options.record)
           ) {
             return {
               outcome: 'refused',
-              code: 'orcad_rollback_record_changed',
+              code: 'lanyd_rollback_record_changed',
               reason:
                 'The host activation record changed while this rollback was waiting. Refresh the ' +
                 'host state and review the new rollback target before trying again.'
             }
           }
-          return rollbackOrcadLocked(options, lock)
+          return rollbackLanydLocked(options, lock)
         },
         async () => {
-          const { code, reason } = await orcadActivationFenceRefusal(options, 'rollback')
+          const { code, reason } = await lanydActivationFenceRefusal(options, 'rollback')
           return { outcome: 'refused', code, reason }
         }
       ),

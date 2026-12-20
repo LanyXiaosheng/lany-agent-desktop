@@ -4,26 +4,26 @@ import { cleanCloudServiceOrigin } from '../../../shared/network/cloud-service-u
 import { parseRetryAfterHeaderMs } from '../../../shared/network/retry-after-header'
 import { collectAuthorizedDesktopReport } from './desktop-client-report'
 import type {
-  OrcaCloudCapabilities,
-  OrcaCloudOrgSummary,
-  OrcaProfileCloudSummary
+  LanyCloudCapabilities,
+  LanyCloudOrgSummary,
+  LanyProfileCloudSummary
 } from '../../../shared/lany-profiles/lany-profiles'
-import { ORCA_CLOUD_TEAM_SETTINGS } from '../../../shared/lany-profiles/lany-cloud-team-policy'
-import { orcaCloudTeamPolicySchema } from '../../../shared/lany-profiles/lany-cloud-team-policy-schema'
-import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
-import type { OrcaCloudAuthorizationCode } from './profile-cloud-pkce'
-import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
-import type { OrcaCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
+import { LANY_CLOUD_TEAM_SETTINGS } from '../../../shared/lany-profiles/lany-cloud-team-policy'
+import { lanyCloudTeamPolicySchema } from '../../../shared/lany-profiles/lany-cloud-team-policy-schema'
+import type { LanyCloudAuthConfig } from './profile-cloud-auth-config'
+import type { LanyCloudAuthorizationCode } from './profile-cloud-pkce'
+import type { LanyCloudSession } from '../cloud-session/profile-cloud-session-store'
+import type { LanyCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
 import { readWakeToken, wakeTokenRequest } from './profile-cloud-refresh-wake-token'
-import { OrcaCloudRequestError } from './profile-cloud-request-error'
+import { LanyCloudRequestError } from './profile-cloud-request-error'
 import { cancelUnreadResponseBody } from '../../lib/unread-response-body'
 
 export {
-  OrcaCloudRequestError,
+  LanyCloudRequestError,
   isAmbiguousCloudRequestFailure
 } from './profile-cloud-request-error'
 
-type ExchangeCodeArgs = OrcaCloudAuthorizationCode & {
+type ExchangeCodeArgs = LanyCloudAuthorizationCode & {
   localProfileId: string
   /** Asks for a wake token beside the session (the invite wake). */
   machineId?: string | null
@@ -34,12 +34,12 @@ type CreateCloudProfileArgs = {
   name?: string
 }
 
-type SelectOrgResponse = CloudSessionServerReply & { cloud: OrcaProfileCloudSummary }
+type SelectOrgResponse = CloudSessionServerReply & { cloud: LanyProfileCloudSummary }
 
 function assertString(value: unknown, field: string): string {
   const trimmed = optionalString(value)
   if (!trimmed) {
-    throw new Error(`invalid_orca_cloud_${field}`)
+    throw new Error(`invalid_lany_cloud_${field}`)
   }
   return trimmed
 }
@@ -50,7 +50,7 @@ function optionalString(value: unknown): string | undefined {
 
 function assertNumber(value: unknown, field: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new Error(`invalid_orca_cloud_${field}`)
+    throw new Error(`invalid_lany_cloud_${field}`)
   }
   return value
 }
@@ -61,8 +61,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function normalizeCapabilities(
   value: unknown,
-  previous?: OrcaCloudCapabilities
-): OrcaCloudCapabilities {
+  previous?: LanyCloudCapabilities
+): LanyCloudCapabilities {
   if (previous && value === undefined) {
     return previous
   }
@@ -75,7 +75,7 @@ function normalizeCapabilities(
     for (const [key, flag] of Object.entries(rawFlags)) {
       if (typeof flag === 'boolean') {
         flags[key] = flag
-      } else if (key === ORCA_CLOUD_TEAM_SETTINGS) {
+      } else if (key === LANY_CLOUD_TEAM_SETTINGS) {
         validFlags = false
       }
     }
@@ -85,8 +85,8 @@ function normalizeCapabilities(
       ? cleanCloudServiceOrigin(record.consoleOrigin, false)
       : null
   const teamPolicy =
-    flags[ORCA_CLOUD_TEAM_SETTINGS] === true
-      ? orcaCloudTeamPolicySchema.safeParse(record.teamPolicy)
+    flags[LANY_CLOUD_TEAM_SETTINGS] === true
+      ? lanyCloudTeamPolicySchema.safeParse(record.teamPolicy)
       : undefined
   const receivedAt = Date.now()
   const timestamp = record.refreshedAt
@@ -105,11 +105,11 @@ function normalizeCapabilities(
   }
 }
 
-function normalizeOrganizations(value: unknown): OrcaCloudOrgSummary[] | undefined {
+function normalizeOrganizations(value: unknown): LanyCloudOrgSummary[] | undefined {
   if (!Array.isArray(value)) {
     return undefined
   }
-  const organizations: OrcaCloudOrgSummary[] = []
+  const organizations: LanyCloudOrgSummary[] = []
   for (const record of value) {
     if (!isRecord(record) || typeof record.orgId !== 'string' || typeof record.name !== 'string') {
       continue
@@ -128,9 +128,9 @@ function normalizeOrganizations(value: unknown): OrcaCloudOrgSummary[] | undefin
   return organizations
 }
 
-function normalizeCloudSummary(value: unknown): OrcaProfileCloudSummary {
+function normalizeCloudSummary(value: unknown): LanyProfileCloudSummary {
   if (!value || typeof value !== 'object') {
-    throw new Error('invalid_orca_cloud_profile')
+    throw new Error('invalid_lany_cloud_profile')
   }
   const record = value as Record<string, unknown>
   return {
@@ -149,10 +149,10 @@ function normalizeCloudSummary(value: unknown): OrcaProfileCloudSummary {
 
 function normalizeSessionResponse(
   value: unknown,
-  previous?: OrcaCloudCapabilities
-): OrcaCloudSessionExchangeResponse {
+  previous?: LanyCloudCapabilities
+): LanyCloudSessionExchangeResponse {
   if (!value || typeof value !== 'object') {
-    throw new Error('invalid_orca_cloud_session')
+    throw new Error('invalid_lany_cloud_session')
   }
   const record = value as Record<string, unknown>
   const wakeToken = readWakeToken(record.wakeToken)
@@ -213,7 +213,7 @@ async function postJson<T>(url: string, body: unknown, options?: PostJsonOptions
       response.headers.get('retry-after'),
       CLOUD_RETRY_AFTER_MAX_MS
     )
-    throw new OrcaCloudRequestError(
+    throw new LanyCloudRequestError(
       response.status,
       await readCloudErrorCode(response),
       retryAfterMs
@@ -222,10 +222,10 @@ async function postJson<T>(url: string, body: unknown, options?: PostJsonOptions
   return (await response.json()) as T
 }
 
-export async function exchangeOrcaCloudAuthCode(
-  config: OrcaCloudAuthConfig,
+export async function exchangeLanyCloudAuthCode(
+  config: LanyCloudAuthConfig,
   args: ExchangeCodeArgs
-): Promise<OrcaCloudSessionExchangeResponse> {
+): Promise<LanyCloudSessionExchangeResponse> {
   return normalizeSessionResponse(
     await postJson(config.sessionEndpoint, {
       code: args.code,
@@ -239,9 +239,9 @@ export async function exchangeOrcaCloudAuthCode(
   )
 }
 
-export async function refreshOrcaCloudCapabilities(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession
+export async function refreshLanyCloudCapabilities(
+  config: LanyCloudAuthConfig,
+  session: LanyCloudSession
 ): Promise<CloudSessionServerReply> {
   const response = await postJson<{
     cloud?: unknown
@@ -256,9 +256,9 @@ export async function refreshOrcaCloudCapabilities(
 }
 
 export async function uploadDesktopReportAfterCapabilityRefresh(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession,
-  capabilities: OrcaCloudCapabilities
+  config: LanyCloudAuthConfig,
+  session: LanyCloudSession,
+  capabilities: LanyCloudCapabilities
 ): Promise<void> {
   const reportHeaders = collectAuthorizedDesktopReport(capabilities, session.identity)
   if (reportHeaders) {
@@ -271,11 +271,11 @@ export async function uploadDesktopReportAfterCapabilityRefresh(
 }
 
 /** `machineId` asks for a wake token beside the session (the invite wake). */
-export async function refreshOrcaCloudSession(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession,
+export async function refreshLanyCloudSession(
+  config: LanyCloudAuthConfig,
+  session: LanyCloudSession,
   machineId?: string | null
-): Promise<OrcaCloudSessionExchangeResponse> {
+): Promise<LanyCloudSessionExchangeResponse> {
   return normalizeSessionResponse(
     await postJson(
       config.refreshEndpoint,
@@ -286,11 +286,11 @@ export async function refreshOrcaCloudSession(
   )
 }
 
-export async function createOrcaCloudProfile(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession,
+export async function createLanyCloudProfile(
+  config: LanyCloudAuthConfig,
+  session: LanyCloudSession,
   args: CreateCloudProfileArgs
-): Promise<OrcaCloudSessionExchangeResponse> {
+): Promise<LanyCloudSessionExchangeResponse> {
   return normalizeSessionResponse(
     await postJson(
       config.profileEndpoint,
@@ -301,9 +301,9 @@ export async function createOrcaCloudProfile(
   )
 }
 
-export async function selectOrcaCloudOrg(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession,
+export async function selectLanyCloudOrg(
+  config: LanyCloudAuthConfig,
+  session: LanyCloudSession,
   orgId: string
 ): Promise<SelectOrgResponse> {
   const response = await postJson<{
@@ -318,9 +318,9 @@ export async function selectOrcaCloudOrg(
   }
 }
 
-export async function revokeOrcaCloudSession(
-  config: OrcaCloudAuthConfig,
-  session: OrcaCloudSession
+export async function revokeLanyCloudSession(
+  config: LanyCloudAuthConfig,
+  session: LanyCloudSession
 ): Promise<void> {
   await postJson(
     config.logoutEndpoint,

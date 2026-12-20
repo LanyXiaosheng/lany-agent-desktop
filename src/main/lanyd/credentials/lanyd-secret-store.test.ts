@@ -11,10 +11,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { _resetSecretStoreForTests } from '../../../shared/secure-storage/secret-store'
-import type { OrcadLegacyKeyringReader } from './lanyd-legacy-keyring-key'
+import type { LanydLegacyKeyringReader } from './lanyd-legacy-keyring-key'
 import type * as SecretKeyRecord from './lanyd-secret-key-record'
-import { orcadSecretStateFileName } from './lanyd-secret-key-record'
-import { createOrcadSecretStore } from './lanyd-secret-store'
+import { lanydSecretStateFileName } from './lanyd-secret-key-record'
+import { createLanydSecretStore } from './lanyd-secret-store'
 
 const race = vi.hoisted((): { beforePublish: ((path: string) => void) | null } => ({
   beforePublish: null
@@ -34,9 +34,9 @@ vi.mock('./lanyd-secret-key-record', async (importOriginal) => {
 
 const MACHINE_A = '0123456789abcdef0123456789abcdef'
 const MACHINE_B = 'fedcba9876543210fedcba9876543210'
-const STATE_A = orcadSecretStateFileName(MACHINE_A)
+const STATE_A = lanydSecretStateFileName(MACHINE_A)
 
-describe('createOrcadSecretStore', () => {
+describe('createLanydSecretStore', () => {
   let keyDir: string
 
   beforeEach(() => {
@@ -52,13 +52,13 @@ describe('createOrcadSecretStore', () => {
 
   const prepare = async (
     options: {
-      legacyKeyring?: OrcadLegacyKeyringReader | null
+      legacyKeyring?: LanydLegacyKeyringReader | null
       machine?: string | null
       env?: NodeJS.ProcessEnv
       log?: (message: string) => void
     } = {}
   ) => {
-    const store = createOrcadSecretStore(options.log ?? (() => {}))
+    const store = createLanydSecretStore(options.log ?? (() => {}))
     const ready = await store.prepare({
       keyDir,
       platform: 'linux',
@@ -83,7 +83,7 @@ describe('createOrcadSecretStore', () => {
 
   it('keeps the key saved before this machine reported an ID, instead of minting one', async () => {
     const sealed = (await prepare({ machine: null })).store.encryptString('lin_api_secret')
-    const unnamed = JSON.parse(readFileSync(join(keyDir, orcadSecretStateFileName(null)), 'utf8'))
+    const unnamed = JSON.parse(readFileSync(join(keyDir, lanydSecretStateFileName(null)), 'utf8'))
 
     const { store, ready } = await prepare()
     expect(ready).toBe(true)
@@ -92,17 +92,17 @@ describe('createOrcadSecretStore', () => {
   })
 
   it('names the unreadable pre-ID record, not the missing one, when it cannot adopt it', async () => {
-    const unnamedPath = join(keyDir, orcadSecretStateFileName(null))
+    const unnamedPath = join(keyDir, lanydSecretStateFileName(null))
     writeFileSync(unnamedPath, '{"version":1', 'utf8')
     const { store, ready } = await prepare()
     expect(ready).toBe(false)
     expect(() => store.encryptString('x')).toThrow(`delete ${unnamedPath}.`)
-    expect(readdirSync(keyDir)).toEqual([orcadSecretStateFileName(null)])
+    expect(readdirSync(keyDir)).toEqual([lanydSecretStateFileName(null)])
   })
 
   it("uses another start's copy when it wins the race to adopt the pre-ID key", async () => {
     const sealed = (await prepare({ machine: null })).store.encryptString('lin_api_secret')
-    const unnamed = readFileSync(join(keyDir, orcadSecretStateFileName(null)))
+    const unnamed = readFileSync(join(keyDir, lanydSecretStateFileName(null)))
     // The other start publishes its copy just before this one tries to.
     race.beforePublish = (path) => writeFileSync(path, unnamed)
     const log = vi.fn()
@@ -115,7 +115,7 @@ describe('createOrcadSecretStore', () => {
 
   it('refuses to seal or unseal when its record was bound to a different machine ID', async () => {
     const sealed = (await prepare()).store.encryptString('lin_api_secret')
-    renameSync(join(keyDir, STATE_A), join(keyDir, orcadSecretStateFileName(MACHINE_B)))
+    renameSync(join(keyDir, STATE_A), join(keyDir, lanydSecretStateFileName(MACHINE_B)))
     const moved = await prepare({ machine: MACHINE_B })
     expect(moved.ready).toBe(false)
     expect(() => moved.store.encryptString('new')).toThrow(/different machine ID/)
@@ -151,7 +151,7 @@ describe('createOrcadSecretStore', () => {
   })
 
   it('leaves the persistent credential home alone for a temporary profile', async () => {
-    const store = createOrcadSecretStore()
+    const store = createLanydSecretStore()
     const ready = await store.prepare({
       keyDir,
       userDataPath: '/tmp/lanyd-smoke-profile',

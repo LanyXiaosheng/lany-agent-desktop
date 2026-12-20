@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   holdsWatchedWorktreeStructure,
-  runOrcaWorktreeMutation,
+  runLanyWorktreeMutation,
   WORKTREE_REMOVE_MUTATION_MAX_HOLD_MS
 } from './lany-worktree-mutation-echo'
 
@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 async function createTakingOneSecond(repoId: string): Promise<void> {
-  await runOrcaWorktreeMutation(repoId, async () => {
+  await runLanyWorktreeMutation(repoId, async () => {
     vi.setSystemTime(Date.now() + 1_000)
   })
 }
@@ -42,7 +42,7 @@ it('caps one continuous hold across a burst of creates until the repo settles', 
 
 it('holds slow removals past the default create cap and resets the cap for follow-up creates', async () => {
   let finish!: () => void
-  const removal = runOrcaWorktreeMutation(
+  const removal = runLanyWorktreeMutation(
     'slow-remove-repo',
     () =>
       new Promise<void>((resolve) => {
@@ -69,7 +69,7 @@ it('holds slow removals past the default create cap and resets the cap for follo
   // A stuck removal past its own cap releases and stays released through settle.
   vi.setSystemTime(100_000)
   let finishStuck!: () => void
-  const stuck = runOrcaWorktreeMutation(
+  const stuck = runLanyWorktreeMutation(
     'stuck-remove-repo',
     () =>
       new Promise<void>((resolve) => {
@@ -91,7 +91,7 @@ it('holds slow removals past the default create cap and resets the cap for follo
   }
   expect(holdsWatchedWorktreeStructure('expired-burst-repo')).toBe(false)
   let finishJoined!: () => void
-  const joined = runOrcaWorktreeMutation(
+  const joined = runLanyWorktreeMutation(
     'expired-burst-repo',
     () =>
       new Promise<void>((resolve) => {

@@ -4,7 +4,7 @@ import { hostname, uptime } from 'node:os'
 import { dirname, join } from 'node:path'
 import { writeDurableSecureJsonFile } from '../../../shared/secure-storage/secure-file'
 
-export const ORCAD_HELD_FENCE_TOKENS_FILE_NAME = 'lanyd-held-fence-tokens.json'
+export const LANYD_HELD_FENCE_TOKENS_FILE_NAME = 'lanyd-held-fence-tokens.json'
 // Older entries are leaks from releases never confirmed; the fence went stale long ago anyway.
 const MAX_AGE_MS = 24 * 60 * 60_000
 // Boot time from uptime drifts by the clock's resolution; a reboot moves it far more.
@@ -15,8 +15,8 @@ type HeldFence = { token: string; pid: number; host: string; bootedAt: number; a
 
 let file: string | null = null
 
-export function initOrcadHeldFenceTokenFile(dataFile: string): void {
-  file = join(dirname(dataFile), ORCAD_HELD_FENCE_TOKENS_FILE_NAME)
+export function initLanydHeldFenceTokenFile(dataFile: string): void {
+  file = join(dirname(dataFile), LANYD_HELD_FENCE_TOKENS_FILE_NAME)
 }
 
 function bootedAt(): number {
@@ -67,14 +67,14 @@ function updateHeld(change: (held: HeldFence[]) => HeldFence[] | null): void {
 }
 
 /** Remember before sending the lock command so a lost success reply still leaves a provable token. */
-export function rememberHeldOrcadFence(token: string): void {
+export function rememberHeldLanydFence(token: string): void {
   updateHeld((held) => [
     ...held,
     { token, pid: process.pid, host: hostname(), bootedAt: bootedAt(), at: Date.now() }
   ])
 }
 
-export function forgetHeldOrcadFence(token: string): void {
+export function forgetHeldLanydFence(token: string): void {
   updateHeld((held) =>
     held.some((entry) => entry.token === token)
       ? held.filter((entry) => entry.token !== token)
@@ -83,7 +83,7 @@ export function forgetHeldOrcadFence(token: string): void {
 }
 
 /** Only positively exited holders from this machine/boot qualify; all others may live. */
-export function orcadFenceTokensHeldByExitedProcesses(): string[] {
+export function lanydFenceTokensHeldByExitedProcesses(): string[] {
   return file
     ? readHeld()
         .filter(heldByExitedProcess)

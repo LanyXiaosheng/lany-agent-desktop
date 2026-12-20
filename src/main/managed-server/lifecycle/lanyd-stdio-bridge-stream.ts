@@ -1,39 +1,39 @@
 import { Transform, type TransformCallback } from 'node:stream'
 import {
-  ORCAD_STDIO_BRIDGE_NO_NODE,
-  ORCAD_STDIO_BRIDGE_READY,
-  ORCAD_STDIO_BRIDGE_REFUSED,
-  type OrcadStdioBridgeMode
+  LANYD_STDIO_BRIDGE_NO_NODE,
+  LANYD_STDIO_BRIDGE_READY,
+  LANYD_STDIO_BRIDGE_REFUSED,
+  type LanydStdioBridgeMode
 } from './lanyd-stdio-bridge-script'
 
-export type OrcadStdioBridgeSignal = 'ready' | 'refused' | 'no-node'
+export type LanydStdioBridgeSignal = 'ready' | 'refused' | 'no-node'
 
 // Bound login-profile noise before declaring the channel unusable.
 const MAX_PRELUDE_BYTES = 64 * 1024
 const NEWLINE = 0x0a
 
-function sentinelOf(line: string): OrcadStdioBridgeSignal | null {
+function sentinelOf(line: string): LanydStdioBridgeSignal | null {
   const trimmed = line.trim()
-  if (trimmed === ORCAD_STDIO_BRIDGE_READY) {
+  if (trimmed === LANYD_STDIO_BRIDGE_READY) {
     return 'ready'
   }
-  if (trimmed.startsWith(ORCAD_STDIO_BRIDGE_REFUSED)) {
+  if (trimmed.startsWith(LANYD_STDIO_BRIDGE_REFUSED)) {
     return 'refused'
   }
-  return trimmed === ORCAD_STDIO_BRIDGE_NO_NODE ? 'no-node' : null
+  return trimmed === LANYD_STDIO_BRIDGE_NO_NODE ? 'no-node' : null
 }
 
 /** Emit one sentinel signal; pass bytes only after ready, never after refused/no-node. */
-export class OrcadStdioBridgeDecoder extends Transform {
+export class LanydStdioBridgeDecoder extends Transform {
   private prelude: Buffer = Buffer.alloc(0)
-  private signal: OrcadStdioBridgeSignal | null = null
+  private signal: LanydStdioBridgeSignal | null = null
   private pendingLine = ''
 
-  constructor(private readonly mode: OrcadStdioBridgeMode) {
+  constructor(private readonly mode: LanydStdioBridgeMode) {
     super()
   }
 
-  get bridgeSignal(): OrcadStdioBridgeSignal | null {
+  get bridgeSignal(): LanydStdioBridgeSignal | null {
     return this.signal
   }
 
@@ -88,7 +88,7 @@ export class OrcadStdioBridgeDecoder extends Transform {
   }
 }
 
-export class OrcadStdioBridgeBase64Encoder extends Transform {
+export class LanydStdioBridgeBase64Encoder extends Transform {
   override _transform(chunk: Buffer, _encoding: BufferEncoding, done: TransformCallback): void {
     done(null, `${chunk.toString('base64')}\n`)
   }

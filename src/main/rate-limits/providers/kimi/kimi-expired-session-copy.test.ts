@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { KimiHomeResolution } from '../../../kimi/kimi-runtime-home'
-import { createOrcaI18n, type OrcaI18n } from '../../../../shared/i18n/lany-i18n-instance'
+import { createLanyI18n, type LanyI18n } from '../../../../shared/i18n/lany-i18n-instance'
 import { formatRateLimitUserFacingError } from '../../../../shared/agent-usage/status-copy/rate-limit-user-facing-error'
 import {
   formatKimiSessionExpired,
@@ -26,22 +26,22 @@ function readCatalog(locale: string): Record<string, unknown> {
 async function translatorFor(
   englishResources: Record<string, unknown>,
   locale?: string
-): Promise<OrcaI18n['translate']> {
-  const orca = createOrcaI18n({
+): Promise<LanyI18n['translate']> {
+  const lany = createLanyI18n({
     englishResources,
     loadCatalog: (language) =>
       language === locale ? Promise.resolve(readCatalog(language)) : undefined
   })
   if (locale) {
-    await orca.i18n.changeLanguage(locale)
+    await lany.i18n.changeLanguage(locale)
   }
-  return orca.translate
+  return lany.translate
 }
 
 let kimiHome: string
 
 beforeEach(() => {
-  kimiHome = mkdtempSync(join(tmpdir(), 'orca-kimi-expired-'))
+  kimiHome = mkdtempSync(join(tmpdir(), 'lany-kimi-expired-'))
   mkdirSync(join(kimiHome, 'credentials'))
   // Expired token: the fetcher must stop before any usage request.
   writeFileSync(

@@ -15,7 +15,7 @@ function requestedTypes(modernStandby: boolean | null): number {
       isModernStandbyCapable: () => modernStandby,
       acquirePowerRequest: (_reason, types) => {
         requested = types
-        return { __brand: 'OrcaPowerRequest' }
+        return { __brand: 'LanyPowerRequest' }
       },
       releasePowerRequest: () => {}
     })
@@ -99,7 +99,7 @@ describe('holdWindowsAwake', () => {
         POWER_REQUEST_DISPLAY: DISPLAY,
         POWER_REQUEST_EXECUTION: EXECUTION,
         isModernStandbyCapable: () => true,
-        acquirePowerRequest: () => ({ __brand: 'OrcaPowerRequest' }),
+        acquirePowerRequest: () => ({ __brand: 'LanyPowerRequest' }),
         releasePowerRequest: () => {}
       })
     })

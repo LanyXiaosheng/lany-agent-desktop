@@ -22,20 +22,20 @@ import {
 } from './host-managed-server-update'
 import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
 import {
-  discardHostOrcaUpdate,
-  downloadHostOrcaUpdate,
-  prepareHostOrcaUpdateSheet,
-  readHostOrcaUpdateState,
-  recheckHostOrcaUpdate,
-  restartHostOrcaUpdate,
-  settleHostOrcaUpdate,
-  type HostOrcaUpdate
+  discardHostLanyUpdate,
+  downloadHostLanyUpdate,
+  prepareHostLanyUpdateSheet,
+  readHostLanyUpdateState,
+  recheckHostLanyUpdate,
+  restartHostLanyUpdate,
+  settleHostLanyUpdate,
+  type HostLanyUpdate
 } from './host-lany-update'
-import { HostOrcaUpdateSheet } from './HostLanyUpdateSheet'
+import { HostLanyUpdateSheet } from './HostLanyUpdateSheet'
 import { HostServerUpdateFailedRow } from './HostServerUpdateFailedRow'
-import { hostOrcaUpdateKey } from './host-lany-update-transport'
-import { offeredOrcaVersion } from './host-lany-update-snapshot'
-import { useDueHostOrcaUpdateKeys, useHostOrcaUpdate } from './use-host-lany-update'
+import { hostLanyUpdateKey } from './host-lany-update-transport'
+import { offeredLanyVersion } from './host-lany-update-snapshot'
+import { useDueHostLanyUpdateKeys, useHostLanyUpdate } from './use-host-lany-update'
 import {
   environmentIdOf,
   relaysServerUpdates,
@@ -44,7 +44,7 @@ import {
 import { triggerError, triggerSelection } from '../../../platform/haptics/haptics'
 
 /** A failed update the server has since reached (updated some other way): only the offer counts. */
-function failureReached(update: HostOrcaUpdate): boolean {
+function failureReached(update: HostLanyUpdate): boolean {
   const { entry, snapshot } = update
   return (
     entry?.phase === 'failed' &&
@@ -54,8 +54,8 @@ function failureReached(update: HostOrcaUpdate): boolean {
 }
 
 /** A self-updating server has something to show: an update offered that it can install, or one under way. */
-function relayedServerUpdateDue(update: HostOrcaUpdate): boolean {
-  const offered = offeredOrcaVersion(update.snapshot)
+function relayedServerUpdateDue(update: HostLanyUpdate): boolean {
+  const offered = offeredLanyVersion(update.snapshot)
   return (
     (update.entry !== null && !failureReached(update)) ||
     (offered !== null &&
@@ -78,7 +78,7 @@ function HostServerUpdateRow(props: {
   computerName: string
   onOpenSheet: (key: string, name: string) => void
 }) {
-  const relayed = useHostOrcaUpdate(props.updateKey)
+  const relayed = useHostLanyUpdate(props.updateKey)
   const managed = useManagedServerUpdate(props.updateKey)
   return props.managed ? (
     <ManagedServerRow {...props} update={managed} />
@@ -91,13 +91,13 @@ function RelayedServerRow(props: {
   host: MobileRelayHost
   updateKey: string
   online: boolean
-  update: HostOrcaUpdate
+  update: HostLanyUpdate
   onOpenSheet: (key: string, name: string) => void
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
   const installed = props.update.snapshot?.appVersion ?? ''
-  const offered = offeredOrcaVersion(props.update.snapshot)
+  const offered = offeredLanyVersion(props.update.snapshot)
   const latest =
     (failureReached(props.update) ? offered : props.update.entry?.targetVersion) ?? offered ?? ''
   const entry = props.update.entry
@@ -312,9 +312,9 @@ export function useHostServerUpdates(props: {
   const hosts = useRelayHosts(listsServers && focused ? client : null, hostCapabilities, 'listed')
   useReadServerUpdates(hostId, listsServers ? client : null, hostCapabilities, hosts, online)
   const listed = hosts ?? []
-  const keyOf = (host: MobileRelayHost) => hostOrcaUpdateKey(hostId, host.hostId)
+  const keyOf = (host: MobileRelayHost) => hostLanyUpdateKey(hostId, host.hostId)
   const managed = (host: MobileRelayHost) => host.managedOverSsh === true && canManage
-  const relayedDue = useDueHostOrcaUpdateKeys(
+  const relayedDue = useDueHostLanyUpdateKeys(
     listed.filter((host) => !managed(host)).map(keyOf),
     relayedServerUpdateDue
   )
@@ -326,14 +326,14 @@ export function useHostServerUpdates(props: {
   const due = new Set([...relayedDue.split('\n'), ...managedDue.split('\n')].filter(Boolean))
   const dueHosts = listed.filter((host) => due.has(keyOf(host)))
   const [open, setOpen] = useState<{ key: string; name: string } | null>(null)
-  const sheetUpdate = useHostOrcaUpdate(open?.key ?? '')
+  const sheetUpdate = useHostLanyUpdate(open?.key ?? '')
   const openSheet = (key: string, name: string) => {
     // A failure the server has since moved past would hide the newer offer this row shows.
-    if (failureReached(readHostOrcaUpdateState(key))) {
-      discardHostOrcaUpdate(key)
+    if (failureReached(readHostLanyUpdateState(key))) {
+      discardHostLanyUpdate(key)
     }
     setOpen({ key, name })
-    prepareHostOrcaUpdateSheet(connections, key, name)
+    prepareHostLanyUpdateSheet(connections, key, name)
   }
   const close = () => {
     if (open && sheetUpdate.entry?.phase === 'updated') {
@@ -345,7 +345,7 @@ export function useHostServerUpdates(props: {
       )
     }
     if (open) {
-      settleHostOrcaUpdate(open.key)
+      settleHostLanyUpdate(open.key)
     }
     setOpen(null)
   }
@@ -366,15 +366,15 @@ export function useHostServerUpdates(props: {
       />
     )),
     sheet: (
-      <HostOrcaUpdateSheet
+      <HostLanyUpdateSheet
         visible={open !== null}
         hostName={open?.name ?? ''}
         update={sheetUpdate}
         online={online}
         onClose={close}
-        onDownload={() => open && void downloadHostOrcaUpdate(connections, open.key, open.name)}
-        onRecheck={() => open && void recheckHostOrcaUpdate(connections, open.key, open.name)}
-        onRestart={() => open && void restartHostOrcaUpdate(connections, open.key)}
+        onDownload={() => open && void downloadHostLanyUpdate(connections, open.key, open.name)}
+        onRecheck={() => open && void recheckHostLanyUpdate(connections, open.key, open.name)}
+        onRestart={() => open && void restartHostLanyUpdate(connections, open.key)}
       />
     )
   }

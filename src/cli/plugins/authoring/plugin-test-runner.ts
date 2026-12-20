@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readdir, writeFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import { getPackagedAppRoot } from '../../runtime/app-launch/packaged-cli-interpreter'
 import { selectPluginTestNode, type PluginTestNode } from './plugin-test-node'
 
@@ -75,7 +75,7 @@ export default {
   ],
   resolve: {
     alias: [
-      { find: /^orca$/, replacement: ${path(files.runtime)} },
+      { find: /^lany$/, replacement: ${path(files.runtime)} },
       { find: /^lany\\/jsx-(?:dev-)?runtime$/, replacement: ${path(files.runtime)} },
       { find: /^lany\\/testing$/, replacement: ${path(files.testing)} }
     ]
@@ -104,7 +104,7 @@ export async function runPluginTests(options: {
   const testing = pluginTestingFiles(options.appRoot)
   const selected = pluginTestRunner(options.dir)
   const node = options.node ?? (await selectPluginTestNode())
-  const env = { ...process.env, ...node.env, ORCA_PLUGIN_TEST_ROOT: options.dir }
+  const env = { ...process.env, ...node.env, LANY_PLUGIN_TEST_ROOT: options.dir }
   let args: string[]
   if (selected.runner === 'vitest' && selected.entry) {
     const configDir = join(options.dir, '.lany', 'test')

@@ -84,7 +84,7 @@ export function connectorSnapshot(
       working,
       prompt:
         !prompt ||
-        (prompt.raisedBy === 'orca' && !cloudFeatures.has(CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE))
+        (prompt.raisedBy === 'lany' && !cloudFeatures.has(CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE))
           ? null
           : wirePrompt(prompt),
       ...(turnId === null ? {} : { turnId }),

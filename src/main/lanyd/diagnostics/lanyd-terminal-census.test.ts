@@ -15,7 +15,7 @@ import { installProviderRelayRoute } from '../../provider-relay/provider-relay-r
 import { providerRelayRunLiveness } from '../../provider-relay/provider-relay-run-liveness'
 import { readProcessStartTimeMs } from '../../runtime/agent-session/ownership/agent-session-process-identity-probe'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import { collectOrcadTerminalCensus } from './lanyd-terminal-census'
+import { collectLanydTerminalCensus } from './lanyd-terminal-census'
 import { createRelayCensusDaemon } from '../daemon/lanyd-relay-census.test-fixture'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { discoverNewerProtocolHolds } from '../../daemon/providers/routing/daemon-newer-protocol-hold'
@@ -27,11 +27,11 @@ import {
   listLiveDaemonPtyIds,
   replaceDaemonProvider
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
-import { planOrcadUpdate } from '../../managed-server/activation/lanyd-update-plan'
-import { emptyOrcadActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
+import { planLanydUpdate } from '../../managed-server/activation/lanyd-update-plan'
+import { emptyLanydActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
 import { rollbackRecountRefusal } from '../../managed-server/lifecycle/lanyd-rollback-admission'
-import { countOrcadTerminals } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
-import { retireOrcadDaemonIfIdle } from '../daemon/lanyd-daemon-retirement'
+import { countLanydTerminals } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import { retireLanydDaemonIfIdle } from '../daemon/lanyd-daemon-retirement'
 import { assertWorkspaceAcceptsNewPty } from '../../ipc/pty/host-env/spawn-cwd'
 import {
   loadWslMoveFence,
@@ -57,7 +57,7 @@ afterEach(async () => {
   const teardown = [
     () => vi.restoreAllMocks(),
     () => installProviderRelayRoute(null),
-    () => discoverNewerProtocolHolds('/no-orca-relay-census-test-endpoint'),
+    () => discoverNewerProtocolHolds('/no-lany-relay-census-test-endpoint'),
     () => newerDaemonRelayClients(),
     disconnectDaemon,
     ...cleanups.splice(0)
@@ -102,7 +102,7 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
     replaceDaemonProvider(
       new DaemonPtyRouter({ current: current.adapter, legacy: [legacy.adapter] })
     )
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({
       liveSessions: 0,
       liveRelays: 0
     })
@@ -124,12 +124,12 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
         return request(type, payload, timeout, signal)
       }
     )
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({
       liveSessions: 2,
       liveRelays: 2
     })
     handoff = true
-    const census = await collectOrcadTerminalCensus(0)
+    const census = await collectLanydTerminalCensus(0)
     expect(census).toMatchObject({ liveSessions: null, liveRelays: null })
     expect(rollbackRecountRefusal(census, false)).toMatchObject({ outcome: 'refused' })
     expect((await request<ListSessionsResult>('listSessions', undefined)).sessions).toMatchObject([
@@ -167,11 +167,11 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
       )
       return legacyRequest(...args)
     })
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({
       liveSessions: null,
       liveRelays: null
     })
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({ liveRelays: 1 })
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({ liveRelays: 1 })
   })
 
   it('conserves a held newer relay across a primary restart and rejects a replacement with an identical count', async () => {
@@ -183,20 +183,20 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
     const kept = await newer.spawn('kept-newer')
     await discoverNewerProtocolHolds(retained.dir)
 
-    const census = await collectOrcadTerminalCensus(0)
+    const census = await collectLanydTerminalCensus(0)
     expect(census).toMatchObject({
       liveSessions: 1,
       liveRelays: 1,
       startedSinceActivation: 0,
       daemonProtocolVersions: [PROTOCOL_VERSION + 1]
     })
-    expect(countOrcadTerminals(census)).toBe(0)
+    expect(countLanydTerminals(census)).toBe(0)
     expect(rollbackRecountRefusal(census, false)).toMatchObject({ outcome: 'refused' })
     const update = (protocolVersion: number) =>
-      planOrcadUpdate({
+      planLanydUpdate({
         census,
         candidateDaemonProtocol: { protocolVersion, previousProtocolVersions: [] },
-        record: { ...emptyOrcadActivationRecord(), active: 'old' },
+        record: { ...emptyLanydActivationRecord(), active: 'old' },
         candidateVersion: 'new',
         force: true
       })
@@ -205,11 +205,11 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
       preservesLiveDaemon: true
     })
     expect(update(PROTOCOL_VERSION)).toMatchObject({ action: 'defer' })
-    expect(await retireOrcadDaemonIfIdle()).toMatchObject({ retirement: 'live', liveSessions: 1 })
+    expect(await retireLanydDaemonIfIdle()).toMatchObject({ retirement: 'live', liveSessions: 1 })
 
     await primary.stop()
     replaceDaemonProvider((await current.start()).adapter)
-    expect(await collectOrcadTerminalCensus(0)).toEqual(census)
+    expect(await collectLanydTerminalCensus(0)).toEqual(census)
     const held = newerDaemonRelayClients()[0]
     await held.ensureConnected()
     await expect(held.request<ProviderRelayListResult>('relayList', {})).resolves.toMatchObject({
@@ -218,14 +218,14 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
     })
 
     await newer.stop()
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({ liveSessions: null })
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({ liveSessions: null })
     const replacement = await retained.start()
     await replacement.spawn('different-relay-with-same-count')
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({
       liveSessions: null,
       liveRelays: null
     })
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
   })
 
   it('holds the original start through reconnect to an empty successor and local sink release', async () => {
@@ -248,18 +248,18 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
     })
 
     original.client.disconnect()
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({ liveRelays: 1 })
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({ liveRelays: 1 })
     // The fixture owns both names. Moving the listener leaves the old authenticated pair alive.
     await rename(original.client.socketPath, `${original.client.socketPath}.old`)
     original.client.disconnect()
     const successor = await fixture.start()
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({ liveSessions: null })
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({ liveSessions: null })
     successor.client.disconnect()
     expect(original.client.getDaemonIdentity()?.launchNonce).toBe(successor.launchNonce)
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
 
     unbind()
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
     await expect(witness.request('relayList', {})).resolves.toMatchObject({
       daemonInstance: original.launchNonce,
       relays: [{ relayId: relay.relayId, exit: null }]
@@ -267,8 +267,8 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
     await expect(providerRelayChannel(witness).close(relay.relayId)).resolves.toEqual({
       closed: true
     })
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({ liveSessions: 0 })
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'retired' })
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({ liveSessions: 0 })
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'retired' })
   })
 
   it('rechecks an uncovered binding after the adapter awaits its final connection', async () => {
@@ -290,7 +290,7 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
       })
       return retire(...args)
     })
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
     await expect(current.spawn('still-accepting')).resolves.toHaveProperty('relayId')
   })
 
@@ -322,7 +322,7 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
         return reply
       })
     }
-    const outcome = await retireOrcadDaemonIfIdle({ signal: controller.signal })
+    const outcome = await retireLanydDaemonIfIdle({ signal: controller.signal })
     expect(outcome.retirement).toBe('unverifiable')
     await expect(outcome.lateRetirement).resolves.toBe(false)
     expect(current.adapter.hasRetiredForIdle()).toBe(true)
@@ -368,12 +368,12 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
       }
     }
     await expect(providerRelayRunLiveness(record, { observe: true })).resolves.toBe('unknown')
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({ liveSessions: null })
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({ liveSessions: null })
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
     await expect(providerRelayChannel(original.client).close(relay.relayId)).resolves.toEqual({
       closed: true
     })
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'retired' })
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'retired' })
   })
 
   it('keeps a finished relay recorded until the same daemon inventory is empty', async () => {
@@ -393,11 +393,11 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
     await expect(
       current.client.request<ListSessionsResult>('listSessions', undefined)
     ).resolves.toMatchObject({ liveRelays: 1, outstandingRelays: 0 })
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({
       liveSessions: 0,
       liveRelays: 0
     })
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
     await expect(
       current.client.request<ProviderRelayListResult>('relayList', {})
     ).resolves.toMatchObject({
@@ -416,13 +416,13 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
       daemonInstance: current.launchNonce,
       relays: []
     })
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'retired' })
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'retired' })
   })
 
   it('refuses atomic retirement for a relay admitted after the stop census', async () => {
     const current = await (await daemon()).start()
     replaceDaemonProvider(current.adapter)
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({ liveSessions: 0 })
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({ liveSessions: 0 })
     const realRequest = current.client.request.bind(current.client)
     let admitted: string | undefined
     vi.spyOn(current.client, 'request').mockImplementation(
@@ -433,7 +433,7 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
         return realRequest(type, payload, timeout, signal)
       }
     )
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({
       retirement: 'live',
       liveSessions: 1
     })
@@ -459,7 +459,7 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
       })
     })
     const stop = new AbortController()
-    const census = collectOrcadTerminalCensus(0, stop.signal)
+    const census = collectLanydTerminalCensus(0, stop.signal)
     const inventorySignal = await inventory.promise
 
     stop.abort(new Error('This server is stopping.'))
@@ -472,8 +472,8 @@ describe.skipIf(process.platform === 'win32')('managed kept-chat census', () => 
     const current = await (await daemon()).start()
     replaceDaemonProvider(current.adapter)
     vi.spyOn(current.client, 'getDaemonIdentity').mockReturnValue(null)
-    await expect(collectOrcadTerminalCensus(0)).resolves.toMatchObject({ liveSessions: null })
-    await expect(retireOrcadDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
+    await expect(collectLanydTerminalCensus(0)).resolves.toMatchObject({ liveSessions: null })
+    await expect(retireLanydDaemonIfIdle()).resolves.toMatchObject({ retirement: 'unverifiable' })
   })
 
   it('queries one named session or the full inventory through listLiveDaemonPtyIds', async () => {

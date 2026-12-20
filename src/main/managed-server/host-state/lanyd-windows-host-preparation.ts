@@ -2,24 +2,24 @@
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import { ensureRemoteOrcadNodeRuntime } from '../install/lanyd-remote-node-runtime'
+import { ensureRemoteLanydNodeRuntime } from '../install/lanyd-remote-node-runtime'
 import {
-  installOrcadWindowsHostScript,
-  orcadRemoteBaseDir
+  installLanydWindowsHostScript,
+  lanydRemoteBaseDir
 } from '../install/lanyd-remote-windows-node'
 import { materializeNodeRuntimeArchive } from '../../node-runtime/pinned-runtime-materializer'
-import type { OrcadHostTransport } from '../install/lanyd-host-transport'
+import type { LanydHostTransport } from '../install/lanyd-host-transport'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
-export async function prepareWindowsOrcadHost(options: {
-  conn: OrcadHostTransport
+export async function prepareWindowsLanydHost(options: {
+  conn: LanydHostTransport
   host: RemoteHostPlatform
   remoteHome: string
   serverTarget: NodeRuntimeTarget
   signal?: AbortSignal
 }): Promise<void> {
-  const baseDir = orcadRemoteBaseDir(options.host, options.remoteHome)
-  await ensureRemoteOrcadNodeRuntime({
+  const baseDir = lanydRemoteBaseDir(options.host, options.remoteHome)
+  await ensureRemoteLanydNodeRuntime({
     conn: options.conn,
     host: options.host,
     // The runtime store is a sibling of slots; only this synthetic slot's parent is used.
@@ -33,5 +33,5 @@ export async function prepareWindowsOrcadHost(options: {
       ),
     signal: options.signal
   })
-  await installOrcadWindowsHostScript(options, baseDir)
+  await installLanydWindowsHostScript(options, baseDir)
 }

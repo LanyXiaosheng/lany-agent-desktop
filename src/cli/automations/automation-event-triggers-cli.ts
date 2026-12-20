@@ -23,7 +23,7 @@ import { callBots, findBot, type BotsListResult } from '../bots/bot'
 import { botEventSources, wontFireNote } from '../../shared/bot-event-sources'
 import type { AutomationListPayload } from './automation-format'
 import type { AutomationOnce } from '../../shared/automation-once'
-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-lany-sign-in'
+import { lanyCloudNeedsSignIn } from '../../shared/bots/host-lany-sign-in'
 
 type Flags = Map<string, string | boolean>
 
@@ -111,7 +111,7 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
         {
           ...bot,
           webhooks,
-          cloudSignedOut: orcaCloudNeedsSignIn(connectorStatus),
+          cloudSignedOut: lanyCloudNeedsSignIn(connectorStatus),
           ...(signInServer !== undefined ? { signInServer } : {})
         },
         on ?? []

@@ -3,11 +3,11 @@ import { createConnection } from 'node:net'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
 import { E2EE_KEYPAIR_FILENAME } from '../../../../src/shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
-import { ORCAD_READINESS_MAX_BYTES } from '../../../../src/main/managed-server/install/lanyd-remote-host-support'
-import { ORCAD_RUNTIME_METADATA_MAX_BYTES } from '../../../../src/main/managed-server/install/lanyd-runtime-metadata-parse'
+import { LANYD_READINESS_MAX_BYTES } from '../../../../src/main/managed-server/install/lanyd-remote-host-support'
+import { LANYD_RUNTIME_METADATA_MAX_BYTES } from '../../../../src/main/managed-server/install/lanyd-runtime-metadata-parse'
 
 const HELLO_PAYLOAD = Buffer.from(
-  '{"type":"e2ee_hello","v":2,"clientPublicKeyB64":"CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","clientNonceB64":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","capabilities":{"framing":[2],"payloadKinds":["text","binary"]},"context":{"protocol":"orca-mobile-e2ee","initiator":"mobile","responder":"desktop","transport":"direct"}}'
+  '{"type":"e2ee_hello","v":2,"clientPublicKeyB64":"CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","clientNonceB64":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","capabilities":{"framing":[2],"payloadKinds":["text","binary"]},"context":{"protocol":"lany-mobile-e2ee","initiator":"mobile","responder":"desktop","transport":"direct"}}'
 )
 const HELLO_FRAME = Buffer.concat([
   Buffer.from([0x81, 0xfe, HELLO_PAYLOAD.length >> 8, HELLO_PAYLOAD.length & 255, 0, 0, 0, 0]),
@@ -15,7 +15,7 @@ const HELLO_FRAME = Buffer.concat([
 ])
 
 /** Mirrors `CROSS_NS_NODE_SOCKET_PROBE` for AOT `lanyd` binaries without `BUN_BE_BUN=1`. */
-export function runOrcadInternalCrossNsSocketProbe(
+export function runLanydInternalCrossNsSocketProbe(
   metaPath: string | undefined,
   lockPath: string | undefined,
   readinessPath?: string
@@ -35,7 +35,7 @@ export function runOrcadInternalCrossNsSocketProbe(
   let unixEndpoint = ''
   let wsEndpoint = ''
   try {
-    if (statSync(metaPath).size <= ORCAD_RUNTIME_METADATA_MAX_BYTES) {
+    if (statSync(metaPath).size <= LANYD_RUNTIME_METADATA_MAX_BYTES) {
       const parsed: {
         transports?: { kind?: unknown; endpoint?: unknown }[]
         transport?: { kind?: unknown; endpoint?: unknown }
@@ -58,7 +58,7 @@ export function runOrcadInternalCrossNsSocketProbe(
   let expectedPubKey = ''
   try {
     const keypairPath = join(dirname(metaPath), E2EE_KEYPAIR_FILENAME)
-    if (statSync(keypairPath).size <= ORCAD_RUNTIME_METADATA_MAX_BYTES) {
+    if (statSync(keypairPath).size <= LANYD_RUNTIME_METADATA_MAX_BYTES) {
       const keypair: { publicKeyB64?: unknown } = JSON.parse(readFileSync(keypairPath, 'utf8'))
       if (typeof keypair.publicKeyB64 === 'string') {
         expectedPubKey = keypair.publicKeyB64
@@ -70,9 +70,9 @@ export function runOrcadInternalCrossNsSocketProbe(
   if (!unixEndpoint && !wsEndpoint && !existsSync(lockPath) && readinessPath) {
     try {
       const size = statSync(readinessPath).size
-      if (size > 0 && size <= ORCAD_READINESS_MAX_BYTES) {
+      if (size > 0 && size <= LANYD_READINESS_MAX_BYTES) {
         for (const line of readFileSync(readinessPath, 'utf8').split(/\r?\n/u)) {
-          if (line.includes('orca_server_ready')) {
+          if (line.includes('lany_server_ready')) {
             const ready: { boundEndpoint?: unknown } = JSON.parse(line)
             if (typeof ready.boundEndpoint === 'string') {
               wsEndpoint = ready.boundEndpoint

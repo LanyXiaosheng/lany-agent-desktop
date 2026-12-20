@@ -4,18 +4,18 @@ import { translate } from '@/i18n/i18n'
 import { hostCopyCodeText } from '@/lib/host-copy/host-copy-text'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type {
-  ConnectCurrentOrcaProfileResult,
-  CreateCloudLinkedOrcaProfileResult,
-  RefreshCurrentOrcaProfileAuthResult,
-  SelectOrcaProfileOrgResult,
-  SignOutCurrentOrcaProfileResult
+  ConnectCurrentLanyProfileResult,
+  CreateCloudLinkedLanyProfileResult,
+  RefreshCurrentLanyProfileAuthResult,
+  SelectLanyProfileOrgResult,
+  SignOutCurrentLanyProfileResult
 } from '../../../../../shared/lany-profiles/lany-profiles'
 import type { AppState } from '../../types'
 import { SIGN_IN_FAILED_TOAST_ID } from './lany-sign-in-failed-toast-id'
 
 function showSignInFailedToast(description: string): void {
   toast.error(
-    translate('auto.store.slices.orca.profiles.33290e88ed', 'Failed to connect profile'),
+    translate('auto.store.slices.lany.profiles.33290e88ed', 'Failed to connect profile'),
     {
       id: SIGN_IN_FAILED_TOAST_ID,
       // Why: it lands while the person is still in the browser, so it waits for them.
@@ -25,53 +25,53 @@ function showSignInFailedToast(description: string): void {
   )
 }
 
-export type OrcaProfilesAuthActions = {
-  createCloudLinkedOrcaProfile: (args: {
+export type LanyProfilesAuthActions = {
+  createCloudLinkedLanyProfile: (args: {
     orgId?: string
     name?: string
-  }) => Promise<CreateCloudLinkedOrcaProfileResult | null>
-  connectCurrentOrcaProfile: () => Promise<ConnectCurrentOrcaProfileResult | null>
-  refreshCurrentOrcaProfileAuth: () => Promise<RefreshCurrentOrcaProfileAuthResult | null>
-  signOutCurrentOrcaProfile: (options?: {
+  }) => Promise<CreateCloudLinkedLanyProfileResult | null>
+  connectCurrentLanyProfile: () => Promise<ConnectCurrentLanyProfileResult | null>
+  refreshCurrentLanyProfileAuth: () => Promise<RefreshCurrentLanyProfileAuthResult | null>
+  signOutCurrentLanyProfile: (options?: {
     suppressSuccessToast?: boolean
-  }) => Promise<SignOutCurrentOrcaProfileResult | null>
-  selectOrcaProfileOrg: (orgId: string) => Promise<SelectOrcaProfileOrgResult | null>
+  }) => Promise<SignOutCurrentLanyProfileResult | null>
+  selectLanyProfileOrg: (orgId: string) => Promise<SelectLanyProfileOrgResult | null>
 }
 
-export const createOrcaProfilesAuthActions: StateCreator<
+export const createLanyProfilesAuthActions: StateCreator<
   AppState,
   [],
   [],
-  OrcaProfilesAuthActions
+  LanyProfilesAuthActions
 > = (set, get) => {
   let nextConnectAttempt = 0
   let appliedConnectAttempt = 0
 
   return {
-    createCloudLinkedOrcaProfile: async (args) => {
+    createCloudLinkedLanyProfile: async (args) => {
       try {
-        const result = await window.api.orcaProfiles.createCloudLinked(args)
+        const result = await window.api.lanyProfiles.createCloudLinked(args)
         set({
-          orcaProfileAuthStatus: result.auth,
+          lanyProfileAuthStatus: result.auth,
           ...(result.status === 'created'
             ? {
-                activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                activeLanyProfileId: result.activeProfileId,
+                lanyProfiles: result.profiles
               }
             : {})
         })
         if (result.status === 'created') {
           toast.success(
-            translate('auto.store.slices.orca.profiles.319d7cf39b', 'Cloud profile created')
+            translate('auto.store.slices.lany.profiles.319d7cf39b', 'Cloud profile created')
           )
         } else if (result.status === 'reconnect-required') {
           toast.error(
-            translate('auto.store.slices.orca.profiles.d6e764e7db', 'Reconnect this profile')
+            translate('auto.store.slices.lany.profiles.d6e764e7db', 'Reconnect this profile')
           )
         } else if (result.status === 'failed') {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.f0c9e11a6d',
+              'auto.store.slices.lany.profiles.f0c9e11a6d',
               'Failed to create cloud profile'
             ),
             { description: result.error }
@@ -81,7 +81,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
       } catch (err) {
         console.error('Failed to create Lany Agent cloud profile:', err)
         toast.error(
-          translate('auto.store.slices.orca.profiles.f0c9e11a6d', 'Failed to create cloud profile'),
+          translate('auto.store.slices.lany.profiles.f0c9e11a6d', 'Failed to create cloud profile'),
           {
             description: readIpcErrorDetail(err) ?? String(err)
           }
@@ -90,11 +90,11 @@ export const createOrcaProfilesAuthActions: StateCreator<
       }
     },
 
-    connectCurrentOrcaProfile: async () => {
+    connectCurrentLanyProfile: async () => {
       const attempt = ++nextConnectAttempt
       try {
         // Pending PKCE must not block retry; newer linked waits supersede older callbacks.
-        const result = await window.api.orcaProfiles.connectCurrent()
+        const result = await window.api.lanyProfiles.connectCurrent()
         if (attempt < appliedConnectAttempt) {
           return result
         }
@@ -103,13 +103,13 @@ export const createOrcaProfilesAuthActions: StateCreator<
         if (attempt === nextConnectAttempt && result.status !== 'failed') {
           toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
         }
-        const alreadyConnected = get().orcaProfileAuthStatus?.state === 'connected'
+        const alreadyConnected = get().lanyProfileAuthStatus?.state === 'connected'
         set({
-          orcaProfileAuthStatus: result.auth,
+          lanyProfileAuthStatus: result.auth,
           ...(result.status === 'connected'
             ? {
-                activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                activeLanyProfileId: result.activeProfileId,
+                lanyProfiles: result.profiles
               }
             : {})
         })
@@ -117,13 +117,13 @@ export const createOrcaProfilesAuthActions: StateCreator<
           appliedConnectAttempt = attempt
           if (!alreadyConnected) {
             toast.success(
-              translate('auto.store.slices.orca.profiles.9fcb07a796', 'Profile connected')
+              translate('auto.store.slices.lany.profiles.9fcb07a796', 'Profile connected')
             )
           }
         } else if (result.status === 'unconfigured') {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.8b8fa73174',
+              'auto.store.slices.lany.profiles.8b8fa73174',
               'Lany Agent Cloud sign-in is not configured'
             ),
             {
@@ -132,7 +132,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
           )
         } else if (result.status === 'timed-out' && !alreadyConnected) {
           toast.error(
-            translate('auto.store.slices.orca.profiles.signInTimedOut', 'Sign-in timed out')
+            translate('auto.store.slices.lany.profiles.signInTimedOut', 'Sign-in timed out')
           )
         } else if (
           result.status === 'failed' &&
@@ -148,7 +148,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
         console.error('Failed to connect Lany Agent profile:', err)
         if (
           attempt >= appliedConnectAttempt &&
-          get().orcaProfileAuthStatus?.state !== 'connected'
+          get().lanyProfileAuthStatus?.state !== 'connected'
         ) {
           showSignInFailedToast(readIpcErrorDetail(err) ?? String(err))
         }
@@ -156,26 +156,26 @@ export const createOrcaProfilesAuthActions: StateCreator<
       }
     },
 
-    refreshCurrentOrcaProfileAuth: async () => {
+    refreshCurrentLanyProfileAuth: async () => {
       try {
-        const result = await window.api.orcaProfiles.refreshAuth()
+        const result = await window.api.lanyProfiles.refreshAuth()
         set({
-          orcaProfileAuthStatus: result.auth,
+          lanyProfileAuthStatus: result.auth,
           ...(result.status === 'refreshed'
             ? {
-                activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                activeLanyProfileId: result.activeProfileId,
+                lanyProfiles: result.profiles
               }
             : {})
         })
         if (result.status === 'reconnect-required') {
           toast.error(
-            translate('auto.store.slices.orca.profiles.d6e764e7db', 'Reconnect this profile')
+            translate('auto.store.slices.lany.profiles.d6e764e7db', 'Reconnect this profile')
           )
         } else if (result.status === 'failed') {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.2f6c78a039',
+              'auto.store.slices.lany.profiles.2f6c78a039',
               'Failed to refresh profile auth'
             ),
             { description: result.error }
@@ -185,7 +185,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
       } catch (err) {
         console.error('Failed to refresh Lany Agent profile auth:', err)
         toast.error(
-          translate('auto.store.slices.orca.profiles.2f6c78a039', 'Failed to refresh profile auth'),
+          translate('auto.store.slices.lany.profiles.2f6c78a039', 'Failed to refresh profile auth'),
           {
             description: readIpcErrorDetail(err) ?? String(err)
           }
@@ -194,52 +194,52 @@ export const createOrcaProfilesAuthActions: StateCreator<
       }
     },
 
-    signOutCurrentOrcaProfile: async (options) => {
+    signOutCurrentLanyProfile: async (options) => {
       nextConnectAttempt += 1
       appliedConnectAttempt = nextConnectAttempt
       toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
       try {
-        const result = await window.api.orcaProfiles.signOutCurrent()
+        const result = await window.api.lanyProfiles.signOutCurrent()
         set({
-          activeOrcaProfileId: result.activeProfileId,
-          orcaProfiles: result.profiles,
-          orcaProfileAuthStatus: result.auth
+          activeLanyProfileId: result.activeProfileId,
+          lanyProfiles: result.profiles,
+          lanyProfileAuthStatus: result.auth
         })
         if (!options?.suppressSuccessToast && result.auth.state !== 'connected') {
           toast.success(
-            translate('auto.store.slices.orca.profiles.a37b5e6d37', 'Signed out of Lany Agent')
+            translate('auto.store.slices.lany.profiles.a37b5e6d37', 'Signed out of Lany Agent')
           )
         }
         return result
       } catch (err) {
         console.error('Failed to sign out of Lany Agent profile:', err)
-        toast.error(translate('auto.store.slices.orca.profiles.83600521e7', 'Failed to sign out'), {
+        toast.error(translate('auto.store.slices.lany.profiles.83600521e7', 'Failed to sign out'), {
           description: readIpcErrorDetail(err) ?? String(err)
         })
         return null
       }
     },
 
-    selectOrcaProfileOrg: async (orgId) => {
+    selectLanyProfileOrg: async (orgId) => {
       try {
-        const result = await window.api.orcaProfiles.selectOrg({ orgId })
+        const result = await window.api.lanyProfiles.selectOrg({ orgId })
         set({
-          orcaProfileAuthStatus: result.auth,
+          lanyProfileAuthStatus: result.auth,
           ...(result.status === 'selected'
             ? {
-                activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                activeLanyProfileId: result.activeProfileId,
+                lanyProfiles: result.profiles
               }
             : {})
         })
         if (result.status === 'reconnect-required') {
           toast.error(
-            translate('auto.store.slices.orca.profiles.d6e764e7db', 'Reconnect this profile')
+            translate('auto.store.slices.lany.profiles.d6e764e7db', 'Reconnect this profile')
           )
         } else if (result.status === 'failed') {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.76deec8f58',
+              'auto.store.slices.lany.profiles.76deec8f58',
               'Failed to switch organization'
             ),
             { description: result.error }
@@ -249,7 +249,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
       } catch (err) {
         console.error('Failed to switch Lany Agent profile org:', err)
         toast.error(
-          translate('auto.store.slices.orca.profiles.76deec8f58', 'Failed to switch organization'),
+          translate('auto.store.slices.lany.profiles.76deec8f58', 'Failed to switch organization'),
           {
             description: readIpcErrorDetail(err) ?? String(err)
           }

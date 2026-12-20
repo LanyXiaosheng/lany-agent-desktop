@@ -4,16 +4,16 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { SecuritySurface } from '@/components/ui/security-surface'
 import { useTranslate } from '@/i18n/use-translate'
-import type { OrcaManagedAuthGateState } from '../../../../shared/lany-profiles/lany-managed-policy'
+import type { LanyManagedAuthGateState } from '../../../../shared/lany-profiles/lany-managed-policy'
 import { isManagedAuthBlocked } from '../../../../shared/lany-profiles/lany-managed-auth-gate'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from './LanySignInProgress'
+import { LanySignInButton, LanySignInWaitNotice } from './LanySignInProgress'
 import { ManagedSignInGateStatusError } from './ManagedSignInGateStatusError'
 import { useManagedAuthStatus } from './managed-auth-status-request'
 import { appStoreActions } from '@/store/actions'
 import { managedPolicyErrorText } from './managed-policy-error-copy'
 
 function gateHeading(
-  gate: OrcaManagedAuthGateState,
+  gate: LanyManagedAuthGateState,
   t: ReturnType<typeof useTranslate>
 ): { title: string; description: string } {
   switch (gate.reason) {
@@ -83,14 +83,14 @@ export function ManagedSignInGate({
 } = {}): React.JSX.Element | null {
   const t = useTranslate()
   const { authStatus, authStatusError, retrying, retry } = useManagedAuthStatus()
-  const refreshAuth = appStoreActions.refreshCurrentOrcaProfileAuth
-  const selectOrg = appStoreActions.selectOrcaProfileOrg
-  const signOut = appStoreActions.signOutCurrentOrcaProfile
+  const refreshAuth = appStoreActions.refreshCurrentLanyProfileAuth
+  const selectOrg = appStoreActions.selectLanyProfileOrg
+  const signOut = appStoreActions.signOutCurrentLanyProfile
   const [refreshing, setRefreshing] = useState(false)
   const [switchingOrg, setSwitchingOrg] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
 
-  if (authStatus === null && window.api.orcaProfiles?.initialManagedDevice === true) {
+  if (authStatus === null && window.api.lanyProfiles?.initialManagedDevice === true) {
     if (authStatusError) {
       return (
         <ManagedSignInGateStatusError
@@ -220,9 +220,9 @@ export function ManagedSignInGate({
                         )}
                         {t('auto.components.ManagedSignInGate.refreshSession', 'Refresh session')}
                       </Button>
-                      <OrcaSignInButton variant="secondary" disabled={!authStatus.configured}>
+                      <LanySignInButton variant="secondary" disabled={!authStatus.configured}>
                         {t('auto.components.ManagedSignInGate.signInAgain', 'Sign in again')}
-                      </OrcaSignInButton>
+                      </LanySignInButton>
                     </>
                   ) : isOrgSwitch ? (
                     <>
@@ -247,12 +247,12 @@ export function ManagedSignInGate({
                     </>
                   ) : (
                     <>
-                      <OrcaSignInButton disabled={!authStatus.configured}>
+                      <LanySignInButton disabled={!authStatus.configured}>
                         {t(
                           'auto.components.ManagedSignInGate.signInAction',
                           'Sign in with your organization'
                         )}
-                      </OrcaSignInButton>
+                      </LanySignInButton>
                       {isOrgMismatch ? (
                         <Button
                           type="button"
@@ -266,7 +266,7 @@ export function ManagedSignInGate({
                     </>
                   )}
                 </div>
-                <OrcaSignInWaitNotice />
+                <LanySignInWaitNotice />
               </div>
             ) : null}
           </div>

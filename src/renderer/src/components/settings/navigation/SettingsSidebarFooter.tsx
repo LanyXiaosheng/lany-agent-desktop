@@ -6,7 +6,7 @@ import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
 import type { SettingsSetupGuideProgress } from '../setup-guide/settings-setup-guide-progress'
 
-const DOCS_URL = 'https://orca.dev/docs'
+const DOCS_URL = 'https://agent.lanyxiaosheng.com/docs'
 
 export function SettingsSidebarFooter({
   count,

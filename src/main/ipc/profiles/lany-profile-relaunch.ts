@@ -2,13 +2,13 @@ import { BrowserWindow, dialog, type WebContents } from 'electron'
 import { relaunchApp, type AppRelaunchReason } from '../../startup/quit/app-relaunch'
 import { quitProcess } from '../../startup/quit/process-quit-request'
 import { translateMain } from '../../i18n/main-i18n'
-import type { OrcaProfileAppExit } from '../../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileAppExit } from '../../../shared/lany-profiles/lany-profiles'
 
 type ProfileRelaunchReason = Extract<AppRelaunchReason, `profile-${string}`>
 
 export type ProfileReopenNotice = 'profile-switched' | 'project-moved'
 
-async function showReopenOrcaNotice(
+async function showReopenLanyNotice(
   sender: WebContents,
   notice: ProfileReopenNotice
 ): Promise<void> {
@@ -19,15 +19,15 @@ async function showReopenOrcaNotice(
   }
   const title =
     notice === 'profile-switched'
-      ? translateMain('orcaProfiles.reopenNotice.switchedTitle', 'Profile switched')
-      : translateMain('orcaProfiles.reopenNotice.movedTitle', 'Project moved')
+      ? translateMain('lanyProfiles.reopenNotice.switchedTitle', 'Profile switched')
+      : translateMain('lanyProfiles.reopenNotice.movedTitle', 'Project moved')
   await dialog.showMessageBox(window, {
     type: 'info',
-    buttons: [translateMain('orcaProfiles.reopenNotice.okButton', 'OK')],
+    buttons: [translateMain('lanyProfiles.reopenNotice.okButton', 'OK')],
     defaultId: 0,
     title,
     message: title,
-    detail: translateMain('orcaProfiles.reopenNotice.detail', 'Reopen Lany Agent to finish.')
+    detail: translateMain('lanyProfiles.reopenNotice.detail', 'Reopen Lany Agent to finish.')
   })
 }
 
@@ -36,7 +36,7 @@ export function scheduleProfileRelaunch(
   reason: ProfileRelaunchReason,
   sender: WebContents,
   reopenNotice?: ProfileReopenNotice
-): OrcaProfileAppExit {
+): LanyProfileAppExit {
   if (!sender.isDestroyed()) {
     sender.send('app:restart-committed')
   }
@@ -49,7 +49,7 @@ export function scheduleProfileRelaunch(
   } catch {
     // The profile change cannot be undone, so Lany Agent still quits; relaunchApp recorded the failure.
     if (reopenNotice) {
-      void showReopenOrcaNotice(sender, reopenNotice)
+      void showReopenLanyNotice(sender, reopenNotice)
         .catch(() => {})
         .then(scheduleQuit)
     } else {

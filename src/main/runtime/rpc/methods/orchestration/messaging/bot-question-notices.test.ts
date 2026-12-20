@@ -8,7 +8,7 @@ import '../../../../orchestration/db/messages/mailbox-routing-page'
 import { sessionMailTaker } from '../../../../orchestration/db/messages/mail-taker'
 import type { QuestionReconciler } from '../../../../orchestration/mailbox/questions/question-reconciler'
 import { startRestingQuestionReconciler } from '../../../../orchestration/mailbox/questions/question-reconciler.test-fixture'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { testLanySessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import {
   chatTurnRunning,
   type ChatStateReader
@@ -17,8 +17,8 @@ import type { StructuredAgentSessionStatusState } from '../../../../../native-ch
 import type { BotRequestRecord } from '../../../../../bots/bot-request-view'
 import { botQuestionNotices } from './bot-question-notices'
 
-const BRAVO_SESSION = testOrcaSessionId('00000000-0000-4000-8000-000000000301')
-const BRAVO_MAILBOX = `orca_session_id:${BRAVO_SESSION}`
+const BRAVO_SESSION = testLanySessionId('00000000-0000-4000-8000-000000000301')
+const BRAVO_MAILBOX = `lany_session_id:${BRAVO_SESSION}`
 
 const running = (pendingPromptIds: string[] = []): StructuredAgentSessionStatusState => ({
   summary: { status: pendingPromptIds.length > 0 ? 'attention' : 'working', latestPrompt: 'q' },
@@ -56,7 +56,7 @@ class Harness {
     objective: 'ask',
     coordinatorHandle: null,
     coordinatorPaneKey: null,
-    coordinatorOrcaSessionId: testOrcaSessionId('00000000-0000-4000-8000-000000000302')
+    coordinatorLanySessionId: testLanySessionId('00000000-0000-4000-8000-000000000302')
   }).id
   reconciler: QuestionReconciler
   stop: () => void

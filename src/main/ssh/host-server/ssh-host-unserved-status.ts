@@ -68,7 +68,7 @@ export function unservedHostServerMessage(decision: UnservedDecision): string {
     return HELD_MOVE_MESSAGE
   }
   switch (decision.reason) {
-    case 'orcad_unavailable':
+    case 'lanyd_unavailable':
       return (
         (decision.detail && UNAVAILABLE_MESSAGES[decision.detail]) ||
         'This SSH host isn’t supported by this version of Lany Agent. To keep using it, install an older version of Lany Agent.'

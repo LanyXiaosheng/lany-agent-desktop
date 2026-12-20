@@ -29,7 +29,7 @@ import { RUNTIME_REF_NODE_PREFIX } from './remote-node-runtime-store-inventory'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  unusedOrcadHostTransport,
+  unusedLanydHostTransport,
   unusedSshConnection
 } from '../testing/managed-host-transport.test-fixture'
 
@@ -146,7 +146,7 @@ posixOnly('gcRemoteNodeRuntimeStore (real shell)', () => {
     runtime('e')
     let inventories = 0
     mockExec.mockImplementation(async (_conn, command) => {
-      if (command.includes('__ORCA_RUNTIME_STORE__OK') && ++inventories === 2) {
+      if (command.includes('__LANY_RUNTIME_STORE__OK') && ++inventories === 2) {
         writeFileSync(join(versionDir('lanyd-0.3.0+ddd'), '.runtime-node'), `${sha('e')}\n`)
       }
       return execFileSync('/bin/sh', ['-c', command], { encoding: 'utf8' })
@@ -166,7 +166,7 @@ posixOnly('gcRemoteNodeRuntimeStore (real shell)', () => {
     const lost = Object.assign(new Error('lost'), { sshChannelCloseConfirmed: false })
     let unconfirmed = true
     mockExec.mockImplementation(async (_conn, command) => {
-      if (unconfirmed && command.includes('__ORCA_RUNTIME_STORE__OK')) {
+      if (unconfirmed && command.includes('__LANY_RUNTIME_STORE__OK')) {
         throw lost
       }
       return execFileSync('/bin/sh', ['-c', command], { encoding: 'utf8' })
@@ -186,8 +186,8 @@ posixOnly('gcRemoteNodeRuntimeStore (real shell)', () => {
 
   // Only the local transport carries a cleanup transport; work on it is cancellable, bookkeeping is not.
   const cancellable = {
-    ...unusedOrcadHostTransport(),
-    cleanupTransport: unusedOrcadHostTransport()
+    ...unusedLanydHostTransport(),
+    cleanupTransport: unusedLanydHostTransport()
   }
   const cancelledError = (): Error => Object.assign(new Error('cancelled'), { name: 'AbortError' })
 

@@ -11,21 +11,21 @@ import {
 
 // Muse strips nonstandard environment variables from managed hooks unless allowlisted.
 export const MUSE_MANAGED_HOOK_ENV_VARS = [
-  'ORCA_AGENT_HOOK_PORT',
-  'ORCA_AGENT_HOOK_TOKEN',
-  'ORCA_AGENT_HOOK_ENV',
-  'ORCA_AGENT_HOOK_VERSION',
-  'ORCA_AGENT_HOOK_TRANSPORT',
-  'ORCA_AGENT_HOOK_ENDPOINT',
-  'ORCA_PANE_KEY',
-  'ORCA_TAB_ID',
-  'ORCA_WORKTREE_ID',
-  'ORCA_AGENT_LAUNCH_TOKEN',
+  'LANY_AGENT_HOOK_PORT',
+  'LANY_AGENT_HOOK_TOKEN',
+  'LANY_AGENT_HOOK_ENV',
+  'LANY_AGENT_HOOK_VERSION',
+  'LANY_AGENT_HOOK_TRANSPORT',
+  'LANY_AGENT_HOOK_ENDPOINT',
+  'LANY_PANE_KEY',
+  'LANY_TAB_ID',
+  'LANY_WORKTREE_ID',
+  'LANY_AGENT_LAUNCH_TOKEN',
   // Windows cmd AutoRun may need USERPROFILE or every hook exits 1.
   'USERPROFILE'
 ] as const
 
-export function hasOrcaEnvVars(config: Record<string, unknown>): boolean {
+export function hasLanyEnvVars(config: Record<string, unknown>): boolean {
   const names: readonly unknown[] = MUSE_MANAGED_HOOK_ENV_VARS
   const listed = config.managed_hooks_env_vars
   return Array.isArray(listed) && listed.some((name) => names.includes(name))
@@ -92,7 +92,7 @@ export function serializeMuseSettings(
   }
   const existing = current?.managed_hooks_env_vars
   const listed = Array.isArray(existing) ? existing : []
-  const orcaNames: readonly string[] = MUSE_MANAGED_HOOK_ENV_VARS
+  const lanyNames: readonly string[] = MUSE_MANAGED_HOOK_ENV_VARS
   // Removal keeps only names the user added; an emptied list goes with Lany Agent's pointer.
   const nextNames =
     managedHooksPath !== undefined
@@ -102,7 +102,7 @@ export function serializeMuseSettings(
             ...MUSE_MANAGED_HOOK_ENV_VARS
           ])
         ]
-      : listed.filter((value) => typeof value !== 'string' || !orcaNames.includes(value))
+      : listed.filter((value) => typeof value !== 'string' || !lanyNames.includes(value))
   const nextValue = managedHooksPath === undefined && nextNames.length === 0 ? undefined : nextNames
   if (
     (managedHooksPath !== undefined || Array.isArray(existing)) &&

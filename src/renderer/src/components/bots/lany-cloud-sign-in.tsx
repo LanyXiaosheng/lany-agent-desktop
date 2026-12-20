@@ -2,7 +2,7 @@
 // opens the browser right away, then the action the owner started carries on in the same place.
 import React, { useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { OrcaSignInWaitNotice } from '@/components/lany-profiles/LanySignInProgress'
+import { LanySignInWaitNotice } from '@/components/lany-profiles/LanySignInProgress'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { translate } from '@/i18n/i18n'
@@ -10,7 +10,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { useOrcaCloudSignedOut } from './lany-cloud-signed-out'
+import { useLanyCloudSignedOut } from './lany-cloud-signed-out'
 import { appStoreActions } from '@/store/actions'
 
 /** Runs `work` with `busy` set true until it settles, however it ends. */
@@ -28,9 +28,9 @@ function useSignInThen(
   onSignedIn?: () => unknown,
   onSignInStart?: (attempt: Promise<void>) => void
 ): { start: () => void; busy: boolean } {
-  const connect = appStoreActions.connectCurrentOrcaProfile
-  const signingIn = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
-    Boolean(orcaProfileSignInProgress)
+  const connect = appStoreActions.connectCurrentLanyProfile
+  const signingIn = useAppStoreKey('lanyProfileSignInProgress', (lanyProfileSignInProgress) =>
+    Boolean(lanyProfileSignInProgress)
   )
   const [pending, setPending] = useState(false)
   const start = (): void => {
@@ -60,7 +60,7 @@ function SignInButton({
       {busy ? (
         <>
           <Loader2 className="animate-spin" />
-          {t('auto.components.OrcaSignInProgress.signingIn', 'Signing in…')}
+          {t('auto.components.LanySignInProgress.signingIn', 'Signing in…')}
         </>
       ) : (
         (children ?? t('bots.cloudSignIn.signIn', 'Sign in'))
@@ -70,7 +70,7 @@ function SignInButton({
 }
 
 /** Sign in, for a dialog that draws its own ask; `onSignedIn` carries on once signed in. */
-export function OrcaCloudSignInButton({
+export function LanyCloudSignInButton({
   onSignedIn,
   ...props
 }: Omit<React.ComponentProps<typeof SignInButton>, 'onClick' | 'busy'> & {
@@ -81,7 +81,7 @@ export function OrcaCloudSignInButton({
 }
 
 /** "<what> connects through Lany Agent Cloud. Sign in to Lany Agent to continue." */
-export function orcaCloudSignInReason(what: 'slack' | 'github' | 'linear' | 'discord'): string {
+export function lanyCloudSignInReason(what: 'slack' | 'github' | 'linear' | 'discord'): string {
   switch (what) {
     case 'slack':
       return translate(
@@ -107,7 +107,7 @@ export function orcaCloudSignInReason(what: 'slack' | 'github' | 'linear' | 'dis
 }
 
 /** A dialog's whole body while it waits on sign-in: title, one line of why, Cancel then Sign in. */
-export function OrcaCloudSignInDialogBody({
+export function LanyCloudSignInDialogBody({
   title,
   reason,
   onCancel,
@@ -139,7 +139,7 @@ export function OrcaCloudSignInDialogBody({
         )}
         <DialogDescription>{reason}</DialogDescription>
       </DialogHeader>
-      <OrcaSignInWaitNotice />
+      <LanySignInWaitNotice />
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
           {t('bots.cloudSignIn.cancel', 'Cancel')}
@@ -156,7 +156,7 @@ const unframed = (body: React.JSX.Element): React.ReactNode => body
  * A setup dialog that needs Lany Agent Cloud: signed out it asks first, and once signed in shows `children`,
  * which start their setup then. `resume` re-reads what the sign-in changed before they show.
  */
-export function OrcaCloudSignInGate({
+export function LanyCloudSignInGate({
   hostId,
   title,
   reason,
@@ -173,13 +173,13 @@ export function OrcaCloudSignInGate({
   onCancel: () => void
   onSignInStart?: (attempt: Promise<void>) => void
   resume?: () => Promise<unknown>
-  /** The ask's button on the title's line (see OrcaCloudSignInDialogBody). */
+  /** The ask's button on the title's line (see LanyCloudSignInDialogBody). */
   corner?: React.ReactNode
   /** Wraps the ask, for a dialog whose `children` bring their own content frame. */
   frame?: (body: React.JSX.Element) => React.ReactNode
   children: React.ReactNode
 }): React.JSX.Element {
-  const needsSignIn = useOrcaCloudSignedOut(hostId)
+  const needsSignIn = useLanyCloudSignedOut(hostId)
   const [resuming, setResuming] = useState(false)
   if (!needsSignIn && !resuming) {
     return <>{children}</>
@@ -187,7 +187,7 @@ export function OrcaCloudSignInGate({
   return (
     <>
       {frame(
-        <OrcaCloudSignInDialogBody
+        <LanyCloudSignInDialogBody
           title={title}
           reason={reason}
           onCancel={onCancel}
@@ -202,7 +202,7 @@ export function OrcaCloudSignInGate({
 
 /** An inline place's ask: one short phrase and Sign in on the surface's own row; `link` reads as a
  *  quiet hint, ending on Sign in. */
-export function OrcaCloudSignInLine({
+export function LanyCloudSignInLine({
   text,
   onSignedIn,
   link = false,
@@ -214,11 +214,11 @@ export function OrcaCloudSignInLine({
   className?: string
 }): React.JSX.Element {
   const { start, busy } = useSignInThen(onSignedIn)
-  const waiting = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
-    Boolean(orcaProfileSignInProgress?.link)
+  const waiting = useAppStoreKey('lanyProfileSignInProgress', (lanyProfileSignInProgress) =>
+    Boolean(lanyProfileSignInProgress?.link)
   )
   if (waiting) {
-    return <OrcaSignInWaitNotice className={className} />
+    return <LanySignInWaitNotice className={className} />
   }
   return (
     <div

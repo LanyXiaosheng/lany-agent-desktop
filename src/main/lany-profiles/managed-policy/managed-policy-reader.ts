@@ -1,9 +1,9 @@
 import { lstat, readFile } from 'node:fs/promises'
 import { userInfo } from 'node:os'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import {
   parseRawManagedPolicy,
-  type OrcaManagedPolicyLoadState
+  type LanyManagedPolicyLoadState
 } from '../../../shared/lany-profiles/lany-managed-policy'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
@@ -21,6 +21,7 @@ import {
 } from '../../windows/windows-native-registry'
 
 const OS_TOOL_TIMEOUT_MS = 4_000
+const WINDOWS_VENDOR_POLICY_KEY = 'HKLM\\SOFTWARE\\Policies\\LanyXiaosheng'
 
 function isPackagedBuild(): boolean {
   return hasAppEnvironment() && getAppEnvironment().isPackaged()
@@ -29,11 +30,11 @@ function isPackagedBuild(): boolean {
 async function readDevOverrideManagedPolicy(
   env: NodeJS.ProcessEnv,
   packaged: boolean
-): Promise<OrcaManagedPolicyLoadState | null> {
+): Promise<LanyManagedPolicyLoadState | null> {
   if (packaged || env.NODE_ENV === 'production') {
     return null
   }
-  const inline = env.ORCA_MANAGED_POLICY_JSON?.trim()
+  const inline = env.LANY_MANAGED_POLICY_JSON?.trim()
   if (inline) {
     try {
       return parseRawManagedPolicy(JSON.parse(inline), 'dev-override')
@@ -41,11 +42,11 @@ async function readDevOverrideManagedPolicy(
       return {
         status: 'invalid',
         source: 'dev-override',
-        error: 'ORCA_MANAGED_POLICY_JSON is not valid JSON.'
+        error: 'LANY_MANAGED_POLICY_JSON is not valid JSON.'
       }
     }
   }
-  const filePath = env.ORCA_MANAGED_POLICY_FILE?.trim()
+  const filePath = env.LANY_MANAGED_POLICY_FILE?.trim()
   if (filePath) {
     try {
       const contents = await readFile(filePath, 'utf-8')
@@ -54,7 +55,7 @@ async function readDevOverrideManagedPolicy(
       return {
         status: 'invalid',
         source: 'dev-override',
-        error: `Could not read ORCA_MANAGED_POLICY_FILE: ${error instanceof Error ? error.message : String(error)}`
+        error: `Could not read LANY_MANAGED_POLICY_FILE: ${error instanceof Error ? error.message : String(error)}`
       }
     }
   }
@@ -72,7 +73,7 @@ function isMissingFileError(error: unknown): boolean {
 
 async function readMacOsManagedPolicy(
   paths: readonly string[] = getMacOsManagedPreferencesPaths(safeUsername())
-): Promise<OrcaManagedPolicyLoadState> {
+): Promise<LanyManagedPolicyLoadState> {
   for (const plistPath of paths) {
     let stats
     try {
@@ -143,7 +144,7 @@ export type WindowsNativeRegKeyReader = (
   path: string
 ) => Record<string, WindowsNativeRegistryValue | undefined> | null | undefined
 
-function invalidWindowsPolicy(error: string): OrcaManagedPolicyLoadState {
+function invalidWindowsPolicy(error: string): LanyManagedPolicyLoadState {
   return { status: 'invalid', source: 'windows-registry', error }
 }
 
@@ -156,7 +157,7 @@ function invalidWindowsPolicy(error: string): OrcaManagedPolicyLoadState {
 function readWindowsManagedPolicyFromNativeRegistry(
   regKey: string,
   readNativeKey: WindowsNativeRegKeyReader
-): OrcaManagedPolicyLoadState {
+): LanyManagedPolicyLoadState {
   let values: ReturnType<WindowsNativeRegKeyReader>
   try {
     values = readNativeKey(regKey.replace(/^HKLM\\/i, ''))
@@ -197,7 +198,7 @@ export async function readWindowsManagedPolicy(
     const registry = loadWindowsNativeRegistry()
     return registry.getRegistryKey(registry.HK.LM, path)
   }
-): Promise<OrcaManagedPolicyLoadState> {
+): Promise<LanyManagedPolicyLoadState> {
   try {
     const result = await queryKey(regKey)
     if (!result.timedOut && !result.outputTruncated && result.code === 0) {
@@ -211,20 +212,20 @@ export async function readWindowsManagedPolicy(
     }
     if (!result.timedOut && !result.outputTruncated) {
       // Locale-independent absence check: verify HKLM\SOFTWARE\Policies is readable and neither
-      // StablyAI nor StablyAI\Orca exists as a subkey (restricted ACL on an existing key fails closed).
+      // LanyXiaosheng nor LanyXiaosheng\Lany exists as a subkey (restricted ACL on an existing key fails closed).
       const policiesRoot = await queryKey('HKLM\\SOFTWARE\\Policies')
       if (policiesRoot.code === 0 && !policiesRoot.timedOut && !policiesRoot.outputTruncated) {
-        if (!hasWindowsSubkey(policiesRoot.stdout, 'StablyAI', 'HKLM\\SOFTWARE\\Policies')) {
+        if (!hasWindowsSubkey(policiesRoot.stdout, 'LanyXiaosheng', 'HKLM\\SOFTWARE\\Policies')) {
           return { status: 'none' }
         }
-        const vendorKey = await queryKey('HKLM\\SOFTWARE\\Policies\\StablyAI')
+        const vendorKey = await queryKey(WINDOWS_VENDOR_POLICY_KEY)
         if (!vendorKey.outputTruncated) {
           if (vendorKey.code !== 0 || vendorKey.timedOut) {
             return invalidWindowsPolicy(
-              'Windows StablyAI managed policy key exists but could not be read.'
+              'Windows LanyXiaosheng managed policy key exists but could not be read.'
             )
           }
-          if (!hasWindowsSubkey(vendorKey.stdout, 'Orca', 'HKLM\\SOFTWARE\\Policies\\StablyAI')) {
+          if (!hasWindowsSubkey(vendorKey.stdout, 'Lany', WINDOWS_VENDOR_POLICY_KEY)) {
             return { status: 'none' }
           }
           return invalidWindowsPolicy(
@@ -243,7 +244,7 @@ export async function readWindowsManagedPolicy(
 export async function readLinuxManagedPolicyFromPath(
   policyPath: string = LINUX_MANAGED_POLICY_PATH,
   options: { requireRootOwner?: boolean } = {}
-): Promise<OrcaManagedPolicyLoadState> {
+): Promise<LanyManagedPolicyLoadState> {
   const requireRootOwner = options.requireRootOwner ?? true
   let stats
   try {
@@ -303,7 +304,7 @@ export async function loadManagedPolicy(options?: {
   platform?: NodeJS.Platform
   env?: NodeJS.ProcessEnv
   packaged?: boolean
-}): Promise<OrcaManagedPolicyLoadState> {
+}): Promise<LanyManagedPolicyLoadState> {
   const env = options?.env ?? process.env
   const packaged = options?.packaged ?? isPackagedBuild()
   const devOverride = await readDevOverrideManagedPolicy(env, packaged)

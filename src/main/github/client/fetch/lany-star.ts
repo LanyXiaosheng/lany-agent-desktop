@@ -2,7 +2,7 @@ import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-
 import { acquire, release } from '../../execution/github-operation-slots'
 import { runAsDefaultWslCliUserAct } from '../../../git/command-runner/hosted-cli/default-wsl-cli-fallback'
 import { noteRateLimitSpend, rateLimitGuard } from '../../api/rate-limit'
-export const ORCA_REPO = 'stablyai/orca'
+export const LANY_REPO = 'LanyXiaosheng/lany-multi-agent-desktop'
 
 // Bound optional star prompts more tightly than user work; failures can fall back to the browser.
 const STAR_GH_TIMEOUT_MS = 15_000
@@ -14,15 +14,15 @@ let cachedStarCheck: { value: boolean | null; expiresAt: number } | null = null
 let starCheckGeneration = 0
 
 /** null means the star state could not be determined. */
-export function checkOrcaStarred(): Promise<boolean | null> {
+export function checkLanyStarred(): Promise<boolean | null> {
   if (cachedStarCheck && cachedStarCheck.expiresAt > Date.now()) {
     return Promise.resolve(cachedStarCheck.value)
   }
   const checkGeneration = starCheckGeneration
   // Independent UI callers share one probe so optional star prompts cannot exhaust GitHub admission.
-  inFlightStarCheck ??= runOrcaStarredCheck()
+  inFlightStarCheck ??= runLanyStarredCheck()
     .then((value) => {
-      // Do not let an in-flight read clobber a newer starOrca() mutation.
+      // Do not let an in-flight read clobber a newer starLany() mutation.
       if (starCheckGeneration !== checkGeneration) {
         return cachedStarCheck?.value ?? value
       }
@@ -38,14 +38,14 @@ export function checkOrcaStarred(): Promise<boolean | null> {
   return inFlightStarCheck
 }
 
-async function runOrcaStarredCheck(): Promise<boolean | null> {
+async function runLanyStarredCheck(): Promise<boolean | null> {
   if (rateLimitGuard('core').blocked) {
     return null
   }
   await acquire()
   try {
     const { stdout, stderr } = await ghExecFileAsync(
-      ['api', '--include', `user/starred/${ORCA_REPO}`],
+      ['api', '--include', `user/starred/${LANY_REPO}`],
       { encoding: 'utf-8', host: 'github.com', timeout: STAR_GH_TIMEOUT_MS }
     )
     noteRateLimitSpend('core', 1)
@@ -67,12 +67,12 @@ async function runOrcaStarredCheck(): Promise<boolean | null> {
   }
 }
 
-export async function starOrca(): Promise<boolean> {
+export async function starLany(): Promise<boolean> {
   await acquire()
   try {
     // Starring is always a click, so it may start the stopped distro its gh lives in (E9).
     await runAsDefaultWslCliUserAct(() =>
-      ghExecFileAsync(['api', '-X', 'PUT', `user/starred/${ORCA_REPO}`], {
+      ghExecFileAsync(['api', '-X', 'PUT', `user/starred/${LANY_REPO}`], {
         encoding: 'utf-8',
         host: 'github.com',
         timeout: STAR_GH_TIMEOUT_MS

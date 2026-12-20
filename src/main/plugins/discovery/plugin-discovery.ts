@@ -13,7 +13,7 @@ import {
   type PluginManifest
 } from '../../../shared/plugins/manifest/plugin-manifest'
 import { isQualifiedPluginKey } from '../../../shared/plugins/frames/plugin-tab-key'
-import { satisfiesOrcaEngineRange } from '../../../shared/plugins/manifest/plugin-manifest-engine-range'
+import { satisfiesLanyEngineRange } from '../../../shared/plugins/manifest/plugin-manifest-engine-range'
 import {
   localPluginPublisher,
   withPluginPublisher
@@ -130,7 +130,7 @@ async function readManifestDir(
   )
   const pluginKey = qualifiedPluginKey(manifest)
   logPluginManifestWarnings(rootDir, pluginKey, parsed.warnings ?? [])
-  if (!satisfiesOrcaEngineRange(hostVersion, manifest.engines.lany)) {
+  if (!satisfiesLanyEngineRange(hostVersion, manifest.engines.lany)) {
     return {
       pluginKey,
       rootDir,

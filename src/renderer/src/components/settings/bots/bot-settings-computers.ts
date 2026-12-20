@@ -16,7 +16,7 @@ import {
 import { recomputeOn } from '@/lib/recompute-on'
 import { isBotHostDown } from '@/lib/bot-host-views'
 import { botHostHas } from '@/lib/bot-host-status'
-import { useBotHostOrcaAccounts } from '@/lib/bot-host-lany-account'
+import { useBotHostLanyAccounts } from '@/lib/bot-host-lany-account'
 import { BOTS_CONNECTORS_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
 import {
   getLocalExecutionHostLabel,
@@ -120,10 +120,10 @@ export function useBotSettingsAccounts(
   computers: readonly BotSettingsComputer[]
 ): BotSettingsAccount[] {
   const servers = computers.filter((computer) => !computer.local && computer.state === 'live')
-  const statuses = useBotHostOrcaAccounts(servers.map((computer) => computer.hostId))
+  const statuses = useBotHostLanyAccounts(servers.map((computer) => computer.hostId))
   const ownEmail = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.email ?? null
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) => lanyProfileAuthStatus?.cloud?.email ?? null
   )
   const own = computers.find((computer) => computer.local)
   const accounts = new Map<string | null, BotSettingsAccount>()

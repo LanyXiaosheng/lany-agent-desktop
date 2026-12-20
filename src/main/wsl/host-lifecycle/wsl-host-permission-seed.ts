@@ -7,11 +7,11 @@ import {
   type AgentPermissionGlobalSettings
 } from '../../../shared/agent-launch/permissions/tui-agent-permission-choice'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { WslOrcadHostCapabilityVerdict } from '../lanyd/wsl-lanyd-host-environments'
+import type { WslLanydHostCapabilityVerdict } from '../lanyd/wsl-lanyd-host-environments'
 
 export type WslHostPermissionSeed = {
   local: AgentPermissionGlobalSettings
-  hostSupports: (capability: string) => Promise<WslOrcadHostCapabilityVerdict>
+  hostSupports: (capability: string) => Promise<WslLanydHostCapabilityVerdict>
   call: (method: string, params: unknown) => Promise<RuntimeRpcResponse<unknown>>
 }
 

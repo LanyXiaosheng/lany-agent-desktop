@@ -2,7 +2,7 @@
 // `lany` module with lany.d.ts, lany-components.d.ts and lany-components-layout.d.ts.
 
 declare module 'lany' {
-  import type { IconName, Leaf, MaxHeight, OrcaComponent, Tone } from 'lany'
+  import type { IconName, Leaf, MaxHeight, LanyComponent, Tone } from 'lany'
 
   export type TableColumn = {
     /** Names the cell in each row's `cells`. */
@@ -111,11 +111,11 @@ declare module 'lany' {
     muted?: boolean
   }
 
-  export const RelativeTime: OrcaComponent<RelativeTimeProps>
-  export const Table: OrcaComponent<TableProps>
-  export const Tree: OrcaComponent<TreeProps>
-  export const Markdown: OrcaComponent<MarkdownProps>
-  export const CodeView: OrcaComponent<CodeViewProps>
-  export const Image: OrcaComponent<ImageProps>
-  export const KeyValue: OrcaComponent<KeyValueProps>
+  export const RelativeTime: LanyComponent<RelativeTimeProps>
+  export const Table: LanyComponent<TableProps>
+  export const Tree: LanyComponent<TreeProps>
+  export const Markdown: LanyComponent<MarkdownProps>
+  export const CodeView: LanyComponent<CodeViewProps>
+  export const Image: LanyComponent<ImageProps>
+  export const KeyValue: LanyComponent<KeyValueProps>
 }

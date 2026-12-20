@@ -17,7 +17,7 @@ import { cleanupTestRepository } from '../global-teardown'
 const STUB = path.join(process.cwd(), 'tests', 'e2e', 'fixtures', 'structured-pi-stub.cjs')
 
 function createPiStubBin() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orca-pi-keepalive-e2e-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lany-pi-keepalive-e2e-'))
   const binDir = path.join(dir, 'bin')
   const sessions = path.join(dir, 'sessions')
   const logFile = path.join(dir, 'pi-stub.jsonl')

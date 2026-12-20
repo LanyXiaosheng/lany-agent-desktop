@@ -3,8 +3,8 @@
 import type { Bot } from '../../shared/bot-types'
 import type { AgentJournalAutomationRunNotStartedItem } from '../../shared/agent-journal-lany-card-items'
 import type { BotRunChat } from '../automations/bot-automation-launch'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
-import { appendOrcaChatCard } from '../runtime/lany-chat-card'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
+import { appendLanyChatCard } from '../runtime/lany-chat-card'
 import { botChatTakingMail } from '../runtime/rpc/methods/bots-chats'
 import { requireStructuredHost, type botChatSessions } from './bot-chat-session'
 import type { BotHomeOf } from '../../shared/bots/bot-home-of'
@@ -48,7 +48,7 @@ export async function showBotRunNotStarted(
 }
 
 export function runtimeBotRunNotStarted(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   chats: BotRunNotStartedDependencies['chats']
 ): BotRunNotStartedDependencies {
   return {
@@ -58,6 +58,6 @@ export function runtimeBotRunNotStarted(
     sessionExists: async (sessionId) =>
       Boolean((await requireStructuredHost(runtime)).deps.store.getConversation(sessionId)),
     append: (sessionId, card) =>
-      appendOrcaChatCard(sessionId, card, "showing a run that couldn't start")
+      appendLanyChatCard(sessionId, card, "showing a run that couldn't start")
   }
 }

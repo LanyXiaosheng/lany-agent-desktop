@@ -1,14 +1,14 @@
 import type {
-  OrcaAccountServerStatus,
-  OrcaAccountStorage
+  LanyAccountServerStatus,
+  LanyAccountStorage
 } from '../../shared/lany-account-server-sign-in'
-import type { OrcaProfileAuthStatus } from '../../shared/lany-profiles/lany-profiles'
+import type { LanyProfileAuthStatus } from '../../shared/lany-profiles/lany-profiles'
 import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { sealedStorageRefusal } from './cloud-session/profile-cloud-session-sealing'
 
 /** Plain text, unavailable, withheld and memory-only storage are refused; the host-key seal is
  * allowed with its warning shown. */
-export function readOrcaAccountStorage(): OrcaAccountStorage {
+export function readLanyAccountStorage(): LanyAccountStorage {
   const refusal = sealedStorageRefusal()
   const sealing = refusal === null ? getSecretStore().describeSealing?.() : undefined
   if (refusal !== null || !sealing || sealing.kind === 'none') {
@@ -20,9 +20,9 @@ export function readOrcaAccountStorage(): OrcaAccountStorage {
 }
 
 export function toServerStatus(
-  auth: OrcaProfileAuthStatus,
-  storage: OrcaAccountStorage
-): OrcaAccountServerStatus {
+  auth: LanyProfileAuthStatus,
+  storage: LanyAccountStorage
+): LanyAccountServerStatus {
   const state =
     auth.state === 'connected'
       ? 'signed-in'

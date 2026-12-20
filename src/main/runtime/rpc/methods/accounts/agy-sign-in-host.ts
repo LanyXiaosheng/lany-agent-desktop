@@ -1,5 +1,5 @@
 import { isAbsolute } from 'node:path'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import { getAntigravityAccountService } from '../../../../antigravity/native-account-host'
 import * as chatBackend from './antigravity-chat-backend'
 import { reconcileAgyLoginWatchAfterInAppSignIn } from '../../../../antigravity/agy-login-change-watch'
@@ -21,7 +21,7 @@ type SignInSelectionSlot = {
 
 /** Signs agy in where chats on agy's own home run it, with their environment. */
 export function createAgySignInHost(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   selection: SignInSelectionSlot,
   intent?: string
 ): AntigravityChatSignInHost {

@@ -39,7 +39,7 @@ export const getAntigravityTuiStateScriptPath = (): string =>
   getSharedManagedScriptPath(process.platform === 'win32' ? WINDOWS_SCRIPT : POSIX_SCRIPT)
 
 export const getAntigravityTuiStatePosixCommand = (scriptPath: string): string =>
-  `/bin/sh -c ${quotePosixShell(`${HOOK_PARENT_CAPTURE}${wrapPosixHookCommand(scriptPath, {}, { stdinMayStayOpen: true, exitOutsideOrca: true })}`)}`
+  `/bin/sh -c ${quotePosixShell(`${HOOK_PARENT_CAPTURE}${wrapPosixHookCommand(scriptPath, {}, { stdinMayStayOpen: true, exitOutsideLany: true })}`)}`
 
 export const isManagedAntigravityTuiStateCommand = (command: string): boolean =>
   createManagedCommandMatcher(POSIX_SCRIPT)(command) ||

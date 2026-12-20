@@ -2,16 +2,16 @@ const { createHash } = require('node:crypto')
 const { existsSync, lstatSync, readFileSync, readdirSync } = require('node:fs')
 const { basename, join, relative, sep } = require('node:path')
 const {
-  ORCAD_MOBILE_WEB_MANIFEST,
-  ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_TEMPLATE_MANIFEST_FILENAME,
-  ORCAD_TEMPLATE_TARGETS_DIR,
-  isSafeOrcadPackagedCommonPath,
-  orcadMobileWebAssetFilenames,
-  orcadTemplateCommonFilenames,
-  orcadTemplatePackagedRipgrep,
-  orcadTemplateTargetFilenames
+  LANYD_MOBILE_WEB_MANIFEST,
+  LANYD_NODE_RUNTIME_MARKER_FILENAME,
+  LANYD_SERVER_TARGET_FILENAME,
+  LANYD_TEMPLATE_MANIFEST_FILENAME,
+  LANYD_TEMPLATE_TARGETS_DIR,
+  isSafeLanydPackagedCommonPath,
+  lanydMobileWebAssetFilenames,
+  lanydTemplateCommonFilenames,
+  lanydTemplatePackagedRipgrep,
+  lanydTemplateTargetFilenames
 } = require('../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts')
 const { verifyNativeBinaryFormat } = require('../../native-build/native-binary-format.mjs')
 const {
@@ -19,13 +19,13 @@ const {
   verifyLinuxGlibcFloor
 } = require('../../native-build/linux/verify-linux-glibc-floor.cjs')
 const {
-  isOrcadNativeBinaryArtifact,
-  orcadStandaloneTemplateCommonFilenames,
-  orcadStandaloneTemplateTargetFilenames
+  isLanydNativeBinaryArtifact,
+  lanydStandaloneTemplateCommonFilenames,
+  lanydStandaloneTemplateTargetFilenames
 } = require('../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts.ts')
 const {
   COMPAT_SERVER_TARGETS,
-  ORCAD_TEMPLATE_TARGETS,
+  LANYD_TEMPLATE_TARGETS,
   pinnedNodeRuntimeAsset
 } = require('../../../../src/shared/node-runtime/node-runtime-pin.ts')
 
@@ -38,7 +38,7 @@ function sha256(path) {
 }
 
 function readManifest(templateDir) {
-  const path = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
+  const path = join(templateDir, LANYD_TEMPLATE_MANIFEST_FILENAME)
   try {
     return JSON.parse(readFileSync(path, 'utf8'))
   } catch (error) {
@@ -119,12 +119,12 @@ function readPackagedCommonPaths(manifest) {
   return hasPackagedCommon ? requireRecord(manifest.packagedCommonPaths, 'packagedCommonPaths') : {}
 }
 
-function resolveOrcadTemplateCommonResourcePath(filename, packagedCommonPaths) {
+function resolveLanydTemplateCommonResourcePath(filename, packagedCommonPaths) {
   const sharedRel = Object.hasOwn(packagedCommonPaths, filename)
     ? packagedCommonPaths[filename]
     : undefined
   if (sharedRel !== undefined) {
-    if (!isSafeOrcadPackagedCommonPath(sharedRel)) {
+    if (!isSafeLanydPackagedCommonPath(sharedRel)) {
       throw new Error(
         `[verify-packaged-lanyd-template] invalid packagedCommonPaths target for ${filename}: ${String(sharedRel)}`
       )
@@ -134,10 +134,10 @@ function resolveOrcadTemplateCommonResourcePath(filename, packagedCommonPaths) {
   return { resourceRelPath: `lanyd-template/${filename}`, isShared: false }
 }
 
-function parseOrcadTemplateTargetManifest(target, value, schemaVersion) {
+function parseLanydTemplateTargetManifest(target, value, schemaVersion) {
   const targetManifest = requireRecord(value, `${target} manifest`)
   const files = requireRecord(targetManifest.files, `${target} files`)
-  const packagedRipgrep = orcadTemplatePackagedRipgrep(
+  const packagedRipgrep = lanydTemplatePackagedRipgrep(
     schemaVersion,
     target,
     targetManifest.packagedRipgrep
@@ -164,7 +164,7 @@ function parseOrcadTemplateTargetManifest(target, value, schemaVersion) {
       throw new Error(`[verify-packaged-lanyd-template] ${target} browserName is invalid`)
     }
   }
-  const targetPrefix = `lanyd-template/${ORCAD_TEMPLATE_TARGETS_DIR}/${target}`
+  const targetPrefix = `lanyd-template/${LANYD_TEMPLATE_TARGETS_DIR}/${target}`
   return {
     targetManifest,
     files,
@@ -183,17 +183,17 @@ function parseOrcadTemplateTargetManifest(target, value, schemaVersion) {
 }
 
 /** Returns every `resources/`-relative file path referenced by an `lanyd-template.json` manifest. */
-function listOrcadTemplateResourcePaths(manifest) {
+function listLanydTemplateResourcePaths(manifest) {
   const record = requireRecord(manifest, 'manifest')
   const packagedCommonPaths = readPackagedCommonPaths(record)
   const commonSha256 = requireRecord(record.commonSha256, 'commonSha256')
   const manifestTargets = requireRecord(record.targets, 'targets')
-  const paths = new Set([`lanyd-template/${ORCAD_TEMPLATE_MANIFEST_FILENAME}`])
+  const paths = new Set([`lanyd-template/${LANYD_TEMPLATE_MANIFEST_FILENAME}`])
   for (const filename of Object.keys(commonSha256)) {
-    paths.add(resolveOrcadTemplateCommonResourcePath(filename, packagedCommonPaths).resourceRelPath)
+    paths.add(resolveLanydTemplateCommonResourcePath(filename, packagedCommonPaths).resourceRelPath)
   }
   for (const [target, value] of Object.entries(manifestTargets)) {
-    const parsed = parseOrcadTemplateTargetManifest(target, value, record.schemaVersion)
+    const parsed = parseLanydTemplateTargetManifest(target, value, record.schemaVersion)
     for (const filename of Object.keys(parsed.files)) {
       paths.add(parsed.resolveFileResourcePath(filename))
     }
@@ -214,12 +214,12 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion, s
     packagedBrowser,
     resolveFileResourcePath,
     browserResourcePath
-  } = parseOrcadTemplateTargetManifest(target, value, schemaVersion)
+  } = parseLanydTemplateTargetManifest(target, value, schemaVersion)
   const expectedFiles = standalone
-    ? orcadStandaloneTemplateTargetFilenames(target)
-    : orcadTemplateTargetFilenames(target)
+    ? lanydStandaloneTemplateTargetFilenames(target)
+    : lanydTemplateTargetFilenames(target)
   requireExactNames(Object.keys(files), expectedFiles, `${target} manifest inventory`)
-  const targetDir = join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR, target)
+  const targetDir = join(templateDir, LANYD_TEMPLATE_TARGETS_DIR, target)
   const [targetPlatform, targetArch, targetLibc] = target.split('-')
   const formatOptions =
     targetLibc && targetLibc !== 'glibc217'
@@ -234,21 +234,21 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion, s
       requireSha256(files[filename], `${target} ${filename} checksum`),
       `${target} ${filename}`
     )
-    if (isOrcadNativeBinaryArtifact(filename)) {
+    if (isLanydNativeBinaryArtifact(filename)) {
       verifyNativeBinaryFormat(filePath, targetPlatform, targetArch, formatOptions)
     }
   }
-  requireContent(join(targetDir, ORCAD_SERVER_TARGET_FILENAME), target, `${target} server target`)
+  requireContent(join(targetDir, LANYD_SERVER_TARGET_FILENAME), target, `${target} server target`)
   if (standalone) {
-    const orcadExe = targetPlatform === 'win32' ? 'lanyd.exe' : 'lanyd'
+    const lanydExe = targetPlatform === 'win32' ? 'lanyd.exe' : 'lanyd'
     requireContent(
       join(targetDir, '.build-hash'),
-      requireSha256(files[orcadExe], `${target} ${orcadExe} checksum`).slice(0, 16),
+      requireSha256(files[lanydExe], `${target} ${lanydExe} checksum`).slice(0, 16),
       `${target} .build-hash`
     )
   } else {
     requireContent(
-      join(targetDir, ORCAD_NODE_RUNTIME_MARKER_FILENAME),
+      join(targetDir, LANYD_NODE_RUNTIME_MARKER_FILENAME),
       pinnedNodeRuntimeAsset(target).executableSha256,
       `${target} runtime reference`
     )
@@ -269,7 +269,7 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion, s
 }
 
 /** `targets` narrows the inventory for a CI-only partial template; packaging checks them all. */
-function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARGETS) {
+function verifyPackagedLanydTemplate(resourcesDir, targets = LANYD_TEMPLATE_TARGETS) {
   const templateDir = join(resourcesDir, 'lanyd-template')
   const manifest = requireRecord(readManifest(templateDir), 'manifest')
   if (![TEMPLATE_SCHEMA_VERSION, 4, 5, 6].includes(manifest.schemaVersion)) {
@@ -292,7 +292,7 @@ function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
   const packagedCommonPaths = readPackagedCommonPaths(manifest)
   const commonSha256 = requireRecord(manifest.commonSha256, 'commonSha256')
   const resolveCommonPath = (filename) => {
-    const { resourceRelPath, isShared } = resolveOrcadTemplateCommonResourcePath(
+    const { resourceRelPath, isShared } = resolveLanydTemplateCommonResourcePath(
       filename,
       packagedCommonPaths
     )
@@ -303,16 +303,16 @@ function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
     }
     return join(resourcesDir, ...resourceRelPath.split('/'))
   }
-  const pageManifest = resolveCommonPath(ORCAD_MOBILE_WEB_MANIFEST)
+  const pageManifest = resolveCommonPath(LANYD_MOBILE_WEB_MANIFEST)
   verifyFile(
     pageManifest,
-    requireSha256(commonSha256[ORCAD_MOBILE_WEB_MANIFEST], `${ORCAD_MOBILE_WEB_MANIFEST} checksum`),
-    ORCAD_MOBILE_WEB_MANIFEST
+    requireSha256(commonSha256[LANYD_MOBILE_WEB_MANIFEST], `${LANYD_MOBILE_WEB_MANIFEST} checksum`),
+    LANYD_MOBILE_WEB_MANIFEST
   )
-  const mobileWebAssets = orcadMobileWebAssetFilenames(readFileSync(pageManifest, 'utf8'))
+  const mobileWebAssets = lanydMobileWebAssetFilenames(readFileSync(pageManifest, 'utf8'))
   const commonFilenames = standalone
-    ? orcadStandaloneTemplateCommonFilenames(mobileWebAssets)
-    : orcadTemplateCommonFilenames(mobileWebAssets)
+    ? lanydStandaloneTemplateCommonFilenames(mobileWebAssets)
+    : lanydTemplateCommonFilenames(mobileWebAssets)
   requireExactNames(Object.keys(commonSha256), commonFilenames, 'common manifest inventory')
   const commonSet = new Set(commonFilenames)
   for (const filename of Object.keys(packagedCommonPaths)) {
@@ -338,7 +338,7 @@ function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
   const expectedTargets = [...targets, ...compatTargets]
   requireExactNames(Object.keys(manifestTargets), expectedTargets, 'target manifest inventory')
   requireExactNames(
-    readdirSync(join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR)),
+    readdirSync(join(templateDir, LANYD_TEMPLATE_TARGETS_DIR)),
     expectedTargets,
     'target directory inventory'
   )
@@ -376,7 +376,7 @@ function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
           )
         }
         if (process.platform === 'linux') {
-          verifyLinuxGlibcFloor(join(templateDir, ORCAD_TEMPLATE_TARGETS_DIR, canonical), {
+          verifyLinuxGlibcFloor(join(templateDir, LANYD_TEMPLATE_TARGETS_DIR, canonical), {
             targetArch: 'x64',
             glibcFloor: COMPAT_SLOT_GLIBC_FLOOR
           })
@@ -391,6 +391,6 @@ function verifyPackagedOrcadTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
 
 module.exports = {
   TEMPLATE_SCHEMA_VERSION,
-  listOrcadTemplateResourcePaths,
-  verifyPackagedOrcadTemplate
+  listLanydTemplateResourcePaths,
+  verifyPackagedLanydTemplate
 }

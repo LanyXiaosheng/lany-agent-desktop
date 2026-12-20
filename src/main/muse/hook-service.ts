@@ -37,7 +37,7 @@ import {
   refreshMuseManagedHooksFile
 } from './hook-settings'
 import {
-  hasOrcaEnvVars,
+  hasLanyEnvVars,
   MUSE_MANAGED_HOOK_ENV_VARS,
   parseMuseSettingsText,
   readMuseSettingsSource,
@@ -62,10 +62,10 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('muse'),
     // Reload live coordinates for PTYs surviving restarts; silence source-file races to keep hooks fail-open.
-    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    'if [ -n "$LANY_AGENT_HOOK_ENDPOINT" ] && [ -r "$LANY_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$LANY_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
+    'if [ -z "$LANY_AGENT_HOOK_PORT" ] || [ -z "$LANY_AGENT_HOOK_TOKEN" ] || [ -z "$LANY_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -296,7 +296,7 @@ export class MuseHookService {
     }
     // Builds before the env-var cleanup dropped only the pointer; finish those too.
     const pointer = source.config.managed_hooks_path
-    if (pointer === managedHooksPath || (pointer === undefined && hasOrcaEnvVars(source.config))) {
+    if (pointer === managedHooksPath || (pointer === undefined && hasLanyEnvVars(source.config))) {
       writeHooksJson(configPath, source.config, {
         serialized: serializeMuseSettings(source.text, undefined)
       })

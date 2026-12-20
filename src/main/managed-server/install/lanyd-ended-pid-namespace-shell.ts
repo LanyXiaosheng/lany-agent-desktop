@@ -1,8 +1,8 @@
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 /**
- * `orcad_pns_ended <ns>`: 0 only when a same-boot lock's PID namespace is shown to have ended, the
- * guard's half of `orcadLockHolderPidNamespaceEnded` (the caller has already required matching
+ * `lanyd_pns_ended <ns>`: 0 only when a same-boot lock's PID namespace is shown to have ended, the
+ * guard's half of `lanydLockHolderPidNamespaceEnded` (the caller has already required matching
  * machine identities on the lock and here). It checks, failing closed on anything unreadable:
  * - this is a WSL guest (interop registration or WSL session env);
  * - the lock is on the same device as `/` (the distro's own disk, not a shared `wsl --mount` disk);
@@ -22,24 +22,24 @@ export function posixEndedPidNamespaceShellFunction(host: RemoteHostPlatform): s
     return []
   }
   return [
-    'orcad_ns_top() { orcad_nsv=$(sed -n "s/^NSpid:[[:space:]]*//p" "$1/status" 2>/dev/null); case "$orcad_nsv" in "" | *[!0-9]*) return 1 ;; esac; }; ' +
-      'orcad_pns_ended() { orcad_lkns=$1; { [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] || [ -n "$WSL_DISTRO_NAME" ] || [ -n "$WSL_INTEROP" ]; } || return 1; ' +
+    'lanyd_ns_top() { lanyd_nsv=$(sed -n "s/^NSpid:[[:space:]]*//p" "$1/status" 2>/dev/null); case "$lanyd_nsv" in "" | *[!0-9]*) return 1 ;; esac; }; ' +
+      'lanyd_pns_ended() { lanyd_lkns=$1; { [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] || [ -n "$WSL_DISTRO_NAME" ] || [ -n "$WSL_INTEROP" ]; } || return 1; ' +
       // Same device as /: a home shared on a `wsl --mount` disk can be another distro's too.
-      'orcad_ldev=$(stat -c %d "$orcad_inst_lock" 2>/dev/null); [ -n "$orcad_ldev" ] && [ "$orcad_ldev" = "$(stat -c %d / 2>/dev/null)" ] || return 1; ' +
-      'orcad_ns_top /proc/self || return 1; orcad_ninit=0; set --; ' +
-      'for orcad_np in /proc/[0-9]*; do ' +
-      'if [ "$orcad_ninit" = 0 ] && read -r orcad_nc 2>/dev/null < "$orcad_np/comm"; then case "$orcad_nc" in SessionLeader | "Relay("*")") ' +
-      '[ "$(tr "\\000" "\\n" 2>/dev/null < "$orcad_np/cmdline" | head -n 1)" = /init ] && orcad_ns_top "$orcad_np" && orcad_ninit=1 ;; esac; fi; ' +
+      'lanyd_ldev=$(stat -c %d "$lanyd_inst_lock" 2>/dev/null); [ -n "$lanyd_ldev" ] && [ "$lanyd_ldev" = "$(stat -c %d / 2>/dev/null)" ] || return 1; ' +
+      'lanyd_ns_top /proc/self || return 1; lanyd_ninit=0; set --; ' +
+      'for lanyd_np in /proc/[0-9]*; do ' +
+      'if [ "$lanyd_ninit" = 0 ] && read -r lanyd_nc 2>/dev/null < "$lanyd_np/comm"; then case "$lanyd_nc" in SessionLeader | "Relay("*")") ' +
+      '[ "$(tr "\\000" "\\n" 2>/dev/null < "$lanyd_np/cmdline" | head -n 1)" = /init ] && lanyd_ns_top "$lanyd_np" && lanyd_ninit=1 ;; esac; fi; ' +
       // Why set --: positional words are split the same in sh and zsh; an unquoted list is not.
-      '[ -O "$orcad_np" ] && set -- "$@" "$orcad_np/ns/pid"; done; ' +
-      '[ "$orcad_ninit" = 1 ] && [ "$#" -gt 0 ] || return 1; ' +
+      '[ -O "$lanyd_np" ] && set -- "$@" "$lanyd_np/ns/pid"; done; ' +
+      '[ "$lanyd_ninit" = 1 ] && [ "$#" -gt 0 ] || return 1; ' +
       // One ls reads every link. A link it could not read (ptrace denied, like `systemd --user`) is
       // judged by the world-readable status: one NSpid entry puts the process in this /proc's own
       // namespace, which is ours and not the lock's. Nested (2+ entries) or unreadable status keeps
       // the lock, unless the process has exited since the loop.
-      'orcad_nsl=$(ls -l "$@" 2>/dev/null); ' +
-      'for orcad_nl in "$@"; do case "$orcad_nsl" in *" $orcad_nl -> "*) ;; *) orcad_nd=${orcad_nl%/ns/pid}; orcad_ns_top "$orcad_nd" || { [ -e "$orcad_nd" ] && return 1; } ;; esac; done; ' +
-      'case "$orcad_nsl" in *"pid:$orcad_pns"*) ;; *) return 1 ;; esac; ' +
-      'case "$orcad_nsl" in *"pid:$orcad_lkns"*) return 1 ;; esac; return 0; };'
+      'lanyd_nsl=$(ls -l "$@" 2>/dev/null); ' +
+      'for lanyd_nl in "$@"; do case "$lanyd_nsl" in *" $lanyd_nl -> "*) ;; *) lanyd_nd=${lanyd_nl%/ns/pid}; lanyd_ns_top "$lanyd_nd" || { [ -e "$lanyd_nd" ] && return 1; } ;; esac; done; ' +
+      'case "$lanyd_nsl" in *"pid:$lanyd_pns"*) ;; *) return 1 ;; esac; ' +
+      'case "$lanyd_nsl" in *"pid:$lanyd_lkns"*) return 1 ;; esac; return 0; };'
   ]
 }

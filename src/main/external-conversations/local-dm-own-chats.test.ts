@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { isOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address'
-import { testOrcaSessionId } from '../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { isLanySessionId } from '../../shared/agent-session/identity/lany-session-address'
+import { testLanySessionId } from '../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/agent-session-journal-item-key'
 import type {
   AgentJournalMessageItem,
@@ -70,11 +70,11 @@ import { LocalTurnReplyQueue } from './local-turn-reply-queue'
 
 vi.mock('../imessage/imessage-switch', () => ({ requireIMessageHost: () => {} }))
 
-const SECRET_STORE_SLOT = Symbol.for('orca.host.secretStore')
+const SECRET_STORE_SLOT = Symbol.for('lany.host.secretStore')
 const BASE_NOW = 1_700_000_000_000
 const FOLDER_ID = 'folder-scout'
 const WORKTREE_ID = folderWorkspaceKey(FOLDER_ID)
-const HOME_CHAT_ID = testOrcaSessionId('00000000')
+const HOME_CHAT_ID = testLanySessionId('00000000')
 const LARK_APP_ID = 'cli_a1b2c3d4e5f69901'
 const TG_BOT_ID = '810101'
 const TG_TOKEN = `${TG_BOT_ID}:TEST_ONLY_own_dm_chats_${'a'.repeat(16)}`
@@ -85,7 +85,7 @@ const scoutBot = (members: Bot['members'] = []) =>
 type CompletionListener = Parameters<ConversationChat['subscribeTurnCompletions']>[0]
 
 function createRealSeamHarness(bot: Bot, onFilled: () => void) {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-local-dm-'))
+  const dir = mkdtempSync(join(tmpdir(), 'lany-local-dm-'))
   const journalPath = join(dir, 'journal.db')
   const openJournalDb = () => {
     const db = new Database(journalPath)
@@ -265,7 +265,7 @@ function createRealSeamHarness(bot: Bot, onFilled: () => void) {
     bots: { enabled: () => true, list: () => [bot] },
     ensureChat: async () => HOME_CHAT_ID,
     startSession: async () => {
-      const id = testOrcaSessionId(String(nextChatSeq++).padStart(8, '0'))
+      const id = testLanySessionId(String(nextChatSeq++).padStart(8, '0'))
       ensureSession(id)
       return id
     },
@@ -343,21 +343,21 @@ function createRealSeamHarness(bot: Bot, onFilled: () => void) {
     completeTurn(id, agentJournalSubmissionKey(ensureSession(id).lastMessageId!), text)
 
   const runWorkerReportTurn = (sessionId: string, reportText: string) => {
-    if (!isOrcaSessionId(sessionId)) {
-      throw new Error(`Expected OrcaSessionId, got ${sessionId}`)
+    if (!isLanySessionId(sessionId)) {
+      throw new Error(`Expected LanySessionId, got ${sessionId}`)
     }
     const workerHandle = `worker_${String(nextTurnSeq).padStart(8, '0')}`
     const run = orchDb.createRun({
       objective: 'Background check',
       coordinatorHandle: null,
       coordinatorPaneKey: null,
-      coordinatorOrcaSessionId: sessionId
+      coordinatorLanySessionId: sessionId
     })
     const task = orchDb.createTask({ runId: run.id, spec: 'Check build' })
     const dispatch = orchDb.createDispatchContext({
       taskId: task.id,
       assigneeHandle: workerHandle,
-      creator: { kind: 'session', orcaSessionId: sessionId, turnSource: 'connector' },
+      creator: { kind: 'session', lanySessionId: sessionId, turnSource: 'connector' },
       maxDepth: Number.MAX_SAFE_INTEGER
     })
     const msg = orchDb.insertMessage({
@@ -388,10 +388,10 @@ function createRealSeamHarness(bot: Bot, onFilled: () => void) {
     )
   }
 
-  const runOrcaTypedTurn = (id: string, text: string, reply: string) =>
+  const runLanyTypedTurn = (id: string, text: string, reply: string) =>
     completeTurn(
       id,
-      admit(id, `orca-typed-${nextTurnSeq}`, {
+      admit(id, `lany-typed-${nextTurnSeq}`, {
         kind: 'message',
         role: 'user',
         blocks: [{ type: 'text', text }]
@@ -420,7 +420,7 @@ function createRealSeamHarness(bot: Bot, onFilled: () => void) {
     seedLegacyBotChatLink,
     finishLatestInboundTurn,
     runWorkerReportTurn,
-    runOrcaTypedTurn,
+    runLanyTypedTurn,
     reopenJournal: () => (journalDb.close(), (journalDb = openJournalDb())),
     close: () => {
       localTurnReplies.dispose()
@@ -561,7 +561,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     // 2) Worker report after DM turn ended reaches the DM once; Lany Agent-typed turn does NOT post.
     h.runWorkerReportTurn(ownerSession, 'Worker finished DM check')
     await vi.waitFor(() => expect(countSent('oc_dm_maya', 'Worker finished DM check')).toBe(1))
-    h.runOrcaTypedTurn(ownerSession, 'local note in Lany Agent', 'Private Lany Agent answer')
+    h.runLanyTypedTurn(ownerSession, 'local note in Lany Agent', 'Private Lany Agent answer')
     await server.pushEvent(LARK_APP_ID, 'im.message.receive_v1', {
       sender: { sender_id: { open_id: 'ou_owner_maya' }, sender_type: 'user' },
       message: {
@@ -731,7 +731,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     // 2) Worker report reaches DM topic once; Lany Agent-typed turn does NOT post.
     h.runWorkerReportTurn(topicSession, 'Topic worker finished')
     await vi.waitFor(() => expect(countSent(5001, 'Topic worker finished', 77)).toBe(1))
-    h.runOrcaTypedTurn(ownerSession, 'typed in Lany Agent', 'TG private Lany Agent note')
+    h.runLanyTypedTurn(ownerSession, 'typed in Lany Agent', 'TG private Lany Agent note')
 
     // 3) Restart between report turn end and delivery: 500 -> stop -> reopen journal -> delivers once.
     const restartMsg = 'Report across Telegram restart'
@@ -825,7 +825,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     expected.push('[Scout] Worker report green')
     await vi.waitFor(() => expect(sentTexts).toEqual(expected))
     imNow += 3_000
-    h.runOrcaTypedTurn(migrated.sessionId, 'local question', 'Private iMessage Lany Agent note')
+    h.runLanyTypedTurn(migrated.sessionId, 'local question', 'Private iMessage Lany Agent note')
     // 3) Restart between turn end and delivery: send fails -> stop & reopen -> delivers once after restart.
     failSend = true
     imNow += 3_000

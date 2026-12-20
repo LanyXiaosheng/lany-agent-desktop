@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { OrcadDaemonHealthVerdict } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-health-types'
+import type { LanydDaemonHealthVerdict } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-health-types'
 import { existsSync, readFileSync } from 'node:fs'
 import { connect, type Socket } from 'node:net'
 import { encodeNdjson } from '../../../shared/json-stream/main-process-ndjson-framer'
@@ -15,10 +15,10 @@ import type {
 const HEALTH_CHECK_TIMEOUT_MS = 3_000
 const RESOLVER_HEALTH_CHECK_TIMEOUT_MS = 3_000
 // SIGSTOP also blocks listSessions; inject failure so e2e can test preserving live sessions reliably.
-export const E2E_FORCE_DAEMON_HEALTH_UNREACHABLE_ENV = 'ORCA_E2E_FORCE_DAEMON_HEALTH_UNREACHABLE'
+export const E2E_FORCE_DAEMON_HEALTH_UNREACHABLE_ENV = 'LANY_E2E_FORCE_DAEMON_HEALTH_UNREACHABLE'
 
 // Rejected means handshake refusal or malformed reply; unreachable includes live but slow daemons.
-export type DaemonHealth = OrcadDaemonHealthVerdict
+export type DaemonHealth = LanydDaemonHealthVerdict
 
 export type DaemonHealthCheck = {
   verdict: DaemonHealth

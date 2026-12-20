@@ -1,5 +1,5 @@
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks'
-import { RELAY_REGION_METRIC_SEGMENTS, type RelayRegion } from '@orca-cloud/relay-contract/relay-regions'
+import { RELAY_REGION_METRIC_SEGMENTS, type RelayRegion } from '@lany-cloud/relay-contract/relay-regions'
 import type { ControlRenewalOutcome } from '../control-leases/control-renewal-statement.js'
 import type { ControlRenewalFlush } from '../control-leases/control-renewal-batch.js'
 import type { CellInventoryHoldCounts } from '../database/cell-inventory-hold-samples.js'
@@ -568,7 +568,7 @@ export class RelayObservability implements RelayRuntimeObserver {
     this.write({
       severity: observation.ready && !observation.degraded ? 'INFO' : 'WARNING',
       message: 'Lany Agent Relay readiness check',
-      event: 'orca_relay_readiness_check',
+      event: 'lany_relay_readiness_check',
       metricVersion: 1,
       ...this.identity,
       ...observation
@@ -582,7 +582,7 @@ export class RelayObservability implements RelayRuntimeObserver {
       message: entered
         ? 'Lany Agent Relay readiness entered last-known-good grace'
         : 'Lany Agent Relay readiness left last-known-good grace',
-      event: entered ? 'orca_relay_readiness_grace_entered' : 'orca_relay_readiness_grace_left',
+      event: entered ? 'lany_relay_readiness_grace_entered' : 'lany_relay_readiness_grace_left',
       metricVersion: 1,
       ...this.identity,
       ...event
@@ -706,7 +706,7 @@ export class RelayObservability implements RelayRuntimeObserver {
     this.write({
       severity: 'INFO',
       message: 'Lany Agent Relay runtime metrics',
-      event: 'orca_relay_runtime_metrics',
+      event: 'lany_relay_runtime_metrics',
       metricVersion: 2,
       fixLevel: RELAY_FIX_LEVEL,
       role: this.identity.role,

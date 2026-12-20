@@ -18,7 +18,7 @@ the remote machine's own binary.
 ## Autonomy envelope
 
 Without asking again you may read the repo and its `lany.yaml`, detect provider CLIs and their
-login state, scaffold and edit files under `scripts/orca-vm/`, and run `LANY vm recipe doctor`
+login state, scaffold and edit files under `scripts/lany-vm/`, and run `LANY vm recipe doctor`
 without `--provision`. Get an explicit OK before each paid step: the base snapshot, the auth
 snapshot, and `--provision`. One OK covers the whole `--provision` fix-and-rerun loop. Stop for
 the interactive agent login, which you cannot drive; the user runs it and tells you when it is
@@ -47,7 +47,7 @@ Drive these with the user. The order is fixed: the auth snapshot (step 6) boots 
 snapshot (step 5), and `create` boots from the authenticated snapshot they produce. A
 **[CHECKPOINT]** label marks a step the autonomy envelope stops for.
 
-1. **Inspect the repo** for an existing `environmentRecipes` entry, `scripts/orca-vm/`, a state
+1. **Inspect the repo** for an existing `environmentRecipes` entry, `scripts/lany-vm/`, a state
    file, or setup notes. If a working recipe already exists, go straight to the doctor loop below
    instead of rebuilding.
 2. **Interview the user up front.** Gather these choices and confirm them back before scaffolding
@@ -110,11 +110,11 @@ Provisioning and building often takes 20 to 30 minutes.
 - **Never snapshot a machine on which the Lany Agent runtime has already run.** The first `lany serve`
   creates the runtime's user-data directory, and everything in it is baked into the image and shared
   by every environment booted from it: the pairing keypair and device-token registry
-  (`lany-devices.json`, `orca-e2ee-keypair.json`), `agent-session-authority.key`, and the build
+  (`lany-devices.json`, `lany-e2ee-keypair.json`), `agent-session-authority.key`, and the build
   box's logs, terminal history, and orchestration database. Two VMs from one such snapshot emitted
   identical `deviceToken` and `pairedDeviceId`. Snapshot before the runtime has ever run, or delete
   the resolved user-data directory first:
-  `orca_user_data_path="${ORCA_USER_DATA_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/orca}"`.
+  `lany_user_data_path="${LANY_USER_DATA_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/lany}"`.
   Resolve symlinks and inspect that path before deleting it: it must be an absolute directory
   dedicated to Lany Agent runtime data, never `/`, the home directory, or an ancestor of home. Refuse
   empty or relative paths. Remove only that verified directory, not an unchecked environment value.
@@ -174,14 +174,14 @@ shares one pairing identity.
 
 ## 6. State file
 
-A repo-local JSON file such as `scripts/orca-vm/<provider>-state.json` threads non-secret values
+A repo-local JSON file such as `scripts/lany-vm/<provider>-state.json` threads non-secret values
 between phases. Each script resolves a value as env var, then state, then a built-in fallback, and
 merges its outputs back. The base snapshot writes `snapshotId`; the auth snapshot overwrites it with
 the authenticated image; per-workspace `create` boots from `snapshotId`.
 
 ```json
 {
-  "baseName": "orca-base",
+  "baseName": "lany-base",
   "snapshotId": "snap_authenticated_image_id",
   "authSourceSnapshotId": "snap_base_image_id",
   "scope": "<provider-scope>",
@@ -195,7 +195,7 @@ the authenticated image; per-workspace `create` boots from `snapshotId`.
 
 ## 7. Script shapes
 
-Scaffold under `scripts/orca-vm/`. These are shapes; fill in the provider's real commands. **Every
+Scaffold under `scripts/lany-vm/`. These are shapes; fill in the provider's real commands. **Every
 script reserves stdout for its final JSON object and sends progress and errors to stderr.** A stray
 `echo` on stdout corrupts the result. Give each script a `json_value <key>` and `env_value <NAME>`
 reader (env, then state, then fallback).
@@ -246,7 +246,7 @@ set -euo pipefail
 set -euo pipefail
 # read authenticated snapshotId/scope/project/port/repo*/project_root (env→state→fallback)
 # fail clearly if snapshotId is missing (point back to the snapshot phases)
-# name = orca-${ORCA_RECIPE_ID}-${ORCA_VM_INSTANCE_ID} (sanitized, length-capped)
+# name = lany-${LANY_RECIPE_ID}-${LANY_VM_INSTANCE_ID} (sanitized, length-capped)
 # 1. boot from snapshotId with a published port; capture the public URL → pairing address
 #    (an externally reachable wss:// URL); trap: remove the environment on error
 # 2. remote exec: ensure repo at desired commit; rebuild only if commit changed (cache marker)
@@ -279,10 +279,10 @@ Define recipes in `lany.yaml`:
 environmentRecipes:
   - id: cloud-sandbox
     name: Cloud Sandbox
-    create: ./scripts/orca-vm/cloud-sandbox-create.sh
-    suspend: ./scripts/orca-vm/cloud-sandbox-suspend.sh
-    resume: ./scripts/orca-vm/cloud-sandbox-resume.sh
-    destroy: ./scripts/orca-vm/cloud-sandbox-destroy.sh
+    create: ./scripts/lany-vm/cloud-sandbox-create.sh
+    suspend: ./scripts/lany-vm/cloud-sandbox-suspend.sh
+    resume: ./scripts/lany-vm/cloud-sandbox-resume.sh
+    destroy: ./scripts/lany-vm/cloud-sandbox-destroy.sh
 ```
 
 `create` is required, runs locally from the repo root, and prints exactly one JSON object on stdout.
@@ -304,7 +304,7 @@ timeoutSeconds:
 Recipe scripts inherit Lany Agent's whole environment by default, including any API keys and tokens in
 it. Set `passEnv` to pass only the variables the scripts need, as exact names or a prefix ending in
 `*`; `PATH`, `HOME`, `USER`, `SHELL`, `LANG`, `TMPDIR` and similar basics are always kept, and the
-`ORCA_*` recipe variables are always set. Recipes that use an SSH agent also need `SSH_AUTH_SOCK`,
+`LANY_*` recipe variables are always set. Recipes that use an SSH agent also need `SSH_AUTH_SOCK`,
 and provider CLIs need their own credential or config variables. A malformed `passEnv` is reported
 and limits the scripts to the basic variables until it is fixed.
 
@@ -313,20 +313,20 @@ passEnv: [GH_TOKEN, GITHUB_TOKEN, 'CLOUDSDK_*']
 ```
 
 A timed-out `create` may still have started a VM, so make `create` idempotent per
-`ORCA_VM_INSTANCE_ID` or have it record the resource before slow work starts.
+`LANY_VM_INSTANCE_ID` or have it record the resource before slow work starts.
 
 Lany Agent records each VM before `create` runs. If `create` started but never returned a result (it
 failed, timed out, or Lany Agent quit), Settings keeps the VM listed so the user can clean it up; if it
 was cancelled or rejected before starting, nothing is kept. That destroy
 payload has `instanceId` but no `recipeResult`, so `destroy` should find the resource from the
-instance id (for example, a name built from `ORCA_VM_INSTANCE_ID`) or exit non-zero if it can't.
+instance id (for example, a name built from `LANY_VM_INSTANCE_ID`) or exit non-zero if it can't.
 
 The base result, which is what Lany Agent server mode prints:
 
 ```json
 {
   "schemaVersion": 1,
-  "pairingCode": "orca-pairing-code-or-url",
+  "pairingCode": "lany-pairing-code-or-url",
   "projectRoot": "/absolute/path/to/repo/on/remote",
   "userData": { "provider": "example", "resourceId": "provider-resource-id" }
 }
@@ -340,7 +340,7 @@ Three named deltas change that shape:
 - **SSH mode** replaces `pairingCode` and `projectRoot` with a `connection` block whose `type` is
   `"ssh"`, and does not run `lany serve`. The exact target shape is in `references/ssh-host.md`.
 - **Provisioned root** applies only to direct SSH and only when the user explicitly asked for it. Add
-  `checkoutMode: provisioned-root` to the recipe, require `ORCA_RECIPE_RESULT_SCHEMA_VERSION=2`, and
+  `checkoutMode: provisioned-root` to the recipe, require `LANY_RECIPE_RESULT_SCHEMA_VERSION=2`, and
   emit `"schemaVersion": 2` with `"checkoutMode": "provisioned-root"`. Fail if the requested schema
   is not `2` rather than falling back to the ordinary shape. Details are in `references/ssh-host.md`.
 

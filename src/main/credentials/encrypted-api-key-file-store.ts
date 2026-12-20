@@ -49,12 +49,12 @@ export function createEncryptedApiKeyFileStore({
     payload: Buffer
   }
 
-  function getOrcaDir(): string {
+  function getLanyDir(): string {
     return join(homedir(), '.lany')
   }
 
   function getApiKeyPath(): string {
-    return join(getOrcaDir(), fileName)
+    return join(getLanyDir(), fileName)
   }
 
   function keyFileSignature(stats: BigIntStats): string | null {

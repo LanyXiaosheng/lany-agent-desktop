@@ -9,7 +9,7 @@ import {
   ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
 } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { startsInChatLineage } from '../../../rpc/methods/orchestration/worker/start/worker-chat-lineage'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import type { RpcContext } from '../../../rpc/core'
 import { prepareWorkerStart } from '../../../rpc/methods/orchestration/worker/worker-start-method'
 import type { WorkerStartInput } from '../../../rpc/methods/orchestration/worker/start/worker-start-input'
@@ -58,7 +58,7 @@ type StartContext = Pick<
 
 /** Whether the server runs the workers placed on it as its own; an older one keeps today's remote attachments. */
 export async function serverOwnsPlacedWorkers(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   server: OrchestrationWorkerServer
 ): Promise<boolean> {
   return serverSupports(runtime, server, ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY)
@@ -67,8 +67,8 @@ export async function serverOwnsPlacedWorkers(
 /** The lineage a start carries to the server: only when its caller is in one and the server takes it.
  *  An older server would ignore it and keep its own settings, as before. */
 export async function forwardedChatLineage(
-  runtime: OrcaRuntimeService,
-  db: ReturnType<OrcaRuntimeService['getOrchestrationDb']>,
+  runtime: LanyRuntimeService,
+  db: ReturnType<LanyRuntimeService['getOrchestrationDb']>,
   params: StartParams,
   caller: StartContext['orchestrationCaller'],
   server: OrchestrationWorkerServer
@@ -104,7 +104,7 @@ function adoptedTaskId(key: string): string {
 
 /** Reserve the Task locally before launching on the server, then record the attempt on reply. */
 export async function startRemoteOwnedWorker(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   startParams: StartParams,
   ctx: StartContext,
   callerRequestId: string | undefined
@@ -171,7 +171,7 @@ export async function startRemoteOwnedWorker(
     db,
     params.worktree,
     {
-      orcaSessionId: coordinator?.orcaSessionId ?? null,
+      lanySessionId: coordinator?.lanySessionId ?? null,
       creatorDispatchId: helperCreator?.id ?? null
     },
     (sessionId) => botOfSession(runtime.bots, sessionId) !== null
@@ -272,7 +272,7 @@ export async function startRemoteOwnedWorker(
 
 /** What a start's failure says about its reservation: adopt the Dispatch it names, keep it for the server's queue to answer, or free it. */
 function settleUnansweredStart(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   conversationId: string,
   taskId: string,
   key: string,

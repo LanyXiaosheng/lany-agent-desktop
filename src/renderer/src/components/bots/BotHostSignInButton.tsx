@@ -49,7 +49,7 @@ export function BotHostSignInButton({
     <Button
       onClick={() => {
         onClose()
-        openSettingsTarget({ pane: 'orca-account', repoId: null })
+        openSettingsTarget({ pane: 'lany-account', repoId: null })
         openSettingsPage()
       }}
     >

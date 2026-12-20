@@ -2,10 +2,10 @@
 // the owner opened, and the normal automation create for each schedule, turned off.
 import { botsRootFolder, localBotHomeFilesystem } from '../../../bots/bot-home'
 import type { BotShareCreateDeps } from '../../../bots/sharing/bot-share-create'
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 
 export function botShareCreateDeps(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   remoteOffer = false
 ): BotShareCreateDeps {
   return {

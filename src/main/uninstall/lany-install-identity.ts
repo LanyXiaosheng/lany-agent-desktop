@@ -1,16 +1,16 @@
 import { access, readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, join, posix, win32 } from 'node:path'
-import type { OrcaUninstallInstallKind } from '../../shared/uninstall/lany-uninstall-types'
+import type { LanyUninstallInstallKind } from '../../shared/uninstall/lany-uninstall-types'
 
-export type OrcaInstallIdentity = {
-  installKind: OrcaUninstallInstallKind
+export type LanyInstallIdentity = {
+  installKind: LanyUninstallInstallKind
   appPath: string | null
   removeAppCommand: string | null
   /** Another Lany Agent build that runs the same ~/.lany hook scripts. */
-  otherOrcaBuildName: string | null
+  otherLanyBuildName: string | null
 }
 
-export type OrcaInstallIdentityInput = {
+export type LanyInstallIdentityInput = {
   platform: NodeJS.Platform
   isPackaged: boolean
   /** The running Lany Agent executable (Electron's `exe` path). */
@@ -24,12 +24,12 @@ export type OrcaInstallIdentityInput = {
 }
 
 // Every channel (stable, RC, dev builds) ships this bundle id; see config/electron-builder.config.cjs.
-const ORCA_BUNDLE_ID = 'com.stablyai.orca'
+const LANY_BUNDLE_ID = 'com.lany.agent'
 // Cask tokens from Casks/lany.rb and Casks/lany@rc.rb.
-const ORCA_CASKS = ['orca', 'orca@rc']
+const LANY_CASKS = ['lany', 'lany@rc']
 const CASKROOMS = ['/opt/homebrew/Caskroom', '/usr/local/Caskroom']
 const LINUX_PACKAGE_NAME = 'lany-ide'
-const LINUX_PACKAGE_EXECUTABLE = '/opt/Orca/lany-ide'
+const LINUX_PACKAGE_EXECUTABLE = '/opt/Lany/lany-ide'
 
 function pathExists(path: string): Promise<boolean> {
   return access(path).then(
@@ -52,7 +52,7 @@ function macBundleOf(exePath: string): string | null {
 }
 
 async function otherMacBuild(
-  input: Required<OrcaInstallIdentityInput>,
+  input: Required<LanyInstallIdentityInput>,
   own: string | null
 ): Promise<string | null> {
   for (const dir of ['/Applications', join(input.homeDir, 'Applications')]) {
@@ -62,7 +62,7 @@ async function otherMacBuild(
         continue
       }
       const plist = await input.readText(posix.join(bundle, 'Contents', 'Info.plist'))
-      if (plist?.includes(`<string>${ORCA_BUNDLE_ID}</string>`)) {
+      if (plist?.includes(`<string>${LANY_BUNDLE_ID}</string>`)) {
         return basename(name, '.app')
       }
     }
@@ -72,14 +72,14 @@ async function otherMacBuild(
 
 function windowsInstallDirs(env: NodeJS.ProcessEnv): string[] {
   return [
-    env.LOCALAPPDATA ? win32.join(env.LOCALAPPDATA, 'Programs', 'Orca') : null,
-    env.ProgramFiles ? win32.join(env.ProgramFiles, 'Orca') : null
+    env.LOCALAPPDATA ? win32.join(env.LOCALAPPDATA, 'Programs', 'Lany') : null,
+    env.ProgramFiles ? win32.join(env.ProgramFiles, 'Lany') : null
   ].filter((dir): dir is string => dir !== null)
 }
 
 // Mirrors config/nsis/lany-other-install-check.nsh: the other registration is the other install dir.
 async function otherWindowsBuild(
-  input: Required<OrcaInstallIdentityInput>,
+  input: Required<LanyInstallIdentityInput>,
   own: string | null
 ): Promise<string | null> {
   for (const dir of windowsInstallDirs(input.env)) {
@@ -93,8 +93,8 @@ async function otherWindowsBuild(
   return null
 }
 
-async function homebrewCask(input: Required<OrcaInstallIdentityInput>): Promise<string | null> {
-  for (const cask of ORCA_CASKS) {
+async function homebrewCask(input: Required<LanyInstallIdentityInput>): Promise<string | null> {
+  for (const cask of LANY_CASKS) {
     for (const root of CASKROOMS) {
       if (await input.exists(posix.join(root, cask))) {
         return cask
@@ -104,25 +104,25 @@ async function homebrewCask(input: Required<OrcaInstallIdentityInput>): Promise<
   return null
 }
 
-async function hasLinuxPackage(input: Required<OrcaInstallIdentityInput>): Promise<string | null> {
+async function hasLinuxPackage(input: Required<LanyInstallIdentityInput>): Promise<string | null> {
   return (await input.exists(LINUX_PACKAGE_EXECUTABLE)) ? 'Lany Agent (system package)' : null
 }
 
-export async function resolveOrcaInstallIdentity(
-  raw: OrcaInstallIdentityInput
-): Promise<OrcaInstallIdentity> {
-  const input: Required<OrcaInstallIdentityInput> = {
+export async function resolveLanyInstallIdentity(
+  raw: LanyInstallIdentityInput
+): Promise<LanyInstallIdentity> {
+  const input: Required<LanyInstallIdentityInput> = {
     exists: pathExists,
     readText: readTextOrNull,
     listDir: listDirOrEmpty,
     ...raw
   }
-  const none = { removeAppCommand: null, otherOrcaBuildName: null }
+  const none = { removeAppCommand: null, otherLanyBuildName: null }
   if (input.platform === 'darwin') {
     const appPath = input.isPackaged ? macBundleOf(input.exePath) : null
-    const otherOrcaBuildName = await otherMacBuild(input, appPath)
+    const otherLanyBuildName = await otherMacBuild(input, appPath)
     if (!appPath) {
-      return { ...none, installKind: 'unknown', appPath: null, otherOrcaBuildName }
+      return { ...none, installKind: 'unknown', appPath: null, otherLanyBuildName }
     }
     // A cask installs into /Applications; a copy elsewhere is the user's own.
     const cask = dirname(appPath) === '/Applications' ? await homebrewCask(input) : null
@@ -131,9 +131,9 @@ export async function resolveOrcaInstallIdentity(
           installKind: 'mac-homebrew',
           appPath,
           removeAppCommand: `brew uninstall --cask ${cask}`,
-          otherOrcaBuildName
+          otherLanyBuildName
         }
-      : { ...none, installKind: 'mac-app', appPath, otherOrcaBuildName }
+      : { ...none, installKind: 'mac-app', appPath, otherLanyBuildName }
   }
   if (input.platform === 'win32') {
     const appPath = input.isPackaged ? win32.dirname(input.exePath) : null
@@ -141,7 +141,7 @@ export async function resolveOrcaInstallIdentity(
       ...none,
       installKind: appPath ? 'windows-installer' : 'unknown',
       appPath,
-      otherOrcaBuildName: await otherWindowsBuild(input, appPath)
+      otherLanyBuildName: await otherWindowsBuild(input, appPath)
     }
   }
   if (input.platform === 'linux') {
@@ -151,7 +151,7 @@ export async function resolveOrcaInstallIdentity(
         ...none,
         installKind: 'linux-appimage',
         appPath: appImage,
-        otherOrcaBuildName: await hasLinuxPackage(input)
+        otherLanyBuildName: await hasLinuxPackage(input)
       }
     }
     if (input.isPackaged && input.linuxPackageType) {
@@ -160,14 +160,14 @@ export async function resolveOrcaInstallIdentity(
         installKind: 'linux-package',
         appPath: dirname(input.exePath),
         removeAppCommand: `sudo ${manager} remove ${LINUX_PACKAGE_NAME}`,
-        otherOrcaBuildName: null
+        otherLanyBuildName: null
       }
     }
     return {
       ...none,
       installKind: 'unknown',
       appPath: null,
-      otherOrcaBuildName: input.isPackaged ? null : await hasLinuxPackage(input)
+      otherLanyBuildName: input.isPackaged ? null : await hasLinuxPackage(input)
     }
   }
   return { ...none, installKind: 'unknown', appPath: null }

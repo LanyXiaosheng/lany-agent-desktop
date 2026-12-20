@@ -14,28 +14,28 @@ import {
   readOpenCodeDatabase
 } from '../opencode/sqlite/session-scanner-opencode-sqlite-open'
 import {
-  resolveOrcaJournalRecordCwd,
-  type OrcaJournalDiscoveryRow,
-  type OrcaJournalDiscoverValue,
-  type OrcaJournalSqliteRequest,
-  type OrcaJournalSqliteResponse
+  resolveLanyJournalRecordCwd,
+  type LanyJournalDiscoveryRow,
+  type LanyJournalDiscoverValue,
+  type LanyJournalSqliteRequest,
+  type LanyJournalSqliteResponse
 } from './lany-journal-sqlite-protocol'
-import { captureOrcaJournalSqliteSession } from './session-scanner-lany-journal-sqlite-capture'
-import { parseOrcaJournalSqliteSession } from './session-scanner-lany-journal-sqlite-read'
+import { captureLanyJournalSqliteSession } from './session-scanner-lany-journal-sqlite-capture'
+import { parseLanyJournalSqliteSession } from './session-scanner-lany-journal-sqlite-read'
 
 const FORGOTTEN_CHAT_PREFIX = 'journal.forgotten-chat:'
-export const ORCA_JOURNAL_DISCOVERY_PAGE_SIZE = 256
+export const LANY_JOURNAL_DISCOVERY_PAGE_SIZE = 256
 
-export function readOrcaJournalDiscoveryRows(args: {
+export function readLanyJournalDiscoveryRows(args: {
   dbPath: string
   folderWorkspacePathsById?: Readonly<Record<string, string>>
   pageSize?: number
   onSnapshot?: (durationMs: number) => void
-}): OrcaJournalDiscoverValue {
+}): LanyJournalDiscoverValue {
   if (!existsSync(args.dbPath)) {
     return { rows: [], issues: [] }
   }
-  const pageSize = Math.max(1, Math.floor(args.pageSize ?? ORCA_JOURNAL_DISCOVERY_PAGE_SIZE))
+  const pageSize = Math.max(1, Math.floor(args.pageSize ?? LANY_JOURNAL_DISCOVERY_PAGE_SIZE))
   const issues: AiVaultScanIssue[] = []
   try {
     const rows = readOpenCodeDatabase({
@@ -95,7 +95,7 @@ export function readOrcaJournalDiscoveryRows(args: {
           ORDER BY c.session_id
           LIMIT ?
         `)
-        const found: OrcaJournalDiscoveryRow[] = []
+        const found: LanyJournalDiscoveryRow[] = []
         let afterSessionId = ''
         for (;;) {
           const startedAt = performance.now()
@@ -119,7 +119,7 @@ export function readOrcaJournalDiscoveryRows(args: {
             ) {
               continue
             }
-            const cwd = resolveOrcaJournalRecordCwd(
+            const cwd = resolveLanyJournalRecordCwd(
               extractString(row.launch_directory),
               extractString(row.workspace_id),
               extractString(row.workspace_kind),
@@ -169,9 +169,9 @@ function slowSnapshotField(maxSnapshotMs: number): { maxSnapshotMs?: number } {
   return maxSnapshotMs >= JOURNAL_READ_SNAPSHOT_SLOW_MS ? { maxSnapshotMs } : {}
 }
 
-export function handleOrcaJournalSqliteRequest(
-  request: OrcaJournalSqliteRequest
-): OrcaJournalSqliteResponse {
+export function handleLanyJournalSqliteRequest(
+  request: LanyJournalSqliteRequest
+): LanyJournalSqliteResponse {
   let maxSnapshotMs = 0
   const onSnapshot = (durationMs: number): void => {
     if (durationMs > maxSnapshotMs) {
@@ -180,8 +180,8 @@ export function handleOrcaJournalSqliteRequest(
   }
   try {
     switch (request.kind) {
-      case 'orcaJournalDiscover': {
-        const value = readOrcaJournalDiscoveryRows({
+      case 'lanyJournalDiscover': {
+        const value = readLanyJournalDiscoveryRows({
           dbPath: request.dbPath,
           folderWorkspacePathsById: request.folderWorkspacePathsById,
           onSnapshot
@@ -189,15 +189,15 @@ export function handleOrcaJournalSqliteRequest(
         return {
           id: request.id,
           ok: true,
-          kind: 'orcaJournalDiscover',
+          kind: 'lanyJournalDiscover',
           value,
           ...slowSnapshotField(maxSnapshotMs)
         }
       }
-      case 'orcaJournalParse': {
-        const value = parseOrcaJournalSqliteSession({
+      case 'lanyJournalParse': {
+        const value = parseLanyJournalSqliteSession({
           dbPath: request.dbPath,
-          orcaSessionId: request.orcaSessionId,
+          lanySessionId: request.lanySessionId,
           platform: request.platform,
           fullFirstUserPrompt: request.fullFirstUserPrompt,
           folderWorkspacePathsById: request.folderWorkspacePathsById,
@@ -206,15 +206,15 @@ export function handleOrcaJournalSqliteRequest(
         return {
           id: request.id,
           ok: true,
-          kind: 'orcaJournalParse',
+          kind: 'lanyJournalParse',
           value,
           ...slowSnapshotField(maxSnapshotMs)
         }
       }
-      case 'orcaJournalCapture': {
-        const value = captureOrcaJournalSqliteSession({
+      case 'lanyJournalCapture': {
+        const value = captureLanyJournalSqliteSession({
           dbPath: request.dbPath,
-          orcaSessionId: request.orcaSessionId,
+          lanySessionId: request.lanySessionId,
           platform: request.platform,
           folderWorkspacePathsById: request.folderWorkspacePathsById,
           resume: request.resume,
@@ -223,7 +223,7 @@ export function handleOrcaJournalSqliteRequest(
         return {
           id: request.id,
           ok: true,
-          kind: 'orcaJournalCapture',
+          kind: 'lanyJournalCapture',
           value,
           ...slowSnapshotField(maxSnapshotMs)
         }

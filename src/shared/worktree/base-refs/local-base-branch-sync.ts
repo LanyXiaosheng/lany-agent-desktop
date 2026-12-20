@@ -104,7 +104,7 @@ export async function syncLocalBaseBranchToRemote(
             'update-ref',
             '--no-deref',
             '-m',
-            `orca: sync ${localBranch} to remote, local commits on ${backupBranch}`,
+            `lany: sync ${localBranch} to remote, local commits on ${backupBranch}`,
             '--stdin'
           ],
           `${verifyRemote}create ${backupRef} ${localOid}\nupdate ${fullRef} ${remoteOid} ${localOid}\n`
@@ -171,7 +171,7 @@ export async function undoLocalBaseBranchSync(
         'update-ref',
         '--no-deref',
         '-m',
-        `orca: undo sync of ${localBranch}, local commits stay on ${backupBranch}`,
+        `lany: undo sync of ${localBranch}, local commits stay on ${backupBranch}`,
         fullRef,
         localOid,
         remoteOid

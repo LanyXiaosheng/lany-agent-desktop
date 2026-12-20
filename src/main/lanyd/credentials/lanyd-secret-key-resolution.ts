@@ -4,13 +4,13 @@ import process from 'node:process'
 import { withFileTransactionLock } from '../../filesystem/file-transaction-lock'
 import { profileStateAccessMachineIdentity } from '../../persistence/profile-state/access/profile-state-access-identity'
 import {
-  resolveOrcadLegacyKeyringReader,
-  type OrcadLegacyKeyringReader
+  resolveLanydLegacyKeyringReader,
+  type LanydLegacyKeyringReader
 } from './lanyd-legacy-keyring-key'
 import {
   decodeMasterKey,
   isTemporaryKeyDir,
-  orcadSecretStateFileName,
+  lanydSecretStateFileName,
   publishRecordExclusively,
   readStoredRecord,
   replaceRecord,
@@ -18,16 +18,16 @@ import {
   type StoredKeyState
 } from './lanyd-secret-key-record'
 import {
-  describeOrcadHostKeyGap,
-  describeOrcadDisposableProfile,
-  describeOrcadPlaintextOptOut,
-  describeOrcadSealingUnavailable,
-  ORCAD_PLAINTEXT_SECRETS_ENV
+  describeLanydHostKeyGap,
+  describeLanydDisposableProfile,
+  describeLanydPlaintextOptOut,
+  describeLanydSealingUnavailable,
+  LANYD_PLAINTEXT_SECRETS_ENV
 } from './lanyd-secret-protection-gap'
 import {
-  deriveOrcadSealingKey,
-  ORCAD_MASTER_KEY_BYTES,
-  orcadSealingKeyCheck
+  deriveLanydSealingKey,
+  LANYD_MASTER_KEY_BYTES,
+  lanydSealingKeyCheck
 } from './lanyd-secret-sealing'
 
 export type StoreState =
@@ -36,14 +36,14 @@ export type StoreState =
   | { kind: 'ready'; key: Buffer; gap: string | null }
   | { kind: 'unavailable'; message: string }
 
-export type OrcadSecretStorePrepareOptions = {
+export type LanydSecretStorePrepareOptions = {
   /** Keep the key beside the credentials so their lifetimes match. */
   keyDir: string
   /** Disposable profiles leave persistent keys untouched. */
   userDataPath?: string
   platform?: NodeJS.Platform
   env?: NodeJS.ProcessEnv
-  legacyKeyring?: OrcadLegacyKeyringReader | null
+  legacyKeyring?: LanydLegacyKeyringReader | null
   machineIdentity?: () => string | null
   isTemporaryKeyDir?: (keyDir: string) => boolean
 }
@@ -51,24 +51,24 @@ export type OrcadSecretStorePrepareOptions = {
 type Context = {
   machineId: string | null
   statePath: string
-  legacyKeyring: () => OrcadLegacyKeyringReader | null
+  legacyKeyring: () => LanydLegacyKeyringReader | null
   log: (message: string) => void
   unavailable: (reason: string) => StoreState
 }
 
-export function orcadSecretStatePath(options: OrcadSecretStorePrepareOptions): string {
+export function lanydSecretStatePath(options: LanydSecretStorePrepareOptions): string {
   const machineId = (options.machineIdentity ?? profileStateAccessMachineIdentity)()
-  return join(options.keyDir, orcadSecretStateFileName(machineId))
+  return join(options.keyDir, lanydSecretStateFileName(machineId))
 }
 
 function newFileRecord(machineId: string | null): StoredKeyState {
-  const master = randomBytes(ORCAD_MASTER_KEY_BYTES)
+  const master = randomBytes(LANYD_MASTER_KEY_BYTES)
   return {
     version: 1,
     backend: 'host-file',
     key: master.toString('base64'),
     hostBound: machineId !== null,
-    check: orcadSealingKeyCheck(deriveOrcadSealingKey(master, machineId ?? ''))
+    check: lanydSealingKeyCheck(deriveLanydSealingKey(master, machineId ?? ''))
   }
 }
 
@@ -81,7 +81,7 @@ async function migrateKeyringRecord(
   const found = reader ? await reader(stored.account) : { failure: 'no OS keyring is reachable' }
   const master = 'key' in found ? decodeMasterKey(found.key) : null
   const matches =
-    master !== null && orcadSealingKeyCheck(deriveOrcadSealingKey(master, '')) === stored.check
+    master !== null && lanydSealingKeyCheck(deriveLanydSealingKey(master, '')) === stored.check
   const record: StoredKeyState =
     master && matches
       ? {
@@ -143,11 +143,11 @@ async function loadStoredRecord(
   if (!master || binding === null) {
     return unavailable('this machine no longer reports the machine ID its key is bound to')
   }
-  const key = deriveOrcadSealingKey(master, binding)
-  if (orcadSealingKeyCheck(key) !== stored.check) {
+  const key = deriveLanydSealingKey(master, binding)
+  if (lanydSealingKeyCheck(key) !== stored.check) {
     return unavailable('its key is bound to a different machine ID')
   }
-  return { kind: 'ready', key, gap: describeOrcadHostKeyGap(stored.hostBound) }
+  return { kind: 'ready', key, gap: describeLanydHostKeyGap(stored.hostBound) }
 }
 
 /**
@@ -164,7 +164,7 @@ function adoptUnnamedRecord(
   if (machineId === null) {
     return null
   }
-  const unnamedPath = join(keyDir, orcadSecretStateFileName(null))
+  const unnamedPath = join(keyDir, lanydSecretStateFileName(null))
   const unnamed = readStoredRecord(unnamedPath)
   if (unnamed.kind === 'absent') {
     return null
@@ -174,7 +174,7 @@ function adoptUnnamedRecord(
     // record this machine's ID would use, which doesn't exist yet.
     return {
       kind: 'unavailable',
-      message: describeOrcadSealingUnavailable(unnamed.reason, unnamedPath)
+      message: describeLanydSealingUnavailable(unnamed.reason, unnamedPath)
     }
   }
   const published = publishRecordExclusively(context.statePath, unnamed.stored)
@@ -187,34 +187,34 @@ function adoptUnnamedRecord(
 }
 
 export async function resolveState(
-  options: OrcadSecretStorePrepareOptions,
+  options: LanydSecretStorePrepareOptions,
   log: (message: string) => void
 ): Promise<StoreState> {
   const platform = options.platform ?? process.platform
   const env = options.env ?? process.env
-  if (env[ORCAD_PLAINTEXT_SECRETS_ENV] === 'plaintext') {
-    return { kind: 'plaintext', reason: describeOrcadPlaintextOptOut() }
+  if (env[LANYD_PLAINTEXT_SECRETS_ENV] === 'plaintext') {
+    return { kind: 'plaintext', reason: describeLanydPlaintextOptOut() }
   }
   // Disposable runs must not alter persistent keys or re-seal credentials that outlive them.
   if (
     options.userDataPath &&
     (options.isTemporaryKeyDir ?? isTemporaryKeyDir)(options.userDataPath)
   ) {
-    return { kind: 'plaintext', reason: describeOrcadDisposableProfile() }
+    return { kind: 'plaintext', reason: describeLanydDisposableProfile() }
   }
   const machineId = (options.machineIdentity ?? profileStateAccessMachineIdentity)()
-  const statePath = join(options.keyDir, orcadSecretStateFileName(machineId))
+  const statePath = join(options.keyDir, lanydSecretStateFileName(machineId))
   const context: Context = {
     machineId,
     statePath,
     legacyKeyring: () =>
       options.legacyKeyring === undefined
-        ? resolveOrcadLegacyKeyringReader(platform, env)
+        ? resolveLanydLegacyKeyringReader(platform, env)
         : options.legacyKeyring,
     log,
     unavailable: (reason) => ({
       kind: 'unavailable',
-      message: describeOrcadSealingUnavailable(reason, statePath)
+      message: describeLanydSealingUnavailable(reason, statePath)
     })
   }
   // Reload the winning record after publication races or migration.

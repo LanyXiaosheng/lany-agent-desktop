@@ -25,7 +25,7 @@ const ShareDeliveryFields = {
   deliveryId: lazyZodSchema(() => z.string().min(1)),
   expiresAt: lazyZodSchema(() => z.number().int().positive()),
   conversation: lazyZodSchema(() =>
-    z.object({ source: z.literal('orca'), externalId: BotShareIdSchema })
+    z.object({ source: z.literal('lany'), externalId: BotShareIdSchema })
   ),
   shareId: BotShareIdSchema,
   botId: Id

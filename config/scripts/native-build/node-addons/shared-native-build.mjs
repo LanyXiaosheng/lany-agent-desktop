@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@lany/process-host'
 import { disableMsbuildFileTrackingOnWindows } from '../windows/msbuild-file-tracking.mjs'
 import { stageNodeAddonApi } from '../../lanyd-distribution/prebuilds/lanyd-prebuild-node-gyp.mjs'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
@@ -111,7 +111,7 @@ export function ensureSharedNativeBuild({
     )
   }
 
-  const workDir = mkdtempSync(join(tmpdir(), 'orca-native-build-'))
+  const workDir = mkdtempSync(join(tmpdir(), 'lany-native-build-'))
   try {
     const releaseDir = compileInScratchCopy({
       moduleName,

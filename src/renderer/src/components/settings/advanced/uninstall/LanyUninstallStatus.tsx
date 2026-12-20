@@ -1,20 +1,20 @@
 import type React from 'react'
 import { Check, CircleAlert, CircleMinus, Loader2 } from 'lucide-react'
-import type { OrcaUninstallEntryState } from '../../../../../../shared/uninstall/lany-uninstall-types'
+import type { LanyUninstallEntryState } from '../../../../../../shared/uninstall/lany-uninstall-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
-import { isOrcaUninstallProblem } from './lany-uninstall-plan-state'
+import { isLanyUninstallProblem } from './lany-uninstall-plan-state'
 
-export type OrcaUninstallSlotKind = 'running' | 'ok' | 'kept' | 'problem' | 'blank'
+export type LanyUninstallSlotKind = 'running' | 'ok' | 'kept' | 'problem' | 'blank'
 
-export function getOrcaUninstallSlotKind(
-  states: readonly OrcaUninstallEntryState[],
+export function getLanyUninstallSlotKind(
+  states: readonly LanyUninstallEntryState[],
   running: boolean
-): OrcaUninstallSlotKind {
+): LanyUninstallSlotKind {
   if (running) {
     return 'running'
   }
-  if (states.some(isOrcaUninstallProblem)) {
+  if (states.some(isLanyUninstallProblem)) {
     return 'problem'
   }
   // Green means gone from disk; anything kept reads neutral so it never passes for Done.
@@ -31,11 +31,11 @@ export function getOrcaUninstallSlotKind(
 }
 
 /** The 14px right-hand status slot shared by rows and sub-rows, so icons line up down the card. */
-export function OrcaUninstallStatusIcon({
+export function LanyUninstallStatusIcon({
   kind,
   detail
 }: {
-  kind: OrcaUninstallSlotKind
+  kind: LanyUninstallSlotKind
   /** The one-line reason, shown on hover for problem and kept rows. */
   detail?: string | null
 }): React.JSX.Element {

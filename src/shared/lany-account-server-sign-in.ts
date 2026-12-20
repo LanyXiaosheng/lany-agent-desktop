@@ -1,36 +1,36 @@
 import type { HostAccountSignInPhase } from './agent-accounts/host-account-sign-in-types'
-import type { OrcaCloudOrgSummary } from './lany-profiles/lany-profiles'
+import type { LanyCloudOrgSummary } from './lany-profiles/lany-profiles'
 
 /** Where the host saves its sign-in; sign-in is refused unless it is sealed. */
-export type OrcaAccountStorage =
+export type LanyAccountStorage =
   | { kind: 'os-keychain' }
   /** Sealed with a key kept on the host; `warning` is shown at sign-in and in status. */
   | { kind: 'host-key'; warning: string }
   | { kind: 'refused'; reason: string }
 
 /** The host's one Lany Agent account as it reports it to a client. */
-export type OrcaAccountServerStatus = {
+export type LanyAccountServerStatus = {
   state: 'signed-in' | 'signed-out' | 'reconnect-required' | 'unconfigured'
   userId?: string
   email?: string
   displayName?: string
   orgId?: string
   orgName?: string
-  organizations?: OrcaCloudOrgSummary[]
+  organizations?: LanyCloudOrgSummary[]
   /** When Lany Agent Cloud last confirmed the session (capability refresh), epoch ms. */
   lastConfirmedAt?: number
   /** Why the host signed out on its own, when it knows. */
   reason?: string
-  storage: OrcaAccountStorage
+  storage: LanyAccountStorage
 }
 
 /** `switch-account` replaces a signed-in account; `sign-in` is refused while one is signed in. */
-export type OrcaAccountSignInIntent = 'sign-in' | 'switch-account'
+export type LanyAccountSignInIntent = 'sign-in' | 'switch-account'
 
-export type OrcaAccountMachinePlatform = 'macos' | 'linux' | 'windows'
+export type LanyAccountMachinePlatform = 'macos' | 'linux' | 'windows'
 
 /** Everything the client needs to build the authorize link; the verifier stays on the host. */
-export type OrcaAccountAuthorizeRequest = {
+export type LanyAccountAuthorizeRequest = {
   authorizeEndpoint: string
   /** The client refuses when this is not its own Lany Agent Cloud, before spending the single-use code. */
   authorizeOrigin: string
@@ -42,14 +42,14 @@ export type OrcaAccountAuthorizeRequest = {
   nonce: string
   localProfileId: string
   machineLabel: string
-  machinePlatform: OrcaAccountMachinePlatform
+  machinePlatform: LanyAccountMachinePlatform
   /** The page that shows a code to paste, for terminal and phone sign-ins. */
   hostedCodePageUrl: string
 }
 
 /** Approve in any browser: the person opens the link, checks the code matches, and approves;
  * the host learns of it from Lany Agent Cloud, so nothing is copied back. */
-export type OrcaAccountApprovalPrompt = {
+export type LanyAccountApprovalPrompt = {
   kind: 'approve-in-browser'
   verificationUrl: string
   /** Shown in the terminal and on the approval page, so the person can tell the two belong together. */
@@ -63,10 +63,10 @@ export type OrcaAccountApprovalPrompt = {
 // Why a prefix and not `new URL().origin`: React Native's URL reads parts with regexes, not a real
 // parser. The computer always sends the normalized link, so its text starts with the origin and `/`.
 // Keep in step with PRODUCTION_API_BASE_URL in profile-cloud-auth-config.ts if the sign-in host moves.
-const ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES: readonly string[] = ['https://login.onorca.dev/']
+const LANY_CLOUD_SIGN_IN_PAGE_PREFIXES: readonly string[] = ['https://login.lanyxiaosheng.com/']
 
 /** Whether `url` has the same http(s) origin as `expectedUrl` (an origin or endpoint URL) with no userinfo. */
-export function isOnOrcaCloudOrigin(url: string, expectedUrl: string): boolean {
+export function isOnLanyCloudOrigin(url: string, expectedUrl: string): boolean {
   try {
     const actual = new URL(url)
     const expected = new URL(expectedUrl)
@@ -82,46 +82,46 @@ export function isOnOrcaCloudOrigin(url: string, expectedUrl: string): boolean {
 }
 
 /** Whether `url` is a page of Lany Agent Cloud's own sign-in site (configured origin, or production by default). */
-export function isOrcaCloudSignInPage(url: string, configuredOrigin?: string | null): boolean {
+export function isLanyCloudSignInPage(url: string, configuredOrigin?: string | null): boolean {
   if (configuredOrigin) {
-    return isOnOrcaCloudOrigin(url, configuredOrigin)
+    return isOnLanyCloudOrigin(url, configuredOrigin)
   }
-  return ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix))
+  return LANY_CLOUD_SIGN_IN_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix))
 }
 
-export type OrcaAccountSignInPrompt = OrcaAccountAuthorizeRequest | OrcaAccountApprovalPrompt
+export type LanyAccountSignInPrompt = LanyAccountAuthorizeRequest | LanyAccountApprovalPrompt
 
-export function isOrcaAccountApprovalPrompt(
-  prompt: OrcaAccountSignInPrompt | undefined
-): prompt is OrcaAccountApprovalPrompt {
+export function isLanyAccountApprovalPrompt(
+  prompt: LanyAccountSignInPrompt | undefined
+): prompt is LanyAccountApprovalPrompt {
   return prompt !== undefined && 'kind' in prompt && prompt.kind === 'approve-in-browser'
 }
 
-export type OrcaAccountSignInStatus = {
+export type LanyAccountSignInStatus = {
   flowId: string
-  provider: OrcaAccountSignInIntent
+  provider: LanyAccountSignInIntent
   revision: number
   phase: HostAccountSignInPhase
-  prompt?: OrcaAccountSignInPrompt
+  prompt?: LanyAccountSignInPrompt
   error?: string
   /** A HOST_COPY code for `error`; a client that knows it shows its own words, else `error`. */
   errorCode?: string
   errorParams?: Record<string, string>
-  account?: OrcaAccountServerStatus
+  account?: LanyAccountServerStatus
 }
 
-export type OrcaAccountSignInFrom = 'desktop' | 'terminal' | 'phone'
+export type LanyAccountSignInFrom = 'desktop' | 'terminal' | 'phone'
 
 /** Whether a host's sign-in belongs to the Lany Agent Cloud this client signs in to. */
-export function isSameOrcaCloudOrigin(
-  request: Pick<OrcaAccountAuthorizeRequest, 'authorizeOrigin' | 'authorizeEndpoint'>,
+export function isSameLanyCloudOrigin(
+  request: Pick<LanyAccountAuthorizeRequest, 'authorizeOrigin' | 'authorizeEndpoint'>,
   clientAuthorizeEndpoint: string
 ): boolean {
   try {
     const client = new URL(clientAuthorizeEndpoint).origin
     return (
       request.authorizeOrigin === client &&
-      isOnOrcaCloudOrigin(request.authorizeEndpoint, clientAuthorizeEndpoint)
+      isOnLanyCloudOrigin(request.authorizeEndpoint, clientAuthorizeEndpoint)
     )
   } catch {
     return false
@@ -129,10 +129,10 @@ export function isSameOrcaCloudOrigin(
 }
 
 /** The client builds the link itself and never opens one a host sends. */
-export function buildOrcaAccountAuthorizeUrl(
-  request: OrcaAccountAuthorizeRequest,
+export function buildLanyAccountAuthorizeUrl(
+  request: LanyAccountAuthorizeRequest,
   redirectUri: string,
-  signInFrom: OrcaAccountSignInFrom
+  signInFrom: LanyAccountSignInFrom
 ): string {
   const url = new URL(request.authorizeEndpoint)
   url.searchParams.set('client_id', request.clientId)

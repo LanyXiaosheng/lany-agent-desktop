@@ -5,30 +5,30 @@
  * else, and every fenced decision, still reads the host.
  */
 import {
-  emptyOrcadActivationRecord,
-  parseOrcadActivationRecord,
-  type OrcadActivationReadResult,
-  type OrcadActivationRecord
+  emptyLanydActivationRecord,
+  parseLanydActivationRecord,
+  type LanydActivationReadResult,
+  type LanydActivationRecord
 } from '../../managed-server/activation/lanyd-activation-record'
 import {
-  orcadActivationPath,
-  readOrcadActivationRecord
+  lanydActivationPath,
+  readLanydActivationRecord
 } from '../../managed-server/activation/lanyd-activation-record-store'
 import {
-  orcadActivationFenceLockDir,
-  orcadActivationTransactionPath,
-  parseOrcadActivationTransaction
+  lanydActivationFenceLockDir,
+  lanydActivationTransactionPath,
+  parseLanydActivationTransaction
 } from '../../managed-server/activation/lanyd-activation-transaction'
-import { execOrcadRemote } from '../../managed-server/install/lanyd-remote-runtime-control'
+import { execLanydRemote } from '../../managed-server/install/lanyd-remote-runtime-control'
 import { probeInstallLockExistsCommand } from '../../managed-server/install/remote-install-lock-commands'
-import { ORCAD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
+import { LANYD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
 import {
   parseWslGuestIdentity,
   wslGuestIdentityShellCommand,
   type WslGuestIdentity
 } from '../execution/wsl-guest-process-identity'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import {
   isWindowsRemoteHost,
   joinRemotePath,
@@ -37,20 +37,20 @@ import {
 
 // The record stores' own caps; a larger file reads as unreadable, as theirs does.
 const RECORD_MAX_BYTES = 64 * 1024
-const SECTION_END = '__ORCA_WSL_CONNECT_STATE_END__'
+const SECTION_END = '__LANY_WSL_CONNECT_STATE_END__'
 
 /** The guest's identity read for the pid the lock named, so liveness needs no second exec. */
-export type WslOrcadLockHolderIdentity = { pid: number; guest: WslGuestIdentity }
+export type WslLanydLockHolderIdentity = { pid: number; guest: WslGuestIdentity }
 
-export type WslOrcadInstanceLockRead =
+export type WslLanydInstanceLockRead =
   | { state: 'absent' }
-  | { state: 'present'; raw: string; holder?: WslOrcadLockHolderIdentity }
+  | { state: 'present'; raw: string; holder?: WslLanydLockHolderIdentity }
 
-export type WslOrcadConnectStateSnapshot = {
-  activation: OrcadActivationReadResult
+export type WslLanydConnectStateSnapshot = {
+  activation: LanydActivationReadResult
   transactionAbsent: boolean
   /** Null when the lock could not be read; the caller then reads it itself. */
-  instanceLock: WslOrcadInstanceLockRead | null
+  instanceLock: WslLanydInstanceLockRead | null
   fenceOpen: boolean
 }
 
@@ -63,14 +63,14 @@ type SnapshotPaths = {
 
 function snapshotPaths(host: RemoteHostPlatform, remoteHome: string, userDataDir: string) {
   return {
-    activation: orcadActivationPath(host, remoteHome),
-    transaction: orcadActivationTransactionPath(host, remoteHome),
-    instanceLock: joinRemotePath(host, userDataDir, ORCAD_LOCK_FILE_NAME),
-    fence: orcadActivationFenceLockDir(host, remoteHome)
+    activation: lanydActivationPath(host, remoteHome),
+    transaction: lanydActivationTransactionPath(host, remoteHome),
+    instanceLock: joinRemotePath(host, userDataDir, LANYD_LOCK_FILE_NAME),
+    fence: lanydActivationFenceLockDir(host, remoteHome)
   }
 }
 
-export function wslOrcadConnectStateCommand(
+export function wslLanydConnectStateCommand(
   host: RemoteHostPlatform,
   paths: SnapshotPaths
 ): string {
@@ -88,9 +88,9 @@ export function wslOrcadConnectStateCommand(
   const lock = quotePosixShell(paths.instanceLock)
   // The pid as digits only; the parser drops the identity unless it matches the parsed lock.
   const holderIdentity =
-    `orca_lock_pid=$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\\([0-9][0-9]*\\).*/\\1/p' ${lock} 2>/dev/null | head -n 1); ` +
-    `if [ -n "$orca_lock_pid" ]; then printf 'PID %s\\n' "$orca_lock_pid"; ` +
-    `${wslGuestIdentityShellCommand('"$orca_lock_pid"')}; else printf '%s' NONE; fi; ` +
+    `lany_lock_pid=$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\\([0-9][0-9]*\\).*/\\1/p' ${lock} 2>/dev/null | head -n 1); ` +
+    `if [ -n "$lany_lock_pid" ]; then printf 'PID %s\\n' "$lany_lock_pid"; ` +
+    `${wslGuestIdentityShellCommand('"$lany_lock_pid"')}; else printf '%s' NONE; fi; ` +
     `printf '\\n%s\\n' ${SECTION_END}`
   return [
     read(paths.activation),
@@ -116,7 +116,7 @@ function parseSection(text: string): Section | null {
 function withHolderIdentity(
   lock: { state: 'present'; raw: string },
   section: string
-): WslOrcadInstanceLockRead {
+): WslLanydInstanceLockRead {
   const match = /^PID (\d+)\n([\s\S]*)$/.exec(section)
   if (!match) {
     return lock
@@ -127,7 +127,7 @@ function withHolderIdentity(
 }
 
 /** Null unless the output has exactly the shape the command prints. */
-export function parseWslOrcadConnectState(output: string): WslOrcadConnectStateSnapshot | null {
+export function parseWslLanydConnectState(output: string): WslLanydConnectStateSnapshot | null {
   const parts = output.split(`\n${SECTION_END}\n`)
   if (parts.length !== 5) {
     return null
@@ -141,10 +141,10 @@ export function parseWslOrcadConnectState(output: string): WslOrcadConnectStateS
     activation:
       activation.state === 'unreadable'
         ? { state: 'unreadable', reason: 'the connect snapshot could not read it' }
-        : parseOrcadActivationRecord(activation.state === 'present' ? activation.raw : null),
+        : parseLanydActivationRecord(activation.state === 'present' ? activation.raw : null),
     transactionAbsent:
       transaction.state !== 'unreadable' &&
-      parseOrcadActivationTransaction(transaction.state === 'present' ? transaction.raw : null)
+      parseLanydActivationTransaction(transaction.state === 'present' ? transaction.raw : null)
         .state === 'absent',
     instanceLock:
       instanceLock.state === 'unreadable'
@@ -160,49 +160,49 @@ export function parseWslOrcadConnectState(output: string): WslOrcadConnectStateS
  * Reads the activation record through the snapshot, keeping the snapshot for later hints. Falls
  * back to the plain record read (which fails closed on an unreadable record) when it can't answer.
  */
-export function createWslOrcadConnectStateReader() {
-  let snapshot: WslOrcadConnectStateSnapshot | null = null
+export function createWslLanydConnectStateReader() {
+  let snapshot: WslLanydConnectStateSnapshot | null = null
   return {
     // No hints when the record came from the fallback read rather than the snapshot.
-    snapshot: (): WslOrcadConnectStateSnapshot | null =>
+    snapshot: (): WslLanydConnectStateSnapshot | null =>
       snapshot?.activation.state === 'unreadable' ? null : snapshot,
     readActivationRecord: async (target: {
-      conn: OrcadHostTransport
+      conn: LanydHostTransport
       host: RemoteHostPlatform
       signal?: AbortSignal
       remoteHome: string
       userDataDir: string
-    }): Promise<OrcadActivationRecord> => {
+    }): Promise<LanydActivationRecord> => {
       if (!isWindowsRemoteHost(target.host)) {
         const paths = snapshotPaths(target.host, target.remoteHome, target.userDataDir)
         // A failed snapshot only costs the per-file reads; an aborted signal stops those too.
-        const output = await execOrcadRemote(
+        const output = await execLanydRemote(
           target,
-          wslOrcadConnectStateCommand(target.host, paths)
+          wslLanydConnectStateCommand(target.host, paths)
         ).catch(() => null)
-        snapshot = output === null ? null : parseWslOrcadConnectState(output)
+        snapshot = output === null ? null : parseWslLanydConnectState(output)
       }
       const activation = snapshot?.activation
       if (activation?.state === 'ok') {
         return activation.record
       }
       return activation?.state === 'absent'
-        ? emptyOrcadActivationRecord()
-        : readOrcadActivationRecord(target)
+        ? emptyLanydActivationRecord()
+        : readLanydActivationRecord(target)
     }
   }
 }
 
 /** Later steps take the snapshot's hints only while the record it read is still the one acted on. */
-export function wslOrcadConnectStateHints(
-  snapshot: WslOrcadConnectStateSnapshot | null,
-  snapshotRecord: OrcadActivationRecord
+export function wslLanydConnectStateHints(
+  snapshot: WslLanydConnectStateSnapshot | null,
+  snapshotRecord: LanydActivationRecord
 ) {
-  const current = (record: OrcadActivationRecord) => (record === snapshotRecord ? snapshot : null)
+  const current = (record: LanydActivationRecord) => (record === snapshotRecord ? snapshot : null)
   return {
-    instanceLock: (record: OrcadActivationRecord): WslOrcadInstanceLockRead | undefined =>
+    instanceLock: (record: LanydActivationRecord): WslLanydInstanceLockRead | undefined =>
       current(record)?.instanceLock ?? undefined,
-    deployPreRead: (record: OrcadActivationRecord) => {
+    deployPreRead: (record: LanydActivationRecord) => {
       const fresh = current(record)
       return fresh ? { preRead: { record, fenceOpen: fresh.fenceOpen } } : {}
     }

@@ -4,61 +4,61 @@ import {
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import {
-  readManagedOrcadPublishedKey,
-  readManagedOrcadPublishedPort,
-  resolveManagedOrcadTunnelPort,
-  type OrcadTunnelPortInput
+  readManagedLanydPublishedKey,
+  readManagedLanydPublishedPort,
+  resolveManagedLanydTunnelPort,
+  type LanydTunnelPortInput
 } from './lanyd-managed-bound-port'
 import {
-  OrcadManagedIdentityError,
-  orcadIdentityRefusal,
-  verifyManagedOrcadTunnelIdentity,
-  type OrcadTunnelIdentity
+  LanydManagedIdentityError,
+  lanydIdentityRefusal,
+  verifyManagedLanydTunnelIdentity,
+  type LanydTunnelIdentity
 } from './lanyd-managed-tunnel-identity'
-import { managedOrcadSlot } from './lanyd-managed-runtime-context'
-import { OrcadCrashLoopError, wakeManagedOrcadUnlessCrashLooping } from './lanyd-managed-crash-loop'
-import { resolveOrcadRemoteContext } from '../install/lanyd-remote-context'
+import { managedLanydSlot } from './lanyd-managed-runtime-context'
+import { LanydCrashLoopError, wakeManagedLanydUnlessCrashLooping } from './lanyd-managed-crash-loop'
+import { resolveLanydRemoteContext } from '../install/lanyd-remote-context'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
 import type { PortForwardEntry } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
 import { isHostShuttingDown } from '../../startup/quit/host-shutdown-state'
 
-export type OrcadManagedTunnelTargeting = {
-  resolveRemotePort: (input: OrcadTunnelPortInput) => Promise<number>
-  verifyIdentity: (environment: KnownRuntimeEnvironment) => Promise<OrcadTunnelIdentity>
+export type LanydManagedTunnelTargeting = {
+  resolveRemotePort: (input: LanydTunnelPortInput) => Promise<number>
+  verifyIdentity: (environment: KnownRuntimeEnvironment) => Promise<LanydTunnelIdentity>
   /** Wake only proven-stopped slots before rereading ports after foreign answers. */
-  wakeStoppedServer?: (input: OrcadTunnelPortInput) => Promise<void>
-  readPublishedPort?: (input: OrcadTunnelPortInput) => Promise<number | null>
+  wakeStoppedServer?: (input: LanydTunnelPortInput) => Promise<void>
+  readPublishedPort?: (input: LanydTunnelPortInput) => Promise<number | null>
   /** The server key this host's own slot publishes; null when unreadable. */
-  readPublishedKey?: (input: OrcadTunnelPortInput) => Promise<string | null>
+  readPublishedKey?: (input: LanydTunnelPortInput) => Promise<string | null>
 }
 
 /** `replaced`: the host's own slot answers SSH with a server key other than the pinned one. */
-export type OrcadForwardIdentity =
-  | OrcadTunnelIdentity
+export type LanydForwardIdentity =
+  | LanydTunnelIdentity
   | { verdict: 'replaced'; detail: string; environment: { id: string; name: string } }
 
-export const MANAGED_ORCAD_TUNNEL_TARGETING: OrcadManagedTunnelTargeting = {
-  resolveRemotePort: resolveManagedOrcadTunnelPort,
-  verifyIdentity: verifyManagedOrcadTunnelIdentity,
-  wakeStoppedServer: wakeStoppedManagedOrcadForTunnel,
-  readPublishedPort: readManagedOrcadPublishedPort,
-  readPublishedKey: readManagedOrcadPublishedKey
+export const MANAGED_LANYD_TUNNEL_TARGETING: LanydManagedTunnelTargeting = {
+  resolveRemotePort: resolveManagedLanydTunnelPort,
+  verifyIdentity: verifyManagedLanydTunnelIdentity,
+  wakeStoppedServer: wakeStoppedManagedLanydForTunnel,
+  readPublishedPort: readManagedLanydPublishedPort,
+  readPublishedKey: readManagedLanydPublishedKey
 }
 
 // Stopped slots may have lost their port; waking publishes a new free port for the reread.
-async function wakeStoppedManagedOrcadForTunnel(input: OrcadTunnelPortInput): Promise<void> {
+async function wakeStoppedManagedLanydForTunnel(input: LanydTunnelPortInput): Promise<void> {
   const access = getRuntimeSshAccess(input.environment)
   if (!access) {
     return
   }
-  let wake: Awaited<ReturnType<typeof wakeManagedOrcadUnlessCrashLooping>>
+  let wake: Awaited<ReturnType<typeof wakeManagedLanydUnlessCrashLooping>>
   try {
-    const context = await resolveOrcadRemoteContext(input.target, input.connection)
-    wake = await wakeManagedOrcadUnlessCrashLooping(
+    const context = await resolveLanydRemoteContext(input.target, input.connection)
+    wake = await wakeManagedLanydUnlessCrashLooping(
       input.environment.id,
       input.target.label,
-      managedOrcadSlot(context, access.remotePort)
+      managedLanydSlot(context, access.remotePort)
     )
   } catch (error) {
     // Failed wake does not settle identity; reread and validate the resulting forward.
@@ -70,17 +70,17 @@ async function wakeStoppedManagedOrcadForTunnel(input: OrcadTunnelPortInput): Pr
   }
   // The crash-loop reason beats the foreign-port mismatch the reread would report.
   if (wake.outcome === 'crash-loop') {
-    throw new OrcadCrashLoopError(wake.detail)
+    throw new LanydCrashLoopError(wake.detail)
   }
 }
 
 /** Tests may trust persisted ports without an identity round trip. */
-export const PERSISTED_PORT_TARGETING: OrcadManagedTunnelTargeting = {
+export const PERSISTED_PORT_TARGETING: LanydManagedTunnelTargeting = {
   resolveRemotePort: async ({ environment }) => getRuntimeSshAccess(environment)?.remotePort ?? 0,
   verifyIdentity: async () => ({ verdict: 'verified' })
 }
 
-type VerifiedOrcadForwardArgs = {
+type VerifiedLanydForwardArgs = {
   targetId: string
   connection: SshConnection
   forwards: SshPortForwardManager
@@ -90,12 +90,12 @@ type VerifiedOrcadForwardArgs = {
   /** Without a reread, foreign answers fail immediately. */
   rereadRemotePort?: () => Promise<number>
   /** Omit when the caller validates identity itself. */
-  verify?: (localPort: number) => Promise<OrcadForwardIdentity>
+  verify?: (localPort: number) => Promise<LanydForwardIdentity>
   stillCurrent: () => boolean | Promise<() => boolean>
 }
 
-export type OrcadTunnelStartChecks = Pick<
-  VerifiedOrcadForwardArgs,
+export type LanydTunnelStartChecks = Pick<
+  VerifiedLanydForwardArgs,
   'rereadRemotePort' | 'verify'
 > & {
   /** Persisted preferred port when the server bound elsewhere. */
@@ -103,9 +103,9 @@ export type OrcadTunnelStartChecks = Pick<
 }
 
 export async function environmentForwardChecks(
-  targeting: OrcadManagedTunnelTargeting,
-  input: OrcadTunnelPortInput
-): Promise<Required<Pick<VerifiedOrcadForwardArgs, 'remotePort' | 'rereadRemotePort' | 'verify'>>> {
+  targeting: LanydManagedTunnelTargeting,
+  input: LanydTunnelPortInput
+): Promise<Required<Pick<VerifiedLanydForwardArgs, 'remotePort' | 'rereadRemotePort' | 'verify'>>> {
   return {
     remotePort: await targeting.resolveRemotePort(input),
     rereadRemotePort: async () => {
@@ -128,8 +128,8 @@ export async function environmentForwardChecks(
 }
 
 /** Remove superseded forwards; retry foreign ports once. Pinned-server token refusals fail immediately. */
-export async function forwardToVerifiedOrcad(
-  args: VerifiedOrcadForwardArgs
+export async function forwardToVerifiedLanyd(
+  args: VerifiedLanydForwardArgs
 ): Promise<PortForwardEntry | null> {
   let remotePort = args.remotePort
   for (let attempt = 0; ; attempt++) {
@@ -156,23 +156,23 @@ export async function forwardToVerifiedOrcad(
     await args.forwards.removeForwardAndWait(forward.id)
     // Token refusal from our pinned server is not a moved port; waking cannot repair pairing.
     if (identity.verdict === 'unpaired') {
-      throw orcadIdentityRefusal(remotePort, identity)
+      throw lanydIdentityRefusal(remotePort, identity)
     }
     // Rereading the port cannot reach the pinned server once the slot itself serves another key.
     if (identity.verdict === 'replaced') {
-      throw OrcadManagedIdentityError.replacedServer(identity.environment, identity.detail)
+      throw LanydManagedIdentityError.replacedServer(identity.environment, identity.detail)
     }
     const reread =
       attempt === 0 && args.rereadRemotePort ? await args.rereadRemotePort() : remotePort
     if (reread === remotePort || !(await prepareCurrentTunnelCheck(args.stillCurrent))()) {
-      throw orcadIdentityRefusal(remotePort, identity)
+      throw lanydIdentityRefusal(remotePort, identity)
     }
     remotePort = reread
   }
 }
 
 async function addCurrentForward(
-  args: VerifiedOrcadForwardArgs,
+  args: VerifiedLanydForwardArgs,
   remotePort: number
 ): Promise<PortForwardEntry | null> {
   // Quit's tunnel shutdown may run before a late lazy-stack import reaches here; no ssh -L may outlive it.
@@ -199,7 +199,7 @@ async function addCurrentForward(
 }
 
 async function prepareCurrentTunnelCheck(
-  check: VerifiedOrcadForwardArgs['stillCurrent']
+  check: VerifiedLanydForwardArgs['stillCurrent']
 ): Promise<() => boolean> {
   const current = await check()
   return typeof current === 'function' ? current : () => current

@@ -96,7 +96,7 @@ export abstract class BrowserManagerEventForwarding extends BrowserManagerBindin
 
   protected sendPopupEvent(browserTabId: string, event: PendingPopupEvent): void {
     // A Lany Agent tab is reported where it is requested and a child window where it opens.
-    if (event.action !== 'opened-in-orca') {
+    if (event.action !== 'opened-in-lany') {
       this.pageEvents.emit(browserTabId, {
         kind: 'popup',
         action: event.action,

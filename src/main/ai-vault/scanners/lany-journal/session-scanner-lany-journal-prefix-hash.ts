@@ -1,22 +1,22 @@
 import { createHash, type Hash } from 'node:crypto'
 import type SyncDatabase from '../../../sqlite/sync-database'
 import { asRecord } from '../../parsing/session-record-fields'
-import type { OrcaJournalCaptureResume } from './lany-journal-sqlite-protocol'
+import type { LanyJournalCaptureResume } from './lany-journal-sqlite-protocol'
 import {
   VISIBLE_MESSAGE_WHERE,
-  type OrcaJournalVisibleMessages
+  type LanyJournalVisibleMessages
 } from './session-scanner-lany-journal-sqlite-read'
 
-const ORCA_JOURNAL_PREFIX_HASH_VERSION = 'orca-journal-prefix-v1'
+const LANY_JOURNAL_PREFIX_HASH_VERSION = 'lany-journal-prefix-v1'
 
-export type OrcaJournalPrefixScope = OrcaJournalVisibleMessages & {
+export type LanyJournalPrefixScope = LanyJournalVisibleMessages & {
   db: SyncDatabase
-  args: { orcaSessionId: string }
+  args: { lanySessionId: string }
   tailSeqColumn: string
 }
 
-export function verifyOrcaJournalPrefixHash(
-  scope: OrcaJournalPrefixScope & { resume: OrcaJournalCaptureResume }
+export function verifyLanyJournalPrefixHash(
+  scope: LanyJournalPrefixScope & { resume: LanyJournalCaptureResume }
 ): Hash | null {
   const { header, floorClause, resume } = scope
   const prefixRows = scope.db
@@ -26,24 +26,24 @@ export function verifyOrcaJournalPrefixHash(
        WHERE ${VISIBLE_MESSAGE_WHERE}${floorClause} AND sequence <= ?
        ORDER BY sequence ASC, sequence_index ASC, ordinal ASC`
     )
-    .iterate(scope.args.orcaSessionId, header.epoch, ...scope.floorParams, resume.afterSequence)
-  const hasher = createOrcaJournalPrefixHasher(header.epoch, scope.contextFloor)
+    .iterate(scope.args.lanySessionId, header.epoch, ...scope.floorParams, resume.afterSequence)
+  const hasher = createLanyJournalPrefixHasher(header.epoch, scope.contextFloor)
   for (const raw of prefixRows) {
-    updateOrcaJournalPrefixHash(hasher, asRecord(raw))
+    updateLanyJournalPrefixHash(hasher, asRecord(raw))
   }
   return hasher.copy().digest('hex') === resume.prefixHash ? hasher : null
 }
 
-export function createOrcaJournalPrefixHasher(epoch: string, contextFloor: number | null): Hash {
+export function createLanyJournalPrefixHasher(epoch: string, contextFloor: number | null): Hash {
   return createHash('sha256')
-    .update(ORCA_JOURNAL_PREFIX_HASH_VERSION)
+    .update(LANY_JOURNAL_PREFIX_HASH_VERSION)
     .update('\0')
     .update(epoch)
     .update('\0')
     .update(contextFloor === null ? '' : String(contextFloor))
 }
 
-export function updateOrcaJournalPrefixHash(
+export function updateLanyJournalPrefixHash(
   hasher: Hash,
   row: Record<string, unknown> | null
 ): void {

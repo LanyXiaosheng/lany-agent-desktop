@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { ORCAD_LOCAL_SERVE_SELECTION_ENTRY } from '../../src/shared/remote-runtime/serve-supervisor/lanyd-local-serve-selection'
+import { LANYD_LOCAL_SERVE_SELECTION_ENTRY } from '../../src/shared/remote-runtime/serve-supervisor/lanyd-local-serve-selection'
 import { CLI_MAIN_ENTRY_NAMES } from './cli-main-entry-names'
 
 /** Main-build Rollup inputs: output file name (without .js) to its source entry. */
@@ -114,7 +114,7 @@ export const MAIN_BUILD_ENTRY_POINTS: Record<string, string> = {
     'src/main/ipc/worktrees/stat-worker/worktree-stat-worker-entry.ts'
   ),
   // Why: `lany serve` runs it under ELECTRON_RUN_AS_NODE so the CLI never bundles lanyd prep.
-  [ORCAD_LOCAL_SERVE_SELECTION_ENTRY]: resolve(
+  [LANYD_LOCAL_SERVE_SELECTION_ENTRY]: resolve(
     'src/main/lanyd/lanyd-local-serve-selection-entry.ts'
   ),
   // Worker survives macOS 26 AppKit main-thread deadlock without another Electron process.

@@ -3,10 +3,10 @@
  * with fakes and the production wiring stays in one place (wsl-move-driver-wiring).
  */
 import type { WslMoveBrowserCookieFreshPartitionReason } from '../../../../shared/wsl-move/wsl-move-browser-cookie-copy'
-import type { OrcadMigrationBlobDescriptor } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
+import type { LanydMigrationBlobDescriptor } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
 import type {
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LanydMigrationCatalogState,
+  LanydMigrationManifest
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
@@ -17,11 +17,11 @@ import type {
   WslMoveInitiator
 } from '../../../../shared/wsl-move/wsl-move-cutover'
 import type {
-  OrcadMigrationBlobDestination,
-  OrcadMigrationBlobSource
+  LanydMigrationBlobDestination,
+  LanydMigrationBlobSource
 } from '../../../managed-server/migration/transfers/lanyd-migration-blob-coordinator'
-import type { OrcadMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/lanyd-migration-cutover-coordinator'
-import type { OrcadMigrationSnapshotSource } from '../../../managed-server/migration/transfers/lanyd-migration-snapshot-coordinator'
+import type { LanydMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/lanyd-migration-cutover-coordinator'
+import type { LanydMigrationSnapshotSource } from '../../../managed-server/migration/transfers/lanyd-migration-snapshot-coordinator'
 import type { WslMoveHostHolding } from '../manifest-scope/wsl-move-delta-plan'
 import type { WslMoveQuiesceDeps } from '../quiescence/wsl-move-quiesce'
 import type { WslMoveSleptScrollback } from '../terminal-state/wsl-move-slept-scrollback'
@@ -57,13 +57,13 @@ export type WslMoveHost = {
   serverState?: WslMoveHostServerState
   /** Read after the connect re-saved the deployment link; absent when no Lany Agent profile is active. */
   browserLoginsNotCarried?: WslMoveBrowserCookieFreshPartitionReason
-  catalog: OrcadMigrationDestinationCatalog
+  catalog: LanydMigrationDestinationCatalog
   /** Commit naming every blob sent, so the host refuses a commit missing one. */
   commitWithBlobs: (
-    manifest: OrcadMigrationManifest,
-    expectedBlobs: readonly OrcadMigrationBlobDescriptor[]
-  ) => Promise<OrcadMigrationCatalogState>
-  blobs: Pick<OrcadMigrationBlobDestination, 'stageChunk'>
+    manifest: LanydMigrationManifest,
+    expectedBlobs: readonly LanydMigrationBlobDescriptor[]
+  ) => Promise<LanydMigrationCatalogState>
+  blobs: Pick<LanydMigrationBlobDestination, 'stageChunk'>
   readHolding: () => Promise<WslMoveHostHolding>
 }
 
@@ -128,7 +128,7 @@ export type WslMoveDriverDeps = {
     WslMoveQuiesceDeps,
     'sleepWorkspaces' | 'livePtyIds' | 'captureRestoreHints' | 'proveExited' | 'wait'
   >
-  snapshots: OrcadMigrationSnapshotSource
+  snapshots: LanydMigrationSnapshotSource
   /**
    * After Sleep, each paused pane's daemon checkpoint as the buffer a terminal restores from. A
    * slept pane has no renderer snapshot, so this is its only scrollback.
@@ -147,7 +147,7 @@ export type WslMoveDriverDeps = {
   shellHistory: (
     distro: string,
     worktrees: WslMoveManifestExport['worktrees']
-  ) => Promise<{ descriptors: OrcadMigrationBlobDescriptor[]; source: OrcadMigrationBlobSource }>
+  ) => Promise<{ descriptors: LanydMigrationBlobDescriptor[]; source: LanydMigrationBlobSource }>
   /** After commit: rewrite this desktop's main-process stores; the renderer then reloads. */
   finishOnDesktop: () => Promise<void>
   progress: (event: WslMoveProgressEvent) => void

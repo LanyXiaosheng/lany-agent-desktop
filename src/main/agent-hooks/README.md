@@ -94,7 +94,7 @@ When an agent ships OSC 7501 support, or changes what it reports:
 
 The hook server runs plugins' `agent.tool.before` and `.after` on each tool event it receives, after
 it records status (`tool-events/agent-tool-plugin-hooks.ts`). Only Claude Code's POSIX script waits for the
-answer: it sends `X-Orca-Hook-Decision: claude-pre-tool-use-v1` on PreToolUse, waits at most 8 s
+answer: it sends `X-Lany-Hook-Decision: claude-pre-tool-use-v1` on PreToolUse, waits at most 8 s
 (Lany Agent answers within 6 s), and prints Lany Agent's `hookSpecificOutput` (a `deny`, or `updatedInput`
 without an approval) or `{}`. A timeout, an error or Lany Agent being down prints `{}`, so the call
 proceeds as if Lany Agent were not there. Every other script discards the reply, so for those agents

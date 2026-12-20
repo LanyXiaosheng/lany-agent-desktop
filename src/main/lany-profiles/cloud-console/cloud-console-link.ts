@@ -4,32 +4,32 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import { cleanCloudServiceOrigin } from '../../../shared/network/cloud-service-url'
 import type {
-  OrcaCloudConsoleOpenResult,
-  OrcaCloudConsoleSection
+  LanyCloudConsoleOpenResult,
+  LanyCloudConsoleSection
 } from '../../../shared/lany-cloud-console'
 import {
-  getOrcaCloudAuthConfig,
-  isOrcaCloudDevAuthEnabled,
-  isPackagedOrcaBuild,
-  type OrcaCloudAuthConfig
+  getLanyCloudAuthConfig,
+  isLanyCloudDevAuthEnabled,
+  isPackagedLanyBuild,
+  type LanyCloudAuthConfig
 } from '../cloud-auth/profile-cloud-auth-config'
-import { OrcaCloudRequestError } from '../cloud-auth/profile-cloud-client'
-import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
-import { runWithFreshOrcaCloudSession } from '../cloud-session/profile-cloud-session-refresh'
-import { ensureActiveOrcaProfile, type ActiveOrcaProfileState } from '../profile-index-store'
+import { LanyCloudRequestError } from '../cloud-auth/profile-cloud-client'
+import type { LanyCloudSession } from '../cloud-session/profile-cloud-session-store'
+import { runWithFreshLanyCloudSession } from '../cloud-session/profile-cloud-session-refresh'
+import { ensureActiveLanyProfile, type ActiveLanyProfileState } from '../profile-index-store'
 
-// Body `{ page?, orgId? }`, answer `{ url, expiresAt }` (orca-cloud apps/auth console-ticket-route.ts).
+// Body `{ page?, orgId? }`, answer `{ url, expiresAt }` (lany-cloud apps/auth console-ticket-route.ts).
 export const CLOUD_CONSOLE_TICKET_PATH = '/v1/desktop/console/ticket'
 const CLOUD_CONSOLE_TICKET_TIMEOUT_MS = 8_000
 
-/** ORCA_CLOUD_CONSOLE_URL when set (staging, local dev), else the auth origin, which redirects. */
+/** LANY_CLOUD_CONSOLE_URL when set (staging, local dev), else the auth origin, which redirects. */
 export function cloudConsoleOrigin(
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
+  config: Pick<LanyCloudAuthConfig, 'apiBaseUrl'>,
   env: NodeJS.ProcessEnv,
   allowLoopbackHttp: boolean
 ): string {
   return (
-    cleanCloudServiceOrigin(env.ORCA_CLOUD_CONSOLE_URL, allowLoopbackHttp) ??
+    cleanCloudServiceOrigin(env.LANY_CLOUD_CONSOLE_URL, allowLoopbackHttp) ??
     new URL(config.apiBaseUrl).origin
   )
 }
@@ -54,9 +54,9 @@ export function acceptedTicketUrl(
 }
 
 async function requestCloudConsoleTicket(
-  config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
-  session: Pick<OrcaCloudSession, 'accessToken'>,
-  body: { page: OrcaCloudConsoleSection; orgId?: string },
+  config: Pick<LanyCloudAuthConfig, 'apiBaseUrl'>,
+  session: Pick<LanyCloudSession, 'accessToken'>,
+  body: { page: LanyCloudConsoleSection; orgId?: string },
   fetchImpl: typeof fetch
 ): Promise<unknown> {
   const response = await fetchImpl(new URL(CLOUD_CONSOLE_TICKET_PATH, `${config.apiBaseUrl}/`), {
@@ -68,7 +68,7 @@ async function requestCloudConsoleTicket(
     signal: AbortSignal.timeout(CLOUD_CONSOLE_TICKET_TIMEOUT_MS)
   })
   if (!response.ok) {
-    throw new OrcaCloudRequestError(response.status)
+    throw new LanyCloudRequestError(response.status)
   }
   const answer: unknown = await response.json().catch(() => null)
   return typeof answer === 'object' && answer !== null && 'url' in answer ? answer.url : null
@@ -77,18 +77,18 @@ async function requestCloudConsoleTicket(
 type MintedTicket = { url: unknown; consoleOrigin: string | null; attempted: boolean }
 
 async function mintTicket(
-  config: OrcaCloudAuthConfig,
-  active: ActiveOrcaProfileState,
+  config: LanyCloudAuthConfig,
+  active: ActiveLanyProfileState,
   userDataPath: string,
-  section: OrcaCloudConsoleSection,
+  section: LanyCloudConsoleSection,
   fetchImpl: typeof fetch
 ): Promise<MintedTicket> {
-  if (isOrcaCloudDevAuthEnabled() || !active.profile.cloud) {
+  if (isLanyCloudDevAuthEnabled() || !active.profile.cloud) {
     return { url: null, consoleOrigin: null, attempted: false }
   }
   const orgId = active.profile.cloud.activeOrgId
   let consoleOrigin: string | null = null
-  const result = await runWithFreshOrcaCloudSession(config, active, userDataPath, (session) => {
+  const result = await runWithFreshLanyCloudSession(config, active, userDataPath, (session) => {
     consoleOrigin = cleanCloudServiceOrigin(session.capabilities.consoleOrigin, false)
     return requestCloudConsoleTicket(
       config,
@@ -100,20 +100,20 @@ async function mintTicket(
   return { url: result?.status === 'ok' ? result.value : null, consoleOrigin, attempted: true }
 }
 
-export async function openOrcaCloudConsole(
+export async function openLanyCloudConsole(
   userDataPath: string,
-  section: OrcaCloudConsoleSection,
+  section: LanyCloudConsoleSection,
   openBrowser: (url: string) => Promise<void>,
   fetchImpl: typeof fetch = mainSessionFetch
-): Promise<OrcaCloudConsoleOpenResult> {
-  const configState = getOrcaCloudAuthConfig()
+): Promise<LanyCloudConsoleOpenResult> {
+  const configState = getLanyCloudAuthConfig()
   if (!configState.configured) {
     return { status: 'unconfigured' }
   }
   const { config } = configState
-  const configured = cloudConsoleOrigin(config, process.env, !isPackagedOrcaBuild())
+  const configured = cloudConsoleOrigin(config, process.env, !isPackagedLanyBuild())
   // One profile index read per click, like the other account actions.
-  const active = ensureActiveOrcaProfile(userDataPath)
+  const active = ensureActiveLanyProfile(userDataPath)
   const minted = await mintTicket(config, active, userDataPath, section, fetchImpl)
   // Auth's advertised console host is trusted beside the configured one, exact origins only.
   const allowed = [configured, new URL(config.apiBaseUrl).origin]

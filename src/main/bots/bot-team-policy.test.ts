@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../shared/lany-profiles/lany-profiles'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
+import { createDefaultLocalLanyProfile } from '../../shared/lany-profiles/lany-profiles'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
 import { BotsDisabledError } from '../../shared/bots-switch'
 import {
   initializeActiveTeamProfile,
@@ -14,7 +14,7 @@ import {
   botsBlockedByTeam
 } from './bot-team-policy'
 
-const ROOT = '/orca-bots-policy-test'
+const ROOT = '/lany-bots-policy-test'
 
 function setTeamBotsFlag(allowed: boolean | undefined): void {
   const cloud = {
@@ -24,7 +24,7 @@ function setTeamBotsFlag(allowed: boolean | undefined): void {
     linkedAt: 1,
     activeOrgId: 'org_1'
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLanyProfile(1), cloud }
   const finish = initializeActiveTeamProfile(ROOT, profile)
   finish({
     accessToken: 'access',
@@ -34,7 +34,7 @@ function setTeamBotsFlag(allowed: boolean | undefined): void {
     capabilities: {
       flags: {
         team_settings: true,
-        ...(allowed === undefined ? {} : { [ORCA_CLOUD_TEAM_POLICY_FLAGS.bots]: allowed })
+        ...(allowed === undefined ? {} : { [LANY_CLOUD_TEAM_POLICY_FLAGS.bots]: allowed })
       },
       teamPolicy: { orgIds: ['org_1'] },
       refreshedAt: 1
@@ -43,7 +43,7 @@ function setTeamBotsFlag(allowed: boolean | undefined): void {
 }
 
 afterEach(() => {
-  const profile = createDefaultLocalOrcaProfile(1)
+  const profile = createDefaultLocalLanyProfile(1)
   initializeActiveTeamProfile(ROOT, profile)(undefined)
   observeActiveTeamSession(ROOT, profile.id, undefined)
 })

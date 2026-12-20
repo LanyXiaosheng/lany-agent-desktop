@@ -7,7 +7,7 @@ const settings: PluginDeclaredSettingsSnapshot['settings'] = [
   {
     key: 'markThroughCli',
     title: "Mark and remove workspaces through Lany Agent's CLI",
-    description: 'Experimental. Uses the orca CLI instead of the plugin API.',
+    description: 'Experimental. Uses the lany CLI instead of the plugin API.',
     type: 'boolean',
     default: false
   },

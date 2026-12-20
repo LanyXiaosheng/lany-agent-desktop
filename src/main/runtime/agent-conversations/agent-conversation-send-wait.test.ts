@@ -6,7 +6,7 @@ import { ORCHESTRATION_REPLAY_ONLY_CONTRACT_VERSION } from '../../../shared/orch
 import type { AgentJournalTurnLifecycleState } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnOutcome } from '../../../shared/agent-status/lifecycle/agent-turn-outcome'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
-import { testOrcaSessionId } from '../../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { testLanySessionId } from '../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { structuredAgentSessionMessageSendMutation } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type {
   AgentSendReceipt,
@@ -41,7 +41,7 @@ import { MAX_RUNTIME_RPC_CONNECTIONS } from '../rpc/transports/unix-socket-trans
 import { MUTATION_RECEIPT_MAX_ROWS } from '../orchestration/db/mutation-receipts/mutation-receipt-capacity'
 import { CHAT, liveTurn, writeTurn } from './agent-conversation-send-wait-turns.test-fixture'
 
-const ADDRESS = `orca_session_id:${CHAT}`
+const ADDRESS = `lany_session_id:${CHAT}`
 const h = createOrchestrationRpcHarness()
 let rig: QueuedMessageTestRig | undefined
 let directory: string | undefined
@@ -60,7 +60,7 @@ afterEach(async () => {
 })
 
 async function start(agent: 'codex' | 'claude' = 'codex') {
-  directory = mkdtempSync(join(tmpdir(), 'orca-agent-send-'))
+  directory = mkdtempSync(join(tmpdir(), 'lany-agent-send-'))
   const current = await createQueuedMessageTestRig({
     sessionId: CHAT,
     ...(agent === 'claude' ? { agent } : {})
@@ -171,7 +171,7 @@ it('mints the chat its own operation ID and saves it before the chat is called',
   expect(pending).toMatchObject({ chat: { sessionId: CHAT, operationId } })
   expect(receipt).toMatchObject({
     requestId: REQUEST_A,
-    orcaSessionId: CHAT,
+    lanySessionId: CHAT,
     delivery: 'admitted_submitted',
     chat: { sessionId: CHAT, operationId }
   })
@@ -190,13 +190,13 @@ it('mints the chat its own operation ID and saves it before the chat is called',
 
 it('refuses a terminal agent before anything is woken or written', async () => {
   const { dispatch, db, rig: current } = await start()
-  const terminalAgent = testOrcaSessionId('0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d')
+  const terminalAgent = testLanySessionId('0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d')
   vi.spyOn(agentHookServer, 'isTerminalAgentId').mockResolvedValue(true)
   const sendSpy = vi.spyOn(current.host, 'send')
 
   const response = await dispatch(
     'agent.send',
-    { id: `orca_session_id:${terminalAgent}`, text: 'hello' },
+    { id: `lany_session_id:${terminalAgent}`, text: 'hello' },
     { orchestrationRequestId: REQUEST_A }
   )
 

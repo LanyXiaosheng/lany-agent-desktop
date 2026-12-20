@@ -55,7 +55,7 @@ function facts(fields: Partial<BotAutomationFacts> & Pick<BotAutomationFacts, 'i
 const deadline = nextFriday5pm()
 const nora = facts({
   id: 'wait-nora',
-  name: 'Nora’s reply in your #orca thread',
+  name: 'Nora’s reply in your #lany thread',
   on: [{ id: 't1', source: 'slack', event: 'message', subject: 'T1:C1:1700.01' }],
   once: { by: deadline }
 })
@@ -66,12 +66,19 @@ const activity: BotActivity = {
   inProgress: [],
   completed: [],
   waits: [
-    row({ ...nora, name: 'Nora’s reply in #orca' }),
+    row({ ...nora, name: 'Nora’s reply in #lany' }),
     row(
       facts({
         id: 'wait-ci',
-        name: 'CI on stablyai/orca#400',
-        on: [{ id: 't2', source: 'github', event: 'ci_failed', subject: 'stablyai/orca#400' }],
+        name: 'CI on LanyXiaosheng/lany-multi-agent-desktop#400',
+        on: [
+          {
+            id: 't2',
+            source: 'github',
+            event: 'ci_failed',
+            subject: 'LanyXiaosheng/lany-multi-agent-desktop#400'
+          }
+        ],
         once: {}
       })
     )

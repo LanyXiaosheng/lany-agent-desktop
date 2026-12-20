@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/lany-plugin.v2.schema.json",
+  "$id": "https://raw.githubusercontent.com/LanyXiaosheng/lany-multi-agent-desktop/main/docs/schemas/plugins/lany-plugin.v2.schema.json",
   "title": "Lany Agent plugin manifest",
   "description": "The lany-plugin.json file at the root of a Lany Agent plugin (manifest format 2).",
   "type": "object",
@@ -43,7 +43,7 @@
     },
     "publisher": {
       "deprecated": true,
-      "description": "Deprecated: leave it out. Lany Agent derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (`acme` for `github.com/acme/gleam-syntax`), and `local` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs `engines.lany` of at least `>=1.4.246`, because older Lany Agent requires it; if you keep it for older Lany Agent, it must equal the repository owner. Reserved owners (`stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `lany`) and ids starting `lany-` install only from Lany Agent's official catalog.",
+      "description": "Deprecated: leave it out. Lany Agent derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (`acme` for `github.com/acme/gleam-syntax`), and `local` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs `engines.lany` of at least `>=1.4.246`, because older Lany Agent requires it; if you keep it for older Lany Agent, it must equal the repository owner. Reserved owners (`LanyXiaosheng`, `official`, `anthropic`, `openai`, `github` and any starting `lany`) and ids starting `lany-` install only from Lany Agent's official catalog.",
       "x-lany-since": "1.4.160",
       "examples": [
         "acme"

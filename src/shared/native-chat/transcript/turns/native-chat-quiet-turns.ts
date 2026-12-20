@@ -4,7 +4,7 @@ import {
   extendTaskTeardown,
   type TaskTeardownSuffix
 } from '../../../agent-session/requests/turn-reply-task-teardown'
-import { isNativeChatOrcaCard } from '../../native-chat-lany-card'
+import { isNativeChatLanyCard } from '../../native-chat-lany-card'
 import { isNativeChatAskCall } from '../../input/questions/native-chat-ask-row'
 import { nativeChatRowRunsPullRequestCreate } from '../../tools/native-chat-opened-pull-requests'
 import {
@@ -23,8 +23,8 @@ function fromOtherAgent(message: NativeChatMessage): boolean {
  *  Lany Agent's own notice, another agent's message (item, worker or chat mail) or an automation's run. */
 function opensWithoutAsking(message: NativeChatMessage): boolean {
   return (
-    message.orcaNotice === 'card-answer' ||
-    message.orcaNotice === 'bot-created' ||
+    message.lanyNotice === 'card-answer' ||
+    message.lanyNotice === 'bot-created' ||
     message.automationRun !== undefined ||
     fromOtherAgent(message)
   )
@@ -33,7 +33,7 @@ function opensWithoutAsking(message: NativeChatMessage): boolean {
 /** A row a quiet turn still draws: Lany Agent's cards, another agent's message and the automation run. */
 function staysInQuietTurn(message: NativeChatMessage): boolean {
   return (
-    (isNativeChatOrcaCard(message) && message.orcaNotice !== 'card-answer') ||
+    (isNativeChatLanyCard(message) && message.lanyNotice !== 'card-answer') ||
     message.automationRun !== undefined ||
     fromOtherAgent(message)
   )
@@ -206,7 +206,7 @@ export function nativeChatQuietTurns(
     if (facts.hasTools) {
       usedTools.add(key)
     }
-    if (facts.hasVisibleOutput || message.orcaNotice === 'bot-created') {
+    if (facts.hasVisibleOutput || message.lanyNotice === 'bot-created') {
       notSilentToolOnly.add(key)
     }
     if (facts.reply === 'marker') {

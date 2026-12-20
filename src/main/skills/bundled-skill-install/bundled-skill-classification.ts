@@ -15,7 +15,7 @@ export type BundledSkillFolderClass = 'absent' | 'current' | 'released' | 'edite
 /** Planning also tells another Lany Agent build's copy apart from a user edit. */
 export type PlannedFolderClass = BundledSkillFolderClass | 'other-build'
 
-export const ORCA_COPY_CLASSES = new Set<PlannedFolderClass>([
+export const LANY_COPY_CLASSES = new Set<PlannedFolderClass>([
   'current',
   'released',
   'edited',

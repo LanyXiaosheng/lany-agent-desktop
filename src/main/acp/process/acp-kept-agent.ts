@@ -57,7 +57,7 @@ export function acpKeptLaunchStale(
     | 'spec'
     | 'antigravityChatAuth'
     | 'mcpServers'
-    | 'orcaMcpServerNames'
+    | 'lanyMcpServerNames'
     | 'botScopedMcp'
     | 'hostMcpConfigAbsent'
   >,
@@ -100,7 +100,7 @@ export async function launchRelayedAcpAgent(
     | 'spec'
     | 'antigravityChatAuth'
     | 'mcpServers'
-    | 'orcaMcpServerNames'
+    | 'lanyMcpServerNames'
     | 'botScopedMcp'
     | 'hostMcpConfigAbsent'
     | 'kept'

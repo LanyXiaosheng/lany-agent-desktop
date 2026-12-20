@@ -8,7 +8,7 @@ import { ArtifactsSettingsPane } from './ArtifactsSettingsPane'
 
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({ callRuntimeRpc: vi.fn() }))
 vi.mock('@/components/lany-profiles/use-lany-profile-auth-status-refresh', () => ({
-  useOrcaProfileAuthStatusRefresh: () => {}
+  useLanyProfileAuthStatusRefresh: () => {}
 }))
 
 const rpc = vi.mocked(callRuntimeRpc)

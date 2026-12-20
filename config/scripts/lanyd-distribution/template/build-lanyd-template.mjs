@@ -12,40 +12,40 @@ import {
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import {
-  ORCAD_NODE_PTY_DIR,
-  ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_PROVIDER_EXEC_FILENAME,
-  ORCAD_PROVIDER_EXEC_SLOT_FILE,
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_TEMPLATE_MANIFEST_FILENAME,
-  ORCAD_TEMPLATE_TARGETS_DIR,
-  isOrcadExecutableArtifact,
-  orcadNodePtySlotFiles,
-  orcadTemplateCommonFilenames,
-  orcadTemplateTargetFilenames
+  LANYD_NODE_PTY_DIR,
+  LANYD_NODE_RUNTIME_MARKER_FILENAME,
+  LANYD_PROVIDER_EXEC_FILENAME,
+  LANYD_PROVIDER_EXEC_SLOT_FILE,
+  LANYD_SERVER_TARGET_FILENAME,
+  LANYD_TEMPLATE_MANIFEST_FILENAME,
+  LANYD_TEMPLATE_TARGETS_DIR,
+  isLanydExecutableArtifact,
+  lanydNodePtySlotFiles,
+  lanydTemplateCommonFilenames,
+  lanydTemplateTargetFilenames
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
 import {
-  isOrcadNativeBinaryArtifact,
-  orcadStandaloneTemplateCommonFilenames,
-  orcadStandaloneTemplateTargetFilenames
+  isLanydNativeBinaryArtifact,
+  lanydStandaloneTemplateCommonFilenames,
+  lanydStandaloneTemplateTargetFilenames
 } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts.ts'
-import { orcadAgentBrowserNativeName } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-agent-browser-name.ts'
+import { lanydAgentBrowserNativeName } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-agent-browser-name.ts'
 import {
   COMPAT_SERVER_TARGET_BASES,
   COMPAT_SERVER_TARGETS,
-  ORCAD_TEMPLATE_TARGETS,
+  LANYD_TEMPLATE_TARGETS,
   pinnedNodeRuntimeAsset
 } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
-import { ORCAD_PREBUILDS_DIR } from '../prebuilds/build-lanyd-prebuilds.mjs'
+import { LANYD_PREBUILDS_DIR } from '../prebuilds/build-lanyd-prebuilds.mjs'
 import {
   COMPAT_SLOT_ADDONS,
   findCompatAddonGaps,
   findSlotProblems,
   readManifest
 } from '../prebuilds/lanyd-prebuild-slot-contents.mjs'
-import { runProcess } from '@orca/process-host'
-import { verifyPackagedOrcadTemplate } from './verify-packaged-lanyd-template.cjs'
-import { readOrcadMobileWebAssetFilenames } from '../server-bundle/lanyd-mobile-web-bundle.mjs'
+import { runProcess } from '@lany/process-host'
+import { verifyPackagedLanydTemplate } from './verify-packaged-lanyd-template.cjs'
+import { readLanydMobileWebAssetFilenames } from '../server-bundle/lanyd-mobile-web-bundle.mjs'
 import { assertNotDarkBuild, darkBuildMarkers } from '../../../dark-build-switches.cjs'
 import { verifyNativeBinaryFormat } from '../../native-build/native-binary-format.mjs'
 import glibcVerification from '../../native-build/linux/verify-linux-glibc-floor.cjs'
@@ -68,15 +68,15 @@ function sha256(path) {
 
 const isStandaloneBunMode =
   process.argv.includes('--standalone-bun') ||
-  process.env.ORCA_ORCAD_STANDALONE_BUN === '1' ||
-  process.env.ORCA_ORCAD_STANDALONE_BUN === 'true'
+  process.env.LANY_LANYD_STANDALONE_BUN === '1' ||
+  process.env.LANY_LANYD_STANDALONE_BUN === 'true'
 
 function prebuiltSlotsDir() {
   const index = process.argv.indexOf('--prebuilt-slots-dir')
   if (index !== -1 && process.argv[index + 1]) {
     return resolve(process.argv[index + 1])
   }
-  return process.env.ORCAD_PREBUILT_SLOTS_DIR ? resolve(process.env.ORCAD_PREBUILT_SLOTS_DIR) : null
+  return process.env.LANYD_PREBUILT_SLOTS_DIR ? resolve(process.env.LANYD_PREBUILT_SLOTS_DIR) : null
 }
 
 /** One full package per target; Node mode needs out/lanyd-prebuilds, standalone Bun mode compiles via Bun or reuses prebuilt slots. */
@@ -104,8 +104,8 @@ async function buildTargetPackage(target) {
     ],
     cwd: root,
     // Desktop template omits optional ~10MB browsers per target; packaging references the app's own copy instead.
-    // A checkout has no app copy, so ORCAD_OMIT_AGENT_BROWSER=0 keeps drivers for local Chromium serve.
-    env: { ...process.env, ORCAD_OMIT_AGENT_BROWSER: process.env.ORCAD_OMIT_AGENT_BROWSER ?? '1' },
+    // A checkout has no app copy, so LANYD_OMIT_AGENT_BROWSER=0 keeps drivers for local Chromium serve.
+    env: { ...process.env, LANYD_OMIT_AGENT_BROWSER: process.env.LANYD_OMIT_AGENT_BROWSER ?? '1' },
     stdio: 'inherit',
     timeoutMs: null
   })
@@ -138,23 +138,23 @@ async function buildTargetPackagesInParallel(targets, concurrency = 4) {
 }
 
 function stageTarget(target, packageDir) {
-  const destination = join(outputDir, ORCAD_TEMPLATE_TARGETS_DIR, target)
+  const destination = join(outputDir, LANYD_TEMPLATE_TARGETS_DIR, target)
   const files = {}
   const [targetPlatform, targetArch, targetLibc] = target.split('-')
   const formatOptions = targetLibc ? { libc: targetLibc } : {}
   const targetFilenames = isStandaloneBunMode
-    ? orcadStandaloneTemplateTargetFilenames(target)
-    : orcadTemplateTargetFilenames(target)
+    ? lanydStandaloneTemplateTargetFilenames(target)
+    : lanydTemplateTargetFilenames(target)
   for (const filename of targetFilenames) {
     const staged = join(destination, ...filename.split('/'))
-    const executable = isOrcadExecutableArtifact(filename)
+    const executable = isLanydExecutableArtifact(filename)
     copy(join(packageDir, ...filename.split('/')), staged, executable)
-    if (isOrcadNativeBinaryArtifact(filename)) {
+    if (isLanydNativeBinaryArtifact(filename)) {
       verifyNativeBinaryFormat(staged, targetPlatform, targetArch, formatOptions)
     }
     files[filename] = sha256(staged)
   }
-  const browserName = orcadAgentBrowserNativeName(
+  const browserName = lanydAgentBrowserNativeName(
     targetPlatform,
     targetArch,
     target.endsWith('-musl') ? 'musl' : 'glibc'
@@ -173,13 +173,13 @@ function stageTarget(target, packageDir) {
 export function requestedTemplateTargets(argv = process.argv) {
   const index = argv.indexOf('--targets')
   if (index === -1) {
-    return ORCAD_TEMPLATE_TARGETS
+    return LANYD_TEMPLATE_TARGETS
   }
   const targets = (argv[index + 1] ?? '').split(',').filter(Boolean)
-  const unknown = targets.filter((target) => !ORCAD_TEMPLATE_TARGETS.includes(target))
+  const unknown = targets.filter((target) => !LANYD_TEMPLATE_TARGETS.includes(target))
   if (targets.length === 0 || unknown.length > 0) {
     throw new Error(
-      `--targets needs a comma-separated subset of ${ORCAD_TEMPLATE_TARGETS.join(',')}; got ${argv[index + 1] ?? 'nothing'}`
+      `--targets needs a comma-separated subset of ${LANYD_TEMPLATE_TARGETS.join(',')}; got ${argv[index + 1] ?? 'nothing'}`
     )
   }
   return [...new Set(targets)]
@@ -187,7 +187,7 @@ export function requestedTemplateTargets(argv = process.argv) {
 
 // Compat target reuses base package with slot addons/runtime marker swapped; omit missing slots so rung B reports unavailable.
 function stageCompatTarget(compat, basePackageDir) {
-  const problems = findSlotProblems(readManifest(ORCAD_PREBUILDS_DIR), ORCAD_PREBUILDS_DIR, [
+  const problems = findSlotProblems(readManifest(LANYD_PREBUILDS_DIR), LANYD_PREBUILDS_DIR, [
     compat
   ])
   if (problems.length > 0) {
@@ -196,38 +196,38 @@ function stageCompatTarget(compat, basePackageDir) {
     )
     return null
   }
-  const destination = join(outputDir, ORCAD_TEMPLATE_TARGETS_DIR, compat)
+  const destination = join(outputDir, LANYD_TEMPLATE_TARGETS_DIR, compat)
   const slotFiles = new Map([
-    ...orcadNodePtySlotFiles(compat).map((file) => [
-      `${ORCAD_NODE_PTY_DIR}/build/Release/${file}`,
-      join(ORCAD_PREBUILDS_DIR, compat, ...file.split('/'))
+    ...lanydNodePtySlotFiles(compat).map((file) => [
+      `${LANYD_NODE_PTY_DIR}/build/Release/${file}`,
+      join(LANYD_PREBUILDS_DIR, compat, ...file.split('/'))
     ]),
     ...Object.entries(COMPAT_SLOT_ADDONS).map(([file, shipped]) => [
       shipped,
-      join(ORCAD_PREBUILDS_DIR, compat, ...file.split('/'))
+      join(LANYD_PREBUILDS_DIR, compat, ...file.split('/'))
     ]),
     [
-      ORCAD_PROVIDER_EXEC_FILENAME,
-      join(ORCAD_PREBUILDS_DIR, compat, ...ORCAD_PROVIDER_EXEC_SLOT_FILE.split('/'))
+      LANYD_PROVIDER_EXEC_FILENAME,
+      join(LANYD_PREBUILDS_DIR, compat, ...LANYD_PROVIDER_EXEC_SLOT_FILE.split('/'))
     ]
   ])
   // Why fatal: the base binary would pass every check here and fail only on a compat host.
-  const gaps = findCompatAddonGaps(orcadTemplateTargetFilenames(compat), slotFiles)
+  const gaps = findCompatAddonGaps(lanydTemplateTargetFilenames(compat), slotFiles)
   if (gaps.length > 0) {
     throw new Error(`compat target ${compat} would ship base-target addons: ${gaps.join(', ')}`)
   }
   const files = {}
-  for (const filename of orcadTemplateTargetFilenames(compat)) {
+  for (const filename of lanydTemplateTargetFilenames(compat)) {
     const staged = join(destination, ...filename.split('/'))
-    if (filename === ORCAD_SERVER_TARGET_FILENAME) {
+    if (filename === LANYD_SERVER_TARGET_FILENAME) {
       mkdirSync(dirname(staged), { recursive: true })
       writeFileSync(staged, `${compat}\n`)
-    } else if (filename === ORCAD_NODE_RUNTIME_MARKER_FILENAME) {
+    } else if (filename === LANYD_NODE_RUNTIME_MARKER_FILENAME) {
       mkdirSync(dirname(staged), { recursive: true })
       writeFileSync(staged, `${pinnedNodeRuntimeAsset(compat).executableSha256}\n`)
     } else {
       const source = slotFiles.get(filename) ?? join(basePackageDir, ...filename.split('/'))
-      copy(source, staged, isOrcadExecutableArtifact(filename))
+      copy(source, staged, isLanydExecutableArtifact(filename))
     }
     files[filename] = sha256(staged)
   }
@@ -258,10 +258,10 @@ async function main() {
   mkdirSync(outputDir, { recursive: true })
   const [firstTarget] = templateTargets
   // Every package carries the same page: its manifest is a common file, checked byte for byte below.
-  const mobileWebAssets = readOrcadMobileWebAssetFilenames(packages[firstTarget])
+  const mobileWebAssets = readLanydMobileWebAssetFilenames(packages[firstTarget])
   const commonArtifacts = isStandaloneBunMode
-    ? orcadStandaloneTemplateCommonFilenames(mobileWebAssets)
-    : orcadTemplateCommonFilenames(mobileWebAssets)
+    ? lanydStandaloneTemplateCommonFilenames(mobileWebAssets)
+    : lanydTemplateCommonFilenames(mobileWebAssets)
   for (const filename of commonArtifacts) {
     const source = join(packages[firstTarget], ...filename.split('/'))
     // Why check every target: the template keeps one copy, so a per-target difference would ship wrong bytes.
@@ -270,7 +270,7 @@ async function main() {
         throw new Error(`${filename} differs between ${firstTarget} and ${target} packages`)
       }
     }
-    copy(source, join(outputDir, ...filename.split('/')), isOrcadExecutableArtifact(filename))
+    copy(source, join(outputDir, ...filename.split('/')), isLanydExecutableArtifact(filename))
   }
   const targets = Object.fromEntries(
     templateTargets.map((target) => [target, stageTarget(target, packages[target])])
@@ -293,7 +293,7 @@ async function main() {
         if (target.startsWith('linux-') && target.endsWith('-glibc')) {
           const [, arch] = target.split('-')
           glibcVerification.verifyLinuxGlibcFloor(
-            join(outputDir, ORCAD_TEMPLATE_TARGETS_DIR, target),
+            join(outputDir, LANYD_TEMPLATE_TARGETS_DIR, target),
             {
               targetArch: arch,
               glibcFloor: glibcVerification.SERVER_SLOT_GLIBC_FLOOR
@@ -304,7 +304,7 @@ async function main() {
     }
     if (Object.hasOwn(targets, 'linux-x64-glibc')) {
       // Alias linux-x64-glibc217 -> linux-x64-glibc only when every ELF in linux-x64-glibc passes the glibc 2.17 floor.
-      const linuxX64Dir = join(outputDir, ORCAD_TEMPLATE_TARGETS_DIR, 'linux-x64-glibc')
+      const linuxX64Dir = join(outputDir, LANYD_TEMPLATE_TARGETS_DIR, 'linux-x64-glibc')
       const compatPrebuildsPresent = existsSync(
         join(root, 'out', 'lanyd-prebuilds', 'linux-x64-glibc217')
       )
@@ -343,10 +343,10 @@ async function main() {
       }
     : { schemaVersion: 3, commonSha256, targets }
   writeFileSync(
-    join(outputDir, ORCAD_TEMPLATE_MANIFEST_FILENAME),
+    join(outputDir, LANYD_TEMPLATE_MANIFEST_FILENAME),
     `${JSON.stringify(manifestPayload, null, 2)}\n`
   )
-  verifyPackagedOrcadTemplate(join(root, 'out'), templateTargets)
+  verifyPackagedLanydTemplate(join(root, 'out'), templateTargets)
   // Outside the manifest, so deploys never copy it; it marks the whole template as test-only.
   for (const marker of darkBuildMarkers()) {
     writeFileSync(join(outputDir, marker.fileName), marker.text)

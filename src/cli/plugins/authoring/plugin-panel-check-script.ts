@@ -6,7 +6,7 @@
 export const PLUGIN_PANEL_CHECK_SCRIPT = `
 const { mount, mockHost, mountWorker } = await import('lany/testing')
 const { panels, main, scenario: only, drawnTree, listOnly } = JSON.parse(
-  process.env.ORCA_PLUGIN_CHECK_PANELS
+  process.env.LANY_PLUGIN_CHECK_PANELS
 )
 const results = []
 let stray = []
@@ -93,5 +93,5 @@ for (const { panel, entry, url, fixture } of panels) {
     results.push(result)
   }
 }
-process.stdout.write('\\n__ORCA_CHECK__' + JSON.stringify(results))
+process.stdout.write('\\n__LANY_CHECK__' + JSON.stringify(results))
 `

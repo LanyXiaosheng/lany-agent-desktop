@@ -14,25 +14,25 @@ import { antigravityKeyringFallbackMarker } from './native-credential-backend'
 import { agySignsInWithPersonalGoogle, isAntigravityHostAccountHome } from './antigravity-host-acp'
 import { agyHomeMayUseFileGateway } from './agy-non-google-auth'
 import {
-  agyOrcaHomeArgs,
+  agyLanyHomeArgs,
   antigravityAgyNamingAccount,
-  antigravityOrcaHomeFolder
+  antigravityLanyHomeFolder
 } from './antigravity-agy-lany-home'
 import {
   isAgySignInSelector,
-  scrubAgyOrcaHomeEnvironment
+  scrubAgyLanyHomeEnvironment
 } from './antigravity-agy-lany-home-environment'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 import { antigravityCanonicalAppDataDir } from './antigravity-session-store'
 
 /** A naming run for a chat on agy's own home or one Lany Agent owns, signed in as that chat is. */
 export function antigravityChatNamingHome(
-  orcaHomeSpec: AcpLaunchSpec,
+  lanyHomeSpec: AcpLaunchSpec,
   chatHome: AgentSessionAccountHome,
   folder: string
 ): AcpTextTaskHome | null {
   const onAgyHome = isAntigravityHostAccountHome(chatHome)
-  if (!onAgyHome && !antigravityOrcaHomeFolder(chatHome)) {
+  if (!onAgyHome && !antigravityLanyHomeFolder(chatHome)) {
     return null
   }
   const home = { variable: 'GEMINI_HOME', path: folder }
@@ -43,12 +43,12 @@ export function antigravityChatNamingHome(
   return {
     home,
     spec: {
-      ...orcaHomeSpec,
-      scrubEnvironment: scrubAgyOrcaHomeEnvironment,
+      ...lanyHomeSpec,
+      scrubEnvironment: scrubAgyLanyHomeEnvironment,
       prepareSessionStore: undefined,
       prepareCopyStore: undefined,
       account: antigravityAgyNamingAccount(folder, chatAppDataDir),
-      args: (options) => [...orcaHomeSpec.args(options), ...agyOrcaHomeArgs(home)]
+      args: (options) => [...lanyHomeSpec.args(options), ...agyLanyHomeArgs(home)]
     },
     admits: (launch) => admitsAntigravityNaming(onAgyHome, launch)
   }

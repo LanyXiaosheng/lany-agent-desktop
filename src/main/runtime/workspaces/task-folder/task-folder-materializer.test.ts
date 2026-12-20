@@ -19,7 +19,7 @@ async function initRealGitRepo(
 ): Promise<void> {
   await fs.mkdir(repoDir, { recursive: true })
   await execFileAsync('git', ['init', '-b', 'main'], { cwd: repoDir })
-  await execFileAsync('git', ['config', 'user.email', 'test@orca.local'], { cwd: repoDir })
+  await execFileAsync('git', ['config', 'user.email', 'test@lany.local'], { cwd: repoDir })
   await execFileAsync('git', ['config', 'user.name', 'Lany Agent Test'], { cwd: repoDir })
   for (const [rel, content] of Object.entries(initialFiles)) {
     const full = path.join(repoDir, rel)
@@ -40,7 +40,7 @@ describe('TaskFolder materializer (real git)', () => {
   })
 
   async function makeSandbox(): Promise<string> {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'orca-task-folder-'))
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lany-task-folder-'))
     tempDirs.push(dir)
     return dir
   }

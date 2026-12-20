@@ -48,7 +48,7 @@ export type TerminalFileOpenDeps = {
   openInSourceGroupSurface?: 'internal' | 'browser'
   /** An explicit open button's destination: skips link routing and never falls back silently. */
   explicitDestination?: ExplicitFileOpenDestination
-  /** An explicit 'orca-browser' open that showed no page (refused, unsupported, failed or unroutable). */
+  /** An explicit 'lany-browser' open that showed no page (refused, unsupported, failed or unroutable). */
   onBrowserOpenFailure?: () => void
   /** Require the file to stay inside this folder (no cross-workspace fallback, host grant, symlink escape, or directory); it still opens in worktreeId. */
   confineTo?: ConfinedFolder
@@ -80,7 +80,7 @@ export function routeFileOpenToOwnerWindow(
     return false
   }
   const destination =
-    deps.explicitDestination ?? (open.pageDestination === 'orca' ? 'orca-browser' : undefined)
+    deps.explicitDestination ?? (open.pageDestination === 'lany' ? 'lany-browser' : undefined)
   return deps.openInOwnerWindow({
     filePath: open.filePath,
     line: open.line,

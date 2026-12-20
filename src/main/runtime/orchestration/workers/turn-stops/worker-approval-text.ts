@@ -4,7 +4,7 @@ import {
   type WorkerApprovalAnswerDecision,
   type WorkerApprovalPayload
 } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/lany-session-address-prefix'
 import { replaceWrappedDispatchCapabilities } from '../../terminal-authority/views/worker-terminal-redaction'
 
 export function describeApprovalAction(action: WorkerApprovalAnswerDecision): string {
@@ -31,7 +31,7 @@ export function describeCoordinatorAnswer(
 ): string[] {
   const { approvalId, allowedActions, personOnly, worker, fromHelper } = approval
   const shown = describeOfferedActions(approval)
-  const where = worker.handle.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
+  const where = worker.handle.startsWith(LANY_SESSION_ADDRESS_PREFIX)
     ? ` in the worker's chat`
     : ` in the worker's terminal`
   const approve = allowedActions.includes('allow') && !personOnly
@@ -83,7 +83,7 @@ export function describeApprovalNextStep(
   }: { dispatchId: string; from: string; coordinatorApprovals?: boolean; chatCoordinator?: boolean }
 ): string[] {
   const { summary, approvalId, allowedActions } = approval
-  const where = from.startsWith(ORCA_SESSION_ADDRESS_PREFIX) ? 'chat' : 'terminal'
+  const where = from.startsWith(LANY_SESSION_ADDRESS_PREFIX) ? 'chat' : 'terminal'
   const shown = describeOfferedActions(approval)
   const given = [
     ...(summary.detail ? [replaceWrappedDispatchCapabilities(summary.detail).value] : []),

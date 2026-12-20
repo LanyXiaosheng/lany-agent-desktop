@@ -46,7 +46,7 @@ import {
 } from './bot-linear-copy'
 import { LinkedPeople } from './LinearSetupParts'
 import { botLinearSetupStep, withLinearWorkspace } from './linear-setup-step'
-import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../lany-cloud-sign-in'
+import { LanyCloudSignInDialogBody, lanyCloudSignInReason } from '../lany-cloud-sign-in'
 import { copyLinkText } from '@/lib/clipboard/copy-link-text'
 
 export const LINEAR = { id: 'linear', Icon: LinearIcon } as const
@@ -186,9 +186,9 @@ export function BotLinearSetupFlow({
   // step signs in that server instead.
   if (step.kind === 'failed' && signedOutHere(step, hostName)) {
     return (
-      <OrcaCloudSignInDialogBody
+      <LanyCloudSignInDialogBody
         title={title}
-        reason={orcaCloudSignInReason('linear')}
+        reason={lanyCloudSignInReason('linear')}
         onCancel={onClose}
         onSignedIn={() => refreshBotLinear(bot.hostId)}
       />

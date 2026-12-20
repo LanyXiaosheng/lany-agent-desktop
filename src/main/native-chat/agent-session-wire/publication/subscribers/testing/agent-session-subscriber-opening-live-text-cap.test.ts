@@ -12,7 +12,7 @@ import {
 
 function textItem(text: string, revision = 1, sequence = 0): AgentJournalRenderItem {
   return {
-    itemId: 'orca:text',
+    itemId: 'lany:text',
     revision,
     sequence,
     observedAt: revision - 1,

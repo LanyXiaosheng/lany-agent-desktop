@@ -3,20 +3,20 @@ import type { ChildProcess } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
-  ORCAD_VERSION,
-  ORCAD_VERSION_FILENAME
+  LANYD_VERSION,
+  LANYD_VERSION_FILENAME
 } from '../../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import { isBunAotExecutable } from '../../../../shared/runtime/bun-compiled-executable'
-import { runProcess, spawnProcess } from '@orca/process-host'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import { runProcess, spawnProcess } from '@lany/process-host'
+import type { ProcessSpec } from '@lany/process-host/process-spec'
 import { deleteEnvKeys } from '../../../../shared/runtime/install-sibling-require'
 import {
   hasStrippedCaPolicy,
-  ORCA_OS_CA_POLICY_SET_ENV
+  LANY_OS_CA_POLICY_SET_ENV
 } from '../../../../shared/network/os-ca-policy'
 import {
-  ORCAD_LOCAL_SERVE_SELECTION_ENTRY,
-  ORCAD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS,
+  LANYD_LOCAL_SERVE_SELECTION_ENTRY,
+  LANYD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS,
   SERVE_RUNTIME_ENV,
   parseServeRuntimeSelection,
   type ServeRuntimeSelection
@@ -33,17 +33,17 @@ import { superviseForegroundServe } from '../updates/serve-update-supervisor'
 import { isSupervisedSpawnHeld } from '../supervision/serve-supervised-stop'
 import { redactingSpawn, shouldRedactSupervisedStdout } from './serve-pairing-redaction'
 import {
-  orcadServeArgs,
-  type ServeOrcaAppArgs
+  lanydServeArgs,
+  type ServeLanyAppArgs
 } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-serve-argv'
-import { ORCA_SERVE_APPIMAGE_ENV } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import { LANY_SERVE_APPIMAGE_ENV } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 import { SPEECH_RECOGNIZER_DIR_ENV } from '../../../../shared/speech/native-recognizer/speech-recognizer-package'
 import {
-  ORCA_SERVE_CANDIDATE_TXN_ENV,
-  ORCA_SERVE_SUPERVISOR_IPC_ENV,
-  ORCAD_SUPERVISOR_IPC_VERSION
+  LANY_SERVE_CANDIDATE_TXN_ENV,
+  LANY_SERVE_SUPERVISOR_IPC_ENV,
+  LANYD_SUPERVISOR_IPC_VERSION
 } from '../../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
-import { ORCA_SERVE_SUPERVISED_ENV } from '../../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
+import { LANY_SERVE_SUPERVISED_ENV } from '../../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
 
 /** A first run may download and verify the pinned Node; bound it well past that. */
 const SELECTION_TIMEOUT_MS = 10 * 60_000
@@ -69,21 +69,21 @@ export async function resolveLocalServeRuntime(
   }
   // A compiled Bun AOT `lanyd` binary cannot run BUN_BE_BUN=1 selection scripts and IS the server runtime itself.
   if (isBunAotExecutable() && options.executable === process.execPath) {
-    let version = ORCAD_VERSION
+    let version = LANYD_VERSION
     try {
       const diskVersion = readFileSync(
-        join(dirname(process.execPath), ORCAD_VERSION_FILENAME),
+        join(dirname(process.execPath), LANYD_VERSION_FILENAME),
         'utf8'
       ).trim()
       if (diskVersion) {
         version = diskVersion
       }
     } catch {
-      // Fall back to compiled ORCAD_VERSION when `.version` is absent.
+      // Fall back to compiled LANYD_VERSION when `.version` is absent.
     }
     return { kind: 'lanyd', runtime: process.execPath, entry: '', version }
   }
-  const entry = join(options.appRoot, 'out', 'main', `${ORCAD_LOCAL_SERVE_SELECTION_ENTRY}.js`)
+  const entry = join(options.appRoot, 'out', 'main', `${LANYD_LOCAL_SERVE_SELECTION_ENTRY}.js`)
   const selectionEnv: NodeJS.ProcessEnv = { ...process.env }
   deleteEnvKeys(selectionEnv, ['BUN_OPTIONS'])
   try {
@@ -112,37 +112,37 @@ export async function resolveLocalServeRuntime(
 }
 
 /** What a supervisor that owns its child over IPC adds to the launch; absent, the launch is unchanged. */
-export type OrcadSupervisorOwnership = {
+export type LanydSupervisorOwnership = {
   /** Set for an update candidate, which serves nothing until this cutover commits. */
   candidateTransactionId?: string
 }
 
 /** A standalone selection has an empty `entry`: the compiled lanyd runs its embedded server. */
-export function orcadServeProcessSpec(
+export function lanydServeProcessSpec(
   selection: Extract<ServeRuntimeSelection, { kind: 'lanyd' }>,
-  args: ServeOrcaAppArgs,
+  args: ServeLanyAppArgs,
   userDataPath: string,
   baseEnv: NodeJS.ProcessEnv,
   webClientRoot?: string,
   speechRecognizerDir?: string,
   appImagePath?: string,
-  supervisor?: OrcadSupervisorOwnership
+  supervisor?: LanydSupervisorOwnership
 ): ProcessSpec {
   const env: NodeJS.ProcessEnv = {
     ...baseEnv,
     // The desktop's profile: its instance lock makes the two refuse each other.
-    ORCA_USER_DATA: userDataPath,
-    ORCA_VERSION: selection.version,
+    LANY_USER_DATA: userDataPath,
+    LANY_VERSION: selection.version,
     // Always set: a value inherited from a Lany Agent terminal would name another install's copy.
     [SPEECH_RECOGNIZER_DIR_ENV]: speechRecognizerDir ?? '',
-    [ORCA_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
+    [LANY_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
     // A service manager restarts this server, so it must not run terminals that die with it.
-    [ORCA_SERVE_SUPERVISED_ENV]: args.supervise === true ? '1' : '',
+    [LANY_SERVE_SUPERVISED_ENV]: args.supervise === true ? '1' : '',
     // The child clears both on start, so nothing it launches inherits this supervisor.
     ...(supervisor
       ? {
-          [ORCA_SERVE_SUPERVISOR_IPC_ENV]: ORCAD_SUPERVISOR_IPC_VERSION,
-          [ORCA_SERVE_CANDIDATE_TXN_ENV]: supervisor.candidateTransactionId ?? ''
+          [LANY_SERVE_SUPERVISOR_IPC_ENV]: LANYD_SUPERVISOR_IPC_VERSION,
+          [LANY_SERVE_CANDIDATE_TXN_ENV]: supervisor.candidateTransactionId ?? ''
         }
       : {})
   }
@@ -150,13 +150,13 @@ export function orcadServeProcessSpec(
     args.recipeJson === true ? ['ignore', 'pipe', 'inherit'] : 'inherit'
   // Preserve stripped BUN_OPTIONS / parent execArgv CA policy as a boolean skip signal without replaying flags.
   if (hasStrippedCaPolicy(env, ['BUN_OPTIONS'], process.execArgv)) {
-    env[ORCA_OS_CA_POLICY_SET_ENV] = '1'
+    env[LANY_OS_CA_POLICY_SET_ENV] = '1'
   }
   // Inherited BUN_BE_BUN would run compiled lanyd as a plain interpreter; BUN_OPTIONS still runs in compiled binaries.
   deleteEnvKeys(env, ['BUN_BE_BUN', 'BUN_OPTIONS'])
   return {
     program: selection.runtime,
-    args: [...(selection.entry ? [selection.entry] : []), ...orcadServeArgs(args, webClientRoot)],
+    args: [...(selection.entry ? [selection.entry] : []), ...lanydServeArgs(args, webClientRoot)],
     detached: args.recipeJson === true,
     cwd: dirname(selection.entry || selection.runtime),
     stdio: supervisor ? ['inherit', 'inherit', 'inherit', 'ipc'] : inherited,
@@ -165,9 +165,9 @@ export function orcadServeProcessSpec(
 }
 
 /** Electron serve binds every interface (`exposeNetworkByDefault`); lanyd does it on request. */
-export function serveWithOrcad(
+export function serveWithLanyd(
   selection: Extract<ServeRuntimeSelection, { kind: 'lanyd' }>,
-  args: ServeOrcaAppArgs,
+  args: ServeLanyAppArgs,
   userDataPath: string,
   /** The caller's environment without `ELECTRON_RUN_AS_NODE`. */
   baseEnv: NodeJS.ProcessEnv,
@@ -179,7 +179,7 @@ export function serveWithOrcad(
   /** Given by a supervisor that settles this server's cutovers: it owns the child over IPC and is shown the process. */
   ownedBy?: { onChild: (child: ChildProcess) => void }
 ): Promise<number> {
-  const spec = orcadServeProcessSpec(
+  const spec = lanydServeProcessSpec(
     selection,
     args,
     userDataPath,
@@ -210,10 +210,10 @@ export function serveWithOrcad(
 }
 
 /** Runs an already-selected lanyd slot or resolves the local runtime, falling back to Electron. */
-export async function serveSelectedOrcadRuntime(options: {
+export async function serveSelectedLanydRuntime(options: {
   executable: string
   appRoot: string
-  args: ServeOrcaAppArgs
+  args: ServeLanyAppArgs
   userDataPath: string
   ownedBy?: { onChild: (child: ChildProcess) => void }
   selectedSlot?: Extract<ServeRuntimeSelection, { kind: 'lanyd' }>
@@ -241,7 +241,7 @@ export async function serveSelectedOrcadRuntime(options: {
       appImageEphemeralRootOf(options.executable)?.kind === 'extract'
         ? undefined
         : resolveAppImageBuildWatch(options.executable)?.appImagePath
-    return serveWithOrcad(
+    return serveWithLanyd(
       selection,
       options.args,
       options.userDataPath,
@@ -259,10 +259,10 @@ export async function serveSelectedOrcadRuntime(options: {
 }
 
 /** Loads the supervised lanyd update controller; returns null if its module cannot be imported. */
-export async function loadSupervisedOrcadUpdate(options: {
+export async function loadSupervisedLanydUpdate(options: {
   appRoot: string
   userDataPath: string
-  args: ServeOrcaAppArgs
+  args: ServeLanyAppArgs
   serve: (
     slot: Extract<ServeRuntimeSelection, { kind: 'lanyd' }> | null,
     onChild: (child: ChildProcess) => void
@@ -284,7 +284,7 @@ export async function loadSupervisedOrcadUpdate(options: {
   if (!mod) {
     return null
   }
-  return mod.createSupervisedOrcadUpdateForLaunch({
+  return mod.createSupervisedLanydUpdateForLaunch({
     arch: 'x64',
     appRoot: options.appRoot,
     userDataPath: options.userDataPath,

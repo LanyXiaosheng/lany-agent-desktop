@@ -1,25 +1,25 @@
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
-  OrcadManagedConversionResult,
-  OrcadManagedPendingMigrationRow
+  LanydManagedConversionResult,
+  LanydManagedPendingMigrationRow
 } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
-import { listPendingManagedOrcadMigrations } from '../../../managed-server/lifecycle/lanyd-managed-migration-status'
-import { convertSshTargetToManagedOrcad } from '../../../managed-server/lifecycle/lanyd-runtime-conversion'
+import { listPendingManagedLanydMigrations } from '../../../managed-server/lifecycle/lanyd-managed-migration-status'
+import { convertSshTargetToManagedLanyd } from '../../../managed-server/lifecycle/lanyd-runtime-conversion'
 import { conversionCollaborators } from '../../../managed-server/lifecycle/lanyd-runtime-conversion-wiring'
 import { requiredString } from './lanyd-runtime-lifecycle-handlers'
 
-export function registerOrcadRuntimeConversionHandlers(
+export function registerLanydRuntimeConversionHandlers(
   getUserDataPath: () => string,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
-    'runtimeEnvironments:convertSshHostToManagedOrcad',
+    'runtimeEnvironments:convertSshHostToManagedLanyd',
     (
       _event,
       args: { sshTargetId: string; name: string }
-    ): Promise<OrcadManagedConversionResult> => {
-      return convertSshTargetToManagedOrcad(getUserDataPath(), {
+    ): Promise<LanydManagedConversionResult> => {
+      return convertSshTargetToManagedLanyd(getUserDataPath(), {
         sshTargetId: requiredString(args?.sshTargetId, 'SSH target'),
         name: requiredString(args?.name, 'Server name'),
         ...conversionCollaborators()
@@ -27,7 +27,7 @@ export function registerOrcadRuntimeConversionHandlers(
     }
   )
   ipc.handle(
-    'runtimeEnvironments:listPendingOrcadMigrations',
-    (): OrcadManagedPendingMigrationRow[] => listPendingManagedOrcadMigrations(getUserDataPath())
+    'runtimeEnvironments:listPendingLanydMigrations',
+    (): LanydManagedPendingMigrationRow[] => listPendingManagedLanydMigrations(getUserDataPath())
   )
 }

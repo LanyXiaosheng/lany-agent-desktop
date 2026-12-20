@@ -3,15 +3,15 @@ import { constants } from 'node:fs'
 import { open, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
-  ORCAD_VERSION,
-  ORCAD_VERSION_FILENAME
+  LANYD_VERSION,
+  LANYD_VERSION_FILENAME
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
 import {
   fileSignature,
   fileSignatureFromStat,
-  writeOrcadArtifactVerificationRecord,
+  writeLanydArtifactVerificationRecord,
   type FileSignature,
-  type OrcadArtifactVerificationRecord
+  type LanydArtifactVerificationRecord
 } from './lanyd-artifact-verification-record'
 
 const HASH_BUFFER_BYTES = 256 * 1024
@@ -19,8 +19,8 @@ const OPEN_READ_NOFOLLOW = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0)
 
 export type ArtifactSource = { filename: string; path: string; executable?: boolean }
 export type ExpectedSha256 = { sha256: string; label: string }
-type SignedSource = OrcadArtifactVerificationRecord['sources'][number]
-type RecordedSlot = NonNullable<OrcadArtifactVerificationRecord['slot']>
+type SignedSource = LanydArtifactVerificationRecord['sources'][number]
+type RecordedSlot = NonNullable<LanydArtifactVerificationRecord['slot']>
 type ArtifactIdentity = {
   fullVersion: string
   contentDigest: string
@@ -33,7 +33,7 @@ type ArtifactIdentity = {
 export async function verifiedArtifactIdentity(
   sources: ArtifactSource[],
   expected: Map<string, ExpectedSha256>,
-  record: OrcadArtifactVerificationRecord | null,
+  record: LanydArtifactVerificationRecord | null,
   nowMs: number
 ): Promise<ArtifactIdentity> {
   const signatures = await Promise.all(sources.map((source) => fileSignature(source.path, nowMs)))
@@ -53,7 +53,7 @@ export async function verifiedArtifactIdentity(
     })
   if (record && reusable) {
     return {
-      fullVersion: `${ORCAD_VERSION}+${record.contentDigest}`,
+      fullVersion: `${LANYD_VERSION}+${record.contentDigest}`,
       contentDigest: record.contentDigest,
       sourceHashes: new Map(record.sources.map((entry) => [entry.filename, entry.sha256])),
       signed: record.sources
@@ -87,7 +87,7 @@ export async function verifiedArtifactIdentity(
   }
   const contentDigest = combined.digest('hex').slice(0, 12)
   return {
-    fullVersion: `${ORCAD_VERSION}+${contentDigest}`,
+    fullVersion: `${LANYD_VERSION}+${contentDigest}`,
     contentDigest,
     sourceHashes,
     signed: signed.length === sources.length ? signed : null
@@ -143,7 +143,7 @@ async function hashArtifactFile(
 }
 
 export function sameHashes(
-  record: OrcadArtifactVerificationRecord,
+  record: LanydArtifactVerificationRecord,
   sourceHashes: Map<string, string>
 ): boolean {
   return (
@@ -163,7 +163,7 @@ export async function slotMatchesRecord(
     return false
   }
   try {
-    if ((await readFile(join(dir, ORCAD_VERSION_FILENAME), 'utf8')).trim() !== fullVersion) {
+    if ((await readFile(join(dir, LANYD_VERSION_FILENAME), 'utf8')).trim() !== fullVersion) {
       return false
     }
   } catch {
@@ -201,15 +201,15 @@ export function recordedSlotFromSignatures(
 
 export async function rememberVerification(
   targetRoot: string,
-  previous: OrcadArtifactVerificationRecord | null,
+  previous: LanydArtifactVerificationRecord | null,
   identity: ArtifactIdentity,
   slot: RecordedSlot | null,
-  write: typeof writeOrcadArtifactVerificationRecord = writeOrcadArtifactVerificationRecord
+  write: typeof writeLanydArtifactVerificationRecord = writeLanydArtifactVerificationRecord
 ): Promise<void> {
   if (!identity.signed) {
     return
   }
-  const next: OrcadArtifactVerificationRecord = {
+  const next: LanydArtifactVerificationRecord = {
     version: 1,
     contentDigest: identity.contentDigest,
     sources: identity.signed,
@@ -230,7 +230,7 @@ export async function verifyCompleteArtifact(
   nowMs: number
 ): Promise<Record<string, FileSignature> | null> {
   try {
-    if ((await readFile(join(dir, ORCAD_VERSION_FILENAME), 'utf8')).trim() !== fullVersion) {
+    if ((await readFile(join(dir, LANYD_VERSION_FILENAME), 'utf8')).trim() !== fullVersion) {
       return null
     }
     const buffer = Buffer.allocUnsafe(HASH_BUFFER_BYTES)

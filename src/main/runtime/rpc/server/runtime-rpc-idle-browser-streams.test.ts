@@ -11,8 +11,8 @@ import { subscribeRemoteRuntimeTransport } from '../../../../shared/remote-runti
 import type { RemoteRuntimeTransportSubscription } from '../../../../shared/remote-runtime/requests/remote-runtime-subscription-contract'
 import { defineMethod, defineStreamingMethod } from '../core'
 import { STATUS_METHODS } from '../methods/host-management/status'
-import { OrcaRuntimeService } from '../../lany-runtime'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LanyRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeRpcServer } from './runtime-rpc'
 import { browserHostLeaseIdleCapabilities } from '../../../browser/client-hosts/leases/browser-host-lease-idle-stop'
 
 const stream = (name: string) =>
@@ -49,9 +49,9 @@ afterEach(async () => {
 })
 
 async function startHost() {
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orca-idle-browser-streams-'))
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const userDataPath = mkdtempSync(join(tmpdir(), 'lany-idle-browser-streams-'))
+  const server = new LanyRuntimeRpcServer({
+    runtime: new LanyRuntimeService(),
     userDataPath,
     enableWebSocket: true,
     wsPort: 0,

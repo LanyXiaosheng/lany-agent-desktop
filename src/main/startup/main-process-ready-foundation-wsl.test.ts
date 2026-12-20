@@ -5,7 +5,7 @@ const STOP = new Error('stop after the mapped drive load')
 const fixture = vi.hoisted(() => ({
   state: {
     isServeMode: false,
-    devInstanceIdentity: { appName: 'Lany Agent', appUserModelId: 'orca' }
+    devInstanceIdentity: { appName: 'Lany Agent', appUserModelId: 'lany' }
   },
   loadWslMappedDriveStartup: vi.fn()
 }))
@@ -31,7 +31,7 @@ vi.mock('../wsl/host-lifecycle/wsl-host-gate', () => ({
   wslHostsServing: () => false
 }))
 vi.mock('../lany-profiles/profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({ profile: { id: 'profile' }, profileDirectory: '/profile' })
+  ensureActiveLanyProfile: () => ({ profile: { id: 'profile' }, profileDirectory: '/profile' })
 }))
 vi.mock('../lany-profiles/cloud-auth/initialize-team-capabilities', () => ({
   initializeTeamCapabilities: async () => {}

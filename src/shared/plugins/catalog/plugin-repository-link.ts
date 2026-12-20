@@ -80,7 +80,7 @@ export function pluginRepositoryOrigin(
 
 /** Who an install confirmation asks the reader to trust: the repository owner Lany Agent parsed, else
  *  the publisher. Why the community catalog's Lany Agent-hosted sources name the publisher: Lany Agent mirrors
- *  community plugins there, so the owner would read stablyai; any other catalog cannot use an
+ *  community plugins there, so the owner would read LanyXiaosheng; any other catalog cannot use an
  *  Lany Agent repository to put a publisher of its choosing in the prompt. */
 export function pluginInstallTrustee(source: {
   url: string

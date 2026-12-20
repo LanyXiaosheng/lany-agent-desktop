@@ -26,8 +26,8 @@ import type { RuntimeTerminalTitleEvidence } from './runtime-worktree-ps-activit
 import type { RuntimeWorktreeAgentSource } from './runtime-worktree-agent-source'
 import { structuredAgentSessionIdFromTabId } from '../../../../shared/agent-session/view/structured-agent-session-tab-id'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLanySessionAddress,
+  isLanySessionId
 } from '../../../../shared/agent-session/identity/lany-session-address'
 
 type OrchestrationDisplay = {
@@ -43,7 +43,7 @@ function agentAddress(source: RuntimeWorktreeAgentSource): string | undefined {
   }
   const sessionId =
     source.structuredHost && source.tabId ? structuredAgentSessionIdFromTabId(source.tabId) : null
-  return sessionId && isOrcaSessionId(sessionId) ? formatOrcaSessionAddress(sessionId) : undefined
+  return sessionId && isLanySessionId(sessionId) ? formatLanySessionAddress(sessionId) : undefined
 }
 
 const UNLISTED: AgentListVerdict = { listed: false }
@@ -139,7 +139,7 @@ export function attachRuntimeWorktreeAgentRows(args: {
     const row: RuntimeWorktreeAgentRow = {
       paneKey: source.paneKey,
       ...(address ? { address } : {}),
-      ...(source.orcaSessionId ? { orcaSessionId: source.orcaSessionId } : {}),
+      ...(source.lanySessionId ? { lanySessionId: source.lanySessionId } : {}),
       parentPaneKey,
       state: source.state,
       ...(source.workingMode ? { workingMode: source.workingMode } : {}),

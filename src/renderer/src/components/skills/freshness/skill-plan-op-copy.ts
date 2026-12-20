@@ -50,7 +50,7 @@ export function leaveReasonText(
     case 'edited':
       // Why neutral: an older Lany Agent release with extra files and a hand edit both land here.
       return t(
-        'auto.components.skills.skillPlanOpCopy.differsFromOrca',
+        'auto.components.skills.skillPlanOpCopy.differsFromLany',
         "This copy differs from Lany Agent's"
       )
     case 'other-build':

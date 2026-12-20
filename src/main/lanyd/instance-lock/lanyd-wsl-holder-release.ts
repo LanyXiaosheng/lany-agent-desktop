@@ -4,13 +4,13 @@
  */
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
-import { ORCAD_WSL_HOLDER_RELEASE_FILENAME } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
+import { LANYD_WSL_HOLDER_RELEASE_FILENAME } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-idle-exit'
 import { writeSecureFile } from '../../../shared/secure-storage/secure-file'
-import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
-import type { OrcadDaemonRetirement } from '../daemon/lanyd-daemon-retirement'
+import { LANYD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import type { LanydDaemonRetirement } from '../daemon/lanyd-daemon-retirement'
 
-export function orcadWslHolderReleasePath(userDataPath: string): string {
-  return join(userDataPath, ORCAD_WSL_HOLDER_RELEASE_FILENAME)
+export function lanydWslHolderReleasePath(userDataPath: string): string {
+  return join(userDataPath, LANYD_WSL_HOLDER_RELEASE_FILENAME)
 }
 
 /**
@@ -19,28 +19,28 @@ export function orcadWslHolderReleasePath(userDataPath: string): string {
  */
 export function idleStopMayReleaseWslHolder(
   env: NodeJS.ProcessEnv,
-  daemon: OrcadDaemonRetirement
+  daemon: LanydDaemonRetirement
 ): boolean {
-  return env[ORCAD_WSL_HOST_ENV] === '1' && daemon.retirement === 'retired'
+  return env[LANYD_WSL_HOST_ENV] === '1' && daemon.retirement === 'retired'
 }
 
-export function requestOrcadWslHolderRelease(userDataPath: string, pid = process.pid): void {
-  writeSecureFile(orcadWslHolderReleasePath(userDataPath), `${pid}\n`)
+export function requestLanydWslHolderRelease(userDataPath: string, pid = process.pid): void {
+  writeSecureFile(lanydWslHolderReleasePath(userDataPath), `${pid}\n`)
 }
 
 /**
  * A starting lanyd may be given work, so any earlier request no longer stands. WSL-host launches
  * only; never throws, so a locked or unwritable data root cannot fail a start or a stop.
  */
-export function withdrawOrcadWslHolderRelease(
+export function withdrawLanydWslHolderRelease(
   userDataPath: string,
   env: NodeJS.ProcessEnv = process.env
 ): void {
-  if (env[ORCAD_WSL_HOST_ENV] !== '1') {
+  if (env[LANYD_WSL_HOST_ENV] !== '1') {
     return
   }
   try {
-    rmSync(orcadWslHolderReleasePath(userDataPath), { force: true })
+    rmSync(lanydWslHolderReleasePath(userDataPath), { force: true })
   } catch (error) {
     console.error('[lanyd] could not withdraw the WSL holder release request:', error)
   }

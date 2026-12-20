@@ -1,17 +1,17 @@
 /** The Linux account a WSL host runs as, its lanyd key, and any other account's lanyd in the distro (#49180). */
-import { OrcadHostUnsupportedError } from '../../lanyd/diagnostics/lanyd-host-unavailable'
+import { LanydHostUnsupportedError } from '../../lanyd/diagnostics/lanyd-host-unavailable'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
-import { createWslOrcadHostTransport } from './wsl-lanyd-host-transport'
+import { createWslLanydHostTransport } from './wsl-lanyd-host-transport'
 import { pinnedWslHostLinuxUser } from './wsl-lanyd-host-user'
-import { orcadPublicKeyCommand } from '../host-lifecycle/wsl-host-ssh-lanyd-conflict'
-import type { WslOrcadHostTarget } from './wsl-lanyd-host-target'
+import { lanydPublicKeyCommand } from '../host-lifecycle/wsl-host-ssh-lanyd-conflict'
+import type { WslLanydHostTarget } from './wsl-lanyd-host-target'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 
-const USER_MARKER = '__ORCA_WSL_USER__ '
-const KEY_MARKER = '__ORCA_WSL_KEY__ '
-const PEER_MARKER = '__ORCA_WSL_PEER__ '
+const USER_MARKER = '__LANY_WSL_USER__ '
+const KEY_MARKER = '__LANY_WSL_KEY__ '
+const PEER_MARKER = '__LANY_WSL_PEER__ '
 // Every managed lanyd's argv names its entry this way; the probe's own argv runs as this account.
-const ORCAD_ARGV = '/lanyd.js --json --bind '
+const LANYD_ARGV = '/lanyd.js --json --bind '
 
 /** Test seams: where the probe reads the process list, and the /proc it falls back to. */
 type FactsSources = { processes: string; procRoot: string }
@@ -22,27 +22,27 @@ type FactsSources = { processes: string; procRoot: string }
  */
 function procProcessesFunction(procRoot: string): string {
   return (
-    `_orca_proc_processes() { for _orca_p in ${quotePosixShell(procRoot)}/[0-9]*; do _orca_u=; ` +
-    'while read -r _orca_k _orca_r _orca_e _orca_rest; do ' +
-    'if [ "$_orca_k" = Uid: ]; then _orca_u=$_orca_e; break; fi; ' +
-    'done 2>/dev/null < "$_orca_p/status"; [ -n "$_orca_u" ] || continue; ' +
-    'printf \'%s %s\\n\' "$_orca_u" "$(tr \'\\000\' \' \' 2>/dev/null < "$_orca_p/cmdline")"; done; };'
+    `_lany_proc_processes() { for _lany_p in ${quotePosixShell(procRoot)}/[0-9]*; do _lany_u=; ` +
+    'while read -r _lany_k _lany_r _lany_e _lany_rest; do ' +
+    'if [ "$_lany_k" = Uid: ]; then _lany_u=$_lany_e; break; fi; ' +
+    'done 2>/dev/null < "$_lany_p/status"; [ -n "$_lany_u" ] || continue; ' +
+    'printf \'%s %s\\n\' "$_lany_u" "$(tr \'\\000\' \' \' 2>/dev/null < "$_lany_p/cmdline")"; done; };'
   )
 }
 
-const PROCESSES = '{ ps -eo uid=,args= 2>/dev/null || _orca_proc_processes; }'
+const PROCESSES = '{ ps -eo uid=,args= 2>/dev/null || _lany_proc_processes; }'
 
 /** Account and key lines, then the first other account running a managed lanyd here, if any. */
 export function wslAccountFactsCommand(sources: Partial<FactsSources> = {}): string {
   return [
     procProcessesFunction(sources.procRoot ?? '/proc'),
-    `_orca_me=$(id -u); printf '${USER_MARKER}%s %s\\n' "$_orca_me" "$(id -un 2>/dev/null)";`,
-    `printf '${KEY_MARKER}%s\\n' "$(${orcadPublicKeyCommand('$HOME')})";`,
+    `_lany_me=$(id -u); printf '${USER_MARKER}%s %s\\n' "$_lany_me" "$(id -un 2>/dev/null)";`,
+    `printf '${KEY_MARKER}%s\\n' "$(${lanydPublicKeyCommand('$HOME')})";`,
     // Builtins only: minimal distros ship no awk (#65477).
-    `_orca_peer=$(${sources.processes ?? PROCESSES} | while read -r _orca_uid _orca_args; do`,
-    `[ "$_orca_uid" != "$_orca_me" ] || continue;`,
-    `case "$_orca_uid $_orca_args" in (*${quotePosixShell(ORCAD_ARGV)}*) printf %s "$_orca_uid"; break;; esac; done);`,
-    `printf '${PEER_MARKER}%s %s\\n' "$_orca_peer" "$([ -n "$_orca_peer" ] && getent passwd "$_orca_peer" | cut -d: -f1)"`
+    `_lany_peer=$(${sources.processes ?? PROCESSES} | while read -r _lany_uid _lany_args; do`,
+    `[ "$_lany_uid" != "$_lany_me" ] || continue;`,
+    `case "$_lany_uid $_lany_args" in (*${quotePosixShell(LANYD_ARGV)}*) printf %s "$_lany_uid"; break;; esac; done);`,
+    `printf '${PEER_MARKER}%s %s\\n' "$_lany_peer" "$([ -n "$_lany_peer" ] && getent passwd "$_lany_peer" | cut -d: -f1)"`
   ].join(' ')
 }
 
@@ -100,7 +100,7 @@ export function noteWslOtherAccountServer(distro: string, other: WslLinuxAccount
 
 /** The distro's default account when the host is pinned to another; null when it's the same or unread. */
 export async function readWslDefaultUserBesidePin(
-  target: WslOrcadHostTarget,
+  target: WslLanydHostTarget,
   signal: AbortSignal
 ): Promise<string | null> {
   const pinned = pinnedWslHostLinuxUser(target.distro)
@@ -108,7 +108,7 @@ export async function readWslDefaultUserBesidePin(
     return null
   }
   // Its own wsl.exe, unpinned: only the default user's shell can say who that is.
-  const transport = createWslOrcadHostTransport({ target, user: null, commandLoops: false, signal })
+  const transport = createWslLanydHostTransport({ target, user: null, commandLoops: false, signal })
   try {
     const name = (await execCommand(transport, 'id -un', { signal })).trim()
     return name && name !== pinned ? name : null
@@ -124,7 +124,7 @@ function accountName(account: WslLinuxAccount): string {
 }
 
 /** Final until the user's Connect: an unpinned host's default account isn't the paired server's. */
-export class WslHostAccountChangedError extends OrcadHostUnsupportedError {
+export class WslHostAccountChangedError extends LanydHostUnsupportedError {
   readonly code = 'wsl_host_account_changed'
   constructor(
     readonly distro: string,
@@ -141,7 +141,7 @@ export class WslHostAccountChangedError extends OrcadHostUnsupportedError {
 }
 
 /** Final: no Linux user in the distro holds the paired server, so only a fresh Add helps. */
-export class WslHostPairedAccountMissingError extends OrcadHostUnsupportedError {
+export class WslHostPairedAccountMissingError extends LanydHostUnsupportedError {
   readonly code = 'wsl_host_paired_account_missing'
   constructor(distro: string) {
     super(

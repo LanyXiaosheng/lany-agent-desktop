@@ -258,8 +258,8 @@ export function openRoutedBotItemFile(
   const destination: Partial<TerminalFileOpenDeps> =
     target.destination === 'editor'
       ? { explicitDestination: 'editor' }
-      : target.destination === 'orca-browser'
-        ? { browserDestination: 'orca' }
+      : target.destination === 'lany-browser'
+        ? { browserDestination: 'lany' }
         : {}
   if (!target.confined) {
     const link = resolveNativeChatFileLink(

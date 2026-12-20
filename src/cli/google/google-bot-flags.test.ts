@@ -10,7 +10,7 @@ const OlderHostParams = z.object({ botId: z.string(), on: z.boolean() })
 
 // Hints name the invoked CLI; pin the default name.
 beforeEach(() => {
-  vi.stubEnv('ORCA_CLI_COMMAND', 'lany')
+  vi.stubEnv('LANY_CLI_COMMAND', 'lany')
 })
 afterEach(() => {
   vi.unstubAllEnvs()

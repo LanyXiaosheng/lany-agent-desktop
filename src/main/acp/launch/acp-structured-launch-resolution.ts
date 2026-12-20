@@ -230,7 +230,7 @@ export function acpStructuredLaunchPart(
       backgroundCompaction: deps.backgroundCompaction,
       inherited
     })
-    const { mcpServers, orcaMcpServerNames, toolsKey } = await launchMcp.resolveAcpLaunchMcpServers(
+    const { mcpServers, lanyMcpServerNames, toolsKey } = await launchMcp.resolveAcpLaunchMcpServers(
       spec,
       deps.dataDirectory,
       mcp,
@@ -269,7 +269,7 @@ export function acpStructuredLaunchPart(
         ...(allowUserOverrides ? {} : { allowUserOverrides: false }),
         ...visualsPack.fields,
         ...(mcpServers.length > 0 ? { mcpServers } : {}),
-        orcaMcpServerNames,
+        lanyMcpServerNames,
         ...(tools.botId || basis.readOnly ? { botScopedMcp: true as const } : {}),
         ...(tools.hostMcpConfigAbsent && !tools.botId && !basis.readOnly
           ? { hostMcpConfigAbsent: true as const }

@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import { describe, expect, it } from 'vitest'
 import { buildUnixCliLauncher, buildWindowsDevLauncher } from './cli-dev-launcher'
 
@@ -19,7 +19,7 @@ describe('workspace recovery data at the actual shell/launcher argv boundary', (
   it.skipIf(process.platform === 'win32')(
     'passes quoted data through the production POSIX launcher',
     async () => {
-      const root = await mkdtemp(join(tmpdir(), 'orca-choice-argv-'))
+      const root = await mkdtemp(join(tmpdir(), 'lany-choice-argv-'))
       try {
         const entry = join(root, 'argv.cjs')
         const launcher = join(root, 'lany')
@@ -55,7 +55,7 @@ describe('workspace recovery data at the actual shell/launcher argv boundary', (
   it.skipIf(process.platform !== 'win32')(
     'passes data through the production development cmd launcher within its no-line-break domain',
     async () => {
-      const root = await mkdtemp(join(tmpdir(), 'orca-choice-cmd-'))
+      const root = await mkdtemp(join(tmpdir(), 'lany-choice-cmd-'))
       try {
         const entry = join(root, 'argv.cjs')
         const launcher = join(root, 'lany.cmd')

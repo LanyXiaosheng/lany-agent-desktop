@@ -18,11 +18,11 @@ export const HOST_COPY = {
   skillSourceClaudePlugin: 'Claude plugin {{plugin}}',
   skillSourceAntigravityPlugin: 'Antigravity plugin {{plugin}}',
   skillSourceClaudePlugins: 'Claude plugins',
-  orcaAccountCertificateFailed:
+  lanyAccountCertificateFailed:
     'Lany Agent couldn’t verify the sign-in server’s certificate ({{code}}). Check your network or proxy settings.',
-  orcaAccountOrgPolicyInvalid:
+  lanyAccountOrgPolicyInvalid:
     'This device has an invalid organization policy ({{error}}). Contact your IT administrator.',
-  orcaAccountOrgNotApproved:
+  lanyAccountOrgNotApproved:
     'This device is managed by your organization. Sign in with an account belonging to an approved organization.',
   gitAmInProgress: 'Finish or abort the git am in progress before committing.',
   noMergeInProgress: 'There is no merge in progress.',

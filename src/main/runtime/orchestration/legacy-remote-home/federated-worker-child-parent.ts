@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 import type { OrchestrationEntryCaller } from '../addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../orchestration-error'
 import { readCallerStoreInstallationId } from '../../hosts/platform-probe/host-descriptor'
@@ -6,12 +6,12 @@ import { getCanonicalUserDataPath } from '../../../persistence/loading-store/use
 import type { CrossStoreParentRef } from '../../../../shared/worktree/lineage-types'
 import type { WorkspaceBotOwner } from '../../../../shared/worktree/types'
 import { supportsCrossStoreLineage } from '../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/lany-session-address-prefix'
 import { resolveDispatchCallerWorktreeId } from '../../rpc/methods/orchestration/orchestration-caller-workspace'
 
 const sessionIdOf = (from: string): string | undefined =>
-  from.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
-    ? from.slice(ORCA_SESSION_ADDRESS_PREFIX.length)
+  from.startsWith(LANY_SESSION_ADDRESS_PREFIX)
+    ? from.slice(LANY_SESSION_ADDRESS_PREFIX.length)
     : undefined
 
 /**
@@ -21,7 +21,7 @@ const sessionIdOf = (from: string): string | undefined =>
  */
 export async function resolveFederatedChildParent(args: {
   runtime: Pick<
-    OrcaRuntimeService,
+    LanyRuntimeService,
     | 'showTerminal'
     | 'getOrchestrationDispatchAuthority'
     | 'showManagedWorktree'

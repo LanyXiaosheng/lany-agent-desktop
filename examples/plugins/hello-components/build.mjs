@@ -1,4 +1,4 @@
-// Bundles src/panel.tsx to dist/panel.js. `orca` is provided by Lany Agent at runtime, so it stays external.
+// Bundles src/panel.tsx to dist/panel.js. `lany` is provided by Lany Agent at runtime, so it stays external.
 // Run from a Lany Agent checkout (`node examples/plugins/hello-components/build.mjs`) or with esbuild installed.
 import path from 'node:path'
 import { build } from 'esbuild'
@@ -11,8 +11,8 @@ await build({
   format: 'esm',
   target: 'es2022',
   jsx: 'automatic',
-  jsxImportSource: 'orca',
-  external: ['orca', 'orca/*'],
+  jsxImportSource: 'lany',
+  external: ['lany', 'lany/*'],
   legalComments: 'none',
   banner: { js: '// Built from src/panel.tsx by build.mjs.' }
 })

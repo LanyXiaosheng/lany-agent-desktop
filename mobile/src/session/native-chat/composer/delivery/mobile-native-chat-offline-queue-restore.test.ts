@@ -52,13 +52,13 @@ const MID_SEND = {
 async function seedQueue(worktreeId: string, texts: string[], inFlight: unknown[] = []) {
   const draft = { text: '', skills: [], images: [], files: [], inFlight }
   await AsyncStorage.setItem(
-    `orca:terminalDrafts:host:${worktreeId}`,
+    `lany:terminalDrafts:host:${worktreeId}`,
     JSON.stringify({ chatDrafts: { [TAB]: { ...draft, queued: texts.map(queuedSend) } } })
   )
 }
 
 async function storedQueue(worktreeId: string): Promise<string[]> {
-  const raw = await AsyncStorage.getItem(`orca:terminalDrafts:host:${worktreeId}`)
+  const raw = await AsyncStorage.getItem(`lany:terminalDrafts:host:${worktreeId}`)
   const queued = parseSavedDrafts(JSON.parse(raw ?? 'null')).get(TAB)?.queued ?? []
   return queued.map(({ text }) => text)
 }

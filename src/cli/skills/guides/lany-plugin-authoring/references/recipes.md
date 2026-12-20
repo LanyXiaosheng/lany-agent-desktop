@@ -82,7 +82,7 @@ and set `engines.lany` to at least `>=1.4.248`. Events, results and what `next` 
 `references/host-api.md` (Hooks). Start from `LANY plugin create <dir> --template hook`.
 
 ```ts
-export default function activate(lany: OrcaWorkerApi) {
+export default function activate(lany: LanyWorkerApi) {
   lany.hooks.on('terminal.send', (event) => {
     if (event.text.includes('rm -rf /')) return { deny: 'blocked by my mod' }
     // Returning nothing passes the event on unchanged; `next({ ...event, text })` rewrites it.

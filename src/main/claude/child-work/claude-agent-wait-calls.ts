@@ -1,9 +1,9 @@
 import { BoundedMap } from '../../../shared/collections/bounded-map'
 import {
-  ORCA_ORCHESTRATION_WAIT_COMMAND,
-  ORCA_ORCHESTRATION_WORKER_START_COMMAND,
-  runsOrcaOrchestrationWait,
-  runsOrcaOrchestrationWorkerStart
+  LANY_ORCHESTRATION_WAIT_COMMAND,
+  LANY_ORCHESTRATION_WORKER_START_COMMAND,
+  runsLanyOrchestrationWait,
+  runsLanyOrchestrationWorkerStart
 } from '../../../shared/cli/lany-cli-invocations'
 import {
   claudeRecord,
@@ -20,10 +20,10 @@ export class ClaudeAgentWaitCalls {
     const envelope = readClaudeMessageEnvelope(message)
     for (const tool of envelope ? claudeToolUses(envelope) : []) {
       const cmd = claudeRecord(tool.input)?.command
-      if (runsOrcaOrchestrationWait(cmd)) {
-        this.pending.set(tool.id, ORCA_ORCHESTRATION_WAIT_COMMAND)
-      } else if (runsOrcaOrchestrationWorkerStart(cmd)) {
-        this.pending.set(tool.id, ORCA_ORCHESTRATION_WORKER_START_COMMAND)
+      if (runsLanyOrchestrationWait(cmd)) {
+        this.pending.set(tool.id, LANY_ORCHESTRATION_WAIT_COMMAND)
+      } else if (runsLanyOrchestrationWorkerStart(cmd)) {
+        this.pending.set(tool.id, LANY_ORCHESTRATION_WORKER_START_COMMAND)
       }
     }
   }

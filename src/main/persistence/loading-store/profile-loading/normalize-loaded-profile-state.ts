@@ -4,9 +4,9 @@ import type { SshRemotePtyLease } from '../../../../shared/remote-runtime/ssh/ss
 import { normalizeFeatureInteractionTelemetryBuckets } from '../../../../shared/feature-education/interactions/feature-interactions'
 import { normalizeFolderWorkspaceDiffComments } from '../../../workspaces/catalog/folder-workspace-diff-comments'
 import { normalizeFolderWorkspaces } from '../../../../shared/folder-workspaces/folder-workspaces'
-import { normalizeOrcadMigrationEvictedReceipts } from '../../../../shared/lanyd-migration/lanyd-migration-evicted-receipts'
-import { normalizeOrcadMigrationImportReceipts } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
-import { normalizeOrcadMigrationStagedCatalogs } from '../../../../shared/lanyd-migration/lanyd-migration-staged-catalog-validation'
+import { normalizeLanydMigrationEvictedReceipts } from '../../../../shared/lanyd-migration/lanyd-migration-evicted-receipts'
+import { normalizeLanydMigrationImportReceipts } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-validation'
+import { normalizeLanydMigrationStagedCatalogs } from '../../../../shared/lanyd-migration/lanyd-migration-staged-catalog-validation'
 import { normalizeWorkspaceLineageByChildKey } from '../../applying-settings/ui-interaction-merge'
 import { dropInferredParentsOverFolderParents } from '../workspace-lineage/folder-parent-lineage-persistence'
 import { normalizeCrossStoreLineageByChildKey } from '../../../../shared/worktree/lineage/cross-store-lineage-records'
@@ -247,14 +247,14 @@ export function normalizeLoadedProfileState(
               }
             : {})
         }),
-    orcadMigrationImportReceipts: normalizeOrcadMigrationImportReceipts(
-      parsed.orcadMigrationImportReceipts
+    lanydMigrationImportReceipts: normalizeLanydMigrationImportReceipts(
+      parsed.lanydMigrationImportReceipts
     ),
-    orcadMigrationEvictedReceipts: normalizeOrcadMigrationEvictedReceipts(
-      parsed.orcadMigrationEvictedReceipts
+    lanydMigrationEvictedReceipts: normalizeLanydMigrationEvictedReceipts(
+      parsed.lanydMigrationEvictedReceipts
     ),
-    orcadMigrationStagedCatalogs: normalizeOrcadMigrationStagedCatalogs(
-      parsed.orcadMigrationStagedCatalogs
+    lanydMigrationStagedCatalogs: normalizeLanydMigrationStagedCatalogs(
+      parsed.lanydMigrationStagedCatalogs
     ),
     onboarding: normalizedOnboarding
   }

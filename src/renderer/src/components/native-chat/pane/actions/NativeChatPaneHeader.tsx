@@ -26,8 +26,8 @@ import { useLanyPreferences } from '@/lib/lany-preferences'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
 import type { NativeChatHandOff } from './use-native-chat-hand-off'
 
-const HEADER_STYLE: React.CSSProperties & Record<'--orca-pane-title-bg', string> = {
-  '--orca-pane-title-bg': 'var(--chat-canvas)'
+const HEADER_STYLE: React.CSSProperties & Record<'--lany-pane-title-bg', string> = {
+  '--lany-pane-title-bg': 'var(--chat-canvas)'
 }
 
 export type NativeChatHeaderHandOff = { open: () => void; disabled: boolean }

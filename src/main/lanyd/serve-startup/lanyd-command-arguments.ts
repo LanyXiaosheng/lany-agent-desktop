@@ -1,19 +1,19 @@
-import type { OrcadOptions } from './lanyd-start-contract'
+import type { LanydOptions } from './lanyd-start-contract'
 import { DEFAULT_WS_PORT } from '../../runtime/rpc/server/runtime-rpc-pairing-types'
-import { ORCAD_LOOPBACK_BIND_HOST } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-bind-address'
+import { LANYD_LOOPBACK_BIND_HOST } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-bind-address'
 import { getServeOptionValidationError } from '../../../shared/remote-runtime/serve-supervisor/serve-option-validation'
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { WEB_CLIENT_INDEX_FILENAME } from '../../../shared/web-client/bundled-web-client-root'
 
-export const ORCAD_USAGE = `lanyd — the Lany Agent runtime served without Electron.
+export const LANYD_USAGE = `lanyd — the Lany Agent runtime served without Electron.
 
 Usage: lanyd [options]
 
 Options:
   --port <n>               WebSocket port, 0-65535; 0 picks a free port.
                            Defaults to ${DEFAULT_WS_PORT}, with a fallback if unavailable.
-  --bind <ip>              Literal IP to bind (default ${ORCAD_LOOPBACK_BIND_HOST}, local only).
+  --bind <ip>              Literal IP to bind (default ${LANYD_LOOPBACK_BIND_HOST}, local only).
                            Use an SSH port-forward or a network IP for remote access.
   --pairing-address <addr> Address advertised in pairing offers when different
                            from the bind address (for example, a public hostname).
@@ -39,17 +39,17 @@ Options:
                            an earlier boot, nothing answering) and, with --yes, clear it.
 
 Environment:
-  ORCA_USER_DATA           Data directory for this instance's profile and state.
+  LANY_USER_DATA           Data directory for this instance's profile and state.
   NODE_USE_SYSTEM_CA       Set to 0 to stop lanyd from adding host OS
                            certificates to its own HTTPS calls (does not
                            remove the runtime's own trust).
 `
 
-type OrcadCommandArguments = OrcadOptions & { help?: boolean; version?: boolean }
+type LanydCommandArguments = LanydOptions & { help?: boolean; version?: boolean }
 
 /** Value-taking flags consume the next token even if it resembles another flag. */
-export function parseArgs(argv: string[]): OrcadCommandArguments {
-  const options: OrcadCommandArguments = {}
+export function parseArgs(argv: string[]): LanydCommandArguments {
+  const options: LanydCommandArguments = {}
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
     if (arg === '--help' || arg === '-h') {
@@ -127,7 +127,7 @@ export function parseArgs(argv: string[]): OrcadCommandArguments {
 }
 
 /** Reject web roots without an index before pairing can advertise a broken URL. */
-export function resolveOrcadWebClientRoot(
+export function resolveLanydWebClientRoot(
   requested: string | undefined,
   warn: (message: string) => void = console.warn
 ): string | undefined {

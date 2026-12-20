@@ -21,7 +21,7 @@ describe('orchestration brief CLI dispatch', () => {
     const preamble =
       'You are working inside Lany Agent, a multi-agent IDE.\n\n=== TASK ===\nDo work.'
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined)
-    const client = new RuntimeClient('/tmp/orca-unused', 1_000, null, null)
+    const client = new RuntimeClient('/tmp/lany-unused', 1_000, null, null)
     const callSpy = vi.spyOn(client, 'call').mockResolvedValue({
       id: 'req_1',
       ok: true,

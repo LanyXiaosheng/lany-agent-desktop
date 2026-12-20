@@ -312,10 +312,10 @@ export async function finalizeTaskFolderRootRemoval(
   if (!identity || !(await verifyTaskFolderRootIdentity(identity))) {
     return
   }
-  const orcaDir = path.join(taskFolderRoot, '.lany')
-  const orcaDirStat = await fs.lstat(orcaDir).catch(() => null)
-  if (orcaDirStat && !orcaDirStat.isSymbolicLink() && orcaDirStat.isDirectory()) {
-    await fs.rmdir(orcaDir).catch(() => undefined)
+  const lanyDir = path.join(taskFolderRoot, '.lany')
+  const lanyDirStat = await fs.lstat(lanyDir).catch(() => null)
+  if (lanyDirStat && !lanyDirStat.isSymbolicLink() && lanyDirStat.isDirectory()) {
+    await fs.rmdir(lanyDir).catch(() => undefined)
   }
   const manifestStat = await fs.lstat(manifestPath).catch(() => null)
   if (manifestStat && !manifestStat.isSymbolicLink() && manifestStat.isFile()) {

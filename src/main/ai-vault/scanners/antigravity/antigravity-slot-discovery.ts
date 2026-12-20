@@ -27,7 +27,7 @@ import type {
   FileWithMtime,
   SessionFileDiscovery
 } from '../../session-scanner-types'
-import type { PreparedOrcaJournalDiscovery } from '../lany-journal/session-scanner-lany-journal-sources'
+import type { PreparedLanyJournalDiscovery } from '../lany-journal/session-scanner-lany-journal-sources'
 import {
   resolveCachedConversationLogs,
   resolveCachedSlotBrain,
@@ -39,7 +39,7 @@ import { appendChunkedAntigravityTranscripts } from './antigravity-transcript-ca
 const SLOT_DISCOVERY_CONCURRENCY = 8
 
 function buildActiveJournalSlotCwds(
-  prepared: PreparedOrcaJournalDiscovery | null
+  prepared: PreparedLanyJournalDiscovery | null
 ): Map<string, Map<string, string | null>> | null {
   if (!prepared || prepared.status !== 'ready' || prepared.rows.length === 0) {
     return null
@@ -69,7 +69,7 @@ export async function discoverAntigravitySessionSlotRoot(args: {
   keepScopeFiles: boolean
   issues: AiVaultScanIssue[]
   options: AiVaultScanOptions
-  preparedJournal?: Promise<PreparedOrcaJournalDiscovery | null>
+  preparedJournal?: Promise<PreparedLanyJournalDiscovery | null>
 }): Promise<SessionFileDiscovery> {
   const { slotsRoot, limit, keepScopeFiles, issues, options } = args
   const signal = options.signal

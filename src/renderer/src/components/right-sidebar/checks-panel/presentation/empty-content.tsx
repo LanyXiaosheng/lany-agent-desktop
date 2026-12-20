@@ -77,7 +77,7 @@ export function ChecksPanelEmptyContent({
     linkedPR,
     linkedReviewNumber,
     manualRefreshError,
-    orcaRebase,
+    lanyRebase,
     panelContextKey,
     prAiGenerationEnabled,
     prBase,
@@ -219,7 +219,7 @@ export function ChecksPanelEmptyContent({
         requiresForcePushWithLease: shouldForcePushWithLeaseForUpstream(publishActionRemoteStatus),
         divergedTwins: checksPanelDivergedTwins(
           publishActionRemoteStatus,
-          orcaRebase,
+          lanyRebase,
           branch,
           activeWorktree.pushTarget
         )

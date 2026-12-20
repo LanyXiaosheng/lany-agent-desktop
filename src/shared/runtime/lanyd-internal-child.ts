@@ -1,8 +1,8 @@
 import { basename } from 'node:path'
 
-export const ORCA_INTERNAL_CHILD_FLAG = '--orca-internal-child'
+export const LANY_INTERNAL_CHILD_FLAG = '--lany-internal-child'
 
-export const ORCA_INTERNAL_CHILD_NAMES = [
+export const LANY_INTERNAL_CHILD_NAMES = [
   'cli',
   'daemon-entry',
   'daemon-relay-entry',
@@ -18,11 +18,11 @@ export const ORCA_INTERNAL_CHILD_NAMES = [
   'cross-ns-socket-probe'
 ] as const
 
-export type OrcaInternalChildName = (typeof ORCA_INTERNAL_CHILD_NAMES)[number]
+export type LanyInternalChildName = (typeof LANY_INTERNAL_CHILD_NAMES)[number]
 
-const INTERNAL_CHILD_NAME_SET: ReadonlySet<string> = new Set(ORCA_INTERNAL_CHILD_NAMES)
+const INTERNAL_CHILD_NAME_SET: ReadonlySet<string> = new Set(LANY_INTERNAL_CHILD_NAMES)
 
-const ENTRY_FILENAME_TO_CHILD_NAME: Readonly<Record<string, OrcaInternalChildName>> = {
+const ENTRY_FILENAME_TO_CHILD_NAME: Readonly<Record<string, LanyInternalChildName>> = {
   'cli-entry.js': 'cli',
   'cli-entry.cjs': 'cli',
   'cli-entry.ts': 'cli',
@@ -46,22 +46,22 @@ const ENTRY_FILENAME_TO_CHILD_NAME: Readonly<Record<string, OrcaInternalChildNam
   'plugin-host-entry.ts': 'plugin-host-entry'
 }
 
-export function isOrcaInternalChildName(value: string): value is OrcaInternalChildName {
+export function isLanyInternalChildName(value: string): value is LanyInternalChildName {
   return INTERNAL_CHILD_NAME_SET.has(value)
 }
 
-export function resolveOrcaInternalChildName(
+export function resolveLanyInternalChildName(
   entryPathOrName: string
-): OrcaInternalChildName | null {
-  if (isOrcaInternalChildName(entryPathOrName)) {
+): LanyInternalChildName | null {
+  if (isLanyInternalChildName(entryPathOrName)) {
     return entryPathOrName
   }
   return ENTRY_FILENAME_TO_CHILD_NAME[basename(entryPathOrName)] ?? null
 }
 
-export function buildOrcaInternalChildArgs(
-  childName: OrcaInternalChildName,
+export function buildLanyInternalChildArgs(
+  childName: LanyInternalChildName,
   args: readonly string[] = []
 ): string[] {
-  return [ORCA_INTERNAL_CHILD_FLAG, childName, ...args]
+  return [LANY_INTERNAL_CHILD_FLAG, childName, ...args]
 }

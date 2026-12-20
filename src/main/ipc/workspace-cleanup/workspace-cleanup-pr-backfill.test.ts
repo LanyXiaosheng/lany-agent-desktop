@@ -14,7 +14,7 @@ import { evaluateWorkspaceCleanup } from '../../../shared/workspace-cleanup/work
 import { getDefaultWorkspaceCleanupRules } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import type { HostPRBackfillWorktree } from '../../github/pull-requests/refresh/host-pr-cache-backfill'
 import { keepMainRecordedPREntries } from '../../github/pull-requests/refresh/main-recorded-pr-entries'
-import type { OrcaRuntimeService } from '../../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../../runtime/lany-runtime'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import { collectWorkspaceCleanupWorkspaces } from '../../workspaces/cleanup/workspace-cleanup-run-evidence'
 import {
@@ -48,7 +48,7 @@ function createRepoWithFeatureWorktree(): {
   worktree: Worktree
   headOid: string
 } {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cleanup-linked-pr-')))
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'lany-cleanup-linked-pr-')))
   tempDirs.push(root)
   const repoPath = join(root, 'repo')
   const checkoutPath = join(root, 'wt-feature')
@@ -231,7 +231,7 @@ describe('workspace cleanup linked-PR backfill and merge safety', () => {
     const workspaces = await collectWorkspaceCleanupWorkspaces({
       store,
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: stub implements the runtime members read by collectWorkspaceCleanupWorkspaces.
-      runtime: runtimeStub as unknown as OrcaRuntimeService,
+      runtime: runtimeStub as unknown as LanyRuntimeService,
       globalRules: rules,
       now,
       readPairedFolderChildren: async () => ({ complete: true, children: [] })
@@ -317,7 +317,7 @@ describe('workspace cleanup linked-PR backfill and merge safety', () => {
     const workspaces = await collectWorkspaceCleanupWorkspaces({
       store,
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: stub implements the runtime members read by collectWorkspaceCleanupWorkspaces.
-      runtime: runtimeStub as unknown as OrcaRuntimeService,
+      runtime: runtimeStub as unknown as LanyRuntimeService,
       globalRules: rules,
       now,
       worktreeId: worktree.id,
@@ -576,7 +576,7 @@ describe('workspace cleanup linked-PR backfill and merge safety', () => {
       const workspaces = await collectWorkspaceCleanupWorkspaces({
         store,
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: stub implements the runtime members read by collectWorkspaceCleanupWorkspaces.
-        runtime: runtimeStub as unknown as OrcaRuntimeService,
+        runtime: runtimeStub as unknown as LanyRuntimeService,
         globalRules: rules,
         now,
         readPairedFolderChildren: () => Promise.resolve({ complete: true, children: [] })
@@ -710,7 +710,7 @@ describe('workspace cleanup linked-PR backfill and merge safety', () => {
     const workspaces = await collectWorkspaceCleanupWorkspaces({
       store,
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: stub implements the runtime members read by collectWorkspaceCleanupWorkspaces.
-      runtime: runtimeStub as unknown as OrcaRuntimeService,
+      runtime: runtimeStub as unknown as LanyRuntimeService,
       globalRules: rules,
       now,
       readPairedFolderChildren: () => Promise.resolve({ complete: true, children: [] })

@@ -1,6 +1,6 @@
-// Pane, hook-root, hook-port, and HOME guards Lany Agent emits, e.g. [ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ].
+// Pane, hook-root, hook-port, and HOME guards Lany Agent emits, e.g. [ -n "${LANY_PANE_KEY-}${LANY_AGENT_PANE-}" ].
 const POSIX_ENV_GUARD_CLAUSE =
-  /^\[ -(?:n|z) "(?:\$\{(?:ORCA_PANE_KEY|ORCA_AGENT_PANE|ORCA_AGENT_HOOK_ROOT|ORCA_AGENT_HOOK_PORT|HOME)-\})+" \]$/
+  /^\[ -(?:n|z) "(?:\$\{(?:LANY_PANE_KEY|LANY_AGENT_PANE|LANY_AGENT_HOOK_ROOT|LANY_AGENT_HOOK_PORT|HOME)-\})+" \]$/
 const POSIX_SCRIPT_FILE_TEST_PREFIX = /^\[ -[frx] /
 // One `[ ... ]` test; quoted operands are whole tokens, so `]` or ` && ` inside a path stays put.
 const POSIX_TEST_CLAUSE = /^\[ (?:'[^']*'|"[^"]*"|\\.|[^'"\\\]])* \]/
@@ -80,7 +80,7 @@ export function unquoteSinglePosixToken(token: string): string | null {
 }
 
 /** True when every clause is a guard Lany Agent emits: a pane/HOME check or a test of the managed script. */
-export function isOrcaPosixCondition(
+export function isLanyPosixCondition(
   condition: string,
   isManagedScriptPathToken: (token: string) => boolean
 ): boolean {

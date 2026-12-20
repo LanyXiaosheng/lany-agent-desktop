@@ -1,9 +1,9 @@
 import type { AppState } from '@/store/types'
 import { isWslHostRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import {
-  ORCAD_HOST_NEWER_DEFERRAL_CODE,
-  ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
-  ORCAD_UPDATE_WSL_MOVE_RUNNING_CODE
+  LANYD_HOST_NEWER_DEFERRAL_CODE,
+  LANYD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
+  LANYD_UPDATE_WSL_MOVE_RUNNING_CODE
 } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 
 type WslRuntimeUpdateState = Pick<
@@ -30,9 +30,9 @@ export function pendingWslRuntimeUpdateHostIds(
       return (
         isWslHostRuntimeEnvironment(host) &&
         code !== undefined &&
-        code !== ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE &&
-        code !== ORCAD_HOST_NEWER_DEFERRAL_CODE &&
-        code !== ORCAD_UPDATE_WSL_MOVE_RUNNING_CODE
+        code !== LANYD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE &&
+        code !== LANYD_HOST_NEWER_DEFERRAL_CODE &&
+        code !== LANYD_UPDATE_WSL_MOVE_RUNNING_CODE
       )
     })
     .map((host) => host.id)

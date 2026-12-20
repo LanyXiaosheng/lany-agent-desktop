@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { ORCA_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/lany-profiles/lany-cloud-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../shared/lany-profiles/lany-profiles'
+import { LANY_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/lany-profiles/lany-cloud-capabilities'
+import { createDefaultLocalLanyProfile } from '../../shared/lany-profiles/lany-profiles'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
@@ -17,12 +17,12 @@ const identity = {
   email: 'tester@example.test',
   linkedAt: 1
 }
-const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
+const profile = { ...createDefaultLocalLanyProfile(1), cloud: identity }
 
 /** `null` signs out; `undefined` signs in without the flag. */
 async function setFlag(flagValue: boolean | null | undefined): Promise<void> {
   const flags: Record<string, boolean> =
-    typeof flagValue === 'boolean' ? { [ORCA_CLOUD_TELEGRAM_CONNECTOR_FLAG]: flagValue } : {}
+    typeof flagValue === 'boolean' ? { [LANY_CLOUD_TELEGRAM_CONNECTOR_FLAG]: flagValue } : {}
   const session = {
     accessToken: 'access',
     refreshToken: 'refresh',
@@ -30,7 +30,7 @@ async function setFlag(flagValue: boolean | null | undefined): Promise<void> {
     identity,
     capabilities: { flags, refreshedAt: 1 }
   }
-  observeActiveTeamSession('/orca', profile.id, flagValue === null ? undefined : session)
+  observeActiveTeamSession('/lany', profile.id, flagValue === null ? undefined : session)
   await Promise.resolve()
 }
 
@@ -38,17 +38,17 @@ describe('telegram-switch', () => {
   let prevEnv: string | undefined
 
   beforeEach(() => {
-    prevEnv = process.env.ORCA_TELEGRAM_CONNECTOR
-    delete process.env.ORCA_TELEGRAM_CONNECTOR
-    initializeActiveTeamProfile('/orca', profile)
+    prevEnv = process.env.LANY_TELEGRAM_CONNECTOR
+    delete process.env.LANY_TELEGRAM_CONNECTOR
+    initializeActiveTeamProfile('/lany', profile)
   })
 
   afterEach(async () => {
     await setFlag(null)
     if (prevEnv !== undefined) {
-      process.env.ORCA_TELEGRAM_CONNECTOR = prevEnv
+      process.env.LANY_TELEGRAM_CONNECTOR = prevEnv
     } else {
-      delete process.env.ORCA_TELEGRAM_CONNECTOR
+      delete process.env.LANY_TELEGRAM_CONNECTOR
     }
   })
 
@@ -74,13 +74,13 @@ describe('telegram-switch', () => {
     }
   })
 
-  it('keeps local ORCA_TELEGRAM_CONNECTOR=0/false opt-out off even when signed out or cloud flag is true', async () => {
+  it('keeps local LANY_TELEGRAM_CONNECTOR=0/false opt-out off even when signed out or cloud flag is true', async () => {
     await setFlag(null)
-    expect(isTelegramConnectorEnabled({ ORCA_TELEGRAM_CONNECTOR: '0' })).toBe(false)
-    expect(isTelegramConnectorEnabled({ ORCA_TELEGRAM_CONNECTOR: 'false' })).toBe(false)
+    expect(isTelegramConnectorEnabled({ LANY_TELEGRAM_CONNECTOR: '0' })).toBe(false)
+    expect(isTelegramConnectorEnabled({ LANY_TELEGRAM_CONNECTOR: 'false' })).toBe(false)
     await setFlag(true)
-    expect(isTelegramConnectorEnabled({ ORCA_TELEGRAM_CONNECTOR: '0' })).toBe(false)
-    expect(isTelegramConnectorEnabled({ ORCA_TELEGRAM_CONNECTOR: ' FALSE ' })).toBe(false)
-    expect(isTelegramConnectorEnabled({ ORCA_TELEGRAM_CONNECTOR: '1' })).toBe(true)
+    expect(isTelegramConnectorEnabled({ LANY_TELEGRAM_CONNECTOR: '0' })).toBe(false)
+    expect(isTelegramConnectorEnabled({ LANY_TELEGRAM_CONNECTOR: ' FALSE ' })).toBe(false)
+    expect(isTelegramConnectorEnabled({ LANY_TELEGRAM_CONNECTOR: '1' })).toBe(true)
   })
 })

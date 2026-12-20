@@ -6,8 +6,8 @@ import type { ConnectorAskerPlaceKind } from '../connectors/connector-cloud-cont
 /** A person a request is for; `workspaceId` is null when Lany Agent doesn't know which workspace they asked in. */
 export type BotRequestPerson = {
   kind: 'person'
-  /** `orca`: a teammate the owner shared the bot with, by their Lany Agent account id. */
-  source: ConnectorSource | 'orca'
+  /** `lany`: a teammate the owner shared the bot with, by their Lany Agent account id. */
+  source: ConnectorSource | 'lany'
   userId: string
   name?: string
   workspaceId: string | null
@@ -38,7 +38,7 @@ export function actsForOwner(askers: readonly BotRequestAsker[]): boolean {
  *  agent's Chats. Unrecorded is the host's own. */
 export function opensHostTab(askers: readonly BotRequestAsker[] | undefined): boolean {
   const teammate = (asker: BotRequestAsker) =>
-    asker.kind === 'person' && asker.source === 'orca' && asker.role !== 'owner'
+    asker.kind === 'person' && asker.source === 'lany' && asker.role !== 'owner'
   return !askers?.length || !askers.every(teammate)
 }
 
@@ -50,7 +50,7 @@ export function shareOwnsChat(askers: readonly BotRequestAsker[], accountId: str
     askers.every(
       (asker) =>
         asker.kind === 'person' &&
-        ((asker.source === 'orca' && asker.userId === accountId) ||
+        ((asker.source === 'lany' && asker.userId === accountId) ||
           (asker.source === 'slack' && asker.viaAccount === accountId))
     )
   )
@@ -63,7 +63,7 @@ export function soleTeammateOfActsFor(askers: readonly BotRequestAsker[]): strin
   if (first?.kind !== 'person' || first.role === 'owner') {
     return null
   }
-  const account = first.source === 'orca' ? first.userId : first.viaAccount
+  const account = first.source === 'lany' ? first.userId : first.viaAccount
   return account && shareOwnsChat(askers, account) ? account : null
 }
 
@@ -96,7 +96,7 @@ export function distinctAskers(askers: readonly BotRequestAsker[]): BotRequestAs
   })
 }
 
-/** What started an automation run, as the host recorded it ("Slack message from Carol in #orca"):
+/** What started an automation run, as the host recorded it ("Slack message from Carol in #lany"):
  *  the event's source and kind, who did it and where. Never whom it acts for. */
 export type AutomationTriggeredBy = {
   source: string

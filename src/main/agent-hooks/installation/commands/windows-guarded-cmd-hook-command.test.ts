@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { runProcessSync } from '@orca/process-host'
+import { runProcessSync } from '@lany/process-host'
 import {
   buildWindowsGuardedCmdHookCommand,
   parseWindowsGuardedCmdHookCommand,
@@ -179,7 +179,7 @@ describe('Windows guarded cmd.exe batch hook command', () => {
   it.skipIf(process.platform !== 'win32')(
     'exits 0 with expected fallback when missing and executes the wrapper when present under real cmd.exe',
     () => {
-      const dir = mkdtempSync(join(tmpdir(), 'orca-guarded-cmd-'))
+      const dir = mkdtempSync(join(tmpdir(), 'lany-guarded-cmd-'))
       try {
         const hooksDir = join(dir, '.lany', 'agent-hooks')
         const preToolPath = join(hooksDir, 'antigravity-pre-tool-use.cmd')

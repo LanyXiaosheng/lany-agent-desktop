@@ -42,14 +42,14 @@ export function conversationMailReadAudience(
   link: Pick<ExternalConversationLink, 'source' | 'externalId' | 'sessionId' | 'bot'> | undefined,
   ownedByConversation: boolean,
   opener: AgentJournalRenderItem | null
-): 'conversation' | 'orca' | null {
+): 'conversation' | 'lany' | null {
   if (!link) {
     return null
   }
   if (ownedByConversation || promptRaisedBy(link, opener) === 'conversation') {
     return 'conversation'
   }
-  return link.bot?.kind === 'bot-chat' ? null : 'orca'
+  return link.bot?.kind === 'bot-chat' ? null : 'lany'
 }
 
 /** A chat's turn is its lead's; background work alone is no turn. */

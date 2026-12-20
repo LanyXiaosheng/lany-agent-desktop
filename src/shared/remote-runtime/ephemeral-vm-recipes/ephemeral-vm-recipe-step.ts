@@ -1,6 +1,6 @@
 import type {
-  OrcaVmRecipe,
-  OrcaVmRecipeLifecycleMode
+  LanyVmRecipe,
+  LanyVmRecipeLifecycleMode
 } from '../../workspace-setup/lany-yaml-hook-types'
 import type {
   EphemeralVmRecipeContext,
@@ -30,7 +30,7 @@ type RecipeStepArgs = Pick<
 
 export function runRecipeStep(
   args: RecipeStepArgs,
-  mode: OrcaVmRecipeLifecycleMode,
+  mode: LanyVmRecipeLifecycleMode,
   command: string,
   context: EphemeralVmRecipeContext,
   stdin?: string
@@ -55,7 +55,7 @@ export function runRecipeStep(
 }
 
 export function getRecipeStepFailure(
-  recipe: OrcaVmRecipe,
+  recipe: LanyVmRecipe,
   mode: 'create' | 'suspend' | 'resume',
   result: ProcessRunResult
 ): EphemeralVmFailure | null {

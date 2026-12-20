@@ -1,5 +1,5 @@
 import type { RpcRequest } from '../../core'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import type { MessageType } from '../../../orchestration/db/orchestration-records'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { refuseReplayOnly } from '../../../orchestration/db/mutation-receipts/replay-only-request'
@@ -15,7 +15,7 @@ import {
 } from './orchestration-legacy-operation'
 
 export async function handleLegacyLifecycleSend(args: {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   authority: LegacyCompatibilityAuthority
   request: RpcRequest
   params: LegacySendParams

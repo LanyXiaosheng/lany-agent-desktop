@@ -1,29 +1,29 @@
 import { randomUUID } from 'node:crypto'
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
-import { orcadStandaloneExecutable } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
+import { lanydStandaloneExecutable } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
 import { pinnedNodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
-import { ensureRemoteOrcadNodeRuntime } from './lanyd-remote-node-runtime'
+import { ensureRemoteLanydNodeRuntime } from './lanyd-remote-node-runtime'
 import { recordedRemoteNodeRuntimeProbeCommand } from './lanyd-remote-node-runtime-recorded-probe'
 import {
   isSshCommandExitError,
   isUnconfirmedSshCommandTermination
 } from '../../ssh/remote-exec/remote-exec-command'
-import type { OrcadHostTransport } from './lanyd-host-transport'
-import { ORCAD_INSTALL_MODEL, ORCAD_STANDALONE_INSTALL_MODEL } from './remote-install-model'
+import type { LanydHostTransport } from './lanyd-host-transport'
+import { LANYD_INSTALL_MODEL, LANYD_STANDALONE_INSTALL_MODEL } from './remote-install-model'
 import type { InstallLockWait } from './remote-install-lock'
 import { INSTALL_LOCK_FENCE_EXIT_CODE } from './remote-install-lock-holder-commands'
 import { LOCAL_INSTALL_OWNER_PREFIX } from './remote-install-local-gate'
 import type { InstallLockHolder } from './remote-install-lock-holder'
 import { holdInstallLock } from './lanyd-wsl-install-lock'
-import { ORCAD_FENCE_OWNER_FILENAME } from '../activation/lanyd-activation-fence-scope'
-import { forgetHeldOrcadFence, rememberHeldOrcadFence } from '../activation/lanyd-held-fence-tokens'
+import { LANYD_FENCE_OWNER_FILENAME } from '../activation/lanyd-activation-fence-scope'
+import { forgetHeldLanydFence, rememberHeldLanydFence } from '../activation/lanyd-held-fence-tokens'
 import { exitedOwnLockProof } from '../activation/lanyd-exited-own-lock'
-import { orcadWindowsBaseDir } from './lanyd-remote-windows-node'
+import { lanydWindowsBaseDir } from './lanyd-remote-windows-node'
 import {
-  OrcadInstallHolderLostError,
-  OrcadInstallTakenOverError,
-  publishRemoteOrcadInstall
+  LanydInstallHolderLostError,
+  LanydInstallTakenOverError,
+  publishRemoteLanydInstall
 } from './lanyd-remote-stage-install'
 import {
   acquireInstallLockOrReuse,
@@ -31,26 +31,26 @@ import {
   checkCompleteSlotReuseBeforeLock,
   releaseInstallLockAfterAttempt,
   sweepLockedReusedSlotInstall,
-  type InstallOrcadBundleOptions
+  type InstallLanydBundleOptions
 } from './lanyd-remote-stage-reuse'
-export { OrcadInstallHolderLostError, OrcadInstallTakenOverError }
+export { LanydInstallHolderLostError, LanydInstallTakenOverError }
 import {
   fenceLocalInstall,
-  publishLocalOrcadInstall,
+  publishLocalLanydInstall,
   referenceLocalNodeRuntime
 } from './lanyd-local-install'
 import { combineInstallSignals } from './remote-install-transport'
 import { isRemoteInstallComplete } from './remote-versioned-install'
 
-export async function installOrcadBundle(
-  options: InstallOrcadBundleOptions,
+export async function installLanydBundle(
+  options: InstallLanydBundleOptions,
   fullVersion: string,
   remoteDir: string
 ): Promise<'uploaded' | 'reused'> {
   const cleanupConn = options.conn.cleanupTransport
   const operationSignal = combineInstallSignals(options.conn.operationSignal, options.signal)
   const isStandaloneSlot = await access(
-    join(options.localOrcadDir, orcadStandaloneExecutable(options.target))
+    join(options.localLanydDir, lanydStandaloneExecutable(options.target))
   ).then(
     () => true,
     () => false
@@ -70,7 +70,7 @@ export async function installOrcadBundle(
       ? (options.expectedNodeSha256 ?? pinnedNodeRuntimeAsset(options.target).executableSha256)
       : undefined
   const ensureNode = () =>
-    ensureRemoteOrcadNodeRuntime({
+    ensureRemoteLanydNodeRuntime({
       conn: options.conn,
       host: options.host,
       slotDir: remoteDir,
@@ -92,7 +92,7 @@ export async function installOrcadBundle(
     await ensureNode()
     nodeEnsured = true
   }
-  const slotModel = isStandaloneSlot ? ORCAD_STANDALONE_INSTALL_MODEL : ORCAD_INSTALL_MODEL
+  const slotModel = isStandaloneSlot ? LANYD_STANDALONE_INSTALL_MODEL : LANYD_INSTALL_MODEL
   const requiredArtifacts = options.requiredArtifacts
   const installModel = requiredArtifacts
     ? { ...slotModel, requiredArtifacts: () => [...requiredArtifacts] }
@@ -116,15 +116,15 @@ export async function installOrcadBundle(
   }
   // Persist the token so a relaunch can prove ownership of an interrupted upload lock.
   const token = `${cleanupConn ? LOCAL_INSTALL_OWNER_PREFIX : ''}${randomUUID()}`
-  const owner = { fileName: ORCAD_FENCE_OWNER_FILENAME, token }
-  rememberHeldOrcadFence(token)
+  const owner = { fileName: LANYD_FENCE_OWNER_FILENAME, token }
+  rememberHeldLanydFence(token)
   let waited = false
   const lockOptions = {
     signal: operationSignal,
     owner,
     // SFTP uploads and chmod leave no host workload after this client exits.
     exitedOwner: exitedOwnLockProof(options, {
-      baseDir: orcadWindowsBaseDir(options.host, remoteDir),
+      baseDir: lanydWindowsBaseDir(options.host, remoteDir),
       guardsStateMutation: false
     }),
     // SSH keeps its bounded wait: a slow live upload elsewhere never refreshes the lock's age.
@@ -142,7 +142,7 @@ export async function installOrcadBundle(
   // A lost remote acquisition reply can still leave a lock with our token.
   let preserveInstallLock = !cleanupConn
   let holder: InstallLockHolder | null = null
-  let conn: OrcadHostTransport = options.conn
+  let conn: LanydHostTransport = options.conn
   let signal = operationSignal
   let releaseGate: string | undefined
   let holderLost: AbortSignal | undefined
@@ -184,7 +184,7 @@ export async function installOrcadBundle(
         ownerConn: conn,
         host: options.host,
         slot: remoteDir,
-        source: options.localOrcadDir,
+        source: options.localLanydDir,
         target: options.target,
         sha256: localNodeDigest,
         requireSourceMarker: options.expectedNodeSha256 !== undefined,
@@ -219,10 +219,10 @@ export async function installOrcadBundle(
       nodeEnsured = true
     }
     if (localFence) {
-      await publishLocalOrcadInstall({
+      await publishLocalLanydInstall({
         conn,
         host: options.host,
-        source: options.localOrcadDir,
+        source: options.localLanydDir,
         slot: remoteDir,
         target: options.target,
         model: installModel,
@@ -235,10 +235,10 @@ export async function installOrcadBundle(
       return 'uploaded'
     }
     remotePosixStaged = options.host.os !== 'win32'
-    await publishRemoteOrcadInstall({
+    await publishRemoteLanydInstall({
       conn,
       host: options.host,
-      localOrcadDir: options.localOrcadDir,
+      localLanydDir: options.localLanydDir,
       remoteDir,
       target: options.target,
       installModel,
@@ -260,7 +260,7 @@ export async function installOrcadBundle(
       error.exitCode === INSTALL_LOCK_FENCE_EXIT_CODE
     ) {
       takenOver = true
-      throw new OrcadInstallTakenOverError(error)
+      throw new LanydInstallTakenOverError(error)
     }
     if (
       reuseOnlySweep &&
@@ -279,7 +279,7 @@ export async function installOrcadBundle(
       !options.signal?.aborted &&
       (error === holderLost.reason || (error instanceof Error && error.name === 'AbortError'))
     ) {
-      throw new OrcadInstallHolderLostError(error)
+      throw new LanydInstallHolderLostError(error)
     }
     throw error
   } finally {
@@ -298,7 +298,7 @@ export async function installOrcadBundle(
           promotionStarted
         })
       ) {
-        forgetHeldOrcadFence(token)
+        forgetHeldLanydFence(token)
       }
     } finally {
       // A lock left behind is reclaimable once its last fenced command ends.

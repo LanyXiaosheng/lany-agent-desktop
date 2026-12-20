@@ -1,10 +1,10 @@
-import type { OrcaRuntimeService } from '../../lany-runtime'
+import type { LanyRuntimeService } from '../../lany-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import type { FederationEffect } from './federation-effects'
 import type { WorkerSetupReceipt } from '../../rpc/methods/orchestration/worker/start/placement/worker-placement-topology'
 
 export function prepareFederatedAttachmentAuthority(args: {
-  runtime: OrcaRuntimeService
+  runtime: LanyRuntimeService
   db: OrchestrationDb
   dispatchId: string
   terminalHandle: string

@@ -609,7 +609,7 @@ describe('TelegramBridge', () => {
     expect(onRetryAfter).toHaveBeenCalledWith(15_000)
   })
 
-  it('masks raisedBy=orca prompts in groups, lets invited members approve, refuses strangers, and delivers scheduled replies', async () => {
+  it('masks raisedBy=lany prompts in groups, lets invited members approve, refuses strangers, and delivers scheduled replies', async () => {
     const { fake, stateStore, client, bot, router } = await createHarness()
     bot.members = [
       { id: '600001', name: 'Sam Rivera', source: 'telegram', workspaceId: '100001001' }
@@ -645,10 +645,10 @@ describe('TelegramBridge', () => {
       paneKey: 'pane-1',
       prompt: {
         kind: 'approval',
-        promptId: 'prompt-orca',
+        promptId: 'prompt-lany',
         tool: 'bash',
         summary: 'SECRET_TOKEN_CMD',
-        raisedBy: 'orca',
+        raisedBy: 'lany',
         options: [{ id: 'allow', label: 'PRIVATE_PROJECT_NAME' }]
       }
     })

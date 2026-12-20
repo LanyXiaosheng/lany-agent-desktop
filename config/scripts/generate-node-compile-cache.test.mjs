@@ -107,7 +107,7 @@ describe('generate-node-compile-cache', () => {
   })
 
   it('removes a stale cache when the target cannot be run on the build host', async () => {
-    const root = makeTempDir('orca-cache-darwin-')
+    const root = makeTempDir('lany-cache-darwin-')
     const resourcesDir = join(root, 'Lany Agent.app', 'Contents', 'Resources')
     const staleTag = join(resourcesDir, 'node-compile-cache', 'v24.23.0-arm64-540de6a9')
     mkdirSync(staleTag, { recursive: true })
@@ -118,7 +118,7 @@ describe('generate-node-compile-cache', () => {
       resourcesDir,
       platform: 'darwin',
       arch: 'universal',
-      productFilename: 'Orca'
+      productFilename: 'Lany'
     })
 
     expect(result).toEqual({ skipped: true })
@@ -128,7 +128,7 @@ describe('generate-node-compile-cache', () => {
   it.skipIf(process.platform === 'win32')(
     'normalizes Linux cache entries to 0755/0644 so non-root fpm succeeds and root-owned deb/rpm caches are world-readable',
     () => {
-      const root = makeTempDir('orca-cache-linux-modes-')
+      const root = makeTempDir('lany-cache-linux-modes-')
       const cacheDir = join(root, 'node-compile-cache')
       const tagDir = join(cacheDir, 'v24.23.0-x64-540de6a9')
       const entryFile = join(tagDir, 'deadbeef')
@@ -152,7 +152,7 @@ describe('generate-node-compile-cache', () => {
   it.skipIf(process.platform !== 'linux')(
     'escalates SIGKILL to process group and settles when leader exits on SIGTERM while grandchild holds stdout',
     async () => {
-      const root = makeTempDir('orca-cache-grandchild-')
+      const root = makeTempDir('lany-cache-grandchild-')
       const resourcesDir = join(root, 'resources')
       mkdirSync(resourcesDir, { recursive: true })
       const grandchildPidFile = join(root, 'grandchild.pid')
@@ -187,7 +187,7 @@ setInterval(() => {}, 1000)
           resourcesDir,
           platform: 'linux',
           arch: process.arch,
-          productFilename: 'Orca',
+          productFilename: 'Lany',
           executableName: 'lany-ide',
           timeoutMs: 1_200,
           killEscalationMs: 250
@@ -205,7 +205,7 @@ setInterval(() => {}, 1000)
   it.skipIf(process.platform !== 'linux')(
     'terminates a closed-stdio grandchild that ignores SIGTERM when the leader exits on timeout',
     async () => {
-      const root = makeTempDir('orca-cache-closed-stdio-gc-')
+      const root = makeTempDir('lany-cache-closed-stdio-gc-')
       const resourcesDir = join(root, 'resources')
       mkdirSync(resourcesDir, { recursive: true })
       const grandchildPidFile = join(root, 'grandchild.pid')
@@ -233,7 +233,7 @@ setInterval(() => {}, 1000)
           resourcesDir,
           platform: 'linux',
           arch: process.arch,
-          productFilename: 'Orca',
+          productFilename: 'Lany',
           executableName: 'lany-ide',
           timeoutMs: 1_200,
           killEscalationMs: 250
@@ -248,7 +248,7 @@ setInterval(() => {}, 1000)
   it.skipIf(process.platform !== 'linux')(
     'kills detached generator and removes partial cache when the parent build process receives SIGTERM',
     async () => {
-      const root = makeTempDir('orca-cache-parent-sigterm-')
+      const root = makeTempDir('lany-cache-parent-sigterm-')
       const resourcesDir = join(root, 'resources')
       mkdirSync(resourcesDir, { recursive: true })
       const childPidFile = join(root, 'child.pid')
@@ -277,7 +277,7 @@ generateNodeCompileCache({
   resourcesDir: ${JSON.stringify(resourcesDir)},
   platform: 'linux',
   arch: process.arch,
-  productFilename: 'Orca',
+  productFilename: 'Lany',
   executableName: 'lany-ide',
   timeoutMs: 30000
 }).catch(() => process.exit(1))`

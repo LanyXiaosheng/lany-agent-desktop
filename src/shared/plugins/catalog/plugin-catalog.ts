@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
 import { pluginCatalogReleaseSchema, type PluginCatalogRelease } from './plugin-catalog-release'
-import { satisfiesOrcaEngineRange } from '../manifest/plugin-manifest-engine-range'
+import { satisfiesLanyEngineRange } from '../manifest/plugin-manifest-engine-range'
 import {
   catalogV2GitSourceSchema,
   marketplaceCategorySchema,
@@ -86,7 +86,7 @@ export const pluginCatalogEntrySchema = lazyZodSchema(() =>
         )
         .meta({
           ...pluginFieldDoc(
-            `Installable releases, newest first. Lany Agent installs the first one whose \`minimumOrca\` it meets, so keep older releases listed when you raise \`engines.lany\`. At most ${PLUGIN_CATALOG_RELEASE_LIMIT}.`,
+            `Installable releases, newest first. Lany Agent installs the first one whose \`minimumLany\` it meets, so keep older releases listed when you raise \`engines.lany\`. At most ${PLUGIN_CATALOG_RELEASE_LIMIT}.`,
             NEXT
           ),
           minItems: 1,
@@ -179,12 +179,12 @@ export function selectPluginCatalogRelease(
   hostVersion: string
 ): PluginCatalogRelease | undefined {
   const installable = releases.find((release) =>
-    satisfiesOrcaEngineRange(hostVersion, `>=${release.minimumOrca}`)
+    satisfiesLanyEngineRange(hostVersion, `>=${release.minimumLany}`)
   )
   if (installable) {
     return installable
   }
   return [...releases].sort((a, b) =>
-    satisfiesOrcaEngineRange(a.minimumOrca, `>=${b.minimumOrca}`) ? 1 : -1
+    satisfiesLanyEngineRange(a.minimumLany, `>=${b.minimumLany}`) ? 1 : -1
   )[0]
 }

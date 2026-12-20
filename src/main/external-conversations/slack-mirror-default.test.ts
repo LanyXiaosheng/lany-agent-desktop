@@ -37,7 +37,7 @@ function mirrorWith(
   const mirror = new SlackMirror({
     store,
     cloud: () => null,
-    orcaName: () => '',
+    lanyName: () => '',
     botSetting: () => botSetting,
     readMessage: async () => null,
     emitTurnEnd: () => true,

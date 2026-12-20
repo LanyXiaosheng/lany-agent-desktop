@@ -1,6 +1,6 @@
 /** Use kernel boot ID and /proc start ticks for distro/process identity; wall-clock jumps after host sleep can misidentify live processes (microsoft/WSL#4179/#10006). */
-import type { OrcadProcessIncarnation } from '../../lanyd/instance-lock/lanyd-process-start-time'
-import type { OrcadHostTransport } from '../../managed-server/install/lanyd-host-transport'
+import type { LanydProcessIncarnation } from '../../lanyd/instance-lock/lanyd-process-start-time'
+import type { LanydHostTransport } from '../../managed-server/install/lanyd-host-transport'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 
 export type WslGuestIdentity = {
@@ -10,13 +10,13 @@ export type WslGuestIdentity = {
   lanyd: string | null
 }
 
-const SECTION = '--orca-identity--'
+const SECTION = '--lany-identity--'
 const IDENTITY_TIMEOUT_MS = 10_000
 
 /** One exec, so a classification never mixes two distro incarnations. */
-export function wslGuestIdentityCommand(orcadPid: number | null): string {
+export function wslGuestIdentityCommand(lanydPid: number | null): string {
   return wslGuestIdentityShellCommand(
-    orcadPid !== null && Number.isSafeInteger(orcadPid) && orcadPid > 0 ? String(orcadPid) : null
+    lanydPid !== null && Number.isSafeInteger(lanydPid) && lanydPid > 0 ? String(lanydPid) : null
   )
 }
 
@@ -59,19 +59,19 @@ export function parseWslGuestIdentity(output: string): WslGuestIdentity | null {
   if (!/^[0-9a-f-]{36}$/i.test(bootId) || !initTicks) {
     return null
   }
-  const orcadStat = sections[2].trim()
-  const orcadPid = orcadStat ? procStatPid(orcadStat) : null
-  const orcadTicks = orcadStat ? procStatStartTicks(orcadStat) : null
+  const lanydStat = sections[2].trim()
+  const lanydPid = lanydStat ? procStatPid(lanydStat) : null
+  const lanydTicks = lanydStat ? procStatStartTicks(lanydStat) : null
   return {
     distroInstance: `${bootId.toLowerCase()}:${initTicks}`,
-    lanyd: orcadPid && orcadTicks ? `${orcadPid}:${orcadTicks}` : null
+    lanyd: lanydPid && lanydTicks ? `${lanydPid}:${lanydTicks}` : null
   }
 }
 
 /** The asked-for PID's identity in the form lanyd's instance lock records; null when it is gone. */
-export function wslGuestOrcadIncarnation(
+export function wslGuestLanydIncarnation(
   identity: WslGuestIdentity
-): OrcadProcessIncarnation | null {
+): LanydProcessIncarnation | null {
   const linuxStartTicks = identity.lanyd?.split(':')[1]
   const bootId = identity.distroInstance.split(':')[0]
   return linuxStartTicks && bootId ? { linuxStartTicks, bootId } : null
@@ -79,12 +79,12 @@ export function wslGuestOrcadIncarnation(
 
 /** null when the guest could not answer: that is unverifiable, never evidence of an exit. */
 export async function readWslGuestIdentity(
-  conn: OrcadHostTransport,
-  orcadPid: number | null
+  conn: LanydHostTransport,
+  lanydPid: number | null
 ): Promise<WslGuestIdentity | null> {
   try {
     return parseWslGuestIdentity(
-      await execCommand(conn, wslGuestIdentityCommand(orcadPid), {
+      await execCommand(conn, wslGuestIdentityCommand(lanydPid), {
         timeoutMs: IDENTITY_TIMEOUT_MS
       })
     )

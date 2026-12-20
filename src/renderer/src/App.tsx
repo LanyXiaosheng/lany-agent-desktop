@@ -100,10 +100,10 @@ function App(): React.JSX.Element {
     (settings) => supportsLinuxTilingWindowMode && settings?.linuxTilingWindowMode === true
   )
   const managedAuthBlocked = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) =>
-      isManagedAuthBlocked(orcaProfileAuthStatus) ||
-      (window.api.orcaProfiles?.initialManagedDevice === true && orcaProfileAuthStatus === null)
+    'lanyProfileAuthStatus',
+    (lanyProfileAuthStatus) =>
+      isManagedAuthBlocked(lanyProfileAuthStatus) ||
+      (window.api.lanyProfiles?.initialManagedDevice === true && lanyProfileAuthStatus === null)
   )
   const nativeControls = useWindowControlsOverlay()
   // A native overlay was fixed at window creation; tiling's close-only chrome applies to frameless windows only.

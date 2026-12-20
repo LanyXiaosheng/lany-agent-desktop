@@ -3,7 +3,7 @@ import type {
   PluginMarketplaceHostListing,
   PluginMarketplaceHostSourceState
 } from '../../../../../preload/api/plugins/plugin-host-api'
-import { satisfiesOrcaEngineRange } from '../../../../../shared/plugins/manifest/plugin-manifest'
+import { satisfiesLanyEngineRange } from '../../../../../shared/plugins/manifest/plugin-manifest'
 import {
   pluginCatalogReleaseTypes,
   type PluginCatalogType
@@ -33,7 +33,7 @@ export type PluginListEntry = {
   /** What the catalog says this release contributes; empty when unknown. */
   types: readonly PluginCatalogType[]
   /** Oldest Lany Agent the catalog release supports, e.g. "1.6.0". */
-  minimumOrca: string | null
+  minimumLany: string | null
   /** A newer catalog version than the installed one that this Lany Agent can run, if any. */
   updateVersion: string | null
   /** Catalog release to reinstall over an installed copy that can't load: same version, other bytes. */
@@ -115,26 +115,26 @@ function catalogVersion(listing: PluginMarketplaceHostListing): string | null {
 }
 
 /** The minimum Lany Agent a release needs when this Lany Agent is older; null when it runs or either is unknown. */
-export function needsNewerOrca(
-  minimumOrca: string | null | undefined,
-  orcaVersion: string | null
+export function needsNewerLany(
+  minimumLany: string | null | undefined,
+  lanyVersion: string | null
 ): string | null {
-  return minimumOrca && orcaVersion && !satisfiesOrcaEngineRange(orcaVersion, `>=${minimumOrca}`)
-    ? minimumOrca
+  return minimumLany && lanyVersion && !satisfiesLanyEngineRange(lanyVersion, `>=${minimumLany}`)
+    ? minimumLany
     : null
 }
 
 function newerCatalogVersion(
   plugin: PluginHostListEntry,
   listing: PluginMarketplaceHostListing | null,
-  orcaVersion: string | null
+  lanyVersion: string | null
 ): string | null {
   const version = listing ? catalogVersion(listing) : null
   if (!version || plugin.source?.kind !== 'marketplace') {
     return null
   }
   // Why: an update this Lany Agent can't run isn't one to offer; Lany Agent itself needs updating first.
-  if (needsNewerOrca(listing?.release?.minimumOrca, orcaVersion)) {
+  if (needsNewerLany(listing?.release?.minimumLany, lanyVersion)) {
     return null
   }
   return compareAppVersions(version, plugin.version) > 0 ? version : null
@@ -143,14 +143,14 @@ function newerCatalogVersion(
 function reinstallCatalogVersion(
   plugin: PluginHostListEntry,
   listing: PluginMarketplaceHostListing | null,
-  orcaVersion: string | null
+  lanyVersion: string | null
 ): string | null {
   const release = listing?.release
   if (plugin.status !== 'invalid' || plugin.source?.kind !== 'marketplace' || !release) {
     return null
   }
   // Why bytes, not version: reinstalling the same bytes would fail the same way.
-  return needsNewerOrca(release.minimumOrca, orcaVersion) ||
+  return needsNewerLany(release.minimumLany, lanyVersion) ||
     release.contentHash === plugin.source.contentHash
     ? null
     : release.version
@@ -161,15 +161,15 @@ export function pluginListEntryFromInstalled(
   listing: PluginMarketplaceHostListing | null = null,
   {
     catalogIds = [],
-    orcaVersion = null,
+    lanyVersion = null,
     autoUpdates = null
   }: {
     catalogIds?: readonly string[]
-    orcaVersion?: string | null
+    lanyVersion?: string | null
     autoUpdates?: PluginAutoUpdateState | null
   } = {}
 ): PluginListEntry {
-  const updateVersion = newerCatalogVersion(plugin, listing, orcaVersion)
+  const updateVersion = newerCatalogVersion(plugin, listing, lanyVersion)
   return {
     pluginKey: plugin.pluginKey,
     name: sanitizePluginDisplayText(plugin.name) || pluginDisplayNameFromKey(plugin.pluginKey),
@@ -179,9 +179,9 @@ export function pluginListEntryFromInstalled(
     official: plugin.official,
     categories: listing?.categories ?? [],
     types: listing?.release ? pluginCatalogReleaseTypes(listing.release) : (plugin.types ?? []),
-    minimumOrca: listing?.release?.minimumOrca ?? null,
+    minimumLany: listing?.release?.minimumLany ?? null,
     updateVersion,
-    reinstallVersion: updateVersion ? null : reinstallCatalogVersion(plugin, listing, orcaVersion),
+    reinstallVersion: updateVersion ? null : reinstallCatalogVersion(plugin, listing, lanyVersion),
     catalogIds,
     updatable: plugin.source?.kind === 'marketplace' && listing !== null,
     autoUpdate: entryAutoUpdate(plugin, updateVersion, autoUpdates),
@@ -211,7 +211,7 @@ export function pluginListEntryFromListing(
     official: listing.official,
     categories: listing.categories,
     types: listing.release ? pluginCatalogReleaseTypes(listing.release) : [],
-    minimumOrca: listing.release?.minimumOrca ?? null,
+    minimumLany: listing.release?.minimumLany ?? null,
     updateVersion: null,
     catalogIds,
     updatable: false,
@@ -238,11 +238,11 @@ export function buildPluginListEntries(
   listings: readonly PluginMarketplaceHostListing[],
   {
     sources = [],
-    orcaVersion = null,
+    lanyVersion = null,
     autoUpdates = null
   }: {
     sources?: readonly PluginMarketplaceHostSourceState[]
-    orcaVersion?: string | null
+    lanyVersion?: string | null
     autoUpdates?: PluginAutoUpdateState | null
   } = {},
   t?: Translate
@@ -268,7 +268,7 @@ export function buildPluginListEntries(
         )
         const entry = pluginListEntryFromInstalled(plugin, listing, {
           catalogIds: catalogIdsOf(plugin.pluginKey),
-          orcaVersion,
+          lanyVersion,
           autoUpdates
         })
         const own = ownCatalog && plugin.source?.marketplace ? listing : null

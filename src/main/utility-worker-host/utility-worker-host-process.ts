@@ -1,4 +1,4 @@
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 import { dirname } from 'node:path'
 import process from 'node:process'
 import { utilityProcess, type MessagePortMain, type UtilityProcess } from 'electron'
@@ -8,7 +8,7 @@ import {
   resolveDesktopBunAotRuntimePath
 } from '../../shared/runtime/desktop-bun-aot-runtime'
 import { deleteEnvKeys } from '../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../shared/runtime/lanyd-internal-child'
+import { buildLanyInternalChildArgs } from '../../shared/runtime/lanyd-internal-child'
 import { createBackendParentIpcBridge } from '../backend/backend-ipc-port'
 import { withInheritedWorkerCompileCacheEnv } from '../worker-threads/worker-compile-cache-env'
 import type { HostedWorker } from './hosted-worker'
@@ -105,7 +105,7 @@ export function spawnUtilityWorkerHostProcess(
     const bridge = createBackendParentIpcBridge(
       spawnProcess({
         program: desktopAotRuntime,
-        args: buildOrcaInternalChildArgs('utility-worker-host-entry'),
+        args: buildLanyInternalChildArgs('utility-worker-host-entry'),
         cwd: dirname(desktopAotRuntime),
         stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
         env

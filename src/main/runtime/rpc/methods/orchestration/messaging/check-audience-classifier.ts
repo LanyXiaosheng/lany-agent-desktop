@@ -1,4 +1,4 @@
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import {
   structuredMailBatchSource,
@@ -9,7 +9,7 @@ import { runtimeChatHost } from '../../../../../external-conversations/external-
 import { isConversationReport } from '../../../../../external-conversations/external-conversation-turn-opener'
 import { conversationMailReadAudience } from '../../../../../external-conversations/external-conversation-turn-state'
 
-export type CheckMailAudience = 'conversation' | 'orca'
+export type CheckMailAudience = 'conversation' | 'lany'
 
 export type AudienceMetaRow = MailSourceMessage & { sequence: number }
 
@@ -20,7 +20,7 @@ export const AUDIENCE_META_COLUMNS =
 /** Audience scope for unread mail checks from a chat bound to an external conversation; null when
  *  no audience split applies (unbound chats, terminal agents, or a bot's shared Chat in a Lany Agent turn). */
 export function resolveCheckMailAudience(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   sessionId: string | undefined
 ): CheckMailAudience | null {
   if (!sessionId) {
@@ -42,7 +42,7 @@ export function classifyAudienceBatch(args: {
   db: OrchestrationDb
   mailboxHandle: string
   sessionId: string
-  senderSnapshot: ReturnType<OrcaRuntimeService['orchestrationSenderNames']['snapshotReader']>
+  senderSnapshot: ReturnType<LanyRuntimeService['orchestrationSenderNames']['snapshotReader']>
   provenanceCache: StructuredMailProvenanceCache
   messages: readonly MailSourceMessage[]
 }): Map<string, boolean> {

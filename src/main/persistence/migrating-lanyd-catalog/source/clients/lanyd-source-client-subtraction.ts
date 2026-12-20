@@ -1,35 +1,35 @@
 import {
-  type OrcadMigrationManifest,
-  serializeOrcadMigrationValue
+  type LanydMigrationManifest,
+  serializeLanydMigrationValue
 } from '../../../../../shared/lanyd-migration/lanyd-migration-manifest'
-import { requireOrcadMigrationSshSource } from '../../../../../shared/lanyd-migration/lanyd-migration-source-kind'
+import { requireLanydMigrationSshSource } from '../../../../../shared/lanyd-migration/lanyd-migration-source-kind'
 import { parsePersistedAutomationHostFilter } from '../../../../../shared/automations/ownership/automation-host-filter'
 import { hostStableKey } from '../../../../../shared/automations/ownership/automation-owner-key'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { composeWorktreeHostIdentity } from '../../../../../shared/worktree/host-qualified-identity'
-import type { OrcadMigrationClientStatePayload } from '../../../../../shared/lanyd-migration/lanyd-migration-client-state'
+import type { LanydMigrationClientStatePayload } from '../../../../../shared/lanyd-migration/lanyd-migration-client-state'
 import type { PersistedState } from '../../../../../shared/lany-profiles/persisted-state-types'
 import {
   MAX_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS,
   type ClientHostedBrowserCloseIntent
 } from '../../../../../shared/workspace-session/client-hosted-browser-close-intent'
 import {
-  createOrcadMigrationSourceScope,
-  orcadMigrationOwnerMatchesScope,
-  unqualifyOrcadMigrationOwnerKey
+  createLanydMigrationSourceScope,
+  lanydMigrationOwnerMatchesScope,
+  unqualifyLanydMigrationOwnerKey
 } from '../catalog/lanyd-source-scope'
 
 /** Mutate a delta-view copy only. */
-export function subtractOrcadMigrationClientState(
+export function subtractLanydMigrationClientState(
   state: PersistedState,
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
 ): void {
   const clientState = manifest.payload.dormantState?.clientState
   if (!clientState) {
     return
   }
   const source = manifest.source
-  const scope = createOrcadMigrationSourceScope({
+  const scope = createLanydMigrationSourceScope({
     source,
     catalog: manifest.payload,
     repos: state.repos
@@ -51,7 +51,7 @@ export function subtractOrcadMigrationClientState(
     }
   }
   const target = state.sshTargets.find(
-    (entry) => entry.id === requireOrcadMigrationSshSource(source).sshTargetId
+    (entry) => entry.id === requireLanydMigrationSshSource(source).sshTargetId
   )
   if (target && clientState.savedPortForwards) {
     target.portForwards = structuredClone(clientState.savedPortForwards)
@@ -63,9 +63,9 @@ export function subtractOrcadMigrationClientState(
 function subtractCloseIntents(
   state: PersistedState,
   captured: readonly NonNullable<
-    OrcadMigrationClientStatePayload['clientHostedBrowserCloseIntents']
+    LanydMigrationClientStatePayload['clientHostedBrowserCloseIntents']
   >[number][],
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
 ): void {
   if (captured.length === 0) {
     return
@@ -76,10 +76,10 @@ function subtractCloseIntents(
   )
   const destinationEnvironmentId = manifest.destinationEnvironmentId
   if (!destinationEnvironmentId) {
-    throw new Error('orcad_migration_source_close_intent_destination_invalid')
+    throw new Error('lanyd_migration_source_close_intent_destination_invalid')
   }
   for (const intent of captured) {
-    const expected = serializeOrcadMigrationValue({
+    const expected = serializeLanydMigrationValue({
       browserPageId: intent.browserPageId,
       worktreeId: intent.worktreeId,
       closedAt: intent.closedAt
@@ -92,13 +92,13 @@ function subtractCloseIntents(
     const existing = destinationEntries.find(samePage)
     if (sourceIndex === -1) {
       // A flushed retry may already have installed the identical destination intent.
-      if (existing && serializeOrcadMigrationValue(existing) === expected) {
+      if (existing && serializeLanydMigrationValue(existing) === expected) {
         continue
       }
-      throw new Error('orcad_migration_source_close_intent_changed')
+      throw new Error('lanyd_migration_source_close_intent_changed')
     }
-    if (serializeOrcadMigrationValue(sourceEntries[sourceIndex]) !== expected) {
-      throw new Error('orcad_migration_source_close_intent_changed')
+    if (serializeLanydMigrationValue(sourceEntries[sourceIndex]) !== expected) {
+      throw new Error('lanyd_migration_source_close_intent_changed')
     }
     sourceEntries.splice(sourceIndex, 1)
     if (sourceEntries.length === 0) {
@@ -107,13 +107,13 @@ function subtractCloseIntents(
       next[intent.sourceEnvironmentId] = sourceEntries
     }
     if (existing) {
-      if (serializeOrcadMigrationValue(existing) !== expected) {
-        throw new Error('orcad_migration_close_intent_destination_conflict')
+      if (serializeLanydMigrationValue(existing) !== expected) {
+        throw new Error('lanyd_migration_close_intent_destination_conflict')
       }
       continue
     }
     if (destinationEntries.length >= MAX_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS) {
-      throw new Error('orcad_migration_close_intent_destination_capacity_exceeded')
+      throw new Error('lanyd_migration_close_intent_destination_capacity_exceeded')
     }
     destinationEntries.push({
       browserPageId: intent.browserPageId,
@@ -130,8 +130,8 @@ function subtractCloseIntents(
 
 function rewriteDesktopUiForDestination(
   state: PersistedState,
-  manifest: OrcadMigrationManifest,
-  scope: ReturnType<typeof createOrcadMigrationSourceScope>
+  manifest: LanydMigrationManifest,
+  scope: ReturnType<typeof createLanydMigrationSourceScope>
 ): void {
   const route = manifest.payload.dormantState?.clientState?.uiRouting
   const destinationEnvironmentId = manifest.destinationEnvironmentId
@@ -141,7 +141,7 @@ function rewriteDesktopUiForDestination(
   const destinationHostId = toRuntimeExecutionHostId(destinationEnvironmentId)
   if (
     route.lastActiveWorktreeId &&
-    orcadMigrationOwnerMatchesScope(state.ui.lastActiveWorktreeId, scope)
+    lanydMigrationOwnerMatchesScope(state.ui.lastActiveWorktreeId, scope)
   ) {
     state.ui.lastActiveWorktreeId = composeWorktreeHostIdentity(
       destinationHostId,
@@ -172,9 +172,9 @@ function rewriteDesktopUiForDestination(
   if (route.showDotfilesByWorktree) {
     const next = { ...state.ui.showDotfilesByWorktree }
     for (const [ownerKey, enabled] of Object.entries(next)) {
-      if (orcadMigrationOwnerMatchesScope(ownerKey, scope)) {
+      if (lanydMigrationOwnerMatchesScope(ownerKey, scope)) {
         delete next[ownerKey]
-        next[`${destinationHostId}|${unqualifyOrcadMigrationOwnerKey(ownerKey)}`] = enabled
+        next[`${destinationHostId}|${unqualifyLanydMigrationOwnerKey(ownerKey)}`] = enabled
       }
     }
     state.ui.showDotfilesByWorktree = next

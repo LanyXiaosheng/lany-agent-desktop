@@ -15,15 +15,15 @@ is available on the supported macOS versions.
 To reproduce the native fault without showing or focusing a window:
 
 ```sh
-clang -fobjc-arc -framework AppKit native/macos-menu-dead-key/probe-menu-dead-key.m -o /tmp/orca-dead-key-probe
-ORCA_BACKGROUND_LAUNCH=1 /tmp/orca-dead-key-probe
+clang -fobjc-arc -framework AppKit native/macos-menu-dead-key/probe-menu-dead-key.m -o /tmp/lany-dead-key-probe
+LANY_BACKGROUND_LAUNCH=1 /tmp/lany-dead-key-probe
 ```
 
 The unguarded probe exits 42 with `characterAtIndex:` out of bounds. The automated
 regression test that built both Mac architectures and loaded the guard into this probe
 was removed in the test-suite reduction; the probe above is the remaining manual check.
 
-On 2026-11-16, m4air (macOS 27.2, 26B123, arm64), accessed through `orca --environment
+On 2026-11-16, m4air (macOS 27.2, 26B123, arm64), accessed through `lany --environment
 m4air`, reproduced the report's `NSMenu performKeyEquivalent: + 80` exception
 before the fix. The guarded probe passed, including Command+C and a numeric-pad
 shortcut. A hidden Lany Agent Electron 43.8.7 dev instance also passed the native menu

@@ -27,7 +27,7 @@ describe('the install-folder fallback of agent detection', () => {
     const { detectCommandsInInstallDirs } = await import('./local-agent-install-dir-detection')
     syncReads.count = 0
     const found = await detectCommandsInInstallDirs(
-      ['orca-perf-contract-missing-a', 'orca-perf-contract-missing-b'],
+      ['lany-perf-contract-missing-a', 'lany-perf-contract-missing-b'],
       undefined,
       { skipPathSearch: true }
     )

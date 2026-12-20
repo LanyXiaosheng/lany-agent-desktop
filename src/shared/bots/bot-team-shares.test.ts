@@ -213,7 +213,7 @@ describe('a Home Chat for each person, as the bot file keeps them', () => {
     expect(automationActsFor(bot, {})).toEqual([{ kind: 'owner' }])
     // Removed since: still that member, by id alone, never the owner.
     expect(automationActsFor({ shares: [] }, { home: 'acct-alice' })).toEqual([
-      { kind: 'person', source: 'orca', userId: 'acct-alice', workspaceId: null, role: 'member' }
+      { kind: 'person', source: 'lany', userId: 'acct-alice', workspaceId: null, role: 'member' }
     ])
   })
 })

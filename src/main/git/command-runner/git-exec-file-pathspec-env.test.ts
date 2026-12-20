@@ -11,7 +11,7 @@ describe('Git runner pathspec mode', () => {
   let repo = ''
 
   beforeAll(async () => {
-    repo = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-pathspec-env-')))
+    repo = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'lany-pathspec-env-')))
     await fs.mkdir(path.join(repo, 'pages'))
     // `pages/[id].tsx` as a glob also matches these single-character siblings.
     for (const name of ['[id].tsx', 'i.tsx', 'd.tsx']) {

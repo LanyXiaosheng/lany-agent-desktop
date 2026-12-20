@@ -27,7 +27,7 @@ import {
 } from '../images/native-chat-markdown-image-owner'
 
 export type NativeChatAttachmentPreviewMenuAction = {
-  id: 'orca-browser' | 'system-browser' | 'editor'
+  id: 'lany-browser' | 'system-browser' | 'editor'
   label: string
   onSelect: () => void
 }
@@ -72,8 +72,8 @@ function buildPreviewMenuActions({
       fileLinkContext.runtimeEnvironmentId
     )
     if (shouldOpenTerminalFileWithSystemDefault(fileContext)) {
-      const orcaLabel = t(
-        'components.native-chat.textAttachmentPreview.openInOrcaBrowser',
+      const lanyLabel = t(
+        'components.native-chat.textAttachmentPreview.openInLanyBrowser',
         'Open in Lany Agent browser'
       )
       const systemLabel = t(
@@ -85,8 +85,8 @@ function buildPreviewMenuActions({
           continue
         }
         actions.push({
-          id: entry.external ? 'system-browser' : 'orca-browser',
-          label: entry.external ? systemLabel : orcaLabel,
+          id: entry.external ? 'system-browser' : 'lany-browser',
+          label: entry.external ? systemLabel : lanyLabel,
           onSelect: () => {
             void entry.run()
             onOpened()
@@ -96,7 +96,7 @@ function buildPreviewMenuActions({
     } else {
       // Remote HTML keeps nativeChatLinkActions' own labels and order as returned.
       actions.push({
-        id: 'orca-browser',
+        id: 'lany-browser',
         label: linkActions.primary.label,
         onSelect: () => {
           void linkActions.primary.run()

@@ -1,32 +1,32 @@
 import {
-  isRetainedOrcadMigrationSourceCutover,
-  type OrcadMigrationSourceCutover
+  isRetainedLanydMigrationSourceCutover,
+  type LanydMigrationSourceCutover
 } from '../../../shared/lanyd-migration/lanyd-migration-source-cutover'
 import {
-  getOrcadSshDeployment,
+  getLanydSshDeployment,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { listOrcadMigrationSourceCutovers } from '../../persistence/migrating-lanyd-catalog/cutover-journals/lanyd-migration-cutover-journal'
+import { listLanydMigrationSourceCutovers } from '../../persistence/migrating-lanyd-catalog/cutover-journals/lanyd-migration-cutover-journal'
 
-type OrcadManagedPendingMigration = {
+type LanydManagedPendingMigration = {
   migrationId: string
   environmentId: string
   name: string
   sshTargetId: string
-  phase: OrcadMigrationSourceCutover['phase']
+  phase: LanydMigrationSourceCutover['phase']
   startedAt: string
 }
 
 /** Unreadable journals must not look like absent migrations. */
-export function listPendingManagedOrcadMigrations(
+export function listPendingManagedLanydMigrations(
   userDataPath: string
-): OrcadManagedPendingMigration[] {
+): LanydManagedPendingMigration[] {
   return (
-    listOrcadMigrationSourceCutovers(userDataPath)
+    listLanydMigrationSourceCutovers(userDataPath)
       // Committed/retained journals preserve downgrade recovery, not pending migration work.
       .filter(
         (cutover) =>
-          cutover.phase !== 'source-retired' && !isRetainedOrcadMigrationSourceCutover(cutover)
+          cutover.phase !== 'source-retired' && !isRetainedLanydMigrationSourceCutover(cutover)
       )
       .map((cutover) => ({
         migrationId: cutover.migrationId,
@@ -39,22 +39,22 @@ export function listPendingManagedOrcadMigrations(
   )
 }
 
-export function findIncompleteManagedOrcadMigration(
+export function findIncompleteManagedLanydMigration(
   userDataPath: string,
   environmentId: string
-): OrcadManagedPendingMigration | null {
+): LanydManagedPendingMigration | null {
   return (
-    listPendingManagedOrcadMigrations(userDataPath).find(
+    listPendingManagedLanydMigrations(userDataPath).find(
       (migration) => migration.environmentId === environmentId
     ) ?? null
   )
 }
 
-export function environmentMatchesManagedOrcadCutover(
+export function environmentMatchesManagedLanydCutover(
   environment: KnownRuntimeEnvironment,
-  cutover: OrcadMigrationSourceCutover
+  cutover: LanydMigrationSourceCutover
 ): boolean {
-  const deployment = getOrcadSshDeployment(environment)
+  const deployment = getLanydSshDeployment(environment)
   return (
     environment.id === cutover.destinationEnvironmentId &&
     environment.name === cutover.destinationName &&

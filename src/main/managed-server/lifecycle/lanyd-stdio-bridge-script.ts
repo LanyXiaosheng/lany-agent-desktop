@@ -1,22 +1,22 @@
 // Sentinels skip noisy login profiles; base64 framing prevents PowerShell text decoding from corrupting bytes.
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
-  orcadPosixNodeRuntimeGlobs,
-  orcadPosixStandaloneBinaryGlobs
+  lanydPosixNodeRuntimeGlobs,
+  lanydPosixStandaloneBinaryGlobs
 } from '../install/lanyd-node-runtime-globs'
 
-export type OrcadStdioBridgeMode = 'raw' | 'base64'
+export type LanydStdioBridgeMode = 'raw' | 'base64'
 
-export const ORCAD_STDIO_BRIDGE_READY = 'ORCA-STDIO-BRIDGE READY'
+export const LANYD_STDIO_BRIDGE_READY = 'LANY-STDIO-BRIDGE READY'
 // Refused server ports do not mean the bridge runtime is missing.
-export const ORCAD_STDIO_BRIDGE_REFUSED = 'ORCA-STDIO-BRIDGE REFUSED'
-export const ORCAD_STDIO_BRIDGE_NO_NODE = 'ORCA-STDIO-BRIDGE NO_NODE'
+export const LANYD_STDIO_BRIDGE_REFUSED = 'LANY-STDIO-BRIDGE REFUSED'
+export const LANYD_STDIO_BRIDGE_NO_NODE = 'LANY-STDIO-BRIDGE NO_NODE'
 const HALF_CLOSE_GRACE_MS = 30_000
 
 const text = JSON.stringify
 
 // POSIX inline execution and the Windows host script must share the same bridge function.
-export const ORCAD_STDIO_BRIDGE_FUNCTION = `function orcadStdioBridge(port, mode) {
+export const LANYD_STDIO_BRIDGE_FUNCTION = `function lanydStdioBridge(port, mode) {
   const net = require('net')
   const out = process.stdout
   const exit = () => out.write('', () => process.exit(0))
@@ -24,12 +24,12 @@ export const ORCAD_STDIO_BRIDGE_FUNCTION = `function orcadStdioBridge(port, mode
   let connected = false
   const socket = net.connect({ host: '127.0.0.1', port, noDelay: true })
   socket.on('error', (error) => {
-    if (!connected) out.write(${text(`${ORCAD_STDIO_BRIDGE_REFUSED} `)} + String(error.code || 'ERROR') + '\\n', () => process.exit(0))
+    if (!connected) out.write(${text(`${LANYD_STDIO_BRIDGE_REFUSED} `)} + String(error.code || 'ERROR') + '\\n', () => process.exit(0))
   })
   socket.on('close', () => { if (connected) exit() })
   socket.on('connect', () => {
     connected = true
-    out.write(${text(`${ORCAD_STDIO_BRIDGE_READY}\n`)})
+    out.write(${text(`${LANYD_STDIO_BRIDGE_READY}\n`)})
     const input = process.stdin
     input.on('end', () => {
       socket.end()
@@ -63,10 +63,10 @@ export const ORCAD_STDIO_BRIDGE_FUNCTION = `function orcadStdioBridge(port, mode
 }`
 
 /** Shared machine homes may contain other architectures' runtimes; self-test before exec. */
-export function orcadPosixStdioBridgeCommand(port: number): string {
-  const script = `${ORCAD_STDIO_BRIDGE_FUNCTION}\norcadStdioBridge(Number(process.argv[1]), 'raw')`
-  const [runtimeStore, machineRuntimeStores] = orcadPosixNodeRuntimeGlobs()
-  const [standaloneSlots, machineStandaloneSlots] = orcadPosixStandaloneBinaryGlobs()
+export function lanydPosixStdioBridgeCommand(port: number): string {
+  const script = `${LANYD_STDIO_BRIDGE_FUNCTION}\nlanydStdioBridge(Number(process.argv[1]), 'raw')`
+  const [runtimeStore, machineRuntimeStores] = lanydPosixNodeRuntimeGlobs()
+  const [standaloneSlots, machineStandaloneSlots] = lanydPosixStandaloneBinaryGlobs()
   return [
     `for runtime in ${runtimeStore}`,
     `${machineRuntimeStores}; do`,
@@ -78,10 +78,10 @@ export function orcadPosixStdioBridgeCommand(port: number): string {
     `${machineStandaloneSlots}; do`,
     `if [ -x "$runtime" ] && "$runtime" --version >/dev/null 2>&1; then`,
     `if [ -f "$(dirname "$runtime")/.aot" ] && [ "$(cat "$(dirname "$runtime")/.aot" 2>/dev/null)" = "1" ]; then`,
-    `exec "$runtime" --orca-internal-child stdio-bridge ${String(port)};`,
+    `exec "$runtime" --lany-internal-child stdio-bridge ${String(port)};`,
     `elif BUN_BE_BUN=1 "$runtime" --config=/dev/null --no-env-file -e 0 >/dev/null 2>&1; then`,
     `exec env BUN_BE_BUN=1 "$runtime" --config=/dev/null --no-env-file -e ${quotePosixShell(script)} ${String(port)}; fi; fi;`,
-    `done; echo ${quotePosixShell(ORCAD_STDIO_BRIDGE_NO_NODE)}; exit 127`
+    `done; echo ${quotePosixShell(LANYD_STDIO_BRIDGE_NO_NODE)}; exit 127`
   ].join(' ')
 }
 
@@ -92,7 +92,7 @@ export function orcadPosixStdioBridgeCommand(port: number): string {
  * 0.9 when there is no `gnucat`, and refused dials all fall through to the Node bridge, which
  * reports the refusal sentinel.
  */
-export function orcadBashStdioBridgeCommand(port: number): string {
+export function lanydBashStdioBridgeCommand(port: number): string {
   const relay = [
     // POSIXLY_CORRECT would make a failed `exec` redirection exit the shell before the fallback.
     'set +o posix; relay_cat=cat;',
@@ -104,7 +104,7 @@ export function orcadBashStdioBridgeCommand(port: number): string {
     `{ exec 3<>/dev/tcp/127.0.0.1/${String(port)}; } 2>/dev/null; then`,
     // Background jobs read /dev/null unless stdin is redirected explicitly.
     'exec 4<&0;',
-    `echo ${quotePosixShell(ORCAD_STDIO_BRIDGE_READY)};`,
+    `echo ${quotePosixShell(LANYD_STDIO_BRIDGE_READY)};`,
     '"$relay_cat" <&3 & r=$!;',
     '"$relay_cat" <&4 >&3 & w=$!;',
     'exec 4<&-;',
@@ -114,9 +114,9 @@ export function orcadBashStdioBridgeCommand(port: number): string {
   ].join(' ')
   // Carry the Node bridge once, as data both shells can run.
   return [
-    `orca_node_bridge=${quotePosixShell(orcadPosixStdioBridgeCommand(port))};`,
+    `lany_node_bridge=${quotePosixShell(lanydPosixStdioBridgeCommand(port))};`,
     'if command -v bash >/dev/null 2>&1; then unset BASH_ENV;',
-    `exec bash -c ${quotePosixShell(relay)} orca-stdio-bridge "$orca_node_bridge"; fi;`,
-    'eval "$orca_node_bridge"'
+    `exec bash -c ${quotePosixShell(relay)} lany-stdio-bridge "$lany_node_bridge"; fi;`,
+    'eval "$lany_node_bridge"'
   ].join(' ')
 }

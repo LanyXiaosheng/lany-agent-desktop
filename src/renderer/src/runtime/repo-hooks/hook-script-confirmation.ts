@@ -2,16 +2,16 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import type { AppState } from '@/store/types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { PersistedTrustedOrcaHooks } from '../../../../shared/workspace-setup/lany-yaml-hook-types'
+import type { PersistedTrustedLanyHooks } from '../../../../shared/workspace-setup/lany-yaml-hook-types'
 import {
   canUseRepoWideTrust,
-  isOrcaHookContentApproved,
-  isOrcaHookRepoIdOnSeveralHosts,
-  isOrcaHookRepoTrusted,
-  type OrcaHookTrustKind
+  isLanyHookContentApproved,
+  isLanyHookRepoIdOnSeveralHosts,
+  isLanyHookRepoTrusted,
+  type LanyHookTrustKind
 } from '../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 import { MODAL_DISMISSED_KEY } from '@/store/slices/ui/modal-slot-dismissal'
-import { hashOrcaHookScript } from './lany-hook-trust'
+import { hashLanyHookScript } from './lany-hook-trust'
 import { findHookRepo, hookExecutionHostLabel } from './hook-owner-resolution'
 import { reposForPairedHookTrustHost } from './remote-lany-hook-trust'
 
@@ -31,7 +31,7 @@ export function showHookSkippedWarningToast(args: {
   })
 }
 
-export function showOrcaYamlReviewInspectionError(): void {
+export function showLanyYamlReviewInspectionError(): void {
   toast.error(
     translate('worktree.archiveTrust.inspectionFailed', "Couldn't load lany.yaml for approval."),
     {
@@ -51,14 +51,14 @@ export function usesVersionedHookTrust(
   repoId: string,
   context: HookTrustContext
 ): boolean {
-  return context === 'vm' || isOrcaHookRepoIdOnSeveralHosts(state.repos, repoId)
+  return context === 'vm' || isLanyHookRepoIdOnSeveralHosts(state.repos, repoId)
 }
 
 /** The folder every workspace shares, where a folder owner's archive runs. */
 function sharedArchiveFolder(
   state: Pick<AppState, 'repos' | 'projectGroups'>,
   repoId: string,
-  scriptKind: OrcaHookTrustKind | undefined,
+  scriptKind: LanyHookTrustKind | undefined,
   hostId: ExecutionHostId | undefined
 ): string | null {
   if (scriptKind !== 'archive') {
@@ -69,15 +69,15 @@ function sharedArchiveFolder(
 }
 
 export function isDesktopHookRepoTrusted(
-  state: Pick<AppState, 'repos' | 'projectGroups' | 'trustedOrcaHooks'>,
+  state: Pick<AppState, 'repos' | 'projectGroups' | 'trustedLanyHooks'>,
   repoId: string,
   context: HookTrustContext,
-  scriptKind?: OrcaHookTrustKind,
+  scriptKind?: LanyHookTrustKind,
   hostId?: ExecutionHostId
 ): boolean {
   return context === 'vm'
-    ? canUseRepoWideTrust(state.trustedOrcaHooks, state.repos, repoId)
-    : isOrcaHookRepoTrusted(state.trustedOrcaHooks, state.repos, repoId, {
+    ? canUseRepoWideTrust(state.trustedLanyHooks, state.repos, repoId)
+    : isLanyHookRepoTrusted(state.trustedLanyHooks, state.repos, repoId, {
         sharedFolderArchive: sharedArchiveFolder(state, repoId, scriptKind, hostId) !== null
       })
 }
@@ -140,7 +140,7 @@ export function raceHookTrustAbort<T>(
 export async function confirmScriptContent(
   state: AppState,
   repoId: string,
-  scriptKind: OrcaHookTrustKind,
+  scriptKind: LanyHookTrustKind,
   scriptContent: string,
   hostId?: ExecutionHostId,
   isCancelled: () => boolean = NEVER_CANCEL_TRUST_CHECK,
@@ -148,20 +148,20 @@ export async function confirmScriptContent(
   skippedSetupReview?: SkippedSetupReview,
   context: HookTrustContext = 'workspace',
   inspectedHostId: ExecutionHostId | undefined = hostId,
-  effectiveTrustedOrcaHooks?: PersistedTrustedOrcaHooks
+  effectiveTrustedLanyHooks?: PersistedTrustedLanyHooks
 ): Promise<HookTrustApproval> {
   if (isCancelled() || signal?.aborted) {
     return skipHookApproval('cancelled')
   }
-  const trustedOrcaHooks = effectiveTrustedOrcaHooks ?? state.trustedOrcaHooks
-  const trustRepos = effectiveTrustedOrcaHooks
+  const trustedLanyHooks = effectiveTrustedLanyHooks ?? state.trustedLanyHooks
+  const trustRepos = effectiveTrustedLanyHooks
     ? [...reposForPairedHookTrustHost(state.repos, inspectedHostId)]
     : state.repos
-  const trustCheckKind: OrcaHookTrustKind =
+  const trustCheckKind: LanyHookTrustKind =
     skippedSetupReview === 'settings' ? 'archive' : scriptKind
   if (
     isDesktopHookRepoTrusted(
-      { ...state, repos: trustRepos, trustedOrcaHooks },
+      { ...state, repos: trustRepos, trustedLanyHooks },
       repoId,
       context,
       trustCheckKind,
@@ -172,19 +172,19 @@ export async function confirmScriptContent(
   }
 
   const versionOnly = usesVersionedHookTrust(state, repoId, context)
-  const contentHash = await hashOrcaHookScript(scriptContent)
+  const contentHash = await hashLanyHookScript(scriptContent)
   if (isCancelled() || signal?.aborted) {
     return skipHookApproval('cancelled')
   }
   const approved: HookTrustApproval = { decision: 'run', approvedContentHash: contentHash }
-  const existingHash = trustedOrcaHooks[repoId]?.[scriptKind]?.contentHash
+  const existingHash = trustedLanyHooks[repoId]?.[scriptKind]?.contentHash
   const sharedFolder = sharedArchiveFolder(state, repoId, scriptKind, hostId)
   // A folder archive's own approval of this content still counts, as on the phone.
   if (
     !scriptContent ||
     (skippedSetupReview !== 'settings' &&
       (versionOnly || sharedFolder !== null) &&
-      isOrcaHookContentApproved(trustedOrcaHooks, repoId, scriptKind, contentHash))
+      isLanyHookContentApproved(trustedLanyHooks, repoId, scriptKind, contentHash))
   ) {
     return approved
   }
@@ -218,7 +218,7 @@ export async function confirmScriptContent(
       state.closeModal()
     }
     signal?.addEventListener('abort', cancel, { once: true })
-    state.openModal('confirm-orca-yaml-hooks', {
+    state.openModal('confirm-lany-yaml-hooks', {
       repoId,
       repoName,
       scriptKind,
@@ -226,7 +226,7 @@ export async function confirmScriptContent(
       contentHash,
       previouslyApproved,
       versionOnly,
-      repoWideTrust: !isOrcaHookRepoIdOnSeveralHosts(state.repos, repoId),
+      repoWideTrust: !isLanyHookRepoIdOnSeveralHosts(state.repos, repoId),
       automation: context === 'automation',
       ...(executionHostName ? { executionHostName } : {}),
       ...(inspectedHostId ? { hostId: inspectedHostId } : {}),

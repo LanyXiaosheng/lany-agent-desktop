@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../shared/lany-profiles/lany-profiles'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
+import { createDefaultLocalLanyProfile } from '../../shared/lany-profiles/lany-profiles'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
@@ -11,7 +11,7 @@ import {
   setAgentBrowserUseEnabledResolver
 } from './browser-team-policy'
 
-const ROOT = '/orca-browser-policy-test'
+const ROOT = '/lany-browser-policy-test'
 
 function setTeamBrowserUseFlag(allowed: boolean | undefined): void {
   const cloud = {
@@ -21,7 +21,7 @@ function setTeamBrowserUseFlag(allowed: boolean | undefined): void {
     linkedAt: 1,
     activeOrgId: 'org_1'
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLanyProfile(1), cloud }
   const finish = initializeActiveTeamProfile(ROOT, profile)
   finish({
     accessToken: 'access',
@@ -31,7 +31,7 @@ function setTeamBrowserUseFlag(allowed: boolean | undefined): void {
     capabilities: {
       flags: {
         team_settings: true,
-        ...(allowed === undefined ? {} : { [ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse]: allowed })
+        ...(allowed === undefined ? {} : { [LANY_CLOUD_TEAM_POLICY_FLAGS.browserUse]: allowed })
       },
       teamPolicy: { orgIds: ['org_1'] },
       refreshedAt: 1
@@ -41,7 +41,7 @@ function setTeamBrowserUseFlag(allowed: boolean | undefined): void {
 
 afterEach(() => {
   setAgentBrowserUseEnabledResolver(null)
-  const profile = createDefaultLocalOrcaProfile(1)
+  const profile = createDefaultLocalLanyProfile(1)
   initializeActiveTeamProfile(ROOT, profile)(undefined)
   observeActiveTeamSession(ROOT, profile.id, undefined)
 })

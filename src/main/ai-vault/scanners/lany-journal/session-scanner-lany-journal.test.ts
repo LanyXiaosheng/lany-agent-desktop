@@ -4,17 +4,17 @@ import { join } from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./session-scanner-lany-journal-worker', async (importOriginal) =>
-  (await import('./session-scanner-lany-journal-worker.test-fixture')).realOrcaJournalWorker(
+  (await import('./session-scanner-lany-journal-worker.test-fixture')).realLanyJournalWorker(
     await importOriginal()
   )
 )
-import { disposeRealOrcaJournalWorker } from './session-scanner-lany-journal-worker.test-fixture'
+import { disposeRealLanyJournalWorker } from './session-scanner-lany-journal-worker.test-fixture'
 import {
   canContinueAiVaultSessionInNewSession,
   prepareAiVaultSessionContinuation
 } from '../../../../shared/ai-vault/resume/ai-vault-session-continuation'
 import type { AiVaultSearchResponse } from '../../../../shared/ai-vault/search/ai-vault-search-types'
-import { isOrcaJournalSessionPath } from '../../../../shared/ai-vault/session-display/lany-journal-session-path'
+import { isLanyJournalSessionPath } from '../../../../shared/ai-vault/session-display/lany-journal-session-path'
 import Database from '../../../sqlite/sync-database'
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { SessionSearchDirectoryListings } from '../../../ai-vault-search/discovery/session-search-directory-listings'
@@ -49,7 +49,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
   let root: string
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-journal-scanner-'))
+    root = await mkdtemp(join(tmpdir(), 'lany-journal-scanner-'))
     resetSessionParseCacheForTests()
     resetTranscriptConsumersForTests()
     setStructuredAgentSessionHost(null)
@@ -62,7 +62,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
     await rm(root, { recursive: true, force: true })
   })
 
-  afterAll(disposeRealOrcaJournalWorker)
+  afterAll(disposeRealLanyJournalWorker)
 
   it('recovers tabless embedded Devin ACP chats across worktree and folder scopes while filtering empty/forgotten chats', async () => {
     const roots = isolatedScanRoots(root)
@@ -99,7 +99,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
     })
 
     // Note: agent_session_tabs is intentionally empty (matches closed/tabless #48979 state).
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.lanyJournalDbPath, [
       {
         record: devinWt,
         lastActivityAt: 1_775_000_050_000,
@@ -151,7 +151,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
       devinFolder.sessionId
     ])
     const wtRow = unscoped.sessions[0]!
-    expect(isOrcaJournalSessionPath(wtRow.filePath)).toBe(true)
+    expect(isLanyJournalSessionPath(wtRow.filePath)).toBe(true)
     expect(wtRow.title).toBe('Devin PR audit')
     expect(wtRow.messageCount).toBe(2)
     expect(wtRow.previewMessages.at(-1)?.text).toBe(
@@ -212,7 +212,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
     const worktreePath = join(root, 'repo-dedup')
     const nativeDevinId = 'devin-cli-transcript-1'
     const nativeDevin = makeRecord({
-      sessionId: 'orca-devin-native',
+      sessionId: 'lany-devin-native',
       provider: 'devin',
       workspaceId: `repo-1::${worktreePath}`,
       launchDirectory: worktreePath,
@@ -220,7 +220,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
     })
     const cursorAcpId = 'cursor-acp-chat-1'
     const cursorChat = makeRecord({
-      sessionId: 'orca-cursor-acp',
+      sessionId: 'lany-cursor-acp',
       provider: 'cursor',
       workspaceId: `repo-1::${worktreePath}`,
       launchDirectory: worktreePath,
@@ -257,7 +257,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
       )
     cursorDb.close()
 
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.lanyJournalDbPath, [
       {
         record: nativeDevin,
         lastActivityAt: 1_775_000_020_000,
@@ -283,8 +283,8 @@ describe('Lany Agent journal session scanner & search indexing', () => {
     expect(projected.sessions).toHaveLength(2)
     const devinRow = projected.sessions.find((session) => session.agent === 'devin')
     const cursorRow = projected.sessions.find((session) => session.agent === 'cursor')
-    expect(isOrcaJournalSessionPath(devinRow?.filePath ?? '')).toBe(false)
-    expect(isOrcaJournalSessionPath(cursorRow?.filePath ?? '')).toBe(true)
+    expect(isLanyJournalSessionPath(devinRow?.filePath ?? '')).toBe(false)
+    expect(isLanyJournalSessionPath(cursorRow?.filePath ?? '')).toBe(true)
     expect(cursorRow?.messageCount).toBe(2)
   })
 
@@ -308,7 +308,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
       handle: acpHandle('devin', 'devin-search-native-2')
     })
 
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.lanyJournalDbPath, [
       {
         record: devinChat,
         lastActivityAt: 1_775_000_100_000,
@@ -428,7 +428,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
       }
 
       // Append a new turn and bump last_sequence: search re-indexes the updated chat.
-      const db = new Database(roots.orcaJournalDbPath)
+      const db = new Database(roots.lanyJournalDbPath)
       try {
         db.prepare(
           `UPDATE journal_chat_state SET last_sequence = 25, last_activity_at = 1775000200000
@@ -486,7 +486,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
       }
 
       // Delete the chat from the journal DB: full sweep retires it from the search index.
-      const deleteDb = new Database(roots.orcaJournalDbPath)
+      const deleteDb = new Database(roots.lanyJournalDbPath)
       try {
         deleteDb
           .prepare('DELETE FROM agent_session_records WHERE session_id = ?')
@@ -512,7 +512,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
         afterDeleteDb.close()
       }
       // Delete the remaining final chat too: an empty journal DB still retires the last FTS row.
-      const deleteFinalDb = new Database(roots.orcaJournalDbPath)
+      const deleteFinalDb = new Database(roots.lanyJournalDbPath)
       try {
         deleteFinalDb
           .prepare('DELETE FROM agent_session_records WHERE session_id = ?')
@@ -545,13 +545,13 @@ describe('Lany Agent journal session scanner & search indexing', () => {
   it('repairs previously indexed zero-count journal rows on reopen without changing mtime', async () => {
     const roots = isolatedScanRoots(root)
     const devinChat = makeRecord({
-      sessionId: 'orca-repair-devin',
+      sessionId: 'lany-repair-devin',
       provider: 'devin',
       workspaceId: `repo-repair::${join(root, 'ws-repair')}`,
       launchDirectory: join(root, 'ws-repair'),
       handle: acpHandle('devin', 'devin-repair-native-1')
     })
-    seedJournalDb(roots.orcaJournalDbPath, [
+    seedJournalDb(roots.lanyJournalDbPath, [
       {
         record: devinChat,
         lastActivityAt: 1_775_000_500_000,
@@ -585,7 +585,7 @@ describe('Lany Agent journal session scanner & search indexing', () => {
         .prepare("UPDATE sessions SET message_count = 0 WHERE session_id = 'devin-repair-native-1'")
         .run()
       tamperDb
-        .prepare("DELETE FROM meta WHERE key = 'orca_journal_message_count_files_version'")
+        .prepare("DELETE FROM meta WHERE key = 'lany_journal_message_count_files_version'")
         .run()
     } finally {
       tamperDb.close()
@@ -616,14 +616,14 @@ describe('Lany Agent journal session scanner & search indexing', () => {
 
   it('suppresses unowned and unprojected Lany Agent journal hits before relay redaction strips filePath', async () => {
     const dbPath = '/tmp/agent-sessions.sqlite'
-    const journalPath = `${dbPath}#orca-journal:orca-mobile-deleted`
+    const journalPath = `${dbPath}#lany-journal:lany-mobile-deleted`
     const nativePath = '/tmp/.claude/projects/ws/native-1.jsonl'
     const rawResponse: AiVaultSearchResponse = {
       kind: 'results',
       hits: [
         {
           agent: 'devin',
-          sessionId: 'orca-mobile-deleted',
+          sessionId: 'lany-mobile-deleted',
           title: 'Deleted journal chat',
           cwd: '/tmp/ws',
           branch: null,

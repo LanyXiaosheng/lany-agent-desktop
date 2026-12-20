@@ -23,8 +23,8 @@ const FAILED_META: WorktreeMeta = {
   isPinned: false,
   sortOrder: 0,
   lastActivityAt: 1,
-  orcaCreationSource: 'desktop',
-  orcaCreatedAt: 1,
+  lanyCreationSource: 'desktop',
+  lanyCreatedAt: 1,
   firstAgentMessageRenameError: 'Generation timed out after 60s.'
 }
 
@@ -79,7 +79,7 @@ describe('dismissFirstWorkRename', () => {
     // Restart: in-memory settling is gone, only the persisted mark remains.
     resetFirstWorkBranchRenameState()
     const deps = firstWorkRenameDeps(store, runtime)
-    expect(deps.canRenameOrcaCreatedBranch(WORKTREE_ID)).toBe(false)
+    expect(deps.canRenameLanyCreatedBranch(WORKTREE_ID)).toBe(false)
     expect(await getFirstWorkRetryAvailability(WORKTREE_ID, 'local', deps)).toEqual({
       available: false,
       runningAttemptId: null

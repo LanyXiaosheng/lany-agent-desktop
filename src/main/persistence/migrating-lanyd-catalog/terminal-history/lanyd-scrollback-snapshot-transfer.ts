@@ -1,12 +1,12 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import type { OrcadMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import type { LanydMigrationManifest } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import {
-  decodeOrcadMigrationSnapshotChunk,
-  type OrcadMigrationSnapshotChunkRequest,
-  type OrcadMigrationSnapshotChunkResult,
-  type OrcadMigrationSnapshotUploadState,
-  type OrcadMigrationTerminalScrollbackSnapshot
+  decodeLanydMigrationSnapshotChunk,
+  type LanydMigrationSnapshotChunkRequest,
+  type LanydMigrationSnapshotChunkResult,
+  type LanydMigrationSnapshotUploadState,
+  type LanydMigrationTerminalScrollbackSnapshot
 } from '../../../../shared/lanyd-migration/lanyd-migration-scrollback'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 import {
@@ -15,33 +15,33 @@ import {
   type TerminalScrollbackSnapshotStorage
 } from '../../../pty/scrollback/terminal-scrollback-snapshots'
 import {
-  appendOrcadMigrationStagedChunk,
-  ensureOrcadMigrationDirectory,
-  inspectOrcadMigrationFinalFile,
-  linkOrcadMigrationStagedFile,
-  orcadMigrationFileMatches,
-  orcadMigrationStagedFileSize,
-  orcadMigrationStagingDirectory,
-  pruneOrcadMigrationStagingDirectories,
-  removeOrcadMigrationStagingDirectory,
-  requireStagedOrcadMigrationManifest
+  appendLanydMigrationStagedChunk,
+  ensureLanydMigrationDirectory,
+  inspectLanydMigrationFinalFile,
+  linkLanydMigrationStagedFile,
+  lanydMigrationFileMatches,
+  lanydMigrationStagedFileSize,
+  lanydMigrationStagingDirectory,
+  pruneLanydMigrationStagingDirectories,
+  removeLanydMigrationStagingDirectory,
+  requireStagedLanydMigrationManifest
 } from '../blob-transfer/lanyd-migration-staged-file'
 
 /** Only the staged manifest's snapshots may receive chunks; retried ranges must match. */
-export function stageOrcadMigrationSnapshotChunk(args: {
-  stagedManifest: OrcadMigrationManifest | null
+export function stageLanydMigrationSnapshotChunk(args: {
+  stagedManifest: LanydMigrationManifest | null
   storage: TerminalScrollbackSnapshotStorage
-  request: OrcadMigrationSnapshotChunkRequest
-}): OrcadMigrationSnapshotChunkResult {
-  const manifest = requireStagedOrcadMigrationManifest(
+  request: LanydMigrationSnapshotChunkRequest
+}): LanydMigrationSnapshotChunkResult {
+  const manifest = requireStagedLanydMigrationManifest(
     args.stagedManifest,
     args.request,
-    'orcad_migration_snapshot_catalog_not_staged'
+    'lanyd_migration_snapshot_catalog_not_staged'
   )
   const descriptor = requireDescriptor(manifest, args.request.ref)
-  const bytes = decodeOrcadMigrationSnapshotChunk(args.request.bytesBase64)
-  ensureOrcadMigrationDirectory(stagingDirectory(args.storage, manifest))
-  const acknowledgedOffset = appendOrcadMigrationStagedChunk({
+  const bytes = decodeLanydMigrationSnapshotChunk(args.request.bytesBase64)
+  ensureLanydMigrationDirectory(stagingDirectory(args.storage, manifest))
+  const acknowledgedOffset = appendLanydMigrationStagedChunk({
     channel: 'snapshot',
     path: stagedSnapshotPath(args.storage, manifest, descriptor),
     offset: args.request.offset,
@@ -56,10 +56,10 @@ export function stageOrcadMigrationSnapshotChunk(args: {
   }
 }
 
-export function inspectOrcadMigrationSnapshotUploads(
-  manifest: OrcadMigrationManifest,
+export function inspectLanydMigrationSnapshotUploads(
+  manifest: LanydMigrationManifest,
   storage: TerminalScrollbackSnapshotStorage
-): OrcadMigrationSnapshotUploadState[] | undefined {
+): LanydMigrationSnapshotUploadState[] | undefined {
   const snapshots = manifest.payload.dormantState?.terminalScrollbackSnapshots ?? []
   if (snapshots.length === 0) {
     return undefined
@@ -69,91 +69,91 @@ export function inspectOrcadMigrationSnapshotUploads(
     receivedBytes:
       inspectFinalSnapshot(storage, descriptor) === 'matching'
         ? descriptor.byteLength
-        : orcadMigrationStagedFileSize(
+        : lanydMigrationStagedFileSize(
             stagedSnapshotPath(storage, manifest, descriptor),
             descriptor.byteLength
           )
   }))
 }
 
-export function assertOrcadMigrationSnapshotsReady(
-  manifest: OrcadMigrationManifest,
+export function assertLanydMigrationSnapshotsReady(
+  manifest: LanydMigrationManifest,
   storage: TerminalScrollbackSnapshotStorage
 ): void {
-  for (const upload of inspectOrcadMigrationSnapshotUploads(manifest, storage) ?? []) {
+  for (const upload of inspectLanydMigrationSnapshotUploads(manifest, storage) ?? []) {
     const finalStatus = inspectFinalSnapshot(storage, upload)
     if (finalStatus === 'conflict') {
-      throw new Error(`orcad_migration_snapshot_destination_conflict:${upload.ref}`)
+      throw new Error(`lanyd_migration_snapshot_destination_conflict:${upload.ref}`)
     }
     if (upload.receivedBytes !== upload.byteLength) {
-      throw new Error(`orcad_migration_snapshot_incomplete:${upload.ref}`)
+      throw new Error(`lanyd_migration_snapshot_incomplete:${upload.ref}`)
     }
     const path =
       finalStatus === 'matching'
         ? getTerminalScrollbackSnapshotPath(upload.ref, storage)
         : stagedSnapshotPath(storage, manifest, upload)
-    if (!path || !orcadMigrationFileMatches(path, upload)) {
-      throw new Error(`orcad_migration_snapshot_digest_mismatch:${upload.ref}`)
+    if (!path || !lanydMigrationFileMatches(path, upload)) {
+      throw new Error(`lanyd_migration_snapshot_digest_mismatch:${upload.ref}`)
     }
   }
 }
 
-export function commitOrcadMigrationSnapshots(
-  manifest: OrcadMigrationManifest,
+export function commitLanydMigrationSnapshots(
+  manifest: LanydMigrationManifest,
   storage: TerminalScrollbackSnapshotStorage
 ): void {
   const snapshots = manifest.payload.dormantState?.terminalScrollbackSnapshots ?? []
-  assertOrcadMigrationSnapshotsReady(manifest, storage)
+  assertLanydMigrationSnapshotsReady(manifest, storage)
   const root = getTerminalScrollbackSnapshotRoot(storage)
   mkdirSync(root, { recursive: true, mode: 0o700 })
   for (const descriptor of snapshots) {
     const finalPath = getTerminalScrollbackSnapshotPath(descriptor.ref, storage)
     if (!finalPath) {
-      throw new Error('orcad_migration_snapshot_ref_invalid')
+      throw new Error('lanyd_migration_snapshot_ref_invalid')
     }
-    linkOrcadMigrationStagedFile({
+    linkLanydMigrationStagedFile({
       stagedPath: stagedSnapshotPath(storage, manifest, descriptor),
       finalPath,
       expected: descriptor,
-      conflictError: `orcad_migration_snapshot_destination_conflict:${descriptor.ref}`
+      conflictError: `lanyd_migration_snapshot_destination_conflict:${descriptor.ref}`
     })
   }
   syncDirectoryDurablySync(root)
-  removeOrcadMigrationStagingDirectory(root, manifest)
+  removeLanydMigrationStagingDirectory(root, manifest)
 }
 
-export function abortOrcadMigrationSnapshots(
-  manifest: OrcadMigrationManifest,
+export function abortLanydMigrationSnapshots(
+  manifest: LanydMigrationManifest,
   storage: TerminalScrollbackSnapshotStorage
 ): void {
-  removeOrcadMigrationStagingDirectory(getTerminalScrollbackSnapshotRoot(storage), manifest)
+  removeLanydMigrationStagingDirectory(getTerminalScrollbackSnapshotRoot(storage), manifest)
 }
 
-export function pruneOrcadMigrationSnapshotStaging(
-  stagedManifests: readonly OrcadMigrationManifest[],
+export function pruneLanydMigrationSnapshotStaging(
+  stagedManifests: readonly LanydMigrationManifest[],
   storage: TerminalScrollbackSnapshotStorage
 ): void {
-  pruneOrcadMigrationStagingDirectories(getTerminalScrollbackSnapshotRoot(storage), stagedManifests)
+  pruneLanydMigrationStagingDirectories(getTerminalScrollbackSnapshotRoot(storage), stagedManifests)
 }
 
 function requireDescriptor(
-  manifest: OrcadMigrationManifest,
+  manifest: LanydMigrationManifest,
   ref: string
-): OrcadMigrationTerminalScrollbackSnapshot {
+): LanydMigrationTerminalScrollbackSnapshot {
   const descriptor = manifest.payload.dormantState?.terminalScrollbackSnapshots?.find(
     (entry) => entry.ref === ref
   )
   if (!descriptor) {
-    throw new Error('orcad_migration_snapshot_unknown')
+    throw new Error('lanyd_migration_snapshot_unknown')
   }
   return descriptor
 }
 
 function inspectFinalSnapshot(
   storage: TerminalScrollbackSnapshotStorage,
-  descriptor: OrcadMigrationTerminalScrollbackSnapshot
+  descriptor: LanydMigrationTerminalScrollbackSnapshot
 ): 'absent' | 'matching' | 'conflict' {
-  return inspectOrcadMigrationFinalFile(
+  return inspectLanydMigrationFinalFile(
     getTerminalScrollbackSnapshotPath(descriptor.ref, storage),
     descriptor
   )
@@ -161,15 +161,15 @@ function inspectFinalSnapshot(
 
 function stagingDirectory(
   storage: TerminalScrollbackSnapshotStorage,
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
 ): string {
-  return orcadMigrationStagingDirectory(getTerminalScrollbackSnapshotRoot(storage), manifest)
+  return lanydMigrationStagingDirectory(getTerminalScrollbackSnapshotRoot(storage), manifest)
 }
 
 function stagedSnapshotPath(
   storage: TerminalScrollbackSnapshotStorage,
-  manifest: OrcadMigrationManifest,
-  descriptor: OrcadMigrationTerminalScrollbackSnapshot
+  manifest: LanydMigrationManifest,
+  descriptor: LanydMigrationTerminalScrollbackSnapshot
 ): string {
   return join(stagingDirectory(storage, manifest), `${descriptor.ref}.${descriptor.sha256}.part`)
 }

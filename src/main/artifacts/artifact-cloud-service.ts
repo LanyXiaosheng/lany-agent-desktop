@@ -10,10 +10,10 @@ import type {
   ArtifactWriteRequest
 } from '../../shared/artifacts/artifacts'
 import { assertArtifactSharingAllowed } from '../../shared/artifacts/artifact-sharing-gate'
-import { ensureActiveOrcaProfile } from '../lany-profiles/profile-index-store'
-import { getOrcaCloudAuthConfig } from '../lany-profiles/cloud-auth/profile-cloud-auth-config'
+import { ensureActiveLanyProfile } from '../lany-profiles/profile-index-store'
+import { getLanyCloudAuthConfig } from '../lany-profiles/cloud-auth/profile-cloud-auth-config'
 import { prepareArtifactCloudUse } from '../lany-profiles/cloud-auth/profile-artifact-cloud-cleanup'
-import { runWithFreshOrcaCloudSession } from '../lany-profiles/cloud-session/profile-cloud-session-refresh'
+import { runWithFreshLanyCloudSession } from '../lany-profiles/cloud-session/profile-cloud-session-refresh'
 import {
   allowsArtifactCloudAuthOverride,
   resolveArtifactCloudApiUrl
@@ -25,9 +25,9 @@ import {
 } from './artifact-share-record-store'
 import { artifactRequest, artifactWriteBody } from './artifact-cloud-request'
 import { ArtifactPublisher } from './artifact-publisher'
-import { OrcaCloudRequestError } from '../lany-profiles/cloud-auth/profile-cloud-client'
+import { LanyCloudRequestError } from '../lany-profiles/cloud-auth/profile-cloud-client'
 import { isTeamFeatureBlocked } from '../lany-profiles/cloud-auth/active-team-capabilities'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
+import { LANY_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/lany-profiles/lany-cloud-team-policy'
 
 import {
   type ArtifactAuthContext,
@@ -51,7 +51,7 @@ async function deleteArtifactRequest(
     })
   } catch (error) {
     if (
-      !(error instanceof OrcaCloudRequestError) ||
+      !(error instanceof LanyCloudRequestError) ||
       error.statusCode !== 404 ||
       error.errorCode !== 'artifact_not_found'
     ) {
@@ -205,7 +205,7 @@ export class ArtifactCloudService {
     operation: (token: string, apiUrl: string, auth: ArtifactAuthContext) => Promise<T>
   ): Promise<ArtifactCloudOperation<T>> {
     const assertAllowed = (): void => {
-      if (isTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)) {
+      if (isTeamFeatureBlocked(LANY_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)) {
         throw new Error('Artifact sharing is turned off by your team.')
       }
       assertArtifactSharingAllowed(this.isSharingEnabled)
@@ -222,7 +222,7 @@ export class ArtifactCloudService {
     operation: (token: string, apiUrl: string, auth: ArtifactAuthContext) => Promise<T>
   ): Promise<ArtifactCloudOperation<T>> {
     const apiUrl = resolveArtifactCloudApiUrl(options.apiUrl)
-    const active = ensureActiveOrcaProfile(this.userDataPath)
+    const active = ensureActiveLanyProfile(this.userDataPath)
     prepareArtifactCloudUse(active.profile, this.userDataPath)
     // Outlives the 401 re-run below, so the whole operation gets one rate-limit wait.
     const rateLimitAllowance = createArtifactRateLimitAllowance()
@@ -247,11 +247,11 @@ export class ArtifactCloudService {
         value
       }
     }
-    const config = getOrcaCloudAuthConfig()
+    const config = getLanyCloudAuthConfig()
     if (!config.configured) {
       return { status: 'unconfigured', message: config.setupMessage }
     }
-    const result = await runWithFreshOrcaCloudSession(
+    const result = await runWithFreshLanyCloudSession(
       config.config,
       active,
       this.userDataPath,

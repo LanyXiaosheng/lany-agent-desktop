@@ -14,7 +14,7 @@ import type {
 import {
   copyCompanionIncludedFiles,
   copyWorktreeIncludedFiles,
-  readWorktreeIncludeFromOrcaYaml
+  readWorktreeIncludeFromLanyYaml
 } from './task-folder-include-copy'
 import {
   addTaskFolderGitMember,
@@ -200,7 +200,7 @@ export async function materializeCompanionMembersForWorktree(args: {
 
   try {
     // Also copy anchor repo's lany.yaml worktree.include files if configured.
-    const anchorInclude = await readWorktreeIncludeFromOrcaYaml(plan.anchor.sourcePath)
+    const anchorInclude = await readWorktreeIncludeFromLanyYaml(plan.anchor.sourcePath)
     await copyWorktreeIncludedFiles(plan.anchor.sourcePath, anchorCheckoutPath, anchorInclude)
 
     for (const companion of plan.companions) {
@@ -275,7 +275,7 @@ export async function materializeCompanionMembersForWorktree(args: {
         branch: branchName,
         ...(gitdirPath ? { gitdirPath } : {}),
         ...(gitMarkerInode ? { gitMarkerInode, gitMarkerIdentityOrigin: 'creation' as const } : {}),
-        branchCreatedByOrca: true
+        branchCreatedByLany: true
       })
     }
 

@@ -2,7 +2,7 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { access, constants } from 'node:fs/promises'
 import { isIP } from 'node:net'
 import { dirname, join } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@lany/process-host'
 
 // Bundled next to the app executable; it names the account holding a loopback connection's client end.
 const HELPER_EXECUTABLE = 'lany-socket-owner'
@@ -40,7 +40,7 @@ type RunningHelper = {
 const bundledHelperPath = (): string => join(dirname(process.execPath), HELPER_EXECUTABLE)
 // E2E runs the shared npm Electron binary, which has no helper beside it; the harness builds one elsewhere.
 const defaultHelperPath = (): string =>
-  (import.meta.env.MODE === 'e2e' && process.env.ORCA_E2E_SOCKET_OWNER_HELPER) ||
+  (import.meta.env.MODE === 'e2e' && process.env.LANY_E2E_SOCKET_OWNER_HELPER) ||
   bundledHelperPath()
 let helperPath = defaultHelperPath
 let available: Promise<boolean> | null = null

@@ -1,9 +1,9 @@
 import { app, clipboard, dialog, ipcMain } from 'electron'
-import { isRoutedOrcaDeepLink } from './startup/open-routing/lany-deep-link-url'
+import { isRoutedLanyDeepLink } from './startup/open-routing/lany-deep-link-url'
 import { createMacAppActivationHandler } from './window/activation/macos-app-activation'
 import {
   isBackgroundLaunch,
-  isOrcadSidecarLaunch
+  isLanydSidecarLaunch
 } from './window/activation/foreground-activation-policy'
 import {
   createDesktopHandoff,
@@ -54,7 +54,7 @@ import { leaseAppImageGenerationForCurrentProcess } from './cli/appimage/appimag
 import { configureWslHostsGateForApp } from './wsl/host-lifecycle/wsl-host-gate-startup'
 import { configureRemoteRuntimeE2EEV2HostLatch } from '../shared/remote-runtime/e2ee/node/remote-runtime-e2ee-v2-host-latch'
 import { ignoreInheritedWslHostsGateState } from '../shared/remote-runtime/wsl-hosts/wsl-host-internal-gate'
-import { registerOrcaProtocolClient } from './startup/open-routing/lany-protocol-registration'
+import { registerLanyProtocolClient } from './startup/open-routing/lany-protocol-registration'
 import { clearWindowsStdHandleInheritance } from './startup/windows-startup/windows-std-handle-inheritance'
 import { installWindowsIsolatedSpawner } from './startup/windows-startup/windows-isolated-spawner'
 import { dropE2eSpawnLogOutsideE2e } from './startup/testing/e2e-spawn-log-env'
@@ -123,7 +123,7 @@ function requestDesktopActivation(argv: readonly string[] = []): void {
     return
   }
   // The sidecar’s throwaway profile must never become the user’s window.
-  if (isOrcadSidecarLaunch()) {
+  if (isLanydSidecarLaunch()) {
     requestDesktopHandoff()
     return
   }
@@ -201,7 +201,7 @@ if (preflightReady) {
     )
   }
   app.on('open-url', (event, url) => {
-    if (!state.deepLinks.accepts(url) && !isRoutedOrcaDeepLink(url)) {
+    if (!state.deepLinks.accepts(url) && !isRoutedLanyDeepLink(url)) {
       return
     }
     event.preventDefault()
@@ -214,13 +214,13 @@ if (preflightReady) {
     }
     event.preventDefault()
     // Cold-start activation must wait for Electron readiness; sidecars have no pending window.
-    if (app.isReady() || isOrcadSidecarLaunch()) {
+    if (app.isReady() || isLanydSidecarLaunch()) {
       requestDesktopActivation()
     }
   })
-  registerOrcaProtocolClient(app, {
+  registerLanyProtocolClient(app, {
     platform: process.platform,
-    desktopLaunch: !state.isServeMode && !isBackgroundLaunch() && !isOrcadSidecarLaunch()
+    desktopLaunch: !state.isServeMode && !isBackgroundLaunch() && !isLanydSidecarLaunch()
   })
   state.deepLinks.capture(process.argv)
   state.pluginInstallLinks.capture(process.argv)

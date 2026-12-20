@@ -3,15 +3,15 @@ import {
   getCommandTokenPathBasename
 } from '../shell/command-resolution/command-token-scanner'
 import { tokenizeCommandLine } from '../agent-status/process/agent-command-line-entrypoint'
-import { orcaCliDisplayToolInput } from './lany-cli-display-command'
+import { lanyCliDisplayToolInput } from './lany-cli-display-command'
 
 // The published launcher names per platform, plus the dev build's.
-const ORCA_CLI_BASENAME = /^orca(?:-dev|-ide)?(?:\.cmd|\.exe)?$/i
+const LANY_CLI_BASENAME = /^lany(?:-dev|-ide)?(?:\.cmd|\.exe)?$/i
 const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/
 const TIMEOUT_VALUE_FLAG = /^(?:-[sk]|--signal|--kill-after)$/
 
-/** The arguments of each `orca ...` a shell command line runs, in order. Quoted text is an argument, never a command. */
-export function orcaCliInvocations(command: string): string[][] {
+/** The arguments of each `lany ...` a shell command line runs, in order. Quoted text is an argument, never a command. */
+export function lanyCliInvocations(command: string): string[][] {
   const invocations: string[][] = []
   for (const segment of splitUnquotedSegments(command.slice(0, COMMAND_TOKEN_SCAN_MAX_CHARS))) {
     const tokens = tokenizeCommandLine(segment)
@@ -34,7 +34,7 @@ export function orcaCliInvocations(command: string): string[][] {
       }
     }
     const binary = tokens[index]
-    if (binary !== undefined && ORCA_CLI_BASENAME.test(getCommandTokenPathBasename(binary))) {
+    if (binary !== undefined && LANY_CLI_BASENAME.test(getCommandTokenPathBasename(binary))) {
       invocations.push(tokens.slice(index + 1))
     }
   }
@@ -42,35 +42,35 @@ export function orcaCliInvocations(command: string): string[][] {
 }
 
 /** Canonical form a child row carries for a worker wait; raw commands outgrow the operation preview. */
-export const ORCA_ORCHESTRATION_WAIT_COMMAND = 'lany orchestration check --wait'
+export const LANY_ORCHESTRATION_WAIT_COMMAND = 'lany orchestration check --wait'
 /** Canonical form a child row carries for a backgrounded worker-start command. */
-export const ORCA_ORCHESTRATION_WORKER_START_COMMAND = 'lany orchestration worker-start'
+export const LANY_ORCHESTRATION_WORKER_START_COMMAND = 'lany orchestration worker-start'
 
 /** A command that blocks on `lany orchestration check --wait` is waiting on worker agents, not monitoring. */
-export function runsOrcaOrchestrationWait(command: unknown): boolean {
+export function runsLanyOrchestrationWait(command: unknown): boolean {
   return (
     typeof command === 'string' &&
     command.includes('orchestration') &&
-    orcaCliInvocations(orcaCliDisplayToolInput('Bash', command)).some(
+    lanyCliInvocations(lanyCliDisplayToolInput('Bash', command)).some(
       (args) => args[0] === 'orchestration' && args[1] === 'check' && args.includes('--wait')
     )
   )
 }
 
-export const runsOrcaOrchestrationWorkerStart = (command: unknown): boolean =>
+export const runsLanyOrchestrationWorkerStart = (command: unknown): boolean =>
   typeof command === 'string' &&
   command.includes('orchestration') &&
-  orcaCliInvocations(orcaCliDisplayToolInput('Bash', command)).some(
+  lanyCliInvocations(lanyCliDisplayToolInput('Bash', command)).some(
     (args) => args[0] === 'orchestration' && args[1] === 'worker-start'
   )
 
-export const isOrcaWorkerStartTool = (name: unknown, input: unknown): boolean =>
+export const isLanyWorkerStartTool = (name: unknown, input: unknown): boolean =>
   typeof name === 'string' &&
   name.toLowerCase() === 'bash' &&
   input !== null &&
   typeof input === 'object' &&
   'command' in input &&
-  runsOrcaOrchestrationWorkerStart(input.command)
+  runsLanyOrchestrationWorkerStart(input.command)
 
 /** Splits a command line at `&&`, `||`, `;`, `|` and newlines outside quotes. */
 function splitUnquotedSegments(commandLine: string): string[] {

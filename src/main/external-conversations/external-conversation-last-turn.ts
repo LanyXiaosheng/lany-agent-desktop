@@ -52,7 +52,7 @@ export function recordAdmittedTurn(
     reported: () => opensConversationReport(body, link)
   })
   if (owned || !joinsRunningTurn) {
-    recordLastTurn(deps, link, owned ? 'conversation' : 'orca', workspace)
+    recordLastTurn(deps, link, owned ? 'conversation' : 'lany', workspace)
   }
   syncAdmittedBotSwitch(deps, link, workspace, sessionId, clientMessageId, body, signal)
   return true

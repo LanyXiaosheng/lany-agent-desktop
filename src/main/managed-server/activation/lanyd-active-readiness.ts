@@ -1,76 +1,76 @@
-import { evaluateOrcadActivation, type OrcadActivationExpectation } from './lanyd-activation-gate'
+import { evaluateLanydActivation, type LanydActivationExpectation } from './lanyd-activation-gate'
 import {
-  orcadLivenessProbeCommand,
-  parseOrcadLiveness,
-  type OrcadLaunchSpec,
-  type OrcadReadinessParse
+  lanydLivenessProbeCommand,
+  parseLanydLiveness,
+  type LanydLaunchSpec,
+  type LanydReadinessParse
 } from '../install/lanyd-remote-launch'
 import {
-  execOrcadRemote,
-  launchOrcadAndAwaitReadiness,
-  type OrcadRemoteExecTarget
+  execLanydRemote,
+  launchLanydAndAwaitReadiness,
+  type LanydRemoteExecTarget
 } from '../install/lanyd-remote-runtime-control'
 import {
-  parseOrcadReadinessWaitOutput,
-  readOrcadReadinessNowCommand
+  parseLanydReadinessWaitOutput,
+  readLanydReadinessNowCommand
 } from '../install/lanyd-remote-readiness-wait'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { withOrcadLogTail } from '../install/lanyd-remote-log-tail'
+import { withLanydLogTail } from '../install/lanyd-remote-log-tail'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
-type OrcadReadinessFailureVerdict = 'exited' | 'unverifiable' | 'rejected'
+type LanydReadinessFailureVerdict = 'exited' | 'unverifiable' | 'rejected'
 
-export class OrcadActiveReadinessError extends Error {
+export class LanydActiveReadinessError extends Error {
   constructor(
-    readonly verdict: OrcadReadinessFailureVerdict,
+    readonly verdict: LanydReadinessFailureVerdict,
     message: string
   ) {
     super(message)
-    this.name = 'OrcadActiveReadinessError'
+    this.name = 'LanydActiveReadinessError'
   }
 }
 
 /** A launched lanyd that did not publish acceptable readiness; inspection failures stay the base error. */
-export class OrcadLaunchReadinessError extends OrcadActiveReadinessError {
+export class LanydLaunchReadinessError extends LanydActiveReadinessError {
   constructor(
-    verdict: OrcadReadinessFailureVerdict,
+    verdict: LanydReadinessFailureVerdict,
     message: string,
     /** A setup deferral code, when the host proved why the launch failed. */
     readonly code?: string
   ) {
     super(verdict, message)
-    this.name = 'OrcadLaunchReadinessError'
+    this.name = 'LanydLaunchReadinessError'
   }
 }
 
 function gatedReadiness(
-  parsed: OrcadReadinessParse,
-  expectation: OrcadActivationExpectation,
+  parsed: LanydReadinessParse,
+  expectation: LanydActivationExpectation,
   label: string
 ): ServeReadiness {
   const readiness = parsed.state === 'ready' ? parsed.readiness : null
-  const verdict = evaluateOrcadActivation(readiness, expectation)
+  const verdict = evaluateLanydActivation(readiness, expectation)
   if (verdict.decision === 'reject') {
-    throw new OrcadActiveReadinessError(
+    throw new LanydActiveReadinessError(
       'rejected',
       `${label} failed its readiness check: ${verdict.reason}`
     )
   }
   if (!readiness) {
-    throw new OrcadActiveReadinessError(
+    throw new LanydActiveReadinessError(
       'rejected',
       `${label} passed activation without a readiness payload.`
     )
   }
-  const coverage = orcadDaemonCoverageRefusal(readiness)
+  const coverage = lanydDaemonCoverageRefusal(readiness)
   if (coverage) {
-    throw new OrcadActiveReadinessError('rejected', `${label} ${coverage}`)
+    throw new LanydActiveReadinessError('rejected', `${label} ${coverage}`)
   }
   return readiness
 }
 
 /** Require PTY self-test coverage, or handshake on platforms that cannot spawn-probe. Older slots without coverage metadata retain the identity-only gate. */
-function orcadDaemonCoverageRefusal(readiness: ServeReadiness): string | null {
+function lanydDaemonCoverageRefusal(readiness: ServeReadiness): string | null {
   const health = readiness.health
   const coverage = health?.terminalDaemon?.selfTest?.coverage
   if (!health || coverage === undefined || coverage === 'pty-spawn') {
@@ -85,79 +85,79 @@ function orcadDaemonCoverageRefusal(readiness: ServeReadiness): string | null {
   )
 }
 
-export async function probeActiveOrcadReadiness(
-  target: OrcadRemoteExecTarget & { remoteInstallDir: string },
-  expectation: OrcadActivationExpectation
+export async function probeActiveLanydReadiness(
+  target: LanydRemoteExecTarget & { remoteInstallDir: string },
+  expectation: LanydActivationExpectation
 ): Promise<ServeReadiness> {
-  assertActiveOrcadLive(
-    await execOrcadRemote(target, orcadLivenessProbeCommand(target.host, target.remoteInstallDir)),
+  assertActiveLanydLive(
+    await execLanydRemote(target, lanydLivenessProbeCommand(target.host, target.remoteInstallDir)),
     expectation
   )
-  return activeOrcadReadinessFromOutput(
+  return activeLanydReadinessFromOutput(
     target.host,
-    await execOrcadRemote(
+    await execLanydRemote(
       target,
-      readOrcadReadinessNowCommand(target.host, target.remoteInstallDir)
+      readLanydReadinessNowCommand(target.host, target.remoteInstallDir)
     ),
     expectation
   )
 }
 
 /** Throws unless the liveness probe's answer proves the active slot's process is running. */
-export function assertActiveOrcadLive(
+export function assertActiveLanydLive(
   livenessOutput: string,
-  expectation: OrcadActivationExpectation
+  expectation: LanydActivationExpectation
 ): void {
-  const liveness = parseOrcadLiveness(livenessOutput)
+  const liveness = parseLanydLiveness(livenessOutput)
   if (liveness === 'DEAD') {
-    throw new OrcadActiveReadinessError(
+    throw new LanydActiveReadinessError(
       'exited',
       `lanyd ${expectation.fullVersion} is recorded active but its process has exited.`
     )
   }
   if (liveness === 'NEVER_LAUNCHED') {
-    throw new OrcadActiveReadinessError(
+    throw new LanydActiveReadinessError(
       'exited',
       `lanyd ${expectation.fullVersion} is recorded active but was never started from its install directory.`
     )
   }
   if (liveness !== 'LIVE') {
-    throw new OrcadActiveReadinessError(
+    throw new LanydActiveReadinessError(
       'unverifiable',
       `lanyd ${expectation.fullVersion} process state is unverifiable.`
     )
   }
 }
 
-export function activeOrcadReadinessFromOutput(
+export function activeLanydReadinessFromOutput(
   host: RemoteHostPlatform,
   readinessOutput: string,
-  expectation: OrcadActivationExpectation
+  expectation: LanydActivationExpectation
 ): ServeReadiness {
   return gatedReadiness(
-    parseOrcadReadinessWaitOutput(host, readinessOutput),
+    parseLanydReadinessWaitOutput(host, readinessOutput),
     expectation,
     'The active lanyd'
   )
 }
 
 /** Accept recovery/rollback launches only when they prove the expected build. */
-export async function launchOrcadSlotAndAwaitReadiness(
-  target: OrcadRemoteExecTarget & {
+export async function launchLanydSlotAndAwaitReadiness(
+  target: LanydRemoteExecTarget & {
     readinessTimeoutMs?: number
     sleep?: (ms: number) => Promise<void>
   },
-  spec: OrcadLaunchSpec,
-  expectation: OrcadActivationExpectation
+  spec: LanydLaunchSpec,
+  expectation: LanydActivationExpectation
 ): Promise<ServeReadiness> {
-  const parsed = await launchOrcadAndAwaitReadiness(target, spec)
+  const parsed = await launchLanydAndAwaitReadiness(target, spec)
   try {
     return gatedReadiness(parsed, expectation, `lanyd ${spec.fullVersion}`)
   } catch (error) {
-    if (!(error instanceof OrcadActiveReadinessError)) {
+    if (!(error instanceof LanydActiveReadinessError)) {
       throw error
     }
-    const message = await withOrcadLogTail(target, spec.remoteInstallDir, error.message)
-    throw new OrcadLaunchReadinessError(error.verdict, message)
+    const message = await withLanydLogTail(target, spec.remoteInstallDir, error.message)
+    throw new LanydLaunchReadinessError(error.verdict, message)
   }
 }

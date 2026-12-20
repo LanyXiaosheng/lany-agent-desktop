@@ -8,7 +8,7 @@ import type {
   ProjectSecretDeclaration
 } from '../../../shared/project/project-config-types'
 import { getRepoRoutingConnectionId } from '../../../shared/execution-host/execution-host'
-import { parseOrcaYaml } from '../../../shared/workspace-setup/lany-yaml'
+import { parseLanyYaml } from '../../../shared/workspace-setup/lany-yaml'
 import { getHostProjectSecretBindingStore } from '../../credentials/project-secrets/host-project-secret-binding-store'
 import {
   isAllowedProjectSecretEnvName,
@@ -108,7 +108,7 @@ function resolvePrimaryMemberRepoIds(
   return repoIds
 }
 
-async function readLocalOrcaYamlSecrets(
+async function readLocalLanyYamlSecrets(
   store: ProjectRuntimeContextStore,
   repoId: string | undefined
 ): Promise<ProjectSecretDeclaration[] | undefined> {
@@ -121,7 +121,7 @@ async function readLocalOrcaYamlSecrets(
   }
   try {
     const raw = await fs.readFile(path.join(repo.path, 'lany.yaml'), 'utf8')
-    return parseOrcaYaml(raw)?.secrets
+    return parseLanyYaml(raw)?.secrets
   } catch {
     return undefined
   }
@@ -201,7 +201,7 @@ export async function resolveProjectRuntimeContext(
 
   const primaryMemberRepoIds = resolvePrimaryMemberRepoIds(args.store, project)
   const yamlRepoId = args.repoId ?? primaryMemberRepoIds[0]
-  const yamlSecrets = await readLocalOrcaYamlSecrets(args.store, yamlRepoId)
+  const yamlSecrets = await readLocalLanyYamlSecrets(args.store, yamlRepoId)
   const mergedDeclarations = mergeSecretDeclarations(
     project.config?.secretDeclarations,
     yamlSecrets

@@ -2,7 +2,7 @@
 import { Copy, Folder, Laptop, Server, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-lany-account'
+import { useBotHostLanyAccount, useBotHostLanyAccountSettled } from '@/lib/bot-host-lany-account'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { copyPathText } from '@/lib/clipboard/copy-path-text'
@@ -31,9 +31,9 @@ export function BotComputerPage({
   const t = useTranslate()
   const host = useBotHostLabel(bot.hostId)
   const name = useBotComputerName(bot)
-  const serverAccount = useBotHostOrcaAccount(bot.hostId)
-  const serverAccountSettled = useBotHostOrcaAccountSettled(bot.hostId)
-  const ownAccount = useAppStoreKey('orcaProfileAuthStatus')
+  const serverAccount = useBotHostLanyAccount(bot.hostId)
+  const serverAccountSettled = useBotHostLanyAccountSettled(bot.hostId)
+  const ownAccount = useAppStoreKey('lanyProfileAuthStatus')
   const offline = useBotHostOffline(bot.hostId)
   // Checking… until the sign-in is read; nothing when it can't be (offline, an older server).
   const accountLine = (): string | undefined => {
@@ -83,7 +83,7 @@ export function BotComputerPage({
       />
       <SettingsInsetRow
         icon={<UserRound />}
-        title={t('bots.settingsView.orcaAccount', 'Lany Agent account')}
+        title={t('bots.settingsView.lanyAccount', 'Lany Agent account')}
         detail={accountLine()}
       />
       <SettingsInsetRow

@@ -107,7 +107,7 @@ export async function assertBotJourneyInvariants(args: {
 }
 
 /** Run `lany bot chats open <chatId> --bot <botName> --focus --json` from a terminal inside main. */
-export async function runOrcaBotChatsOpenFocusInTerminal(args: {
+export async function runLanyBotChatsOpenFocusInTerminal(args: {
   readonly mainPage: Page
   readonly mainPtyId: string
   readonly userDataDir: string
@@ -121,7 +121,7 @@ export async function runOrcaBotChatsOpenFocusInTerminal(args: {
     `const r = cp.spawnSync(${JSON.stringify(process.execPath)}, [`,
     `  ${JSON.stringify(cliEntry)}, 'bot', 'chats', 'open', ${JSON.stringify(args.chatId)},`,
     `  '--bot', ${JSON.stringify(args.botName)}, '--focus', '--json'`,
-    `], { env: { ...process.env, ORCA_USER_DATA_PATH: ${JSON.stringify(args.userDataDir)} }, encoding: 'utf8' });`,
+    `], { env: { ...process.env, LANY_USER_DATA_PATH: ${JSON.stringify(args.userDataDir)} }, encoding: 'utf8' });`,
     `if (r.status !== 0) { console.error(r.stderr || r.stdout); process.exit(r.status || 1); }`,
     `console.log(${JSON.stringify(args.doneMarker)});`
   ].join(' ')
@@ -146,7 +146,7 @@ export async function verifyCliBotChatsOpenFocusRouting(args: {
   readonly sideSessionId: string
 }): Promise<void> {
   await clearFocusSpyEvents(args.app)
-  await runOrcaBotChatsOpenFocusInTerminal({
+  await runLanyBotChatsOpenFocusInTerminal({
     mainPage: args.mainPage,
     mainPtyId: args.mainPtyId,
     userDataDir: args.userDataDir,
@@ -172,7 +172,7 @@ export async function verifyCliBotChatsOpenFocusRouting(args: {
   )
 
   await clearFocusSpyEvents(args.app)
-  await runOrcaBotChatsOpenFocusInTerminal({
+  await runLanyBotChatsOpenFocusInTerminal({
     mainPage: args.mainPage,
     mainPtyId: args.mainPtyId,
     userDataDir: args.userDataDir,

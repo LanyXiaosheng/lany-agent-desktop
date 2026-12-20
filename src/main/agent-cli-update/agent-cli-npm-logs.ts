@@ -183,8 +183,8 @@ export async function withTempProbeDir<T>(
   fn: (probeDir: string) => Promise<T>
 ): Promise<T> {
   const probeDir = baseDir
-    ? await mkdtemp(join(baseDir, 'probe-')).catch(() => mkdtemp(join(tmpdir(), 'orca-npm-probe-')))
-    : await mkdtemp(join(tmpdir(), 'orca-npm-probe-'))
+    ? await mkdtemp(join(baseDir, 'probe-')).catch(() => mkdtemp(join(tmpdir(), 'lany-npm-probe-')))
+    : await mkdtemp(join(tmpdir(), 'lany-npm-probe-'))
   try {
     return await fn(probeDir)
   } finally {

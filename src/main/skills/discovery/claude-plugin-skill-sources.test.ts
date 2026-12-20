@@ -7,7 +7,7 @@ import { discoverSkills } from './skill-native-discovery'
 let directory: string
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'orca-claude-plugins-'))
+  directory = await mkdtemp(join(tmpdir(), 'lany-claude-plugins-'))
 })
 
 afterEach(async () => {

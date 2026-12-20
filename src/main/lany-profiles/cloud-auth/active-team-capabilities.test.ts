@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createDefaultLocalOrcaProfile } from '../../../shared/lany-profiles/lany-profiles'
+import { createDefaultLocalLanyProfile } from '../../../shared/lany-profiles/lany-profiles'
 import {
-  isOrcaCloudTeamFeatureBlocked,
-  ORCA_CLOUD_TEAM_POLICY_FLAGS as flags
+  isLanyCloudTeamFeatureBlocked,
+  LANY_CLOUD_TEAM_POLICY_FLAGS as flags
 } from '../../../shared/lany-profiles/lany-cloud-team-policy'
 import {
   captureAgentCliPolicy,
@@ -15,7 +15,7 @@ import {
   observeActiveTeamSession
 } from './active-team-capabilities'
 import * as refresh from './profile-cloud-capability-refresh'
-import { OrcaAccountService } from '../lany-account-service'
+import { LanyAccountService } from '../lany-account-service'
 import { scheduleTeamPolicyRefresh } from './team-policy-refresh'
 
 it('keeps membership policy on the personal account without carrying it across account identities', () => {
@@ -25,13 +25,13 @@ it('keeps membership policy on the personal account without carrying it across a
     email: 'a@example.test',
     linkedAt: 1
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLanyProfile(1), cloud }
   const capabilities = {
     flags: { team_settings: true, 'relay.use': false },
     teamPolicy: { orgIds: ['org_a'] },
     refreshedAt: 1
   }
-  const finish = initializeActiveTeamProfile('/orca', {
+  const finish = initializeActiveTeamProfile('/lany', {
     ...profile,
     cloud: { ...cloud, activeOrgId: 'org_a' }
   })
@@ -43,10 +43,10 @@ it('keeps membership policy on the personal account without carrying it across a
     capabilities
   })
 
-  observeActiveTeamProfile('/orca', profile)
+  observeActiveTeamProfile('/lany', profile)
   expect(isTeamFeatureBlocked(flags.mobileRelay)).toBe(true)
   expect(
-    isOrcaCloudTeamFeatureBlocked(
+    isLanyCloudTeamFeatureBlocked(
       {
         activeProfileId: profile.id,
         configured: true,
@@ -59,7 +59,7 @@ it('keeps membership policy on the personal account without carrying it across a
     )
   ).toBe(true)
 
-  observeActiveTeamProfile('/orca', { ...profile, cloud: { ...cloud, userId: 'user_b' } })
+  observeActiveTeamProfile('/lany', { ...profile, cloud: { ...cloud, userId: 'user_b' } })
   expect(isTeamFeatureBlocked(flags.mobileRelay)).toBe(false)
 })
 
@@ -71,8 +71,8 @@ it('discovers new policies on a connected account and cancels discovery at sign-
     email: 'a@example.test',
     linkedAt: 1
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
-  const connect = initializeActiveTeamProfile('/orca', profile)
+  const profile = { ...createDefaultLocalLanyProfile(1), cloud }
+  const connect = initializeActiveTeamProfile('/lany', profile)
   const session = {
     accessToken: 'access',
     refreshToken: 'refresh',
@@ -86,8 +86,8 @@ it('discovers new policies on a connected account and cancels discovery at sign-
     teamPolicy: { orgIds: ['org_a'] },
     refreshedAt: 2
   }
-  const refreshAuth = vi.fn<OrcaAccountService['refreshAuth']>().mockImplementation(async () => {
-    observeActiveTeamSession('/orca', profile.id, { ...session, capabilities: governed })
+  const refreshAuth = vi.fn<LanyAccountService['refreshAuth']>().mockImplementation(async () => {
+    observeActiveTeamSession('/lany', profile.id, { ...session, capabilities: governed })
     return {
       status: 'refreshed',
       activeProfileId: profile.id,
@@ -111,7 +111,7 @@ it('discovers new policies on a connected account and cancels discovery at sign-
     await vi.advanceTimersByTimeAsync(15 * 60_000)
     expect(refreshAuth).toHaveBeenCalledTimes(2)
 
-    observeActiveTeamSession('/orca', profile.id, undefined)
+    observeActiveTeamSession('/lany', profile.id, undefined)
     await vi.advanceTimersByTimeAsync(60 * 60_000)
     expect(refreshAuth).toHaveBeenCalledTimes(2)
   } finally {
@@ -128,8 +128,8 @@ it('refreshes personal account capabilities 15 s after start, then hourly', asyn
     email: 'personal@example.test',
     linkedAt: 1
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
-  const connect = initializeActiveTeamProfile('/orca-personal', profile)
+  const profile = { ...createDefaultLocalLanyProfile(1), cloud }
+  const connect = initializeActiveTeamProfile('/lany-personal', profile)
   const session = {
     accessToken: 'access',
     refreshToken: 'refresh',
@@ -142,8 +142,8 @@ it('refreshes personal account capabilities 15 s after start, then hourly', asyn
     flags: { 'feature.example': true },
     refreshedAt: 2
   }
-  const refreshAuth = vi.fn<OrcaAccountService['refreshAuth']>().mockImplementation(async () => {
-    observeActiveTeamSession('/orca-personal', profile.id, { ...session, capabilities: updated })
+  const refreshAuth = vi.fn<LanyAccountService['refreshAuth']>().mockImplementation(async () => {
+    observeActiveTeamSession('/lany-personal', profile.id, { ...session, capabilities: updated })
     return {
       status: 'refreshed',
       activeProfileId: profile.id,
@@ -185,9 +185,9 @@ it('reads an account flag as off when the session has no flags', () => {
     email: 'f@example.test',
     linkedAt: 1
   }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLanyProfile(1), cloud }
   initializeActiveTeamProfile(
-    '/orca-flags',
+    '/lany-flags',
     profile
   )({
     accessToken: 'access',
@@ -207,7 +207,7 @@ afterEach(() => {
 it('fences a rapid policy reversal synchronously but keeps an unchanged fresh receipt valid', () => {
   vi.useFakeTimers({ toFake: ['Date'], now: 10_000 })
   const cloud = { userId: 'u', cloudProfileId: 'c', email: 'u@example.test', linkedAt: 1 }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+  const profile = { ...createDefaultLocalLanyProfile(1), cloud }
   initializeActiveTeamProfile('/scope', profile)
   const apply = (agentCliUpdateMode: 'auto' | 'off', receivedAt = 10_000) =>
     observeActiveTeamSession('/scope', profile.id, {
@@ -238,14 +238,14 @@ it('fences a rapid policy reversal synchronously but keeps an unchanged fresh re
   expect(captureAgentCliPolicy().policyGeneration).toBe(start.policyGeneration + 3)
   observeActiveTeamSession('/scope', profile.id, undefined)
   expect(getActiveAgentCliPolicy()).toBe('pending')
-  observeActiveTeamProfile('/scope', createDefaultLocalOrcaProfile(1))
+  observeActiveTeamProfile('/scope', createDefaultLocalLanyProfile(1))
   expect(getActiveAgentCliPolicy()).toBe('member')
 })
 
 it('publishes newly trusted CLI authority with unchanged flags and policy', async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: 10_000 })
   const onAuthMutation = vi.fn()
-  const account = new OrcaAccountService({
+  const account = new LanyAccountService({
     openBrowser: async () => {},
     userDataPath: () => '/scope',
     hooks: { onAuthMutation }
@@ -269,7 +269,7 @@ it('publishes newly trusted CLI authority with unchanged flags and policy', asyn
     capabilities: { ...auth.capabilities, refreshedAtSource: 'fallback' }
   })
   const request = vi
-    .spyOn(refresh, 'refreshCurrentOrcaProfileAuth')
+    .spyOn(refresh, 'refreshCurrentLanyProfileAuth')
     .mockResolvedValue({ status: 'refreshed', auth, activeProfileId: 'p', profiles: [] })
   try {
     await account.refreshAuth({ notifyUnchanged: false })

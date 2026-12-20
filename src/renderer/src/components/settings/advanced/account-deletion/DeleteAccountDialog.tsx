@@ -72,8 +72,8 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
   const t = useTranslate()
   const mountedRef = useMountedRef()
   const emailInputId = useId()
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const signOutCurrentOrcaProfile = appStoreActions.signOutCurrentOrcaProfile
+  const authStatus = useAppStoreKey('lanyProfileAuthStatus')
+  const signOutCurrentLanyProfile = appStoreActions.signOutCurrentLanyProfile
   const fallbackEmail = authStatus?.cloud?.email ?? ''
   const consoleOrigin = authStatus?.capabilities?.consoleOrigin
 
@@ -91,8 +91,8 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
       return
     }
     signOutOnDismissRef.current = false
-    void signOutCurrentOrcaProfile({ suppressSuccessToast: true })
-  }, [signOutCurrentOrcaProfile])
+    void signOutCurrentLanyProfile({ suppressSuccessToast: true })
+  }, [signOutCurrentLanyProfile])
 
   useEffect(() => () => finishPendingSignOut(), [finishPendingSignOut])
 
@@ -101,7 +101,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
     setPhase({ kind: 'loading' })
     setSubmitFailure(null)
     try {
-      const result = await window.api.orcaProfiles.accountDeletionPreview()
+      const result = await window.api.lanyProfiles.accountDeletionPreview()
       if (!mountedRef.current || requestId !== previewRequestIdRef.current) {
         return
       }
@@ -175,12 +175,12 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
     setSubmitting(true)
     setSubmitFailure(null)
     try {
-      const result = await window.api.orcaProfiles.accountDeletionStart({
+      const result = await window.api.lanyProfiles.accountDeletionStart({
         email: typedEmail.trim()
       })
       // Handle terminal outcomes even if the dialog unmounted mid-POST (e.g. session invalidation).
       if (result.status === 'deleting') {
-        const signOutResult = await signOutCurrentOrcaProfile({ suppressSuccessToast: true })
+        const signOutResult = await signOutCurrentLanyProfile({ suppressSuccessToast: true })
         if (mountedRef.current) {
           setSubmitting(false)
           onClose()
@@ -202,7 +202,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
           setSubmitFailure('after-freeze')
           signOutOnDismissRef.current = true
         } else {
-          void signOutCurrentOrcaProfile({ suppressSuccessToast: true })
+          void signOutCurrentLanyProfile({ suppressSuccessToast: true })
           toast.error(
             t(
               'settings.deleteAccount.error.afterFreezeTitle',
@@ -299,7 +299,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
 
         {phase.kind === 'ready' ? (
           <form
-            id="orca-delete-account-form"
+            id="lany-delete-account-form"
             className="space-y-3.5"
             onSubmit={(event) => {
               event.preventDefault()
@@ -359,7 +359,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
           {phase.kind === 'ready' ? (
             <Button
               type="submit"
-              form="orca-delete-account-form"
+              form="lany-delete-account-form"
               variant="destructive"
               size="sm"
               disabled={!canDelete}

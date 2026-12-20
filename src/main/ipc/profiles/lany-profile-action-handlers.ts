@@ -1,72 +1,72 @@
 import { ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
-  CreateLocalOrcaProfileArgs,
-  CreateLocalOrcaProfileResult,
-  CreateCloudLinkedOrcaProfileArgs,
-  CreateCloudLinkedOrcaProfileResult,
-  FindOrcaProfileProjectsByPathArgs,
-  FindOrcaProfileProjectsByPathResult,
-  OrcaProfileAppExit,
-  RefreshCurrentOrcaProfileAuthResult,
-  SwitchOrcaProfileArgs,
-  SwitchOrcaProfileResult,
-  TransferOrcaProfileProjectArgs,
-  TransferOrcaProfileProjectResult,
-  ConnectCurrentOrcaProfileResult,
-  SelectOrcaProfileOrgArgs,
-  SelectOrcaProfileOrgResult,
-  SignOutCurrentOrcaProfileResult
+  CreateLocalLanyProfileArgs,
+  CreateLocalLanyProfileResult,
+  CreateCloudLinkedLanyProfileArgs,
+  CreateCloudLinkedLanyProfileResult,
+  FindLanyProfileProjectsByPathArgs,
+  FindLanyProfileProjectsByPathResult,
+  LanyProfileAppExit,
+  RefreshCurrentLanyProfileAuthResult,
+  SwitchLanyProfileArgs,
+  SwitchLanyProfileResult,
+  TransferLanyProfileProjectArgs,
+  TransferLanyProfileProjectResult,
+  ConnectCurrentLanyProfileResult,
+  SelectLanyProfileOrgArgs,
+  SelectLanyProfileOrgResult,
+  SignOutCurrentLanyProfileResult
 } from '../../../shared/lany-profiles/lany-profiles'
 import {
-  createLocalOrcaProfile,
-  getOrcaProfileListState,
-  setActiveOrcaProfile
+  createLocalLanyProfile,
+  getLanyProfileListState,
+  setActiveLanyProfile
 } from '../../lany-profiles/profile-index-store'
-import { initializeNewOrcaProfileState } from '../../lany-profiles/storage/new-profile-state'
+import { initializeNewLanyProfileState } from '../../lany-profiles/storage/new-profile-state'
 import { getProfileUserDataPath } from '../../lany-profiles/profile-storage-paths'
-import { transferOrcaProfileProject } from '../../lany-profiles/project-transfer/profile-project-transfer'
+import { transferLanyProfileProject } from '../../lany-profiles/project-transfer/profile-project-transfer'
 import { transferActiveProfileProject } from '../../lany-profiles/project-transfer/profile-active-transfer'
-import { findOrcaProfileProjectsByPath } from '../../lany-profiles/catalog/profile-project-presence'
+import { findLanyProfileProjectsByPath } from '../../lany-profiles/catalog/profile-project-presence'
 import {
   flushActiveProfileBeforeFileMutation,
   flushActiveProfileBeforeRelaunch
 } from '../../lany-profiles/storage/profile-persistence-deadline'
 import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
-import type { OrcaAccountService } from '../../lany-profiles/lany-account-service'
+import type { LanyAccountService } from '../../lany-profiles/lany-account-service'
 import {
-  isOrcaCloudConsoleSection,
-  type OrcaCloudConsoleOpenResult
+  isLanyCloudConsoleSection,
+  type LanyCloudConsoleOpenResult
 } from '../../../shared/lany-cloud-console'
-import { cancelOrcaCloudSignIn } from '../../lany-profiles/cloud-auth/profile-cloud-sign-in-progress'
+import { cancelLanyCloudSignIn } from '../../lany-profiles/cloud-auth/profile-cloud-sign-in-progress'
 import { isSignInRequiredByManagedPolicy } from '../../lany-profiles/managed-policy/managed-policy-state'
 import { profileIdFromArgs } from './lany-profile-id-arg'
 import { scheduleProfileRelaunch } from './lany-profile-relaunch'
 import { transferProjectArgsFromUnknown } from './lany-profile-project-transfer-args'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
-export type RegisterOrcaProfileHandlersOptions = {
+export type RegisterLanyProfileHandlersOptions = {
   onBeforeRelaunch?: () => void | Promise<void>
   onRelaunchCommitted?: () => void
 }
 
-function findProjectsByPathArgsFromUnknown(args: unknown): FindOrcaProfileProjectsByPathArgs {
+function findProjectsByPathArgsFromUnknown(args: unknown): FindLanyProfileProjectsByPathArgs {
   if (!args || typeof args !== 'object') {
-    throw new Error('invalid_orca_profile_project_path')
+    throw new Error('invalid_lany_profile_project_path')
   }
-  const candidate = args as FindOrcaProfileProjectsByPathArgs
+  const candidate = args as FindLanyProfileProjectsByPathArgs
   const path = typeof candidate.path === 'string' ? candidate.path.trim() : ''
   if (!path) {
-    throw new Error('invalid_orca_profile_project_path')
+    throw new Error('invalid_lany_profile_project_path')
   }
-  let executionHostId: FindOrcaProfileProjectsByPathArgs['executionHostId'] = null
+  let executionHostId: FindLanyProfileProjectsByPathArgs['executionHostId'] = null
   if (candidate.executionHostId !== null && candidate.executionHostId !== undefined) {
     if (typeof candidate.executionHostId !== 'string') {
-      throw new Error('invalid_orca_profile_project_path')
+      throw new Error('invalid_lany_profile_project_path')
     }
     executionHostId = normalizeExecutionHostId(candidate.executionHostId)
     if (!executionHostId) {
-      throw new Error('invalid_orca_profile_project_path')
+      throw new Error('invalid_lany_profile_project_path')
     }
   }
   return {
@@ -83,20 +83,20 @@ function findProjectsByPathArgsFromUnknown(args: unknown): FindOrcaProfileProjec
 
 function orgIdFromUnknown(args: unknown): string {
   if (!args || typeof args !== 'object') {
-    throw new Error('invalid_orca_profile_org_selection')
+    throw new Error('invalid_lany_profile_org_selection')
   }
-  const orgId = (args as SelectOrcaProfileOrgArgs).orgId?.trim()
+  const orgId = (args as SelectLanyProfileOrgArgs).orgId?.trim()
   if (!orgId) {
-    throw new Error('invalid_orca_profile_org_selection')
+    throw new Error('invalid_lany_profile_org_selection')
   }
   return orgId
 }
 
-function createCloudLinkedProfileArgsFromUnknown(args: unknown): CreateCloudLinkedOrcaProfileArgs {
+function createCloudLinkedProfileArgsFromUnknown(args: unknown): CreateCloudLinkedLanyProfileArgs {
   if (!args || typeof args !== 'object') {
     return {}
   }
-  const candidate = args as CreateCloudLinkedOrcaProfileArgs
+  const candidate = args as CreateCloudLinkedLanyProfileArgs
   const orgId = typeof candidate.orgId === 'string' ? candidate.orgId.trim() : undefined
   const name = typeof candidate.name === 'string' ? candidate.name.trim() : undefined
   return {
@@ -106,7 +106,7 @@ function createCloudLinkedProfileArgsFromUnknown(args: unknown): CreateCloudLink
 }
 
 async function runBeforeProfileRelaunch(
-  options: RegisterOrcaProfileHandlersOptions
+  options: RegisterLanyProfileHandlersOptions
 ): Promise<void> {
   try {
     // The active profile or its writer already changed before this hook.
@@ -114,26 +114,26 @@ async function runBeforeProfileRelaunch(
     await options.onBeforeRelaunch?.()
   } catch (error) {
     console.warn(
-      '[orca-profiles] Pre-relaunch cleanup failed; continuing profile switch:',
+      '[lany-profiles] Pre-relaunch cleanup failed; continuing profile switch:',
       error instanceof Error ? error.name : typeof error
     )
   }
 }
 
-export function registerOrcaProfileActionHandlers(
+export function registerLanyProfileActionHandlers(
   store: Store,
-  orcaAccount: OrcaAccountService,
-  options: RegisterOrcaProfileHandlersOptions = {},
+  lanyAccount: LanyAccountService,
+  options: RegisterLanyProfileHandlersOptions = {},
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
-    'orcaProfiles:createLocal',
-    (_event, args?: CreateLocalOrcaProfileArgs): CreateLocalOrcaProfileResult => {
+    'lanyProfiles:createLocal',
+    (_event, args?: CreateLocalLanyProfileArgs): CreateLocalLanyProfileResult => {
       if (isSignInRequiredByManagedPolicy()) {
         throw new Error('local_profile_disabled_by_managed_policy')
       }
-      const result = createLocalOrcaProfile(args)
-      initializeNewOrcaProfileState(
+      const result = createLocalLanyProfile(args)
+      initializeNewLanyProfileState(
         result.profile.id,
         store.getSettings().telemetry,
         undefined,
@@ -144,10 +144,10 @@ export function registerOrcaProfileActionHandlers(
   )
 
   ipc.handle(
-    'orcaProfiles:switch',
-    async (event, args: SwitchOrcaProfileArgs): Promise<SwitchOrcaProfileResult> => {
+    'lanyProfiles:switch',
+    async (event, args: SwitchLanyProfileArgs): Promise<SwitchLanyProfileResult> => {
       const profileId = profileIdFromArgs(args)
-      const current = getOrcaProfileListState()
+      const current = getLanyProfileListState()
       if (profileId === current.activeProfileId) {
         return { status: 'already-active' }
       }
@@ -160,7 +160,7 @@ export function registerOrcaProfileActionHandlers(
 
       // Flush the source profile before switching the startup index; keep its writer alive through relaunch cleanup.
       await flushActiveProfileBeforeRelaunch(store)
-      setActiveOrcaProfile(profileId)
+      setActiveLanyProfile(profileId)
       await runBeforeProfileRelaunch(options)
 
       return {
@@ -170,15 +170,15 @@ export function registerOrcaProfileActionHandlers(
   )
 
   ipc.handle(
-    'orcaProfiles:transferProject',
+    'lanyProfiles:transferProject',
     async (
       event,
-      rawArgs: TransferOrcaProfileProjectArgs
-    ): Promise<TransferOrcaProfileProjectResult> => {
+      rawArgs: TransferLanyProfileProjectArgs
+    ): Promise<TransferLanyProfileProjectResult> => {
       const args = transferProjectArgsFromUnknown(rawArgs)
-      const current = getOrcaProfileListState()
+      const current = getLanyProfileListState()
       if (args.targetProfileId === current.activeProfileId) {
-        throw new Error('active_target_orca_profile_transfer_requires_relaunch')
+        throw new Error('active_target_lany_profile_transfer_requires_relaunch')
       }
       if (args.mode === 'move' && args.sourceProfileId === current.activeProfileId) {
         // Finish transfer before relaunch side effects so validation failure cannot strand the app quitting.
@@ -193,9 +193,9 @@ export function registerOrcaProfileActionHandlers(
         )
         if (result.status === 'transferred') {
           await runBeforeProfileRelaunch(options)
-          let appExit: OrcaProfileAppExit
+          let appExit: LanyProfileAppExit
           try {
-            setActiveOrcaProfile(args.targetProfileId)
+            setActiveLanyProfile(args.targetProfileId)
           } finally {
             // The source has already changed and its writer cannot resume.
             appExit = scheduleProfileRelaunch('profile-transfer', event.sender, 'project-moved')
@@ -206,11 +206,11 @@ export function registerOrcaProfileActionHandlers(
       }
       if (args.sourceProfileId !== current.activeProfileId) {
         await store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
-        return transferOrcaProfileProject(args, getProfileUserDataPath())
+        return transferLanyProfileProject(args, getProfileUserDataPath())
       }
       const maintenance = await flushActiveProfileBeforeFileMutation(store)
       try {
-        return transferOrcaProfileProject(args, getProfileUserDataPath())
+        return transferLanyProfileProject(args, getProfileUserDataPath())
       } finally {
         await maintenance.resume()
       }
@@ -218,28 +218,28 @@ export function registerOrcaProfileActionHandlers(
   )
 
   ipc.handle(
-    'orcaProfiles:findProjectProfiles',
-    (_event, rawArgs: FindOrcaProfileProjectsByPathArgs): FindOrcaProfileProjectsByPathResult =>
-      findOrcaProfileProjectsByPath(
+    'lanyProfiles:findProjectProfiles',
+    (_event, rawArgs: FindLanyProfileProjectsByPathArgs): FindLanyProfileProjectsByPathResult =>
+      findLanyProfileProjectsByPath(
         findProjectsByPathArgsFromUnknown(rawArgs),
         getProfileUserDataPath()
       )
   )
 
-  ipc.handle('orcaProfiles:connectCurrent', (): Promise<ConnectCurrentOrcaProfileResult> =>
-    orcaAccount.connect()
+  ipc.handle('lanyProfiles:connectCurrent', (): Promise<ConnectCurrentLanyProfileResult> =>
+    lanyAccount.connect()
   )
 
-  ipc.handle('orcaProfiles:cancelSignIn', (): void => cancelOrcaCloudSignIn())
+  ipc.handle('lanyProfiles:cancelSignIn', (): void => cancelLanyCloudSignIn())
 
   ipc.handle(
-    'orcaProfiles:createCloudLinked',
+    'lanyProfiles:createCloudLinked',
     async (
       _event,
-      rawArgs?: CreateCloudLinkedOrcaProfileArgs
-    ): Promise<CreateCloudLinkedOrcaProfileResult> =>
-      orcaAccount.createCloudLinked(createCloudLinkedProfileArgsFromUnknown(rawArgs), (profileId) =>
-        initializeNewOrcaProfileState(
+      rawArgs?: CreateCloudLinkedLanyProfileArgs
+    ): Promise<CreateCloudLinkedLanyProfileResult> =>
+      lanyAccount.createCloudLinked(createCloudLinkedProfileArgsFromUnknown(rawArgs), (profileId) =>
+        initializeNewLanyProfileState(
           profileId,
           store.getSettings().telemetry,
           undefined,
@@ -248,31 +248,31 @@ export function registerOrcaProfileActionHandlers(
       )
   )
 
-  ipc.handle('orcaProfiles:refreshAuth', (): Promise<RefreshCurrentOrcaProfileAuthResult> =>
-    orcaAccount.refreshAuth()
+  ipc.handle('lanyProfiles:refreshAuth', (): Promise<RefreshCurrentLanyProfileAuthResult> =>
+    lanyAccount.refreshAuth()
   )
 
-  ipc.handle('orcaProfiles:signOutCurrent', (): Promise<SignOutCurrentOrcaProfileResult> =>
-    orcaAccount.signOut()
-  )
-
-  ipc.handle(
-    'orcaProfiles:selectOrg',
-    async (_event, rawArgs: SelectOrcaProfileOrgArgs): Promise<SelectOrcaProfileOrgResult> =>
-      orcaAccount.selectOrg(orgIdFromUnknown(rawArgs))
+  ipc.handle('lanyProfiles:signOutCurrent', (): Promise<SignOutCurrentLanyProfileResult> =>
+    lanyAccount.signOut()
   )
 
   ipc.handle(
-    'orcaProfiles:openCloudConsole',
-    async (_event, rawArgs: unknown): Promise<OrcaCloudConsoleOpenResult> => {
+    'lanyProfiles:selectOrg',
+    async (_event, rawArgs: SelectLanyProfileOrgArgs): Promise<SelectLanyProfileOrgResult> =>
+      lanyAccount.selectOrg(orgIdFromUnknown(rawArgs))
+  )
+
+  ipc.handle(
+    'lanyProfiles:openCloudConsole',
+    async (_event, rawArgs: unknown): Promise<LanyCloudConsoleOpenResult> => {
       const section =
         typeof rawArgs === 'object' && rawArgs !== null && 'section' in rawArgs
           ? rawArgs.section
           : undefined
-      if (!isOrcaCloudConsoleSection(section)) {
-        return { status: 'failed', error: 'invalid_orca_cloud_console_section' }
+      if (!isLanyCloudConsoleSection(section)) {
+        return { status: 'failed', error: 'invalid_lany_cloud_console_section' }
       }
-      return orcaAccount.openConsole(section)
+      return lanyAccount.openConsole(section)
     }
   )
 }

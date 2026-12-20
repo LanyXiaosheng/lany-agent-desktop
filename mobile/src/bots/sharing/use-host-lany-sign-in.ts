@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { isOrcaCloudSignInPage } from '../../../../src/shared/lany-account-server-sign-in'
+import { isLanyCloudSignInPage } from '../../../../src/shared/lany-account-server-sign-in'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
@@ -25,7 +25,7 @@ export const FlowSchema = z.looseObject({
 
 type Flow = z.infer<typeof FlowSchema>
 
-function signInOperation<Method extends 'orcaAccount.signIn.start' | 'orcaAccount.signIn.wait'>(
+function signInOperation<Method extends 'lanyAccount.signIn.start' | 'lanyAccount.signIn.wait'>(
   method: Method
 ) {
   return bindDeferredRpcOperation(
@@ -34,20 +34,20 @@ function signInOperation<Method extends 'orcaAccount.signIn.start' | 'orcaAccoun
       method,
       acceptance: 'require-result-or-throw-message',
       barrier: 'after-caller-barrier',
-      read: rpcResultVariant('orca-sign-in-flow', FlowSchema)
+      read: rpcResultVariant('lany-sign-in-flow', FlowSchema)
     })
   )
 }
 
-const signInStart = signInOperation('orcaAccount.signIn.start')
-const signInWait = signInOperation('orcaAccount.signIn.wait')
+const signInStart = signInOperation('lanyAccount.signIn.start')
+const signInWait = signInOperation('lanyAccount.signIn.wait')
 const signInCancel = bindDeferredRpcOperation(
   defineRpcOperation({
-    name: 'orcaAccount.signIn.cancel',
-    method: 'orcaAccount.signIn.cancel',
+    name: 'lanyAccount.signIn.cancel',
+    method: 'lanyAccount.signIn.cancel',
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
-    read: rpcResultVariant('orca-sign-in-cancelled', z.unknown())
+    read: rpcResultVariant('lany-sign-in-cancelled', z.unknown())
   })
 )
 
@@ -55,17 +55,17 @@ const signInCancel = bindDeferredRpcOperation(
 const WAIT_TIMEOUT_MS = 60_000
 const RETRY_MS = 2_000
 
-export type HostOrcaSignIn =
+export type HostLanySignIn =
   | { phase: 'idle' }
   | { phase: 'waiting' }
   | { phase: 'failed'; error: string; errorCode?: string; errorParams?: Record<string, string> }
 
 /** "Sign in to publish": the computer's own Lany Agent sign-in, approved in the phone's browser. */
-export function useHostOrcaSignIn(
+export function useHostLanySignIn(
   client: RpcClient | null,
   onSignedIn: () => void
-): { view: HostOrcaSignIn; start: () => void; cancel: () => void } {
-  const [view, setView] = useState<HostOrcaSignIn>({ phase: 'idle' })
+): { view: HostLanySignIn; start: () => void; cancel: () => void } {
+  const [view, setView] = useState<HostLanySignIn>({ phase: 'idle' })
   // The flow this screen follows; a cancel or unmount drops it.
   const flowRef = useRef<string | null>(null)
   const signedIn = useRef(onSignedIn)
@@ -114,7 +114,7 @@ export function useHostOrcaSignIn(
         setView({ phase: 'failed', error: '' })
         return
       }
-      if (url && !isOrcaCloudSignInPage(url)) {
+      if (url && !isLanyCloudSignInPage(url)) {
         // Only Lany Agent Cloud's own page: anything else the computer sends is never opened here.
         flowRef.current = null
         void signInCancel.request(host, { flowId: flow.flowId }).catch(() => undefined)

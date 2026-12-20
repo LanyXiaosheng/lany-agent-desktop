@@ -202,7 +202,7 @@ export function requireCallerWindow(
 }
 
 /** The fields Lany Agent owns; url/title come from Electron's native result or describeBrowserExtensionTab. */
-function orcaTabFields(entry: BrowserExtensionTabEntry): chrome.tabs.Tab {
+function lanyTabFields(entry: BrowserExtensionTabEntry): chrome.tabs.Tab {
   const { contents } = entry
   return {
     id: contents.id,
@@ -228,7 +228,7 @@ export function describeBrowserExtensionTab(
 ): chrome.tabs.Tab {
   const url = entry.contents.getURL()
   return {
-    ...orcaTabFields(entry),
+    ...lanyTabFields(entry),
     ...(canExtensionSeeTabUrl(extension, entry.contents.session, url, entry.contents.id)
       ? {
           url: redactKagiSessionToken(url),
@@ -255,7 +255,7 @@ export function mergeNativeTab(
       Object.assign(native, { [key]: safeValue })
     }
   }
-  return { ...orcaTabFields(entry), ...native }
+  return { ...lanyTabFields(entry), ...native }
 }
 
 /** Closes through Lany Agent's close path (pinned-tab guard included); popout tabs close their window. */

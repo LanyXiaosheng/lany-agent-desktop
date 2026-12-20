@@ -1,19 +1,19 @@
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/lany-session-address-prefix'
 import {
-  isOrcaSessionId,
-  parseOrcaSessionAddress,
-  type OrcaSessionId
+  isLanySessionId,
+  parseLanySessionAddress,
+  type LanySessionId
 } from '../../../shared/agent-session/identity/lany-session-address'
 import { isTerminalHandle } from '../../../shared/terminal/terminal-handle-prefix'
 import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../shared/agent-conversations/agent-conversation-contracts'
-import { lookupOrcaAgentSession } from '../orchestration/mailbox/routing/structured-session-mail-address'
+import { lookupLanyAgentSession } from '../orchestration/mailbox/routing/structured-session-mail-address'
 import {
   conversationRecordReader,
   readAgentSessionRecordStore,
   type AgentSessionRecordReader
 } from '../orchestration/addressing/session-lineage/structured-session-lineage'
-import { canonicalOrcaSessionId } from '../orchestration/addressing/session-lineage/canonical-lany-session-id'
+import { canonicalLanySessionId } from '../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import type { AgentSessionRecordStore } from '../agent-session/records/agent-session-record-store'
 import { AgentConversationRefusal } from './agent-conversation-refusal'
@@ -23,11 +23,11 @@ export type ResolvedAgentConversation =
   | {
       kind: 'chat'
       /** The conversation's /clear root, the ID Copy Lany Agent Session ID copies. */
-      orcaSessionId: OrcaSessionId
+      lanySessionId: LanySessionId
       record: AgentSessionConversationView
       store: AgentSessionRecordReader
     }
-  | { kind: 'terminal'; orcaSessionId: OrcaSessionId }
+  | { kind: 'terminal'; lanySessionId: LanySessionId }
 
 /** One Lany Agent session ID to the conversation it names on this host: chats first, from the chat
  *  store alone, then this host's terminal agent ids. Resolution reads records only; it never
@@ -40,10 +40,10 @@ export async function resolveAgentConversation(
   if (isTerminalHandle(text)) {
     throw new AgentConversationRefusal(
       CODES.terminalHandle,
-      `${text} is a terminal handle, which changes when the terminal restarts. Use \`lany terminal …\` for it, or the agent's \`orca_session_id:\` from \`lany agent list\`.`
+      `${text} is a terminal handle, which changes when the terminal restarts. Use \`lany terminal …\` for it, or the agent's \`lany_session_id:\` from \`lany agent list\`.`
     )
   }
-  const id = orcaSessionIdOf(text)
+  const id = lanySessionIdOf(text)
   const store =
     readAgentSessionRecordStore() ??
     (await runtime
@@ -51,15 +51,15 @@ export async function resolveAgentConversation(
       .then(conversationRecordReader)
       .catch(() => null))
   // A provider's own id is matched as typed; only Lany Agent IDs are respelled.
-  const asTyped = store ? lookupOrcaAgentSession(store, text) : null
+  const asTyped = store ? lookupLanyAgentSession(store, text) : null
   if (asTyped?.kind === 'provider-id') {
-    throw providerIdRefusal(text, [asTyped.orcaSessionId], store)
+    throw providerIdRefusal(text, [asTyped.lanySessionId], store)
   }
-  const found = store && id ? (id === text ? asTyped : lookupOrcaAgentSession(store, id)) : null
+  const found = store && id ? (id === text ? asTyped : lookupLanyAgentSession(store, id)) : null
   if (found?.kind === 'found' && store && id) {
     return {
       kind: 'chat',
-      orcaSessionId: canonicalOrcaSessionId(id, store),
+      lanySessionId: canonicalLanySessionId(id, store),
       record: found.record,
       store
     }
@@ -67,7 +67,7 @@ export async function resolveAgentConversation(
   if (id) {
     const known = await agentHookServer.isTerminalAgentId(id)
     if (known === true) {
-      return { kind: 'terminal', orcaSessionId: id }
+      return { kind: 'terminal', lanySessionId: id }
     }
     if (known === undefined) {
       throw new AgentConversationRefusal(
@@ -106,32 +106,32 @@ export async function resolveAgentConversation(
       )
 }
 
-/** The Lany Agent ID `text` spells: an `orca_session_id:` address or a bare ID. Older IDs spell their
+/** The Lany Agent ID `text` spells: an `lany_session_id:` address or a bare ID. Older IDs spell their
  *  UUID with underscores, so a hyphenated legacy `<agent>_<uuid>` is respelled to match. */
-function orcaSessionIdOf(text: string): OrcaSessionId | null {
+function lanySessionIdOf(text: string): LanySessionId | null {
   const bare = (
-    text.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
-      ? text.slice(ORCA_SESSION_ADDRESS_PREFIX.length)
+    text.startsWith(LANY_SESSION_ADDRESS_PREFIX)
+      ? text.slice(LANY_SESSION_ADDRESS_PREFIX.length)
       : text
   ).replace(
     /_([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})$/i,
     '_$1_$2_$3_$4_$5'
   )
-  return text.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
-    ? parseOrcaSessionAddress(`${ORCA_SESSION_ADDRESS_PREFIX}${bare}`)
-    : isOrcaSessionId(bare)
+  return text.startsWith(LANY_SESSION_ADDRESS_PREFIX)
+    ? parseLanySessionAddress(`${LANY_SESSION_ADDRESS_PREFIX}${bare}`)
+    : isLanySessionId(bare)
       ? bare
       : null
 }
 
 function providerIdRefusal(
   given: string,
-  orcaSessionIds: readonly string[],
+  lanySessionIds: readonly string[],
   store: AgentSessionRecordReader | null
 ): AgentConversationRefusal {
-  const addresses = orcaSessionIds.map(
+  const addresses = lanySessionIds.map(
     (id) =>
-      `${ORCA_SESSION_ADDRESS_PREFIX}${isOrcaSessionId(id) ? canonicalOrcaSessionId(id, store) : id}`
+      `${LANY_SESSION_ADDRESS_PREFIX}${isLanySessionId(id) ? canonicalLanySessionId(id, store) : id}`
   )
   return new AgentConversationRefusal(
     CODES.providerId,

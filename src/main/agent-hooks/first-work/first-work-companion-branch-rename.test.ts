@@ -36,7 +36,7 @@ function git(cwd: string, ...args: string[]): string {
 async function initRepo(repoPath: string): Promise<void> {
   await fs.mkdir(repoPath, { recursive: true })
   git(repoPath, 'init', '-b', 'main')
-  git(repoPath, 'config', 'user.email', 'test@orca.local')
+  git(repoPath, 'config', 'user.email', 'test@lany.local')
   git(repoPath, 'config', 'user.name', 'Lany Agent Test')
   git(repoPath, 'commit', '--allow-empty', '-m', 'init')
 }
@@ -50,7 +50,7 @@ async function createTaskFolder(
   remoteBasedNames: string[] = [],
   remoteBase = 'main'
 ) {
-  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-first-work-')))
+  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'lany-first-work-')))
   tempDirs.push(root)
   const names = ['repo-a', ...companionNames]
   await Promise.all(names.map((name) => initRepo(path.join(root, name))))
@@ -90,7 +90,7 @@ async function createTaskFolder(
     getAgentEnvResolvers: () => undefined,
     getGenerationRuntime: () => ({ kind: 'host' }),
     getCurrentDisplayName: () => undefined,
-    canRenameOrcaCreatedBranch: () => true,
+    canRenameLanyCreatedBranch: () => true,
     setDisplayName: () => {},
     setRenameError: () => {},
     resolveWorktreeIdForTab: () => undefined,

@@ -10,7 +10,7 @@ const BOT_ITEM_FORCE_HELP =
   '--force                Close the item even if an open or draft PR, live worker or active wait is linked'
 
 const AGENT_ID_FLAG_HELP =
-  "--id <id>              The agent's orca_session_id: ID; also accepted positionally"
+  "--id <id>              The agent's lany_session_id: ID; also accepted positionally"
 
 const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.lany-skill-backups first.'
@@ -178,7 +178,7 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     format: '--format               Also render the returned rows as local text'
   },
   'orchestration send': {
-    to: '--to <address>         Recipient: run:<id>, dispatch:<id>, bot:<name>, @group, term_..., or orca_session_id:... (workers default to coordinator)',
+    to: '--to <address>         Recipient: run:<id>, dispatch:<id>, bot:<name>, @group, term_..., or lany_session_id:... (workers default to coordinator)',
     chat: '--chat <id|new>        With --to bot:<name>, land in that chat, or new to start one, which needs --type handoff or --type question (default: Home Chat)',
     item: '--item <n>             With --to bot:<name>, target the chat owning item <n>; with a finished dispatch, start a follow-up for it',
     for: '--for <message_id>     With --to dispatch:<id>, link the worker to a question you are directing it to answer',

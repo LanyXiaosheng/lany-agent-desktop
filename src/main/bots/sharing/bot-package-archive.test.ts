@@ -21,7 +21,7 @@ import { within } from './bot-share-own-path'
 let root: string
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-bot-package-test-'))
+  root = await mkdtemp(join(tmpdir(), 'lany-bot-package-test-'))
   // Inline tool headers move to the credential store on read; never the real one.
   useBotToolCredentialsRoot(join(root, 'credentials'))
 })
@@ -344,8 +344,8 @@ describe('what a bot export may read', () => {
   })
 
   it('treats a folder on another Windows drive as outside', () => {
-    expect(within('C:\\orca\\bots\\a\\skills', 'D:\\elsewhere\\skill', win32)).toBe(false)
-    expect(within('C:\\orca\\bots\\a\\skills', 'C:\\orca\\bots\\a\\skills\\x', win32)).toBe(true)
+    expect(within('C:\\lany\\bots\\a\\skills', 'D:\\elsewhere\\skill', win32)).toBe(false)
+    expect(within('C:\\lany\\bots\\a\\skills', 'C:\\lany\\bots\\a\\skills\\x', win32)).toBe(true)
   })
 
   it('never follows a directory link out of the bot home', async () => {
@@ -581,7 +581,7 @@ async function craftArchive(
 }
 
 const base = [
-  { path: 'dev.orca.bot-sharing/bot.json', text: JSON.stringify(BOT_JSON), role: 'manifest' },
+  { path: 'dev.lany.bot-sharing/bot.json', text: JSON.stringify(BOT_JSON), role: 'manifest' },
   { path: 'SOUL.md', text: '# Crafted\n', role: 'soul' }
 ]
 
@@ -662,7 +662,7 @@ describe('the bot transport digest', () => {
           identitySha256: 'a4c5460042db2a9ae9c1bd5b162064112e02f539c14796d1c7b9451f96b52b83'
         },
         {
-          path: 'dev.orca.bot-sharing/bot.json',
+          path: 'dev.lany.bot-sharing/bot.json',
           role: 'manifest',
           size: 2,
           executable: false,
@@ -680,7 +680,7 @@ describe('the bot transport digest', () => {
           identitySha256: 'a1af8e8f451990ae82d10f2792bc39fceb1f78bac7712e2da44f6b3363091472'
         }
       ])
-    ).toBe('fd68e847c6e36d4d82b19e37f745b76b349ead260de0cd56fd65562b21f2c26e')
+    ).toBe('3d3bbaca831e7eda4889ed707303b6d362c8e176d854605c9befc5f22e033311')
     expect(
       describeObservedSkillFile('SOUL.md', Buffer.from('# Crafted\r\nShips on Fridays.\r\n'), false)
         .identitySha256

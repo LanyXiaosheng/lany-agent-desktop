@@ -48,12 +48,12 @@ export function dispatchStarterOf(
     const run = sources
       .getOrchestrationDb()
       .getLatestDispatchForTerminal(creator.handle, creator.paneKey)
-    if (run && !creator.orcaSessionId) {
+    if (run && !creator.lanySessionId) {
       return runStarter(run)
     }
   }
-  return creator.orcaSessionId
-    ? chatPersonOf(sources, bots, creator.orcaSessionId).starter
+  return creator.lanySessionId
+    ? chatPersonOf(sources, bots, creator.lanySessionId).starter
     : 'owner'
 }
 

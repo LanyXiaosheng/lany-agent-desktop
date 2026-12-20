@@ -4,7 +4,7 @@
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { BotRequestOutcome } from '../../../../orchestration/db/bot-requests/bot-request-outcomes'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import {
   answeredOnCard,
   botRequestUnansweredText,
@@ -36,19 +36,19 @@ import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/lany-session-address-prefix'
 import {
-  isOrcaSessionId,
-  parseOrcaSessionAddress
+  isLanySessionId,
+  parseLanySessionAddress
 } from '../../../../../../shared/agent-session/identity/lany-session-address'
-import { lookupOrcaAgentSession } from '../../../../orchestration/mailbox/routing/structured-session-mail-address'
+import { lookupLanyAgentSession } from '../../../../orchestration/mailbox/routing/structured-session-mail-address'
 import { runLifecycleWriteTransaction } from '../../../../orchestration/db/lifecycle-write-transaction-runner'
 import { replySubject } from '../../../../../../shared/orchestration/mailbox/reply-subject'
 import { isLegacyAttachmentRefusal } from './legacy-attachment-recipient-refusal'
 
 // Session senders resolve against the session records, which a restart leaves uninstalled until asked.
 export async function ensureSenderRecords(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   requests: readonly (MessageRow | null | undefined)[]
 ): Promise<void> {
   if (requests.some((request) => request && mayNameSession(request.from_handle))) {
@@ -59,7 +59,7 @@ export async function ensureSenderRecords(
 /** False leaves the request as it was: its sender cannot be verified yet, so a later end retries.
  *  `settled` runs in the same write as the outcome whenever the request is settled here. */
 export function tellSender(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   db: OrchestrationDb,
   request: MessageRow,
   outcome: BotRequestOutcome,
@@ -95,7 +95,7 @@ export function tellSender(
  *  it as the request's end. Only an unanswered, ungrouped question or handoff gets it.
  *  'unverified' claims nothing, so a later failure may still tell it; 'gone' claims it and sends nothing. */
 export function tellSenderNotStarted(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   db: OrchestrationDb,
   request: MessageRow,
   attempt: Parameters<typeof claimBotRequestPendingNotice>[2],
@@ -117,7 +117,7 @@ export function tellSenderNotStarted(
  *  the not-started notice it records no outcome, so the request still ends as it would have.
  *  Null when no such notice may be sent (a room's request, or one already ended): it ends now. */
 export function tellSenderHeld(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   db: OrchestrationDb,
   request: MessageRow
 ): 'told' | 'skipped' | 'unverified' | null {
@@ -159,7 +159,7 @@ type Notice = {
  *  own address, or to its local sender once Lany Agent can verify it. The claim and the mail commit
  *  together. */
 function deliverNotice(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   db: OrchestrationDb,
   request: MessageRow,
   notice: Notice
@@ -229,7 +229,7 @@ function deliverNotice(
 // 'unverified': the session records are not installed, or its /clear lineage can't be read yet,
 // which proves neither.
 function reachableSender(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   db: OrchestrationDb,
   request: MessageRow
 ): ReturnType<typeof resolveReplyRecipient> | 'gone' | 'unverified' {
@@ -272,9 +272,9 @@ function reachableSender(
 
 /** A known session whose /clear successor has no readable record yet: not proof that it ended. */
 function senderLineageUnproven(from: string): boolean {
-  const sessionId = from.startsWith(ORCA_SESSION_ADDRESS_PREFIX)
-    ? parseOrcaSessionAddress(from)
-    : isOrcaSessionId(from)
+  const sessionId = from.startsWith(LANY_SESSION_ADDRESS_PREFIX)
+    ? parseLanySessionAddress(from)
+    : isLanySessionId(from)
       ? from
       : null
   const store = sessionId ? readAgentSessionRecordStore() : null
@@ -282,12 +282,12 @@ function senderLineageUnproven(from: string): boolean {
     return false
   }
   try {
-    const found = lookupOrcaAgentSession(store, sessionId)
+    const found = lookupLanyAgentSession(store, sessionId)
     const known =
       found.kind === 'found'
         ? found.record.sessionId
         : found.kind === 'provider-id'
-          ? found.orcaSessionId
+          ? found.lanySessionId
           : null
     return known !== null && resolveLineageRunningSession(store, known).kind === 'unverifiable'
   } catch {

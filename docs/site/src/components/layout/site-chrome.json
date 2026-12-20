@@ -1,7 +1,7 @@
 {
   "brand": {
-    "name": "Orca",
-    "siteOrigin": "https://orca.dev"
+    "name": "Lany",
+    "siteOrigin": "https://agent.lanyxiaosheng.com"
   },
   "header": {
     "nav": [
@@ -12,8 +12,8 @@
     ],
     "social": {
       "discord": "https://discord.gg/fzjDKHxv8Q",
-      "x": "https://x.com/orca_build",
-      "github": "https://github.com/stablyai/orca"
+      "x": "https://x.com/lany_build",
+      "github": "https://github.com/LanyXiaosheng/lany-multi-agent-desktop"
     }
   },
   "footer": {
@@ -34,15 +34,19 @@
       {
         "title": "Community",
         "links": [
-          { "label": "GitHub", "href": "https://github.com/stablyai/orca", "external": true },
+          {
+            "label": "GitHub",
+            "href": "https://github.com/LanyXiaosheng/lany-multi-agent-desktop",
+            "external": true
+          },
           { "label": "Discord", "href": "https://discord.gg/fzjDKHxv8Q", "external": true },
-          { "label": "X", "href": "https://x.com/orca_build", "external": true }
+          { "label": "X", "href": "https://x.com/lany_build", "external": true }
         ]
       },
       {
         "title": "Company",
         "links": [
-          { "label": "Stably", "href": "https://stably.ai", "external": true },
+          { "label": "Lany", "href": "https://agent.lanyxiaosheng.com", "external": true },
           { "label": "Privacy", "path": "/privacy" },
           { "label": "Terms", "path": "/terms" }
         ]

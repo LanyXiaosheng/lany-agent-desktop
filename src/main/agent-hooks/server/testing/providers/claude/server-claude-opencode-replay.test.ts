@@ -12,9 +12,9 @@ let root: string
 let server: AgentHookServer
 
 beforeEach(async () => {
-  root = mkdtempSync(join(tmpdir(), 'orca-claude-opencode-replay-'))
+  root = mkdtempSync(join(tmpdir(), 'lany-claude-opencode-replay-'))
   server = new AgentHookServer()
-  await server.start({ env: 'production', userDataPath: join(root, 'orca') })
+  await server.start({ env: 'production', userDataPath: join(root, 'lany') })
 })
 
 afterEach(() => {

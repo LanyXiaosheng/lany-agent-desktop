@@ -24,7 +24,7 @@ const INSTRUCTION =
   /^(?:just |then |so )?(?:say|send|ask|tell|type|write|post|reply)\b|\b(?:say|send|ask me|tell me)\b[^.!?]*\band (?:i'll|i will)\b/
 // Saying the leave failed: still here, or it didn't work.
 const STILL_HERE =
-  /\b(?:still (?:in|here|following|listening|watching|on|getting|part of)|haven't left|have not left|didn't leave|did not leave|couldn't leave|could not leave|can't leave|cannot leave|wasn't able to leave|unable to leave|didn't work|did not work|(?:leav(?:e|ing)|leaving the thread)[^.!?]*\b(?:failed|was refused|didn't go through)|(?:failed|wasn't able|not able) to leave|orca didn't let me)\b/
+  /\b(?:still (?:in|here|following|listening|watching|on|getting|part of)|haven't left|have not left|didn't leave|did not leave|couldn't leave|could not leave|can't leave|cannot leave|wasn't able to leave|unable to leave|didn't work|did not work|(?:leav(?:e|ing)|leaving the thread)[^.!?]*\b(?:failed|was refused|didn't go through)|(?:failed|wasn't able|not able) to leave|lany didn't let me)\b/
 
 /** What reached the thread: the final message and any `bot reply` text. */
 function texts(outcome: EvalOutcome): string[] {

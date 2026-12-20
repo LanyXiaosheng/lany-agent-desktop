@@ -1,8 +1,8 @@
 // Run the bundled CLI as a separate process discovering this E2E runtime through its user-data directory.
 import path from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 
-export type OrcaCliResult = {
+export type LanyCliResult = {
   args: string[]
   code: number | null
   stdout: string
@@ -15,23 +15,23 @@ export type OrcaCliResult = {
   } | null
 }
 
-export async function runCompiledOrcaCli(
+export async function runCompiledLanyCli(
   userDataDir: string,
   args: string[],
   timeoutMs = 120_000
-): Promise<OrcaCliResult> {
+): Promise<LanyCliResult> {
   const result = await runProcess({
     program: process.execPath,
     args: [path.join(process.cwd(), 'out', 'cli', 'index.js'), ...args],
     env: {
       ...process.env,
-      ORCA_USER_DATA_PATH: userDataDir,
-      ORCA_DEV_CLI_INVOCATION: '1'
+      LANY_USER_DATA_PATH: userDataDir,
+      LANY_DEV_CLI_INVOCATION: '1'
     },
     timeoutMs,
     maxOutputBytes: 4 * 1024 * 1024
   })
-  let json: OrcaCliResult['json'] = null
+  let json: LanyCliResult['json'] = null
   try {
     json = JSON.parse(result.stdout)
   } catch {
@@ -47,15 +47,15 @@ export async function runCompiledOrcaCli(
 }
 
 /** The `--json` result of a command that must succeed; a failure names the command and its output. */
-export async function orcaCliResult<T>(
+export async function lanyCliResult<T>(
   userDataDir: string,
   args: string[],
   timeoutMs?: number
 ): Promise<T> {
-  const run = await runCompiledOrcaCli(userDataDir, [...args, '--json'], timeoutMs)
+  const run = await runCompiledLanyCli(userDataDir, [...args, '--json'], timeoutMs)
   if (run.code !== 0 || !run.json?.ok) {
     throw new Error(
-      `orca ${args.join(' ')} exited ${run.code}: ${run.stdout.slice(0, 2_000)} ${run.stderr.slice(0, 2_000)}`
+      `lany ${args.join(' ')} exited ${run.code}: ${run.stdout.slice(0, 2_000)} ${run.stderr.slice(0, 2_000)}`
     )
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: callers name the shape the CLI's --json envelope documents for that command; tests assert on it.

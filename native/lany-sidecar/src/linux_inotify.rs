@@ -549,7 +549,7 @@ pub fn start_linux_inotify(
 
     let reader_state = state.clone();
     let handle = thread::Builder::new()
-        .name(format!("orca-inotify-{id}"))
+        .name(format!("lany-inotify-{id}"))
         .spawn(move || {
             run_inotify_reader(
                 inotify,
@@ -972,7 +972,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "orca-inotify-test-{label}-{}-{nanos}",
+            "lany-inotify-test-{label}-{}-{nanos}",
             std::process::id()
         ));
         std::fs::create_dir_all(&dir).unwrap();

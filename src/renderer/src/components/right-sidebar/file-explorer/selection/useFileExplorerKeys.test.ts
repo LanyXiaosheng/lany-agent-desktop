@@ -27,7 +27,7 @@ function buildWorkspaceDom(): {
   editorTextarea: HTMLTextAreaElement
 } {
   const shell = document.createElement('div')
-  shell.setAttribute('data-orca-explorer-shell', '')
+  shell.setAttribute('data-lany-explorer-shell', '')
   const filterWrap = document.createElement('div')
   filterWrap.setAttribute('data-ignore-file-explorer-keys', 'true')
   const filterInput = document.createElement('input')
@@ -108,7 +108,7 @@ describe('useFileExplorerKeys dotfiles shortcut', () => {
     useAppStore.setState({
       settings: {
         ...(initialStoreState.settings ?? getDefaultSettings('/fixture-home')),
-        terminalShortcutPolicy: 'orca-first'
+        terminalShortcutPolicy: 'lany-first'
       },
       rightSidebarOpen: true,
       rightSidebarTab: 'explorer',

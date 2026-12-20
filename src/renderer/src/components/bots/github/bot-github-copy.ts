@@ -122,7 +122,7 @@ export function gitHubIpAllowListMessage(): string {
   )
 }
 
-/** One line for the installs, e.g. "3 repositories in stablyai"; the full list is gitHubInstallationLabel. */
+/** One line for the installs, e.g. "3 repositories in LanyXiaosheng"; the full list is gitHubInstallationLabel. */
 export function gitHubInstallationsSummary(
   installations: readonly ConnectorGitHubInstallation[]
 ): string {

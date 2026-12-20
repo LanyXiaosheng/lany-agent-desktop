@@ -2,15 +2,15 @@ import { describe, expect, it, vi } from 'vitest'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { RpcClientContextValue } from '../../../transport/connection/rpc-client-context-contract'
 import {
-  downloadHostOrcaUpdate,
-  readHostOrcaUpdate,
-  readHostOrcaUpdateState,
-  recheckHostOrcaUpdate,
-  refreshHostOrcaRestartImpact,
-  restartHostOrcaUpdate,
-  settleHostOrcaUpdate
+  downloadHostLanyUpdate,
+  readHostLanyUpdate,
+  readHostLanyUpdateState,
+  recheckHostLanyUpdate,
+  refreshHostLanyRestartImpact,
+  restartHostLanyUpdate,
+  settleHostLanyUpdate
 } from './host-lany-update'
-import { hostOrcaUpdateKey } from './host-lany-update-transport'
+import { hostLanyUpdateKey } from './host-lany-update-transport'
 
 type FakeHost = {
   appVersion: string
@@ -91,35 +91,35 @@ function held(host: FakeHost, method: string) {
 }
 
 const sshShown = (hostId: string) => {
-  const impact = readHostOrcaUpdateState(hostId).impact
+  const impact = readHostLanyUpdateState(hostId).impact
   return impact?.state === 'ready' ? impact.impact.plainSshTerminals?.map((t) => t.targetId) : []
 }
 
 describe('Lany Agent update store: the newest answer wins', () => {
   it('closing a finished sheet keeps a newer version a later read showed', async () => {
     const { host, rpc, connections } = computer('h-close')
-    await readHostOrcaUpdate(rpc, 'h-close')
-    await downloadHostOrcaUpdate(connections, 'h-close', 'Mac')
-    await restartHostOrcaUpdate(connections, 'h-close')
+    await readHostLanyUpdate(rpc, 'h-close')
+    await downloadHostLanyUpdate(connections, 'h-close', 'Mac')
+    await restartHostLanyUpdate(connections, 'h-close')
     expect(host.lastInstallParams).toEqual({ expectedVersion: '2.0.0' })
     // Another client moves the computer on while the "Updated" sheet is still open.
     Object.assign(host, { appVersion: '3.0.0', runtimeId: 'r3', status: { state: 'idle' } })
-    await readHostOrcaUpdate(rpc, 'h-close')
-    settleHostOrcaUpdate('h-close')
-    expect(readHostOrcaUpdateState('h-close').snapshot?.appVersion).toBe('3.0.0')
+    await readHostLanyUpdate(rpc, 'h-close')
+    settleHostLanyUpdate('h-close')
+    expect(readHostLanyUpdateState('h-close').snapshot?.appVersion).toBe('3.0.0')
   })
 
   it("a late Restart recheck never replaces a newer sheet refresh's list", async () => {
     const { host, rpc, connections } = computer('h-impact')
-    await readHostOrcaUpdate(rpc, 'h-impact')
-    await downloadHostOrcaUpdate(connections, 'h-impact', 'Mac')
+    await readHostLanyUpdate(rpc, 'h-impact')
+    await downloadHostLanyUpdate(connections, 'h-impact', 'Mac')
     host.ssh = ['a']
     const { hold, release } = held(host, 'updater.restartImpact')
-    const restart = restartHostOrcaUpdate(connections, 'h-impact')
+    const restart = restartHostLanyUpdate(connections, 'h-impact')
     await vi.waitFor(() => expect(hold.reached).toBe(true))
     host.hold = null
     host.ssh = ['a', 'b']
-    await refreshHostOrcaRestartImpact(connections, 'h-impact')
+    await refreshHostLanyRestartImpact(connections, 'h-impact')
     release()
     await restart
     expect(sshShown('h-impact')).toEqual(['a', 'b'])
@@ -133,8 +133,8 @@ describe('Lany Agent update store: the newest answer wins', () => {
       failurePhase: 'install',
       version: '2.0.0'
     }
-    await readHostOrcaUpdate(rpc, 'h-rollback')
-    expect(readHostOrcaUpdateState('h-rollback').snapshot?.status).toEqual({
+    await readHostLanyUpdate(rpc, 'h-rollback')
+    expect(readHostLanyUpdateState('h-rollback').snapshot?.status).toEqual({
       state: 'error',
       message: 'Rolled back after failed candidate health check',
       failurePhase: 'install',
@@ -150,38 +150,38 @@ describe('Lany Agent update store: the newest answer wins', () => {
       calls.push(method)
       return send(method, params)
     }
-    const entryOf = (id: string) => readHostOrcaUpdateState(id).entry
+    const entryOf = (id: string) => readHostLanyUpdateState(id).entry
 
-    await readHostOrcaUpdate(rpc, 'h-stale')
+    await readHostLanyUpdate(rpc, 'h-stale')
     host.runtimeId = 'r2'
     calls.length = 0
-    await downloadHostOrcaUpdate(connections, 'h-stale', 'Mac')
+    await downloadHostLanyUpdate(connections, 'h-stale', 'Mac')
     expect(entryOf('h-stale')?.error).toBe('remote_update_runtime_changed')
     expect(calls).toEqual(['updater.getStatus'])
 
     calls.length = 0
-    await downloadHostOrcaUpdate(connections, 'h-stale', 'Mac')
+    await downloadHostLanyUpdate(connections, 'h-stale', 'Mac')
     expect(entryOf('h-stale')?.error).toBe('remote_update_runtime_changed')
     expect(calls).toEqual(['updater.getStatus'])
 
     // Check again on an idle restarted host settles to current without reusing r1.
     host.status = { state: 'idle' }
-    await recheckHostOrcaUpdate(connections, 'h-stale', 'Mac')
+    await recheckHostLanyUpdate(connections, 'h-stale', 'Mac')
     expect(entryOf('h-stale')).toMatchObject({ phase: 'current', runtimeId: 'r2' })
 
     const { host: h2, rpc: rpc2, connections: c2 } = computer('h-stale-restart')
-    await readHostOrcaUpdate(rpc2, 'h-stale-restart')
-    await downloadHostOrcaUpdate(c2, 'h-stale-restart', 'Mac')
+    await readHostLanyUpdate(rpc2, 'h-stale-restart')
+    await downloadHostLanyUpdate(c2, 'h-stale-restart', 'Mac')
     h2.runtimeId = 'r2'
-    await restartHostOrcaUpdate(c2, 'h-stale-restart')
+    await restartHostLanyUpdate(c2, 'h-stale-restart')
     expect(entryOf('h-stale-restart')?.error).toBe('remote_update_runtime_changed')
     expect(h2.lastInstallParams).toBeUndefined()
 
     // Check again when restarted host offers an update clears stale entry so Download can proceed.
     h2.status = { state: 'available', version: '2.0.0' }
-    await recheckHostOrcaUpdate(c2, 'h-stale-restart', 'Mac')
+    await recheckHostLanyUpdate(c2, 'h-stale-restart', 'Mac')
     expect(entryOf('h-stale-restart')).toBeNull()
-    expect(readHostOrcaUpdateState('h-stale-restart').snapshot?.runtimeId).toBe('r2')
+    expect(readHostLanyUpdateState('h-stale-restart').snapshot?.runtimeId).toBe('r2')
   })
 
   it('avoids duplicate getStatus on relayed servers and handles recheck failures and mid-poll restarts', async () => {
@@ -192,17 +192,17 @@ describe('Lany Agent update store: the newest answer wins', () => {
       calls.push(method)
       return send(method, params)
     }
-    const key = hostOrcaUpdateKey('h-relayed', 'runtime:srv-1')
-    await readHostOrcaUpdate(rpc, key)
+    const key = hostLanyUpdateKey('h-relayed', 'runtime:srv-1')
+    await readHostLanyUpdate(rpc, key)
     calls.length = 0
-    await downloadHostOrcaUpdate(connections, key, 'Server')
+    await downloadHostLanyUpdate(connections, key, 'Server')
     expect(calls.slice(0, 2)).toEqual(['updater.getStatus', 'updater.check'])
 
     // Pre-snapshot check rejection keeps needsRecheck so Check again stays available.
     const { host: h3, rpc: rpc3, connections: c3 } = computer('h-recheck-err')
-    await readHostOrcaUpdate(rpc3, 'h-recheck-err')
+    await readHostLanyUpdate(rpc3, 'h-recheck-err')
     h3.runtimeId = 'r2'
-    await downloadHostOrcaUpdate(c3, 'h-recheck-err', 'Mac')
+    await downloadHostLanyUpdate(c3, 'h-recheck-err', 'Mac')
     const baseSend = rpc3.sendRequest
     rpc3.sendRequest = async (method: string, params?: unknown) => {
       if (method === 'updater.check') {
@@ -210,8 +210,8 @@ describe('Lany Agent update store: the newest answer wins', () => {
       }
       return baseSend(method, params)
     }
-    await recheckHostOrcaUpdate(c3, 'h-recheck-err', 'Mac')
-    expect(readHostOrcaUpdateState('h-recheck-err').entry).toMatchObject({
+    await recheckHostLanyUpdate(c3, 'h-recheck-err', 'Mac')
+    expect(readHostLanyUpdateState('h-recheck-err').entry).toMatchObject({
       phase: 'failed',
       error: 'host_not_connected',
       needsRecheck: true,
@@ -230,8 +230,8 @@ describe('Lany Agent update store: the newest answer wins', () => {
       }
       return baseSend(method, params)
     }
-    await recheckHostOrcaUpdate(c3, 'h-recheck-err', 'Mac')
-    expect(readHostOrcaUpdateState('h-recheck-err').entry).toMatchObject({
+    await recheckHostLanyUpdate(c3, 'h-recheck-err', 'Mac')
+    expect(readHostLanyUpdateState('h-recheck-err').entry).toMatchObject({
       phase: 'failed',
       error: 'remote_update_runtime_changed',
       needsRecheck: true,

@@ -1,14 +1,14 @@
-import { OrcadWindowsLaunchFailedError } from '../install/lanyd-remote-launch-windows'
-import { OrcadLaunchReadinessError } from './lanyd-active-readiness'
+import { LanydWindowsLaunchFailedError } from '../install/lanyd-remote-launch-windows'
+import { LanydLaunchReadinessError } from './lanyd-active-readiness'
 
 /** A launch that ended a run: it never became ready, or the host reported it could not start. */
-export function isOrcadLaunchFailure(error: unknown): error is Error {
+export function isLanydLaunchFailure(error: unknown): error is Error {
   return (
-    error instanceof OrcadLaunchReadinessError || error instanceof OrcadWindowsLaunchFailedError
+    error instanceof LanydLaunchReadinessError || error instanceof LanydWindowsLaunchFailedError
   )
 }
 
 /** Only a readiness failure had a running lanyd, whose death the next lanyd will report. */
-export function orcadLaunchFailureRanProcess(error: Error): boolean {
-  return error instanceof OrcadLaunchReadinessError
+export function lanydLaunchFailureRanProcess(error: Error): boolean {
+  return error instanceof LanydLaunchReadinessError
 }

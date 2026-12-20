@@ -4,7 +4,7 @@
 
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { OrcaRuntimeService } from '../../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../../lany-runtime'
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
 import { botRequestRecord } from './bot-request-record'
 import { ensureSenderRecords, tellSender, tellSenderNotStarted } from './bot-request-sender-notice'
@@ -27,7 +27,7 @@ import { alertBotSideChatFailure } from '../../../../../bots/bot-side-chat-failu
 import { failureNamingHostCap } from './turn-host-cap-refusal'
 import { chatHandles, sessionMailboxes } from './bot-status-waiting-ask'
 import { hasDeliverableFollowUpMail } from '../../../../orchestration/mailbox/questions/question-reconcile'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/lany-session-address-prefix'
 import { botChatWorking, closeEndedHandoffs } from './bot-handoff-end'
 
 export {
@@ -41,7 +41,7 @@ export {
 /** A turn on a request ended: with no answer and no work still running for it, the sender is told.
  *  A failed turn is told by `settleBotRequestFailure`, which knows why. */
 export async function settleBotRequestTurn(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   sessionId: string,
   turnId: string,
   ended?: TurnEndedVerdict
@@ -53,7 +53,7 @@ export async function settleBotRequestTurn(
 
 /** A bot's request failed: the sender hears why, in the words its chat and worker escalations show. */
 export async function settleBotRequestFailure(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   failure: StructuredAgentSessionRequestFailure
 ): Promise<void> {
   const bot = botOfSession(runtime.bots, failure.sessionId)
@@ -101,7 +101,7 @@ export async function settleBotRequestFailure(
 /** The open requests a send never handed to its agent carried each get their one notice. A sender
  *  Lany Agent can't verify yet is not told now; the request stays open, so it still ends as it would. */
 async function tellPendingNotStarted(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   failure: StructuredAgentSessionRequestFailure,
   submission: AgentJournalSubmission,
   reason: string | undefined
@@ -149,7 +149,7 @@ async function tellPendingNotStarted(
 }
 
 async function settleBotRequests(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   sessionId: string,
   turnId: string,
   {
@@ -266,9 +266,9 @@ function ownedRunMailboxes(db: OrchestrationDb, onlyTo: string): Set<string> {
          FROM run_coordinator_handles h
          JOIN runs r ON r.id = h.run_id
         WHERE h.terminal_handle = ?
-          AND (r.coordinator_orca_session_id IS NULL OR r.coordinator_orca_session_id = ?)`
+          AND (r.coordinator_lany_session_id IS NULL OR r.coordinator_lany_session_id = ?)`
     )
-    .all(`${ORCA_SESSION_ADDRESS_PREFIX}${onlyTo}`, onlyTo)
+    .all(`${LANY_SESSION_ADDRESS_PREFIX}${onlyTo}`, onlyTo)
   return new Set(
     rows.flatMap((row) => (typeof row.run_id === 'string' ? [`run:${row.run_id}`] : []))
   )
@@ -276,7 +276,7 @@ function ownedRunMailboxes(db: OrchestrationDb, onlyTo: string): Set<string> {
 
 /** Requests a bot will never answer: it was paused or deleted, or its Chat replaced or deleted. */
 export async function dropUnreadBotRequests(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   botId: string,
   why: 'paused' | 'deleted' | 'new-chat' | 'chat-deleted',
   /** Only those mailed to this conversation (the Chat a new one replaced, or a deleted chat). */

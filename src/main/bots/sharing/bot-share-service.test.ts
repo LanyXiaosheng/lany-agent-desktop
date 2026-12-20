@@ -26,7 +26,7 @@ import { readBotShareable } from './bot-share-sources'
 let root: string
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-bot-share-service-test-'))
+  root = await mkdtemp(join(tmpdir(), 'lany-bot-share-service-test-'))
   useBotToolCredentialsRoot(join(root, 'credentials'))
 })
 
@@ -159,7 +159,7 @@ function reviewService(fetcher: typeof fetch, downloadRoot: string): BotShareSer
   const candidates = new BotShareCandidates(join(root, 'candidates'))
   return new BotShareService({
     client: new BotShareClient({
-      apiUrl: 'https://share.onorca.dev',
+      apiUrl: 'https://share.lanyxiaosheng.com',
       fetcher,
       auth: async () => {
         throw new Error('not signed in')

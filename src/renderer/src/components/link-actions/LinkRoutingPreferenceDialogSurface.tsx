@@ -14,7 +14,7 @@ import type { LinkRoutingPreferenceDialogOptions } from './link-routing-preferen
 export type LinkRoutingPreferenceDialogRequest = {
   id: number
   options: LinkRoutingPreferenceDialogOptions
-  resolve: (openInOrca: boolean) => void
+  resolve: (openInLany: boolean) => void
 }
 
 export function LinkRoutingPreferenceDialogSurface({
@@ -22,7 +22,7 @@ export function LinkRoutingPreferenceDialogSurface({
   onSettle
 }: {
   activeRequest: LinkRoutingPreferenceDialogRequest | null
-  onSettle: (request: LinkRoutingPreferenceDialogRequest, openInOrca: boolean) => void
+  onSettle: (request: LinkRoutingPreferenceDialogRequest, openInLany: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [lastDisplayedRequest, setLastDisplayedRequest] =
@@ -36,9 +36,9 @@ export function LinkRoutingPreferenceDialogSurface({
   const isMac = navigator.userAgent.includes('Mac')
   const systemBrowserShortcut = isMac ? '⇧⌘' : '⇧+Ctrl'
 
-  const settle = (openInOrca: boolean): void => {
+  const settle = (openInLany: boolean): void => {
     if (activeRequest) {
-      onSettle(activeRequest, openInOrca)
+      onSettle(activeRequest, openInLany)
     }
   }
 
@@ -49,11 +49,11 @@ export function LinkRoutingPreferenceDialogSurface({
           <DialogTitle>
             {openLinksInAppDefault
               ? t(
-                  'components.link.routing.preference.dialog.keepInOrcaTitle',
+                  'components.link.routing.preference.dialog.keepInLanyTitle',
                   'Keep terminal links in Lany Agent?'
                 )
               : t(
-                  'components.link.routing.preference.dialog.openInOrcaTitle',
+                  'components.link.routing.preference.dialog.openInLanyTitle',
                   'Open terminal links in Lany Agent?'
                 )}
           </DialogTitle>
@@ -75,11 +75,11 @@ export function LinkRoutingPreferenceDialogSurface({
           <Button size="sm" autoFocus onClick={() => settle(true)}>
             {openLinksInAppDefault
               ? t(
-                  'auto.components.link.routing.preference.dialog.keep.orca.button',
+                  'auto.components.link.routing.preference.dialog.keep.lany.button',
                   'Keep Lany Agent'
                 )
               : t(
-                  'auto.components.link.routing.preference.dialog.orca.button',
+                  'auto.components.link.routing.preference.dialog.lany.button',
                   'Open in Lany Agent'
                 )}
           </Button>

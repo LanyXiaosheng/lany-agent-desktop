@@ -12,7 +12,7 @@ import {
   taskNotFoundError,
   taskNotStartableError
 } from '../../coordinator/dispatch/task-dispatch-refusal'
-import { dispatchAssigneeOrcaSessionId } from '../../addressing/session-lineage/dispatch-assignee-lany-session-id'
+import { dispatchAssigneeLanySessionId } from '../../addressing/session-lineage/dispatch-assignee-lany-session-id'
 import { assertTakesNewWork } from '../worker-terminal/worker-terminal-transfer'
 import {
   DISPATCH_LINK_COLUMNS,
@@ -84,7 +84,7 @@ export function createDispatchContext(
       launchTokenHash: launchTokenHash ?? null,
       assigneeHandle,
       assigneePaneKey: assigneePaneKey ?? null,
-      assigneeOrcaSessionId: dispatchAssigneeOrcaSessionId({
+      assigneeLanySessionId: dispatchAssigneeLanySessionId({
         handle: assigneeHandle,
         processIncarnation
       }),
@@ -164,14 +164,14 @@ export function getDispatchContextById(
 /** The newest Dispatches a chat created, by the Lany Agent session id it is addressed by. */
 export function listDispatchIdsCreatedBySession(
   this: OrchestrationDb,
-  orcaSessionId: string,
+  lanySessionId: string,
   limit: number
 ): string[] {
   const rows = this.db
     .prepare(
-      'SELECT id FROM dispatch_contexts WHERE creator_orca_session_id = ? ORDER BY rowid DESC LIMIT ?'
+      'SELECT id FROM dispatch_contexts WHERE creator_lany_session_id = ? ORDER BY rowid DESC LIMIT ?'
     )
-    .all(orcaSessionId, limit)
+    .all(lanySessionId, limit)
   return rows.flatMap((row) =>
     typeof row === 'object' && row !== null && 'id' in row && typeof row.id === 'string'
       ? [row.id]
@@ -182,26 +182,26 @@ export function listDispatchIdsCreatedBySession(
 // UNION ALL avoids 4 temp B-tree sorts across all joined columns; pane branches skip rows already matched by session.
 export const DISPATCH_LINKS_CREATED_BY_ANY_SQL = `
   SELECT ${DISPATCH_LINK_COLUMNS} FROM dispatch_contexts d ${DISPATCH_LINK_JOINS}
-  WHERE d.creator_orca_session_id IN (SELECT value FROM json_each(?1))
+  WHERE d.creator_lany_session_id IN (SELECT value FROM json_each(?1))
   UNION ALL
   SELECT ${DISPATCH_LINK_COLUMNS} FROM dispatch_contexts d ${DISPATCH_LINK_JOINS}
   WHERE d.creator_pane_key IN (SELECT value FROM json_each(?2))
-    AND (d.creator_orca_session_id IS NULL OR d.creator_orca_session_id NOT IN (SELECT value FROM json_each(?1)))
+    AND (d.creator_lany_session_id IS NULL OR d.creator_lany_session_id NOT IN (SELECT value FROM json_each(?1)))
   UNION ALL
   SELECT ${REMOTE_DISPATCH_LINK_COLUMNS} FROM remote_dispatches rd ${REMOTE_DISPATCH_LINK_JOINS}
-  WHERE rd.creator_orca_session_id IN (SELECT value FROM json_each(?1))
+  WHERE rd.creator_lany_session_id IN (SELECT value FROM json_each(?1))
   UNION ALL
   SELECT ${REMOTE_DISPATCH_LINK_COLUMNS} FROM remote_dispatches rd ${REMOTE_DISPATCH_LINK_JOINS}
   WHERE rd.creator_pane_key IN (SELECT value FROM json_each(?2))
-    AND (rd.creator_orca_session_id IS NULL OR rd.creator_orca_session_id NOT IN (SELECT value FROM json_each(?1)))`
+    AND (rd.creator_lany_session_id IS NULL OR rd.creator_lany_session_id NOT IN (SELECT value FROM json_each(?1)))`
 
 /** Every Dispatch these chats or panes created, of any age, here or on a paired server that runs it
  *  as its own, with only the columns that place it. */
 export function listDispatchLinksCreatedByAny(
   this: OrchestrationDb,
-  creators: { orcaSessionIds: readonly string[]; paneKeys: readonly string[] }
+  creators: { lanySessionIds: readonly string[]; paneKeys: readonly string[] }
 ): DispatchCreatorLink[] {
-  const hasSessions = creators.orcaSessionIds.length > 0
+  const hasSessions = creators.lanySessionIds.length > 0
   const hasPanes = creators.paneKeys.length > 0
   if (!hasSessions && !hasPanes) {
     return []
@@ -209,12 +209,12 @@ export function listDispatchLinksCreatedByAny(
   const rows = !hasPanes
     ? this.db
         .prepare(DISPATCH_LINKS_CREATED_BY_SESSIONS_SQL)
-        .all(JSON.stringify(creators.orcaSessionIds))
+        .all(JSON.stringify(creators.lanySessionIds))
     : !hasSessions
       ? this.db.prepare(DISPATCH_LINKS_CREATED_BY_PANES_SQL).all(JSON.stringify(creators.paneKeys))
       : this.db
           .prepare(DISPATCH_LINKS_CREATED_BY_ANY_SQL)
-          .all(JSON.stringify(creators.orcaSessionIds), JSON.stringify(creators.paneKeys))
+          .all(JSON.stringify(creators.lanySessionIds), JSON.stringify(creators.paneKeys))
   const seen = new Set<string>()
   const unique: DispatchCreatorLink[] = []
   for (const link of dispatchLinkRows(rows)) {

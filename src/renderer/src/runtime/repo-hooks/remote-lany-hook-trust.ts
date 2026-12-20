@@ -8,20 +8,20 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import { hasRuntimeRpcErrorCode } from '../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import type { UiMutateOrcaHookTrustParams } from '../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
+import type { UiMutateLanyHookTrustParams } from '../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
 import {
-  withOrcaHookRepoAlwaysTrusted,
-  withOrcaHookScriptConfirmed
+  withLanyHookRepoAlwaysTrusted,
+  withLanyHookScriptConfirmed
 } from '../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
-import type { PersistedTrustedOrcaHooks } from '../../../../shared/workspace-setup/lany-yaml-hook-types'
-import { sanitizeTrustedOrcaHooks } from '@/store/slices/ui/ui-slice-hydration-sanitizers'
+import type { PersistedTrustedLanyHooks } from '../../../../shared/workspace-setup/lany-yaml-hook-types'
+import { sanitizeTrustedLanyHooks } from '@/store/slices/ui/ui-slice-hydration-sanitizers'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import { ipcOrRuntimeTargetForHostId } from '../rpc/targets/runtime-client-target'
 
 const pairedTrustSyncChains = new Map<string, Promise<void>>()
-const pairedTrustListeners = new Map<string, Set<(trust: PersistedTrustedOrcaHooks) => void>>()
+const pairedTrustListeners = new Map<string, Set<(trust: PersistedTrustedLanyHooks) => void>>()
 const pairedTrustRevisionByEnv = new Map<string, number>()
-const pairedTrustLatestByEnv = new Map<string, PersistedTrustedOrcaHooks>()
+const pairedTrustLatestByEnv = new Map<string, PersistedTrustedLanyHooks>()
 
 export function isPairedRuntimeHostId(hostId: ExecutionHostId | null | undefined): boolean {
   return parseExecutionHostId(hostId)?.kind === 'runtime'
@@ -37,12 +37,12 @@ export function reposForPairedHookTrustHost(
     : repos
 }
 
-export function applyOrcaHookTrustMutation(
-  current: PersistedTrustedOrcaHooks,
-  mutation: UiMutateOrcaHookTrustParams
-): PersistedTrustedOrcaHooks {
+export function applyLanyHookTrustMutation(
+  current: PersistedTrustedLanyHooks,
+  mutation: UiMutateLanyHookTrustParams
+): PersistedTrustedLanyHooks {
   if (mutation.action === 'confirm') {
-    return withOrcaHookScriptConfirmed(
+    return withLanyHookScriptConfirmed(
       current,
       mutation.repoId,
       mutation.kind,
@@ -50,7 +50,7 @@ export function applyOrcaHookTrustMutation(
     )
   }
   if (mutation.action === 'alwaysTrust') {
-    return withOrcaHookRepoAlwaysTrusted(current, mutation.repoId)
+    return withLanyHookRepoAlwaysTrusted(current, mutation.repoId)
   }
   if (!(mutation.repoId in current)) {
     return current
@@ -60,7 +60,7 @@ export function applyOrcaHookTrustMutation(
   return next
 }
 
-function notifyPairedTrustListeners(environmentId: string, trust: PersistedTrustedOrcaHooks): void {
+function notifyPairedTrustListeners(environmentId: string, trust: PersistedTrustedLanyHooks): void {
   const listeners = pairedTrustListeners.get(environmentId)
   if (!listeners) {
     return
@@ -72,8 +72,8 @@ function notifyPairedTrustListeners(environmentId: string, trust: PersistedTrust
 
 function recordWrittenPairedTrust(
   environmentId: string,
-  trust: PersistedTrustedOrcaHooks
-): PersistedTrustedOrcaHooks {
+  trust: PersistedTrustedLanyHooks
+): PersistedTrustedLanyHooks {
   pairedTrustRevisionByEnv.set(
     environmentId,
     (pairedTrustRevisionByEnv.get(environmentId) ?? 0) + 1
@@ -83,9 +83,9 @@ function recordWrittenPairedTrust(
   return trust
 }
 
-export function subscribePairedHostOrcaHookTrust(
+export function subscribePairedHostLanyHookTrust(
   hostId: ExecutionHostId | null | undefined,
-  listener: (trust: PersistedTrustedOrcaHooks) => void
+  listener: (trust: PersistedTrustedLanyHooks) => void
 ): () => void {
   const target = ipcOrRuntimeTargetForHostId(hostId)
   if (!target || target.kind !== 'environment') {
@@ -107,10 +107,10 @@ export function subscribePairedHostOrcaHookTrust(
   }
 }
 
-export async function readPairedHostOrcaHookTrust(
+export async function readPairedHostLanyHookTrust(
   hostId: ExecutionHostId | null | undefined,
   options: { signal?: AbortSignal; background?: boolean } = {}
-): Promise<PersistedTrustedOrcaHooks | null> {
+): Promise<PersistedTrustedLanyHooks | null> {
   const target = ipcOrRuntimeTargetForHostId(hostId)
   if (!target || target.kind !== 'environment') {
     return null
@@ -121,7 +121,7 @@ export async function readPairedHostOrcaHookTrust(
     await waitForPromiseWithSignal(pendingWrite, options.signal)
   }
   const startRevision = pairedTrustRevisionByEnv.get(envId) ?? 0
-  const response = await callRuntimeRpc<{ ui?: { trustedOrcaHooks?: unknown } }>(
+  const response = await callRuntimeRpc<{ ui?: { trustedLanyHooks?: unknown } }>(
     target,
     'ui.get',
     undefined,
@@ -134,20 +134,20 @@ export async function readPairedHostOrcaHookTrust(
   // A write finished while this read was in flight; never clobber subscribers with pre-write data.
   if ((pairedTrustRevisionByEnv.get(envId) ?? 0) !== startRevision) {
     return (
-      pairedTrustLatestByEnv.get(envId) ?? sanitizeTrustedOrcaHooks(response?.ui?.trustedOrcaHooks)
+      pairedTrustLatestByEnv.get(envId) ?? sanitizeTrustedLanyHooks(response?.ui?.trustedLanyHooks)
     )
   }
-  const trust = sanitizeTrustedOrcaHooks(response?.ui?.trustedOrcaHooks)
+  const trust = sanitizeTrustedLanyHooks(response?.ui?.trustedLanyHooks)
   pairedTrustLatestByEnv.set(envId, trust)
   notifyPairedTrustListeners(envId, trust)
   return trust
 }
 
-/** Mutate `trustedOrcaHooks` atomically on a paired server, falling back to serialized `ui.get`/`ui.set` on older hosts. */
-export function mutatePairedHostOrcaHookTrust(
+/** Mutate `trustedLanyHooks` atomically on a paired server, falling back to serialized `ui.get`/`ui.set` on older hosts. */
+export function mutatePairedHostLanyHookTrust(
   hostId: ExecutionHostId | null | undefined,
-  mutation: UiMutateOrcaHookTrustParams
-): Promise<PersistedTrustedOrcaHooks | null> {
+  mutation: UiMutateLanyHookTrustParams
+): Promise<PersistedTrustedLanyHooks | null> {
   const target = ipcOrRuntimeTargetForHostId(hostId)
   if (!target || target.kind !== 'environment') {
     return Promise.resolve(null)
@@ -156,38 +156,38 @@ export function mutatePairedHostOrcaHookTrust(
   const prior = pairedTrustSyncChains.get(envId) ?? Promise.resolve()
   const next = prior.then(async () => {
     try {
-      const saved = await callRuntimeRpc<{ ui?: { trustedOrcaHooks?: unknown } }>(
+      const saved = await callRuntimeRpc<{ ui?: { trustedLanyHooks?: unknown } }>(
         target,
-        'ui.mutateOrcaHookTrust',
+        'ui.mutateLanyHookTrust',
         mutation,
         { timeoutMs: 15_000 }
       )
-      return recordWrittenPairedTrust(envId, sanitizeTrustedOrcaHooks(saved?.ui?.trustedOrcaHooks))
+      return recordWrittenPairedTrust(envId, sanitizeTrustedLanyHooks(saved?.ui?.trustedLanyHooks))
     } catch (error) {
       if (!hasRuntimeRpcErrorCode(error, 'method_not_found')) {
         throw error
       }
-      // Older paired servers lack `ui.mutateOrcaHookTrust`; fall back to a serialized read-modify-write.
-      const response = await callRuntimeRpc<{ ui?: { trustedOrcaHooks?: unknown } }>(
+      // Older paired servers lack `ui.mutateLanyHookTrust`; fall back to a serialized read-modify-write.
+      const response = await callRuntimeRpc<{ ui?: { trustedLanyHooks?: unknown } }>(
         target,
         'ui.get',
         undefined,
         { timeoutMs: 15_000 }
       )
-      const current = sanitizeTrustedOrcaHooks(response?.ui?.trustedOrcaHooks)
-      const updated = applyOrcaHookTrustMutation(current, mutation)
+      const current = sanitizeTrustedLanyHooks(response?.ui?.trustedLanyHooks)
+      const updated = applyLanyHookTrustMutation(current, mutation)
       if (updated === current) {
         return recordWrittenPairedTrust(envId, current)
       }
-      const saved = await callRuntimeRpc<{ ui?: { trustedOrcaHooks?: unknown } }>(
+      const saved = await callRuntimeRpc<{ ui?: { trustedLanyHooks?: unknown } }>(
         target,
         'ui.set',
-        { trustedOrcaHooks: updated },
+        { trustedLanyHooks: updated },
         { timeoutMs: 15_000 }
       )
       return recordWrittenPairedTrust(
         envId,
-        sanitizeTrustedOrcaHooks(saved?.ui?.trustedOrcaHooks ?? updated)
+        sanitizeTrustedLanyHooks(saved?.ui?.trustedLanyHooks ?? updated)
       )
     }
   })
@@ -204,16 +204,16 @@ export function mutatePairedHostOrcaHookTrust(
   return next
 }
 
-export function syncPairedHostOrcaHookTrustMutation(
+export function syncPairedHostLanyHookTrustMutation(
   hostId: ExecutionHostId | null | undefined,
-  mutation: UiMutateOrcaHookTrustParams,
+  mutation: UiMutateLanyHookTrustParams,
   options: { silent?: boolean } = {}
 ): void {
   if (!isPairedRuntimeHostId(hostId)) {
     return
   }
-  void mutatePairedHostOrcaHookTrust(hostId, mutation).catch((error) => {
-    console.error('[orca-hook-trust] failed to sync trust to paired host:', error)
+  void mutatePairedHostLanyHookTrust(hostId, mutation).catch((error) => {
+    console.error('[lany-hook-trust] failed to sync trust to paired host:', error)
     if (options.silent) {
       return
     }

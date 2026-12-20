@@ -60,7 +60,7 @@ export type BotChatTreeChat = {
   chatId: string
   title: string
   origin: BotChatOrigin
-  /** The thread's place or the automation's name, e.g. '#orca'. */
+  /** The thread's place or the automation's name, e.g. '#lany'. */
   originLabel?: string
   /** Another person's Home Chat, by their name; the row draws a house. Absent from older hosts. */
   homeOf?: string

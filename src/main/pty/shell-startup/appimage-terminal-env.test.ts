@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { removeAppImageRuntimeEnv } from './appimage-terminal-env'
 
-const APPDIR = '/tmp/.mount_OrcaAb12'
+const APPDIR = '/tmp/.mount_LanyAb12'
 
 // Values exported by electron-builder's AppRun (app-builder-lib generateAppRunScript).
 function appRunEnv(host: { XDG_DATA_DIRS?: string; GSETTINGS_SCHEMA_DIR?: string }) {

@@ -3,7 +3,7 @@ import { createEncryptedApiKeyFileStore } from '../credentials/encrypted-api-key
 
 const store = createEncryptedApiKeyFileStore({
   fileName: 'composio-api-key.enc',
-  envelopePrefix: 'orca-composio-api-key:v1:',
+  envelopePrefix: 'lany-composio-api-key:v1:',
   providerLabel: 'Composio',
   logScope: 'composio'
 })

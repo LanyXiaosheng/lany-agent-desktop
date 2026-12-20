@@ -3,13 +3,13 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import type { ProcessSpec } from '@lany/process-host/process-spec'
 import { superviseServeService } from '../supervision/serve-supervised-service'
 import { currentServeChild, resetSupervisedServeStop } from '../supervision/serve-supervised-stop'
 import { serveSupervisorBrakePath } from '../supervision/serve-supervisor-brake'
-import { executeSupervisedOrcadCutover } from './serve-lanyd-activation'
-import { createSupervisedOrcadUpdate } from './serve-lanyd-update-controller'
-import { selectSupervisedOrcadBoot } from './serve-lanyd-slot-selection'
+import { executeSupervisedLanydCutover } from './serve-lanyd-activation'
+import { createSupervisedLanydUpdate } from './serve-lanyd-update-controller'
+import { selectSupervisedLanydBoot } from './serve-lanyd-slot-selection'
 import { superviseForegroundServe } from './serve-update-supervisor'
 import {
   ACTIVE,
@@ -29,7 +29,7 @@ import {
  */
 const GENERATION = `
 const fs = require('node:fs'); const { join } = require('node:path');
-const root = process.env.ORCA_USER_DATA, order = join(root, 'order-' + process.pid);
+const root = process.env.LANY_USER_DATA, order = join(root, 'order-' + process.pid);
 process.on('SIGTERM', () => process.exit(0)); process.on('disconnect', () => process.exit(0));
 fs.appendFileSync(join(root, 'generations'), process.pid + '\\n');
 setInterval(() => {
@@ -47,7 +47,7 @@ afterEach(() => resetSupervisedServeStop())
 /** The real service loop and the real cutover over a real profile; only the server processes are stand-ins. */
 async function superviseProfile(
   candidate: 'healthy' | 'unhealthy',
-  selectBoot?: typeof selectSupervisedOrcadBoot,
+  selectBoot?: typeof selectSupervisedLanydBoot,
   /** Runs as a cutover returns, before the service loop sees the result. */
   onSettled?: (kind: string) => void
 ) {
@@ -70,7 +70,7 @@ async function superviseProfile(
   }
   const env = {
     ...process.env,
-    ORCA_USER_DATA: userDataPath,
+    LANY_USER_DATA: userDataPath,
     FAKE_CANDIDATE: candidate,
     FAKE_INTENT: profile.paths.intent
   }
@@ -97,7 +97,7 @@ async function superviseProfile(
       }
       return () => {}
     },
-    orcadUpdate: createSupervisedOrcadUpdate({
+    lanydUpdate: createSupervisedLanydUpdate({
       appRoot,
       userDataPath,
       args: { supervise: true },
@@ -109,7 +109,7 @@ async function superviseProfile(
       log: (line) => void log.push(line),
       selectBoot,
       cutover: async (options) => {
-        const result = await executeSupervisedOrcadCutover(options)
+        const result = await executeSupervisedLanydCutover(options)
         onSettled?.(result.kind)
         return result
       },
@@ -240,12 +240,12 @@ describe.skipIf(process.platform === 'win32')('supervised server generations', (
       held-- > 0
         ? {
             kind: 'blocked',
-            code: 'orcad_boot_fence_held',
+            code: 'lanyd_boot_fence_held',
             slot: null,
             retry: true,
             diagnostic: 'Another run holds the activation fence.'
           }
-        : selectSupervisedOrcadBoot(options)
+        : selectSupervisedLanydBoot(options)
     )
 
     await run.generation(1)

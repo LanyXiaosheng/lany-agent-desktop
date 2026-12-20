@@ -5,7 +5,7 @@ import type { BotAskRow } from '../../../../shared/bots/bot-ask-row'
 import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
 import { BotAsks } from '../../../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { isOrcaSessionId } from '../../../../shared/agent-session/identity/lany-session-address'
+import { isLanySessionId } from '../../../../shared/agent-session/identity/lany-session-address'
 import {
   isBotBackgroundRun,
   type BotBackgroundRuns
@@ -13,7 +13,7 @@ import {
 import { requireStructuredHost } from '../../../bots/bot-structured-host'
 import { BOT_TOKEN_ENDED, botOfToken } from '../../../bots/bot-of-caller'
 import { journalSqlReads } from '../../../native-chat/agent-session-journal/journal-sql-reads'
-import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-lany-session-id'
+import { createCanonicalLanySessionResolver } from '../../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import {
   conversationRecordReader,
   type AgentSessionRecordReader
@@ -34,10 +34,10 @@ export async function readBotAsks(
   backgroundRuns: BotBackgroundRuns,
   bot: Pick<Bot, 'folderWorkspaceId'>
 ): Promise<BotAskRow[]> {
-  const root = createCanonicalOrcaSessionResolver(store)
+  const root = createCanonicalLanySessionResolver(store)
   const home = folderWorkspaceKey(bot.folderWorkspaceId)
   const sessions = (store.listRecordsInWorkspace?.(home) ?? store.listRecords()).flatMap((record) =>
-    isOrcaSessionId(record.sessionId) &&
+    isLanySessionId(record.sessionId) &&
     botOfHomeWorkspace([bot], record.location.workspaceId) &&
     !isBotBackgroundRun(backgroundRuns, record)
       ? [record.sessionId]

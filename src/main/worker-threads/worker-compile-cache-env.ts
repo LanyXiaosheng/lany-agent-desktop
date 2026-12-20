@@ -1,8 +1,8 @@
 import module from 'node:module'
 import { dirname } from 'node:path'
 
-const INTERNAL_COMPILE_CACHE_SENTINEL = 'ORCA_INTERNAL_COMPILE_CACHE'
-const GENERATE_COMPILE_CACHE_ENV = 'ORCA_GENERATE_COMPILE_CACHE'
+const INTERNAL_COMPILE_CACHE_SENTINEL = 'LANY_INTERNAL_COMPILE_CACHE'
+const GENERATE_COMPILE_CACHE_ENV = 'LANY_GENERATE_COMPILE_CACHE'
 
 type CompileCacheApi = {
   getCompileCacheDir?: () => string | undefined

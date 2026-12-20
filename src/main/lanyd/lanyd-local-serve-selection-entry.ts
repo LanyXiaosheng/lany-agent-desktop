@@ -1,12 +1,12 @@
-// App-side CLI probe under ELECTRON_RUN_AS_NODE: print one ORCA_SERVE_RUNTIME selection; diagnostics use stderr.
+// App-side CLI probe under ELECTRON_RUN_AS_NODE: print one LANY_SERVE_RUNTIME selection; diagnostics use stderr.
 import { join } from 'node:path'
 import process from 'node:process'
 import {
   formatServeRuntimeSelection,
-  ORCAD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS
+  LANYD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS
 } from '../../shared/remote-runtime/serve-supervisor/lanyd-local-serve-selection'
 import { selectServeRuntime } from './serve-startup/lanyd-local-serve-selection'
-import { pruneDesktopOrcadArtifactCache } from './artifact-slots/lanyd-artifact-cache-retention'
+import { pruneDesktopLanydArtifactCache } from './artifact-slots/lanyd-artifact-cache-retention'
 import { findAppImageNodeRuntime } from '../node-runtime/appimage-bundled-node-runtime'
 
 function flagValue(argv: readonly string[], flag: string): string | null {
@@ -31,7 +31,7 @@ async function run(argv: readonly string[]): Promise<void> {
     bundledNodeRuntime: findAppImageNodeRuntime(process.resourcesPath)
   })
   // lanyd skips desktop startup, so bound the slot cache here too.
-  await pruneDesktopOrcadArtifactCache(
+  await pruneDesktopLanydArtifactCache(
     userDataPath,
     selection.kind === 'lanyd' ? [selection.version] : []
   ).catch(() => [])

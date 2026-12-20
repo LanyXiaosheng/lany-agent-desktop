@@ -1,9 +1,9 @@
 // Retain journal and fence until one serving slot is proven; release removes both, while only recovery may take retained state over.
 import { randomUUID } from 'node:crypto'
 import {
-  execOrcadRemote,
+  execLanydRemote,
   withoutAbortSignal,
-  type OrcadRemoteExecTarget
+  type LanydRemoteExecTarget
 } from '../install/lanyd-remote-runtime-control'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import { acquireInstallLock, RemoteInstallLockBusyError } from '../install/remote-install-lock'
@@ -13,34 +13,34 @@ import {
 } from '../install/remote-install-lock-commands'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
-  ORCAD_FENCE_OWNER_FILENAME,
-  posixOrcadFenceOwnedTest,
-  runWithOrcadFence,
-  type OrcadFence
+  LANYD_FENCE_OWNER_FILENAME,
+  posixLanydFenceOwnedTest,
+  runWithLanydFence,
+  type LanydFence
 } from './lanyd-activation-fence-scope'
-import { orcadRemoteBaseDir, orcadWindowsHomeOpCommand } from '../install/lanyd-remote-windows-node'
-import { forgetHeldOrcadFence, rememberHeldOrcadFence } from './lanyd-held-fence-tokens'
+import { lanydRemoteBaseDir, lanydWindowsHomeOpCommand } from '../install/lanyd-remote-windows-node'
+import { forgetHeldLanydFence, rememberHeldLanydFence } from './lanyd-held-fence-tokens'
 import { exitedOwnLockProof } from './lanyd-exited-own-lock'
 import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  orcadActivationFenceLockDir,
-  orcadActivationTransactionPath,
-  orcadActivationTransactionRoot
+  lanydActivationFenceLockDir,
+  lanydActivationTransactionPath,
+  lanydActivationTransactionRoot
 } from './lanyd-activation-transaction'
 import {
-  readOrcadActivationTransaction,
-  writeOrcadActivationTransaction
+  readLanydActivationTransaction,
+  writeLanydActivationTransaction
 } from './lanyd-activation-transaction-store'
 import {
-  clearOrcadActivationFailure,
-  noteOrcadActivationFailure
+  clearLanydActivationFailure,
+  noteLanydActivationFailure
 } from './lanyd-activation-failure-note'
 
-const ORCAD_ACTIVATION_MAX_READINESS_TIMEOUT_MS = 5 * 60_000
+const LANYD_ACTIVATION_MAX_READINESS_TIMEOUT_MS = 5 * 60_000
 
-export type OrcadActivationLockOptions = OrcadRemoteExecTarget & { remoteHome: string }
+export type LanydActivationLockOptions = LanydRemoteExecTarget & { remoteHome: string }
 
-export type OrcadActivationLockControl = {
+export type LanydActivationLockControl = {
   /** Retain on throw once a journal describes possibly changed host state. */
   retainOnError(): void
   /** Retain on success too when serving-slot ownership remains unproven. */
@@ -50,7 +50,7 @@ export type OrcadActivationLockControl = {
 }
 
 /** Bound readiness below the stale-lock window so live waiters do not look abandoned. */
-export function resolveOrcadActivationReadinessTimeout(
+export function resolveLanydActivationReadinessTimeout(
   configured: number | undefined,
   fallback: number
 ): number {
@@ -58,39 +58,39 @@ export function resolveOrcadActivationReadinessTimeout(
   if (
     !Number.isSafeInteger(timeout) ||
     timeout <= 0 ||
-    timeout > ORCAD_ACTIVATION_MAX_READINESS_TIMEOUT_MS
+    timeout > LANYD_ACTIVATION_MAX_READINESS_TIMEOUT_MS
   ) {
     throw new Error(
-      `lanyd readiness timeout must be an integer from 1 to ${ORCAD_ACTIVATION_MAX_READINESS_TIMEOUT_MS}ms`
+      `lanyd readiness timeout must be an integer from 1 to ${LANYD_ACTIVATION_MAX_READINESS_TIMEOUT_MS}ms`
     )
   }
   return timeout
 }
 
 // Tolerate brief concurrent work without stalling the lifecycle queue for a full stale window.
-const ORCAD_ACTIVATION_FENCE_WAIT_MS = 5_000
+const LANYD_ACTIVATION_FENCE_WAIT_MS = 5_000
 
 /** Report held after a brief wait; token identifies this generation for subsequent recovery proof. */
-export async function withOrcadActivationLock<T>(
-  options: OrcadActivationLockOptions,
-  run: (control: OrcadActivationLockControl) => Promise<T>,
+export async function withLanydActivationLock<T>(
+  options: LanydActivationLockOptions,
+  run: (control: LanydActivationLockControl) => Promise<T>,
   held: () => T | Promise<T>,
   token: string = randomUUID()
 ): Promise<T> {
-  const lockRoot = orcadActivationTransactionRoot(options.host, options.remoteHome)
-  rememberHeldOrcadFence(token)
+  const lockRoot = lanydActivationTransactionRoot(options.host, options.remoteHome)
+  rememberHeldLanydFence(token)
   try {
     await acquireInstallLock(options.conn, lockRoot, options.host, {
       signal: options.signal,
       relayGcClaim: false,
       // Unresolved state ownership cannot become safe through age alone.
       allowStaleTakeover: false,
-      waitTimeoutMs: ORCAD_ACTIVATION_FENCE_WAIT_MS,
-      owner: { fileName: ORCAD_FENCE_OWNER_FILENAME, token }
+      waitTimeoutMs: LANYD_ACTIVATION_FENCE_WAIT_MS,
+      owner: { fileName: LANYD_FENCE_OWNER_FILENAME, token }
     })
   } catch (error) {
     if (error instanceof RemoteInstallLockBusyError) {
-      forgetHeldOrcadFence(token)
+      forgetHeldLanydFence(token)
       return await held()
     }
     throw error
@@ -99,7 +99,7 @@ export async function withOrcadActivationLock<T>(
   let retainOnError = false
   let retain = false
   try {
-    const result = await runWithOrcadFence(fence, () =>
+    const result = await runWithLanydFence(fence, () =>
       run({
         retainOnError: () => {
           retainOnError = true
@@ -114,18 +114,18 @@ export async function withOrcadActivationLock<T>(
     )
     await (retain ? orphanRetainedFence(options, fence) : releaseActivationFence(options, fence))
     // This run settled; an older failure no longer explains a busy fence.
-    clearOrcadActivationFailure(options)
+    clearLanydActivationFailure(options)
     return result
   } catch (error) {
     // A fence this leaves behind reads as busy until it ages; recovery names this cause then.
-    noteOrcadActivationFailure(options, error)
+    noteLanydActivationFailure(options, error)
     // Unconfirmed host work may still mutate state, so do not age its fence.
     if (!isUnconfirmedSshCommandTermination(error)) {
       await (
         retainOnError
           ? orphanRetainedFence(options, fence)
           : // Released: a fence still busy later is another run's, which this failure doesn't explain.
-            releaseActivationFence(options, fence).then(() => clearOrcadActivationFailure(options))
+            releaseActivationFence(options, fence).then(() => clearLanydActivationFailure(options))
       ).catch((releaseError: unknown) => {
         console.warn(
           `[lanyd] Failed to release activation lock after an error: ${releaseError instanceof Error ? releaseError.message : String(releaseError)}`
@@ -137,27 +137,27 @@ export async function withOrcadActivationLock<T>(
 }
 
 /** Recover stale, previous-boot or proven exited-own fences; a fresh live owner remains busy. */
-export async function withStaleOrcadActivationRecoveryLock<T>(
-  options: OrcadActivationLockOptions,
-  run: (control: Pick<OrcadActivationLockControl, 'retain'>) => Promise<T>
+export async function withStaleLanydActivationRecoveryLock<T>(
+  options: LanydActivationLockOptions,
+  run: (control: Pick<LanydActivationLockControl, 'retain'>) => Promise<T>
 ): Promise<T> {
-  const lockRoot = orcadActivationTransactionRoot(options.host, options.remoteHome)
+  const lockRoot = lanydActivationTransactionRoot(options.host, options.remoteHome)
   const token = randomUUID()
-  rememberHeldOrcadFence(token)
+  rememberHeldLanydFence(token)
   // Takeover replaces the token so the predecessor can neither act nor release.
   await acquireInstallLock(options.conn, lockRoot, options.host, {
     signal: options.signal,
     relayGcClaim: false,
     allowStaleTakeover: true,
     waitTimeoutMs: 0,
-    owner: { fileName: ORCAD_FENCE_OWNER_FILENAME, token },
+    owner: { fileName: LANYD_FENCE_OWNER_FILENAME, token },
     exitedOwner: exitedOwnLockProof(options, {
-      baseDir: orcadRemoteBaseDir(options.host, options.remoteHome),
+      baseDir: lanydRemoteBaseDir(options.host, options.remoteHome),
       guardsStateMutation: true
     })
   }).catch((error: unknown) => {
     if (error instanceof RemoteInstallLockBusyError) {
-      forgetHeldOrcadFence(token)
+      forgetHeldLanydFence(token)
     }
     throw error
   })
@@ -165,7 +165,7 @@ export async function withStaleOrcadActivationRecoveryLock<T>(
   let retain = false
   let result: T
   try {
-    result = await runWithOrcadFence(fence, async () => {
+    result = await runWithLanydFence(fence, async () => {
       await adoptInterruptedJournal(options)
       return run({ retain: () => (retain = true) })
     })
@@ -181,30 +181,30 @@ export async function withStaleOrcadActivationRecoveryLock<T>(
 }
 
 /** Adopt the journal into this generation so release recognizes it as owned. */
-async function adoptInterruptedJournal(options: OrcadActivationLockOptions): Promise<void> {
-  const journal = await readOrcadActivationTransaction(options).catch(() => null)
+async function adoptInterruptedJournal(options: LanydActivationLockOptions): Promise<void> {
+  const journal = await readLanydActivationTransaction(options).catch(() => null)
   if (journal) {
-    await writeOrcadActivationTransaction(options, journal)
+    await writeLanydActivationTransaction(options, journal)
   }
 }
 
-function activationFence(options: OrcadActivationLockOptions, token: string): OrcadFence {
-  return { lockDir: orcadActivationFenceLockDir(options.host, options.remoteHome), token }
+function activationFence(options: LanydActivationLockOptions, token: string): LanydFence {
+  return { lockDir: lanydActivationFenceLockDir(options.host, options.remoteHome), token }
 }
 
 /** Age retained, finished work for immediate recovery; token guards prevent aging a successor's fence. */
 async function orphanRetainedFence(
-  options: OrcadActivationLockOptions,
-  fence: OrcadFence
+  options: LanydActivationLockOptions,
+  fence: LanydFence
 ): Promise<void> {
   try {
-    await runWithOrcadFence(fence, () =>
-      execOrcadRemote(
+    await runWithLanydFence(fence, () =>
+      execLanydRemote(
         activationCleanupTarget(options),
         orphanInstallLockCommand(options.host, fence.lockDir)
       )
     )
-    forgetHeldOrcadFence(fence.token)
+    forgetHeldLanydFence(fence.token)
   } catch (error) {
     // Failed orphan marking keeps the fence held until its normal stale window expires.
     console.warn(
@@ -214,12 +214,12 @@ async function orphanRetainedFence(
 }
 
 /** Failed probes throw; unreadable must never mean unfenced. */
-export async function orcadActivationFenceExists(
-  options: OrcadActivationLockOptions
+export async function lanydActivationFenceExists(
+  options: LanydActivationLockOptions
 ): Promise<boolean> {
-  const lockDir = orcadActivationFenceLockDir(options.host, options.remoteHome)
+  const lockDir = lanydActivationFenceLockDir(options.host, options.remoteHome)
   const answer = (
-    await execOrcadRemote(options, probeInstallLockExistsCommand(options.host, lockDir))
+    await execLanydRemote(options, probeInstallLockExistsCommand(options.host, lockDir))
   ).trim()
   if (answer !== 'LOCKED' && answer !== 'OPEN') {
     throw new Error('The activation fence probe returned no verifiable answer.')
@@ -227,8 +227,8 @@ export async function orcadActivationFenceExists(
   return answer === 'LOCKED'
 }
 
-export function releaseOrcadActivationFence(
-  options: OrcadActivationLockOptions,
+export function releaseLanydActivationFence(
+  options: LanydActivationLockOptions,
   token: string
 ): Promise<void> {
   return releaseActivationFence(options, activationFence(options, token))
@@ -236,34 +236,34 @@ export function releaseOrcadActivationFence(
 
 /** Remove only this generation: journal first, then rename the owned lock aside before deletion. */
 async function releaseActivationFence(
-  options: OrcadActivationLockOptions,
-  fence: OrcadFence
+  options: LanydActivationLockOptions,
+  fence: LanydFence
 ): Promise<void> {
-  const lockRoot = orcadActivationTransactionRoot(options.host, options.remoteHome)
-  const journal = orcadActivationTransactionPath(options.host, options.remoteHome)
+  const lockRoot = lanydActivationTransactionRoot(options.host, options.remoteHome)
+  const journal = lanydActivationTransactionPath(options.host, options.remoteHome)
   // Cancellation must not prevent releasing a fence already proven unnecessary.
   const target = activationCleanupTarget(options)
   const command = isWindowsRemoteHost(options.host)
-    ? orcadWindowsHomeOpCommand(options.host, options.remoteHome, 'fence-release', [
+    ? lanydWindowsHomeOpCommand(options.host, options.remoteHome, 'fence-release', [
         fence.lockDir,
         journal,
         fence.token
       ])
     : posixReleaseFenceCommand(fence, journal, lockRoot)
-  const answer = (await execOrcadRemote(target, command)).trim()
-  forgetHeldOrcadFence(fence.token)
+  const answer = (await execLanydRemote(target, command)).trim()
+  forgetHeldLanydFence(fence.token)
   if (answer.endsWith('SUPERSEDED')) {
     console.warn('[lanyd] A newer run had taken this activation fence over; it was left in place.')
   }
 }
 
-function activationCleanupTarget(options: OrcadActivationLockOptions): OrcadActivationLockOptions {
+function activationCleanupTarget(options: LanydActivationLockOptions): LanydActivationLockOptions {
   return { ...withoutAbortSignal(options), conn: options.conn.cleanupTransport ?? options.conn }
 }
 
 /** Rename then check ownership, restoring foreign entries so stalled release cannot delete a successor's state. */
 export function posixReleaseFenceCommand(
-  fence: OrcadFence,
+  fence: LanydFence,
   journal: string,
   lockRoot: string
 ): string {
@@ -271,13 +271,13 @@ export function posixReleaseFenceCommand(
   const journalPath = quotePosixShell(journal)
   const stamp = quotePosixShell(journalFenceStamp(fence.token))
   return [
-    `${posixOrcadFenceOwnedTest(fence)} || { echo SUPERSEDED; exit 0; };`,
+    `${posixLanydFenceOwnedTest(fence)} || { echo SUPERSEDED; exit 0; };`,
     `ja=${journalPath}.release.$$;`,
     `if mv ${journalPath} "$ja" 2>/dev/null; then`,
     `grep -qF ${stamp} "$ja" || mv -n "$ja" ${journalPath} 2>/dev/null; rm -f "$ja"; fi;`,
     `la=${lock}.released.$$;`,
     `if mv ${lock} "$la" 2>/dev/null; then`,
-    `if [ "$(cat "$la"/${ORCAD_FENCE_OWNER_FILENAME} 2>/dev/null)" = ${quotePosixShell(fence.token)} ]; then rm -rf "$la";`,
+    `if [ "$(cat "$la"/${LANYD_FENCE_OWNER_FILENAME} 2>/dev/null)" = ${quotePosixShell(fence.token)} ]; then rm -rf "$la";`,
     `else mv -n "$la" ${lock} 2>/dev/null; fi; fi;`,
     `rmdir ${quotePosixShell(lockRoot)} 2>/dev/null; echo RELEASED`
   ].join(' ')

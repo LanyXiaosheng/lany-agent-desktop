@@ -7,7 +7,7 @@ export type AcpSessionMigrationLaunch = AcpSessionStoreLaunchFields & {
   spec: { conversationBackend?: AcpLaunchSpec['conversationBackend'] }
   antigravityChatAuth?: AcpStructuredLaunch['antigravityChatAuth']
   mcpServers?: AcpStructuredLaunch['mcpServers']
-  orcaMcpServerNames?: AcpStructuredLaunch['orcaMcpServerNames']
+  lanyMcpServerNames?: AcpStructuredLaunch['lanyMcpServerNames']
   botScopedMcp?: AcpStructuredLaunch['botScopedMcp']
   hostMcpConfigAbsent?: AcpStructuredLaunch['hostMcpConfigAbsent']
   resume?: Pick<

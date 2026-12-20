@@ -1,47 +1,47 @@
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LanydMigrationCatalogAbortResult,
+  LanydMigrationCatalogReference,
+  LanydMigrationCatalogReferenceAbortResult,
+  LanydMigrationCatalogState,
+  LanydMigrationManifest
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
-import type { OrcadMigrationBlobDescriptor } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
+import type { LanydMigrationBlobDescriptor } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
 import type { Store } from '../../../persistence/loading-store/store'
 
 /** A moved history waits while a shell runs in its worktree: that shell would overwrite it. */
 type WorktreeHasLiveShells = (worktreeId: string) => boolean
 
-type OrcadMigrationCatalogFlushStore = Partial<Pick<Store, 'flushPendingOrThrowAsync'>>
-type OrcadMigrationCatalogStageStore = OrcadMigrationCatalogFlushStore &
-  Partial<Pick<Store, 'stageOrcadMigrationCatalog'>>
-type OrcadMigrationCatalogCommitStore = OrcadMigrationCatalogFlushStore &
-  Partial<Pick<Store, 'commitStagedOrcadMigrationCatalog' | 'installOrcadMigrationReceivedBlobs'>>
-type OrcadMigrationCatalogAbortStore = OrcadMigrationCatalogFlushStore &
-  Partial<Pick<Store, 'abortStagedOrcadMigrationCatalog'>>
-type OrcadMigrationCatalogAbortByReferenceStore = OrcadMigrationCatalogFlushStore &
-  Partial<Pick<Store, 'abortStagedOrcadMigrationCatalogByReference'>>
+type LanydMigrationCatalogFlushStore = Partial<Pick<Store, 'flushPendingOrThrowAsync'>>
+type LanydMigrationCatalogStageStore = LanydMigrationCatalogFlushStore &
+  Partial<Pick<Store, 'stageLanydMigrationCatalog'>>
+type LanydMigrationCatalogCommitStore = LanydMigrationCatalogFlushStore &
+  Partial<Pick<Store, 'commitStagedLanydMigrationCatalog' | 'installLanydMigrationReceivedBlobs'>>
+type LanydMigrationCatalogAbortStore = LanydMigrationCatalogFlushStore &
+  Partial<Pick<Store, 'abortStagedLanydMigrationCatalog'>>
+type LanydMigrationCatalogAbortByReferenceStore = LanydMigrationCatalogFlushStore &
+  Partial<Pick<Store, 'abortStagedLanydMigrationCatalogByReference'>>
 
-export async function stageOrcadMigrationCatalogDurably(args: {
-  store: OrcadMigrationCatalogStageStore
-  manifest: OrcadMigrationManifest
+export async function stageLanydMigrationCatalogDurably(args: {
+  store: LanydMigrationCatalogStageStore
+  manifest: LanydMigrationManifest
   signal?: AbortSignal
-}): Promise<OrcadMigrationCatalogState> {
+}): Promise<LanydMigrationCatalogState> {
   // SAFETY: Returned or mutable Store slots retain their original native missing-method failure.
-  const result = args.store.stageOrcadMigrationCatalog!(args.manifest)
+  const result = args.store.stageLanydMigrationCatalog!(args.manifest)
   await flushMigrationState(args.store, args.signal)
   return result
 }
 
-export async function commitStagedOrcadMigrationCatalogDurably(args: {
-  store: OrcadMigrationCatalogCommitStore
-  manifest: OrcadMigrationManifest
+export async function commitStagedLanydMigrationCatalogDurably(args: {
+  store: LanydMigrationCatalogCommitStore
+  manifest: LanydMigrationManifest
   signal?: AbortSignal
-  expectedBlobs?: readonly OrcadMigrationBlobDescriptor[]
+  expectedBlobs?: readonly LanydMigrationBlobDescriptor[]
   onDurableCommit: () => void
   worktreeHasLiveShells?: WorktreeHasLiveShells
-}): Promise<OrcadMigrationCatalogState> {
+}): Promise<LanydMigrationCatalogState> {
   // SAFETY: Returned or mutable Store slots retain their original native missing-method failure.
-  const result = args.store.commitStagedOrcadMigrationCatalog!(
+  const result = args.store.commitStagedLanydMigrationCatalog!(
     args.manifest,
     args.expectedBlobs ? { expectedBlobs: args.expectedBlobs } : {}
   )
@@ -53,25 +53,25 @@ export async function commitStagedOrcadMigrationCatalogDurably(args: {
 
 /** After the durable commit, on its retries and state queries; the store load retries too. */
 function installReceivedBlobs(
-  store: Partial<Pick<Store, 'installOrcadMigrationReceivedBlobs'>>,
-  manifest: OrcadMigrationManifest,
+  store: Partial<Pick<Store, 'installLanydMigrationReceivedBlobs'>>,
+  manifest: LanydMigrationManifest,
   worktreeHasLiveShells: WorktreeHasLiveShells | undefined
 ): void {
   try {
-    store.installOrcadMigrationReceivedBlobs?.(manifest, { worktreeHasLiveShells })
+    store.installLanydMigrationReceivedBlobs?.(manifest, { worktreeHasLiveShells })
   } catch (error) {
     // The catalog is committed; a failed install keeps its blob for the next retry.
     console.error('[lanyd-migration] installing received blobs failed:', error)
   }
 }
 
-export async function abortStagedOrcadMigrationCatalogDurably(args: {
-  store: OrcadMigrationCatalogAbortStore
-  manifest: OrcadMigrationManifest
+export async function abortStagedLanydMigrationCatalogDurably(args: {
+  store: LanydMigrationCatalogAbortStore
+  manifest: LanydMigrationManifest
   signal?: AbortSignal
-}): Promise<OrcadMigrationCatalogAbortResult> {
+}): Promise<LanydMigrationCatalogAbortResult> {
   // SAFETY: Returned or mutable Store slots retain their original native missing-method failure.
-  const result = args.store.abortStagedOrcadMigrationCatalog!(args.manifest)
+  const result = args.store.abortStagedLanydMigrationCatalog!(args.manifest)
   // An already-absent retry may follow an in-memory abort whose flush failed.
   if (result.state === 'absent') {
     await flushMigrationState(args.store, args.signal)
@@ -80,13 +80,13 @@ export async function abortStagedOrcadMigrationCatalogDurably(args: {
   return result
 }
 
-export async function abortStagedOrcadMigrationCatalogByReferenceDurably(args: {
-  store: OrcadMigrationCatalogAbortByReferenceStore
-  reference: OrcadMigrationCatalogReference
+export async function abortStagedLanydMigrationCatalogByReferenceDurably(args: {
+  store: LanydMigrationCatalogAbortByReferenceStore
+  reference: LanydMigrationCatalogReference
   signal?: AbortSignal
-}): Promise<OrcadMigrationCatalogReferenceAbortResult> {
+}): Promise<LanydMigrationCatalogReferenceAbortResult> {
   // SAFETY: Returned or mutable Store slots retain their original native missing-method failure.
-  const result = args.store.abortStagedOrcadMigrationCatalogByReference!(args.reference)
+  const result = args.store.abortStagedLanydMigrationCatalogByReference!(args.reference)
   await flushMigrationState(args.store, args.signal)
   // Either answer is flushed first, so a source that cannot re-send the manifest may act on it.
   return result.state === 'absent'
@@ -94,15 +94,15 @@ export async function abortStagedOrcadMigrationCatalogByReferenceDurably(args: {
     : { ...result, durableCommitted: true }
 }
 
-export function getOrcadMigrationCatalogState(args: {
+export function getLanydMigrationCatalogState(args: {
   store: Partial<
-    Pick<Store, 'getOrcadMigrationCatalogState' | 'installOrcadMigrationReceivedBlobs'>
+    Pick<Store, 'getLanydMigrationCatalogState' | 'installLanydMigrationReceivedBlobs'>
   >
-  manifest: OrcadMigrationManifest
+  manifest: LanydMigrationManifest
   worktreeHasLiveShells?: WorktreeHasLiveShells
-}): OrcadMigrationCatalogState {
+}): LanydMigrationCatalogState {
   // SAFETY: Returned or mutable Store slots retain their original native missing-method failure.
-  const result = args.store.getOrcadMigrationCatalogState!(args.manifest)
+  const result = args.store.getLanydMigrationCatalogState!(args.manifest)
   if (result.state === 'committed') {
     installReceivedBlobs(args.store, args.manifest, args.worktreeHasLiveShells)
   }
@@ -110,7 +110,7 @@ export function getOrcadMigrationCatalogState(args: {
 }
 
 function flushMigrationState(
-  store: OrcadMigrationCatalogFlushStore,
+  store: LanydMigrationCatalogFlushStore,
   signal?: AbortSignal
 ): Promise<void> {
   // SAFETY: Returned or mutable Store slots retain their original native missing-method failure.

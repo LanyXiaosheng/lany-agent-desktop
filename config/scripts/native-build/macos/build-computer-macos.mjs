@@ -15,7 +15,7 @@ const entitlementsPath = path.join(
   'build',
   'entitlements.computer-use.mac.plist'
 )
-const bundleId = process.env.ORCA_COMPUTER_MACOS_BUNDLE_ID ?? 'com.stablyai.orca.computer-use'
+const bundleId = process.env.LANY_COMPUTER_MACOS_BUNDLE_ID ?? 'com.lany.agent.computer-use'
 const displayName = 'Lany Computer Use'
 const signingIdentity = resolveSigningIdentity()
 const universalTriples = ['arm64-apple-macosx', 'x86_64-apple-macosx']
@@ -84,7 +84,7 @@ function createHelperApp() {
 
 function codesignArgs(identity, targetPath) {
   const args = ['--force', '--deep', '--sign', identity]
-  if (process.env.ORCA_MAC_RELEASE === '1' && identity !== '-') {
+  if (process.env.LANY_MAC_RELEASE === '1' && identity !== '-') {
     args.push('--options', 'runtime', '--timestamp', '--entitlements', entitlementsPath)
   }
   args.push(targetPath)
@@ -92,7 +92,7 @@ function codesignArgs(identity, targetPath) {
 }
 
 function resolveSigningIdentity() {
-  const explicitIdentity = process.env.ORCA_COMPUTER_MACOS_SIGN_IDENTITY ?? process.env.CSC_NAME
+  const explicitIdentity = process.env.LANY_COMPUTER_MACOS_SIGN_IDENTITY ?? process.env.CSC_NAME
   if (explicitIdentity) {
     return explicitIdentity
   }
@@ -103,7 +103,7 @@ function resolveSigningIdentity() {
     return '-'
   }
   const developmentMatch = identities.stdout.match(/"([^"]*Apple Development:[^"]+)"/)
-  if (process.env.ORCA_MAC_RELEASE !== '1' && developmentMatch) {
+  if (process.env.LANY_MAC_RELEASE !== '1' && developmentMatch) {
     return developmentMatch[1]
   }
   const releaseMatch =
@@ -152,9 +152,9 @@ function infoPlist() {
   <key>LSUIElement</key>
   <true/>
   <key>NSAccessibilityUsageDescription</key>
-  <string>Lany Computer Use needs Accessibility permission to read and interact with app interfaces when you ask Orca to use apps.</string>
+  <string>Lany Computer Use needs Accessibility permission to read and interact with app interfaces when you ask Lany to use apps.</string>
   <key>NSScreenCaptureUsageDescription</key>
-  <string>Lany Computer Use needs Screen Recording permission to capture app windows when you ask Orca to inspect your screen.</string>
+  <string>Lany Computer Use needs Screen Recording permission to capture app windows when you ask Lany to inspect your screen.</string>
 </dict>
 </plist>
 `

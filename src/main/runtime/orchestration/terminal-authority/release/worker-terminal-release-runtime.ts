@@ -1,9 +1,9 @@
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import type { StructuredSessionSurfaceRuntime } from '../../../agent-session/lifecycle/structured-agent-session-close'
 
 export type WorkerTerminalReleaseRuntime = StructuredSessionSurfaceRuntime &
   Pick<
-    OrcaRuntimeService,
+    LanyRuntimeService,
     | 'forgetStructuredSessionMail'
     | 'resolveOrchestrationWorkerServer'
     | 'callOrchestrationWorkerServer'
@@ -31,7 +31,7 @@ export type WorkerTerminalReleaseRuntime = StructuredSessionSurfaceRuntime &
   // Lower runtime layers declare neither; without them a release closes its chat.
   Partial<
     Pick<
-      OrcaRuntimeService,
+      LanyRuntimeService,
       'sleepWorkspaces' | 'bots' | 'listMobileSessionTabs' | 'savedTabsForWorktree'
     >
   >

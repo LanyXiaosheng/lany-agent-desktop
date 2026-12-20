@@ -59,7 +59,7 @@ describe('status run identity', () => {
   })
 
   function createPausedMerge(): string {
-    const repoPath = mkdtempSync(join(tmpdir(), 'orca-status-run-identity-'))
+    const repoPath = mkdtempSync(join(tmpdir(), 'lany-status-run-identity-'))
     tempPaths.push(repoPath)
     const git = (...args: string[]) => {
       try {
@@ -74,7 +74,7 @@ describe('status run identity', () => {
     const write = (text: string) => writeFileSync(join(repoPath, 'app.txt'), text)
     git('init', '--quiet', '-b', 'main')
     git('config', 'user.name', 'Lany Agent Test')
-    git('config', 'user.email', 'orca@example.test')
+    git('config', 'user.email', 'lany@example.test')
     git('config', 'commit.gpgSign', 'false')
     git('config', 'core.hooksPath', '.git/no-hooks')
     write('base\n')

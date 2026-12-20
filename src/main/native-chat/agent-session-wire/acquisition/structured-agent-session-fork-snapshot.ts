@@ -38,8 +38,8 @@ export function mapBodyLinks(
         ...(block.usageLimitTurnItemId !== undefined
           ? { usageLimitTurnItemId: link(block.usageLimitTurnItemId) }
           : {}),
-        ...(block.orcaStop?.turnItemId !== undefined
-          ? { orcaStop: { ...block.orcaStop, turnItemId: link(block.orcaStop.turnItemId) } }
+        ...(block.lanyStop?.turnItemId !== undefined
+          ? { lanyStop: { ...block.lanyStop, turnItemId: link(block.lanyStop.turnItemId) } }
           : {})
       }
     })
@@ -84,8 +84,8 @@ export function* forkDependencies(
         if (block.usageLimitTurnItemId !== undefined) {
           yield [block.usageLimitTurnItemId, item.itemId]
         }
-        if (block.orcaStop?.turnItemId !== undefined) {
-          yield [block.orcaStop.turnItemId, item.itemId]
+        if (block.lanyStop?.turnItemId !== undefined) {
+          yield [block.lanyStop.turnItemId, item.itemId]
         }
       }
       if (block.type === 'tool-call' && block.callId !== undefined) {

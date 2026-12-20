@@ -12,7 +12,7 @@ import {
   type AgentSendResult,
   type AgentWaitResult
 } from '../../shared/agent-conversations/agent-conversation-contracts'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/lany-session-address-prefix'
 
 /** `lany agent send` and `lany agent wait`: one message into a chat, then the end of its turn. */
 export const AGENT_SEND_WAIT_HANDLERS: Record<string, CommandHandler> = {
@@ -140,7 +140,7 @@ function formatAgentSend(
   const environment = environmentFlag(flags, client)
   const pairingNote = pairingCodeNote(flags)
   return [
-    `Accepted by ${ORCA_SESSION_ADDRESS_PREFIX}${receipt.orcaSessionId} (${where}). That doesn't mean the agent has read it yet.`,
+    `Accepted by ${LANY_SESSION_ADDRESS_PREFIX}${receipt.lanySessionId} (${where}). That doesn't mean the agent has read it yet.`,
     `request ID: ${receipt.requestId}`,
     `Wait for its turn: lany agent wait ${receipt.requestId}${environment}${pairingNote}`
   ].join('\n')
@@ -169,8 +169,8 @@ function pairingCodeNote(flags: Map<string, string | boolean>): string {
 }
 
 function formatAgentWait(result: AgentWaitResult, environment: string, pairingNote = ''): string {
-  const read = result.orcaSessionId
-    ? `\`lany agent read ${ORCA_SESSION_ADDRESS_PREFIX}${result.orcaSessionId}${environment}\`${pairingNote}`
+  const read = result.lanySessionId
+    ? `\`lany agent read ${LANY_SESSION_ADDRESS_PREFIX}${result.lanySessionId}${environment}\`${pairingNote}`
     : null
   switch (result.status) {
     case 'done':

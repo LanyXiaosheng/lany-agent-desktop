@@ -1,61 +1,61 @@
 import type {
-  OrcadMigrationCatalogAbortResult,
-  OrcadMigrationCatalogReference,
-  OrcadMigrationCatalogReferenceAbortResult,
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LanydMigrationCatalogAbortResult,
+  LanydMigrationCatalogReference,
+  LanydMigrationCatalogReferenceAbortResult,
+  LanydMigrationCatalogState,
+  LanydMigrationManifest
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import type {
-  OrcadMigrationSnapshotChunkRequest,
-  OrcadMigrationSnapshotChunkResult
+  LanydMigrationSnapshotChunkRequest,
+  LanydMigrationSnapshotChunkResult
 } from '../../../../shared/lanyd-migration/lanyd-migration-scrollback'
 import type {
-  OrcadMigrationBlobChunkRequest,
-  OrcadMigrationBlobChunkResult,
-  OrcadMigrationBlobDescriptor
+  LanydMigrationBlobChunkRequest,
+  LanydMigrationBlobChunkResult,
+  LanydMigrationBlobDescriptor
 } from '../../../../shared/lanyd-migration/lanyd-migration-blob-transfer'
 import {
-  abortStagedOrcadMigrationCatalogByReferenceDurably,
-  abortStagedOrcadMigrationCatalogDurably,
-  commitStagedOrcadMigrationCatalogDurably,
-  getOrcadMigrationCatalogState,
-  stageOrcadMigrationCatalogDurably
+  abortStagedLanydMigrationCatalogByReferenceDurably,
+  abortStagedLanydMigrationCatalogDurably,
+  commitStagedLanydMigrationCatalogDurably,
+  getLanydMigrationCatalogState,
+  stageLanydMigrationCatalogDurably
 } from './lanyd-migration-catalog-import'
-import { OrcaRuntimeWithTerminalTurnStops } from '../../terminal/stop/terminal-turn-stop-request'
+import { LanyRuntimeWithTerminalTurnStops } from '../../terminal/stop/terminal-turn-stop-request'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
 type MigrationStoreKey =
-  | 'stageOrcadMigrationCatalog'
-  | 'commitStagedOrcadMigrationCatalog'
-  | 'stageOrcadMigrationSnapshotChunk'
-  | 'stageOrcadMigrationBlobChunk'
-  | 'abortStagedOrcadMigrationCatalog'
-  | 'abortStagedOrcadMigrationCatalogByReference'
-  | 'getOrcadMigrationCatalogState'
+  | 'stageLanydMigrationCatalog'
+  | 'commitStagedLanydMigrationCatalog'
+  | 'stageLanydMigrationSnapshotChunk'
+  | 'stageLanydMigrationBlobChunk'
+  | 'abortStagedLanydMigrationCatalog'
+  | 'abortStagedLanydMigrationCatalogByReference'
+  | 'getLanydMigrationCatalogState'
   | 'flushPendingOrThrowAsync'
 
-export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTerminalTurnStops {
-  async stageOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+export abstract class LanyRuntimeWithMigrationCatalog extends LanyRuntimeWithTerminalTurnStops {
+  async stageLanydMigrationCatalog(
+    manifest: LanydMigrationManifest,
     options: { signal?: AbortSignal } = {}
-  ): Promise<OrcadMigrationCatalogState> {
-    return stageOrcadMigrationCatalogDurably({
-      store: this.requireMigrationStore('stageOrcadMigrationCatalog', 'flushPendingOrThrowAsync'),
+  ): Promise<LanydMigrationCatalogState> {
+    return stageLanydMigrationCatalogDurably({
+      store: this.requireMigrationStore('stageLanydMigrationCatalog', 'flushPendingOrThrowAsync'),
       manifest,
       signal: options.signal
     })
   }
 
-  async commitStagedOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+  async commitStagedLanydMigrationCatalog(
+    manifest: LanydMigrationManifest,
     options: {
       signal?: AbortSignal
-      expectedBlobs?: readonly OrcadMigrationBlobDescriptor[]
+      expectedBlobs?: readonly LanydMigrationBlobDescriptor[]
     } = {}
-  ): Promise<OrcadMigrationCatalogState> {
-    return commitStagedOrcadMigrationCatalogDurably({
+  ): Promise<LanydMigrationCatalogState> {
+    return commitStagedLanydMigrationCatalogDurably({
       store: this.requireMigrationStore(
-        'commitStagedOrcadMigrationCatalog',
+        'commitStagedLanydMigrationCatalog',
         'flushPendingOrThrowAsync'
       ),
       manifest,
@@ -69,30 +69,30 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
     })
   }
 
-  stageOrcadMigrationSnapshotChunk(
-    request: OrcadMigrationSnapshotChunkRequest
-  ): OrcadMigrationSnapshotChunkResult {
+  stageLanydMigrationSnapshotChunk(
+    request: LanydMigrationSnapshotChunkRequest
+  ): LanydMigrationSnapshotChunkResult {
     // SAFETY: The virtual Store may differ from the checked Store; preserve its native failure.
-    return this.requireMigrationStore('stageOrcadMigrationSnapshotChunk')
-      .stageOrcadMigrationSnapshotChunk!(request)
+    return this.requireMigrationStore('stageLanydMigrationSnapshotChunk')
+      .stageLanydMigrationSnapshotChunk!(request)
   }
 
-  stageOrcadMigrationBlobChunk(
-    request: OrcadMigrationBlobChunkRequest
-  ): OrcadMigrationBlobChunkResult {
+  stageLanydMigrationBlobChunk(
+    request: LanydMigrationBlobChunkRequest
+  ): LanydMigrationBlobChunkResult {
     // SAFETY: The virtual Store may differ from the checked Store; preserve its native failure.
-    return this.requireMigrationStore('stageOrcadMigrationBlobChunk').stageOrcadMigrationBlobChunk!(
+    return this.requireMigrationStore('stageLanydMigrationBlobChunk').stageLanydMigrationBlobChunk!(
       request
     )
   }
 
-  async abortStagedOrcadMigrationCatalog(
-    manifest: OrcadMigrationManifest,
+  async abortStagedLanydMigrationCatalog(
+    manifest: LanydMigrationManifest,
     options: { signal?: AbortSignal } = {}
-  ): Promise<OrcadMigrationCatalogAbortResult> {
-    return abortStagedOrcadMigrationCatalogDurably({
+  ): Promise<LanydMigrationCatalogAbortResult> {
+    return abortStagedLanydMigrationCatalogDurably({
       store: this.requireMigrationStore(
-        'abortStagedOrcadMigrationCatalog',
+        'abortStagedLanydMigrationCatalog',
         'flushPendingOrThrowAsync'
       ),
       manifest,
@@ -100,13 +100,13 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
     })
   }
 
-  async abortStagedOrcadMigrationCatalogByReference(
-    reference: OrcadMigrationCatalogReference,
+  async abortStagedLanydMigrationCatalogByReference(
+    reference: LanydMigrationCatalogReference,
     options: { signal?: AbortSignal } = {}
-  ): Promise<OrcadMigrationCatalogReferenceAbortResult> {
-    return abortStagedOrcadMigrationCatalogByReferenceDurably({
+  ): Promise<LanydMigrationCatalogReferenceAbortResult> {
+    return abortStagedLanydMigrationCatalogByReferenceDurably({
       store: this.requireMigrationStore(
-        'abortStagedOrcadMigrationCatalogByReference',
+        'abortStagedLanydMigrationCatalogByReference',
         'flushPendingOrThrowAsync'
       ),
       reference,
@@ -114,21 +114,21 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
     })
   }
 
-  getOrcadMigrationCatalogState(manifest: OrcadMigrationManifest): OrcadMigrationCatalogState {
-    return getOrcadMigrationCatalogState({
-      store: this.requireMigrationStore('getOrcadMigrationCatalogState'),
+  getLanydMigrationCatalogState(manifest: LanydMigrationManifest): LanydMigrationCatalogState {
+    return getLanydMigrationCatalogState({
+      store: this.requireMigrationStore('getLanydMigrationCatalogState'),
       manifest,
       worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
     })
   }
 
   /** Install deferred migrated history after host-shell discovery; unanswered inventory retries on the next catalog query. */
-  async installPendingOrcadMigrationShellHistory(): Promise<void> {
+  async installPendingLanydMigrationShellHistory(): Promise<void> {
     const store = this.store
     // Every daemon start calls this; no pending blobs must cost no inventory.
     if (
-      !store?.installPendingOrcadMigrationReceivedBlobs ||
-      !store.hasPendingOrcadMigrationShellHistory?.()
+      !store?.installPendingLanydMigrationReceivedBlobs ||
+      !store.hasPendingLanydMigrationShellHistory?.()
     ) {
       return
     }
@@ -142,19 +142,19 @@ export abstract class OrcaRuntimeWithMigrationCatalog extends OrcaRuntimeWithTer
       console.warn('[lanyd-migration] shell history waits: the terminal inventory did not answer')
       return
     }
-    store.installPendingOrcadMigrationReceivedBlobs({
+    store.installPendingLanydMigrationReceivedBlobs({
       worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
     })
   }
 
   override onPtyExit(
-    ...args: Parameters<OrcaRuntimeWithTerminalTurnStops['onPtyExit']>
-  ): ReturnType<OrcaRuntimeWithTerminalTurnStops['onPtyExit']> {
+    ...args: Parameters<LanyRuntimeWithTerminalTurnStops['onPtyExit']>
+  ): ReturnType<LanyRuntimeWithTerminalTurnStops['onPtyExit']> {
     const worktreeId = this.ptysById.get(args[0])?.worktreeId
     const result = super.onPtyExit(...args)
     if (worktreeId) {
       try {
-        this.store?.installDeferredOrcadMigrationShellHistory?.(worktreeId, {
+        this.store?.installDeferredLanydMigrationShellHistory?.(worktreeId, {
           worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
         })
       } catch (error) {

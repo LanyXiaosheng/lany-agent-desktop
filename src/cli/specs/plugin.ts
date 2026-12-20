@@ -42,7 +42,7 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'dir'],
     positionalArgs: ['dir'],
     notes: [
-      'Writes .lany/types/orca/index.d.ts and .lany/types/tsconfig.json; extend it from the plugin tsconfig (`"extends": "./.lany/types/tsconfig.json"`). `.lany/` ignores itself in Git, and Lany Agent skips it when loading a development folder.',
+      'Writes .lany/types/lany/index.d.ts and .lany/types/tsconfig.json; extend it from the plugin tsconfig (`"extends": "./.lany/types/tsconfig.json"`). `.lany/` ignores itself in Git, and Lany Agent skips it when loading a development folder.',
       'The typings match the Lany Agent this CLI belongs to. `lany plugin dev load` rewrites them for folders that use TypeScript or components panels.',
       'Runs on the machine that runs this command; it does not reach the Lany Agent app.',
       EXIT_CODES_NOTE
@@ -58,7 +58,7 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       "Not sandboxed: this runs the plugin's code and tests on this machine with your user's full access, outside Lany Agent's plugin sandbox. Run it only on code you trust.",
       'Runs every *.test.ts(x) (also .mts, .js, .jsx, .mjs) under the folder, skipping node_modules, .lany, dist and dot-folders. The folder defaults to the current one.',
-      "Uses Node's built-in test runner (node:test), or the plugin's own vitest when it has one in node_modules. No config: `orca` and `orca/testing` resolve to the files this Lany Agent ships, and sources are transpiled and imported exactly as Lany Agent loads them.",
+      "Uses Node's built-in test runner (node:test), or the plugin's own vitest when it has one in node_modules. No config: `lany` and `lany/testing` resolve to the files this Lany Agent ships, and sources are transpiled and imported exactly as Lany Agent loads them.",
       'Runs on the `node` on PATH when it is 20.6 or newer, else on the Node built into Lany Agent, so no Node install is needed. It does not reach the Lany Agent app.',
       "Exit code: the runner's (0 when every test passes). With --json the runner output goes to stderr and one result object to stdout."
     ],
@@ -277,7 +277,7 @@ export const PLUGIN_RUNTIME_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'target', 'event', 'data'],
     positionalArgs: ['target', 'event'],
     notes: [
-      "Runs the worker's `orca.events.on` handlers and the plugin's open panels' `orca.on` handlers without the real trigger, under the normal rules: the plugin must be an approved development plugin granted the event's capability. The worker hears it when it lists the event in contributes.events (it starts if it is not running); an open panel hears it once it has subscribed. It is refused when nothing listens.",
+      "Runs the worker's `lany.events.on` handlers and the plugin's open panels' `lany.on` handlers without the real trigger, under the normal rules: the plugin must be an approved development plugin granted the event's capability. The worker hears it when it lists the event in contributes.events (it starts if it is not running); an open panel hears it once it has subscribed. It is refused when nothing listens.",
       "--data is the payload as JSON, checked against the event's schema (the host API reference lists them). An unknown event is refused with the list of events.",
       'Prints `{ pluginKey, event, delivered: { worker, panels } }`: whether the worker got it and how many open panels did. Handler errors go to `lany plugin logs` and `lany plugin dev watch`.',
       'Installed plugins are refused; load the folder with `lany plugin dev load` first.'

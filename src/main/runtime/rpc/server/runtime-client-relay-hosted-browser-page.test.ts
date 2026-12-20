@@ -7,12 +7,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import { defineMethod } from '../core'
 import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
 import { localHostedBrowserPageRequest } from '../../mobile-desktop-relay/hosted-browser-page-route'
 import { devicePrincipalOf } from './pairing/device-principal'
-import { OrcaRuntimeRpcServer } from './runtime-rpc'
+import { LanyRuntimeRpcServer } from './runtime-rpc'
 
 const handler = vi.fn((params: unknown) => ({ ranHere: params }))
 const pageMethod = (name: string) =>
@@ -40,8 +40,8 @@ const RECORD_CALLS = [
 const methods = [...RENDER_CALLS, ...RECORD_CALLS].map(pageMethod)
 
 function desktop(options: { ownsWslHost?: boolean } = {}) {
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
+  const server = new LanyRuntimeRpcServer({
+    runtime: new LanyRuntimeService(),
     methods,
     userDataPath: mkdtempSync(join(tmpdir(), 'runtime-client-relay-hosted-'))
   })

@@ -1,9 +1,9 @@
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
-  isOrcaAccountApprovalPrompt,
-  isOrcaCloudSignInPage,
-  type OrcaAccountApprovalPrompt,
-  type OrcaAccountSignInStatus
+  isLanyAccountApprovalPrompt,
+  isLanyCloudSignInPage,
+  type LanyAccountApprovalPrompt,
+  type LanyAccountSignInStatus
 } from '../../../shared/lany-account-server-sign-in'
 import { translate } from '@/i18n/i18n'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
@@ -34,10 +34,10 @@ export type OpenApprovalPageResult = { ok: true } | { ok: false; error: string |
 /** Only Lany Agent Cloud's own page may open in this computer's default browser for a remote host. */
 export function validateBotHostApprovalUrl(
   url: string,
-  configuredSignInOrigin: string | null | undefined = useAppStore.getState().orcaProfileAuthStatus
+  configuredSignInOrigin: string | null | undefined = useAppStore.getState().lanyProfileAuthStatus
     ?.signInOrigin
 ): OpenApprovalPageResult {
-  if (!isOrcaCloudSignInPage(url, configuredSignInOrigin)) {
+  if (!isLanyCloudSignInPage(url, configuredSignInOrigin)) {
     return {
       ok: false,
       error: translate(
@@ -50,13 +50,13 @@ export function validateBotHostApprovalUrl(
 }
 
 async function loadConfiguredSignInOrigin(): Promise<string | undefined> {
-  const loaded = useAppStore.getState().orcaProfileAuthStatus
+  const loaded = useAppStore.getState().lanyProfileAuthStatus
   if (loaded) {
     return loaded.signInOrigin
   }
-  const authStatus = await window.api?.orcaProfiles?.authStatus?.().catch(() => null)
+  const authStatus = await window.api?.lanyProfiles?.authStatus?.().catch(() => null)
   if (authStatus) {
-    useAppStore.setState({ orcaProfileAuthStatus: authStatus, orcaProfileAuthStatusError: null })
+    useAppStore.setState({ lanyProfileAuthStatus: authStatus, lanyProfileAuthStatusError: null })
     return authStatus.signInOrigin
   }
   return undefined
@@ -102,19 +102,19 @@ export function botHostUpdateRequiredError(hostId: ExecutionHostId): string {
 export type WaitingPromptAction =
   | { kind: 'ignore' }
   | { kind: 'fail'; error: string | null }
-  | { kind: 'show'; prompt: OrcaAccountApprovalPrompt }
+  | { kind: 'show'; prompt: LanyAccountApprovalPrompt }
 
 /** Validates a waiting sign-in prompt, opens the browser on the first prompt, and dedupes unchanged repeats. */
 export async function resolveWaitingSignInPrompt(
   hostId: ExecutionHostId,
-  flow: OrcaAccountSignInStatus,
+  flow: LanyAccountSignInStatus,
   opened: boolean,
-  lastPrompt: OrcaAccountApprovalPrompt | null
+  lastPrompt: LanyAccountApprovalPrompt | null
 ): Promise<WaitingPromptAction> {
   if (flow.phase !== 'waiting' || !flow.prompt) {
     return { kind: 'ignore' }
   }
-  if (!isOrcaAccountApprovalPrompt(flow.prompt)) {
+  if (!isLanyAccountApprovalPrompt(flow.prompt)) {
     return { kind: 'fail', error: botHostUpdateRequiredError(hostId) }
   }
   const result = await ensureBotHostApprovalPrompt(flow.prompt.verificationUrl, opened)
@@ -136,7 +136,7 @@ export function isTerminalSignInWaitError(error: unknown): boolean {
   return message.includes('no longer active')
 }
 
-/** Bounded exponential backoff for transient `orcaAccount.signIn.wait` errors; null stops retrying. */
+/** Bounded exponential backoff for transient `lanyAccount.signIn.wait` errors; null stops retrying. */
 export function signInWaitRetryDelayMs(consecutiveFailures: number): number | null {
   return consecutiveFailures > MAX_WAIT_FAILURES
     ? null
@@ -144,7 +144,7 @@ export function signInWaitRetryDelayMs(consecutiveFailures: number): number | nu
 }
 
 export type WaitSignInStepResult =
-  | { ok: true; flow: OrcaAccountSignInStatus }
+  | { ok: true; flow: LanyAccountSignInStatus }
   | { ok: false; error: string }
   | { ok: 'expired' }
   | { ok: 'stopped' }
@@ -152,7 +152,7 @@ export type WaitSignInStepResult =
 /** Waits for one sign-in revision with bounded retries, local deadline, and `wake: false` (E9). */
 export async function waitBotHostSignInStep(
   hostId: ExecutionHostId,
-  flow: OrcaAccountSignInStatus,
+  flow: LanyAccountSignInStatus,
   isCurrent: () => boolean,
   deadlineMs: number
 ): Promise<WaitSignInStepResult> {
@@ -162,9 +162,9 @@ export async function waitBotHostSignInStep(
     }
     try {
       // Never wake an idle-stopped WSL host just to poll an abandoned sign-in flow (E9).
-      const next = await callRuntimeRpc<OrcaAccountSignInStatus>(
+      const next = await callRuntimeRpc<LanyAccountSignInStatus>(
         botHostTarget(hostId),
-        'orcaAccount.signIn.wait',
+        'lanyAccount.signIn.wait',
         { flowId: flow.flowId, afterRevision: flow.revision },
         { timeoutMs: WAIT_TIMEOUT_MS, wake: false }
       )

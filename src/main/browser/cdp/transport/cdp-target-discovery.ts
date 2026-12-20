@@ -34,7 +34,7 @@ export class CdpTargetDiscovery {
         JSON.stringify([
           {
             ...this.buildTargetInfo(),
-            id: 'orca-proxy-target',
+            id: 'lany-proxy-target',
             webSocketDebuggerUrl: this.getEndpoint()
           }
         ])
@@ -98,7 +98,7 @@ export class CdpTargetDiscovery {
   private buildTargetInfo(): Record<string, unknown> {
     const destroyed = this.webContents.isDestroyed()
     return {
-      targetId: 'orca-proxy-target',
+      targetId: 'lany-proxy-target',
       type: 'page',
       title: destroyed ? '' : redactKagiSessionToken(this.webContents.getTitle()),
       url: destroyed ? '' : redactKagiSessionToken(this.webContents.getURL()),

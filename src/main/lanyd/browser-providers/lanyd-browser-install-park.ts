@@ -16,19 +16,19 @@ const PARK_POLL_MS = 1_000
 const RESTART_RETRY_MIN_MS = 5_000
 const RESTART_RETRY_MAX_MS = 5 * 60_000
 
-type OrcadBrowserHelper = {
+type LanydBrowserHelper = {
   pid: () => number | null
   start: (signal: AbortSignal) => Promise<void>
   stop: () => Promise<void>
 }
 
-export type OrcadBrowserInstallParkHandle = Omit<ServeBundlePark, 'holds'> & {
+export type LanydBrowserInstallParkHandle = Omit<ServeBundlePark, 'holds'> & {
   holds: () => boolean | Promise<boolean>
   /** When set, steady idle watches directory changes instead of polling; polling runs only while parked. */
   watch?: (onChange: () => void, onError: () => void) => Promise<(() => void) | null>
 }
 
-type OrcadBrowserInstallPark = { close: () => Promise<void> }
+type LanydBrowserInstallPark = { close: () => Promise<void> }
 
 async function readWindowsInstallLock(
   lockPath: string
@@ -78,7 +78,7 @@ export function openWindowsBrowserInstallPark(input: {
   env?: NodeJS.ProcessEnv
   platform?: NodeJS.Platform
   now?: () => number
-}): OrcadBrowserInstallParkHandle | null {
+}): LanydBrowserInstallParkHandle | null {
   if ((input.platform ?? process.platform) !== 'win32') {
     return null
   }
@@ -104,17 +104,17 @@ export function openWindowsBrowserInstallPark(input: {
 
 /** Stop installed-app helpers while a desktop install replaces the app, then restart from the new build.
  * Stale heartbeats refuse installation rather than stopping a wedged owner’s helper. */
-export function watchOrcadBrowserInstallPark(
-  helper: OrcadBrowserHelper,
+export function watchLanydBrowserInstallPark(
+  helper: LanydBrowserHelper,
   deps: {
-    park: OrcadBrowserInstallParkHandle
+    park: LanydBrowserInstallParkHandle
     /** The helper was never started because an install held the bundle. */
     parked?: boolean
     setRepeating?: (callback: () => void, ms: number) => () => void
     now?: () => number
     log?: (message: string, error: unknown) => void
   }
-): OrcadBrowserInstallPark {
+): LanydBrowserInstallPark {
   const { park } = deps
   const now = deps.now ?? Date.now
   const log = deps.log ?? ((message, error) => console.warn(message, error))

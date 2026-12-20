@@ -1,13 +1,13 @@
 import { lstat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import { orcadAgentBrowserNativeName } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-agent-browser-name'
+import { lanydAgentBrowserNativeName } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-agent-browser-name'
 import {
-  isOrcadExecutableArtifact,
-  orcadArtifactFilenames
+  isLanydExecutableArtifact,
+  lanydArtifactFilenames
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { orcadStandaloneArtifactFilenames } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts'
-import { orcadStandaloneExecutable } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
+import { lanydStandaloneArtifactFilenames } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-artifacts'
+import { lanydStandaloneExecutable } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {
@@ -24,9 +24,9 @@ import {
   lockLocalInstallGate
 } from './remote-install-local-gate'
 
-export const ORCAD_LOCAL_UPLOAD_DIR = '.local-uploads'
+export const LANYD_LOCAL_UPLOAD_DIR = '.local-uploads'
 
-export type OrcadLocalInstallOptions = {
+export type LanydLocalInstallOptions = {
   /** Verified-tarball identity and completeness can differ from the running build. */
   bundledNodeExecutablePath?: string
   expectedNodeSha256?: string
@@ -68,7 +68,7 @@ export async function clearLocalInstallMarker(
 }
 
 function localUploadsPath(host: RemoteHostPlatform, slot: string): string {
-  return quotePosixShell(joinRemotePath(host, remoteDirname(slot, host), ORCAD_LOCAL_UPLOAD_DIR))
+  return quotePosixShell(joinRemotePath(host, remoteDirname(slot, host), LANYD_LOCAL_UPLOAD_DIR))
 }
 
 // The publication gate has drained commands from retired stages and excludes lease reservation.
@@ -132,14 +132,14 @@ export function executablePermissionsCommand(
   const browsers = new Set(
     (['glibc', 'musl'] as const).map((libc) =>
       quotePosixShell(
-        joinRemotePath(host, directory, orcadAgentBrowserNativeName(host.os, host.arch, libc))
+        joinRemotePath(host, directory, lanydAgentBrowserNativeName(host.os, host.arch, libc))
       )
     )
   )
   if (standalone) {
-    const standaloneBin = joinRemotePath(host, directory, orcadStandaloneExecutable(target))
-    const requiredStandalone = orcadStandaloneArtifactFilenames(target, [])
-      .filter(isOrcadExecutableArtifact)
+    const standaloneBin = joinRemotePath(host, directory, lanydStandaloneExecutable(target))
+    const requiredStandalone = lanydStandaloneArtifactFilenames(target, [])
+      .filter(isLanydExecutableArtifact)
       .map((artifact) => quotePosixShell(joinRemotePath(host, directory, ...artifact.split('/'))))
     const allRequired = [...new Set([quotePosixShell(standaloneBin), ...requiredStandalone])]
     return (
@@ -148,8 +148,8 @@ export function executablePermissionsCommand(
       'if [ -f "$executable" ]; then chmod 755 "$executable" || exit $?; fi; done'
     )
   }
-  const required = orcadArtifactFilenames(target, [])
-    .filter(isOrcadExecutableArtifact)
+  const required = lanydArtifactFilenames(target, [])
+    .filter(isLanydExecutableArtifact)
     .map((artifact) => joinRemotePath(host, directory, ...artifact.split('/')))
   // Restore executable modes lost by SFTP; absent optional browser binaries remain supported.
   return (

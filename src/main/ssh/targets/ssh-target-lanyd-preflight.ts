@@ -2,43 +2,43 @@
 import { isLiveSshPtyLease } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
-  OrcadMigrationBlocker,
-  OrcadMigrationPreflight
+  LanydMigrationBlocker,
+  LanydMigrationPreflight
 } from '../../../shared/lanyd-migration/lanyd-migration-preflight'
 import {
-  createOrcadMigrationManifest,
-  type OrcadMigrationExportStore
+  createLanydMigrationManifest,
+  type LanydMigrationExportStore
 } from '../../persistence/migrating-lanyd-catalog/source/catalog/lanyd-migration-manifest-export'
 import {
   collectTargetCatalogBlockers,
-  resolveOrcadPreflightTarget
+  resolveLanydPreflightTarget
 } from './ssh-target-lanyd-claims'
 import { collectUntransferredDependentBlockers } from './ssh-target-lanyd-dependents'
 import {
-  preservesOrcadMigrationBridgedPanes,
-  type OrcadMigrationPaneLeasePredicate
+  preservesLanydMigrationBridgedPanes,
+  type LanydMigrationPaneLeasePredicate
 } from '../migration-source/lanyd-migration-bridged-panes'
 
-export type OrcadMigrationPreflightStore = OrcadMigrationExportStore &
+export type LanydMigrationPreflightStore = LanydMigrationExportStore &
   Pick<
     Store,
-    'getSshTarget' | 'getSshRemotePtyLeases' | 'inspectOrcadMigrationUntransferredDependencies'
+    'getSshTarget' | 'getSshRemotePtyLeases' | 'inspectLanydMigrationUntransferredDependencies'
   >
 
 /** `owner` passes the environment's own fence only when its migration journal is on disk. */
-export function preflightOrcadMigrationExport(
-  store: OrcadMigrationPreflightStore,
+export function preflightLanydMigrationExport(
+  store: LanydMigrationPreflightStore,
   targetId: string,
   owner?: { environmentId: string; recorded: boolean },
   /** COMPAT(legacy-relay-bridge): leases a bridged proof left running for the bridge. */
   bridgedPtyIds: readonly string[] = []
-): OrcadMigrationPreflight {
-  const resolved = resolveOrcadPreflightTarget(store, targetId, owner)
+): LanydMigrationPreflight {
+  const resolved = resolveLanydPreflightTarget(store, targetId, owner)
   if ('result' in resolved) {
     return resolved.result
   }
   const { target } = resolved
-  const blockers: OrcadMigrationBlocker[] = [...collectTargetCatalogBlockers(store, target)]
+  const blockers: LanydMigrationBlocker[] = [...collectTargetCatalogBlockers(store, target)]
   const terminalLeases = store
     .getSshRemotePtyLeases(targetId)
     .filter((lease) => isLiveSshPtyLease(lease) && !bridgedPtyIds.includes(lease.ptyId))
@@ -53,31 +53,31 @@ export function preflightOrcadMigrationExport(
   if (terminalLeases.length > 0) {
     // A relay PTY cannot move to lanyd; its work must finish first.
     blockers.push({
-      code: 'orcad_migration_direct_ssh_terminal_leases',
+      code: 'lanyd_migration_direct_ssh_terminal_leases',
       category: 'live-or-unverifiable',
       terminalLeases
     })
   }
   blockers.push(
-    ...collectUntransferredDependentBlockers(store, createOrcadMigrationManifest(store, target))
+    ...collectUntransferredDependentBlockers(store, createLanydMigrationManifest(store, target))
   )
   return {
     targetId,
     targetLabel: target.label,
-    claimable: !blockers.some(isBlockingOrcadMigrationBlocker),
+    claimable: !blockers.some(isBlockingLanydMigrationBlocker),
     blockers
   }
 }
 
 /** Confirmed Move anyway can leave saved state, but desktop drafts that cannot be left still block. */
-export function leaveBehindClearsOrcadMigrationBlockers(
-  store: OrcadMigrationPreflightStore & Pick<Store, 'createOrcadMigrationLeaveBehindView'>,
+export function leaveBehindClearsLanydMigrationBlockers(
+  store: LanydMigrationPreflightStore & Pick<Store, 'createLanydMigrationLeaveBehindView'>,
   targetId: string,
   bridgedPtyIds: readonly string[] = [],
-  isBridgedPaneLease?: OrcadMigrationPaneLeasePredicate
+  isBridgedPaneLease?: LanydMigrationPaneLeasePredicate
 ): boolean {
-  const view = store.createOrcadMigrationLeaveBehindView(targetId)
-  const preflight = preflightOrcadMigrationExport(
+  const view = store.createLanydMigrationLeaveBehindView(targetId)
+  const preflight = preflightLanydMigrationExport(
     {
       ...view,
       getSshTarget: (id) => store.getSshTarget(id),
@@ -91,8 +91,8 @@ export function leaveBehindClearsOrcadMigrationBlockers(
   return (
     preflight.claimable &&
     target !== undefined &&
-    preservesOrcadMigrationBridgedPanes(
-      createOrcadMigrationManifest(view, target).payload,
+    preservesLanydMigrationBridgedPanes(
+      createLanydMigrationManifest(view, target).payload,
       store.getSshRemotePtyLeases(targetId),
       bridgedPtyIds,
       isBridgedPaneLease
@@ -101,19 +101,19 @@ export function leaveBehindClearsOrcadMigrationBlockers(
 }
 
 /** Only saved state blocks: a confirmed "Move anyway" may leave it on this desktop. */
-export function onlyLeavableOrcadMigrationBlockers(
-  blockers: readonly OrcadMigrationBlocker[]
+export function onlyLeavableLanydMigrationBlockers(
+  blockers: readonly LanydMigrationBlocker[]
 ): boolean {
-  const blocking = blockers.filter(isBlockingOrcadMigrationBlocker)
+  const blocking = blockers.filter(isBlockingLanydMigrationBlocker)
   return (
     blocking.length > 0 &&
-    blocking.every((blocker) => blocker.code === 'orcad_migration_dependent_state')
+    blocking.every((blocker) => blocker.code === 'lanyd_migration_dependent_state')
   )
 }
 
-export function isBlockingOrcadMigrationBlocker(blocker: OrcadMigrationBlocker): boolean {
+export function isBlockingLanydMigrationBlocker(blocker: LanydMigrationBlocker): boolean {
   return (
     blocker.category !== 'drainable-static-state' &&
-    blocker.code !== 'orcad_migration_saved_port_forwards'
+    blocker.code !== 'lanyd_migration_saved_port_forwards'
   )
 }

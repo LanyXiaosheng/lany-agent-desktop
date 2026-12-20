@@ -11,4 +11,4 @@ Choose a theme under Settings → Appearance; its terminal colors are offered al
 ## Attribution
 
 Converted from the VS Code color theme [GitHub Theme](https://github.com/primer/github-vscode-theme) with `tools/import-vscode-theme` in
-[stablyai/orca-plugins](https://github.com/stablyai/orca-plugins). The upstream license notice is kept in [LICENSE](LICENSE).
+[LanyXiaosheng/lany-plugins](https://github.com/LanyXiaosheng/lany-plugins). The upstream license notice is kept in [LICENSE](LICENSE).

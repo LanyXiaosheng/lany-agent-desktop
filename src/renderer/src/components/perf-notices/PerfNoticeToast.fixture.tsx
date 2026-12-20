@@ -4,11 +4,11 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import { Toaster } from '../ui/sonner'
 import { showPerfNotice } from './perf-notice-toast'
 
-function OrcaChatHistoryTip(): React.JSX.Element {
+function LanyChatHistoryTip(): React.JSX.Element {
   useEffect(() => {
     showPerfNotice(
       {
-        id: 'orca-chat-history',
+        id: 'lany-chat-history',
         previewId: 'preview',
         chats: 1284,
         bytes: 19_327_352_832,
@@ -17,7 +17,7 @@ function OrcaChatHistoryTip(): React.JSX.Element {
       Date.now()
     )
     return () => {
-      toast.dismiss('perf-notice-orca-chat-history')
+      toast.dismiss('perf-notice-lany-chat-history')
     }
   }, [])
   return (
@@ -41,9 +41,9 @@ function DiskAlmostFullTip(): React.JSX.Element {
   )
 }
 
-export const orcaChatHistory = defineFixture({
+export const lanyChatHistory = defineFixture({
   width: 520,
-  render: () => <OrcaChatHistoryTip />,
+  render: () => <LanyChatHistoryTip />,
   interact: async () => {
     const deadline = performance.now() + 3000
     while (

@@ -11,17 +11,17 @@ afterEach(() => {
 it('reuses a recent auth status read for surface mounts but not for explicit refreshes', async () => {
   vi.useFakeTimers()
   const authStatus = vi.fn().mockResolvedValue({ state: 'local', configured: true })
-  vi.stubGlobal('api', { orcaProfiles: { authStatus } })
-  const { fetchOrcaProfileAuthStatus } = useAppStore.getState()
+  vi.stubGlobal('api', { lanyProfiles: { authStatus } })
+  const { fetchLanyProfileAuthStatus } = useAppStore.getState()
 
-  await fetchOrcaProfileAuthStatus('mount')
-  await fetchOrcaProfileAuthStatus('mount')
+  await fetchLanyProfileAuthStatus('mount')
+  await fetchLanyProfileAuthStatus('mount')
   expect(authStatus).toHaveBeenCalledTimes(1)
 
-  await fetchOrcaProfileAuthStatus()
+  await fetchLanyProfileAuthStatus()
   expect(authStatus).toHaveBeenCalledTimes(2)
 
   vi.advanceTimersByTime(60_000)
-  await fetchOrcaProfileAuthStatus('mount')
+  await fetchLanyProfileAuthStatus('mount')
   expect(authStatus).toHaveBeenCalledTimes(3)
 })

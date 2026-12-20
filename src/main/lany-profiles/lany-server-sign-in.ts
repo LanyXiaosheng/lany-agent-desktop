@@ -1,48 +1,48 @@
 import {
-  isOrcaAccountApprovalPrompt,
-  type OrcaAccountServerStatus,
-  type OrcaAccountSignInIntent,
-  type OrcaAccountSignInPrompt,
-  type OrcaAccountSignInStatus
+  isLanyAccountApprovalPrompt,
+  type LanyAccountServerStatus,
+  type LanyAccountSignInIntent,
+  type LanyAccountSignInPrompt,
+  type LanyAccountSignInStatus
 } from '../../shared/lany-account-server-sign-in'
 import { CallerOwnedSignInFlows } from '../runtime/caller-owned-sign-in-flows'
-import { readOrcaAccountStorage, toServerStatus } from './lany-account-server-status'
-import { onOrcaCloudSessionInvalidated } from './cloud-session/profile-cloud-session-invalidation'
+import { readLanyAccountStorage, toServerStatus } from './lany-account-server-status'
+import { onLanyCloudSessionInvalidated } from './cloud-session/profile-cloud-session-invalidation'
 import {
   intentOf,
   runServerSignIn,
-  type OrcaServerSignInDeps,
+  type LanyServerSignInDeps,
   type SignInCode,
   type SignInProvider,
   type SignInResult
 } from './lany-server-sign-in-run'
 import { ellipsizeCodeUnits } from '../../shared/text/surrogate-safe-text-slice'
 
-export type { OrcaServerSignInDeps } from './lany-server-sign-in-run'
+export type { LanyServerSignInDeps } from './lany-server-sign-in-run'
 
 const DAILY_REFRESH_MS = 24 * 60 * 60 * 1000
 const MAX_ERROR_CHARS = 600
 
 /** Lets a client that can run commands on this host sign its Lany Agent account in or out.
  * The host makes and keeps the PKCE verifier; the client only relays the one-time code. */
-export class OrcaServerSignIn {
+export class LanyServerSignIn {
   private readonly flows: CallerOwnedSignInFlows<
     SignInProvider,
-    OrcaAccountSignInPrompt,
+    LanyAccountSignInPrompt,
     SignInCode,
     SignInResult
   >
-  private readonly listeners = new Set<(status: OrcaAccountServerStatus) => void>()
+  private readonly listeners = new Set<(status: LanyAccountServerStatus) => void>()
   private readonly stopInvalidation: () => void
   private dailyRefresh: ReturnType<typeof setInterval> | null = null
 
-  constructor(private readonly deps: OrcaServerSignInDeps) {
+  constructor(private readonly deps: LanyServerSignInDeps) {
     this.flows = new CallerOwnedSignInFlows(
       (provider, channel) => runServerSignIn(this.deps, provider, channel, () => this.publish()),
       {
         acceptsPrompt: () => true,
         // An approve-in-browser flow finishes from Lany Agent Cloud; nothing is pasted into it.
-        acceptsCode: (prompt) => prompt !== undefined && !isOrcaAccountApprovalPrompt(prompt),
+        acceptsCode: (prompt) => prompt !== undefined && !isLanyAccountApprovalPrompt(prompt),
         describeFailure: (message) => ({ error: ellipsizeCodeUnits(message, MAX_ERROR_CHARS) }),
         busyMessage: 'Another device is signing this server in. Finish or cancel it there first.',
         // Newest wins: a browser page another device left open never blocks signing in from here.
@@ -52,7 +52,7 @@ export class OrcaServerSignIn {
           next.endsWith(':approve')
       }
     )
-    const stopInvalidation = onOrcaCloudSessionInvalidated(() => this.publish())
+    const stopInvalidation = onLanyCloudSessionInvalidated(() => this.publish())
     // The desktop window signs out through the account service directly, not through signOut() here.
     const stopSignOutWatch = deps.account.onSignOutStarted?.(() => this.cancelActive())
     this.stopInvalidation = () => {
@@ -61,11 +61,11 @@ export class OrcaServerSignIn {
     }
   }
 
-  status(): OrcaAccountServerStatus {
-    return toServerStatus(this.deps.account.getAuthStatus(), readOrcaAccountStorage())
+  status(): LanyAccountServerStatus {
+    return toServerStatus(this.deps.account.getAuthStatus(), readLanyAccountStorage())
   }
 
-  onChanged(listener: (status: OrcaAccountServerStatus) => void): () => void {
+  onChanged(listener: (status: LanyAccountServerStatus) => void): () => void {
     this.listeners.add(listener)
     return () => {
       this.listeners.delete(listener)
@@ -74,9 +74,9 @@ export class OrcaServerSignIn {
 
   startSignIn(
     owner: string,
-    intent: OrcaAccountSignInIntent,
+    intent: LanyAccountSignInIntent,
     options: { approveInBrowser?: boolean } = {}
-  ): OrcaAccountSignInStatus {
+  ): LanyAccountSignInStatus {
     return toWire(this.flows.start(owner, options.approveInBrowser ? `${intent}:approve` : intent))
   }
 
@@ -85,19 +85,19 @@ export class OrcaServerSignIn {
     flowId: string,
     afterRevision: number,
     signal?: AbortSignal
-  ): Promise<OrcaAccountSignInStatus> {
+  ): Promise<LanyAccountSignInStatus> {
     return toWire(await this.flows.wait(owner, flowId, afterRevision, signal))
   }
 
-  completeSignIn(owner: string, flowId: string, code: SignInCode): OrcaAccountSignInStatus {
+  completeSignIn(owner: string, flowId: string, code: SignInCode): LanyAccountSignInStatus {
     return toWire(this.flows.submitCode(owner, flowId, code))
   }
 
-  async cancelSignIn(owner: string, flowId: string): Promise<OrcaAccountSignInStatus> {
+  async cancelSignIn(owner: string, flowId: string): Promise<LanyAccountSignInStatus> {
     return toWire(await this.flows.cancel(owner, flowId))
   }
 
-  async selectOrg(orgId: string): Promise<OrcaAccountServerStatus> {
+  async selectOrg(orgId: string): Promise<LanyAccountServerStatus> {
     const result = await this.deps.account.selectOrg(orgId)
     if (result.status === 'failed') {
       throw new Error(result.error)
@@ -115,14 +115,14 @@ export class OrcaServerSignIn {
     }
   }
 
-  async signOut(): Promise<OrcaAccountServerStatus> {
+  async signOut(): Promise<LanyAccountServerStatus> {
     // A sign-in still waiting for its code must not land after the sign-out.
     const pending = this.flows.activeFlow()
     if (pending) {
       await this.flows.cancel(pending.owner, pending.flowId)
     }
     await this.deps.account.signOut()
-    console.info('[orca-account] Signed out')
+    console.info('[lany-account] Signed out')
     return this.publish()
   }
 
@@ -141,7 +141,7 @@ export class OrcaServerSignIn {
     }
     const result = await this.deps.account.refreshAuth().catch(() => null)
     if (result?.status === 'reconnect-required') {
-      console.info('[orca-account] Session expired; sign in again')
+      console.info('[lany-account] Session expired; sign in again')
       this.publish()
     }
   }
@@ -155,7 +155,7 @@ export class OrcaServerSignIn {
     this.listeners.clear()
   }
 
-  private publish(): OrcaAccountServerStatus {
+  private publish(): LanyAccountServerStatus {
     const status = this.status()
     for (const listener of this.listeners) {
       listener(status)
@@ -165,14 +165,14 @@ export class OrcaServerSignIn {
 }
 
 function toWire(
-  status: Omit<OrcaAccountSignInStatus, 'provider'> & { provider: SignInProvider }
-): OrcaAccountSignInStatus {
+  status: Omit<LanyAccountSignInStatus, 'provider'> & { provider: SignInProvider }
+): LanyAccountSignInStatus {
   return { ...status, provider: intentOf(status.provider) }
 }
 
 export {
-  getOrcaServerSignIn,
-  installOrcaServerSignIn,
-  orcaAccountRuntimeCapabilities,
-  resolveOrcaServerSignIn
+  getLanyServerSignIn,
+  installLanyServerSignIn,
+  lanyAccountRuntimeCapabilities,
+  resolveLanyServerSignIn
 } from './lany-server-sign-in-slot'

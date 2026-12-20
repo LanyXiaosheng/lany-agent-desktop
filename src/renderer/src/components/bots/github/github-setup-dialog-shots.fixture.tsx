@@ -12,8 +12,8 @@ import {
   clickAddRepositories,
   clickWhenShown,
   failGitHubReads,
-  signOutOfOrcaCloud,
-  inOrcaStore,
+  signOutOfLanyCloud,
+  inLanyStore,
   marketing,
   settle,
   stubGitHub
@@ -98,7 +98,7 @@ function dialogShot(options: {
   state?: 'hangs' | 'fails'
 }): ReturnType<typeof defineFixture> {
   return defineFixture({
-    ...(options.failedWhilePending ? { store: inOrcaStore } : {}),
+    ...(options.failedWhilePending ? { store: inLanyStore } : {}),
     width: options.width + 32,
     setup: () => {
       stubGitHub({
@@ -110,7 +110,7 @@ function dialogShot(options: {
         state: options.state
       })
       if (options.cloudSignedOut) {
-        signOutOfOrcaCloud()
+        signOutOfLanyCloud()
       }
       pinShot(options.width)
     },
@@ -126,7 +126,7 @@ function dialogShot(options: {
       if (options.failedWhilePending !== undefined) {
         await clickAddRepositories()
         if (options.failedWhilePending === 'cloud') {
-          signOutOfOrcaCloud()
+          signOutOfLanyCloud()
         } else {
           failGitHubReads(options.failedWhilePending === 'signedOut' ? 'signed_out' : undefined)
         }

@@ -126,14 +126,14 @@ describe('worktree create CLI timeout budget and idempotent retry', () => {
       {
         requestId: REQUEST_ID,
         name: 'secret-task',
-        flags: new Map([['pairing-code', 'orca://pair?secret=1']]),
+        flags: new Map([['pairing-code', 'lany://pair?secret=1']]),
         rawArgs: [
           'worktree',
           'create',
           '--name',
           'secret-task',
           '--pairing-code',
-          'orca://pair?secret=1'
+          'lany://pair?secret=1'
         ]
       }
     )

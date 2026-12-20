@@ -15,7 +15,7 @@ import {
   serveHeldLoopbackCallback,
   type HeldLoopbackReturn
 } from '../lany-profiles/cloud-auth/loopback-callback'
-import { createOrcaCloudPkceSecrets } from '../lany-profiles/cloud-auth/profile-cloud-pkce'
+import { createLanyCloudPkceSecrets } from '../lany-profiles/cloud-auth/profile-cloud-pkce'
 import { checkGoogleClientKey } from './google-client-check'
 import { exchangeFailureCategory, signInFailure } from './google-sign-in-failures'
 import { checkGoogleServices } from './google-readiness'
@@ -138,7 +138,7 @@ export async function runGoogleSignIn(
     throw new Error(NO_GOOGLE_CLIENT)
   }
   channel.signal.throwIfAborted()
-  const { codeVerifier, codeChallenge, state } = createOrcaCloudPkceSecrets()
+  const { codeVerifier, codeChallenge, state } = createLanyCloudPkceSecrets()
   const expiresAt = deps.now() + GOOGLE_SIGN_IN_TTL_MS
   const expected: { current: GoogleSignInExpectation | null } = { current: null }
 
@@ -203,7 +203,7 @@ export async function runGoogleSignIn(
             return {
               kind: 'stray',
               message: translate(
-                'bots.google.callback.notForThisOrca',
+                'bots.google.callback.notForThisLany',
                 'This sign-in isn’t for this Lany Agent. Return to Lany Agent and try again.'
               )
             }

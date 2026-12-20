@@ -83,7 +83,7 @@ async function readPreparationLockPath(
   )
 }
 
-const CHECKOUT_IDENTITY_FILE = 'orca-checkout-identity'
+const CHECKOUT_IDENTITY_FILE = 'lany-checkout-identity'
 
 type CheckoutIdentity = PreparationCheckoutIdentity
 

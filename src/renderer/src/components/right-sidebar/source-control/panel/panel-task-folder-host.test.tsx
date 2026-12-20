@@ -62,10 +62,10 @@ function renderPanel(): void {
 }
 
 const SNAPSHOT = {
-  workspaceRoot: '/home/dev/orca/workspaces/test-work',
+  workspaceRoot: '/home/dev/lany/workspaces/test-work',
   repositories: [
     {
-      rootPath: '/home/dev/orca/workspaces/test-work/api',
+      rootPath: '/home/dev/lany/workspaces/test-work/api',
       relativePath: 'api',
       displayName: 'api',
       branch: 'test-work',
@@ -83,18 +83,18 @@ function folderTaskModel(hostId: string) {
   return {
     activeRepo: { id: 'anchor', kind: 'folder' },
     isFolder: true,
-    worktreePath: '/home/dev/orca/workspaces/test-work',
+    worktreePath: '/home/dev/lany/workspaces/test-work',
     activeWorktree: {
-      id: 'anchor::/home/dev/orca/workspaces/test-work',
+      id: 'anchor::/home/dev/lany/workspaces/test-work',
       hostId,
-      taskFolderRoot: '/home/dev/orca/workspaces/test-work',
+      taskFolderRoot: '/home/dev/lany/workspaces/test-work',
       taskFolderMembers: [
         {
           memberId: 'api',
           displayName: 'api',
           kind: 'git' as const,
           sourcePath: '/home/dev/src/api',
-          checkoutPath: '/home/dev/orca/workspaces/test-work/api',
+          checkoutPath: '/home/dev/lany/workspaces/test-work/api',
           relativePath: 'api'
         }
       ]
@@ -127,7 +127,7 @@ describe('Task Folder Source Control on the workspace host', () => {
     expect(mocks.callRuntimeRpc).toHaveBeenCalledWith(
       { kind: 'environment', environmentId: 'wsl-env' },
       'git.taskFolderStatus',
-      { worktree: 'id:anchor::/home/dev/orca/workspaces/test-work' },
+      { worktree: 'id:anchor::/home/dev/lany/workspaces/test-work' },
       expect.anything()
     )
     expect(mocks.getMultiRepoStatus).not.toHaveBeenCalled()
@@ -139,8 +139,8 @@ describe('Task Folder Source Control on the workspace host', () => {
 
     await screen.findAllByText('api')
     expect(mocks.getMultiRepoStatus).toHaveBeenCalledWith({
-      worktreeId: 'anchor::/home/dev/orca/workspaces/test-work',
-      workspaceRoot: '/home/dev/orca/workspaces/test-work',
+      worktreeId: 'anchor::/home/dev/lany/workspaces/test-work',
+      workspaceRoot: '/home/dev/lany/workspaces/test-work',
       explicitMembers: folderTaskModel('local').activeWorktree.taskFolderMembers,
       discoverNested: false
     })

@@ -1,34 +1,34 @@
 /** Adopt serving unrecorded lanyd under the activation fence only when lock, readiness and installed build identify the same process. Never kill it without census; launching another loses the instance lock. Normal update admission handles version changes. */
-import { ORCAD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
+import { LANYD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
 import {
-  parseOrcadInstanceLockRecord,
-  type OrcadLockRecord
+  parseLanydInstanceLockRecord,
+  type LanydLockRecord
 } from '../../lanyd/instance-lock/lanyd-instance-lock-record'
-import { compareOrcadProcessIdentity } from '../../lanyd/instance-lock/lanyd-process-start-time'
-import type { OrcadActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
+import { compareLanydProcessIdentity } from '../../lanyd/instance-lock/lanyd-process-start-time'
+import type { LanydActivationRecord } from '../../managed-server/activation/lanyd-activation-record'
 import {
-  readOrcadActivationRecord,
-  writeOrcadActivationRecord
+  readLanydActivationRecord,
+  writeLanydActivationRecord
 } from '../../managed-server/activation/lanyd-activation-record-store'
-import { evaluateOrcadActivation } from '../../managed-server/activation/lanyd-activation-gate'
-import { withOrcadActivationLock } from '../../managed-server/activation/lanyd-activation-lock'
-import { sameOrcadActivationRecord } from '../../managed-server/activation/lanyd-activation-transaction'
-import { readOrcadActivationTransaction } from '../../managed-server/activation/lanyd-activation-transaction-store'
-import { readRemoteOrcadManagedStopTarget } from '../../managed-server/lifecycle/lanyd-managed-remote-stop'
+import { evaluateLanydActivation } from '../../managed-server/activation/lanyd-activation-gate'
+import { withLanydActivationLock } from '../../managed-server/activation/lanyd-activation-lock'
+import { sameLanydActivationRecord } from '../../managed-server/activation/lanyd-activation-transaction'
+import { readLanydActivationTransaction } from '../../managed-server/activation/lanyd-activation-transaction-store'
+import { readRemoteLanydManagedStopTarget } from '../../managed-server/lifecycle/lanyd-managed-remote-stop'
 import {
-  orcadSlotDir,
-  resolveOrcadSlotIdentity,
-  type OrcadSlotOptions
+  lanydSlotDir,
+  resolveLanydSlotIdentity,
+  type LanydSlotOptions
 } from '../../managed-server/activation/lanyd-recovery-slot'
-import { ORCAD_PID_FILENAME } from '../../managed-server/install/lanyd-remote-host-support'
+import { LANYD_PID_FILENAME } from '../../managed-server/install/lanyd-remote-host-support'
 import {
-  parseOrcadReadinessWaitOutput,
-  readOrcadReadinessNowCommand
+  parseLanydReadinessWaitOutput,
+  readLanydReadinessNowCommand
 } from '../../managed-server/install/lanyd-remote-readiness-wait'
-import { readBoundedOrcadRemoteRecord } from '../../managed-server/install/lanyd-remote-record-file'
-import { execOrcadRemote } from '../../managed-server/install/lanyd-remote-runtime-control'
+import { readBoundedLanydRemoteRecord } from '../../managed-server/install/lanyd-remote-record-file'
+import { execLanydRemote } from '../../managed-server/install/lanyd-remote-runtime-control'
 import {
-  ORCAD_INSTALL_MODEL,
+  LANYD_INSTALL_MODEL,
   remoteInstallDirName,
   remoteInstallVersionDirRegex
 } from '../../managed-server/install/remote-install-model'
@@ -36,36 +36,36 @@ import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quo
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import {
   readWslGuestIdentity,
-  wslGuestOrcadIncarnation,
+  wslGuestLanydIncarnation,
   type WslGuestIdentity
 } from '../execution/wsl-guest-process-identity'
-import type { WslOrcadInstanceLockRead } from './wsl-lanyd-connect-state-snapshot'
+import type { WslLanydInstanceLockRead } from './wsl-lanyd-connect-state-snapshot'
 
 const LOCK_RECORD_MAX_BYTES = 64 * 1024
-const UNRECORDED_ORCAD_CODE = 'wsl_orcad_unrecorded_instance_unverifiable'
+const UNRECORDED_LANYD_CODE = 'wsl_lanyd_unrecorded_instance_unverifiable'
 
-export type WslOrcadAdoption =
+export type WslLanydAdoption =
   | { outcome: 'none' }
-  | { outcome: 'adopted'; version: string; pid: number; record: OrcadActivationRecord }
+  | { outcome: 'adopted'; version: string; pid: number; record: LanydActivationRecord }
 
-export class WslOrcadUnrecordedInstanceError extends Error {
-  readonly code = UNRECORDED_ORCAD_CODE
+export class WslLanydUnrecordedInstanceError extends Error {
+  readonly code = UNRECORDED_LANYD_CODE
   constructor(message: string) {
     super(message)
-    this.name = 'WslOrcadUnrecordedInstanceError'
+    this.name = 'WslLanydUnrecordedInstanceError'
   }
 }
 
 type LockHolder = { pid: number; version: string }
 
 async function readLiveLockHolder(
-  slot: OrcadSlotOptions,
-  preRead?: WslOrcadInstanceLockRead
+  slot: LanydSlotOptions,
+  preRead?: WslLanydInstanceLockRead
 ): Promise<LockHolder | null> {
-  const lockPath = joinRemotePath(slot.host, slot.userDataDir, ORCAD_LOCK_FILE_NAME)
+  const lockPath = joinRemotePath(slot.host, slot.userDataDir, LANYD_LOCK_FILE_NAME)
   const read =
-    preRead ?? (await readBoundedOrcadRemoteRecord(slot, lockPath, LOCK_RECORD_MAX_BYTES))
-  const lock = read.state === 'present' ? parseOrcadInstanceLockRecord(read.raw) : null
+    preRead ?? (await readBoundedLanydRemoteRecord(slot, lockPath, LOCK_RECORD_MAX_BYTES))
+  const lock = read.state === 'present' ? parseLanydInstanceLockRecord(read.raw) : null
   // Desktop-role or malformed locks identify no lanyd to adopt.
   if (!lock || lock.role === 'desktop') {
     return null
@@ -83,22 +83,22 @@ type LockHolderLiveness = 'live' | 'unverifiable' | 'exited'
 
 /** A PID is no identity after a distro restart reuses it: the lock's boot id and start ticks are. */
 async function lockHolderLiveness(
-  slot: OrcadSlotOptions,
-  lock: OrcadLockRecord,
+  slot: LanydSlotOptions,
+  lock: LanydLockRecord,
   known: WslGuestIdentity | null = null
 ): Promise<LockHolderLiveness> {
   const guest = known ?? (await readWslGuestIdentity(slot.conn, lock.pid))
   if (!guest) {
     return 'unverifiable'
   }
-  const incarnation = wslGuestOrcadIncarnation(guest)
+  const incarnation = wslGuestLanydIncarnation(guest)
   // The guest answered, and no process has that PID.
   if (!incarnation) {
     return 'exited'
   }
   // Compare boot IDs case-insensitively because readers normalize them.
   const recorded = lock.bootId ? { ...lock, bootId: lock.bootId.toLowerCase() } : lock
-  const verdict = compareOrcadProcessIdentity(lock.pid, recorded, {
+  const verdict = compareLanydProcessIdentity(lock.pid, recorded, {
     incarnation: () => incarnation,
     // Ignore wall-clock starts: guest clocks jump after host sleep.
     startedAtMs: () => null,
@@ -107,32 +107,32 @@ async function lockHolderLiveness(
   return verdict === 'matches' ? 'live' : verdict === 'differs' ? 'exited' : 'unverifiable'
 }
 
-async function readSlotPid(slot: OrcadSlotOptions, version: string): Promise<number | null> {
-  const pidFile = joinRemotePath(slot.host, orcadSlotDir(slot, version), ORCAD_PID_FILENAME)
-  const raw = await execOrcadRemote(slot, `cat ${quotePosixShell(pidFile)} 2>/dev/null || true`)
+async function readSlotPid(slot: LanydSlotOptions, version: string): Promise<number | null> {
+  const pidFile = joinRemotePath(slot.host, lanydSlotDir(slot, version), LANYD_PID_FILENAME)
+  const raw = await execLanydRemote(slot, `cat ${quotePosixShell(pidFile)} 2>/dev/null || true`)
   const pid = Number.parseInt(raw.trim(), 10)
   return Number.isSafeInteger(pid) && pid > 0 ? pid : null
 }
 
 /** The holder's slot must publish readiness for this pid, from the build installed there. */
-async function proveHolderServesItsSlot(slot: OrcadSlotOptions, holder: LockHolder): Promise<void> {
+async function proveHolderServesItsSlot(slot: LanydSlotOptions, holder: LockHolder): Promise<void> {
   const label = `An lanyd (pid ${holder.pid}, ${holder.version}) is running in this distro but is not the recorded one`
-  const dirName = remoteInstallDirName(ORCAD_INSTALL_MODEL, holder.version)
-  if (!remoteInstallVersionDirRegex(ORCAD_INSTALL_MODEL).test(dirName)) {
-    throw new WslOrcadUnrecordedInstanceError(`${label}, and its version is not a slot name.`)
+  const dirName = remoteInstallDirName(LANYD_INSTALL_MODEL, holder.version)
+  if (!remoteInstallVersionDirRegex(LANYD_INSTALL_MODEL).test(dirName)) {
+    throw new WslLanydUnrecordedInstanceError(`${label}, and its version is not a slot name.`)
   }
-  const target = await readRemoteOrcadManagedStopTarget(slot, holder.version)
+  const target = await readRemoteLanydManagedStopTarget(slot, holder.version)
   if (target.state !== 'ready' || target.context.instance.pid !== holder.pid) {
-    throw new WslOrcadUnrecordedInstanceError(
+    throw new WslLanydUnrecordedInstanceError(
       `${label}, and it cannot be identified: ${target.state === 'refused' ? target.reason : 'its readiness names another process.'}`
     )
   }
-  const identity = await resolveOrcadSlotIdentity(slot, holder.version)
-  const readiness = parseOrcadReadinessWaitOutput(
+  const identity = await resolveLanydSlotIdentity(slot, holder.version)
+  const readiness = parseLanydReadinessWaitOutput(
     slot.host,
-    await execOrcadRemote(slot, readOrcadReadinessNowCommand(slot.host, identity.remoteDir))
+    await execLanydRemote(slot, readLanydReadinessNowCommand(slot.host, identity.remoteDir))
   )
-  const verdict = evaluateOrcadActivation(
+  const verdict = evaluateLanydActivation(
     readiness.state === 'ready' ? readiness.readiness : null,
     {
       buildHash: identity.buildHash,
@@ -140,15 +140,15 @@ async function proveHolderServesItsSlot(slot: OrcadSlotOptions, holder: LockHold
     }
   )
   if (verdict.decision === 'reject') {
-    throw new WslOrcadUnrecordedInstanceError(`${label}, and ${verdict.reason}`)
+    throw new WslLanydUnrecordedInstanceError(`${label}, and ${verdict.reason}`)
   }
 }
 
 function adoptedRecord(
-  record: OrcadActivationRecord,
+  record: LanydActivationRecord,
   version: string,
   now: Date
-): OrcadActivationRecord {
+): LanydActivationRecord {
   if (record.active === version) {
     return record
   }
@@ -165,13 +165,13 @@ function adoptedRecord(
 }
 
 /** Adopt lock owners missing from record/pid file only with proof; otherwise refuse rather than launch into an occupied instance lock. */
-export async function adoptUnrecordedWslOrcad(
-  slot: OrcadSlotOptions,
-  record: OrcadActivationRecord,
+export async function adoptUnrecordedWslLanyd(
+  slot: LanydSlotOptions,
+  record: LanydActivationRecord,
   now: () => Date = () => new Date(),
   /** This connect's snapshot of the lock; the fenced re-check below always reads the host. */
-  preReadLock?: WslOrcadInstanceLockRead
-): Promise<WslOrcadAdoption> {
+  preReadLock?: WslLanydInstanceLockRead
+): Promise<WslLanydAdoption> {
   const holder = await readLiveLockHolder(slot, preReadLock)
   if (!holder) {
     return { outcome: 'none' }
@@ -183,38 +183,38 @@ export async function adoptUnrecordedWslOrcad(
     return { outcome: 'none' }
   }
   await proveHolderServesItsSlot(slot, holder)
-  return withOrcadActivationLock(
+  return withLanydActivationLock(
     slot,
     async () => {
-      const current = await readOrcadActivationRecord(slot)
-      if (!sameOrcadActivationRecord(current, record)) {
-        throw new WslOrcadUnrecordedInstanceError(
+      const current = await readLanydActivationRecord(slot)
+      if (!sameLanydActivationRecord(current, record)) {
+        throw new WslLanydUnrecordedInstanceError(
           'The activation record changed while an unrecorded lanyd was being adopted. Retry.'
         )
       }
-      if (await readOrcadActivationTransaction(slot)) {
-        throw new WslOrcadUnrecordedInstanceError(
+      if (await readLanydActivationTransaction(slot)) {
+        throw new WslLanydUnrecordedInstanceError(
           'An interrupted activation is pending, so an unrecorded lanyd cannot be adopted yet.'
         )
       }
       const again = await readLiveLockHolder(slot)
       if (again?.pid !== holder.pid || again.version !== holder.version) {
-        throw new WslOrcadUnrecordedInstanceError(
+        throw new WslLanydUnrecordedInstanceError(
           'The unrecorded lanyd changed while it was being adopted. Retry.'
         )
       }
       const pidFile = joinRemotePath(
         slot.host,
-        orcadSlotDir(slot, holder.version),
-        ORCAD_PID_FILENAME
+        lanydSlotDir(slot, holder.version),
+        LANYD_PID_FILENAME
       )
-      await execOrcadRemote(
+      await execLanydRemote(
         slot,
         `(umask 077 && printf '%s\\n' ${String(holder.pid)} > ${quotePosixShell(pidFile)})`
       )
       const next = adoptedRecord(current, holder.version, now())
       if (next !== current) {
-        await writeOrcadActivationRecord(slot, next)
+        await writeLanydActivationRecord(slot, next)
       }
       return {
         outcome: 'adopted' as const,
@@ -224,7 +224,7 @@ export async function adoptUnrecordedWslOrcad(
       }
     },
     () => {
-      throw new WslOrcadUnrecordedInstanceError(
+      throw new WslLanydUnrecordedInstanceError(
         'Another Lany Agent is changing this distro’s server, so an unrecorded lanyd cannot be adopted now.'
       )
     }

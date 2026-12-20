@@ -1,13 +1,13 @@
 // Lost channels drop their sockets but keep the listener; tunnel reconnect logic owns recovery.
-import { OrcadStdioBridgeUnavailableError } from '../../lanyd/diagnostics/lanyd-host-unavailable'
-import type { OrcadHostTransport } from '../install/lanyd-host-transport'
+import { LanydStdioBridgeUnavailableError } from '../../lanyd/diagnostics/lanyd-host-unavailable'
+import type { LanydHostTransport } from '../install/lanyd-host-transport'
 import {
-  checkOrcadStdioBridge,
-  openOrcadStdioBridgeChannel,
-  resolveOrcadStdioBridge,
-  type OrcadStdioBridge
+  checkLanydStdioBridge,
+  openLanydStdioBridgeChannel,
+  resolveLanydStdioBridge,
+  type LanydStdioBridge
 } from './lanyd-stdio-bridge'
-import { listenOrcadStdioBridge } from './lanyd-stdio-bridge-listener'
+import { listenLanydStdioBridge } from './lanyd-stdio-bridge-listener'
 
 import type { RemoteCommandChannel } from '../install/remote-install-transport'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
@@ -17,21 +17,21 @@ import type {
   StartedPortForward
 } from '../../ssh/port-forwarding/ssh-port-forward-provider'
 
-export type OrcadStdioBridgeDependencies = {
-  resolveBridge: (conn: OrcadHostTransport, port: number) => Promise<OrcadStdioBridge>
-  checkBridge: (conn: OrcadHostTransport, bridge: OrcadStdioBridge) => Promise<unknown>
-  openChannel: (conn: OrcadHostTransport, bridge: OrcadStdioBridge) => Promise<RemoteCommandChannel>
+export type LanydStdioBridgeDependencies = {
+  resolveBridge: (conn: LanydHostTransport, port: number) => Promise<LanydStdioBridge>
+  checkBridge: (conn: LanydHostTransport, bridge: LanydStdioBridge) => Promise<unknown>
+  openChannel: (conn: LanydHostTransport, bridge: LanydStdioBridge) => Promise<RemoteCommandChannel>
 }
 
-export const ORCAD_STDIO_BRIDGE_DEPENDENCIES: OrcadStdioBridgeDependencies = {
-  resolveBridge: resolveOrcadStdioBridge,
-  checkBridge: checkOrcadStdioBridge,
-  openChannel: openOrcadStdioBridgeChannel
+export const LANYD_STDIO_BRIDGE_DEPENDENCIES: LanydStdioBridgeDependencies = {
+  resolveBridge: resolveLanydStdioBridge,
+  checkBridge: checkLanydStdioBridge,
+  openChannel: openLanydStdioBridgeChannel
 }
 
-export class OrcadStdioBridgePortForwardProvider implements SshPortForwardProvider {
+export class LanydStdioBridgePortForwardProvider implements SshPortForwardProvider {
   constructor(
-    private readonly dependencies: OrcadStdioBridgeDependencies = ORCAD_STDIO_BRIDGE_DEPENDENCIES
+    private readonly dependencies: LanydStdioBridgeDependencies = LANYD_STDIO_BRIDGE_DEPENDENCIES
   ) {}
 
   canHandle(conn: SshConnection): boolean {
@@ -39,19 +39,19 @@ export class OrcadStdioBridgePortForwardProvider implements SshPortForwardProvid
   }
 
   start(conn: SshConnection, options: PortForwardStartOptions): Promise<StartedPortForward> {
-    return startOrcadStdioBridge(conn, options, this.dependencies)
+    return startLanydStdioBridge(conn, options, this.dependencies)
   }
 }
 
-export async function startOrcadStdioBridge(
-  host: OrcadHostTransport,
+export async function startLanydStdioBridge(
+  host: LanydHostTransport,
   options: PortForwardStartOptions,
-  deps: OrcadStdioBridgeDependencies,
+  deps: LanydStdioBridgeDependencies,
   maxChannels?: number
 ): Promise<StartedPortForward> {
-  let bridge: Promise<OrcadStdioBridge> | null = null
+  let bridge: Promise<LanydStdioBridge> | null = null
   // Retry failed bridge resolution on the next socket.
-  const resolveBridge = (): Promise<OrcadStdioBridge> => {
+  const resolveBridge = (): Promise<LanydStdioBridge> => {
     bridge ??= deps.resolveBridge(host, options.remotePort).catch((error: unknown) => {
       bridge = null
       throw error
@@ -61,13 +61,13 @@ export async function startOrcadStdioBridge(
   try {
     await deps.checkBridge(host, await resolveBridge())
   } catch (error) {
-    if (error instanceof OrcadStdioBridgeUnavailableError) {
+    if (error instanceof LanydStdioBridgeUnavailableError) {
       throw error
     }
     // Lost contact does not prove bridge absence; let new sockets resolve it again.
     console.warn('[ssh] Lany Agent stdio bridge check was unverifiable:', error)
   }
-  return listenOrcadStdioBridge(
+  return listenLanydStdioBridge(
     options,
     async () => {
       const resolved = await resolveBridge()

@@ -1,14 +1,14 @@
 /** Reject activation over state a newer host build may already have migrated. */
 import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
-import type { OrcadActivationRecord } from './lanyd-activation-record'
+import type { LanydActivationRecord } from './lanyd-activation-record'
 
-export type OrcadHostVersionRefusal = 'host-newer'
+export type LanydHostVersionRefusal = 'host-newer'
 
-export function refuseOrcadHostDowngrade(
-  record: OrcadActivationRecord,
+export function refuseLanydHostDowngrade(
+  record: LanydActivationRecord,
   candidateVersion: string,
   appVersion: string
-): OrcadHostVersionRefusal | null {
+): LanydHostVersionRefusal | null {
   // Restarting the stopped build cannot downgrade state.
   if (record.active === null && record.previous === candidateVersion) {
     return null

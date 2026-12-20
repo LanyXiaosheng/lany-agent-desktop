@@ -1,6 +1,6 @@
 import { unregisterAgentCliConsent } from '../host-runtime-capabilities'
 import type { createAgentCliAutoUpdate } from '../../agent-cli-update/agent-cli-auto-update'
-import type { OrcaRuntimeService } from '../lany-runtime'
+import type { LanyRuntimeService } from '../lany-runtime'
 import type { AgentCliAutoUpdateState } from '../../../shared/updater/agent-cli-update-mode'
 import { structuredAgentIdle } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { structuredAgentSessionHostRefusal } from '../agent-session/installation/structured-agent-session-host-refusal'
@@ -15,13 +15,13 @@ type Service = {
   state: AgentCliAutoUpdateState
   changed?: (state: AgentCliAutoUpdateState) => void
 }
-const services = new WeakMap<OrcaRuntimeService, Service>()
-export function disposeAgentCliAutoUpdate(runtime: OrcaRuntimeService): void {
+const services = new WeakMap<LanyRuntimeService, Service>()
+export function disposeAgentCliAutoUpdate(runtime: LanyRuntimeService): void {
   unregisterAgentCliConsent(runtime)
   services.get(runtime)?.dispose()
 }
 
-export function agentCliAutoUpdate(this: OrcaRuntimeService): Service {
+export function agentCliAutoUpdate(this: LanyRuntimeService): Service {
   const existing = services.get(this)
   if (existing) {
     return existing

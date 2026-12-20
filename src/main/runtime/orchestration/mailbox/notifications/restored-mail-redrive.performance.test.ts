@@ -2,9 +2,9 @@
 // fleet's recovery admitted every pass together (#52857).
 
 import { afterEach, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { testLanySessionId } from '../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { currentRunCoordinatorOrcaSessionId } from '../../db/runs/run-coordinator-lany-session'
+import { currentRunCoordinatorLanySessionId } from '../../db/runs/run-coordinator-lany-session'
 import {
   offerMailToAnyAgent,
   offerRestoredMailOnlyToRunningAgent,
@@ -319,12 +319,12 @@ it('bounds concurrent restored coordinator wakes when an ordinary startup repoin
   const handles: string[] = []
   for (let i = 0; i < mailboxCount; i++) {
     const suffix = i.toString(16).padStart(12, '0')
-    const sessionId = testOrcaSessionId(`7b0c4c55-1f7e-4c55-9d43-${suffix}`)
+    const sessionId = testLanySessionId(`7b0c4c55-1f7e-4c55-9d43-${suffix}`)
     const run = db.createRun({
       objective: `coordinator-${i}`,
       coordinatorHandle: null,
       coordinatorPaneKey: null,
-      coordinatorOrcaSessionId: sessionId
+      coordinatorLanySessionId: sessionId
     })
     const mailbox = `run:${run.id}`
     const message = db.insertMessage({
@@ -356,7 +356,7 @@ it('bounds concurrent restored coordinator wakes when an ordinary startup repoin
     getMessageWaiters: () => undefined,
     resolveStructuredTarget: (handle) => {
       const run = handle.startsWith('run:') ? db.getRun(handle.slice(4)) : null
-      const owner = run ? currentRunCoordinatorOrcaSessionId(run) : null
+      const owner = run ? currentRunCoordinatorLanySessionId(run) : null
       return owner ? { sessionId: owner, dispatchId: null } : null
     },
     getCliCommand: () => 'lany',

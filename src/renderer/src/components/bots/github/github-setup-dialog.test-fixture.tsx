@@ -40,17 +40,17 @@ export const marketing: Bot = {
   updatedAt: 1
 }
 
-export const stablyai: ConnectorGitHubInstallation = {
+export const LanyXiaosheng: ConnectorGitHubInstallation = {
   installationId: '1',
-  accountLogin: 'stablyai',
+  accountLogin: 'LanyXiaosheng',
   repositories: [
-    { fullName: 'stablyai/orca' },
-    { fullName: 'stablyai/website' },
+    { fullName: 'LanyXiaosheng/lany-multi-agent-desktop' },
+    { fullName: 'LanyXiaosheng/website' },
     { fullName: 'acme/widgets' }
   ]
 }
 
-let installations: ConnectorGitHubInstallation[] = [stablyai]
+let installations: ConnectorGitHubInstallation[] = [LanyXiaosheng]
 let account: { userId: string; login: string } | null = { userId: '42', login: 'carol-gh' }
 /** Several GitHub users linked to this Lany Agent account; unset means only `account`. */
 let accounts: ConnectorGitHubLinkedAccount[] | undefined
@@ -78,7 +78,7 @@ export function stubGitHub(
   } = {}
 ): void {
   delete document.documentElement.dataset.githubDialogShot
-  installations = options.with ?? [stablyai]
+  installations = options.with ?? [LanyXiaosheng]
   account = options.signedIn === false ? null : { userId: '42', login: 'carol-gh' }
   accounts = options.logins?.map((login, index) => ({
     userId: String(42 + index),
@@ -92,7 +92,7 @@ export function stubGitHub(
   }
   stateFails = options.state === 'fails'
   stateError = 'fixture_unreachable'
-  useAppStore.setState({ orcaProfileAuthStatus: null })
+  useAppStore.setState({ lanyProfileAuthStatus: null })
   stateHangs = options.state === 'hangs'
   stateReads = 0
   shownBot = options.bot ?? marketing
@@ -145,7 +145,7 @@ export function stubGitHub(
 
 const WORKSPACE = makeWorktree({ id: 'repo-1::/marketing', repoId: 'repo-1', path: '/marketing' })
 // Link setting = open in Lany Agent, in the bot's workspace.
-export const inOrcaStore = {
+export const inLanyStore = {
   settings: { ...getDefaultSettings('/home/fixture'), openLinksInApp: true },
   activeWorktreeId: WORKSPACE.id,
   repos: [makeRepo()],
@@ -210,9 +210,9 @@ export function failGitHubReads(error = 'fixture_unreachable'): void {
 }
 
 /** This computer's Lany Agent sign-in lapses: setups that need Lany Agent Cloud ask to sign in again. */
-export function signOutOfOrcaCloud(): void {
+export function signOutOfLanyCloud(): void {
   useAppStore.setState({
-    orcaProfileAuthStatus: {
+    lanyProfileAuthStatus: {
       activeProfileId: 'fixture',
       configured: true,
       state: 'local',

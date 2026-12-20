@@ -22,7 +22,7 @@ const LINUX_LOCAL_FILESYSTEM_MAGICS = new Set([
   0x482b // hfsplus
 ])
 
-export function orcadDataRootIsOnLocalDisk(
+export function lanydDataRootIsOnLocalDisk(
   dataRoot: string,
   platform: NodeJS.Platform = process.platform
 ): boolean {

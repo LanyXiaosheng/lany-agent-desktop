@@ -138,25 +138,25 @@ export async function readHostNewChatAgents(
     : [{ agent: ownAgent }, ...startable]
 }
 
-const orcaAccountStatusRead = bindDeferredRpcOperation(
+const lanyAccountStatusRead = bindDeferredRpcOperation(
   defineRpcOperation({
-    name: 'orca-account.status',
-    method: 'orcaAccount.status',
+    name: 'lany-account.status',
+    method: 'lanyAccount.status',
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant(
-      'orca-account-status',
+      'lany-account-status',
       z.looseObject({ state: z.string(), email: z.string().optional() })
     )
   })
 )
 
 /** The host's Lany Agent sign-in, as its status says it; null when it can't say (an older host, a failed read). */
-export async function readOrcaAccount(
+export async function readLanyAccount(
   client: RpcClient
 ): Promise<{ state: string; email?: string } | null> {
   try {
-    return orcaAccountStatusRead.interpret(await orcaAccountStatusRead.request(client))
+    return lanyAccountStatusRead.interpret(await lanyAccountStatusRead.request(client))
   } catch {
     return null
   }
@@ -164,6 +164,6 @@ export async function readOrcaAccount(
 
 /** The account a host is signed in to, or null when it isn't (or can't say). */
 export async function readSignedInEmail(client: RpcClient): Promise<string | null> {
-  const account = await readOrcaAccount(client)
+  const account = await readLanyAccount(client)
   return account?.state === 'signed-in' && account.email ? account.email : null
 }

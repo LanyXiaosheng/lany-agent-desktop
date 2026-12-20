@@ -1,14 +1,14 @@
 import type { IpcMainInvokeEvent } from 'electron'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcaAccountService } from '../../lany-profiles/lany-account-service'
+import type { LanyAccountService } from '../../lany-profiles/lany-account-service'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import { registerOrcaProfileActionHandlers } from './lany-profile-action-handlers'
+import { registerLanyProfileActionHandlers } from './lany-profile-action-handlers'
 
-const { quitProcess, transferOrcaProfileProject, pendingMove, showMessageBox, fromWebContents } =
+const { quitProcess, transferLanyProfileProject, pendingMove, showMessageBox, fromWebContents } =
   vi.hoisted(() => ({
     quitProcess: vi.fn(),
-    transferOrcaProfileProject: vi.fn(),
+    transferLanyProfileProject: vi.fn(),
     pendingMove: { value: false },
     showMessageBox: vi.fn(),
     fromWebContents: vi.fn()
@@ -24,8 +24,8 @@ vi.mock('../../i18n/main-i18n', () => ({
   translateMain: (_key: string, fallback: string) => fallback
 }))
 vi.mock('../../lany-profiles/profile-index-store', () => ({
-  getOrcaProfileListState: () => ({ activeProfileId: 'current', profiles: [] }),
-  setActiveOrcaProfile: () => {}
+  getLanyProfileListState: () => ({ activeProfileId: 'current', profiles: [] }),
+  setActiveLanyProfile: () => {}
 }))
 vi.mock('../../lany-profiles/managed-policy/managed-policy-state', () => ({
   isSignInRequiredByManagedPolicy: () => false
@@ -36,14 +36,14 @@ vi.mock('../../lany-profiles/storage/profile-persistence-deadline', () => ({
 }))
 vi.mock('../../lany-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => '/user-data',
-  hasOrcaProfileStateDatabase: () => true
+  hasLanyProfileStateDatabase: () => true
 }))
 vi.mock('../../lany-profiles/project-transfer/profile-project-move-intent', () => ({}))
 vi.mock('../../lany-profiles/project-transfer/profile-project-move-record', () => ({
   profileHasPendingProjectMove: () => pendingMove.value
 }))
 vi.mock('../../lany-profiles/project-transfer/profile-project-transfer', () => ({
-  transferOrcaProfileProject
+  transferLanyProfileProject
 }))
 vi.mock('../../startup/quit/app-relaunch', () => ({
   relaunchApp: () => {
@@ -70,7 +70,7 @@ function registerHandlers(): { handlers: Map<string, Handler>; event: IpcMainInv
     }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handlers only hand the store to mocked flushes.
-  registerOrcaProfileActionHandlers({} as Store, {} as OrcaAccountService, {}, registrar)
+  registerLanyProfileActionHandlers({} as Store, {} as LanyAccountService, {}, registrar)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handlers only read sender.isDestroyed and sender.send.
   const event = {
     sender: { isDestroyed: () => false, send: vi.fn() }
@@ -96,7 +96,7 @@ it('tells the user to reopen Lany Agent before quitting a switch whose relaunch 
   showMessageBox.mockReturnValue(new Promise<void>((resolve) => (dismiss = resolve)))
   const { handlers, event } = registerHandlers()
 
-  await expect(handlers.get('orcaProfiles:switch')!(event, { profileId: 'next' })).resolves.toEqual(
+  await expect(handlers.get('lanyProfiles:switch')!(event, { profileId: 'next' })).resolves.toEqual(
     {
       status: 'relaunch-failed'
     }
@@ -118,7 +118,7 @@ it('quits without a notice when no visible window can show it', async () => {
   fromWebContents.mockReturnValue(null)
   const { handlers, event } = registerHandlers()
 
-  await expect(handlers.get('orcaProfiles:switch')!(event, { profileId: 'next' })).resolves.toEqual(
+  await expect(handlers.get('lanyProfiles:switch')!(event, { profileId: 'next' })).resolves.toEqual(
     {
       status: 'relaunch-failed'
     }
@@ -131,10 +131,10 @@ it('quits without a notice when no visible window can show it', async () => {
 it('tells the user to reopen Lany Agent after an active project move whose relaunch fails', async () => {
   fromWebContents.mockReturnValue(visibleWindow)
   showMessageBox.mockResolvedValue({ response: 0 })
-  transferOrcaProfileProject.mockReturnValueOnce({ status: 'transferred', mode: 'move' })
+  transferLanyProfileProject.mockReturnValueOnce({ status: 'transferred', mode: 'move' })
   const { handlers, event } = registerHandlers()
 
-  await expect(handlers.get('orcaProfiles:transferProject')!(event, moveArgs)).resolves.toEqual({
+  await expect(handlers.get('lanyProfiles:transferProject')!(event, moveArgs)).resolves.toEqual({
     status: 'transferred',
     mode: 'move',
     appExit: 'relaunch-failed'
@@ -149,13 +149,13 @@ it('tells the user to reopen Lany Agent after an active project move whose relau
 
 it('keeps the transfer error when recovery cannot register a relaunch', async () => {
   fromWebContents.mockReturnValue(visibleWindow)
-  transferOrcaProfileProject.mockImplementationOnce(() => {
+  transferLanyProfileProject.mockImplementationOnce(() => {
     pendingMove.value = true
     throw new Error('transfer_failed')
   })
   const { handlers, event } = registerHandlers()
 
-  await expect(handlers.get('orcaProfiles:transferProject')!(event, moveArgs)).rejects.toThrow(
+  await expect(handlers.get('lanyProfiles:transferProject')!(event, moveArgs)).rejects.toThrow(
     'transfer_failed'
   )
   await vi.advanceTimersByTimeAsync(150)

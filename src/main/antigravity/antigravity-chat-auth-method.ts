@@ -39,29 +39,29 @@ export function savedChatAuthOverridesAgyHost(
   return method === 'gemini-api-key' || method === 'agent-platform'
 }
 
-let lastRunsInOrcaHome = false
-let agyOrcaHomeRevision = 0
-const agyOrcaHomeListeners = new Set<() => void>()
+let lastRunsInLanyHome = false
+let agyLanyHomeRevision = 0
+const agyLanyHomeListeners = new Set<() => void>()
 
-export const lastAntigravityChatRunsInOrcaHome = (): boolean => lastRunsInOrcaHome
+export const lastAntigravityChatRunsInLanyHome = (): boolean => lastRunsInLanyHome
 
 /** Where new chats run on this host for the saved method: agy's own home (true) or Lany Agent's. */
 export function antigravityChatRunsOnAgyHome(savedAuth: unknown): boolean {
   const personal = savedChatAuthIsPersonal(savedAuth)
-  lastRunsInOrcaHome = !personal
+  lastRunsInLanyHome = !personal
   return personal
 }
 
-export const antigravityAgyOrcaHomeRevision = (): number => agyOrcaHomeRevision
+export const antigravityAgyLanyHomeRevision = (): number => agyLanyHomeRevision
 
-export function onAntigravityAgyOrcaHomeChanged(listener: () => void): () => void {
-  agyOrcaHomeListeners.add(listener)
-  return () => agyOrcaHomeListeners.delete(listener)
+export function onAntigravityAgyLanyHomeChanged(listener: () => void): () => void {
+  agyLanyHomeListeners.add(listener)
+  return () => agyLanyHomeListeners.delete(listener)
 }
 
 export function onAntigravityChatApiKeyChanged(): void {
-  agyOrcaHomeRevision += 1
-  agyOrcaHomeListeners.forEach((listener) => listener())
+  agyLanyHomeRevision += 1
+  agyLanyHomeListeners.forEach((listener) => listener())
 }
 
 const chatAuthChangeListeners = new Set<() => void>()

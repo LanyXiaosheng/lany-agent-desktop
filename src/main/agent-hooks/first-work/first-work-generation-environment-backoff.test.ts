@@ -52,7 +52,7 @@ vi.mock('./first-work-generation-target', () => ({
   prepareGenerationTarget: async () => h.preparation
 }))
 
-const ID = 'repo-1::/orca-test/worktrees/nautilus'
+const ID = 'repo-1::/lany-test/worktrees/nautilus'
 const FOLDER_ID = 'folder:folder-1'
 const renameErrors: (string | null)[] = []
 const INCARNATION = 'incarnation-1'
@@ -62,7 +62,7 @@ const deps: FirstWorkRetryDeps = {
   getSettings: () => ({ autoRenameBranchFromWork: true, branchPrefix: 'none' }),
   getRepo: () => ({
     id: 'repo-1',
-    path: '/orca-test/repo',
+    path: '/lany-test/repo',
     displayName: 'repo',
     badgeColor: '#000000',
     addedAt: 0,
@@ -71,7 +71,7 @@ const deps: FirstWorkRetryDeps = {
   getAgentEnvResolvers: () => undefined,
   getGenerationRuntime: () => ({ kind: 'host' }),
   getCurrentDisplayName: () => undefined,
-  canRenameOrcaCreatedBranch: () => true,
+  canRenameLanyCreatedBranch: () => true,
   setDisplayName: () => {},
   getTaskFolder: () => undefined,
   setTaskFolderMembers: () => {},
@@ -79,7 +79,7 @@ const deps: FirstWorkRetryDeps = {
     renameErrors.push(error)
   },
   isPendingFirstAgentMessageRename: (id) => id === FOLDER_ID,
-  getFolderWorkspacePath: (id) => (id === FOLDER_ID ? '/orca-test/notes' : undefined),
+  getFolderWorkspacePath: (id) => (id === FOLDER_ID ? '/lany-test/notes' : undefined),
   resolveWorktreeIdForTab: () => undefined,
   onRenamed: () => {},
   getWorkspaceCreatedAt: () => undefined,
@@ -110,7 +110,7 @@ async function workingTurn(id = ID): Promise<unknown> {
 }
 
 beforeEach(() => {
-  vi.stubEnv('ORCA_GIT_ADMISSION_DISABLED', '1')
+  vi.stubEnv('LANY_GIT_ADMISSION_DISABLED', '1')
   resetFirstWorkBranchRenameState()
   h.generations = 0
   events.length = 0

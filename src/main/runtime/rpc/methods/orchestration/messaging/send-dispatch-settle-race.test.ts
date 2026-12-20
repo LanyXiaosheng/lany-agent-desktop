@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { formatOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/lany-session-address'
-import { testOrcaSessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
+import { formatLanySessionAddress } from '../../../../../../shared/agent-session/identity/lany-session-address'
+import { testLanySessionId } from '../../../../../../shared/agent-session/identity/lany-session-address-test-fixture'
 import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { BotItemsStore } from '../../../../../bots/bot-items-store'
 import { makeTestBot } from '../../../../../bots/bot.test-fixture'
@@ -41,8 +41,8 @@ vi.mock(
   })
 )
 
-const SESSION_ASKER = testOrcaSessionId('1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e')
-const ADDRESS_ASKER = formatOrcaSessionAddress(SESSION_ASKER)
+const SESSION_ASKER = testLanySessionId('1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e')
+const ADDRESS_ASKER = formatLanySessionAddress(SESSION_ASKER)
 const BOT_FOLDER_ID = 'bot-docs'
 const BOT_HOME_WORKSPACE = folderWorkspaceKey(BOT_FOLDER_ID)
 const hostScope = JSON.stringify({ kind: 'local', hostId: 'local' })
@@ -104,7 +104,7 @@ describe('orchestration.send concurrent active-dispatch settlement race', () => 
     const { dispatch, task } = h.db.createStartingWorkerDispatch({
       taskSpec: 'Active worker task',
       taskRunId: runId,
-      creator: { kind: 'session', orcaSessionId: SESSION_X },
+      creator: { kind: 'session', lanySessionId: SESSION_X },
       maxDepth: 3,
       startOptions: { agent: 'claude' },
       runtimeEpoch: h.runtime.getRuntimeId(),
@@ -122,7 +122,7 @@ describe('orchestration.send concurrent active-dispatch settlement race', () => 
       terminalOwnership: 'created'
     })
     h.db.db
-      .prepare('UPDATE dispatch_contexts SET assignee_orca_session_id = ? WHERE id = ?')
+      .prepare('UPDATE dispatch_contexts SET assignee_lany_session_id = ? WHERE id = ?')
       .run(sessionId, dispatch.id)
     h.db.markWorkerDispatchReady(dispatch.id)
     visible.add(sessionId)

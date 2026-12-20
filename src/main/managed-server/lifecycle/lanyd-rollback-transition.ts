@@ -1,86 +1,86 @@
-import { orcadRemoteBaseDir } from '../install/lanyd-remote-windows-node'
+import { lanydRemoteBaseDir } from '../install/lanyd-remote-windows-node'
 import { randomUUID } from 'node:crypto'
-import type { OrcadRollbackOptions, OrcadRollbackResult } from '../install/lanyd-remote-rollback'
+import type { LanydRollbackOptions, LanydRollbackResult } from '../install/lanyd-remote-rollback'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import { withRolledBackVersion } from '../activation/lanyd-activation-record'
-import { writeOrcadActivationRecord } from '../activation/lanyd-activation-record-store'
-import { launchAndJudgeOrcadSlot } from '../activation/lanyd-candidate-launch-verdict'
-import { assessOrcadRollback } from './lanyd-rollback-safety'
-import { ORCAD_LOG_FILENAME } from '../install/lanyd-remote-host-support'
+import { writeLanydActivationRecord } from '../activation/lanyd-activation-record-store'
+import { launchAndJudgeLanydSlot } from '../activation/lanyd-candidate-launch-verdict'
+import { assessLanydRollback } from './lanyd-rollback-safety'
+import { LANYD_LOG_FILENAME } from '../install/lanyd-remote-host-support'
 import {
-  captureOrcadStateSnapshotCommand,
-  orcadRollbackRescueDirName,
-  parseOrcadSnapshotCapture,
-  parseOrcadSnapshotPresence,
-  parseOrcadSnapshotRestore,
-  probeOrcadStateSnapshotCommand,
-  restoreOrcadStateSnapshotCommand
+  captureLanydStateSnapshotCommand,
+  lanydRollbackRescueDirName,
+  parseLanydSnapshotCapture,
+  parseLanydSnapshotPresence,
+  parseLanydSnapshotRestore,
+  probeLanydStateSnapshotCommand,
+  restoreLanydStateSnapshotCommand
 } from '../host-state/lanyd-state-snapshot'
 import {
   newestStateMtimeCommand,
   parseNewestStateMtimeSeconds
 } from '../host-state/lanyd-state-newest-mtime'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadActivationLockControl } from '../activation/lanyd-activation-lock'
+import type { LanydActivationLockControl } from '../activation/lanyd-activation-lock'
 import {
   rollbackStartingState,
-  type OrcadRollbackTransaction
+  type LanydRollbackTransaction
 } from '../activation/lanyd-activation-transaction'
 import {
-  createOrcadRollbackTransaction,
-  withOrcadRollbackPhase,
-  withOrcadRollbackRescue
+  createLanydRollbackTransaction,
+  withLanydRollbackPhase,
+  withLanydRollbackRescue
 } from '../activation/lanyd-activation-transaction-transitions'
-import { writeOrcadActivationTransaction } from '../activation/lanyd-activation-transaction-store'
+import { writeLanydActivationTransaction } from '../activation/lanyd-activation-transaction-store'
 import {
   ROLLBACK_STALE_COUNT,
   rollbackLiveChatRefusal,
   rollbackRecountRefusal
 } from './lanyd-rollback-admission'
-import { createOrcadManagedStopRequest } from './lanyd-managed-remote-stop'
+import { createLanydManagedStopRequest } from './lanyd-managed-remote-stop'
 import { runFencedStop } from '../activation/lanyd-fenced-stop'
-import { execOrcadRemoteOr, withoutAbortSignal } from '../install/lanyd-remote-runtime-control'
-import { execOrcadStateMutationOr } from '../host-state/lanyd-state-mutation-exec'
+import { execLanydRemoteOr, withoutAbortSignal } from '../install/lanyd-remote-runtime-control'
+import { execLanydStateMutationOr } from '../host-state/lanyd-state-mutation-exec'
 import {
-  orcadSlotDir,
-  resolveOrcadSlotIdentity,
-  type OrcadSlotIdentity
+  lanydSlotDir,
+  resolveLanydSlotIdentity,
+  type LanydSlotIdentity
 } from '../activation/lanyd-recovery-slot'
-import { orcadSnapshotPath } from '../activation/lanyd-incumbent-recovery'
+import { lanydSnapshotPath } from '../activation/lanyd-incumbent-recovery'
 import {
   putTransactionIncumbentBack,
   restoreAfterRejectedCandidate
 } from '../activation/lanyd-transaction-incumbent'
 import {
-  readOrcadRollbackBarrierTarget,
+  readLanydRollbackBarrierTarget,
   rollbackBarrierRefusal,
   stopIncumbentBehindTerminalBarrier
 } from './lanyd-rollback-terminal-barrier'
-import { withOrcadLogTail } from '../install/lanyd-remote-log-tail'
+import { withLanydLogTail } from '../install/lanyd-remote-log-tail'
 import { errorMessage } from '../../../shared/errors/error-message'
 
-async function stateWritesSinceActivation(options: OrcadRollbackOptions): Promise<boolean | null> {
+async function stateWritesSinceActivation(options: LanydRollbackOptions): Promise<boolean | null> {
   const activatedAtSeconds = Math.floor(Date.parse(options.record.activatedAt ?? '') / 1000)
   if (!Number.isFinite(activatedAtSeconds)) {
     return null
   }
   const newest = parseNewestStateMtimeSeconds(
-    await execOrcadRemoteOr(
+    await execLanydRemoteOr(
       options,
       newestStateMtimeCommand(
         options.host,
         options.userDataDir,
-        orcadRemoteBaseDir(options.host, options.remoteHome)
+        lanydRemoteBaseDir(options.host, options.remoteHome)
       )
     )
   )
   return newest === null ? null : newest >= activatedAtSeconds
 }
 
-export async function rollbackOrcadLocked(
-  options: OrcadRollbackOptions,
-  lock: OrcadActivationLockControl
-): Promise<OrcadRollbackResult> {
+export async function rollbackLanydLocked(
+  options: LanydRollbackOptions,
+  lock: LanydActivationLockControl
+): Promise<LanydRollbackResult> {
   const liveChats = rollbackLiveChatRefusal(options.census)
   if (liveChats) {
     return liveChats
@@ -88,18 +88,18 @@ export async function rollbackOrcadLocked(
   const now = options.now ?? ((): Date => new Date())
   const snapshot = options.record.snapshot
   const presence = snapshot
-    ? parseOrcadSnapshotPresence(
-        await execOrcadRemoteOr(
+    ? parseLanydSnapshotPresence(
+        await execLanydRemoteOr(
           options,
-          probeOrcadStateSnapshotCommand(
+          probeLanydStateSnapshotCommand(
             options.host,
-            orcadSnapshotPath(options, snapshot.dirName),
-            orcadRemoteBaseDir(options.host, options.remoteHome)
+            lanydSnapshotPath(options, snapshot.dirName),
+            lanydRemoteBaseDir(options.host, options.remoteHome)
           )
         )
       )
     : 'absent'
-  const safety = assessOrcadRollback({
+  const safety = assessLanydRollback({
     record: options.record,
     snapshotPresent: presence === 'unverifiable' ? null : presence === 'present',
     census: options.census,
@@ -112,36 +112,36 @@ export async function rollbackOrcadLocked(
   if (!snapshot || !options.record.active) {
     return {
       outcome: 'refused',
-      code: 'orcad_rollback_no_active',
+      code: 'lanyd_rollback_no_active',
       reason: 'No lanyd version is active on this host, so there is nothing to roll back from.'
     }
   }
-  let incumbent: OrcadSlotIdentity
+  let incumbent: LanydSlotIdentity
   try {
-    incumbent = await resolveOrcadSlotIdentity(options, options.record.active)
+    incumbent = await resolveLanydSlotIdentity(options, options.record.active)
   } catch (error) {
     if (isUnconfirmedSshCommandTermination(error)) {
       throw error
     }
     return {
       outcome: 'refused',
-      code: 'orcad_rollback_active_identity_unverifiable',
+      code: 'lanyd_rollback_active_identity_unverifiable',
       reason: `The active lanyd identity could not be verified: ${errorMessage(error)} Nothing was changed.`
     }
   }
 
-  const barrierTarget = await readOrcadRollbackBarrierTarget(options, incumbent.version)
+  const barrierTarget = await readLanydRollbackBarrierTarget(options, incumbent.version)
   if (barrierTarget.state === 'refused') {
     return { outcome: 'refused', code: barrierTarget.code, reason: barrierTarget.reason }
   }
   const startedAt = now()
-  let transaction: OrcadRollbackTransaction = createOrcadRollbackTransaction({
+  let transaction: LanydRollbackTransaction = createLanydRollbackTransaction({
     transactionId: randomUUID(),
     incumbentVersion: incumbent.version,
     targetVersion: safety.target,
     recordBefore: options.record,
     recordAfter: withRolledBackVersion(options.record, startedAt),
-    rescueDirName: orcadRollbackRescueDirName(incumbent.version, startedAt.getTime()),
+    rescueDirName: lanydRollbackRescueDirName(incumbent.version, startedAt.getTime()),
     now: startedAt
   })
   const fenced = await runFencedStop({
@@ -155,14 +155,14 @@ export async function rollbackOrcadLocked(
         lock.retainOnError()
         transaction = {
           ...transaction,
-          stopRequest: createOrcadManagedStopRequest(
+          stopRequest: createLanydManagedStopRequest(
             barrierTarget.context,
             transaction.transactionId,
             deadline
           )
         }
       }
-      return writeOrcadActivationTransaction(options, transaction)
+      return writeLanydActivationTransaction(options, transaction)
     },
     stale: () => ROLLBACK_STALE_COUNT,
     stop: (stillFenced) => {
@@ -173,7 +173,7 @@ export async function rollbackOrcadLocked(
       return stopIncumbentBehindTerminalBarrier(
         options,
         transaction.stopRequest ??
-          createOrcadManagedStopRequest(barrierTarget.context, transaction.transactionId),
+          createLanydManagedStopRequest(barrierTarget.context, transaction.transactionId),
         stillFenced
       )
     },
@@ -193,17 +193,17 @@ export async function rollbackOrcadLocked(
       : ''
     return { outcome: blocked.outcome, code: blocked.code, reason: blocked.reason + recovered }
   }
-  transaction = withOrcadRollbackPhase(transaction, 'incumbent-stopped', now())
-  await writeOrcadActivationTransaction(options, transaction)
+  transaction = withLanydRollbackPhase(transaction, 'incumbent-stopped', now())
+  await writeLanydActivationTransaction(options, transaction)
 
-  const rescue = parseOrcadSnapshotCapture(
-    await execOrcadStateMutationOr(
+  const rescue = parseLanydSnapshotCapture(
+    await execLanydStateMutationOr(
       options,
-      captureOrcadStateSnapshotCommand(
+      captureLanydStateSnapshotCommand(
         options.host,
         options.userDataDir,
-        orcadSnapshotPath(options, transaction.rescue.dirName),
-        orcadRemoteBaseDir(options.host, options.remoteHome)
+        lanydSnapshotPath(options, transaction.rescue.dirName),
+        lanydRemoteBaseDir(options.host, options.remoteHome)
       )
     )
   )
@@ -211,24 +211,24 @@ export async function rollbackOrcadLocked(
     const recovered = await putIncumbentBack(options, lock, transaction, incumbent)
     return {
       outcome: 'failed',
-      code: 'orcad_rollback_rescue_snapshot_failed',
+      code: 'lanyd_rollback_rescue_snapshot_failed',
       reason:
         'The current state could not be preserved in a rescue snapshot, so the data root was ' +
         `not replaced. ${recovered}`
     }
   }
-  transaction = withOrcadRollbackRescue(transaction, rescue, now())
-  await writeOrcadActivationTransaction(options, transaction)
+  transaction = withLanydRollbackRescue(transaction, rescue, now())
+  await writeLanydActivationTransaction(options, transaction)
 
   // Restore before launching: older builds must never load newer state.
-  const restored = parseOrcadSnapshotRestore(
-    await execOrcadStateMutationOr(
+  const restored = parseLanydSnapshotRestore(
+    await execLanydStateMutationOr(
       options,
-      restoreOrcadStateSnapshotCommand(
+      restoreLanydStateSnapshotCommand(
         options.host,
         options.userDataDir,
-        orcadSnapshotPath(options, snapshot.dirName),
-        orcadRemoteBaseDir(options.host, options.remoteHome)
+        lanydSnapshotPath(options, snapshot.dirName),
+        lanydRemoteBaseDir(options.host, options.remoteHome)
       )
     )
   )
@@ -236,15 +236,15 @@ export async function rollbackOrcadLocked(
     const recovered = await putIncumbentBack(options, lock, transaction, incumbent)
     return {
       outcome: 'failed',
-      code: 'orcad_rollback_restore_failed',
+      code: 'lanyd_rollback_restore_failed',
       reason: `The pre-activation snapshot could not be restored (${restored}). ${recovered}`
     }
   }
-  transaction = withOrcadRollbackPhase(transaction, 'rollback-state-restored', now())
-  await writeOrcadActivationTransaction(options, transaction)
+  transaction = withLanydRollbackPhase(transaction, 'rollback-state-restored', now())
+  await writeLanydActivationTransaction(options, transaction)
 
-  const targetDir = orcadSlotDir(options, safety.target)
-  const { verdict, launchError, launchOwnership, launchSpawnedPid } = await launchAndJudgeOrcadSlot(
+  const targetDir = lanydSlotDir(options, safety.target)
+  const { verdict, launchError, launchOwnership, launchSpawnedPid } = await launchAndJudgeLanydSlot(
     options,
     {
       remoteInstallDir: targetDir,
@@ -269,20 +269,20 @@ export async function rollbackOrcadLocked(
     })
     return {
       outcome: 'failed',
-      code: launchError === undefined ? verdict.code : 'orcad_rollback_target_launch_failed',
-      reason: await withOrcadLogTail(
+      code: launchError === undefined ? verdict.code : 'lanyd_rollback_target_launch_failed',
+      reason: await withLanydLogTail(
         options,
         targetDir,
         `The rollback target ${safety.target} did not come up healthy: ${reason} ${recovered} ` +
-          `Its stderr is at ${joinRemotePath(options.host, targetDir, ORCAD_LOG_FILENAME)}.`
+          `Its stderr is at ${joinRemotePath(options.host, targetDir, LANYD_LOG_FILENAME)}.`
       )
     }
   }
 
   // Until target readiness is proven, active must still identify the recoverable incumbent.
-  transaction = withOrcadRollbackPhase(transaction, 'target-ready', now())
-  await writeOrcadActivationTransaction(options, transaction)
-  await writeOrcadActivationRecord(options, transaction.recordAfter)
+  transaction = withLanydRollbackPhase(transaction, 'target-ready', now())
+  await writeLanydActivationTransaction(options, transaction)
+  await writeLanydActivationRecord(options, transaction.recordAfter)
   return {
     outcome: 'rolled-back',
     target: safety.target,
@@ -293,15 +293,15 @@ export async function rollbackOrcadLocked(
 
 type RestoreState = Parameters<typeof putTransactionIncumbentBack>[2]['restoreState']
 
-function rescueVerdict(transaction: OrcadRollbackTransaction): RestoreState {
+function rescueVerdict(transaction: LanydRollbackTransaction): RestoreState {
   return transaction.rescue.state === 'pending' ? null : transaction.rescue
 }
 
 async function putIncumbentBack(
-  options: OrcadRollbackOptions,
-  lock: OrcadActivationLockControl,
-  transaction: OrcadRollbackTransaction,
-  incumbent: OrcadSlotIdentity
+  options: LanydRollbackOptions,
+  lock: LanydActivationLockControl,
+  transaction: LanydRollbackTransaction,
+  incumbent: LanydSlotIdentity
 ): Promise<string> {
   const failure = await putTransactionIncumbentBack(options, lock, {
     transactionStartedAt: transaction.startedAt,

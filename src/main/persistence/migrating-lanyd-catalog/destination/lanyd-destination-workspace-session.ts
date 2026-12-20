@@ -1,5 +1,5 @@
 import { decodeSavedLocalTerminalIds } from '../../restoring-sessions/saved-local-terminal-ids'
-import { serializeOrcadMigrationValue } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { serializeLanydMigrationValue } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import { isRecord } from '../../../../shared/lanyd-migration/lanyd-migration-manifest-fields'
 import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
@@ -30,15 +30,15 @@ const MERGED_SESSION_RECORD_FIELDS = [
   'sleepingAgentSessionsByPaneKey'
 ] as const satisfies readonly (keyof WorkspaceSessionState)[]
 
-export type PreparedOrcadMigrationWorkspaceSession = {
+export type PreparedLanydMigrationWorkspaceSession = {
   incoming: WorkspaceSessionState | undefined
   merged: WorkspaceSessionState | undefined
 }
 
-export function prepareOrcadMigrationWorkspaceSession(
+export function prepareLanydMigrationWorkspaceSession(
   incoming: WorkspaceSessionState | undefined,
   state: PersistedState
-): PreparedOrcadMigrationWorkspaceSession {
+): PreparedLanydMigrationWorkspaceSession {
   if (!incoming) {
     return { incoming: undefined, merged: undefined }
   }
@@ -66,8 +66,8 @@ function hasSessionFocus(session: WorkspaceSessionState): boolean {
   )
 }
 
-export function applyPreparedOrcadMigrationWorkspaceSession(
-  prepared: PreparedOrcadMigrationWorkspaceSession,
+export function applyPreparedLanydMigrationWorkspaceSession(
+  prepared: PreparedLanydMigrationWorkspaceSession,
   state: PersistedState
 ): void {
   if (prepared.merged) {
@@ -88,10 +88,10 @@ function assertNoSessionRecordConflicts(
       const current = existingRecord[key]
       if (
         current !== undefined &&
-        serializeOrcadMigrationValue(current) !== serializeOrcadMigrationValue(value)
+        serializeLanydMigrationValue(current) !== serializeLanydMigrationValue(value)
       ) {
         throw new Error(
-          `orcad_migration_dormant_id_conflict:workspace_session:${String(field)}:${key}`
+          `lanyd_migration_dormant_id_conflict:workspace_session:${String(field)}:${key}`
         )
       }
     }
@@ -102,23 +102,23 @@ function assertNoSessionEntityConflicts(
   existing: WorkspaceSessionState,
   incoming: WorkspaceSessionState
 ): void {
-  const existingOwners = collectOrcadMigrationSessionEntityOwners(existing)
-  for (const [key, owner] of collectOrcadMigrationSessionEntityOwners(incoming)) {
+  const existingOwners = collectLanydMigrationSessionEntityOwners(existing)
+  for (const [key, owner] of collectLanydMigrationSessionEntityOwners(incoming)) {
     if (owner === '\0') {
-      throw new Error(`orcad_migration_dormant_id_conflict:workspace_session:${key}`)
+      throw new Error(`lanyd_migration_dormant_id_conflict:workspace_session:${key}`)
     }
     const currentOwner = existingOwners.get(key)
     if (currentOwner !== undefined && currentOwner !== owner) {
-      throw new Error(`orcad_migration_dormant_id_conflict:workspace_session:${key}`)
+      throw new Error(`lanyd_migration_dormant_id_conflict:workspace_session:${key}`)
     }
   }
 }
 
-export function collectOrcadMigrationSessionEntityOwners(
+export function collectLanydMigrationSessionEntityOwners(
   session: WorkspaceSessionState
 ): Map<string, string> {
   const owners = new Map<string, string>()
-  visitOrcadMigrationSessionEntities(session, (key, owner) => {
+  visitLanydMigrationSessionEntities(session, (key, owner) => {
     const current = owners.get(key)
     // Mark every duplicate, even same-owner repeats within the incoming payload.
     owners.set(key, current === undefined ? owner : '\0')
@@ -127,7 +127,7 @@ export function collectOrcadMigrationSessionEntityOwners(
 }
 
 /** Unique kind:id identities and their owning worktree or tab. */
-export function visitOrcadMigrationSessionEntities(
+export function visitLanydMigrationSessionEntities(
   session: WorkspaceSessionState,
   add: (key: string, owner: string) => void
 ): void {

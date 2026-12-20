@@ -24,14 +24,14 @@ import {
   toWslHostStatus
 } from './wsl-host-connection-record'
 import { sameWslDistro, wslHostRunRefusal } from './wsl-host-add-admission'
-import type { WslOrcadConnection } from '../lanyd/wsl-lanyd-connection-types'
+import type { WslLanydConnection } from '../lanyd/wsl-lanyd-connection-types'
 import { addOrKeepWslHost } from './wsl-host-registration'
 import { connectWslHostForUser } from './wsl-host-user-connect'
 import { WslHostStatusBoard } from './wsl-host-status-board'
 import { withWslHostIds } from './wsl-host-records'
 import { wslHolderKeepPolicy } from './wsl-orphan-holder-release'
 import { removeWslHostServer } from './wsl-host-removal'
-import type { WslOrcadConnectionStatus } from '../lanyd/wsl-lanyd-connection-status'
+import type { WslLanydConnectionStatus } from '../lanyd/wsl-lanyd-connection-status'
 
 export class WslHostService {
   private connector: WslHostConnector | null = null
@@ -62,8 +62,8 @@ export class WslHostService {
   /** C5's `onChange`: persist what moved, then tell the UI. */
   async handleConnectionChange(
     distro: string,
-    connection: WslOrcadConnection | null,
-    status: WslOrcadConnectionStatus
+    connection: WslLanydConnection | null,
+    status: WslLanydConnectionStatus
   ): Promise<void> {
     const key = wslDistroHolderKey(distro)
     const change = {}
@@ -351,8 +351,8 @@ export class WslHostService {
 
   private setStatus(
     record: WslHostDeploymentRecord,
-    status: WslOrcadConnectionStatus,
-    connection: WslOrcadConnection | null = null
+    status: WslLanydConnectionStatus,
+    connection: WslLanydConnection | null = null
   ): void {
     if (status.state === 'distro-stopped') {
       this.connectionChanges.delete(wslDistroHolderKey(record.distro))

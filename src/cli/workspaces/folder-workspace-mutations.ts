@@ -155,7 +155,7 @@ export async function removeIfFolderWorkspace(
   printResult(result, json, (value) =>
     value.stopsCaller
       ? formatCallerStopAccepted('then stops listing it; the folder stays on disk.')
-      : 'removed: true\nOrca no longer lists this folder workspace; the folder stays on disk.'
+      : 'removed: true\nLany no longer lists this folder workspace; the folder stays on disk.'
   )
   return true
 }

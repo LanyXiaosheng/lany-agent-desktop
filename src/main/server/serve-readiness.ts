@@ -1,5 +1,5 @@
 import type {
-  OrcadHealth,
+  LanydHealth,
   PairingOfferUnavailableReason
 } from '../../shared/remote-runtime/lanyd-distribution/lanyd-health-types'
 import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
@@ -29,7 +29,7 @@ export type ServeReadiness = {
   managedWslCliReconciliation: 'pending' | 'settled' | 'failed'
   pairing: ServePairingReadiness
   /** Optional for older/Electron hosts: absence means unreported, never healthy. Carries build identity, Node ABI and terminal-daemon self-test. */
-  health?: OrcadHealth
+  health?: LanydHealth
 }
 
 export type ServeReadinessOutput =
@@ -76,7 +76,7 @@ export function renderServeReadiness(
   }
   if (output.mode === 'json') {
     return JSON.stringify({
-      type: 'orca_server_ready',
+      type: 'lany_server_ready',
       schemaVersion: 1,
       runtimeId: readiness.runtimeId,
       endpoint: readiness.boundEndpoint,

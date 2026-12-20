@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process'
-import { spawnProcess } from '@orca/process-host'
-import type { ProcessSpec } from '@orca/process-host/process-spec'
+import { spawnProcess } from '@lany/process-host'
+import type { ProcessSpec } from '@lany/process-host/process-spec'
 import {
   SERVE_UPDATE_HANDOFF_PATH_ENV,
   getServeUpdateHandoffPath
@@ -26,7 +26,7 @@ import {
   getExecutableAppArgs,
   resolveAppChildCwd,
   resolveAppRoot,
-  resolveForegroundOrcaExecutable,
+  resolveForegroundLanyExecutable,
   appLaunchEnv
 } from './lany-app-executable'
 import {
@@ -35,12 +35,12 @@ import {
   type ServeRuntimeSelection
 } from '../../shared/remote-runtime/serve-supervisor/lanyd-local-serve-selection'
 import {
-  loadSupervisedOrcadUpdate,
-  serveSelectedOrcadRuntime
+  loadSupervisedLanydUpdate,
+  serveSelectedLanydRuntime
 } from './serve/startup/serve-lanyd-launch'
 import {
   serveOptionArgs,
-  type ServeOrcaAppArgs
+  type ServeLanyAppArgs
 } from '../../shared/remote-runtime/serve-supervisor/lanyd-serve-argv'
 import { waitForRecipeJson } from './serve/startup/serve-recipe-json'
 import {
@@ -69,16 +69,16 @@ import {
 
 const STARTUP_ABORT_MS = 30_000
 
-export function launchOrcaApp(): void {
-  const overrideCommand = process.env.ORCA_OPEN_COMMAND
+export function launchLanyApp(): void {
+  const overrideCommand = process.env.LANY_OPEN_COMMAND
   if (typeof overrideCommand === 'string' && overrideCommand.trim().length > 0) {
     spawnDetached(overrideCommand, [], { shell: true })
     return
   }
 
-  // Launch on the same profile whose metadata openOrca awaits.
+  // Launch on the same profile whose metadata openLany awaits.
   const userDataPath = resolveLaunchUserDataPath()
-  const overrideExecutable = process.env.ORCA_APP_EXECUTABLE
+  const overrideExecutable = process.env.LANY_APP_EXECUTABLE
   if (typeof overrideExecutable === 'string' && overrideExecutable.trim().length > 0) {
     const pinned = pinLaunchUserDataPath(
       [...getExecutableAppArgs(overrideExecutable), BACKGROUND_OPEN_ARG],
@@ -140,16 +140,16 @@ function spawnDetached(command: string, args: string[], options: SpawnOptions): 
     stdio: 'ignore',
     ...options
   })
-  // Handle asynchronous spawn errors; openOrca reports startup failure via its timeout.
+  // Handle asynchronous spawn errors; openLany reports startup failure via its timeout.
   child.once('error', () => {})
   child.unref()
 }
 
-export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
+export function serveLanyApp(args: ServeLanyAppArgs = {}): Promise<number> {
   // Install the PID 1 reaper before spawning so orphaned descendants are collected.
   reexecThisServeUnderInitReaper()
   noteServeSupervisorStart()
-  const executable = resolveForegroundOrcaExecutable()
+  const executable = resolveForegroundLanyExecutable()
   // Runtime selection, lanyd, and Electron must use the same profile.
   const userDataPath = resolveLaunchUserDataPath()
   if (args.supervise) {
@@ -157,14 +157,14 @@ export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
     return relocateThisServeSupervisor(resolveAppRoot(), userDataPath).then(async () => {
       let attempt = 0
       const appRoot = resolveAppRoot()
-      const nextAttemptArgs = (): ServeOrcaAppArgs => ({
+      const nextAttemptArgs = (): ServeLanyAppArgs => ({
         ...args,
         force: args.force === true && attempt++ === 0
       })
       const appImageUpdate = supervisedAppImageUpdate(executable, userDataPath, args.force === true)
-      const orcadUpdate = appImageUpdate
+      const lanydUpdate = appImageUpdate
         ? null
-        : await loadSupervisedOrcadUpdate({
+        : await loadSupervisedLanydUpdate({
             appRoot,
             userDataPath,
             args,
@@ -178,7 +178,7 @@ export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
         force: args.force === true,
         park: openServeBundlePark({ executable }),
         appImageUpdate,
-        orcadUpdate,
+        lanydUpdate,
         // --force overrides the brake once; later attempts use its updated state.
         runOnce: (appImageRelaunchTarget) =>
           serveOnce(executable, { ...nextAttemptArgs(), appImageRelaunchTarget }, userDataPath)
@@ -190,7 +190,7 @@ export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
 
 function serveOnce(
   executable: string,
-  args: ServeOrcaAppArgs,
+  args: ServeLanyAppArgs,
   userDataPath: string,
   ownedBy?: { onChild: (child: ChildProcess) => void },
   selectedSlot?: Extract<ServeRuntimeSelection, { kind: 'lanyd' }>
@@ -198,7 +198,7 @@ function serveOnce(
   if (!selectedSlot && process.env[SERVE_RUNTIME_ENV] === SERVE_RUNTIME_ELECTRON) {
     return serveWithElectron(executable, args, userDataPath)
   }
-  return serveSelectedOrcadRuntime({
+  return serveSelectedLanydRuntime({
     executable,
     appRoot: resolveAppRoot(),
     args,
@@ -211,7 +211,7 @@ function serveOnce(
 
 function serveWithElectron(
   executable: string,
-  args: ServeOrcaAppArgs,
+  args: ServeLanyAppArgs,
   userDataPath: string
 ): Promise<number> {
   const preflight = preflightElectronServe(args, userDataPath)
@@ -225,7 +225,7 @@ function serveWithElectron(
 
 function spawnElectronServe(
   executable: string,
-  args: ServeOrcaAppArgs,
+  args: ServeLanyAppArgs,
   userDataPath: string
 ): Promise<number> {
   const pinned = pinServeUserDataPath(

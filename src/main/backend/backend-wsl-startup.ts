@@ -1,5 +1,5 @@
 /**
- * Main's WSL startup steps for the desktop backend core. With ORCA_DESKTOP_CORE_OWNER=backend main
+ * Main's WSL startup steps for the desktop backend core. With LANY_DESKTOP_CORE_OWNER=backend main
  * skips its foundation, so the backend that loads the store runs them, in main's order around it.
  */
 import type { WslMoveBrowserCookieCopyDependencies } from '../persistence/moving-wsl-projects/desktop-state/wsl-move-browser-cookie-copy'
@@ -26,7 +26,7 @@ export function backendWslMoveBrowserCookies(
   return {
     userDataPath,
     sessionsReady: () => false,
-    orcaProfileId: () => null,
+    lanyProfileId: () => null,
     listEnvironments: () => [],
     listBrowserProfiles: () => [],
     resolveHostStorage: sessionsNotReady,

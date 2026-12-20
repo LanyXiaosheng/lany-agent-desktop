@@ -12,17 +12,17 @@ import {
   START_TIME_TOLERANCE_MS,
   startTimesWithinTolerance
 } from '../../daemon/endpoint/identity/daemon-process-start-time'
-import { ORCAD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
-import { parseOrcadInstanceLockRecord } from '../../lanyd/instance-lock/lanyd-instance-lock-record'
-import type { OrcadRecordedIdentity } from '../../lanyd/instance-lock/lanyd-process-start-time'
+import { LANYD_LOCK_FILE_NAME } from '../../lanyd/instance-lock/lanyd-instance-lock'
+import { parseLanydInstanceLockRecord } from '../../lanyd/instance-lock/lanyd-instance-lock-record'
+import type { LanydRecordedIdentity } from '../../lanyd/instance-lock/lanyd-process-start-time'
 
-export type OrcadCandidateProcess = { pid: number } & Pick<
-  OrcadRecordedIdentity,
+export type LanydCandidateProcess = { pid: number } & Pick<
+  LanydRecordedIdentity,
   'startedAtMs' | 'linuxStartTicks' | 'bootId'
 >
 
 /** Only `exited` proves the journaled process is gone; nothing else was signaled past its identity. */
-export type OrcadCandidateStop = 'exited' | 'not-this-process' | 'still-running' | 'unverifiable'
+export type LanydCandidateStop = 'exited' | 'not-this-process' | 'still-running' | 'unverifiable'
 
 const EXIT_POLL_MS = 100
 /** A killed process still needs a moment to leave the process table. */
@@ -31,7 +31,7 @@ const KILL_SETTLE_MS = 5_000
 /** `stat` is read last, so the ticks are the freshest fact about whichever process holds the pid. */
 async function readLinux(
   pid: number
-): Promise<(OrcadCandidateProcess & { zombie: boolean }) | null> {
+): Promise<(LanydCandidateProcess & { zombie: boolean }) | null> {
   const bootId = (await readFile('/proc/sys/kernel/random/boot_id', 'utf8').catch(() => '')).trim()
   const stat = await readLinuxStat(pid)
   const linuxStartTicks = stat.status === 'present' ? parseLinuxStartTicks(stat.value) : null
@@ -45,9 +45,9 @@ async function readLinux(
 }
 
 /** Linux start ticks and boot id never drift; elsewhere the start time is all there is. Null when neither can be read. */
-export async function readOrcadCandidateProcess(
+export async function readLanydCandidateProcess(
   pid: number
-): Promise<OrcadCandidateProcess | null> {
+): Promise<LanydCandidateProcess | null> {
   if (process.platform !== 'linux') {
     const startedAtMs = await readMacosProcessStartedAtMs(pid)
     return startedAtMs === null ? null : { pid, startedAtMs }
@@ -64,8 +64,8 @@ export async function readOrcadCandidateProcess(
 }
 
 function sameProcess(
-  now: Omit<OrcadCandidateProcess, 'pid'>,
-  candidate: OrcadCandidateProcess
+  now: Omit<LanydCandidateProcess, 'pid'>,
+  candidate: LanydCandidateProcess
 ): boolean {
   return candidate.linuxStartTicks
     ? now.linuxStartTicks === candidate.linuxStartTicks && now.bootId === candidate.bootId
@@ -79,25 +79,25 @@ function sameProcess(
  * replaces or removes that record. The lock still naming the candidate therefore proves nobody
  * else has owned the profile since; an absent or different record proves nothing.
  */
-export async function orcadCandidateWasLastOwner(
+export async function lanydCandidateWasLastOwner(
   dataRoot: string,
-  candidate: OrcadCandidateProcess
+  candidate: LanydCandidateProcess
 ): Promise<boolean> {
-  const lock = parseOrcadInstanceLockRecord(
-    await readFile(join(dataRoot, ORCAD_LOCK_FILE_NAME), 'utf8').catch(() => '')
+  const lock = parseLanydInstanceLockRecord(
+    await readFile(join(dataRoot, LANYD_LOCK_FILE_NAME), 'utf8').catch(() => '')
   )
   return lock !== null && lock.pid === candidate.pid && sameProcess(lock, candidate)
 }
 
 async function probe(
-  candidate: OrcadCandidateProcess
+  candidate: LanydCandidateProcess
 ): Promise<'gone' | 'same' | 'other' | 'unknown'> {
   if (!isProcessAlive(candidate.pid)) {
     return 'gone'
   }
   const linux = process.platform === 'linux' ? await readLinux(candidate.pid) : null
   const now =
-    linux ?? (process.platform === 'linux' ? null : await readOrcadCandidateProcess(candidate.pid))
+    linux ?? (process.platform === 'linux' ? null : await readLanydCandidateProcess(candidate.pid))
   if (!now) {
     return isProcessAlive(candidate.pid) ? 'unknown' : 'gone'
   }
@@ -106,10 +106,10 @@ async function probe(
   return same ? (linux?.zombie ? 'gone' : 'same') : 'other'
 }
 
-export async function stopRecordedOrcadCandidate(
-  candidate: OrcadCandidateProcess,
+export async function stopRecordedLanydCandidate(
+  candidate: LanydCandidateProcess,
   killAfterMs: number
-): Promise<OrcadCandidateStop> {
+): Promise<LanydCandidateStop> {
   const signal = (name: NodeJS.Signals): void => {
     try {
       process.kill(candidate.pid, name)

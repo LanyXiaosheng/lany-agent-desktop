@@ -6,23 +6,23 @@
  * Whether a host's link to Lany Agent Cloud waits on its Lany Agent sign-in: signed out, or signed in with a sign-in
  * Lany Agent Cloud refuses (`needs-sign-in`). Either way nothing reaches its bots until it signs in again.
  */
-export function orcaCloudNeedsSignIn(status: string | null | undefined): boolean {
+export function lanyCloudNeedsSignIn(status: string | null | undefined): boolean {
   return status === 'signed-out' || status === 'needs-sign-in'
 }
 
 /** The headless Lany Agent server's hostname, as `lany auth login` and its approval page name it; null on a
  *  computer with Lany Agent's window, which signs in from its own Settings; undefined when an older host
  *  didn't say which it is. */
-export type OrcaSignInServer = string | null | undefined
+export type LanySignInServer = string | null | undefined
 
 /** "This computer" or "This Lany Agent server (box1)". */
-export function thisHost(server: OrcaSignInServer): string {
+export function thisHost(server: LanySignInServer): string {
   return server ? `This Lany Agent server (${server})` : 'This computer'
 }
 
 /** "This computer isn't signed in to Lany Agent Cloud" (signed out, or a sign-in Lany Agent Cloud refuses), or
  *  "This Lany Agent server (box1) isn't signed in to Lany Agent Cloud". */
-export function hostNotSignedIn(server: OrcaSignInServer): string {
+export function hostNotSignedIn(server: LanySignInServer): string {
   return `${thisHost(server)} isn't signed in to Lany Agent Cloud`
 }
 
@@ -31,7 +31,7 @@ export function hostNotSignedIn(server: OrcaSignInServer): string {
  * null on a computer with Lany Agent's window. Only the owner signs in: whoever approves picks the account.
  */
 export function serverSignInSteps(
-  server: OrcaSignInServer,
+  server: LanySignInServer,
   botName: string,
   reader: 'bot' | 'owner'
 ): string | null {
@@ -46,7 +46,7 @@ export function serverSignInSteps(
 }
 
 /** For a host that didn't say whether it has a window (an older one): how it signs in if it has none. */
-export function unknownHostSignInHint(server: OrcaSignInServer): string | null {
+export function unknownHostSignInHint(server: LanySignInServer): string | null {
   return server === undefined
     ? 'On a server with no Lany Agent window, `lany auth login` on it signs it in.'
     : null
@@ -55,7 +55,7 @@ export function unknownHostSignInHint(server: OrcaSignInServer): string | null {
 /** `text`, then how a headless server signs in when the host is one. */
 export function withServerSignInSteps(
   text: string,
-  server: OrcaSignInServer,
+  server: LanySignInServer,
   botName: string,
   reader: 'bot' | 'owner'
 ): string {

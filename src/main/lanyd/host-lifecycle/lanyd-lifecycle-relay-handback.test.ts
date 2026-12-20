@@ -19,9 +19,9 @@ vi.mock('../../provider-relay/app-provider-relays', () => ({
   providerRelayDetachesSettled: detachesSettled
 }))
 
-import { stopOrcadStructuredAgentSessions } from './lanyd-lifecycle'
+import { stopLanydStructuredAgentSessions } from './lanyd-lifecycle'
 
-describe('stopOrcadStructuredAgentSessions', () => {
+describe('stopLanydStructuredAgentSessions', () => {
   it('begins relay quit before stopping the runtime and drains detaches even if runtime shutdown throws', async () => {
     const order: string[] = []
     setTrigger.mockImplementation((trigger: string) => order.push(`trigger:${trigger}`))
@@ -39,11 +39,11 @@ describe('stopOrcadStructuredAgentSessions', () => {
       })
     })
 
-    const run = stopOrcadStructuredAgentSessions()
+    const run = stopLanydStructuredAgentSessions()
     await vi.waitFor(() => expect(order).toContain('detachesSettled:start'))
     expect(order).toEqual(['trigger:quit', 'beginQuit', 'stopRuntime', 'detachesSettled:start'])
 
-    // Even when runtime shutdown fails, detaches still drain before stopOrcadDaemon disconnects.
+    // Even when runtime shutdown fails, detaches still drain before stopLanydDaemon disconnects.
     shutdownDeferred.reject(new Error('journal flush failed'))
     await Promise.resolve()
     expect(order).not.toContain('detachesSettled:done')

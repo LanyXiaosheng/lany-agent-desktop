@@ -79,7 +79,7 @@ async function buildWorktreeSnapshot(
       kind: 'unavailable',
       hostUpdate: true,
       message: translate(
-        'session.diffReviewLoaders.needsNewerOrca',
+        'session.diffReviewLoaders.needsNewerLany',
         'Review needs a newer version.'
       )
     }

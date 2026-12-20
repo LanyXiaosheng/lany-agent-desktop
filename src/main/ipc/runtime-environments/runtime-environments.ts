@@ -22,8 +22,8 @@ import {
   getRuntimeEnvironmentStatusOwner
 } from './connections/runtime-environment-request-connections'
 import { setRefusedPairingHandlers } from './pairing/runtime-environment-pairing-refusal-registry'
-import { setManagedOrcadPairingRepairedListener } from '../../managed-server/lifecycle/lanyd-managed-pairing-repaired-listener'
-import { forgetManagedOrcadAutomaticFailures } from '../../managed-server/lifecycle/lanyd-managed-loaded-state'
+import { setManagedLanydPairingRepairedListener } from '../../managed-server/lifecycle/lanyd-managed-pairing-repaired-listener'
+import { forgetManagedLanydAutomaticFailures } from '../../managed-server/lifecycle/lanyd-managed-loaded-state'
 import {
   advanceRuntimeEnvironmentTransportGeneration,
   onRuntimeEnvironmentTransportGenerationRetired
@@ -226,7 +226,7 @@ export async function registerRuntimeEnvironmentHandlers(
       recordHostRepoCatalogAnswer(store, environment, method, response),
     store
   )
-  setManagedOrcadPairingRepairedListener(invalidateRuntimeEnvironmentTransport)
+  setManagedLanydPairingRepairedListener(invalidateRuntimeEnvironmentTransport)
   setRefusedPairingHandlers({
     recover: async (environmentId) => {
       const { recoverRefusedManagedPairing } =
@@ -243,7 +243,7 @@ export async function registerRuntimeEnvironmentHandlers(
       )
     },
     connectRequested: (environmentId) =>
-      forgetManagedOrcadAutomaticFailures(getUserDataPath(), environmentId)
+      forgetManagedLanydAutomaticFailures(getUserDataPath(), environmentId)
   })
   registerLazyRuntimeEnvironmentHandlers({
     store,

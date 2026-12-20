@@ -1,39 +1,39 @@
-import { startOrcad } from '../host-runtime/lanyd-entry'
+import { startLanyd } from '../host-runtime/lanyd-entry'
 import process from 'node:process'
-import { ORCAD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-managed-launch-env'
-import { ORCA_SERVE_APPIMAGE_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
-import { ORCA_SERVE_SUPERVISED_ENV } from '../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
-import { resolveOrcadInstallRoot, resolveUserDataPath } from '../host-runtime/lanyd-app-paths'
-import { configureOrcadRemoteUpdaterForLaunch } from '../updates/lanyd-remote-updater-eligibility'
-import { ORCAD_USAGE, parseArgs } from './lanyd-command-arguments'
+import { LANYD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-managed-launch-env'
+import { LANY_SERVE_APPIMAGE_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import { LANY_SERVE_SUPERVISED_ENV } from '../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
+import { resolveLanydInstallRoot, resolveUserDataPath } from '../host-runtime/lanyd-app-paths'
+import { configureLanydRemoteUpdaterForLaunch } from '../updates/lanyd-remote-updater-eligibility'
+import { LANYD_USAGE, parseArgs } from './lanyd-command-arguments'
 import {
-  installOrcadShutdownSignals,
-  type OrcadShutdownTrigger
+  installLanydShutdownSignals,
+  type LanydShutdownTrigger
 } from '../host-lifecycle/lanyd-lifecycle'
-import { installOrcadProcessErrorGuards } from '../host-lifecycle/lanyd-process-error-guards'
-import { installOrcadStopRequestListeners } from '../host-lifecycle/managed-stop/lanyd-stop-request-listener'
-import { prepareOrcadManagedStop } from '../host-lifecycle/managed-stop/lanyd-managed-stop-admission'
-import { ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS } from '../host-lifecycle/managed-stop/lanyd-stop-deadlines'
-import { stopOrcadAfterStartup } from '../host-lifecycle/lanyd-stop-after-startup'
-import { takeOrcadSupervisorChannel } from '../host-lifecycle/lanyd-supervisor-channel'
-import { bindOrcadIdleShutdown } from '../host-lifecycle/idle-exit/lanyd-managed-idle-exit-host'
+import { installLanydProcessErrorGuards } from '../host-lifecycle/lanyd-process-error-guards'
+import { installLanydStopRequestListeners } from '../host-lifecycle/managed-stop/lanyd-stop-request-listener'
+import { prepareLanydManagedStop } from '../host-lifecycle/managed-stop/lanyd-managed-stop-admission'
+import { LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS } from '../host-lifecycle/managed-stop/lanyd-stop-deadlines'
+import { stopLanydAfterStartup } from '../host-lifecycle/lanyd-stop-after-startup'
+import { takeLanydSupervisorChannel } from '../host-lifecycle/lanyd-supervisor-channel'
+import { bindLanydIdleShutdown } from '../host-lifecycle/idle-exit/lanyd-managed-idle-exit-host'
 
-export type OrcadLaunch = {
+export type LanydLaunch = {
   /** A supervisor that performs cutovers holds this server's IPC channel. */
   supervisorOwned: boolean
   installRoot: string
-  getShutdownTrigger: () => OrcadShutdownTrigger | null
+  getShutdownTrigger: () => LanydShutdownTrigger | null
 }
 
-const defaultBeforeStart = (launch: OrcadLaunch): Promise<unknown> =>
-  configureOrcadRemoteUpdaterForLaunch(
+const defaultBeforeStart = (launch: LanydLaunch): Promise<unknown> =>
+  configureLanydRemoteUpdaterForLaunch(
     {
       platform: process.platform,
       arch: process.arch,
       supervisorOwned: launch.supervisorOwned,
-      supervised: process.env[ORCA_SERVE_SUPERVISED_ENV] === '1',
-      managed: Boolean(process.env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]),
-      appImage: Boolean(process.env[ORCA_SERVE_APPIMAGE_ENV])
+      supervised: process.env[LANY_SERVE_SUPERVISED_ENV] === '1',
+      managed: Boolean(process.env[LANYD_MANAGED_ACTIVATION_ROOT_ENV]),
+      appImage: Boolean(process.env[LANY_SERVE_APPIMAGE_ENV])
     },
     {
       userDataPath: resolveUserDataPath(),
@@ -42,21 +42,21 @@ const defaultBeforeStart = (launch: OrcadLaunch): Promise<unknown> =>
     }
   )
 
-let beforeStart: ((launch: OrcadLaunch) => Promise<unknown>) | null = defaultBeforeStart
+let beforeStart: ((launch: LanydLaunch) => Promise<unknown>) | null = defaultBeforeStart
 
 /** Runs once before the runtime starts, so RPC never serves without it. */
-export function setOrcadBeforeStartHook(hook: typeof beforeStart): void {
+export function setLanydBeforeStartHook(hook: typeof beforeStart): void {
   beforeStart = hook
 }
 
 export async function main(argv: string[] = process.argv.slice(2)): Promise<void> {
   const options = parseArgs(argv)
   if (options.help) {
-    console.log(ORCAD_USAGE)
+    console.log(LANYD_USAGE)
     return
   }
   // A supervised child must be stoppable by its supervisor before it can take the profile.
-  const supervisor = takeOrcadSupervisorChannel()
+  const supervisor = takeLanydSupervisorChannel()
   if (supervisor.owned && !process.connected) {
     console.error('lanyd: the supervisor is already gone; not starting')
     process.exit(1)
@@ -65,8 +65,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     console.error(`lanyd: ${error instanceof Error ? error.message : String(error)}`)
     process.exit(1)
   })
-  const installRoot = resolveOrcadInstallRoot()
-  let shutdownTrigger: OrcadShutdownTrigger | null = null
+  const installRoot = resolveLanydInstallRoot()
+  let shutdownTrigger: LanydShutdownTrigger | null = null
   await beforeStart?.({
     supervisorOwned: supervisor.owned,
     installRoot,
@@ -75,13 +75,13 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     console.warn('[lanyd] A launch hook failed; starting without it', error)
   })
   // Fire-and-forget startup work can reject before its first await completes.
-  installOrcadProcessErrorGuards(() => shutdownTrigger)
-  const startup = startOrcad(options)
-  const requestShutdown = installOrcadShutdownSignals(() => stopOrcadAfterStartup(startup))
+  installLanydProcessErrorGuards(() => shutdownTrigger)
+  const startup = startLanyd(options)
+  const requestShutdown = installLanydShutdownSignals(() => stopLanydAfterStartup(startup))
   shutdownTrigger = requestShutdown
   const handle = await startup
   // Stop requests must name the runtime/instance established by startup.
-  installOrcadStopRequestListeners(
+  installLanydStopRequestListeners(
     (managedStop) =>
       requestShutdown(
         'stop request',
@@ -90,8 +90,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
         managedStop
           ? {
               run: (signal) =>
-                prepareOrcadManagedStop(managedStop, undefined, undefined, undefined, signal),
-              deadlineMs: ORCAD_MANAGED_STOP_PREPARE_DEADLINE_MS
+                prepareLanydManagedStop(managedStop, undefined, undefined, undefined, signal),
+              deadlineMs: LANYD_MANAGED_STOP_PREPARE_DEADLINE_MS
             }
           : undefined
       ),
@@ -100,5 +100,5 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
       managedStop: handle.managedStop
     }
   )
-  bindOrcadIdleShutdown(requestShutdown)
+  bindLanydIdleShutdown(requestShutdown)
 }

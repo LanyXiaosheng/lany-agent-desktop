@@ -277,11 +277,11 @@ export function AddHostSubmenuRow({
             <RunTargetRow
               icon={<Cloud className="size-3.5 shrink-0 text-muted-foreground" />}
               label={t(
-                'auto.components.NewWorkspaceComposerCard.addRemoteOrcaServer',
+                'auto.components.NewWorkspaceComposerCard.addRemoteLanyServer',
                 'Add Remote Lany Agent Server'
               )}
               detail={t(
-                'auto.components.NewWorkspaceComposerCard.addRemoteOrcaServerHint',
+                'auto.components.NewWorkspaceComposerCard.addRemoteLanyServerHint',
                 'Lany Agent on another computer'
               )}
               armed={hoveredKey === 'remote'}

@@ -17,7 +17,7 @@ import { changeBotToolEntries, writeBotToolServers } from '../bots/bot-tools-fil
 import { mcpAgentFileEntry, mcpAgentFileEntryName } from './agent-files/mcp-agent-file-entry'
 import { setMcpServerAgentEnabled } from './mcp-host-list'
 import { mcpServerConnection } from './mcp-server-connection'
-import { initOrcaProfilePaths } from '../lany-profiles/profile-storage-paths'
+import { initLanyProfilePaths } from '../lany-profiles/profile-storage-paths'
 import { withKnownSessionMcpServers } from './session-mcp-at-rest'
 import {
   deliverHostMcpServers,
@@ -92,13 +92,13 @@ describe('the MCP servers a chat launches with', () => {
         })
       ).tools.servers.map((server) => server.name)
 
-    expect(await names('claude', 'repo-1::/work/orca')).toEqual([
+    expect(await names('claude', 'repo-1::/work/lany')).toEqual([
       'linear',
       'postgres',
       'notion',
       'sentry'
     ])
-    expect(await names('codex', 'repo-1::/work/orca')).toEqual(['postgres', 'notion', 'sentry'])
+    expect(await names('codex', 'repo-1::/work/lany')).toEqual(['postgres', 'notion', 'sentry'])
     expect(await names('claude', 'repo-2::/work/docs')).toEqual(['linear', 'notion', 'sentry'])
     expect(await names('claude', 'folder:scratch')).toEqual(['linear', 'notion', 'sentry'])
 
@@ -111,9 +111,9 @@ describe('the MCP servers a chat launches with', () => {
       name: 'sentry',
       url: 'http://127.0.0.1:4100/mcp-servers/cred-sentry-1/mcp',
       transport: 'http',
-      headers: { authorization: 'Bearer ${ORCA_MCP_TOKEN}' }
+      headers: { authorization: 'Bearer ${LANY_MCP_TOKEN}' }
     })
-    expect(chat.tools.env).toEqual({ ORCA_MCP_TOKEN: 'the-token' })
+    expect(chat.tools.env).toEqual({ LANY_MCP_TOKEN: 'the-token' })
 
     const botFolder = tempDir('bot-home-')
     const own = { name: 'notion', command: 'npx', args: ['bot-notion'] }
@@ -138,7 +138,7 @@ describe('the MCP servers a chat launches with', () => {
     // The bot's folder is named nowhere, so it follows `later`: repo-1-only postgres is excluded; its own notion wins.
     expect(opted.tools.servers.map((server) => server.name)).toEqual(['notion', 'linear', 'sentry'])
     expect(opted.tools.servers[0]).toEqual(own)
-    expect(opted.tools.env).toEqual({ ORCA_BOT_TOOLS_TOKEN: 'the-token' })
+    expect(opted.tools.env).toEqual({ LANY_BOT_TOOLS_TOKEN: 'the-token' })
   })
 
   it('scopes host servers to each bot’s home folder and ignores spoofed workspace claims', async () => {
@@ -263,14 +263,14 @@ describe('the MCP servers a chat launches with', () => {
         {
           id: 'repo-1',
           displayName: 'Lany Agent',
-          path: '/work/orca',
+          path: '/work/lany',
           badgeColor: '#000000',
           addedAt: 0
         },
         {
           id: 'ssh-repo',
           displayName: 'Remote',
-          path: '/remote/orca',
+          path: '/remote/lany',
           badgeColor: '#000000',
           addedAt: 0,
           connectionId: 'ssh-host'
@@ -396,7 +396,7 @@ describe('the MCP servers a chat launches with', () => {
       throw new Error('expected host launch tools')
     }
     const kept = await deliverHostMcpServers('grok-session-1', 'grok', tools, async () => ({
-      own: ['notion', 'linear-orca-abc123'],
+      own: ['notion', 'linear-lany-abc123'],
       bridged: ['linear']
     }))
     // Bridged `linear` is excluded from direct launch args so Grok doesn't load it twice.
@@ -477,7 +477,7 @@ describe('the MCP servers a chat launches with', () => {
 
   it('excludes disabled and tool-restricted synced bridge aliases under directBridgedMcp while keeping non-direct behavior', async () => {
     const root = tempDir('mcp-direct-bridged-')
-    const userDataPath = join(root, 'orca-data')
+    const userDataPath = join(root, 'lany-data')
     const hostFolder = await hostList(join(userDataPath, 'mcp-servers'))
     const chatHome = join(root, 'antigravity-agy-chat')
     mkdirSync(join(chatHome, 'config'), { recursive: true })
@@ -491,7 +491,7 @@ describe('the MCP servers a chat launches with', () => {
       exit: () => {},
       getAppMetrics: () => []
     })
-    initOrcaProfilePaths()
+    initLanyProfilePaths()
 
     const bridge = (id: string) =>
       mcpAgentFileEntry(
@@ -526,8 +526,8 @@ describe('the MCP servers a chat launches with', () => {
 
     const { tools } = await sessionMcpLaunchTools(
       null,
-      session('antigravity', 'repo-1::/work/orca'),
-      '/work/orca',
+      session('antigravity', 'repo-1::/work/lany'),
+      '/work/lany',
       { relay, hostFolder }
     )
     const direct = await loadAcpLaunchMcpInputs(
@@ -538,7 +538,7 @@ describe('the MCP servers a chat launches with', () => {
         toolServers: async () => tools
       },
       {
-        cwd: '/work/orca',
+        cwd: '/work/lany',
         env: { GEMINI_HOME: chatHome },
         envToDelete: [],
         inherited: {},
@@ -551,8 +551,8 @@ describe('the MCP servers a chat launches with', () => {
     const trayLaunch = (running: boolean) => ({
       sessionId: 'agy-direct-1',
       agent: 'antigravity',
-      workspaceId: 'repo-1::/work/orca',
-      cwd: async () => '/work/orca',
+      workspaceId: 'repo-1::/work/lany',
+      cwd: async () => '/work/lany',
       accountHome: { variable: 'GEMINI_HOME', path: chatHome },
       running,
       manages: false
@@ -564,24 +564,24 @@ describe('the MCP servers a chat launches with', () => {
     const atRest = await withKnownSessionMcpServers({ status: 'unsupported' }, trayLaunch(false))
     expect(atRest.status).toBe('not-running')
     expect(summarize(atRest)).toEqual([
-      { name: 'linear', source: 'orca', status: 'not-started' },
-      { name: 'postgres', source: 'orca', status: 'disabled' },
-      { name: 'notion', source: 'orca', status: 'not-started' },
-      { name: 'sentry', source: 'orca', status: 'not-started' }
+      { name: 'linear', source: 'lany', status: 'not-started' },
+      { name: 'postgres', source: 'lany', status: 'disabled' },
+      { name: 'notion', source: 'lany', status: 'not-started' },
+      { name: 'sentry', source: 'lany', status: 'not-started' }
     ])
     const running = await withKnownSessionMcpServers({ status: 'unsupported' }, trayLaunch(true))
     expect(running.status).toBe('ok')
     expect(summarize(running)).toEqual([
-      { name: 'linear', source: 'orca', status: 'unreported' },
-      { name: 'postgres', source: 'orca', status: 'disabled' },
-      { name: 'notion', source: 'orca', status: 'unreported' },
-      { name: 'sentry', source: 'orca', status: 'unreported' }
+      { name: 'linear', source: 'lany', status: 'unreported' },
+      { name: 'postgres', source: 'lany', status: 'disabled' },
+      { name: 'notion', source: 'lany', status: 'unreported' },
+      { name: 'sentry', source: 'lany', status: 'unreported' }
     ])
 
     const nonDirect = await deliverHostMcpServersBesideConfig(
       { record: { sessionId: 'agy-non-direct-1' }, toolServers: async () => tools },
       'antigravity',
-      { env: { GEMINI_HOME: chatHome }, cwd: '/work/orca', directBridged: false }
+      { env: { GEMINI_HOME: chatHome }, cwd: '/work/lany', directBridged: false }
     )
     expect(nonDirect.servers.map((server) => server.name)).toEqual([])
     expect(sessionHostMcpDelivered('agy-non-direct-1')).toEqual(
@@ -661,7 +661,7 @@ describe('the MCP servers a chat launches with', () => {
     expect(orphanedBot.tools.hostMcpConfigAbsent).toBe(false)
 
     // A symlinked (including dangling) workspace `.lany` component fails closed.
-    const symlinkedWorkspace = tempDir('mcp-symlinked-orca-')
+    const symlinkedWorkspace = tempDir('mcp-symlinked-lany-')
     symlinkSync(
       join(symlinkedWorkspace, 'missing-target'),
       join(symlinkedWorkspace, '.lany'),

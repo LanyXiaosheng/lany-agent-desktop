@@ -15,26 +15,26 @@ import {
   type WorktreeProofAccess
 } from './worktree-orphan-gitdir-proof'
 
-const ORCA_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['orcaCreationSource']>>([
+const LANY_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['lanyCreationSource']>>([
   'desktop',
   'runtime',
   'cli',
   'ssh'
 ])
-const ORCA_OWNED_PROVENANCE_META_KEYS = [
-  'orcaCreatedAt',
-  'orcaCreationSource',
-  'orcaCreationWorkspaceLayout',
+const LANY_OWNED_PROVENANCE_META_KEYS = [
+  'lanyCreatedAt',
+  'lanyCreationSource',
+  'lanyCreationWorkspaceLayout',
   'automationProvenance',
   'cliProvenance',
   'orchestrationProvenance',
   'creatorProvenance',
   'botOwner'
 ] as const
-type UnregisteredOrcaCleanupMeta = Pick<
+type UnregisteredLanyCleanupMeta = Pick<
   WorktreeMeta,
-  | 'orcaCreatedAt'
-  | 'orcaCreationSource'
+  | 'lanyCreatedAt'
+  | 'lanyCreationSource'
   | 'createdAt'
   | 'createdWithAgent'
   | 'pushTarget'
@@ -158,14 +158,14 @@ export async function canSafelyRemoveOrphanedWorktreeDirectory(
   })
 }
 
-export function canCleanupUnregisteredOrcaWorktreeDirectory(args: {
-  meta: UnregisteredOrcaCleanupMeta | null | undefined
+export function canCleanupUnregisteredLanyWorktreeDirectory(args: {
+  meta: UnregisteredLanyCleanupMeta | null | undefined
 }): boolean {
-  if (hasCurrentOrcaCreationProvenance(args.meta)) {
+  if (hasCurrentLanyCreationProvenance(args.meta)) {
     return true
   }
 
-  if (hasLegacyOrcaCreationEvidence(args.meta)) {
+  if (hasLegacyLanyCreationEvidence(args.meta)) {
     return true
   }
 
@@ -173,18 +173,18 @@ export function canCleanupUnregisteredOrcaWorktreeDirectory(args: {
   return false
 }
 
-function hasCurrentOrcaCreationProvenance(
-  meta: Pick<WorktreeMeta, 'orcaCreatedAt' | 'orcaCreationSource'> | null | undefined
+function hasCurrentLanyCreationProvenance(
+  meta: Pick<WorktreeMeta, 'lanyCreatedAt' | 'lanyCreationSource'> | null | undefined
 ): boolean {
   return (
-    typeof meta?.orcaCreatedAt === 'number' &&
-    !!meta.orcaCreationSource &&
-    ORCA_CREATION_SOURCES.has(meta.orcaCreationSource)
+    typeof meta?.lanyCreatedAt === 'number' &&
+    !!meta.lanyCreationSource &&
+    LANY_CREATION_SOURCES.has(meta.lanyCreationSource)
   )
 }
 
-function hasLegacyOrcaCreationEvidence(
-  meta: UnregisteredOrcaCleanupMeta | null | undefined
+function hasLegacyLanyCreationEvidence(
+  meta: UnregisteredLanyCleanupMeta | null | undefined
 ): boolean {
   return Boolean(
     meta?.createdAt ||
@@ -196,11 +196,11 @@ function hasLegacyOrcaCreationEvidence(
   )
 }
 
-export function stripOrcaProvenanceMetaUpdates(
+export function stripLanyProvenanceMetaUpdates(
   updates: Partial<WorktreeMeta> | null | undefined
 ): Partial<WorktreeMeta> {
   const sanitized = { ...updates }
-  for (const key of ORCA_OWNED_PROVENANCE_META_KEYS) {
+  for (const key of LANY_OWNED_PROVENANCE_META_KEYS) {
     delete sanitized[key]
   }
   return sanitized

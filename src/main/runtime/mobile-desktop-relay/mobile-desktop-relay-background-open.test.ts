@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 function relayWithResolve(resolveImpl?: MobileDesktopRelayHosts['resolve']) {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-relay-background-open-'))
+  const dir = mkdtempSync(join(tmpdir(), 'lany-relay-background-open-'))
   dirs.push(dir)
   // No host: only how the link asked to prepare it matters here.
   const resolve = vi.fn<MobileDesktopRelayHosts['resolve']>(resolveImpl ?? (async () => null))

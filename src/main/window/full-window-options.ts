@@ -60,8 +60,8 @@ export function fullWindowPreloadArguments(
     formatBrowserClientHostIdArgument(getBrowserClientHostId()),
     formatWindowKeyArgument(windowKey),
     formatWindowKindArgument(kind),
-    ...(isSignInRequiredByManagedPolicy() ? ['--orca-managed-device'] : []),
-    ...(hasNativeTitleBarOverlay ? ['--orca-title-bar-overlay'] : []),
+    ...(isSignInRequiredByManagedPolicy() ? ['--lany-managed-device'] : []),
+    ...(hasNativeTitleBarOverlay ? ['--lany-title-bar-overlay'] : []),
     ...(windowMaterial === 'off' ? [] : [formatWindowMaterialArgument(windowMaterial)]),
     ...(pumpHiddenFrames ? [formatHiddenWindowFramePumpArgument()] : []),
     ...sharedPreloadWindowArguments()

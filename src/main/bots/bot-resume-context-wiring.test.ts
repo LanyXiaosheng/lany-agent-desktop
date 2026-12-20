@@ -23,7 +23,7 @@ import {
   type QueuedMessageTestRig
 } from '../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig.test-fixture'
 import { eventually } from '../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig-provider.test-fixture'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
+import { writeStructuredAgentSessionLanyNote } from '../native-chat/agent-session-wire/structured-agent-session-lany-note'
 import { subscribeTurnContextFeeds } from '../runtime/agent-session/installation/structured-agent-session-turn-context-feeds'
 import { BOT_CREATED_KICKOFF } from '../../shared/bot-created-kickoff'
 import { starterSoul } from '../../shared/bot-soul'
@@ -41,7 +41,7 @@ const SOUL_V1 = '# Pip\n\nKeep status updates to three lines.\n'
 const SOUL_V2 = '# Pip\n\nInclude the deploy SHA in every update.\n'
 const MEMORY_V1 = '- 2026-11-01 canary runs on Tuesdays\n'
 const RECENT_DIGEST = {
-  text: '[Orca: your other chats active in the last 48 h]\nchat-tango  "Release check"',
+  text: '[Lany: your other chats active in the last 48 h]\nchat-tango  "Release check"',
   key: 'digest-v1'
 }
 
@@ -168,7 +168,7 @@ async function setupWiredBotChat(options?: {
       rig!.host,
       wiredTurnContext,
       (sessionId, clientMessageId, body) =>
-        writeStructuredAgentSessionOrcaNote(rig!.host, sessionId, clientMessageId, body),
+        writeStructuredAgentSessionLanyNote(rig!.host, sessionId, clientMessageId, body),
       (sessionId, keys) =>
         void rig!.store.updateRecord(sessionId, { kind: 'bot-context-keys', keys }).catch(() => {})
     )
@@ -211,7 +211,7 @@ async function setupWiredBotChat(options?: {
       .providerEvents()
       .appendItem(
         { provider: 'claude', sessionId: THREAD, uuid: `${turnId}-open` },
-        { kind: 'turn', turnId, state: 'running', userItemId: `orca:${sendId}` },
+        { kind: 'turn', turnId, state: 'running', userItemId: `lany:${sendId}` },
         { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
     await duringTurn?.(turnId)
@@ -229,7 +229,7 @@ async function setupWiredBotChat(options?: {
         turnId,
         state: 'completed',
         outcome: 'success',
-        userItemId: `orca:${sendId}`
+        userItemId: `lany:${sendId}`
       },
       { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
@@ -281,7 +281,7 @@ async function setupWiredBotChat(options?: {
     )
   }
 
-  const restartOrca = async () => {
+  const restartLany = async () => {
     await rig!.crashRestartHostFromDisk()
     turnContext = makeTurnContext()
     wireFeeds()
@@ -300,7 +300,7 @@ async function setupWiredBotChat(options?: {
     sendAndComplete,
     deliverAndComplete,
     idleEvict,
-    restartOrca,
+    restartLany,
     writeSoul: (text: string) => writeFile(join(homeDir, 'SOUL.md'), text),
     writeMemory: (text: string) => writeFile(join(homeDir, 'MEMORY.md'), text),
     settleTurnEnd: async (expectedCount: number) => {
@@ -371,14 +371,14 @@ it('skips unchanged SOUL.md/MEMORY.md/digest across idle eviction and Lany Agent
   expect(await chat.sendAndComplete(textMsg('Steady state'))).toBe('Steady state')
 
   // Lany Agent restart from disk + resume with unchanged files: sends nothing extra.
-  await chat.restartOrca()
+  await chat.restartLany()
   expect(await chat.sendAndComplete(textMsg('After restart'))).toBe('After restart')
 })
 
 it('treats legacy sessions saved without botContextKeys as unknown and sends once without crashing', async () => {
   const chat = await setupWiredBotChat({ legacyNoKeys: true })
   await chat.sendAndComplete(textMsg('Initial turn'))
-  await chat.restartOrca()
+  await chat.restartLany()
 
   const resumed = await chat.sendAndComplete(textMsg('Legacy resume'))
   expect(resumed).toContain('Your SOUL.md was updated')
@@ -521,7 +521,7 @@ it('persists agent-authored SOUL.md and MEMORY.md edits so an external revert be
   })
 
   // Unchanged self-edited files skip resend after restart.
-  await chat.restartOrca()
+  await chat.restartLany()
   expect(await chat.sendAndComplete(textMsg('After restart unchanged'))).toBe(
     'After restart unchanged'
   )
@@ -530,7 +530,7 @@ it('persists agent-authored SOUL.md and MEMORY.md edits so an external revert be
   // Externally revert both files to v1 while Lany Agent is stopped/restarting: resume sees persisted v2 !== disk v1 and resends v1.
   await chat.writeSoul(SOUL_V1)
   await chat.writeMemory(MEMORY_V1)
-  await chat.restartOrca()
+  await chat.restartLany()
   const afterRevert = await chat.sendAndComplete(textMsg('After external revert'))
   expect(afterRevert).toContain('Your SOUL.md was updated')
   expect(afterRevert).toContain(SOUL_V1.trim())
@@ -617,7 +617,7 @@ it('does not let a delayed turn end overwrite a newer SOUL.md key after compacti
 
   // Returning disk to SOUL_V2 before restart must still deliver SOUL_V2 (agent currently holds SOUL_V3).
   await chat.writeSoul(SOUL_V2)
-  await chat.restartOrca()
+  await chat.restartLany()
   const afterRestart = await chat.sendAndComplete(textMsg('After restart'))
   expect(afterRestart).toContain('Your SOUL.md was updated')
   expect(afterRestart).toContain(SOUL_V2.trim())
@@ -649,7 +649,7 @@ it('persists only the SOUL.md content the turn wrote so a concurrent external ed
   await chat.settleTurnEnd(2)
 
   // Restart must deliver SOUL_EXTERNAL instead of treating the end-of-turn disk read as the agent's own write.
-  await chat.restartOrca()
+  await chat.restartLany()
   const resumed = await chat.sendAndComplete(textMsg('After restart'))
   expect(resumed).toContain('Your SOUL.md was updated')
   expect(resumed).toContain(SOUL_EXTERNAL.trim())

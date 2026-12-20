@@ -14,18 +14,18 @@ import {
 import './legacy-wsl-runtime-auth-finalize-script'
 
 /** Inspect's first output, before any recovery: its absence after a wsl.exe failure means no guest ran. */
-export const INSPECT_STARTED_MARKER = 'ORCA_DRAIN_INSPECT_STARTED'
+export const INSPECT_STARTED_MARKER = 'LANY_DRAIN_INSPECT_STARTED'
 
 export const INSPECT_LEGACY_AUTH_SCRIPT = `
 printf '%s\\n' '${INSPECT_STARTED_MARKER}'
 set -eu
-source_recovery_auth="$3.orca-drain-source"
-source_quarantine_auth="$3.orca-drain-live-source"
-destination_recovery_auth="$3.orca-drain-destination"
-destination_recovery_path="$3.orca-drain-destination-path"
-session_link_manifest="$3.orca-drain-session-links"
-session_commit_marker="$3.orca-drain-session-commit"
-session_stage_root="$3.orca-drain-session-stage"
+source_recovery_auth="$3.lany-drain-source"
+source_quarantine_auth="$3.lany-drain-live-source"
+destination_recovery_auth="$3.lany-drain-destination"
+destination_recovery_path="$3.lany-drain-destination-path"
+session_link_manifest="$3.lany-drain-session-links"
+session_commit_marker="$3.lany-drain-session-commit"
+session_stage_root="$3.lany-drain-session-stage"
 ${ROLLBACK_SESSION_LINKS_FUNCTION}
 ${RESOLVE_LEGACY_HOME_SCRIPT}
 source_auth="$legacy_home/auth.json"
@@ -89,14 +89,14 @@ fi
 
 export const APPLY_LEGACY_AUTH_SCRIPT = `
 set -eu
-source_recovery_auth="$3.orca-drain-source"
-source_quarantine_auth="$3.orca-drain-live-source"
-destination_recovery_auth="$3.orca-drain-destination"
-destination_recovery_path="$3.orca-drain-destination-path"
-session_link_manifest="$3.orca-drain-session-links"
-session_commit_marker="$3.orca-drain-session-commit"
-session_stage_root="$3.orca-drain-session-stage"
-session_scan_watermark="$3.orca-drain-session-watermark"
+source_recovery_auth="$3.lany-drain-source"
+source_quarantine_auth="$3.lany-drain-live-source"
+destination_recovery_auth="$3.lany-drain-destination"
+destination_recovery_path="$3.lany-drain-destination-path"
+session_link_manifest="$3.lany-drain-session-links"
+session_commit_marker="$3.lany-drain-session-commit"
+session_stage_root="$3.lany-drain-session-stage"
+session_scan_watermark="$3.lany-drain-session-watermark"
 ${ROLLBACK_SESSION_LINKS_FUNCTION}
 if [ -e "$3" ] || [ -L "$3" ]; then
   [ -f "$3" ] && [ ! -L "$3" ] || exit 46
@@ -129,15 +129,15 @@ if [ -e "$destination_recovery_auth" ] || [ -L "$destination_recovery_auth" ] ||
   ${DISCARD_DESTINATION_RECOVERY_COMMAND} || exit 46
 fi
 umask 077
-temporary_auth="$target_auth.orca-drain-$$"
-temporary_credentials="$target_home/.credentials.json.orca-drain-$$"
-temporary_previous_auth="$target_auth.orca-drain-previous-$$"
-temporary_destination_auth="$target_auth.orca-drain-destination-$$"
-temporary_source_auth="$source_auth.orca-drain-source-$$"
-temporary_destination_snapshot="$target_auth.orca-drain-snapshot-$$"
-temporary_destination_path="$3.orca-drain-destination-path-$$"
-temporary_source_snapshot="$3.orca-drain-source-$$"
-temporary_marker="$3.orca-drain-$$"
+temporary_auth="$target_auth.lany-drain-$$"
+temporary_credentials="$target_home/.credentials.json.lany-drain-$$"
+temporary_previous_auth="$target_auth.lany-drain-previous-$$"
+temporary_destination_auth="$target_auth.lany-drain-destination-$$"
+temporary_source_auth="$source_auth.lany-drain-source-$$"
+temporary_destination_snapshot="$target_auth.lany-drain-snapshot-$$"
+temporary_destination_path="$3.lany-drain-destination-path-$$"
+temporary_source_snapshot="$3.lany-drain-source-$$"
+temporary_marker="$3.lany-drain-$$"
 temporary_session_scan_watermark="$session_scan_watermark.$$"
 drain_marker="$3"
 expected_source_hash="$5"

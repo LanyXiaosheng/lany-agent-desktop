@@ -1,64 +1,64 @@
-import type { OrcadActivationLockControl } from './lanyd-activation-lock'
-import type { OrcadSnapshotVerdict } from './lanyd-activation-transaction'
-import type { OrcadCandidateProcess } from './lanyd-foreground-candidate-process'
-import { orcadStopFreedTheHost } from '../install/lanyd-remote-process-control'
+import type { LanydActivationLockControl } from './lanyd-activation-lock'
+import type { LanydSnapshotVerdict } from './lanyd-activation-transaction'
+import type { LanydCandidateProcess } from './lanyd-foreground-candidate-process'
+import { lanydStopFreedTheHost } from '../install/lanyd-remote-process-control'
 import {
-  ORCAD_LAUNCHER_FILENAME,
-  ORCAD_SERVER_ENTRY_FILENAME
+  LANYD_LAUNCHER_FILENAME,
+  LANYD_SERVER_ENTRY_FILENAME
 } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-artifacts'
-import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
+import { LANYD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-standalone-executable'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  ORCAD_PID_FILENAME,
+  LANYD_PID_FILENAME,
   POSIX_NO_SUCH_PROCESS_CASE,
   posixProcessArgsShellFunction
 } from '../install/lanyd-remote-host-support'
 import {
-  orcadLivenessProbeCommand,
-  orcadLivenessProvenExited,
-  parseOrcadLiveness
+  lanydLivenessProbeCommand,
+  lanydLivenessProvenExited,
+  parseLanydLiveness
 } from '../install/lanyd-remote-launch'
 import {
   posixSlotLivePidShellFunction,
   posixSlotServerArgsMatchShellFunction
 } from '../install/lanyd-remote-pid-marker'
 import {
-  execOrcadRemote,
+  execLanydRemote,
   withoutAbortSignal,
-  type OrcadLaunchOwnership
+  type LanydLaunchOwnership
 } from '../install/lanyd-remote-runtime-control'
 import {
-  launchOrcadSlot,
-  orcadSlotDir,
-  resolveOrcadSlotIdentity,
+  launchLanydSlot,
+  lanydSlotDir,
+  resolveLanydSlotIdentity,
   slotProvenStopped,
-  stopOrcadSlot,
-  ORCAD_SLOT_STOP_WAIT_SECONDS,
-  type OrcadSlotIdentity,
-  type OrcadSlotOptions
+  stopLanydSlot,
+  LANYD_SLOT_STOP_WAIT_SECONDS,
+  type LanydSlotIdentity,
+  type LanydSlotOptions
 } from './lanyd-recovery-slot'
 import {
-  recoverOrcadIncumbent,
-  type OrcadIncumbentRecoveryOptions
+  recoverLanydIncumbent,
+  type LanydIncumbentRecoveryOptions
 } from './lanyd-incumbent-recovery'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 
 /** A stopped incumbent this update never relaunches needs no build hash; an unreadable one must not block it (#52171). */
 export async function resolveTransactionIncumbent(
-  options: OrcadSlotOptions,
+  options: LanydSlotOptions,
   version: string,
   leaveStopped: boolean
-): Promise<OrcadSlotIdentity | { unverified: string }> {
+): Promise<LanydSlotIdentity | { unverified: string }> {
   try {
-    return await resolveOrcadSlotIdentity(options, version)
+    return await resolveLanydSlotIdentity(options, version)
   } catch (error) {
     if (isUnconfirmedSshCommandTermination(error)) {
       throw error
     }
     return leaveStopped
-      ? { version, remoteDir: orcadSlotDir(options, version), buildHash: '' }
+      ? { version, remoteDir: lanydSlotDir(options, version), buildHash: '' }
       : { unverified: errorMessage(error) }
   }
 }
@@ -69,19 +69,19 @@ const LEFT_STOPPED = (version: string): string =>
 
 /** Return null on proven exit; otherwise retain the fence when a delivered stop may still change the host. */
 export async function stopTransactionIncumbent(
-  options: OrcadSlotOptions,
-  incumbent: OrcadSlotIdentity,
-  lock: OrcadActivationLockControl,
+  options: LanydSlotOptions,
+  incumbent: LanydSlotIdentity,
+  lock: LanydActivationLockControl,
   /** Called when the stop signalled a live process: that incumbent was serving and must be relaunched on rollback. */
   onSignalled?: () => void,
   /** The candidate slot, whose runtime can read owner records if the incumbent's broke. */
   candidateDir?: string
 ): Promise<{ reason: string; stopMayBeUnderway: boolean } | null> {
-  const stopped = await stopOrcadSlot(options, incumbent.remoteDir, false)
+  const stopped = await stopLanydSlot(options, incumbent.remoteDir, false)
   if (stopped === 'stopped') {
     onSignalled?.()
   }
-  if (orcadStopFreedTheHost(stopped)) {
+  if (lanydStopFreedTheHost(stopped)) {
     return null
   }
   // No stop was sent: a slot that died before readiness (or exec) has no PID to agree with (#52171).
@@ -99,15 +99,15 @@ export async function stopTransactionIncumbent(
   return {
     reason:
       `Could not verify that lanyd ${incumbent.version} exited within ` +
-      `${ORCAD_SLOT_STOP_WAIT_SECONDS}s (${stopped}).`,
+      `${LANYD_SLOT_STOP_WAIT_SECONDS}s (${stopped}).`,
     stopMayBeUnderway
   }
 }
 
 export async function restartAfterSnapshotFailure(
-  options: OrcadSlotOptions,
-  incumbent: OrcadSlotIdentity,
-  lock: OrcadActivationLockControl,
+  options: LanydSlotOptions,
+  incumbent: LanydSlotIdentity,
+  lock: LanydActivationLockControl,
   /** The incumbent was proven not running and could not start before this update (#52171). */
   leaveStopped = false
 ): Promise<string> {
@@ -117,7 +117,7 @@ export async function restartAfterSnapshotFailure(
     return LEFT_STOPPED(incumbent.version)
   }
   try {
-    await launchOrcadSlot(withoutAbortSignal(options), incumbent)
+    await launchLanydSlot(withoutAbortSignal(options), incumbent)
     lock.recovered()
     return `lanyd ${incumbent.version} was restarted and is serving again.`
   } catch (error) {
@@ -128,21 +128,21 @@ export async function restartAfterSnapshotFailure(
 
 /** Restore changed state and incumbent only after both slots prove exit; refusal retains the fence. */
 export async function putTransactionIncumbentBack(
-  options: OrcadIncumbentRecoveryOptions,
-  lock: OrcadActivationLockControl,
+  options: LanydIncumbentRecoveryOptions,
+  lock: LanydActivationLockControl,
   input: {
     transactionStartedAt: string
     launchedVersion: string | null
-    incumbent: OrcadSlotIdentity | null
-    restoreState: OrcadSnapshotVerdict | null
-    launchedFromState?: OrcadSnapshotVerdict | null
-    candidateProcess?: OrcadCandidateProcess
+    incumbent: LanydSlotIdentity | null
+    restoreState: LanydSnapshotVerdict | null
+    launchedFromState?: LanydSnapshotVerdict | null
+    candidateProcess?: LanydCandidateProcess
   },
   /** False when the caller saw only its own child exit: the slots are then probed again. */
   slotsProvenExited = true
 ): Promise<string | null> {
   try {
-    const recovery = await recoverOrcadIncumbent(withoutAbortSignal(options), {
+    const recovery = await recoverLanydIncumbent(withoutAbortSignal(options), {
       ...input,
       slotsProvenExited
     })
@@ -160,19 +160,19 @@ export async function putTransactionIncumbentBack(
 
 /** Stop the rejected candidate before safely restoring incumbent state. */
 export async function restoreAfterRejectedCandidate(
-  options: OrcadSlotOptions,
-  lock: OrcadActivationLockControl,
+  options: LanydSlotOptions,
+  lock: LanydActivationLockControl,
   input: {
     launchedDir: string
     launchedVersion: string
     transactionStartedAt: string
-    incumbent: OrcadSlotIdentity | null
-    restoreState: OrcadSnapshotVerdict | null
-    launchedFromState?: OrcadSnapshotVerdict | null
+    incumbent: LanydSlotIdentity | null
+    restoreState: LanydSnapshotVerdict | null
+    launchedFromState?: LanydSnapshotVerdict | null
     /** See restartAfterSnapshotFailure: restore state, but do not relaunch an unstartable incumbent. */
     leaveIncumbentStopped?: boolean
     /** Distinguishes whether this attempt spawned, reused, or was blocked before spawning. */
-    launchOwnership?: OrcadLaunchOwnership
+    launchOwnership?: LanydLaunchOwnership
     /** Spawned POSIX PID so rejection cleanup never stops a later launch in the same slot. */
     launchSpawnedPid?: number | null
   }
@@ -187,42 +187,42 @@ export async function restoreAfterRejectedCandidate(
     )
   }
   const blockedProbeCommand = isWindowsRemoteHost(options.host)
-    ? orcadLivenessProbeCommand(options.host, launchedDir)
+    ? lanydLivenessProbeCommand(options.host, launchedDir)
     : (() => {
         const lockDir = quotePosixShell(
           joinRemotePath(options.host, launchedDir, '.lanyd-launch.lock.d')
         )
         const launcher = quotePosixShell(
-          joinRemotePath(options.host, launchedDir, ORCAD_LAUNCHER_FILENAME)
+          joinRemotePath(options.host, launchedDir, LANYD_LAUNCHER_FILENAME)
         )
         const server = quotePosixShell(
-          joinRemotePath(options.host, launchedDir, ORCAD_SERVER_ENTRY_FILENAME)
+          joinRemotePath(options.host, launchedDir, LANYD_SERVER_ENTRY_FILENAME)
         )
         const standalone = quotePosixShell(
-          joinRemotePath(options.host, launchedDir, ORCAD_STANDALONE_POSIX_EXECUTABLE)
+          joinRemotePath(options.host, launchedDir, LANYD_STANDALONE_POSIX_EXECUTABLE)
         )
         const pidFile = quotePosixShell(
-          joinRemotePath(options.host, launchedDir, ORCAD_PID_FILENAME)
+          joinRemotePath(options.host, launchedDir, LANYD_PID_FILENAME)
         )
         const slotDir = quotePosixShell(launchedDir)
         // Require a UID-scoped slot-wide scan (safe under hidepid=1, without a self-matching subshell) plus PID marker check.
         return (
           `if [ -e ${lockDir} ]; then echo UNKNOWN; exit 0; fi; ` +
-          `orcad_ldir=${slotDir}; orcad_pid=${pidFile}; orcad_launcher=${launcher}; orcad_server=${server}; orcad_standalone=${standalone}; orcad_legacy_rt=${quotePosixShell(options.nodePath ?? '')}; ` +
+          `lanyd_ldir=${slotDir}; lanyd_pid=${pidFile}; lanyd_launcher=${launcher}; lanyd_server=${server}; lanyd_standalone=${standalone}; lanyd_legacy_rt=${quotePosixShell(options.nodePath ?? '')}; ` +
           `${posixProcessArgsShellFunction()} ` +
-          `orcad_pid_state() { orcad_pe=$(LC_ALL=C kill -0 "$1" 2>&1) || { case "$orcad_pe" in ${POSIX_NO_SUCH_PROCESS_CASE}) return 1;; *) return 2;; esac; }; orcad_st=$(ps -o stat= -p "$1" 2>/dev/null) && [ -n "$orcad_st" ] || orcad_st=$(cat "/proc/$1/stat" 2>/dev/null) && orcad_st=\${orcad_st##*") "}; case "$orcad_st" in Z*) return 1;; esac; return 0; }; ` +
+          `lanyd_pid_state() { lanyd_pe=$(LC_ALL=C kill -0 "$1" 2>&1) || { case "$lanyd_pe" in ${POSIX_NO_SUCH_PROCESS_CASE}) return 1;; *) return 2;; esac; }; lanyd_st=$(ps -o stat= -p "$1" 2>/dev/null) && [ -n "$lanyd_st" ] || lanyd_st=$(cat "/proc/$1/stat" 2>/dev/null) && lanyd_st=\${lanyd_st##*") "}; case "$lanyd_st" in Z*) return 1;; esac; return 0; }; ` +
           `${posixSlotServerArgsMatchShellFunction()} ${posixSlotLivePidShellFunction()} ` +
-          'orcad_slot_live_pid; case $? in 1) ;; 0) echo LIVE; exit 0 ;; *) echo UNKNOWN; exit 0 ;; esac; ' +
-          'orcad_bp=$(cat "$orcad_pid" 2>/dev/null); ' +
-          'case "$orcad_bp" in "" | 0* | *[!0-9]* ) echo DEAD ;; * ) ' +
-          'orcad_pid_state "$orcad_bp"; case $? in 1) echo DEAD ;; 0) orcad_ma=$(orcad_args "$orcad_bp") && { orcad_matches_args "$orcad_ma" && echo LIVE || echo DEAD; } || echo UNKNOWN ;; *) echo UNKNOWN ;; esac ;; esac; ' +
+          'lanyd_slot_live_pid; case $? in 1) ;; 0) echo LIVE; exit 0 ;; *) echo UNKNOWN; exit 0 ;; esac; ' +
+          'lanyd_bp=$(cat "$lanyd_pid" 2>/dev/null); ' +
+          'case "$lanyd_bp" in "" | 0* | *[!0-9]* ) echo DEAD ;; * ) ' +
+          'lanyd_pid_state "$lanyd_bp"; case $? in 1) echo DEAD ;; 0) lanyd_ma=$(lanyd_args "$lanyd_bp") && { lanyd_matches_args "$lanyd_ma" && echo LIVE || echo DEAD; } || echo UNKNOWN ;; *) echo UNKNOWN ;; esac ;; esac; ' +
           `if [ -e ${lockDir} ]; then echo UNKNOWN; fi`
         )
       })()
   const blockedSlotCleared = async (): Promise<string> => {
     const cleanOptions = withoutAbortSignal(options)
-    const liveness = parseOrcadLiveness(await execOrcadRemote(cleanOptions, blockedProbeCommand))
-    if (!orcadLivenessProvenExited(liveness)) {
+    const liveness = parseLanydLiveness(await execLanydRemote(cleanOptions, blockedProbeCommand))
+    if (!lanydLivenessProvenExited(liveness)) {
       return liveness.toLowerCase()
     }
     const fallbackDirs = input.incumbent ? [input.incumbent.remoteDir] : []
@@ -230,17 +230,17 @@ export async function restoreAfterRejectedCandidate(
     if (!cleared) {
       return 'data-root-held'
     }
-    const finalLiveness = parseOrcadLiveness(
-      await execOrcadRemote(cleanOptions, blockedProbeCommand)
+    const finalLiveness = parseLanydLiveness(
+      await execLanydRemote(cleanOptions, blockedProbeCommand)
     )
-    return orcadLivenessProvenExited(finalLiveness) ? 'already-exited' : finalLiveness.toLowerCase()
+    return lanydLivenessProvenExited(finalLiveness) ? 'already-exited' : finalLiveness.toLowerCase()
   }
   const canStopVerifiedCandidate =
     launchOwnership === 'launched' &&
     (isWindowsRemoteHost(options.host) || launchSpawnedPid != null)
   const rawStopped = !canStopVerifiedCandidate
     ? await blockedSlotCleared().catch((error: unknown) => `unverifiable: ${errorMessage(error)}`)
-    : await stopOrcadSlot(
+    : await stopLanydSlot(
         withoutAbortSignal(options),
         launchedDir,
         true,

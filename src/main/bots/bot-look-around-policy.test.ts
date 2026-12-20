@@ -25,7 +25,7 @@ const BASH: readonly (readonly [string, string])[] = [
   ['gh pr view 12 || gh pr list', ALLOW],
   ['gh pr checks 12 2>&1 && gh run list --limit 5 2>/dev/null', ALLOW],
   ["gh pr list --search 'a;b && c || d'", ALLOW],
-  ['"${ORCA_CLI_COMMAND:-orca}" bot list && "${ORCA_CLI_COMMAND:-orca}" bot chats', ALLOW],
+  ['"${LANY_CLI_COMMAND:-lany}" bot list && "${LANY_CLI_COMMAND:-lany}" bot chats', ALLOW],
   ["/bin/zsh -lc 'git status && git log -3 2>&1'", ALLOW],
   ["/bin/sh -c 'git status'", ALLOW],
   ["/opt/homebrew/bin/bash -lc 'git log -3'", ALLOW],
@@ -42,11 +42,11 @@ const BASH: readonly (readonly [string, string])[] = [
   ["/usr/bin/zsh -lc 'git status; rm x'", '"rm x" isn\'t a read'],
   // Codex joins argv with shlex: a script with a ' is double-quoted, or split into runs.
   [`/bin/zsh -lc "lany bot suggest --title 'Follow up' --why 'Needs review' --ask 'Do it'"`, ALLOW],
-  [`/bin/zsh -lc '"\${ORCA_CLI_COMMAND:-orca}" bot suggest --title '"'A b' --why 'c d'"`, ALLOW],
+  [`/bin/zsh -lc '"\${LANY_CLI_COMMAND:-lany}" bot suggest --title '"'A b' --why 'c d'"`, ALLOW],
   [`/bin/zsh -lc 'gh pr list --search '"'"'a b'"'"''`, ALLOW],
   [`/bin/zsh -lc 'gh pr list --search '\\''a b'"'"' --json '"'"'c, d'\\'`, ALLOW],
   [
-    `/bin/zsh -lc '"\${ORCA_CLI_COMMAND:-orca}" bot suggest --title '"'A b' && \\""'\${ORCA_CLI_COMMAND:-orca}" bot list'`,
+    `/bin/zsh -lc '"\${LANY_CLI_COMMAND:-lany}" bot suggest --title '"'A b' && \\""'\${LANY_CLI_COMMAND:-lany}" bot list'`,
     ALLOW
   ],
   [`/bin/zsh -lc "lany bot suggest --title 'Ship it"'!'"' --why 'a\\\\b'"`, ALLOW],
@@ -228,18 +228,18 @@ describe('lookAroundToolDecision', () => {
     expect(answer.decision === 'deny' && answer.reason).toContain('the WebFetch tool')
   })
 
-  it('refuses global server selector flags on orca commands without echoing values', () => {
+  it('refuses global server selector flags on lany commands without echoing values', () => {
     for (const [command, flag, secret] of [
       ['lany bot list --pairing-code secret-token', '--pairing-code', 'secret-token'],
       ['lany bot suggest --title x --pairing-code=secret-token', '--pairing-code', 'secret-token'],
       // A real pairing code is a URL whose `?` fails the plain-word check before any flag is read.
-      ['lany bot list --pairing-code orca://pair?code=c2VjcmV0', '--pairing-code', 'c2VjcmV0'],
-      ['lany bot list --pairing-code=orca://pair?code=c2VjcmV0', '--pairing-code', 'c2VjcmV0'],
+      ['lany bot list --pairing-code lany://pair?code=c2VjcmV0', '--pairing-code', 'c2VjcmV0'],
+      ['lany bot list --pairing-code=lany://pair?code=c2VjcmV0', '--pairing-code', 'c2VjcmV0'],
       ['lany worktree ps --environment other-server', '--environment', 'other-server'],
       ['git status && lany bot list --pairing-code=secret-token', '--pairing-code', 'secret-token'],
       ['git status && lany bot list --pairing-code secret-token', '--pairing-code', 'secret-token'],
       [
-        'git status; lany bot list --pairing-code orca://pair?code=c2VjcmV0',
+        'git status; lany bot list --pairing-code lany://pair?code=c2VjcmV0',
         '--pairing-code',
         'c2VjcmV0'
       ],

@@ -119,7 +119,7 @@ export function nativeChatLinkActions(
               sourceTabId: context.sourceTabId,
               sourceOwner: routing.sourceOwner
             },
-            'orca',
+            'lany',
             true
           )
       },

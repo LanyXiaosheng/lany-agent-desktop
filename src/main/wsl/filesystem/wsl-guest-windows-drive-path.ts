@@ -10,7 +10,7 @@ import {
 
 const WINDOWS_DRIVE_MOUNT_TYPES = new Set(['drvfs', '9p', 'virtiofs'])
 
-import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import { LANYD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 
 let cachedGuestMounts: readonly string[] | null = null
 
@@ -48,16 +48,16 @@ export async function isWslGuestProcessAsync(
   )
 }
 
-export function isWslHostOrcadProcess(
+export function isWslHostLanydProcess(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
   interopRegistered?: () => boolean
 ): boolean {
-  return env[ORCAD_WSL_HOST_ENV] === '1' && isWslGuestProcess(env, platform, interopRegistered)
+  return env[LANYD_WSL_HOST_ENV] === '1' && isWslGuestProcess(env, platform, interopRegistered)
 }
 
-export async function isWslHostOrcadProcessAsync(): Promise<boolean> {
-  return process.env[ORCAD_WSL_HOST_ENV] === '1' && (await isWslGuestProcessAsync())
+export async function isWslHostLanydProcessAsync(): Promise<boolean> {
+  return process.env[LANYD_WSL_HOST_ENV] === '1' && (await isWslGuestProcessAsync())
 }
 
 /** Decode /proc/mounts octal escapes, including whitespace and backslashes. */
@@ -99,7 +99,7 @@ export function readGuestWindowsDriveMounts(): readonly string[] {
     return cachedGuestMounts
   }
   let mounts: string[] = []
-  if (isWslHostOrcadProcess()) {
+  if (isWslHostLanydProcess()) {
     try {
       mounts = parseWindowsDriveMountPoints(readFileSync('/proc/mounts', 'utf8'))
     } catch {
@@ -115,7 +115,7 @@ export async function readGuestWindowsDriveMountsAsync(): Promise<readonly strin
     return cachedGuestMounts
   }
   let mounts: string[] = []
-  if (await isWslHostOrcadProcessAsync()) {
+  if (await isWslHostLanydProcessAsync()) {
     try {
       mounts = parseWindowsDriveMountPoints(await readFile('/proc/mounts', 'utf8'))
     } catch {

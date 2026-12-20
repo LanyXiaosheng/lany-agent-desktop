@@ -17,17 +17,17 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { createLocalOrcadHostTransport } from './lanyd-local-host-transport'
+import { createLocalLanydHostTransport } from './lanyd-local-host-transport'
 import {
-  ORCAD_SSH_AUTH_SOCK_MAX_BYTES,
-  orcadLaunchSshAuthSockParts,
-  orcadPrepareLaunchSshAuthSockCommand,
-  orcadRefreshSshAuthSockCommand,
-  orcadSshAuthSockFilename,
+  LANYD_SSH_AUTH_SOCK_MAX_BYTES,
+  lanydLaunchSshAuthSockParts,
+  lanydPrepareLaunchSshAuthSockCommand,
+  lanydRefreshSshAuthSockCommand,
+  lanydSshAuthSockFilename,
   parsePreparedLaunchSshAuthSock,
-  refreshManagedOrcadSshAuthSock
+  refreshManagedLanydSshAuthSock
 } from './lanyd-ssh-auth-sock'
-import type { OrcadHostTransport } from './lanyd-host-transport'
+import type { LanydHostTransport } from './lanyd-host-transport'
 
 const execFileAsync = promisify(execFile)
 const LINUX_HOST = getRemoteHostPlatform('linux-x64')
@@ -80,8 +80,8 @@ function startSshAgent(sockPath: string): { kill: () => void } {
 function createRealShellTransport(state: {
   forwarding: boolean
   sshAuthSock: string
-}): OrcadHostTransport {
-  const base = createLocalOrcadHostTransport({
+}): LanydHostTransport {
+  const base = createLocalLanydHostTransport({
     target: { kind: 'local', id: 'auth-sock-test', label: 'auth-sock-test' }
   })
   const withEnv = (command: string): string =>
@@ -102,7 +102,7 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
     }
     const dir = mkdtempSync('/tmp/oas-')
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }))
-    const userDataDir = join(dir, 'x'.repeat(50), 'y'.repeat(50), 'orca-data')
+    const userDataDir = join(dir, 'x'.repeat(50), 'y'.repeat(50), 'lany-data')
     const sock1 = join(dir, 's1.sock')
     const sock2 = join(dir, 's2.sock')
     const sock3 = join(dir, 's3.sock')
@@ -111,12 +111,12 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
     startSshAgent(sock3)
 
     function runPreparedLaunch(ownerId: string, env: NodeJS.ProcessEnv): string {
-      const prepareCmd = orcadPrepareLaunchSshAuthSockCommand(LINUX_HOST, userDataDir, {
+      const prepareCmd = lanydPrepareLaunchSshAuthSockCommand(LINUX_HOST, userDataDir, {
         ownerId
       })!
       const prepareOut = execFileSync('/bin/sh', ['-c', prepareCmd], { env, encoding: 'utf8' })
       const prepared = parsePreparedLaunchSshAuthSock(prepareOut, userDataDir)
-      const parts = orcadLaunchSshAuthSockParts(prepared)
+      const parts = lanydLaunchSshAuthSockParts(prepared)
       const snippet = [...parts.sync, ...parts.exportEnv, 'printf "%s" "$SSH_AUTH_SOCK"'].join(' ')
       return execFileSync('/bin/sh', ['-c', snippet], { env, encoding: 'utf8' })
         .trim()
@@ -129,7 +129,7 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
       XDG_RUNTIME_DIR: join(dir, 'rt-a'),
       SSH_AUTH_SOCK: sock1
     })
-    const activePointer = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir).replace(/\.sock$/, '.active')}`
+    const activePointer = `/tmp/lany-ssh-${process.getuid?.()}/${lanydSshAuthSockFilename(userDataDir).replace(/\.sock$/, '.active')}`
     cleanups.push(() => {
       rmSync(launchedSock, { force: true })
       rmSync(`${launchedSock}.owner`, { force: true })
@@ -137,10 +137,10 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
       rmSync(activePointer, { force: true })
     })
     expect(launchedSock).toBe(
-      `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
+      `/tmp/lany-ssh-${process.getuid?.()}/${lanydSshAuthSockFilename(userDataDir)}`
     )
     expect(Buffer.byteLength(launchedSock, 'utf8')).toBeLessThanOrEqual(
-      ORCAD_SSH_AUTH_SOCK_MAX_BYTES
+      LANYD_SSH_AUTH_SOCK_MAX_BYTES
     )
     expect(readlinkSync(launchedSock)).toBe(sock1)
 
@@ -150,7 +150,7 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
     )
 
     // Another client must NOT hijack client-a's live agent.
-    const refreshClientB = orcadRefreshSshAuthSockCommand(LINUX_HOST, userDataDir, {
+    const refreshClientB = lanydRefreshSshAuthSockCommand(LINUX_HOST, userDataDir, {
       ownerId: 'client-b'
     })!
     execFileSync('/bin/sh', ['-c', refreshClientB], {
@@ -159,7 +159,7 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
     expect(readlinkSync(launchedSock)).toBe(sock1)
 
     // The same client (client-a) overlapping-reconnecting replaces its own live binding immediately.
-    const refreshClientA = orcadRefreshSshAuthSockCommand(LINUX_HOST, userDataDir, {
+    const refreshClientA = lanydRefreshSshAuthSockCommand(LINUX_HOST, userDataDir, {
       ownerId: 'client-a'
     })!
     execFileSync('/bin/sh', ['-c', refreshClientA], {
@@ -202,7 +202,7 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
 
     // Non-persistent or non-forwarded SSH sessions skip preparation so SSH_AUTH_SOCK stays untouched (unset or host-managed).
     expect(
-      orcadPrepareLaunchSshAuthSockCommand(LINUX_HOST, userDataDir, {
+      lanydPrepareLaunchSshAuthSockCommand(LINUX_HOST, userDataDir, {
         ownerId: 'client-c',
         persistentForwarding: false
       })
@@ -224,7 +224,7 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
     expect(readlinkSync(launchedSock)).toBe(sock3)
 
     // When client-b later reconnects with forwarding enabled, a fresh refresh heals client-b's active incarnation.
-    const refreshClientB2 = orcadRefreshSshAuthSockCommand(LINUX_HOST, userDataDir, {
+    const refreshClientB2 = lanydRefreshSshAuthSockCommand(LINUX_HOST, userDataDir, {
       ownerId: 'client-b'
     })!
     execFileSync('/bin/sh', ['-c', refreshClientB2], {
@@ -234,12 +234,12 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
 
     // A symlink pointing to a directory at the refresh destination is rejected instead of moving a temp link inside it.
     const dirDestUd = join(dir, 'dir-dest-ud')
-    const dirDestLink = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(dirDestUd)}`
+    const dirDestLink = `/tmp/lany-ssh-${process.getuid?.()}/${lanydSshAuthSockFilename(dirDestUd)}`
     const targetDir = join(dir, 'target-dir')
     mkdirSync(targetDir, { recursive: true })
     symlinkSync(targetDir, dirDestLink)
     cleanups.push(() => rmSync(dirDestLink, { force: true }))
-    const dirRefreshCmd = orcadRefreshSshAuthSockCommand(LINUX_HOST, dirDestUd)!
+    const dirRefreshCmd = lanydRefreshSshAuthSockCommand(LINUX_HOST, dirDestUd)!
     execFileSync('/bin/sh', ['-c', dirRefreshCmd], {
       env: { ...process.env, SSH_AUTH_SOCK: sock3 }
     })
@@ -247,10 +247,10 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
 
     // Pre-existing regular file at the refresh destination is never overwritten or deleted.
     const fileDestUd = join(dir, 'file-dest-ud')
-    const fileDestPath = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(fileDestUd)}`
+    const fileDestPath = `/tmp/lany-ssh-${process.getuid?.()}/${lanydSshAuthSockFilename(fileDestUd)}`
     writeFileSync(fileDestPath, 'keep-me')
     cleanups.push(() => rmSync(fileDestPath, { force: true }))
-    const fileRefreshCmd = orcadRefreshSshAuthSockCommand(LINUX_HOST, fileDestUd)!
+    const fileRefreshCmd = lanydRefreshSshAuthSockCommand(LINUX_HOST, fileDestUd)!
     execFileSync('/bin/sh', ['-c', fileRefreshCmd], {
       env: { ...process.env, SSH_AUTH_SOCK: sock3 }
     })
@@ -258,7 +258,7 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
   })
 
   it('refreshes the shared symlink only on persistent forwarding transports and heals dead sockets', async () => {
-    expect(orcadRefreshSshAuthSockCommand(WIN_HOST, 'C:\\Users\\test\\.lany')).toBeNull()
+    expect(lanydRefreshSshAuthSockCommand(WIN_HOST, 'C:\\Users\\test\\.lany')).toBeNull()
     if (process.platform === 'win32') {
       return
     }
@@ -269,7 +269,7 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
     const sock2 = join(dir, 's2.sock')
     const stopSock1 = await listenUnixSocket(sock1)
     await listenUnixSocket(sock2)
-    const link = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
+    const link = `/tmp/lany-ssh-${process.getuid?.()}/${lanydSshAuthSockFilename(userDataDir)}`
     cleanups.push(() => {
       rmSync(link, { force: true })
       rmSync(`${link}.owner`, { force: true })
@@ -279,28 +279,28 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
     const connection = createRealShellTransport(state)
 
     // Non-persistent transport skips refresh entirely.
-    await refreshManagedOrcadSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
+    await refreshManagedLanydSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
     expect(() => lstatSync(link)).toThrow()
 
     // Persistent transport points the symlink to sock1.
     state.forwarding = true
-    await refreshManagedOrcadSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
+    await refreshManagedLanydSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
     expect(readlinkSync(link)).toBe(sock1)
 
     // Empty SSH_AUTH_SOCK leaves the existing symlink intact.
     state.sshAuthSock = ''
-    await refreshManagedOrcadSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
+    await refreshManagedLanydSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
     expect(readlinkSync(link)).toBe(sock1)
 
     // Once sock1 dies, the next refresh immediately heals the symlink to sock2.
     await stopSock1()
     state.sshAuthSock = sock2
-    await refreshManagedOrcadSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
+    await refreshManagedLanydSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
     expect(readlinkSync(link)).toBe(sock2)
 
     // Distinct SSH targets in the same process get distinct owner IDs, and a deferred target takes over once the prior owner dies.
     const competingUd = join(dir, 'competing-ud')
-    const competingLink = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(competingUd)}`
+    const competingLink = `/tmp/lany-ssh-${process.getuid?.()}/${lanydSshAuthSockFilename(competingUd)}`
     cleanups.push(() => {
       rmSync(competingLink, { force: true })
       rmSync(`${competingLink}.owner`, { force: true })
@@ -309,15 +309,15 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
     const bSock = join(dir, 'tb.sock')
     const agentA = startSshAgent(aSock)
     startSshAgent(bSock)
-    const connA: OrcadHostTransport = {
+    const connA: LanydHostTransport = {
       ...createRealShellTransport({ forwarding: true, sshAuthSock: aSock }),
       getTarget: () => ({ kind: 'local', id: 'target-a', label: 'target-a' })
     }
-    const connB: OrcadHostTransport = {
+    const connB: LanydHostTransport = {
       ...createRealShellTransport({ forwarding: true, sshAuthSock: bSock }),
       getTarget: () => ({ kind: 'local', id: 'target-b', label: 'target-b' })
     }
-    await refreshManagedOrcadSshAuthSock({
+    await refreshManagedLanydSshAuthSock({
       connection: connA,
       host: LINUX_HOST,
       userDataDir: competingUd
@@ -326,7 +326,7 @@ describe('lanyd-ssh-auth-sock (#47388)', () => {
 
     const takeoverController = new AbortController()
     cleanups.push(() => takeoverController.abort())
-    await refreshManagedOrcadSshAuthSock({
+    await refreshManagedLanydSshAuthSock({
       connection: connB,
       host: LINUX_HOST,
       userDataDir: competingUd,

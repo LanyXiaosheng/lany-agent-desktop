@@ -10,13 +10,13 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
   let cliEntry = ''
 
   beforeAll(() => {
-    root = mkdtempSync(path.join(tmpdir(), 'orca-cli-dev-launcher-'))
+    root = mkdtempSync(path.join(tmpdir(), 'lany-cli-dev-launcher-'))
     const cliDir = path.join(root, 'out', 'cli')
     mkdirSync(cliDir, { recursive: true })
     cliEntry = path.join(cliDir, 'index.js')
     writeFileSync(
       cliEntry,
-      'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCA_USER_DATA_PATH, cliCommand: process.env.ORCA_CLI_COMMAND, devInvocation: process.env.ORCA_DEV_CLI_INVOCATION }))'
+      'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.LANY_USER_DATA_PATH, cliCommand: process.env.LANY_CLI_COMMAND, devInvocation: process.env.LANY_DEV_CLI_INVOCATION }))'
     )
   })
 
@@ -26,7 +26,7 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
     }
   })
 
-  it('pins distinct absolute ORCA_CLI_COMMAND paths and ORCA_DEV_CLI_INVOCATION=1 in lany-dev and orca, keeping $ literal', async () => {
+  it('pins distinct absolute LANY_CLI_COMMAND paths and LANY_DEV_CLI_INVOCATION=1 in lany-dev and lany, keeping $ literal', async () => {
     const marker = path.join(root, 'dev-launcher-injected')
     const userDataPath = path.join(root, `profile $EXPANDED $(touch ${marker}) it's`)
 
@@ -52,7 +52,7 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
         env: {
           PATH: `${path.dirname(process.execPath)}${path.delimiter}/usr/bin${path.delimiter}/bin`,
           EXPANDED: 'SHOULD_NOT_EXPAND',
-          ORCA_CLI_COMMAND: '/Applications/Lany Agent.app/Contents/Resources/bin/lany'
+          LANY_CLI_COMMAND: '/Applications/Lany Agent.app/Contents/Resources/bin/lany'
         },
         encoding: 'utf8'
       })
@@ -68,17 +68,17 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
   })
 
   it('leaves lanyd branches (node, bun-compiled, bun-aot) of buildUnixCliLauncher untouched', () => {
-    const launcherPath = '/tmp/orca-profile/cli/bin/lany'
+    const launcherPath = '/tmp/lany-profile/cli/bin/lany'
     for (const runtime of ['node', 'bun-compiled', 'bun-aot'] as const) {
       const script = buildUnixCliLauncher(
         '/usr/local/bin/node',
-        '/opt/orca/cli/index.js',
-        '/tmp/orca-profile',
+        '/opt/lany/cli/index.js',
+        '/tmp/lany-profile',
         runtime,
         launcherPath
       )
-      expect(script).not.toContain('ORCA_CLI_COMMAND')
-      expect(script).not.toContain('ORCA_DEV_CLI_INVOCATION')
+      expect(script).not.toContain('LANY_CLI_COMMAND')
+      expect(script).not.toContain('LANY_DEV_CLI_INVOCATION')
     }
   })
 })

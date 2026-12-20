@@ -118,7 +118,7 @@ export function botRequestSenderName(
 
 const senderOf = botRequestSenderName
 
-/** 'Slack message from "Carol" in "#orca"', from the host's record of the event; names are quoted
+/** 'Slack message from "Carol" in "#lany"', from the host's record of the event; names are quoted
  *  so one never reads as the view's own words. */
 export function botRequestOriginLabel(origin: AutomationTriggeredBy): string {
   const names: Partial<Record<string, string>> = AUTOMATION_EVENT_SOURCE_NAMES
@@ -131,7 +131,7 @@ export function botRequestOriginLabel(origin: AutomationTriggeredBy): string {
 }
 
 function postCommandOf(link: string): string {
-  const command = slackThreadPostCommand(link, 'orca')
+  const command = slackThreadPostCommand(link, 'lany')
   return command ? ` (${command})` : ''
 }
 

@@ -21,7 +21,7 @@ function isRpcParams(value: unknown): value is RpcParams {
 function createClientMock(
   responder: (method: string, params?: RpcParams) => unknown
 ): RuntimeClient {
-  const client = new RuntimeClient('/mock/orca', undefined, null, null)
+  const client = new RuntimeClient('/mock/lany', undefined, null, null)
   vi.spyOn(client, 'call').mockImplementation(async (method, params) => ({
     id: 'req-1',
     ok: true,
@@ -53,34 +53,34 @@ describe('parseLinearCustomViewInput', () => {
       viewIdOrSlug: 'release-blocking-issues-b2d9e46c90d1'
     })
     expect(
-      parseLinearCustomViewInput(`https://linear.app/stably/view/${VIEW_UUID}?noRedirect=1`)
+      parseLinearCustomViewInput(`https://linear.app/lany/view/${VIEW_UUID}?noRedirect=1`)
     ).toEqual({
       viewIdOrSlug: VIEW_UUID,
-      organizationUrlKey: 'stably'
+      organizationUrlKey: 'lany'
     })
     expect(
       parseLinearCustomViewInput(
-        'https://linear.app/stably/view/release-blocking-issues-b2d9e46c90d1/issues'
+        'https://linear.app/lany/view/release-blocking-issues-b2d9e46c90d1/issues'
       )
     ).toEqual({
       viewIdOrSlug: 'release-blocking-issues-b2d9e46c90d1',
-      organizationUrlKey: 'stably'
+      organizationUrlKey: 'lany'
     })
     expect(
-      parseLinearCustomViewInput(`https://linear.app/stably/team/STA/view/${VIEW_UUID}/projects`)
+      parseLinearCustomViewInput(`https://linear.app/lany/team/STA/view/${VIEW_UUID}/projects`)
     ).toEqual({
       viewIdOrSlug: VIEW_UUID,
-      organizationUrlKey: 'stably'
+      organizationUrlKey: 'lany'
     })
   })
 
   it('rejects non-linear hosts, issue URLs, credentials, and non-http protocols', () => {
     expect(parseLinearCustomViewInput('')).toBeNull()
-    expect(parseLinearCustomViewInput(`https://evil.com/stably/view/${VIEW_UUID}`)).toBeNull()
-    expect(parseLinearCustomViewInput('https://linear.app/stably/issue/STA-1')).toBeNull()
-    expect(parseLinearCustomViewInput(`file://linear.app/stably/view/${VIEW_UUID}`)).toBeNull()
+    expect(parseLinearCustomViewInput(`https://evil.com/lany/view/${VIEW_UUID}`)).toBeNull()
+    expect(parseLinearCustomViewInput('https://linear.app/lany/issue/STA-1')).toBeNull()
+    expect(parseLinearCustomViewInput(`file://linear.app/lany/view/${VIEW_UUID}`)).toBeNull()
     expect(
-      parseLinearCustomViewInput(`https://user:pass@linear.app/stably/view/${VIEW_UUID}`)
+      parseLinearCustomViewInput(`https://user:pass@linear.app/lany/view/${VIEW_UUID}`)
     ).toBeNull()
   })
 })
@@ -98,7 +98,7 @@ describe('LINEAR_VIEW_HANDLERS', () => {
               id: 'ws-1',
               organizationId: 'org-1',
               organizationName: 'Stably',
-              organizationUrlKey: 'stably',
+              organizationUrlKey: 'lany',
               displayName: 'neil',
               email: null
             }
@@ -211,10 +211,10 @@ describe('LINEAR_VIEW_HANDLERS', () => {
               email: null
             },
             {
-              id: 'ws-stably',
+              id: 'ws-lany',
               organizationId: 'org-1',
               organizationName: 'Stably',
-              organizationUrlKey: 'stably',
+              organizationUrlKey: 'lany',
               displayName: 'neil',
               email: null
             }
@@ -225,7 +225,7 @@ describe('LINEAR_VIEW_HANDLERS', () => {
         expect(params).toEqual({
           viewId: VIEW_UUID,
           limit: 50,
-          workspaceId: 'ws-stably'
+          workspaceId: 'ws-lany'
         })
         return {
           items: [
@@ -233,7 +233,7 @@ describe('LINEAR_VIEW_HANDLERS', () => {
               id: 'issue-1',
               identifier: 'STA-1',
               title: 'Fix custom views',
-              url: 'https://linear.app/stably/issue/STA-1',
+              url: 'https://linear.app/lany/issue/STA-1',
               state: { name: 'Todo', type: 'unstarted', color: '#ccc' },
               team: { id: 't1', name: 'Stably', key: 'STA' },
               labels: [],
@@ -251,7 +251,7 @@ describe('LINEAR_VIEW_HANDLERS', () => {
     try {
       await LINEAR_VIEW_HANDLERS['linear view issues']({
         flags: new Map<string, string | boolean>([
-          ['id', `https://linear.app/stably/view/${VIEW_UUID}`],
+          ['id', `https://linear.app/lany/view/${VIEW_UUID}`],
           ['limit', '50']
         ]),
         client,
@@ -260,7 +260,7 @@ describe('LINEAR_VIEW_HANDLERS', () => {
       })
       const printed = JSON.parse(String(log.mock.calls[0]?.[0] ?? ''))
       expect(printed.result.viewId).toBe(VIEW_UUID)
-      expect(printed.result.workspaceId).toBe('ws-stably')
+      expect(printed.result.workspaceId).toBe('ws-lany')
       expect(printed.result.issues[0].priorityLabel).toBe('urgent')
     } finally {
       log.mockRestore()
@@ -293,7 +293,7 @@ describe('LINEAR_VIEW_HANDLERS', () => {
     try {
       await LINEAR_VIEW_HANDLERS['linear view show']({
         flags: new Map<string, string | boolean>([
-          ['id', 'https://linear.app/stably/view/Release-Blocking-Issues-b2d9e46c90d1']
+          ['id', 'https://linear.app/lany/view/Release-Blocking-Issues-b2d9e46c90d1']
         ]),
         client,
         cwd: '/tmp',
@@ -561,7 +561,7 @@ describe('linear view formatters', () => {
         id: VIEW_UUID,
         name: 'Release Scan',
         model: 'issue',
-        url: `https://linear.app/stably/view/${VIEW_UUID}`,
+        url: `https://linear.app/lany/view/${VIEW_UUID}`,
         team: { id: 't', key: 'STA' },
         shared: true
       }

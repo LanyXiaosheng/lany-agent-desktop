@@ -1,29 +1,29 @@
 /** Reclaim this desktop's exited-holder lock early only with unchanged token/instance and three quiet heartbeats (BUG-23). sshd can outlive the desktop: fence takeover also requires an absent mutation lock, holds it during the steal, and makes admitted mutations recheck ownership. */
 import {
-  ORCAD_FENCE_OWNER_FILENAME,
-  posixOrcadFenceOwnedTest
+  LANYD_FENCE_OWNER_FILENAME,
+  posixLanydFenceOwnedTest
 } from './lanyd-activation-fence-scope'
 import {
-  forgetHeldOrcadFence,
-  orcadFenceTokensHeldByExitedProcesses
+  forgetHeldLanydFence,
+  lanydFenceTokensHeldByExitedProcesses
 } from './lanyd-held-fence-tokens'
 import {
   eligibleAbandonedInstallLockTokens,
   forgetAbandonedInstallLock,
   getAbandonedInstallLockRevision
 } from './lanyd-abandoned-install-locks'
-import { readBoundedOrcadRemoteRecord } from '../install/lanyd-remote-record-file'
+import { readBoundedLanydRemoteRecord } from '../install/lanyd-remote-record-file'
 import {
-  execOrcadRemote,
-  type OrcadRemoteExecTarget
+  execLanydRemote,
+  type LanydRemoteExecTarget
 } from '../install/lanyd-remote-runtime-control'
 import {
-  installOrcadWindowsHostScript,
-  orcadWindowsHostOpCommand
+  installLanydWindowsHostScript,
+  lanydWindowsHostOpCommand
 } from '../install/lanyd-remote-windows-node'
 import {
-  ORCAD_EXITED_OWN_LOCK_QUIET_SECONDS,
-  ORCAD_STATE_MUTATION_LOCK_DIRNAME
+  LANYD_EXITED_OWN_LOCK_QUIET_SECONDS,
+  LANYD_STATE_MUTATION_LOCK_DIRNAME
 } from '../host-state/lanyd-state-snapshot-members'
 import { CMD_EXE_COMMAND_LINE_MAX_CHARS } from '../../providers/shell-launch/windows/shell-args'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
@@ -36,13 +36,13 @@ const MAX_WINDOWS_CANDIDATES = 16
 type ExitedOwnLockScope = { baseDir: string; guardsStateMutation: boolean }
 
 export function exitedOwnLockProof(
-  target: OrcadRemoteExecTarget,
+  target: LanydRemoteExecTarget,
   scope: ExitedOwnLockScope
 ): InstallLockExitedOwnerProof {
   return {
     find: async (lockDir) => {
       const abandoned = scope.guardsStateMutation ? [] : eligibleAbandonedInstallLockTokens()
-      const exited = orcadFenceTokensHeldByExitedProcesses()
+      const exited = lanydFenceTokensHeldByExitedProcesses()
       if (abandoned.length === 0 && exited.length === 0) {
         return null
       }
@@ -66,10 +66,10 @@ export function exitedOwnLockProof(
       }
     },
     reclaimed: (token) => {
-      forgetHeldOrcadFence(token)
+      forgetHeldLanydFence(token)
       forgetAbandonedInstallLock(token)
     },
-    quietSeconds: ORCAD_EXITED_OWN_LOCK_QUIET_SECONDS,
+    quietSeconds: LANYD_EXITED_OWN_LOCK_QUIET_SECONDS,
     mutationLock: mutationLockOf(target, scope) ?? undefined,
     ...(!scope.guardsStateMutation ? { abandonedRevision: getAbandonedInstallLockRevision } : {})
   }
@@ -79,7 +79,7 @@ type ExitedOwnLockMatch = { token: string; quietSeconds?: number }
 
 /** Return an exited local holder's token (or in-process abandoned install lock) only while the lock still names it; null leaves normal stale-lock arbitration. */
 export async function findExitedOwnLockToken(
-  target: OrcadRemoteExecTarget,
+  target: LanydRemoteExecTarget,
   lockDir: string,
   scope: ExitedOwnLockScope
 ): Promise<string | null> {
@@ -87,22 +87,22 @@ export async function findExitedOwnLockToken(
   return found === null ? null : typeof found === 'string' ? found : found.token
 }
 
-function mutationLockOf(target: OrcadRemoteExecTarget, scope: ExitedOwnLockScope): string | null {
+function mutationLockOf(target: LanydRemoteExecTarget, scope: ExitedOwnLockScope): string | null {
   return scope.guardsStateMutation
-    ? joinRemotePath(target.host, scope.baseDir, ORCAD_STATE_MUTATION_LOCK_DIRNAME)
+    ? joinRemotePath(target.host, scope.baseDir, LANYD_STATE_MUTATION_LOCK_DIRNAME)
     : null
 }
 
 async function findOnPosix(
-  target: OrcadRemoteExecTarget,
+  target: LanydRemoteExecTarget,
   lockDir: string,
   scope: ExitedOwnLockScope,
   exited: string[],
   abandoned: string[]
 ): Promise<ExitedOwnLockMatch | null> {
-  const owner = await readBoundedOrcadRemoteRecord(
+  const owner = await readBoundedLanydRemoteRecord(
     target,
-    joinRemotePath(target.host, lockDir, ORCAD_FENCE_OWNER_FILENAME),
+    joinRemotePath(target.host, lockDir, LANYD_FENCE_OWNER_FILENAME),
     64
   )
   const token = owner.state === 'present' ? owner.raw.trim() : ''
@@ -111,7 +111,7 @@ async function findOnPosix(
   }
   if (abandoned.includes(token)) {
     const command = exitedOwnLockCheckCommand({ lockDir, token }, null, false)
-    return (await execOrcadRemote(target, command)).trim() === 'EXITED_OWNER'
+    return (await execLanydRemote(target, command)).trim() === 'EXITED_OWNER'
       ? { token, quietSeconds: -1 }
       : null
   }
@@ -119,17 +119,17 @@ async function findOnPosix(
     return null
   }
   const command = exitedOwnLockCheckCommand({ lockDir, token }, mutationLockOf(target, scope), true)
-  return (await execOrcadRemote(target, command)).trim() === 'EXITED_OWNER' ? { token } : null
+  return (await execLanydRemote(target, command)).trim() === 'EXITED_OWNER' ? { token } : null
 }
 
 /** Read ownership in the host script so one node.exe invocation returns the proven token. */
 async function findOnWindows(
-  target: OrcadRemoteExecTarget,
+  target: LanydRemoteExecTarget,
   lockDir: string,
   scope: ExitedOwnLockScope,
   exited: string[]
 ): Promise<string | null> {
-  const command = orcadWindowsHostOpCommand(target.host, scope.baseDir, 'fence-exited-owner', [
+  const command = lanydWindowsHostOpCommand(target.host, scope.baseDir, 'fence-exited-owner', [
     lockDir,
     scope.guardsStateMutation ? '1' : '0',
     ...exited
@@ -138,8 +138,8 @@ async function findOnWindows(
   if (command.length > CMD_EXE_COMMAND_LINE_MAX_CHARS) {
     return null
   }
-  await installOrcadWindowsHostScript(target, scope.baseDir)
-  const output = await execOrcadRemote(target, command)
+  await installLanydWindowsHostScript(target, scope.baseDir)
+  const output = await execLanydRemote(target, command)
   const match = /^EXITED_OWNER (\S+)$/u.exec(output.trim().split(/\r?\n/u).at(-1) ?? '')
   return match ? match[1] : null
 }
@@ -150,11 +150,11 @@ function exitedOwnLockCheckCommand(
   requireQuietWindow: boolean
 ): string {
   const quiet = (path: string): string =>
-    `[ -n "$(find ${path} -maxdepth 0 -mmin +${ORCAD_EXITED_OWN_LOCK_QUIET_SECONDS / 60} 2>/dev/null)" ]`
+    `[ -n "$(find ${path} -maxdepth 0 -mmin +${LANYD_EXITED_OWN_LOCK_QUIET_SECONDS / 60} 2>/dev/null)" ]`
   return [
     requireQuietWindow
-      ? `${posixOrcadFenceOwnedTest(lock)} && ${quiet(quotePosixShell(lock.lockDir))} || exit 0;`
-      : `${posixOrcadFenceOwnedTest(lock)} || exit 0;`,
+      ? `${posixLanydFenceOwnedTest(lock)} && ${quiet(quotePosixShell(lock.lockDir))} || exit 0;`
+      : `${posixLanydFenceOwnedTest(lock)} || exit 0;`,
     ...(mutationLock
       ? [
           // Refuse any mutation lock, matching the steal's absent-lock requirement.

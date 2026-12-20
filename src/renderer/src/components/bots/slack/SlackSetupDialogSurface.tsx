@@ -7,7 +7,7 @@ import { focusOpenedBrowserLink } from '@/lib/browser/navigation/browser-link-fo
 import type { BrowserOpenResult } from '@/lib/browser/navigation/browser-link-destination'
 import { botSlackApps, type Bot } from '../../../../../shared/bot-types'
 import { ConnectorSetupDialog, useSetupStepAside } from '../connector-setup-surface'
-import { OrcaCloudSignInGate, orcaCloudSignInReason } from '../lany-cloud-sign-in'
+import { LanyCloudSignInGate, lanyCloudSignInReason } from '../lany-cloud-sign-in'
 import type { SlackBrowserHandoff, SlackConfigTokenForm } from './SlackConfigTokenForm'
 import { forgetOpenedSlackPages } from './slack-opened-pages'
 
@@ -123,10 +123,10 @@ export function SlackSetupDialogSurface({
       waiting
     >
       {tokenPageOpen ? null : (
-        <OrcaCloudSignInGate
+        <LanyCloudSignInGate
           hostId={bot.hostId}
           title={title}
-          reason={orcaCloudSignInReason('slack')}
+          reason={lanyCloudSignInReason('slack')}
           onCancel={close}
         >
           <Flow
@@ -138,7 +138,7 @@ export function SlackSetupDialogSurface({
             tokenBrowser={tokenBrowser}
             forgetTokenDraft={() => setTokenDraft(undefined)}
           />
-        </OrcaCloudSignInGate>
+        </LanyCloudSignInGate>
       )}
     </ConnectorSetupDialog>
   )

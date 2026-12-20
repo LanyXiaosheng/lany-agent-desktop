@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { OrcaUninstallPlan } from '../../shared/uninstall/lany-uninstall-types'
+import type { LanyUninstallPlan } from '../../shared/uninstall/lany-uninstall-types'
 import { isDeferredAdmissionFenced } from '../daemon/providers/lifecycle/daemon-provider-lazy-fences'
 import {
   isDeferredDaemonInitPending,
@@ -7,7 +7,7 @@ import {
 } from '../daemon/providers/lifecycle/daemon-provider-lazy-init'
 import { isHostUninstallFenced } from '../startup/quit/host-shutdown-state'
 import {
-  commitOrcaUninstall,
+  commitLanyUninstall,
   prepareUninstallQuit,
   previewUninstall,
   runConfirmedTerminalStep,
@@ -17,11 +17,11 @@ import {
 
 const identity = {
   installKind: 'unknown',
-  otherOrcaBuildName: null,
+  otherLanyBuildName: null,
   appPath: null,
   removeAppCommand: null
 } as const
-const empty: OrcaUninstallPlan = {
+const empty: LanyUninstallPlan = {
   ...identity,
   agents: [],
   hosts: [],
@@ -62,7 +62,7 @@ it('releases the fence for a new daemon and fences deferred startup before idle 
     expect(isDeferredAdmissionFenced()).toBe(true)
     return ['first-launch']
   }
-  const result = await commitOrcaUninstall(idle, host, () => {})
+  const result = await commitLanyUninstall(idle, host, () => {})
   expect(result.status).toBe('reconfirm')
   expect(result.preview.plan.terminalDaemon?.state).toBe('present')
   expect(result.preview.targets).toEqual(['first-launch'])
@@ -75,7 +75,7 @@ it('releases the fence for a new daemon and fences deferred startup before idle 
   host.stopTerminalDaemon = async () => {
     fencedAtCleanup = isHostUninstallFenced() && !isDeferredDaemonInitPending(false)
   }
-  const confirmed = await commitOrcaUninstall(idle, host, () => {})
+  const confirmed = await commitLanyUninstall(idle, host, () => {})
   expect(confirmed.status).toBe('committed')
   expect(confirmed.preview.plan.terminalDaemon).toBeNull()
   expect(fencedAtCleanup).toBe(true)
@@ -95,7 +95,7 @@ it('preserves completed steps when an idle launchd job fails to boot out', async
     planId: 'idle',
     hosts: [{ hostId: 'ssh', label: 'ssh', connected: true, state: 'present', detail: null }]
   })
-  const failed = await commitOrcaUninstall(approved, host, () => {})
+  const failed = await commitLanyUninstall(approved, host, () => {})
   expect(failed.status).toBe('committed')
   expect(failed.preview.plan).toMatchObject({
     planId: 'idle',
@@ -116,7 +116,7 @@ it('blocks quit after daemon exit until the stopped launchd job is released', as
     throw new Error('Bootout failed')
   }
   const approved = await previewUninstall(host, empty)
-  const failed = await commitOrcaUninstall(approved, host, () => {})
+  const failed = await commitLanyUninstall(approved, host, () => {})
   const blocked = await prepareUninstallQuit(failed.preview, host)
   expect(blocked.preview.plan.terminalDaemon).toMatchObject({
     state: 'error',
@@ -138,7 +138,7 @@ it('keeps the confirmed daemon retryable until shutdown succeeds and it is no lo
   const approved = await previewUninstall(host, empty)
   host.listTerminalDaemonTargets = async () =>
     live ? [JSON.stringify([false, 1, 42, 1, 'confirmed', 'boot:1'])] : []
-  const failed = await commitOrcaUninstall(approved, host, () => {})
+  const failed = await commitLanyUninstall(approved, host, () => {})
   expect(failed.preview.plan.terminalDaemon).toMatchObject({
     state: 'error',
     detail: 'Shutdown refused'
@@ -176,7 +176,7 @@ it('keeps the confirmed daemon retryable until shutdown succeeds and it is no lo
 
 it('keeps completed cleanup during repeated unverified probes until a new target needs approval', async () => {
   const host = daemonHost()
-  const completed: OrcaUninstallPlan = {
+  const completed: LanyUninstallPlan = {
     ...empty,
     planId: 'done',
     hookScripts: { location: '~/hooks', state: 'removed', detail: null }

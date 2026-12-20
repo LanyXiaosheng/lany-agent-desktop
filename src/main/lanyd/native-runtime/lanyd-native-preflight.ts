@@ -1,6 +1,6 @@
 import process from 'node:process'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
-import type { OrcadNativePreflightReport } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-native-preflight-report'
+import type { LanydNativePreflightReport } from '../../../shared/remote-runtime/lanyd-distribution/lanyd-native-preflight-report'
 import {
   probeRustPtyHostReadiness,
   type RustPtyHostReadiness
@@ -13,7 +13,7 @@ import {
   probeLocalBuildToolchainHints,
   type NodePtyPreconditionVerdict
 } from './node-pty-precondition'
-import { ORCAD_EXIT_CONFIGURATION } from '../serve-startup/lanyd-configuration-exit'
+import { LANYD_EXIT_CONFIGURATION } from '../serve-startup/lanyd-configuration-exit'
 
 const RUST_PTY_HOST_UNANSWERED =
   'the bundled lany-terminal-host readiness probe did not finish in time, so nothing was established'
@@ -33,12 +33,12 @@ type NativePreflightHooks = {
 }
 
 /** Abort proven load failures before native require; inconclusive probes may still boot. */
-export function runOrcadNativePreflight(hooks: NativePreflightHooks = {}): boolean {
-  return runOrcadNativePreflightVerdict(hooks) !== 'blocked'
+export function runLanydNativePreflight(hooks: NativePreflightHooks = {}): boolean {
+  return runLanydNativePreflightVerdict(hooks) !== 'blocked'
 }
 
-/** As runOrcadNativePreflight, reporting the verdict: only an 'ok' may qualify the slot. */
-export function runOrcadNativePreflightVerdict(
+/** As runLanydNativePreflight, reporting the verdict: only an 'ok' may qualify the slot. */
+export function runLanydNativePreflightVerdict(
   hooks: NativePreflightHooks = {}
 ): NodePtyPreconditionVerdict['status'] {
   if (hooks.qualified) {
@@ -60,7 +60,7 @@ export function runOrcadNativePreflightVerdict(
       detail: 'rust_pty_host_unavailable'
     })
     fail('lanyd: rust_pty_host_unavailable — bundled lany-terminal-host failed its readiness probe')
-    exit(ORCAD_EXIT_CONFIGURATION)
+    exit(LANYD_EXIT_CONFIGURATION)
     return 'blocked'
   }
   const check = hooks.check ?? checkNodePtyPrecondition
@@ -83,7 +83,7 @@ export function runOrcadNativePreflightVerdict(
   if (verdict.status === 'blocked') {
     const hints = (hooks.toolchainHints ?? probeLocalBuildToolchainHints)(verdict.abi.platform)
     fail(`lanyd: ${formatNodePtyPreconditionReport(verdict, message, hints)}`)
-    exit(ORCAD_EXIT_CONFIGURATION)
+    exit(LANYD_EXIT_CONFIGURATION)
     return 'blocked'
   }
 
@@ -101,26 +101,26 @@ type NativePreflightReportDeps = {
 }
 
 /** Actively probes Rust PTY host readiness before reporting ok; falls back to node-pty only on Node. */
-export async function evaluateOrcadNativePreflightReport(
+export async function evaluateLanydNativePreflightReport(
   deps: NativePreflightReportDeps = {}
-): Promise<OrcadNativePreflightReport> {
+): Promise<LanydNativePreflightReport> {
   const rustPtyHost = await (deps.probeRustPtyHost ?? probeRustPtyHostReadiness)()
   if (rustPtyHost === 'ready') {
-    return { type: 'orcad_native_preflight', status: 'ok', reason: null }
+    return { type: 'lanyd_native_preflight', status: 'ok', reason: null }
   }
   if ((deps.isBunStandalone ?? isBunStandaloneRuntime)()) {
     if (rustPtyHost === 'unanswered') {
-      return { type: 'orcad_native_preflight', status: 'unverifiable', reason: 'unknown' }
+      return { type: 'lanyd_native_preflight', status: 'unverifiable', reason: 'unknown' }
     }
     return {
-      type: 'orcad_native_preflight',
+      type: 'lanyd_native_preflight',
       status: 'blocked',
       reason: 'rust_pty_host_unavailable'
     }
   }
   const verdict = await (deps.checkNodePty ?? checkNodePtyPrecondition)()
   return {
-    type: 'orcad_native_preflight',
+    type: 'lanyd_native_preflight',
     status: verdict.status,
     reason: verdict.reason ?? null
   }

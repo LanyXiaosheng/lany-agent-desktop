@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type {
-  OldOrcaChatsDeletion,
-  OldOrcaChatsPreview
+  OldLanyChatsDeletion,
+  OldLanyChatsPreview
 } from '../../../../shared/workspace-cleanup/old-lany-chats'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { agentSessionRecordLastUsedAt } from '../../../runtime/agent-session/records/agent-session-record-forget'
@@ -23,11 +23,11 @@ const OLD_CHATS_PREVIEW_CACHE_MS = 10 * 60_000
 const OLD_CHATS_PREVIEW_TIMEOUT_MS = 60_000
 
 type RetainedOldChatsPreview = {
-  result: OldOrcaChatsPreview
-  chats: OldOrcaChatSelection
+  result: OldLanyChatsPreview
+  chats: OldLanyChatSelection
 }
 
-async function previewDeletedWorkspaceOrcaChats(
+async function previewDeletedWorkspaceLanyChats(
   store: RuntimeStore,
   signal: AbortSignal
 ): Promise<AgentSessionRecord[]> {
@@ -46,11 +46,11 @@ async function previewDeletedWorkspaceOrcaChats(
   return [...groups.values()].flatMap(({ chats }) => chats)
 }
 
-export class OldOrcaChats {
-  private enablingOrcaChatCleanup = false
+export class OldLanyChats {
+  private enablingLanyChatCleanup = false
   private enabledParts: ReadonlySet<string> = new Set()
   private oldChatsPreview: RetainedOldChatsPreview | null = null
-  private measuringOldChats: Promise<OldOrcaChatsPreview | null> | null = null
+  private measuringOldChats: Promise<OldLanyChatsPreview | null> | null = null
 
   constructor(
     private readonly store: RuntimeStore,
@@ -68,33 +68,33 @@ export class OldOrcaChats {
 
   hasNewEnabledParts(): boolean {
     // The confirmation already owns the Lany Agent backfill, including when its durable write notifies.
-    const previous = this.enablingOrcaChatCleanup
-      ? new Set([...this.enabledParts, 'orca-chats'])
+    const previous = this.enablingLanyChatCleanup
+      ? new Set([...this.enabledParts, 'lany-chats'])
       : this.enabledParts
     this.rememberEnabledParts()
     return hasNewCleanupEntry(this.enabledParts, previous)
   }
 
-  async preview(): Promise<OldOrcaChatsPreview | null> {
-    if (this.signal.aborted || this.store.getSettings().deleteOrcaChatsWithWorkspace) {
+  async preview(): Promise<OldLanyChatsPreview | null> {
+    if (this.signal.aborted || this.store.getSettings().deleteLanyChatsWithWorkspace) {
       return null
     }
     if (this.oldChatsPreview && Date.now() < this.oldChatsPreview.result.expiresAt) {
       return this.oldChatsPreview.result
     }
-    this.measuringOldChats ??= this.measureOldOrcaChats().finally(() => {
+    this.measuringOldChats ??= this.measureOldLanyChats().finally(() => {
       this.measuringOldChats = null
     })
     return this.measuringOldChats
   }
 
-  private async measureOldOrcaChats(): Promise<OldOrcaChatsPreview | null> {
+  private async measureOldLanyChats(): Promise<OldLanyChatsPreview | null> {
     const host = getStructuredAgentSessionHost()
     if (!host || host.deps.store.readOnly) {
       return null
     }
     const signal = AbortSignal.any([this.signal, AbortSignal.timeout(OLD_CHATS_PREVIEW_TIMEOUT_MS)])
-    const records = await previewDeletedWorkspaceOrcaChats(this.store, signal)
+    const records = await previewDeletedWorkspaceLanyChats(this.store, signal)
     if (records.length === 0) {
       return null
     }
@@ -102,7 +102,7 @@ export class OldOrcaChats {
       records.map((chat) => chat.sessionId),
       signal
     )
-    if (signal.aborted || this.store.getSettings().deleteOrcaChatsWithWorkspace) {
+    if (signal.aborted || this.store.getSettings().deleteLanyChatsWithWorkspace) {
       return null
     }
     let bytes = 0
@@ -122,37 +122,37 @@ export class OldOrcaChats {
     return result
   }
 
-  async delete(previewId: string, replyBy: number): Promise<OldOrcaChatsDeletion> {
+  async delete(previewId: string, replyBy: number): Promise<OldLanyChatsDeletion> {
     const preview = this.oldChatsPreview
     if (preview?.result.previewId !== previewId || Date.now() >= preview.result.expiresAt) {
       return { status: 'expired' }
     }
     this.oldChatsPreview = null
     const { store } = this
-    return this.chatHistory.deleteOrcaChats(preview.chats, replyBy, async () => {
+    return this.chatHistory.deleteLanyChats(preview.chats, replyBy, async () => {
       if (!store.updateSettingsAndFlush) {
         throw new Error('Durable settings are unavailable')
       }
-      this.enablingOrcaChatCleanup = true
+      this.enablingLanyChatCleanup = true
       try {
         await store.updateSettingsAndFlush(
-          { deleteOrcaChatsWithWorkspace: true },
+          { deleteLanyChatsWithWorkspace: true },
           { notifyListeners: true }
         )
       } finally {
-        this.enablingOrcaChatCleanup = false
+        this.enablingLanyChatCleanup = false
         this.rememberEnabledParts()
       }
     })
   }
 }
 
-export type OldOrcaChatSelection = ReadonlyMap<string, { bytes: number; lastUsedAt: number }>
+export type OldLanyChatSelection = ReadonlyMap<string, { bytes: number; lastUsedAt: number }>
 
-export async function deleteOldOrcaChats(
+export async function deleteOldLanyChats(
   store: RuntimeStore,
   signal: AbortSignal,
-  selected: OldOrcaChatSelection,
+  selected: OldLanyChatSelection,
   replyBy: number,
   turnOn: () => Promise<void>,
   runSweep: (
@@ -160,7 +160,7 @@ export async function deleteOldOrcaChats(
     options: ChatHistorySweepOptions
   ) => Promise<ChatHistorySweepParts>,
   budgetMs: number
-): Promise<OldOrcaChatsDeletion> {
+): Promise<OldLanyChatsDeletion> {
   if (signal.aborted || Date.now() >= replyBy) {
     return { status: 'failed' }
   }
@@ -189,7 +189,7 @@ export async function deleteOldOrcaChats(
   try {
     swept = await runSweep(ids, {
       budgetEndsAt: started + budgetMs,
-      orcaChatDeletion: {
+      lanyChatDeletion: {
         started: (sessionId) => pending.add(sessionId),
         settled: (sessionId, committed) => {
           const wasPending = pending.delete(sessionId)
@@ -207,7 +207,7 @@ export async function deleteOldOrcaChats(
   reportChatHistoryCleanupRun({
     trigger: 'settings',
     outcome: !swept ? 'failed' : (swept.telemetry?.outcome ?? 'completed'),
-    orcaChatsOn: store.getSettings().deleteOrcaChatsWithWorkspace === true,
+    lanyChatsOn: store.getSettings().deleteLanyChatsWithWorkspace === true,
     transcriptsOn: store.getSettings().deleteAgentTranscriptsWithWorkspace === true,
     telemetry: swept?.telemetry,
     elapsedMs: performance.now() - started

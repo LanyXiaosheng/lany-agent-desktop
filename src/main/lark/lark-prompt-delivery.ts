@@ -25,7 +25,7 @@ export async function postLarkPromptCard(
     return null
   }
   // Outside a DM a Lany Agent-raised prompt shows neither its text nor its option labels.
-  if (prompt.raisedBy === 'orca' && target.isGroup) {
+  if (prompt.raisedBy === 'lany' && target.isGroup) {
     await deliverLarkMessage(
       client,
       target,

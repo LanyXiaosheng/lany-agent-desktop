@@ -1,8 +1,8 @@
 import type { WebhookHostService } from '../../../webhooks/webhook-host-service'
-import { OrcaRuntimeWithOrchestrationDatabaseBinding } from './orchestration-database-binding'
-import { orcaSignInServer } from '../../../bots/lany-sign-in-server'
+import { LanyRuntimeWithOrchestrationDatabaseBinding } from './orchestration-database-binding'
+import { lanySignInServer } from '../../../bots/lany-sign-in-server'
 
-export abstract class OrcaRuntimeWithWebhookOperations extends OrcaRuntimeWithOrchestrationDatabaseBinding {
+export abstract class LanyRuntimeWithWebhookOperations extends LanyRuntimeWithOrchestrationDatabaseBinding {
   private webhooks: WebhookHostService | null = null
   /** A serve or lanyd host (session-window-graph.ts), whose signed-out copy names it. */
   abstract servesWithoutWindow: () => boolean
@@ -16,6 +16,6 @@ export abstract class OrcaRuntimeWithWebhookOperations extends OrcaRuntimeWithOr
     this.webhooks = webhooks
     this.automation.webhooks.set(webhooks)
     // A headless server's signed-out save refusal names it and how it signs in.
-    this.automation.webhooks.signInServer = () => orcaSignInServer(this)
+    this.automation.webhooks.signInServer = () => lanySignInServer(this)
   }
 }

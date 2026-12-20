@@ -1,10 +1,10 @@
 import { resolve } from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
-import type { OrcaInternalChildName } from '../../../../src/shared/runtime/lanyd-internal-child'
+import type { LanyInternalChildName } from '../../../../src/shared/runtime/lanyd-internal-child'
 
-export async function dispatchOrcadInternalMainChild(
-  childName: Exclude<OrcaInternalChildName, 'cli'>,
+export async function dispatchLanydInternalMainChild(
+  childName: Exclude<LanyInternalChildName, 'cli'>,
   remainingArgs: readonly string[]
 ): Promise<void> {
   // Normalize argv so each child entry sees the standard `[execPath, entryName, ...args]` layout.
@@ -34,7 +34,7 @@ export async function dispatchOrcadInternalMainChild(
     case 'run-script': {
       const scriptPath = remainingArgs[0]
       if (!scriptPath) {
-        process.stderr.write('Missing script path for --orca-internal-child run-script\n')
+        process.stderr.write('Missing script path for --lany-internal-child run-script\n')
         process.exit(1)
       }
       const resolvedPath = resolve(scriptPath)
@@ -43,23 +43,23 @@ export async function dispatchOrcadInternalMainChild(
       break
     }
     case 'stdio-bridge': {
-      const { runOrcadInternalStdioBridge } = await import('./lanyd-internal-remote-probes')
-      runOrcadInternalStdioBridge(remainingArgs[0])
+      const { runLanydInternalStdioBridge } = await import('./lanyd-internal-remote-probes')
+      runLanydInternalStdioBridge(remainingArgs[0])
       break
     }
     case 'read-readiness-pid': {
-      const { runOrcadInternalReadReadinessPid } = await import('./lanyd-internal-remote-probes')
-      runOrcadInternalReadReadinessPid(remainingArgs[0])
+      const { runLanydInternalReadReadinessPid } = await import('./lanyd-internal-remote-probes')
+      runLanydInternalReadReadinessPid(remainingArgs[0])
       break
     }
     case 'owner-admission': {
-      const { runOrcadInternalOwnerAdmission } = await import('./lanyd-internal-remote-probes')
-      runOrcadInternalOwnerAdmission(remainingArgs[0])
+      const { runLanydInternalOwnerAdmission } = await import('./lanyd-internal-remote-probes')
+      runLanydInternalOwnerAdmission(remainingArgs[0])
       break
     }
     case 'cross-ns-socket-probe': {
-      const { runOrcadInternalCrossNsSocketProbe } = await import('./lanyd-internal-cross-ns-probe')
-      runOrcadInternalCrossNsSocketProbe(remainingArgs[0], remainingArgs[1], remainingArgs[2])
+      const { runLanydInternalCrossNsSocketProbe } = await import('./lanyd-internal-cross-ns-probe')
+      runLanydInternalCrossNsSocketProbe(remainingArgs[0], remainingArgs[1], remainingArgs[2])
       break
     }
   }

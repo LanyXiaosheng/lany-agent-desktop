@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { OrchestrationDb } from '../../db/orchestration-db'
-import { OrcaRuntimeService } from '../../../lany-runtime'
+import { LanyRuntimeService } from '../../../lany-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
 import { getDefaultWorkspaceSession } from '../../../../../shared/lany-profiles/constants'
 import type { RuntimeNotifier } from '../../../client/events/runtime-notifier-contract'
@@ -31,7 +31,7 @@ it.each([100, 1_000])(
       ...getDefaultWorkspaceSession(),
       sleepingAgentSessionsByPaneKey: { [paneKey]: record }
     }
-    const runtime = new OrcaRuntimeService(
+    const runtime = new LanyRuntimeService(
       partialRuntimeStore({
         getWorkspaceSession: () => session,
         getWorkspaceSessionHostIds: () => ['local']

@@ -1,10 +1,10 @@
 import { addAbortListener } from 'node:events'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { spawnProcess } from '@orca/process-host'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
+import { spawnProcess } from '@lany/process-host'
+import { windowsSystem32Binary } from '@lany/process-host/windows-system-binary'
 import { buildPosixStdoutFence } from '../../../shared/shell/launch/posix-stdout-fence'
 import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
-import type { OrcadRemoteContext } from '../../managed-server/install/lanyd-remote-context'
+import type { LanydRemoteContext } from '../../managed-server/install/lanyd-remote-context'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {
   listConfirmedRunningWslDistros,
@@ -14,7 +14,7 @@ import { WSL_PROBE_TIMEOUT_MS } from './wsl-exe-process'
 import { resolveWslInteropSpawnCwdAsync } from './wsl-interop-spawn-directory'
 
 const LOOPBACK_HOSTS = new Set(['localhost', '::1', '[::1]'])
-const HOLD_READY = 'ORCA_WSL_SSH_UPGRADE_READY'
+const HOLD_READY = 'LANY_WSL_SSH_UPGRADE_READY'
 const HOLD_SCRIPT = [
   '[ "$(cat /proc/sys/kernel/random/boot_id)" = "$1" ] || exit 1',
   '[ "$(readlink /proc/self/ns/pid)" = "$2" ] || exit 1',
@@ -32,7 +32,7 @@ export function isLoopbackSshHost(host: string): boolean {
 
 /** Best effort: only the caller's abort fails the update; any other hold failure falls back to no hold. */
 export async function holdWslForSshUpgrade(
-  context: OrcadRemoteContext,
+  context: LanydRemoteContext,
   signal?: AbortSignal
 ): Promise<WslSshUpgradeHold | null> {
   try {
@@ -45,7 +45,7 @@ export async function holdWslForSshUpgrade(
 }
 
 async function tryHoldWslForSshUpgrade(
-  { target, connection, host }: OrcadRemoteContext,
+  { target, connection, host }: LanydRemoteContext,
   signal?: AbortSignal
 ): Promise<WslSshUpgradeHold | null> {
   if (
@@ -106,7 +106,7 @@ export async function startWslSshUpgradeHold(
     '/bin/sh',
     '-c',
     HOLD_SCRIPT,
-    'orca-ssh-upgrade',
+    'lany-ssh-upgrade',
     boot,
     namespace
   ])

@@ -7,11 +7,11 @@ import {
 } from '../../../../shared/automations/history/automation-run'
 import type { Automation } from '../../../../shared/automations/automation-definition'
 import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
-import { serializeOrcadMigrationValue } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { serializeLanydMigrationValue } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import { reseedOffZoneNextRuns } from '../../scheduling-automations/automation-zone-reseed'
 import { selectNewRows } from '../catalog-commit/lanyd-catalog-row-identity'
 
-export type PreparedOrcadMigrationAutomationState = {
+export type PreparedLanydMigrationAutomationState = {
   incomingAutomations: Automation[]
   incomingRuns: AutomationRun[]
   newAutomations: Automation[]
@@ -23,16 +23,16 @@ function sameAutomationConfiguration(current: Automation, incoming: Automation):
   const { nextRunAt: _current, ...currentConfiguration } = current
   const { nextRunAt: _incoming, ...incomingConfiguration } = incoming
   return (
-    serializeOrcadMigrationValue(currentConfiguration) ===
-    serializeOrcadMigrationValue(incomingConfiguration)
+    serializeLanydMigrationValue(currentConfiguration) ===
+    serializeLanydMigrationValue(incomingConfiguration)
   )
 }
 
-export function prepareOrcadMigrationAutomationState(
+export function prepareLanydMigrationAutomationState(
   automations: readonly Automation[] | undefined,
   runs: readonly AutomationRun[] | undefined,
   state: PersistedState
-): PreparedOrcadMigrationAutomationState {
+): PreparedLanydMigrationAutomationState {
   const incomingAutomations = (automations ?? []).map((entry) =>
     structuredClone(automationCanonicalDefinition(entry))
   )
@@ -60,8 +60,8 @@ export function prepareOrcadMigrationAutomationState(
   return { incomingAutomations, incomingRuns, newAutomations, newRuns }
 }
 
-export function applyPreparedOrcadMigrationAutomationState(
-  prepared: PreparedOrcadMigrationAutomationState,
+export function applyPreparedLanydMigrationAutomationState(
+  prepared: PreparedLanydMigrationAutomationState,
   state: PersistedState
 ): void {
   if (prepared.newAutomations.length > 0) {
@@ -83,7 +83,7 @@ function assertRunOwnersExist(
   ])
   for (const run of incomingRuns) {
     if (!automationIds.has(run.automationId)) {
-      throw new Error(`orcad_migration_dormant_automation_run_owner_missing:${run.id}`)
+      throw new Error(`lanyd_migration_dormant_automation_run_owner_missing:${run.id}`)
     }
   }
 }
@@ -100,7 +100,7 @@ function assertRunRetentionCapacity(
     ...incomingRuns
   ]) {
     if (!isFinalAutomationRunStatus(run.status)) {
-      throw new Error(`orcad_migration_dormant_automation_run_active:${run.automationId}`)
+      throw new Error(`lanyd_migration_dormant_automation_run_active:${run.automationId}`)
     }
     const ids = idsByAutomation.get(run.automationId) ?? new Set<string>()
     ids.add(run.id)
@@ -108,11 +108,11 @@ function assertRunRetentionCapacity(
   }
   for (const [automationId, ids] of idsByAutomation) {
     if (ids.size > MAX_AUTOMATION_RUNS_PER_AUTOMATION) {
-      throw new Error(`orcad_migration_dormant_automation_run_capacity:${automationId}`)
+      throw new Error(`lanyd_migration_dormant_automation_run_capacity:${automationId}`)
     }
   }
 }
 
 function dormantConflict(label: string): (id: string) => string {
-  return (id) => `orcad_migration_dormant_id_conflict:${label}:${id}`
+  return (id) => `lanyd_migration_dormant_id_conflict:${label}:${id}`
 }

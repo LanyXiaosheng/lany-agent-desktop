@@ -113,7 +113,7 @@ function Harness({ showCards }: { showCards?: boolean }): React.JSX.Element {
 
 describe('BotWhoCanAskPage with Feishu/Lark and Telegram', () => {
   const originalApi = window.api
-  const originalAuth = useAppStore.getState().orcaProfileAuthStatus
+  const originalAuth = useAppStore.getState().lanyProfileAuthStatus
   let currentBot: Bot
   let liveLarkApp: ConnectorLarkAppStatus
   let liveTelegramBot: ConnectorTelegramBotStatus
@@ -134,7 +134,7 @@ describe('BotWhoCanAskPage with Feishu/Lark and Telegram', () => {
       canReadAllGroupMessages: true
     }
     useAppStore.setState({
-      orcaProfileAuthStatus: {
+      lanyProfileAuthStatus: {
         activeProfileId: 'local',
         configured: true,
         state: 'local',
@@ -202,7 +202,7 @@ describe('BotWhoCanAskPage with Feishu/Lark and Telegram', () => {
   afterEach(() => {
     cleanup()
     publishBots([])
-    useAppStore.setState({ orcaProfileAuthStatus: originalAuth })
+    useAppStore.setState({ lanyProfileAuthStatus: originalAuth })
     Reflect.set(window, 'api', originalApi)
   })
 

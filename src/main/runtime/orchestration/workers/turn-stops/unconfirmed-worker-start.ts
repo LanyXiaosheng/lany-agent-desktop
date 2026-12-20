@@ -1,9 +1,9 @@
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import {
-  formatOrcaSessionAddress,
-  isOrcaSessionId
+  formatLanySessionAddress,
+  isLanySessionId
 } from '../../../../../shared/agent-session/identity/lany-session-address'
-import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-lany-session-id'
+import { canonicalLanySessionId } from '../../addressing/session-lineage/canonical-lany-session-id'
 import { readWorkerPresence } from '../../db/worker-presence/worker-presence-store'
 import { observeWorker } from './worker-presence-report'
 import { START_BLOCKED_FENCE } from './awaiting-worker-start-report'
@@ -54,10 +54,10 @@ export function observeUnconfirmedWorkerStart(
 ): void {
   const dispatch = db.getDispatchContextById(dispatchId)
   const worker = db.getWorkerDispatch(dispatchId)
-  const chat = dispatch?.assignee_orca_session_id
+  const chat = dispatch?.assignee_lany_session_id
   const from =
-    chat && isOrcaSessionId(chat)
-      ? formatOrcaSessionAddress(canonicalOrcaSessionId(chat))
+    chat && isLanySessionId(chat)
+      ? formatLanySessionAddress(canonicalLanySessionId(chat))
       : dispatch?.assignee_handle
   // An older binary could have handed over a chat brief without recording dispatch_input.
   const attachedChat =

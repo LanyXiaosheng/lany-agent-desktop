@@ -18,7 +18,7 @@ function previewFor(
   return {
     marketplaceSourceId: 'official',
     marketplaceName: 'Lany Agent Plugins',
-    marketplaceOwner: 'stablyai',
+    marketplaceOwner: 'LanyXiaosheng',
     marketplaceCommit: 'c',
     pluginKey,
     source: { kind: 'git', url: 'https://github.com/acme/plugin.git', ref: 'v1' },
@@ -39,7 +39,7 @@ const manifest = pluginManifestSchema.parse({
   version: '2.0.0',
   execution: 'data',
   license: 'MIT',
-  engines: { orca: '>=1.4.248' },
+  engines: { lany: '>=1.4.248' },
   capabilities: [],
   contributes: {}
 })

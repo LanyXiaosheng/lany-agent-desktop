@@ -2,15 +2,15 @@
 // and once a day.
 import { yieldToEventLoop } from '../../shared/concurrency/event-loop-yield'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId
+  isLanySessionId,
+  type LanySessionId
 } from '../../shared/agent-session/identity/lany-session-address'
 import type { Bot } from '../../shared/bot-types'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
-import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
+import { createCanonicalLanySessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-lany-session-id'
 import {
   clearedInto,
   conversationRecordReader
@@ -48,7 +48,7 @@ const botHomeChatOf = (store: HostRecordStore, bots: readonly Bot[]) => {
     bots.map((bot) => [folderWorkspaceKey(bot.folderWorkspaceId), bot])
   )
   return (sessionId: string) => {
-    if (!isOrcaSessionId(sessionId)) {
+    if (!isLanySessionId(sessionId)) {
       return null
     }
     const record = store.getConversation(sessionId)
@@ -60,7 +60,7 @@ const botHomeChatOf = (store: HostRecordStore, bots: readonly Bot[]) => {
 }
 
 const createOrphanSweeper = (
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   bots: readonly Bot[],
   botsRoot?: string | null
 ) =>
@@ -78,7 +78,7 @@ const createOrphanSweeper = (
 
 type FinishedBotChat = {
   bot: Bot | null
-  sessionId: OrcaSessionId
+  sessionId: LanySessionId
   lastActivityAt: number
   why: FinishedBotChatCloseReason
   /** When a task chat's newest item closed. */
@@ -88,19 +88,19 @@ type FinishedBotChat = {
 /** Finds finished and quiet bot chats for the startup eligibility check, plus quiet tabless
  *  orphans from deleted local bots, most recently used first. */
 async function finishedBotChatsByLastUse(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   host: StructuredAgentSessionHost,
   bots: readonly Bot[],
   orphans: ReturnType<typeof createOrphanSweeper>,
   teammateTabs: ReadonlySet<string> | undefined
 ): Promise<FinishedBotChat[]> {
   const store = host.deps.store
-  const lineageRootOf = createCanonicalOrcaSessionResolver(conversationRecordReader(store))
+  const lineageRootOf = createCanonicalLanySessionResolver(conversationRecordReader(store))
   const chatOf = botHomeChatOf(store, bots)
   const quietBefore = hostNow(host) - QUIET_BOT_CHAT_CLOSE_MS
   const chatsByBot = new Map<
     Bot,
-    { sessionId: OrcaSessionId; ids: OrcaSessionId[]; lastActivityAt: number }[]
+    { sessionId: LanySessionId; ids: LanySessionId[]; lastActivityAt: number }[]
   >()
   const finished: FinishedBotChat[] = []
   for (const [index, openId] of openSessionIds(store).entries()) {
@@ -171,7 +171,7 @@ async function finishedBotChatsByLastUse(
 /** One bounded pass at host start to clear the most recently used finished and quiet chats.
  *  Only tabless chats Lany Agent may close that owe nothing count toward the bound. */
 export async function closeFinishedBotChatsOnStart(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   botsRoot?: string | null
 ): Promise<number> {
   const host = getStructuredAgentSessionHost()
@@ -231,7 +231,7 @@ export type QuietBotChatSweepCursor = { offset: number }
 /** One bounded pass over tabless bot chats older than 7 quiet days.
  *  Rotates via `cursor` so persistently blocked chats cannot starve later eligible ones. */
 export async function closeQuietBotChats(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   now?: number,
   cursor?: QuietBotChatSweepCursor,
   limit = START_PASS_LIMIT,
@@ -290,7 +290,7 @@ export async function closeQuietBotChats(
 
 /** Piggybacks a daily quiet-chat close pass onto the existing idle-sweep tick without new timers. */
 export function createDailyQuietBotChatSweep(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   intervalMs = QUIET_BOT_CHAT_SWEEP_INTERVAL_MS,
   initialLastRunAt: number | null = null,
   limit = START_PASS_LIMIT

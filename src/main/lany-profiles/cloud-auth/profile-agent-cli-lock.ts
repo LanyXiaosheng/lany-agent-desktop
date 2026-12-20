@@ -1,17 +1,17 @@
 import { dirname } from 'node:path'
 import type {
-  OrcaProfileCloudSummary,
-  OrcaProfileSummary,
-  OrcaProfileIndex
+  LanyProfileCloudSummary,
+  LanyProfileSummary,
+  LanyProfileIndex
 } from '../../../shared/lany-profiles/lany-profiles'
 import { observeActiveTeamProfile } from './active-team-capabilities'
 
-type CliLock = NonNullable<OrcaProfileCloudSummary['lastAgentCliLock']>
+type CliLock = NonNullable<LanyProfileCloudSummary['lastAgentCliLock']>
 const pendingLocks = new Map<string, Map<string, CliLock>>()
 
 export function retainAgentCliLock(
   indexPath: string,
-  profile: OrcaProfileSummary,
+  profile: LanyProfileSummary,
   lock: CliLock,
   active: boolean
 ): void {
@@ -42,7 +42,7 @@ export function clearPendingAgentCliLocks(indexPath: string): void {
   pendingLocks.delete(indexPath)
 }
 
-export function restoreAgentCliLocks(indexPath: string, index: OrcaProfileIndex | null): void {
+export function restoreAgentCliLocks(indexPath: string, index: LanyProfileIndex | null): void {
   for (const profile of index?.profiles ?? []) {
     const cloud = profile.cloud
     const pending = pendingLocks.get(indexPath)?.get(profile.id)

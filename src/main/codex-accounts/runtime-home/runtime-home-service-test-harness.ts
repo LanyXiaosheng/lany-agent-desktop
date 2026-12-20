@@ -28,7 +28,7 @@ export function setRealHomeRoutableForTest(enabled: boolean): void {
   if (enabled) {
     delete process.env.CODEX_HOME
   } else {
-    process.env.CODEX_HOME = join(tmpdir(), 'orca-test-custom-codex-home')
+    process.env.CODEX_HOME = join(tmpdir(), 'lany-test-custom-codex-home')
   }
 }
 
@@ -166,8 +166,8 @@ export function setupRuntimeHomeTest(): void {
   vi.clearAllMocks()
   testState.previousCodexHome = process.env.CODEX_HOME
   setRealHomeRoutableForTest(true)
-  testState.userDataDir = mkdtempSync(join(tmpdir(), 'orca-runtime-home-'))
-  testState.fakeHomeDir = mkdtempSync(join(tmpdir(), 'orca-codex-home-'))
+  testState.userDataDir = mkdtempSync(join(tmpdir(), 'lany-runtime-home-'))
+  testState.fakeHomeDir = mkdtempSync(join(tmpdir(), 'lany-codex-home-'))
   // Keep Windows profile and registry path probes inside the fake home.
   vi.doMock('../../windows/windows-native-registry', () => ({
     loadWindowsNativeRegistry: () => {
@@ -177,8 +177,8 @@ export function setupRuntimeHomeTest(): void {
   vi.stubEnv('USERPROFILE', testState.fakeHomeDir)
   vi.stubEnv('SystemRoot', join(testState.fakeHomeDir, 'Windows'))
   vi.stubEnv('ProgramFiles', join(testState.fakeHomeDir, 'Program Files'))
-  testState.previousUserDataPath = process.env.ORCA_USER_DATA_PATH
-  process.env.ORCA_USER_DATA_PATH = testState.userDataDir
+  testState.previousUserDataPath = process.env.LANY_USER_DATA_PATH
+  process.env.LANY_USER_DATA_PATH = testState.userDataDir
   mkdirSync(getSystemCodexHomePath(), { recursive: true })
   mkdirSync(getRuntimeCodexHomePath(), { recursive: true })
   writePaneRegistry({
@@ -195,9 +195,9 @@ export function teardownRuntimeHomeTest(): void {
   rmSync(testState.userDataDir, { recursive: true, force: true })
   rmSync(testState.fakeHomeDir, { recursive: true, force: true })
   if (testState.previousUserDataPath === undefined) {
-    delete process.env.ORCA_USER_DATA_PATH
+    delete process.env.LANY_USER_DATA_PATH
   } else {
-    process.env.ORCA_USER_DATA_PATH = testState.previousUserDataPath
+    process.env.LANY_USER_DATA_PATH = testState.previousUserDataPath
   }
   if (testState.previousCodexHome === undefined) {
     delete process.env.CODEX_HOME

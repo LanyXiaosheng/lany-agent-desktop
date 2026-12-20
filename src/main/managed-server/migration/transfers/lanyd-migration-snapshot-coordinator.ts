@@ -1,29 +1,29 @@
 /** Read snapshot chunks from source storage and verify manifest length/digest. Resume from destination offsets; re-read after lost acknowledgements instead of assuming delivery. This transport-independent driver retires nothing. */
 import type {
-  OrcadMigrationCatalogState,
-  OrcadMigrationManifest
+  LanydMigrationCatalogState,
+  LanydMigrationManifest
 } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 import {
-  decodeOrcadMigrationSnapshotChunk,
-  type OrcadMigrationSnapshotChunkRequest,
-  type OrcadMigrationSnapshotChunkResult
+  decodeLanydMigrationSnapshotChunk,
+  type LanydMigrationSnapshotChunkRequest,
+  type LanydMigrationSnapshotChunkResult
 } from '../../../../shared/lanyd-migration/lanyd-migration-scrollback'
 import type { Store } from '../../../persistence/loading-store/store'
 
-export type OrcadMigrationSnapshotSource = Pick<Store, 'readOrcadMigrationSourceSnapshotChunk'>
+export type LanydMigrationSnapshotSource = Pick<Store, 'readLanydMigrationSourceSnapshotChunk'>
 
-type OrcadMigrationSnapshotDestination = {
-  readState: (manifest: OrcadMigrationManifest) => Promise<OrcadMigrationCatalogState>
+type LanydMigrationSnapshotDestination = {
+  readState: (manifest: LanydMigrationManifest) => Promise<LanydMigrationCatalogState>
   stageChunk: (
-    request: OrcadMigrationSnapshotChunkRequest
-  ) => Promise<OrcadMigrationSnapshotChunkResult>
+    request: LanydMigrationSnapshotChunkRequest
+  ) => Promise<LanydMigrationSnapshotChunkResult>
 }
 
-export async function transferOrcadMigrationSnapshots(args: {
-  source: OrcadMigrationSnapshotSource
-  manifest: OrcadMigrationManifest
-  state: Extract<OrcadMigrationCatalogState, { state: 'staged' }>
-  destination: OrcadMigrationSnapshotDestination
+export async function transferLanydMigrationSnapshots(args: {
+  source: LanydMigrationSnapshotSource
+  manifest: LanydMigrationManifest
+  state: Extract<LanydMigrationCatalogState, { state: 'staged' }>
+  destination: LanydMigrationSnapshotDestination
 }): Promise<void> {
   const snapshots = args.manifest.payload.dormantState?.terminalScrollbackSnapshots ?? []
   if (snapshots.length === 0) {
@@ -34,9 +34,9 @@ export async function transferOrcadMigrationSnapshots(args: {
 }
 
 async function sendSnapshots(
-  args: Parameters<typeof transferOrcadMigrationSnapshots>[0],
+  args: Parameters<typeof transferLanydMigrationSnapshots>[0],
   snapshots: NonNullable<
-    NonNullable<OrcadMigrationManifest['payload']['dormantState']>['terminalScrollbackSnapshots']
+    NonNullable<LanydMigrationManifest['payload']['dormantState']>['terminalScrollbackSnapshots']
   >
 ): Promise<void> {
   const offsets = new Map(
@@ -45,25 +45,25 @@ async function sendSnapshots(
   for (const snapshot of snapshots) {
     let offset = offsets.get(snapshot.ref)
     if (offset === undefined) {
-      throw new Error('orcad_migration_snapshot_transfer_unsupported')
+      throw new Error('lanyd_migration_snapshot_transfer_unsupported')
     }
     while (offset < snapshot.byteLength) {
-      const chunk = args.source.readOrcadMigrationSourceSnapshotChunk(
+      const chunk = args.source.readLanydMigrationSourceSnapshotChunk(
         args.manifest,
         snapshot.ref,
         offset
       )
       if (chunk.totalBytes !== snapshot.byteLength || !chunk.bytesBase64) {
-        throw new Error('orcad_migration_source_snapshot_changed')
+        throw new Error('lanyd_migration_source_snapshot_changed')
       }
-      const request: OrcadMigrationSnapshotChunkRequest = {
+      const request: LanydMigrationSnapshotChunkRequest = {
         migrationId: args.manifest.migrationId,
         manifestSha256: args.manifest.manifestSha256,
         ref: snapshot.ref,
         offset,
         bytesBase64: chunk.bytesBase64
       }
-      const expectedOffset = offset + decodeOrcadMigrationSnapshotChunk(chunk.bytesBase64).length
+      const expectedOffset = offset + decodeLanydMigrationSnapshotChunk(chunk.bytesBase64).length
       offset = await stageChunkWithRecovery(args, request, expectedOffset)
     }
   }
@@ -73,19 +73,19 @@ async function sendSnapshots(
     (verified.snapshotUploads ?? []).length !== snapshots.length ||
     (verified.snapshotUploads ?? []).some((entry) => entry.receivedBytes !== entry.byteLength)
   ) {
-    throw new Error('orcad_migration_snapshot_transfer_incomplete')
+    throw new Error('lanyd_migration_snapshot_transfer_incomplete')
   }
 }
 
 async function stageChunkWithRecovery(
-  args: { manifest: OrcadMigrationManifest; destination: OrcadMigrationSnapshotDestination },
-  request: OrcadMigrationSnapshotChunkRequest,
+  args: { manifest: LanydMigrationManifest; destination: LanydMigrationSnapshotDestination },
+  request: LanydMigrationSnapshotChunkRequest,
   expectedOffset: number
 ): Promise<number> {
   try {
     const result = await args.destination.stageChunk(request)
     if (result.acknowledgedOffset !== expectedOffset) {
-      throw new Error('orcad_migration_snapshot_ack_invalid')
+      throw new Error('lanyd_migration_snapshot_ack_invalid')
     }
     return result.acknowledgedOffset
   } catch (error) {

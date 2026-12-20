@@ -50,7 +50,7 @@ export function useResumeAfterConnect(
     }
   })
   const onOpened = (destination: HttpLinkDestination): void => {
-    if (destination === 'orca-browser') {
+    if (destination === 'lany-browser') {
       onStepAside?.()
     }
   }

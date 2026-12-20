@@ -14,7 +14,7 @@ const server = {
 }
 
 const workspaces = [
-  { key: 'repo:orca', name: 'orca', kind: 'repo' as const },
+  { key: 'repo:lany', name: 'lany', kind: 'repo' as const },
   { key: 'folder:atlas', name: 'Atlas', kind: 'folder' as const }
 ]
 

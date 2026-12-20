@@ -1,13 +1,13 @@
 // Cheap install facts only: nothing here may import the archive, staging or updater graph.
 import { access, constants, mkdir, readFile, realpath, rm, stat } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydTerminalCensus } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import {
-  ORCAD_REMOTE_DIRNAME,
-  orcadPendingActivationPath,
-  orcadUpdateNoticePath,
-  parseOrcadServerTarballManifest,
-  type OrcadPendingActivationIntent
+  LANYD_REMOTE_DIRNAME,
+  lanydPendingActivationPath,
+  lanydUpdateNoticePath,
+  parseLanydServerTarballManifest,
+  type LanydPendingActivationIntent
 } from '../../../shared/remote-runtime/serve-supervisor/lanyd-supervised-update-handoff'
 import type {
   RemoteServerUpdateInstallOptions,
@@ -21,18 +21,18 @@ import {
   syncDirectory,
   writeFileDurableIfCurrent
 } from '../../filesystem/durable-file-write'
-import type { OrcadShutdownTrigger } from '../host-lifecycle/lanyd-lifecycle'
-import type { downloadAndExtractOrcadRelease } from './lanyd-release-archive'
-import type { LinuxServerArch, resolveOrcadReleaseTarget } from './lanyd-release-source'
+import type { LanydShutdownTrigger } from '../host-lifecycle/lanyd-lifecycle'
+import type { downloadAndExtractLanydRelease } from './lanyd-release-archive'
+import type { LinuxServerArch, resolveLanydReleaseTarget } from './lanyd-release-source'
 import type {
-  gcStandaloneOrcadSlots,
-  stageAndPreflightOrcadRelease
+  gcStandaloneLanydSlots,
+  stageAndPreflightLanydRelease
 } from './lanyd-remote-updater-staging'
 import { setRemoteServerUpdaterUnavailable } from '../../runtime/hosts/management/remote-server-updater'
-import { ORCAD_ACTIVATION_FILENAME } from '../../managed-server/activation/lanyd-activation-record'
+import { LANYD_ACTIVATION_FILENAME } from '../../managed-server/activation/lanyd-activation-record'
 import {
-  ORCAD_ACTIVATION_TRANSACTION_DIRNAME,
-  ORCAD_ACTIVATION_TRANSACTION_FILENAME
+  LANYD_ACTIVATION_TRANSACTION_DIRNAME,
+  LANYD_ACTIVATION_TRANSACTION_FILENAME
 } from '../../managed-server/activation/lanyd-activation-transaction'
 
 export function asLinuxServerArch(platform: NodeJS.Platform, arch: string): LinuxServerArch | null {
@@ -44,11 +44,11 @@ export function asLinuxServerArch(platform: NodeJS.Platform, arch: string): Linu
 }
 
 /** The slot store may not exist yet; its nearest existing ancestor decides. */
-export async function probeOrcadRemoteStoreWritable(
+export async function probeLanydRemoteStoreWritable(
   userDataPath: string,
   signal?: AbortSignal
 ): Promise<boolean> {
-  let candidate = resolve(join(userDataPath, ORCAD_REMOTE_DIRNAME))
+  let candidate = resolve(join(userDataPath, LANYD_REMOTE_DIRNAME))
   for (;;) {
     signal?.throwIfAborted()
     try {
@@ -73,19 +73,19 @@ export async function probeOrcadRemoteStoreWritable(
 }
 
 /** Node base tarballs (`node-tarball`) and `activated-slot` are eligible for supervised updates; `standalone-bun` and `none` are not. */
-export type StandaloneOrcadInstallKind =
+export type StandaloneLanydInstallKind =
   | 'node-tarball'
   | 'activated-slot'
   | 'standalone-bun'
   | 'none'
 
-export async function classifyStandaloneOrcadInstall(
+export async function classifyStandaloneLanydInstall(
   installRoot: string,
   userDataPath: string
-): Promise<StandaloneOrcadInstallKind> {
+): Promise<StandaloneLanydInstallKind> {
   const parentDir = dirname(resolve(installRoot))
   try {
-    const manifest = parseOrcadServerTarballManifest(
+    const manifest = parseLanydServerTarballManifest(
       await readFile(join(parentDir, 'VERSION'), 'utf8')
     )
     if (manifest) {
@@ -95,7 +95,7 @@ export async function classifyStandaloneOrcadInstall(
   } catch {
     // Not a base tarball; it may be a slot this profile activated.
   }
-  const remoteRoot = resolve(join(userDataPath, ORCAD_REMOTE_DIRNAME))
+  const remoteRoot = resolve(join(userDataPath, LANYD_REMOTE_DIRNAME))
   // The server resolves its own install root through links; the data root keeps its configured spelling.
   const real = (path: string): Promise<string> => realpath(path).catch(() => path)
   if ((await real(parentDir)) !== (await real(remoteRoot))) {
@@ -103,8 +103,8 @@ export async function classifyStandaloneOrcadInstall(
   }
   // A first cutover boots the candidate before the activation record is committed.
   const markers = [
-    join(remoteRoot, ORCAD_ACTIVATION_FILENAME),
-    join(remoteRoot, ORCAD_ACTIVATION_TRANSACTION_DIRNAME, ORCAD_ACTIVATION_TRANSACTION_FILENAME)
+    join(remoteRoot, LANYD_ACTIVATION_FILENAME),
+    join(remoteRoot, LANYD_ACTIVATION_TRANSACTION_DIRNAME, LANYD_ACTIVATION_TRANSACTION_FILENAME)
   ]
   for (const marker of markers) {
     if (await stat(marker).catch(() => null)) {
@@ -114,7 +114,7 @@ export async function classifyStandaloneOrcadInstall(
   return 'none'
 }
 
-export type OrcadRemoteUpdaterController = {
+export type LanydRemoteUpdaterController = {
   getSnapshot: (runtimeId: string) => RemoteServerUpdaterSnapshot
   check: (runtimeId: string, options?: UpdateCheckOptions) => RemoteServerUpdaterSnapshot
   download: (runtimeId: string) => RemoteServerUpdaterSnapshot
@@ -125,7 +125,7 @@ export type OrcadRemoteUpdaterController = {
   close: () => Promise<void>
 }
 
-export function requireOrcadUpdatePin(version: string | undefined): string {
+export function requireLanydUpdatePin(version: string | undefined): string {
   const pin = version?.trim()
   if (!pin) {
     throw new Error('remote_update_manual_required')
@@ -133,20 +133,20 @@ export function requireOrcadUpdatePin(version: string | undefined): string {
   return pin
 }
 
-export type OrcadRemoteUpdaterSetupOptions = {
+export type LanydRemoteUpdaterSetupOptions = {
   userDataPath: string
   installRoot: string
   arch: LinuxServerArch
-  getShutdownTrigger: () => OrcadShutdownTrigger | null
+  getShutdownTrigger: () => LanydShutdownTrigger | null
   getAppVersion?: () => string
-  resolveRelease?: typeof resolveOrcadReleaseTarget
-  downloadRelease?: typeof downloadAndExtractOrcadRelease
-  stageRelease?: typeof stageAndPreflightOrcadRelease
-  gcUnpinnedSlots?: typeof gcStandaloneOrcadSlots
+  resolveRelease?: typeof resolveLanydReleaseTarget
+  downloadRelease?: typeof downloadAndExtractLanydRelease
+  stageRelease?: typeof stageAndPreflightLanydRelease
+  gcUnpinnedSlots?: typeof gcStandaloneLanydSlots
   isSlotComplete?: (remoteDir: string) => Promise<boolean>
-  collectTerminalCensus?: () => Promise<OrcadTerminalCensus>
+  collectTerminalCensus?: () => Promise<LanydTerminalCensus>
   listDaemonGenerations?: typeof listLiveDaemonGenerations
-  writeIntent?: typeof writePendingOrcadActivationIntent
+  writeIntent?: typeof writePendingLanydActivationIntent
   fetch?: (input: string, init?: RequestInit) => Promise<Response>
   /** Lets the install reply leave before the stop begins. */
   shutdownDelayMs?: number
@@ -156,7 +156,7 @@ export type OrcadRemoteUpdaterSetupOptions = {
  * The cheap launch facts an automatic update needs: Linux, a supervisor that performs cutovers,
  * and neither a managed slot nor an AppImage. Nothing heavier may load unless this passes.
  */
-export function orcadRemoteUpdaterLaunchArch(launch: {
+export function lanydRemoteUpdaterLaunchArch(launch: {
   platform: NodeJS.Platform
   arch: string
   supervisorOwned: boolean
@@ -170,10 +170,10 @@ export function orcadRemoteUpdaterLaunchArch(launch: {
 }
 
 /** Startup entry. Loads the updater only for a launch and an install it can serve; every other launch pays two cheap checks at most. */
-export async function configureOrcadRemoteUpdaterForLaunch(
-  launch: Parameters<typeof orcadRemoteUpdaterLaunchArch>[0],
+export async function configureLanydRemoteUpdaterForLaunch(
+  launch: Parameters<typeof lanydRemoteUpdaterLaunchArch>[0],
   options: Pick<
-    OrcadRemoteUpdaterSetupOptions,
+    LanydRemoteUpdaterSetupOptions,
     'userDataPath' | 'installRoot' | 'getShutdownTrigger'
   >
 ): Promise<boolean> {
@@ -186,22 +186,22 @@ export async function configureOrcadRemoteUpdaterForLaunch(
       }
     }
   }
-  const arch = orcadRemoteUpdaterLaunchArch(launch)
+  const arch = lanydRemoteUpdaterLaunchArch(launch)
   if (!arch) {
     markManualStandalone()
     return false
   }
   try {
-    const kind = await classifyStandaloneOrcadInstall(options.installRoot, options.userDataPath)
+    const kind = await classifyStandaloneLanydInstall(options.installRoot, options.userDataPath)
     if (
       (kind !== 'node-tarball' && kind !== 'activated-slot') ||
-      !(await probeOrcadRemoteStoreWritable(options.userDataPath))
+      !(await probeLanydRemoteStoreWritable(options.userDataPath))
     ) {
       markManualStandalone()
       return false
     }
-    const { configureOrcadRemoteUpdater } = await import('./lanyd-remote-updater')
-    await configureOrcadRemoteUpdater({ ...options, arch })
+    const { configureLanydRemoteUpdater } = await import('./lanyd-remote-updater')
+    await configureLanydRemoteUpdater({ ...options, arch })
     return true
   } catch (error) {
     markManualStandalone()
@@ -209,14 +209,14 @@ export async function configureOrcadRemoteUpdaterForLaunch(
   }
 }
 
-export function defaultOrcadAppVersion(): string {
-  return process.env.ORCA_APP_VERSION ?? process.env.ORCA_VERSION ?? '0.0.0-lanyd'
+export function defaultLanydAppVersion(): string {
+  return process.env.LANY_APP_VERSION ?? process.env.LANY_VERSION ?? '0.0.0-lanyd'
 }
 
 /** Read once at startup: the supervisor's note that the last install failed, for the client still waiting on it. */
-export async function readInitialOrcadUpdateStatus(userDataPath: string): Promise<UpdateStatus> {
+export async function readInitialLanydUpdateStatus(userDataPath: string): Promise<UpdateStatus> {
   try {
-    const notice: unknown = JSON.parse(await readFile(orcadUpdateNoticePath(userDataPath), 'utf8'))
+    const notice: unknown = JSON.parse(await readFile(lanydUpdateNoticePath(userDataPath), 'utf8'))
     if (
       typeof notice === 'object' &&
       notice !== null &&
@@ -240,13 +240,13 @@ export async function readInitialOrcadUpdateStatus(userDataPath: string): Promis
 }
 
 /** Durable before the reply: the supervisor acts on this file once this server has stopped. */
-export async function writePendingOrcadActivationIntent(
+export async function writePendingLanydActivationIntent(
   userDataPath: string,
-  intent: OrcadPendingActivationIntent,
+  intent: LanydPendingActivationIntent,
   /** A stop that lands before this resolves must leave no request: the supervisor would restart into the update. */
   signal?: Pick<AbortSignal, 'aborted' | 'throwIfAborted'>
 ): Promise<void> {
-  const target = orcadPendingActivationPath(userDataPath)
+  const target = lanydPendingActivationPath(userDataPath)
   await mkdir(dirname(target), { recursive: true, mode: 0o700 })
   const published = await writeFileDurableIfCurrent(
     durableWriteTempPath(target),

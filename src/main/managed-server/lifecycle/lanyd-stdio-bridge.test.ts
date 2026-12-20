@@ -8,12 +8,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import '../../lanyd/diagnostics/lanyd-host-unavailable'
 import './lanyd-stdio-bridge'
 import {
-  orcadPosixStdioBridgeCommand,
-  type OrcadStdioBridgeMode
+  lanydPosixStdioBridgeCommand,
+  type LanydStdioBridgeMode
 } from './lanyd-stdio-bridge-script'
-import { OrcadStdioBridgeBase64Encoder, OrcadStdioBridgeDecoder } from './lanyd-stdio-bridge-stream'
+import { LanydStdioBridgeBase64Encoder, LanydStdioBridgeDecoder } from './lanyd-stdio-bridge-stream'
 import { spawnLocalBridgeChannel, startEchoServer } from './lanyd-stdio-bridge-test-channel'
-import { ORCAD_WINDOWS_HOST_SCRIPT } from '../host-state/lanyd-windows-host-script'
+import { LANYD_WINDOWS_HOST_SCRIPT } from '../host-state/lanyd-windows-host-script'
 
 import type { RemoteCommandChannel } from '../install/remote-install-transport'
 
@@ -36,11 +36,11 @@ const PAYLOAD = Buffer.from(Array.from({ length: 4096 }, (_, index) => index % 2
 
 async function roundTrip(
   channel: RemoteCommandChannel,
-  mode: OrcadStdioBridgeMode
+  mode: LanydStdioBridgeMode
 ): Promise<Buffer> {
-  const decoder = new OrcadStdioBridgeDecoder(mode)
+  const decoder = new LanydStdioBridgeDecoder(mode)
   channel.pipe(decoder)
-  const input = mode === 'base64' ? new OrcadStdioBridgeBase64Encoder() : new PassThrough()
+  const input = mode === 'base64' ? new LanydStdioBridgeBase64Encoder() : new PassThrough()
   input.pipe(channel)
   input.write(PAYLOAD)
   const received: Buffer[] = []
@@ -75,7 +75,7 @@ describe.runIf(POSIX)('the POSIX stdio bridge command', () => {
     const home = posixHome(true)
     const channel = spawnLocalBridgeChannel(
       '/bin/sh',
-      ['-c', orcadPosixStdioBridgeCommand(echo.port)],
+      ['-c', lanydPosixStdioBridgeCommand(echo.port)],
       {
         ...process.env,
         HOME: home
@@ -98,7 +98,7 @@ describe.runIf(POSIX)('the POSIX stdio bridge command', () => {
     symlinkSync(process.execPath, join(bin, 'node'))
     const channel = spawnLocalBridgeChannel(
       '/bin/sh',
-      ['-c', orcadPosixStdioBridgeCommand(echo.port)],
+      ['-c', lanydPosixStdioBridgeCommand(echo.port)],
       { ...process.env, HOME: home }
     )
     expect((await roundTrip(channel, 'raw')).equals(PAYLOAD)).toBe(true)
@@ -108,7 +108,7 @@ describe.runIf(POSIX)('the POSIX stdio bridge command', () => {
 describe('the Windows host script’s stdio-bridge op', () => {
   it('frames every byte as base64 lines both ways', async () => {
     const script = join(scratch, 'lanyd-host-script.js')
-    writeFileSync(script, ORCAD_WINDOWS_HOST_SCRIPT)
+    writeFileSync(script, LANYD_WINDOWS_HOST_SCRIPT)
     const channel = spawnLocalBridgeChannel(process.execPath, [
       script,
       'stdio-bridge',
@@ -120,12 +120,12 @@ describe('the Windows host script’s stdio-bridge op', () => {
 
 describe('reading a bridge channel', () => {
   it('skips what a login profile prints before the sentinel, and keeps bytes after it', async () => {
-    const decoder = new OrcadStdioBridgeDecoder('raw')
+    const decoder = new LanydStdioBridgeDecoder('raw')
     const signals: string[] = []
     decoder.on('signal', (signal: string) => signals.push(signal))
     const out: Buffer[] = []
     decoder.on('data', (chunk: Buffer) => out.push(chunk))
-    decoder.write(Buffer.from('Welcome to box\nORCA-STDIO-BRIDGE READY\n\x00\x01'))
+    decoder.write(Buffer.from('Welcome to box\nLANY-STDIO-BRIDGE READY\n\x00\x01'))
     decoder.end(Buffer.from([0xff]))
     await new Promise((resolve) => decoder.on('end', resolve))
     expect(signals).toEqual(['ready'])
@@ -133,10 +133,10 @@ describe('reading a bridge channel', () => {
   })
 
   it('decodes base64 lines a PowerShell host rewrote with CRLF', async () => {
-    const decoder = new OrcadStdioBridgeDecoder('base64')
+    const decoder = new LanydStdioBridgeDecoder('base64')
     const out: Buffer[] = []
     decoder.on('data', (chunk: Buffer) => out.push(chunk))
-    decoder.end(Buffer.from('ORCA-STDIO-BRIDGE READY\r\nAAE=\r\n\r\n/w==\r\n'))
+    decoder.end(Buffer.from('LANY-STDIO-BRIDGE READY\r\nAAE=\r\n\r\n/w==\r\n'))
     await new Promise((resolve) => decoder.on('end', resolve))
     expect(Buffer.concat(out)).toEqual(Buffer.from([0, 1, 0xff]))
   })

@@ -5,7 +5,7 @@ import { defineMethod } from '../core'
 import { itemsSeenForViewer, itemsViewerOf } from './bots-items-owner-person'
 import { listedBotsFacts, listedNeedsYouFacts, needsLegacyBotCounts } from './bots-list-facts'
 import { normalizeBotSidebarView } from '../../../../shared/bots/bot-sidebar-view'
-import { orcaSignInServer } from '../../../bots/lany-sign-in-server'
+import { lanySignInServer } from '../../../bots/lany-sign-in-server'
 
 export const BOT_LIST_METHOD = defineMethod({
   name: 'bots.list',
@@ -39,7 +39,7 @@ export const BOT_LIST_METHOD = defineMethod({
     }
     const viewer = itemsViewerOf(context)
     const webhooks = runtime.getWebhooks()
-    const signInServer = orcaSignInServer(runtime)
+    const signInServer = lanySignInServer(runtime)
     return {
       ...listing,
       // An empty map, not an absent one, says this host keeps item marks: clients tell it from an older host.

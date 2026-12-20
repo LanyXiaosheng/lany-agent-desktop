@@ -1,16 +1,16 @@
-import type { OrcadManagedRuntimeStatus } from '../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
-import { countOrcadTerminals } from '../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
+import type { LanydManagedRuntimeStatus } from '../../shared/remote-runtime/lanyd-lifecycle/lanyd-managed-runtime'
+import { countLanydTerminals } from '../../shared/remote-runtime/lanyd-lifecycle/lanyd-terminal-census'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 
 function count(value: number | null): string {
   return value === null ? 'unverifiable' : String(value)
 }
 
-export function formatManagedServerStatus(status: OrcadManagedRuntimeStatus): string {
+export function formatManagedServerStatus(status: LanydManagedRuntimeStatus): string {
   const lines = [
     `Active version: ${status.activeVersion ?? 'none'}${status.activeAppVersion ? ` (Lany Agent ${status.activeAppVersion})` : ''}`,
     `Previous version: ${status.previousVersion ?? 'none'}${status.rollbackAvailable ? ' (rollback available)' : ''}`,
-    `Live terminals: ${count(countOrcadTerminals(status.terminals))}`
+    `Live terminals: ${count(countLanydTerminals(status.terminals))}`
   ]
   if (status.recovery) {
     lines.push(

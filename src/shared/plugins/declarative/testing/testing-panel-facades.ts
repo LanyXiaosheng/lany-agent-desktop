@@ -1,4 +1,4 @@
-import type { OrcaBridge, OrcaDisposable } from '../runtime/declarative-runtime-types'
+import type { LanyBridge, LanyDisposable } from '../runtime/declarative-runtime-types'
 
 type Listener = (payload: unknown) => void
 
@@ -11,7 +11,7 @@ export function createTestingPanelFacades(
   call: (method: string, params?: unknown) => Promise<unknown>
 ) {
   const listeners = new Map<string, Set<Listener>>()
-  const listen = (channel: string, handler: Listener): OrcaDisposable => {
+  const listen = (channel: string, handler: Listener): LanyDisposable => {
     const set = listeners.get(channel) ?? new Set()
     set.add(handler)
     listeners.set(channel, set)
@@ -29,7 +29,7 @@ export function createTestingPanelFacades(
         ? Object.getOwnPropertyDescriptor(result, name)?.value
         : undefined
   const done = (): void => undefined
-  const facades: Required<Pick<OrcaBridge, 'plugin' | 'storage' | 'settings' | 'secrets'>> = {
+  const facades: Required<Pick<LanyBridge, 'plugin' | 'storage' | 'settings' | 'secrets'>> = {
     plugin: {
       request: (name, input, options) => {
         const timeoutMs =

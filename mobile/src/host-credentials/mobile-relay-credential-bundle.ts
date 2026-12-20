@@ -63,7 +63,7 @@ export const MobileRelayCredentialBundleSchema = z
 export type MobileRelayCredentialBundle = z.infer<typeof MobileRelayCredentialBundleSchema>
 
 function credentialKey(hostId: string): string {
-  return `orca.mobile-relay.credentials.${hostId}`
+  return `lany.mobile-relay.credentials.${hostId}`
 }
 
 export function promotePairingJournalCredential(args: {

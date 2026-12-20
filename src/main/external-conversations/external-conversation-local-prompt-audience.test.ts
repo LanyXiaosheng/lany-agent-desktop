@@ -52,7 +52,7 @@ const MAIL_OPENER: AgentJournalRenderItem = {
       kind: 'agent',
       senders: [
         {
-          party: { address: 'agent:layout-owner', terminalHandle: null, orcaSessionId: null },
+          party: { address: 'agent:layout-owner', terminalHandle: null, lanySessionId: null },
           name: 'Layout owner',
           relation: 'none'
         }
@@ -207,7 +207,7 @@ describe('prompts of a worker-woken turn with no Lany Agent Cloud connection', (
       expect.objectContaining({ kind: 'turn-started', adopted: true }),
       expect.objectContaining({
         kind: 'prompt',
-        prompt: expect.objectContaining({ promptId: 'approval-1', raisedBy: 'orca' })
+        prompt: expect.objectContaining({ promptId: 'approval-1', raisedBy: 'lany' })
       })
     ])
   })

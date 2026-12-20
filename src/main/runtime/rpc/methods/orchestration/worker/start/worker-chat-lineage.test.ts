@@ -64,7 +64,7 @@ describe('a chat-lineage worker start', () => {
       chatLineage: true
     })
     const fallback = await resolveWorkerStartModeOnHost(runtime, lineage, place, 'hermes')
-    expect(fallback).toMatchObject({ mode: 'terminal', reason: 'chat_cannot_run_orca_commands' })
+    expect(fallback).toMatchObject({ mode: 'terminal', reason: 'chat_cannot_run_lany_commands' })
     expect(fallback.detail).toBe(
       `Workers started from a persistent agent's home, and their workers, run as structured chat sessions, but ${gap}, so its chats here can't run Lany Agent commands as themselves; started a terminal agent worker instead.`
     )
@@ -145,9 +145,9 @@ describe('the chat-lineage stamp', () => {
 
     const sessionId = '6f1c2a9e-5b7d-4c3e-9a8f-1d2e3f4a5b6c'
     const stamped = start({ kind: 'system' }, { chatLineage: true })
-    bind(stamped, `orca_session_id:${sessionId}`)
+    bind(stamped, `lany_session_id:${sessionId}`)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a well-formed Lany Agent session id.
-    const creator = { kind: 'session', orcaSessionId: sessionId } as Parameters<
+    const creator = { kind: 'session', lanySessionId: sessionId } as Parameters<
       OrchestrationDb['creatorStartsChatWorkers']
     >[0]
     expect(db.creatorStartsChatWorkers(creator)).toBe(true)
@@ -178,8 +178,8 @@ describe('a chat-lineage start that took a terminal', () => {
     const changed: string[] = []
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the note calls only these store methods.
     const remote = {
-      orcaComment: async (...args: Parameters<BotItemsStore['orcaComment']>) =>
-        store.orcaComment(...args),
+      lanyComment: async (...args: Parameters<BotItemsStore['lanyComment']>) =>
+        store.lanyComment(...args),
       get: async (uid: string) => store.get(uid)
     } as unknown as ReturnType<
       Parameters<typeof noteTerminalFallbackOnItem>[0]['botItems']['store']
@@ -203,7 +203,7 @@ describe('a chat-lineage start that took a terminal', () => {
 
     await noteTerminalFallbackOnItem(
       runtime,
-      { itemUid, chatLineage: true, terminal: 'orca_session_id:x' },
+      { itemUid, chatLineage: true, terminal: 'lany_session_id:x' },
       receipt('ready')
     )
     await noteTerminalFallbackOnItem(runtime, { itemUid, chatLineage: true }, receipt('failed'))

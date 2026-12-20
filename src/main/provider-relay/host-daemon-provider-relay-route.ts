@@ -1,6 +1,6 @@
 import type { Bot } from '../../shared/bot-types'
 import { nativeChatIdleStopMs } from '../../shared/native-chat/settings/native-chat-idle-stop'
-import { ORCAD_WSL_HOST_ENV } from '../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
+import { LANYD_WSL_HOST_ENV } from '../../shared/remote-runtime/serve-supervisor/lanyd-server-launch-env'
 import { configureKeptToolGrants } from '../bots/tool-relay/kept-tool-grants'
 import type { DaemonClient } from '../daemon/transport/client/daemon-client'
 import { trackManagedProviderRelayOwnership } from './provider-relay-ownership'
@@ -34,7 +34,7 @@ export function installHostDaemonProviderRelayRoute(
   host: HostDaemonProviderRelayRouteOptions
 ): boolean {
   const platform = host.platform ?? process.platform
-  const isWslHost = host.isWslHost ?? (() => process.env[ORCAD_WSL_HOST_ENV] === '1')
+  const isWslHost = host.isWslHost ?? (() => process.env[LANYD_WSL_HOST_ENV] === '1')
   if (platform === 'win32' || isWslHost()) {
     return false
   }
@@ -69,7 +69,7 @@ export function installHostDaemonProviderRelayRoute(
     appVersion: host.appVersion,
     idleStopMs: () => nativeChatIdleStopMs(host.settings()),
     // Asked only about a daemon start `all` listed, so the modules are loaded by then.
-    heldByNewerOrca: (instance) => loaded?.newerUnreachable(instance) ?? false,
+    heldByNewerLany: (instance) => loaded?.newerUnreachable(instance) ?? false,
     ...(host.admitSpawn ? { admitSpawn: host.admitSpawn } : {})
   })
   configureKeptToolGrants({ bots: host.bots })

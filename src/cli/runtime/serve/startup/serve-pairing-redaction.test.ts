@@ -12,7 +12,7 @@ const READY = [
   'Mobile pairing QR:',
   '█▀▀▀▀▀█ secret-qr',
   '█ ███ █',
-  'Pairing URL: orca://pair?code=secret',
+  'Pairing URL: lany://pair?code=secret',
   '[serve] later log line'
 ]
 
@@ -28,9 +28,9 @@ describe('supervised pairing redaction', () => {
 
   it('blanks the pairing offer in the JSON readiness line', () => {
     const line = JSON.stringify({
-      type: 'orca_server_ready',
+      type: 'lany_server_ready',
       endpoint: 'ws://x',
-      pairing: { available: true, url: 'orca://pair?code=secret' }
+      pairing: { available: true, url: 'lany://pair?code=secret' }
     })
     const kept = createPairingRedactor()(line)
     expect(kept).not.toContain('secret')

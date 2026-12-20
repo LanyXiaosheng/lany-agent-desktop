@@ -8,11 +8,11 @@ import { runCommandSync } from './powershell-runner.mjs'
 
 const DAEMON_ENTRY_MARKERS = ['daemon-entry.js', 'lany-terminal-host']
 
-/** Default packaged userData root on Windows: %APPDATA%\Orca. */
+/** Default packaged userData root on Windows: %APPDATA%\Lany. */
 export function defaultUserDataDir() {
   const appData =
     process.env.APPDATA ?? path.join(process.env.USERPROFILE ?? '', 'AppData', 'Roaming')
-  return path.join(appData, 'Orca')
+  return path.join(appData, 'Lany')
 }
 
 // Scan command-line daemon markers; scope to this harness’s userData/token/socket substring to exclude unrelated profiles.

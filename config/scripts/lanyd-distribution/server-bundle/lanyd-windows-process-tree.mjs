@@ -1,12 +1,12 @@
 import { copyFileSync, lstatSync } from 'node:fs'
 import { join } from 'node:path'
-import { ORCAD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
+import { LANYD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../../src/shared/remote-runtime/lanyd-distribution/lanyd-artifacts.ts'
 import {
   windowsProcessTreeAddonDefect,
   windowsProcessTreeAddonPath
 } from '../../native-build/windows/windows-process-tree-gyp-rebuild.mjs'
 
-export function stageOrcadWindowsProcessTree(
+export function stageLanydWindowsProcessTree(
   root,
   outputDir,
   target,
@@ -21,7 +21,7 @@ export function stageOrcadWindowsProcessTree(
     '.build',
     'windows-process-tree',
     arch,
-    ORCAD_WINDOWS_PROCESS_TREE_FILENAME
+    LANYD_WINDOWS_PROCESS_TREE_FILENAME
   )
   // Ordinary Windows installs already compile this N-API addon for the host.
   if (target === `${host.platform}-${host.arch}` && !lstatSync(source, { throwIfNoEntry: false })) {
@@ -33,9 +33,9 @@ export function stageOrcadWindowsProcessTree(
   const defect = windowsProcessTreeAddonDefect(source, arch)
   if (defect !== null) {
     throw new Error(
-      `Orcad ${target} cannot stage the process reader at ${source}: ${defect}. On Windows, run: ` +
+      `Lanyd ${target} cannot stage the process reader at ${source}: ${defect}. On Windows, run: ` +
         `node config/scripts/native-build/windows/build-windows-process-tree-addon.mjs --arch=${arch}`
     )
   }
-  copyFileSync(source, join(outputDir, ORCAD_WINDOWS_PROCESS_TREE_FILENAME))
+  copyFileSync(source, join(outputDir, LANYD_WINDOWS_PROCESS_TREE_FILENAME))
 }

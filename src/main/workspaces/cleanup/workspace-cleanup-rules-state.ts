@@ -25,7 +25,7 @@ export function listWorkspaceCleanupOwnedRepos(store: RuntimeStore): Map<string,
 const CLEANUP_SETTINGS_KEYS = new Set([
   'workspaceCleanupPolicy',
   'deleteAgentTranscriptsWithWorkspace',
-  'deleteOrcaChatsWithWorkspace'
+  'deleteLanyChatsWithWorkspace'
 ])
 
 /** True when a runtime client event may have turned on or changed a workspace cleanup rule. */
@@ -55,11 +55,11 @@ export function listEnabledWorkspaceCleanupRules(store: RuntimeStore): Set<strin
 export function enabledChatHistoryCleanupParts(
   settings: Pick<
     GlobalSettings,
-    'deleteOrcaChatsWithWorkspace' | 'deleteAgentTranscriptsWithWorkspace'
+    'deleteLanyChatsWithWorkspace' | 'deleteAgentTranscriptsWithWorkspace'
   >
-): ReadonlySet<'orca-chats' | 'transcripts'> {
+): ReadonlySet<'lany-chats' | 'transcripts'> {
   return new Set([
-    ...(settings.deleteOrcaChatsWithWorkspace === true ? (['orca-chats'] as const) : []),
+    ...(settings.deleteLanyChatsWithWorkspace === true ? (['lany-chats'] as const) : []),
     ...(settings.deleteAgentTranscriptsWithWorkspace === true ? (['transcripts'] as const) : [])
   ])
 }

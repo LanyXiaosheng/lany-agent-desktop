@@ -1,14 +1,14 @@
 import { constants } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { readNodeFileHandleWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
-import { MAX_ORCAD_LOCK_BYTES } from './lanyd-instance-lock-reclaim'
-import { parseOrcadInstanceLockRecord, type OrcadLockRecord } from './lanyd-instance-lock-record'
+import { MAX_LANYD_LOCK_BYTES } from './lanyd-instance-lock-reclaim'
+import { parseLanydInstanceLockRecord, type LanydLockRecord } from './lanyd-instance-lock-record'
 
-const refreshing = new WeakSet<OrcadLockRecord>()
+const refreshing = new WeakSet<LanydLockRecord>()
 
-export function refreshOrcadLockTimestamp(
+export function refreshLanydLockTimestamp(
   path: string,
-  owner: OrcadLockRecord,
+  owner: LanydLockRecord,
   isHeld: () => boolean = () => true
 ): void {
   if (!isHeld() || refreshing.has(owner)) {
@@ -27,7 +27,7 @@ export function refreshOrcadLockTimestamp(
 
 async function touchOwnedLock(
   path: string,
-  owner: OrcadLockRecord,
+  owner: LanydLockRecord,
   isHeld: () => boolean
 ): Promise<void> {
   // Windows requires write access to set timestamps through a handle.
@@ -39,10 +39,10 @@ async function touchOwnedLock(
       return
     }
     // Release or takeover can replace the path while open or utimes is pending.
-    const { buffer } = await readNodeFileHandleWithinLimit(file, MAX_ORCAD_LOCK_BYTES, {
+    const { buffer } = await readNodeFileHandleWithinLimit(file, MAX_LANYD_LOCK_BYTES, {
       regularFileOnly: true
     })
-    if (isHeld() && parseOrcadInstanceLockRecord(buffer.toString('utf8'))?.nonce === owner.nonce) {
+    if (isHeld() && parseLanydInstanceLockRecord(buffer.toString('utf8'))?.nonce === owner.nonce) {
       const now = new Date()
       await file.utimes(now, now)
     }

@@ -38,7 +38,7 @@ type LocalAiVaultScanRoots = Required<
     | 'devinAccountCliDirs'
     | 'antigravityChatBrainDir'
     | 'antigravitySessionSlotsDirs'
-    | 'orcaJournalDbPath'
+    | 'lanyJournalDbPath'
     | 'folderWorkspacePathsById'
   >
 
@@ -96,7 +96,7 @@ export async function resolveLocalAiVaultScanRoots(options?: {
       // The chat host's state root, as structured-session-account-home resolves it.
       antigravityChatBrainDir: antigravityChatBrainDir(getProfileUserDataPath()),
       antigravitySessionSlotsDirs: antigravitySessionSlotRoots(getProfileUserDataPath()),
-      orcaJournalDbPath: journalDomainDatabasePath(getProfileUserDataPath()),
+      lanyJournalDbPath: journalDomainDatabasePath(getProfileUserDataPath()),
       ...(getAiVaultSessionSources().getFolderWorkspacePathsById
         ? { folderWorkspacePathsById: getAiVaultSessionSources().getFolderWorkspacePathsById!() }
         : {}),

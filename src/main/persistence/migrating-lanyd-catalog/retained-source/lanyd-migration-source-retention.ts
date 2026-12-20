@@ -1,17 +1,17 @@
 /** Keep source rows for downgraded clients using their old relays; new clients hide them and serve managed state. Never delete retained rows automatically. */
 import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { OrcadMigrationSourceCutover } from '../../../../shared/lanyd-migration/lanyd-migration-source-cutover'
+import type { LanydMigrationSourceCutover } from '../../../../shared/lanyd-migration/lanyd-migration-source-cutover'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import type { Store } from '../../loading-store/store'
-import { withRenamedOrcadMigrationDrafts } from '../source/worktrees/lanyd-source-draft-rename'
+import { withRenamedLanydMigrationDrafts } from '../source/worktrees/lanyd-source-draft-rename'
 import {
-  listOrcadMigrationSourceCutovers,
-  writeOrcadMigrationSourceCutover
+  listLanydMigrationSourceCutovers,
+  writeLanydMigrationSourceCutover
 } from '../cutover-journals/lanyd-migration-cutover-journal'
 
-type OrcadMigrationDraftRenameStore = Pick<
+type LanydMigrationDraftRenameStore = Pick<
   Store,
-  | 'collectOrcadMigrationSourceDrafts'
+  | 'collectLanydMigrationSourceDrafts'
   | 'disableAutomations'
   | 'getWorkspaceSession'
   | 'listAutomations'
@@ -20,15 +20,15 @@ type OrcadMigrationDraftRenameStore = Pick<
 >
 
 // Serialize retains per migration so waiting callers observe completion.
-const retainsInFlight = new Map<string, Promise<OrcadMigrationSourceCutover>>()
+const retainsInFlight = new Map<string, Promise<LanydMigrationSourceCutover>>()
 
 /** Durably rename unsaved drafts into the server partition before marking source retained, so the mark proves rename completion. */
-export function retainOrcadMigrationSource(
+export function retainLanydMigrationSource(
   userDataPath: string,
   migrationId: string,
-  store: OrcadMigrationDraftRenameStore,
+  store: LanydMigrationDraftRenameStore,
   now: () => Date = () => new Date()
-): Promise<OrcadMigrationSourceCutover> {
+): Promise<LanydMigrationSourceCutover> {
   const pending = retainsInFlight.get(migrationId)
   if (pending) {
     return pending
@@ -43,9 +43,9 @@ export function retainOrcadMigrationSource(
 async function retainOnce(
   userDataPath: string,
   migrationId: string,
-  store: OrcadMigrationDraftRenameStore,
+  store: LanydMigrationDraftRenameStore,
   now: () => Date
-): Promise<OrcadMigrationSourceCutover> {
+): Promise<LanydMigrationSourceCutover> {
   const cutover = readCommittedCutover(userDataPath, migrationId)
   if (cutover.sourceRetainedAt) {
     return cutover
@@ -56,7 +56,7 @@ async function retainOnce(
     .listAutomations()
     .filter((automation) => automation.enabled && moved.has(automation.id))
   if (cutover.automationsToEnableOnServer === undefined && enabled.length > 0) {
-    writeOrcadMigrationSourceCutover(userDataPath, {
+    writeLanydMigrationSourceCutover(userDataPath, {
       ...cutover,
       automationsToEnableOnServer: enabled.map(({ id }) => id)
     })
@@ -78,18 +78,18 @@ async function retainOnce(
     ...readCommittedCutover(userDataPath, migrationId),
     sourceRetainedAt: now().toISOString()
   }
-  writeOrcadMigrationSourceCutover(userDataPath, retained)
+  writeLanydMigrationSourceCutover(userDataPath, retained)
   return retained
 }
 
 /** Rename committed drafts before any renderer loads sessions or it could overwrite them. Mark retained once so later startup never resurrects closed drafts. */
-export function retainUnretainedOrcadMigrationSources(
+export function retainUnretainedLanydMigrationSources(
   userDataPath: string,
-  store: OrcadMigrationDraftRenameStore & Pick<Store, 'getSshTarget'>
+  store: LanydMigrationDraftRenameStore & Pick<Store, 'getSshTarget'>
 ): Promise<void> {
   const migrationIds: string[] = []
   try {
-    for (const cutover of listOrcadMigrationSourceCutovers(userDataPath)) {
+    for (const cutover of listLanydMigrationSourceCutovers(userDataPath)) {
       // Shared journals do not authorize another profile to rename sessions.
       const target = store.getSshTarget(cutover.sshTargetId)
       if (
@@ -111,7 +111,7 @@ export function retainUnretainedOrcadMigrationSources(
   }
   return Promise.all(
     migrationIds.map((migrationId) =>
-      retainOrcadMigrationSource(userDataPath, migrationId, store).catch((error: unknown) => {
+      retainLanydMigrationSource(userDataPath, migrationId, store).catch((error: unknown) => {
         console.warn('[ssh] Could not mark a finished migration retained:', error)
       })
     )
@@ -119,11 +119,11 @@ export function retainUnretainedOrcadMigrationSources(
 }
 
 function readCommittedCutover(userDataPath: string, migrationId: string) {
-  const cutover = listOrcadMigrationSourceCutovers(userDataPath).find(
+  const cutover = listLanydMigrationSourceCutovers(userDataPath).find(
     (entry) => entry.migrationId === migrationId
   )
   if (!cutover || cutover.phase !== 'destination-committed') {
-    throw new Error('orcad_migration_retain_before_commit')
+    throw new Error('lanyd_migration_retain_before_commit')
   }
   return cutover
 }
@@ -131,25 +131,25 @@ function readCommittedCutover(userDataPath: string, migrationId: string) {
 /** Add only files absent from the destination partition so startup/connect retains remain idempotent. */
 function renamedDestinationSession(
   store: Pick<
-    OrcadMigrationDraftRenameStore,
-    'collectOrcadMigrationSourceDrafts' | 'getWorkspaceSession'
+    LanydMigrationDraftRenameStore,
+    'collectLanydMigrationSourceDrafts' | 'getWorkspaceSession'
   >,
-  cutover: OrcadMigrationSourceCutover
+  cutover: LanydMigrationSourceCutover
 ): { next: WorkspaceSessionState } | null {
   const before = store.getWorkspaceSession(
     toRuntimeExecutionHostId(cutover.destinationEnvironmentId)
   )
-  const next = withRenamedOrcadMigrationDrafts(
+  const next = withRenamedLanydMigrationDrafts(
     before,
-    store.collectOrcadMigrationSourceDrafts(cutover.manifest),
+    store.collectLanydMigrationSourceDrafts(cutover.manifest),
     cutover.destinationEnvironmentId
   )
   return next ? { next } : null
 }
 
 function writeDestinationSession(
-  store: Pick<OrcadMigrationDraftRenameStore, 'setWorkspaceSession'>,
-  cutover: OrcadMigrationSourceCutover,
+  store: Pick<LanydMigrationDraftRenameStore, 'setWorkspaceSession'>,
+  cutover: LanydMigrationSourceCutover,
   session: WorkspaceSessionState
 ): void {
   // Drafts are desktop view state absent from layout commands; manifest transfer alone carries their tabs.

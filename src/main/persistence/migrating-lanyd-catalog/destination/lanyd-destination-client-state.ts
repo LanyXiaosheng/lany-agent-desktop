@@ -1,22 +1,22 @@
 import type { PersistedState } from '../../../../shared/lany-profiles/persisted-state-types'
 import type {
-  OrcadMigrationClientStatePayload,
-  OrcadMigrationUiRoutingState
+  LanydMigrationClientStatePayload,
+  LanydMigrationUiRoutingState
 } from '../../../../shared/lanyd-migration/lanyd-migration-client-state'
-import { serializeOrcadMigrationValue } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
+import { serializeLanydMigrationValue } from '../../../../shared/lanyd-migration/lanyd-migration-manifest'
 
-export type PreparedOrcadMigrationClientState = {
-  incoming: OrcadMigrationClientStatePayload | undefined
+export type PreparedLanydMigrationClientState = {
+  incoming: LanydMigrationClientStatePayload | undefined
   mobileSelections: NonNullable<
-    OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
+    LanydMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
   >
-  uiRouting: OrcadMigrationUiRoutingState | undefined
+  uiRouting: LanydMigrationUiRoutingState | undefined
 }
 
-export function prepareOrcadMigrationClientState(
-  incoming: OrcadMigrationClientStatePayload | undefined,
+export function prepareLanydMigrationClientState(
+  incoming: LanydMigrationClientStatePayload | undefined,
   state: PersistedState
-): PreparedOrcadMigrationClientState {
+): PreparedLanydMigrationClientState {
   const mobileSelections = prepareMobileSelections(
     incoming?.mobileClientTabSelectionsByDeviceId,
     state
@@ -29,8 +29,8 @@ export function prepareOrcadMigrationClientState(
   }
 }
 
-export function applyPreparedOrcadMigrationClientState(
-  prepared: PreparedOrcadMigrationClientState,
+export function applyPreparedLanydMigrationClientState(
+  prepared: PreparedLanydMigrationClientState,
   state: PersistedState
 ): void {
   if (Object.keys(prepared.mobileSelections).length > 0) {
@@ -48,11 +48,11 @@ export function applyPreparedOrcadMigrationClientState(
 }
 
 function prepareMobileSelections(
-  incoming: OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId'],
+  incoming: LanydMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId'],
   state: PersistedState
-): NonNullable<OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']> {
+): NonNullable<LanydMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']> {
   const result: NonNullable<
-    OrcadMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
+    LanydMigrationClientStatePayload['mobileClientTabSelectionsByDeviceId']
   > = {}
   const current = state.mobileClientTabSelectionsByDeviceId ?? {}
   for (const [deviceId, selections] of Object.entries(incoming ?? {})) {
@@ -60,9 +60,9 @@ function prepareMobileSelections(
       const existing = current[deviceId]?.[worktreeId]
       if (
         existing &&
-        serializeOrcadMigrationValue(existing) !== serializeOrcadMigrationValue(selection)
+        serializeLanydMigrationValue(existing) !== serializeLanydMigrationValue(selection)
       ) {
-        throw new Error(`orcad_migration_client_state_conflict:mobile:${deviceId}:${worktreeId}`)
+        throw new Error(`lanyd_migration_client_state_conflict:mobile:${deviceId}:${worktreeId}`)
       }
       const deviceSelections = (result[deviceId] ??= {})
       deviceSelections[worktreeId] = structuredClone(selection)
@@ -71,15 +71,15 @@ function prepareMobileSelections(
   return result
 }
 
-type UiRoutingKey = keyof OrcadMigrationUiRoutingState
+type UiRoutingKey = keyof LanydMigrationUiRoutingState
 type UiRoutingFieldMerge<K extends UiRoutingKey> =
   /** Per-window filters stay on the desktop. */
   | 'desktop-only'
   /** Preserve the server's existing value. */
-  | ((ui: PersistedState['ui'], value: NonNullable<OrcadMigrationUiRoutingState[K]>) => void)
+  | ((ui: PersistedState['ui'], value: NonNullable<LanydMigrationUiRoutingState[K]>) => void)
 
 // View state cannot block a move: preserve server values and merge acknowledgements by latest time.
-export const ORCAD_MIGRATION_UI_ROUTING_MERGE: {
+export const LANYD_MIGRATION_UI_ROUTING_MERGE: {
   readonly [K in UiRoutingKey]: UiRoutingFieldMerge<K>
 } = {
   lastActiveRepoId: (ui, value) => {
@@ -116,13 +116,13 @@ export const ORCAD_MIGRATION_UI_ROUTING_MERGE: {
   automationHostFilter: 'desktop-only'
 }
 
-const UI_ROUTING_KEYS = Object.keys(ORCAD_MIGRATION_UI_ROUTING_MERGE).filter(isUiRoutingKey)
+const UI_ROUTING_KEYS = Object.keys(LANYD_MIGRATION_UI_ROUTING_MERGE).filter(isUiRoutingKey)
 
 function isUiRoutingKey(key: string): key is UiRoutingKey {
-  return Object.hasOwn(ORCAD_MIGRATION_UI_ROUTING_MERGE, key)
+  return Object.hasOwn(LANYD_MIGRATION_UI_ROUTING_MERGE, key)
 }
 
-function applyUiRouting(route: OrcadMigrationUiRoutingState, state: PersistedState): void {
+function applyUiRouting(route: LanydMigrationUiRoutingState, state: PersistedState): void {
   for (const key of UI_ROUTING_KEYS) {
     mergeUiRoutingField(key, route, state.ui)
   }
@@ -130,10 +130,10 @@ function applyUiRouting(route: OrcadMigrationUiRoutingState, state: PersistedSta
 
 function mergeUiRoutingField<K extends UiRoutingKey>(
   key: K,
-  route: OrcadMigrationUiRoutingState,
+  route: LanydMigrationUiRoutingState,
   ui: PersistedState['ui']
 ): void {
-  const merge = ORCAD_MIGRATION_UI_ROUTING_MERGE[key]
+  const merge = LANYD_MIGRATION_UI_ROUTING_MERGE[key]
   const value = route[key]
   if (merge !== 'desktop-only' && value !== undefined && value !== null) {
     merge(ui, value)

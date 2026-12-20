@@ -51,7 +51,7 @@ function createClient(
   installedAgents: string[] = LISTING_AGENT_IDS,
   disabledTuiAgents: string[] = ['disabled-agent']
 ) {
-  const client = new RuntimeClient('/tmp/orca-unused', 1_000, null, null)
+  const client = new RuntimeClient('/tmp/lany-unused', 1_000, null, null)
   const call = vi.spyOn(client, 'call').mockImplementation(async (method, params) => {
     if (method === 'preflight.installedAgents') {
       return {
@@ -84,10 +84,10 @@ function createClient(
 }
 
 beforeEach(() => {
-  vi.stubEnv('ORCA_WORKTREE_ID', '')
-  vi.stubEnv('ORCA_WORKSPACE_ID', '')
-  vi.stubEnv('ORCA_CLI_CWD', '')
-  vi.stubEnv('ORCA_ORCHESTRATION_COMPATIBILITY', '')
+  vi.stubEnv('LANY_WORKTREE_ID', '')
+  vi.stubEnv('LANY_WORKSPACE_ID', '')
+  vi.stubEnv('LANY_CLI_CWD', '')
+  vi.stubEnv('LANY_ORCHESTRATION_COMPATIBILITY', '')
 })
 
 afterEach(() => {

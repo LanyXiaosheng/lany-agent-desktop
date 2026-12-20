@@ -7,7 +7,7 @@ import { ConnectorSetupDialog, useSetupStepAside } from '../connector-setup-surf
 import { useConnectorSetupOpen } from '@/lib/connector-setup-open'
 import { botLinearWorkspaces, type Bot } from '../../../../../shared/bot-types'
 import { useReadOnOpen } from '../connector-connect-parts'
-import { OrcaCloudSignInGate, orcaCloudSignInReason } from '../lany-cloud-sign-in'
+import { LanyCloudSignInGate, lanyCloudSignInReason } from '../lany-cloud-sign-in'
 import { BotLinearSetupFlow, LINEAR } from './BotLinearSetupFlow'
 
 /** "Add connector → Linear": one browser trip signs in (installing Lany Agent on the way), then the bot is turned on. */
@@ -53,10 +53,10 @@ export function BotLinearSetupDialog({
       waiting={waiting}
       pillAboveWorkspace
     >
-      <OrcaCloudSignInGate
+      <LanyCloudSignInGate
         hostId={bot.hostId}
         title={title}
-        reason={orcaCloudSignInReason('linear')}
+        reason={lanyCloudSignInReason('linear')}
         onCancel={() => setOpen(false)}
         resume={() => refreshBotLinear(bot.hostId)}
       >
@@ -68,7 +68,7 @@ export function BotLinearSetupDialog({
           onClose={() => setOpen(false)}
           aside={aside}
         />
-      </OrcaCloudSignInGate>
+      </LanyCloudSignInGate>
     </ConnectorSetupDialog>
   )
 }

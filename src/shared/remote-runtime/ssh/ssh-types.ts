@@ -1,5 +1,5 @@
 import type { SshPendingPtyKill } from './ssh-pending-pty-kill'
-import type { OrcadSshProvisioningIntent } from '../lanyd-lifecycle/lanyd-ssh-provisioning'
+import type { LanydSshProvisioningIntent } from '../lanyd-lifecycle/lanyd-ssh-provisioning'
 import type { NodeDistMirrorAttempt } from '../../node-runtime/node-dist-mirror'
 
 export const MIN_SSH_RELAY_GRACE_PERIOD_SECONDS = 60
@@ -23,7 +23,7 @@ export type SshRemoteRuntimeResolution = {
   refusedAt?: number
   glibc: string | null
   runtimeSha256: string
-  orcaMajor: number
+  lanyMajor: number
 }
 
 /** Who created a hidden target as an implementation detail, and so owns its lifecycle. */
@@ -82,7 +82,7 @@ export type SshTarget = {
   /** Main-owned registration incarnation fences automation reuse after create/re-create/re-adopt; connect state never advances it. */
   generation?: number
   /** Main-owned provisioning intent; never fall back to a relay while it exists. */
-  orcadProvisioning?: OrcadSshProvisioningIntent
+  lanydProvisioning?: LanydSshProvisioningIntent
   /** Main-owned: managed lanyd can't run on this host; retried once this app version changes. */
   managedServerUnavailable?: { reason: string; appVersion: string }
   /** Retired with the move offer (hosts convert on connect); kept so a downgraded build doesn't re-offer. */
@@ -93,7 +93,7 @@ export type SshTarget = {
   managedServerUpdateFailure?: { reason: string; appVersion: string }
   /** Main-owned: the user stopped and removed this host's server; only an explicit Connect deploys again. */
   managedServerRemoved?: { removedAt: string }
-  orcadFence?: {
+  lanydFence?: {
     environmentId: string
     /** The retained source holds projects no move took: the host is unserved until moved again. */
     sourceChangedAt?: string
@@ -105,8 +105,8 @@ export type SshTargetCreateInput = Omit<
   SshTarget,
   | 'id'
   | 'generation'
-  | 'orcadProvisioning'
-  | 'orcadFence'
+  | 'lanydProvisioning'
+  | 'lanydFence'
   | 'managedServerUnavailable'
   | 'managedServerMoveOffered'
   | 'managedServerLeaveBehind'
@@ -165,7 +165,7 @@ export type SshConfigHostSummary = {
   proxyCommand?: string
   jumpHost?: string
   /** True when a Lany Agent SSH target already uses this config alias. */
-  alreadyInOrca: boolean
+  alreadyInLany: boolean
   /** Deleted alias remains explicitly selectable; passive/Add all import excludes it until re-adoption or save. */
   previouslyRemoved?: boolean
 }
@@ -291,7 +291,7 @@ export type SshManagedServerLinkedProject = {
 export type SshManagedServerServingNote = { state: 'unverifiable'; detail: string }
 
 export const SSH_MANAGED_SERVER_RELAY_REASONS = [
-  'orcad_unavailable',
+  'lanyd_unavailable',
   'relay_terminals_live',
   'relay_terminals_unverifiable',
   'source_changed',

@@ -4,7 +4,7 @@ import * as tls from 'node:tls'
 import type { Agent as UndiciAgent } from 'undici'
 
 // Keep in sync with src/shared/network/os-ca-policy.ts (zero relative imports so Node 24 can import directly).
-const ORCA_OS_CA_POLICY_SET_ENV = 'ORCA_OS_CA_POLICY_SET'
+const LANY_OS_CA_POLICY_SET_ENV = 'LANY_OS_CA_POLICY_SET'
 const CA_POLICY_FLAG_RE =
   /(?:^|[\s"'])--(?:(?:no[-_])?use[-_](?:system|bundled|openssl)[-_]ca|experimental[-_](?:default[-_])?config[-_]file)(?=$|[\s="'])/
 const UNDICI_GLOBAL_DISPATCHER_SYMBOLS = [
@@ -25,12 +25,12 @@ function hasExplicitCaPolicy(env: NodeJS.ProcessEnv): boolean {
   if (
     env.NODE_USE_SYSTEM_CA !== undefined ||
     Boolean(env.NODE_EXTRA_CA_CERTS) ||
-    env[ORCA_OS_CA_POLICY_SET_ENV] === '1'
+    env[LANY_OS_CA_POLICY_SET_ENV] === '1'
   ) {
     return true
   }
   if (
-    [env.NODE_OPTIONS, env.ORCA_NODE_OPTIONS, env.BUN_OPTIONS].some((v) =>
+    [env.NODE_OPTIONS, env.LANY_NODE_OPTIONS, env.BUN_OPTIONS].some((v) =>
       Boolean(v && CA_POLICY_FLAG_RE.test(v.replaceAll('"', '')))
     )
   ) {
@@ -94,7 +94,7 @@ function resolveOsTrustCa(): readonly string[] | undefined {
 }
 
 /** Opt Lany Agent's headless HTTP client into per-request OS CA trust; never mutates Node TLS defaults. */
-export function enableOsTrustForOrcaRequests(): void {
+export function enableOsTrustForLanyRequests(): void {
   if (initialized) {
     return
   }

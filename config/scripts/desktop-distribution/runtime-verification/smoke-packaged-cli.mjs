@@ -32,7 +32,7 @@ function getPackagedCliPath(appDir) {
 }
 
 const appDir = resolve(readAppDirArg(process.argv.slice(2)))
-const tempRoot = await mkdtemp(join(tmpdir(), 'orca-packaged-cli-smoke-'))
+const tempRoot = await mkdtemp(join(tmpdir(), 'lany-packaged-cli-smoke-'))
 const copiedAppDir = join(tempRoot, basename(appDir))
 
 let smokeFailure = null
@@ -40,7 +40,7 @@ try {
   await cp(appDir, copiedAppDir, { recursive: true, verbatimSymlinks: true })
   const cliPath = getPackagedCliPath(copiedAppDir)
   const env = { ...process.env, NODE_PATH: '' }
-  delete env.ORCA_CLI_CWD
+  delete env.LANY_CLI_CWD
   const run = (args) =>
     execFileAsync(cliPath, args, {
       env,
@@ -52,8 +52,8 @@ try {
   const [
     ,
     listResult,
-    orcaCliResult,
-    orcaComputerUseResult,
+    lanyCliResult,
+    lanyComputerUseResult,
     computerUseResult,
     installResult,
     updateResult
@@ -68,8 +68,8 @@ try {
   ])
   const list = JSON.parse(listResult.stdout)
   assert(list.topics.some((topic) => topic.name === 'lany-cli'))
-  assert.match(orcaCliResult.stdout, /name: lany-cli/)
-  assert.match(orcaComputerUseResult.stdout, /name: lany-computer-use/)
+  assert.match(lanyCliResult.stdout, /name: lany-cli/)
+  assert.match(lanyComputerUseResult.stdout, /name: lany-computer-use/)
   assert.match(computerUseResult.stdout, /name: lany-computer-use/)
   const install = JSON.parse(installResult.stdout)
   const update = JSON.parse(updateResult.stdout)

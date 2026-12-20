@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// With ORCA_DESKTOP_CORE_OWNER=backend main skips its foundation; the backend core runs its WSL steps.
+// With LANY_DESKTOP_CORE_OWNER=backend main skips its foundation; the backend core runs its WSL steps.
 const { steps, gate } = vi.hoisted(() => {
   const steps: string[] = []
   return { steps, gate: { open: true, serving: true } }
@@ -50,26 +50,26 @@ vi.mock('../persistence/profile-state/startup/profile-state-startup-authority', 
   }
 }))
 vi.mock('../lany-profiles/profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({ profile: { id: 'p1' }, dataFile: 'd', stateDatabaseFile: 's' })
+  ensureActiveLanyProfile: () => ({ profile: { id: 'p1' }, dataFile: 'd', stateDatabaseFile: 's' })
 }))
 vi.mock('../lany-profiles/cloud-auth/initialize-team-capabilities', () => ({
   initializeTeamCapabilities: async () => undefined
 }))
 vi.mock('../lany-profiles/profile-storage-paths', () => ({
-  initOrcaProfilePaths: () => {},
+  initLanyProfilePaths: () => {},
   getProfileUserDataPath: () => '/profiles'
 }))
 vi.mock('../ssh/host-keys/ssh-host-key-store', () => ({ initSshHostKeyStoreFile: () => {} }))
 vi.mock('../managed-server/activation/lanyd-held-fence-tokens', () => ({
-  initOrcadHeldFenceTokenFile: () => {}
+  initLanydHeldFenceTokenFile: () => {}
 }))
 vi.mock('../lanyd/profile-state/lanyd-profile-state-telemetry', () => ({
-  emitOrcadProfileStateAuthoritySelected: () => {}
+  emitLanydProfileStateAuthoritySelected: () => {}
 }))
-vi.mock('../lanyd/lanyd-served-profile', () => ({ recordOrcadServedProfile: () => {} }))
+vi.mock('../lanyd/lanyd-served-profile', () => ({ recordLanydServedProfile: () => {} }))
 
 import {
-  createOrcadProfileStateStartup,
+  createLanydProfileStateStartup,
   setDesktopCoreWslStartup
 } from '../lanyd/profile-state/lanyd-profile-state-startup'
 import { createBackendWslStartup } from './backend-wsl-startup'
@@ -90,7 +90,7 @@ beforeEach(() => {
 describe("the desktop backend core's WSL startup", () => {
   it("runs main's steps once each, in main's order around the store load", async () => {
     backendCore()
-    await createOrcadProfileStateStartup('/user-data')
+    await createLanydProfileStateStartup('/user-data')
     // Each step re-arms the supervisor's no-progress kill before it starts.
     expect(steps).toEqual([
       'progress:wsl-drive-unc-conversion',
@@ -107,14 +107,14 @@ describe("the desktop backend core's WSL startup", () => {
     // An lanyd core is not the desktop's: it runs none of them, as on main.
     steps.length = 0
     setDesktopCoreWslStartup(undefined)
-    await createOrcadProfileStateStartup('/user-data')
+    await createLanydProfileStateStartup('/user-data')
     expect(steps).toEqual(['drive-answers', 'store', 'classify'])
   })
 
   it("follows main's gates: serve-only skips conversions, a closed gate skips the move startup", async () => {
     backendCore()
     gate.open = false
-    await createOrcadProfileStateStartup('/user-data')
+    await createLanydProfileStateStartup('/user-data')
     expect(steps.filter((step) => !step.startsWith('progress:'))).toEqual([
       'drive-answers',
       'fence',
@@ -124,7 +124,7 @@ describe("the desktop backend core's WSL startup", () => {
     ])
     steps.length = 0
     gate.serving = false
-    await createOrcadProfileStateStartup('/user-data')
+    await createLanydProfileStateStartup('/user-data')
     expect(steps.filter((step) => !step.startsWith('progress:'))).toEqual([
       'drive-answers',
       'fence',

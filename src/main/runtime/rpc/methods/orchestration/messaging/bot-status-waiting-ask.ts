@@ -1,9 +1,9 @@
 // A status to a bot that is waiting on the sender is refused: the answer has to go as a reply,
 // which wakes it, never as a note it may not read. An ask waits for 24 hours after it was sent,
 // whatever was replied, unless the item it is about is closed.
-import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-lany-session-id'
-import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/lany-session-address'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/lany-session-address-prefix'
+import { canonicalLanySessionId } from '../../../../orchestration/addressing/session-lineage/canonical-lany-session-id'
+import { isLanySessionId } from '../../../../../../shared/agent-session/identity/lany-session-address'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/lany-session-address-prefix'
 import { BOT_ITEM_MAIL_ID_PREFIX } from '../../../../../../shared/bots/bot-item-note-runs'
 import { isOpenBotItemStatus } from '../../../../../../shared/bots/bot-items'
 import { BOT_ASK_WAIT_HOURS } from '../../../../../../shared/bots/bot-request-card'
@@ -25,16 +25,16 @@ export function itemUidOfRequest(messageId: string | null): string | null {
 }
 
 export function chatHandles(sessionId: string): string[] {
-  const root = isOrcaSessionId(sessionId) ? canonicalOrcaSessionId(sessionId) : sessionId
-  return [...new Set([sessionId, root])].map((id) => `orca_session_id:${id}`)
+  const root = isLanySessionId(sessionId) ? canonicalLanySessionId(sessionId) : sessionId
+  return [...new Set([sessionId, root])].map((id) => `lany_session_id:${id}`)
 }
 
 export function sessionMailboxes(db: OrchestrationDb, handles: readonly string[]): string[] {
-  const ids = handles.map((handle) => handle.slice(ORCA_SESSION_ADDRESS_PREFIX.length))
+  const ids = handles.map((handle) => handle.slice(LANY_SESSION_ADDRESS_PREFIX.length))
   const runs = ids.flatMap((id) =>
-    isOrcaSessionId(id)
+    isLanySessionId(id)
       ? db
-          .runsBoundToCoordinator({ orcaSessionId: id, paneKey: null, terminalHandle: null })
+          .runsBoundToCoordinator({ lanySessionId: id, paneKey: null, terminalHandle: null })
           .map((run) => `run:${run.id}`)
       : []
   )
@@ -100,7 +100,7 @@ function* siblingAsks(
        FROM messages m INDEXED BY idx_messages_chat_request_pair
        CROSS JOIN bot_requests br ON br.message_id = m.id
       WHERE m.from_handle = ?2 AND m.to_handle = ?3
-        AND m.type IN ('question', 'handoff') AND substr(m.from_handle, 1, 16) = 'orca_session_id:'
+        AND m.type IN ('question', 'handoff') AND substr(m.from_handle, 1, 16) = 'lany_session_id:'
         AND m.created_at >= datetime(?4) AND (m.created_at, m.sequence) < (?5, ?6)
         AND br.from_bot_id = ?1 AND br.to_bot_id = ?1 AND br.purpose IN ('question', 'handoff')
         AND br.created_at >= datetime(?4)

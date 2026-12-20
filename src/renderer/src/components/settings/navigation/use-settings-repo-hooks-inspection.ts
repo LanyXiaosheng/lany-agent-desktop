@@ -3,13 +3,13 @@ import { getRepoExecutionHostId } from '../../../../../shared/execution-host/exe
 import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import { getRepoHostIdentity } from '../../../../../shared/repository/repo-host-identity'
 import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { OrcaHooks } from '../../../../../shared/workspace-setup/lany-yaml-hook-types'
+import type { LanyHooks } from '../../../../../shared/workspace-setup/lany-yaml-hook-types'
 import { isPairedRuntimeHostId } from '@/runtime/repo-hooks/remote-lany-hook-trust'
 import { checkRuntimeHooks } from '@/runtime/repo-hooks/runtime-hooks-client'
 
 export type SettingsRepoHooksEntry = {
   hasHooks: boolean
-  hooks: OrcaHooks | null
+  hooks: LanyHooks | null
   mayNeedUpdate: boolean
   inspectionError?: boolean
 }

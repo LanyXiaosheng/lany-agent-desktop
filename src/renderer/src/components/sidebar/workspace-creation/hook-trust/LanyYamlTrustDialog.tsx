@@ -10,7 +10,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { OrcaHookTrustKind } from '../../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
+import type { LanyHookTrustKind } from '../../../../../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -26,23 +26,23 @@ import {
 } from './lany-yaml-trust-copy'
 import { appStoreActions } from '@/store/actions'
 
-type ScriptKind = OrcaHookTrustKind
+type ScriptKind = LanyHookTrustKind
 
-const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
+const LanyYamlTrustDialog = React.memo(function LanyYamlTrustDialog() {
   const t = useTranslate()
   useUiLanguageRevision()
   const activeModal = useAppStoreKey('activeModal')
   const modalData = useAppStoreKey('modalData')
   const closeModal = appStoreActions.closeModal
-  const markOrcaHookScriptConfirmed = appStoreActions.markOrcaHookScriptConfirmed
-  const markOrcaHookRepoAlwaysTrusted = appStoreActions.markOrcaHookRepoAlwaysTrusted
+  const markLanyHookScriptConfirmed = appStoreActions.markLanyHookScriptConfirmed
+  const markLanyHookRepoAlwaysTrusted = appStoreActions.markLanyHookRepoAlwaysTrusted
 
-  const isOpen = activeModal === 'confirm-orca-yaml-hooks'
+  const isOpen = activeModal === 'confirm-lany-yaml-hooks'
   const repoId = typeof modalData.repoId === 'string' ? modalData.repoId : ''
   const repoName =
     typeof modalData.repoName === 'string'
       ? modalData.repoName
-      : t('auto.components.sidebar.OrcaYamlTrustDialog.thisRepository', 'this repository')
+      : t('auto.components.sidebar.LanyYamlTrustDialog.thisRepository', 'this repository')
   const scriptKind: ScriptKind =
     modalData.scriptKind === 'archive'
       ? 'archive'
@@ -81,10 +81,10 @@ const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
     (decision: 'run' | 'trust' | 'skip') => {
       if (decision !== 'skip' && repoId) {
         if (versionOnly && contentHash) {
-          markOrcaHookScriptConfirmed(repoId, scriptKind, contentHash, hostId)
+          markLanyHookScriptConfirmed(repoId, scriptKind, contentHash, hostId)
         }
         if (decision === 'trust') {
-          markOrcaHookRepoAlwaysTrusted(repoId, hostId)
+          markLanyHookRepoAlwaysTrusted(repoId, hostId)
         }
       }
       onResolve?.(decision)
@@ -95,8 +95,8 @@ const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
       closeModal,
       contentHash,
       hostId,
-      markOrcaHookRepoAlwaysTrusted,
-      markOrcaHookScriptConfirmed,
+      markLanyHookRepoAlwaysTrusted,
+      markLanyHookScriptConfirmed,
       onResolve,
       repoId,
       scriptKind
@@ -168,7 +168,7 @@ const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
 
         <DialogFooter className="min-w-0 sm:flex-wrap">
           <Button variant="ghost" onClick={() => resolveAndClose('skip')}>
-            {t('auto.components.sidebar.OrcaYamlTrustDialog.43b7bec4cd', "Don't run")}
+            {t('auto.components.sidebar.LanyYamlTrustDialog.43b7bec4cd', "Don't run")}
           </Button>
           {(!hideRunOnce || versionOnly) && (
             <Button
@@ -177,7 +177,7 @@ const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
               onClick={() => resolveAndClose('run')}
             >
               {versionOnly
-                ? t('auto.components.sidebar.OrcaYamlTrustDialog.f3e2b868fb', 'Run hooks')
+                ? t('auto.components.sidebar.LanyYamlTrustDialog.f3e2b868fb', 'Run hooks')
                 : t('worktree.setupTrust.runOnce', 'Run once')}
             </Button>
           )}
@@ -193,4 +193,4 @@ const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
   )
 })
 
-export default OrcaYamlTrustDialog
+export default LanyYamlTrustDialog

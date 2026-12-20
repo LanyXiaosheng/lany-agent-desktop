@@ -2,11 +2,11 @@ import {
   JournalLegacyIneligibleError,
   legacyProofFailureOutcome
 } from './journal-legacy-retention-error'
-import { ownsOrcadProfileDirectory } from '../../lanyd/instance-lock/lanyd-instance-lock-hold'
+import { ownsLanydProfileDirectory } from '../../lanyd/instance-lock/lanyd-instance-lock-hold'
 import {
   journalDatabasePath,
   journalDomainDatabasePath,
-  journalRunningOrcaVersion
+  journalRunningLanyVersion
 } from './database/journal-host-database'
 import {
   legacyDestinationIdentity,
@@ -75,11 +75,11 @@ export class JournalLegacyRetirement {
     boundary: () => Promise<boolean>,
     private readonly report: (error: unknown) => void,
     private readonly ownsProfile = () =>
-      ownsOrcadProfileDirectory(directory, journalRetirementDesktop()),
+      ownsLanydProfileDirectory(directory, journalRetirementDesktop()),
     private readonly lock = acquireJournalLegacyFileLock,
     rest: (started: number) => Promise<void> = async () => {},
     private readonly eligibility = createJournalLegacyFileEligibility(),
-    private readonly version = journalRunningOrcaVersion(),
+    private readonly version = journalRunningLanyVersion(),
     deletes: boolean | (() => boolean) = () => legacyJournalRetirementDeletes(directory)
   ) {
     this.filename = journalDatabasePath(directory)

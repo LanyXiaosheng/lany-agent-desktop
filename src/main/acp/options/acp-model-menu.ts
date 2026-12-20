@@ -36,7 +36,7 @@ export function acpModelMenuModels(input: {
   const { dialect, modelOption, effortOption, state, currentModel } = input
   const sessionEfforts: AgentSessionOptionChoice[] = effortOption
     ? acpSelectChoices(effortOption).map((choice) => ({
-        value: toOrcaEffort(dialect, choice.value),
+        value: toLanyEffort(dialect, choice.value),
         label: choice.name,
         ...(choice.description ? { description: choice.description } : {})
       }))
@@ -110,8 +110,8 @@ export function withFastModeOption<T extends Pick<AgentSessionOptionsResult, 'mo
   }
 }
 
-function toOrcaEffort(dialect: Pick<AcpDialect, 'wireEffortValue'>, value: string): string {
-  return dialect.wireEffortValue ? dialect.wireEffortValue.toOrca(value) : value
+function toLanyEffort(dialect: Pick<AcpDialect, 'wireEffortValue'>, value: string): string {
+  return dialect.wireEffortValue ? dialect.wireEffortValue.toLany(value) : value
 }
 
 function idSelect(
@@ -136,7 +136,7 @@ export function acpCurrentModelAndEffort(
       ? dialect.modelVariantFamilies.splitCurrent(valid, acpListedModels(modelOption, state))
       : null
   const rawEffort = effortOption?.currentValue
-  const effort = rawEffort !== undefined ? toOrcaEffort(dialect, rawEffort) : split?.effort
+  const effort = rawEffort !== undefined ? toLanyEffort(dialect, rawEffort) : split?.effort
   return {
     model: split?.model ?? valid,
     effort
@@ -171,7 +171,7 @@ export function acpEffortAvailability(
   if (effortOption) {
     const offers = Boolean(
       dialect.clampsUnlistedEffort ||
-      acpSelectChoices(effortOption).some((choice) => toOrcaEffort(dialect, choice.value) === value)
+      acpSelectChoices(effortOption).some((choice) => toLanyEffort(dialect, choice.value) === value)
     )
     return { offers, refuses: !offers }
   }

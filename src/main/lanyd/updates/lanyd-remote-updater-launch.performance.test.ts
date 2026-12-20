@@ -4,14 +4,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resetRemoteServerUpdaterForTests } from '../../runtime/hosts/management/remote-server-updater'
-import { configureOrcadRemoteUpdaterForLaunch } from './lanyd-remote-updater-eligibility'
+import { configureLanydRemoteUpdaterForLaunch } from './lanyd-remote-updater-eligibility'
 
 const counts = vi.hoisted(() => ({ updaterLoads: 0, fileCalls: 0 }))
 
 // The module that pulls in release lookup, archive staging, install and collection.
 vi.mock('./lanyd-remote-updater', () => {
   counts.updaterLoads += 1
-  return { configureOrcadRemoteUpdater: async () => {} }
+  return { configureLanydRemoteUpdater: async () => {} }
 })
 
 vi.mock('node:fs/promises', async (importOriginal) => {
@@ -51,15 +51,15 @@ afterEach(() => {
 function installedPackage(runtimeLine: string) {
   const root = mkdtempSync(join(tmpdir(), 'lanyd-launch-'))
   roots.push(root)
-  mkdirSync(join(root, 'orca-server', 'bin'), { recursive: true })
+  mkdirSync(join(root, 'lany-server', 'bin'), { recursive: true })
   mkdirSync(join(root, 'data'))
-  writeFileSync(join(root, 'orca-server', 'bin', 'lany-ide'), '')
+  writeFileSync(join(root, 'lany-server', 'bin', 'lany-ide'), '')
   writeFileSync(
-    join(root, 'orca-server', 'VERSION'),
+    join(root, 'lany-server', 'VERSION'),
     `lany 1.4.300\nlanyd 0.1.0+aaaaaaaaaaaa\ntarget linux-x64-glibc\n${runtimeLine}\n`
   )
   return {
-    installRoot: join(root, 'orca-server', 'lanyd'),
+    installRoot: join(root, 'lany-server', 'lanyd'),
     userDataPath: join(root, 'data'),
     getShutdownTrigger: () => null
   }
@@ -87,7 +87,7 @@ describe('updater load at launch', () => {
     counts.fileCalls = 0
 
     await expect(
-      configureOrcadRemoteUpdaterForLaunch({ ...SUPERVISED_LINUX, ...launch }, node)
+      configureLanydRemoteUpdaterForLaunch({ ...SUPERVISED_LINUX, ...launch }, node)
     ).resolves.toBe(false)
 
     expect(counts.updaterLoads).toBe(0)
@@ -99,10 +99,10 @@ describe('updater load at launch', () => {
     const node = installedPackage('node 24.1.0')
     counts.updaterLoads = 0
 
-    await expect(configureOrcadRemoteUpdaterForLaunch(SUPERVISED_LINUX, bun)).resolves.toBe(false)
+    await expect(configureLanydRemoteUpdaterForLaunch(SUPERVISED_LINUX, bun)).resolves.toBe(false)
     expect(counts.updaterLoads).toBe(0)
 
-    await expect(configureOrcadRemoteUpdaterForLaunch(SUPERVISED_LINUX, node)).resolves.toBe(true)
+    await expect(configureLanydRemoteUpdaterForLaunch(SUPERVISED_LINUX, node)).resolves.toBe(true)
     expect(counts.updaterLoads).toBe(1)
   })
 })

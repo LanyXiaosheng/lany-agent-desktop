@@ -1,30 +1,30 @@
 import { rmSync } from 'node:fs'
 import type {
-  OrcadManagedStopCancellation,
-  OrcadManagedStopRequest
+  LanydManagedStopCancellation,
+  LanydManagedStopRequest
 } from '../../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
-import { claimOrcadManagedStopDecision } from './lanyd-managed-stop-decision'
+import { claimLanydManagedStopDecision } from './lanyd-managed-stop-decision'
 import {
-  orcadManagedStopRequestPath,
-  readOrcadManagedStopRequest
+  lanydManagedStopRequestPath,
+  readLanydManagedStopRequest
 } from './lanyd-managed-stop-request'
 
 /** Dispatched stops cannot be canceled; their completion verdict remains authoritative. */
-export function cancelOrcadManagedStop(
-  request: OrcadManagedStopRequest,
+export function cancelLanydManagedStop(
+  request: LanydManagedStopRequest,
   standingCancellation: 'canceled' | null = null
-): OrcadManagedStopCancellation['outcome'] {
-  const outcome = standingCancellation ?? claimOrcadManagedStopDecision(request, 'canceled')
+): LanydManagedStopCancellation['outcome'] {
+  const outcome = standingCancellation ?? claimLanydManagedStopDecision(request, 'canceled')
   if (outcome === 'canceled') {
-    withdrawOrcadManagedStopRequest(request)
+    withdrawLanydManagedStopRequest(request)
   }
   return outcome
 }
 
-export function withdrawOrcadManagedStopRequest(request: OrcadManagedStopRequest): void {
-  const path = orcadManagedStopRequestPath(request.instance)
+export function withdrawLanydManagedStopRequest(request: LanydManagedStopRequest): void {
+  const path = lanydManagedStopRequestPath(request.instance)
   try {
-    if (readOrcadManagedStopRequest(path).transactionId === request.transactionId) {
+    if (readLanydManagedStopRequest(path).transactionId === request.transactionId) {
       rmSync(path, { force: true })
     }
   } catch {

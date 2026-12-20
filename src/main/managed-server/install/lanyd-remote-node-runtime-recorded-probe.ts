@@ -5,7 +5,7 @@ import {
 } from '../../../shared/node-runtime/node-runtime-pin'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { assertPosixOrcadHost } from './lanyd-remote-host-support'
+import { assertPosixLanydHost } from './lanyd-remote-host-support'
 import {
   REMOTE_NODE_RUNTIME_MISSING,
   REMOTE_NODE_RUNTIME_READY,
@@ -21,7 +21,7 @@ export function recordedNodeRuntimeProbeCommand(
   runtimeDir: string,
   executableSha256: string
 ): string {
-  assertPosixOrcadHost(host)
+  assertPosixLanydHost(host)
   const executable = quotePosixShell(posixNodeRuntimeExecutable(host, runtimeDir))
   const verified = quotePosixShell(
     joinRemotePath(host, runtimeDir, REMOTE_NODE_RUNTIME_VERIFIED_MARKER)
@@ -35,13 +35,13 @@ export function recordedNodeRuntimeProbeCommand(
     `{ stat -L -c '%d:%i:%s:%y:%z' ${executable} || ` +
     `stat -L -f '%d:%i:%z:%Fm:%Fc' ${executable}; } 2>/dev/null`
   const remember =
-    `if [ -n "$orca_rt_sig" ]; then ` +
-    `{ printf '%s\\n' ${pin}:"$orca_rt_sig" > ${record}.$$ && mv -f ${record}.$$ ${record}; } 2>/dev/null || ` +
+    `if [ -n "$lany_rt_sig" ]; then ` +
+    `{ printf '%s\\n' ${pin}:"$lany_rt_sig" > ${record}.$$ && mv -f ${record}.$$ ${record}; } 2>/dev/null || ` +
     `rm -f ${record}.$$; fi`
   return (
     `if [ -f ${verified} ] && [ -x ${executable} ]; then ` +
-    `orca_rt_sig=$(${signature}); ` +
-    `if [ -n "$orca_rt_sig" ] && [ ${pin}:"$orca_rt_sig" = "$(cat ${record} 2>/dev/null)" ]; ` +
+    `lany_rt_sig=$(${signature}); ` +
+    `if [ -n "$lany_rt_sig" ] && [ ${pin}:"$lany_rt_sig" = "$(cat ${record} 2>/dev/null)" ]; ` +
     `then echo ${REMOTE_NODE_RUNTIME_READY}; ` +
     `elif [ "$(${remoteSha256Command(executable)})" = ${pin} ]; ` +
     `then ${remember}; echo ${REMOTE_NODE_RUNTIME_READY}; ` +

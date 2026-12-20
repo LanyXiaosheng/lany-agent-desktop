@@ -108,7 +108,7 @@ function isolatedEnv(runDir, userDataDir) {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
       ([key]) =>
-        !key.startsWith('ORCA_') &&
+        !key.startsWith('LANY_') &&
         ![
           'ELECTRON_RUN_AS_NODE',
           'NODE_OPTIONS',
@@ -126,13 +126,13 @@ function isolatedEnv(runDir, userDataDir) {
   return {
     ...env,
     ...(virtualDisplay
-      ? { DISPLAY: virtualDisplay.display, ORCA_E2E_HEADFUL: '1' }
-      : { ORCA_E2E_HEADLESS: '1' }),
+      ? { DISPLAY: virtualDisplay.display, LANY_E2E_HEADFUL: '1' }
+      : { LANY_E2E_HEADLESS: '1' }),
     NODE_ENV: 'development',
-    ORCA_BACKGROUND_LAUNCH: '1',
-    ORCA_E2E_USER_DATA_DIR: userDataDir,
-    ORCA_E2E_HOME_DIR: home,
-    ORCA_DISABLE_MACOS_LOGIN_SHELL: '1',
+    LANY_BACKGROUND_LAUNCH: '1',
+    LANY_E2E_USER_DATA_DIR: userDataDir,
+    LANY_E2E_HOME_DIR: home,
+    LANY_DISABLE_MACOS_LOGIN_SHELL: '1',
     HOME: home,
     USERPROFILE: home,
     TMPDIR: tmp,

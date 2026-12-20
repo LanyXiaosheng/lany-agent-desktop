@@ -1,6 +1,6 @@
 import { RuntimeClientError } from '../../connection/types'
 
-export const MAC_CRASH_REPORT_GLOB = '~/Library/Logs/DiagnosticReports/Orca-*.ips'
+export const MAC_CRASH_REPORT_GLOB = '~/Library/Logs/DiagnosticReports/Lany-*.ips'
 
 /** A darwin SIGABRT of the serve child: the startup-registration abort a retry cannot fix. */
 export class MacServeStartupAbortError extends RuntimeClientError {}
@@ -26,7 +26,7 @@ export function serveSignalExitError(
     'Lany Agent serve aborted with SIGABRT on macOS. This most often happens at application startup, when the process cannot register with Launch Services (_RegisterApplication / +[NSApplication sharedApplication]) before any Lany Agent JavaScript runs. That is common in sandboxed agent environments, SSH sessions without a GUI login, and CI. Confirm the crashing frame in the crash report; this is not the Electron UTF-8 write abort (electron/electron#51871).',
     {
       nextSteps: [
-        'If a desktop Lany Agent is already running, use `lany status` / `orca` against that instance instead of `lany serve`.',
+        'If a desktop Lany Agent is already running, use `lany status` / `lany` against that instance instead of `lany serve`.',
         'Re-run `lany serve` outside a sandboxed or restricted environment, with a macOS desktop login active. Later `lany serve` runs from this same environment refuse for 30 minutes; pass --force to try anyway.',
         `Look for a crash report at ${MAC_CRASH_REPORT_GLOB}. If the crashing frame is _RegisterApplication, this is the startup-registration abort.`
       ]

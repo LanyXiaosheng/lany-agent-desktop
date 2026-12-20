@@ -10,7 +10,7 @@ const PLUGIN_MANIFEST = {
   name: CLAUDE_HOOK_PLUGIN_NAME,
   version: '1.0.0',
   description: 'Lany Agent agent status hooks for Claude config folders Lany Agent does not manage',
-  author: { name: 'stablyai' },
+  author: { name: 'LanyXiaosheng' },
   license: 'MIT'
 }
 

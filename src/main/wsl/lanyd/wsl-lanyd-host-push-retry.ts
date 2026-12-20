@@ -4,18 +4,18 @@ import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-s
 /** A failed push is retried, since the host otherwise keeps the old value until it reconnects. */
 export const WSL_HOST_PUSH_RETRY_DELAYS_MS = [5_000, 30_000, 120_000] as const
 
-export type WslOrcadHostPushQueue = {
+export type WslLanydHostPushQueue = {
   pending: Map<string, Promise<void>>
   generations: Map<string, number>
 }
 
-export function createWslOrcadHostPushQueue(): WslOrcadHostPushQueue {
+export function createWslLanydHostPushQueue(): WslLanydHostPushQueue {
   return { pending: new Map(), generations: new Map() }
 }
 
 /** Serialized per host, so an older push can never land after a newer one. */
-export function pushToWslOrcadHostWithRetry(
-  queue: WslOrcadHostPushQueue,
+export function pushToWslLanydHostWithRetry(
+  queue: WslLanydHostPushQueue,
   environmentId: string,
   pushOnce: () => Promise<void>,
   onFailure: (error: unknown) => void,

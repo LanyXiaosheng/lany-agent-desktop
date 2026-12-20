@@ -4,7 +4,7 @@ import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import { botHomes } from '../../shared/bots/bot-home-of'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import type { OrcaRuntimeService } from '../runtime/lany-runtime'
+import type { LanyRuntimeService } from '../runtime/lany-runtime'
 import { workspaceConversationKeys } from '../runtime/agent-session/records/agent-session-conversation-key-index'
 import { botHomeRootOf } from './bot-home-chat-name'
 import { botEffectiveLaunchOptions } from './bot-start-options'
@@ -13,7 +13,7 @@ import { requireStructuredHost } from './bot-structured-host'
 const launchSyncQueues = new Map<string, Promise<void>>()
 
 function excludedNonHomeRoots(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   botId: string,
   nonHomeRoots: readonly string[],
   rootOf: (sessionId: string) => string
@@ -21,7 +21,7 @@ function excludedNonHomeRoots(
   const rows = runtime
     .getOrchestrationDb()
     .db.prepare(
-      'SELECT DISTINCT assignee_orca_session_id FROM dispatch_contexts WHERE assignee_orca_session_id IN (SELECT value FROM json_each(?))'
+      'SELECT DISTINCT assignee_lany_session_id FROM dispatch_contexts WHERE assignee_lany_session_id IN (SELECT value FROM json_each(?))'
     )
     .all(JSON.stringify(nonHomeRoots))
   const excluded = new Set(
@@ -44,7 +44,7 @@ function excludedNonHomeRoots(
 }
 
 export function syncBotLaunchOptions(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   botId: string,
   expectedAgent: Bot['agent'],
   previousSetup?: Pick<Bot, 'agent' | 'launch'>

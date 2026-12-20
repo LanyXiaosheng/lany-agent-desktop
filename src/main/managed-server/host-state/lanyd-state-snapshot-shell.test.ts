@@ -10,13 +10,13 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import {
-  captureOrcadStateSnapshotCommand,
-  clearOrcadStateSnapshotMembersCommand,
-  parseOrcadSnapshotCapture,
-  parseOrcadSnapshotRestore,
-  restoreOrcadStateSnapshotCommand
+  captureLanydStateSnapshotCommand,
+  clearLanydStateSnapshotMembersCommand,
+  parseLanydSnapshotCapture,
+  parseLanydSnapshotRestore,
+  restoreLanydStateSnapshotCommand
 } from './lanyd-state-snapshot'
 import { posixProcessGroupCommand } from './lanyd-state-mutation-owner-record'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
@@ -24,7 +24,7 @@ import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform
 const posix = getRemoteHostPlatform('linux-x64')
 
 // Use /bin/sh to catch dash/BusyBox builtin differences from bash.
-const SHELL = process.env.ORCA_TEST_POSIX_SHELL ?? '/bin/sh'
+const SHELL = process.env.LANY_TEST_POSIX_SHELL ?? '/bin/sh'
 
 async function sh(command: string, env?: NodeJS.ProcessEnv): Promise<string> {
   const result = await runProcess({
@@ -58,8 +58,8 @@ describe.skipIf(process.platform === 'win32')('snapshot commands on a real shell
 
   it('restores members, drops files the newer build added, and leaves the daemon alone', async () => {
     expect(
-      parseOrcadSnapshotCapture(
-        await sh(captureOrcadStateSnapshotCommand(posix, root, snapshot, remoteBase))
+      parseLanydSnapshotCapture(
+        await sh(captureLanydStateSnapshotCommand(posix, root, snapshot, remoteBase))
       )
     ).toBe('captured')
     writeFileSync(join(root, 'profiles', 'p.json'), 'migrated')
@@ -67,8 +67,8 @@ describe.skipIf(process.platform === 'win32')('snapshot commands on a real shell
     writeFileSync(join(root, 'daemon', 'token'), 'rotated')
 
     expect(
-      parseOrcadSnapshotRestore(
-        await sh(restoreOrcadStateSnapshotCommand(posix, root, snapshot, remoteBase))
+      parseLanydSnapshotRestore(
+        await sh(restoreLanydStateSnapshotCommand(posix, root, snapshot, remoteBase))
       )
     ).toBe('restored')
     expect(readFileSync(join(root, 'profiles', 'p.json'), 'utf8')).toBe('old')
@@ -88,8 +88,8 @@ describe.skipIf(process.platform === 'win32')('snapshot commands on a real shell
     chmodSync(join(bin, 'timeout'), 0o755)
 
     expect(
-      parseOrcadSnapshotCapture(
-        await sh(captureOrcadStateSnapshotCommand(posix, root, snapshot, remoteBase), {
+      parseLanydSnapshotCapture(
+        await sh(captureLanydStateSnapshotCommand(posix, root, snapshot, remoteBase), {
           PATH: `${bin}:${process.env.PATH ?? ''}`
         })
       )
@@ -97,13 +97,13 @@ describe.skipIf(process.platform === 'win32')('snapshot commands on a real shell
   })
 
   it('keeps live state when the archive cannot be extracted', async () => {
-    await sh(captureOrcadStateSnapshotCommand(posix, root, snapshot, remoteBase))
+    await sh(captureLanydStateSnapshotCommand(posix, root, snapshot, remoteBase))
     writeFileSync(join(snapshot, 'state.tar'), 'not a tar archive')
     writeFileSync(join(root, 'profiles', 'p.json'), 'current')
 
     expect(
-      parseOrcadSnapshotRestore(
-        await sh(restoreOrcadStateSnapshotCommand(posix, root, snapshot, remoteBase))
+      parseLanydSnapshotRestore(
+        await sh(restoreLanydStateSnapshotCommand(posix, root, snapshot, remoteBase))
       )
     ).toBe('failed')
     expect(readFileSync(join(root, 'profiles', 'p.json'), 'utf8')).toBe('current')
@@ -111,8 +111,8 @@ describe.skipIf(process.platform === 'win32')('snapshot commands on a real shell
 
   it('clears only the snapshot members for a root that started empty', async () => {
     expect(
-      parseOrcadSnapshotRestore(
-        await sh(clearOrcadStateSnapshotMembersCommand(posix, root, remoteBase))
+      parseLanydSnapshotRestore(
+        await sh(clearLanydStateSnapshotMembersCommand(posix, root, remoteBase))
       )
     ).toBe('restored')
     expect(existsSync(join(root, 'profiles'))).toBe(false)
@@ -120,20 +120,20 @@ describe.skipIf(process.platform === 'win32')('snapshot commands on a real shell
   })
 
   it('answers busy and leaves state alone while another state mutation holds the host lock', async () => {
-    await sh(captureOrcadStateSnapshotCommand(posix, root, snapshot, remoteBase))
+    await sh(captureLanydStateSnapshotCommand(posix, root, snapshot, remoteBase))
     writeFileSync(join(root, 'profiles', 'p.json'), 'current')
     const lock = join(remoteBase, 'lanyd-state-mutation.lock')
     mkdirSync(lock)
     writeFileSync(join(lock, 'pid'), String(process.pid))
 
-    const output = await sh(restoreOrcadStateSnapshotCommand(posix, root, snapshot, remoteBase))
+    const output = await sh(restoreLanydStateSnapshotCommand(posix, root, snapshot, remoteBase))
     expect(output.trim()).toBe('STATE_MUTATION_BUSY')
     expect(readFileSync(join(root, 'profiles', 'p.json'), 'utf8')).toBe('current')
     expect(existsSync(lock)).toBe(true)
   })
 
   it('takes over a lock whose whole process group is gone, and releases it when done', async () => {
-    await sh(captureOrcadStateSnapshotCommand(posix, root, snapshot, remoteBase))
+    await sh(captureLanydStateSnapshotCommand(posix, root, snapshot, remoteBase))
     writeFileSync(join(root, 'profiles', 'p.json'), 'current')
     const lock = join(remoteBase, 'lanyd-state-mutation.lock')
     mkdirSync(lock)
@@ -142,8 +142,8 @@ describe.skipIf(process.platform === 'win32')('snapshot commands on a real shell
     writeFileSync(join(lock, 'pgid'), exited.trim())
 
     expect(
-      parseOrcadSnapshotRestore(
-        await sh(restoreOrcadStateSnapshotCommand(posix, root, snapshot, remoteBase))
+      parseLanydSnapshotRestore(
+        await sh(restoreLanydStateSnapshotCommand(posix, root, snapshot, remoteBase))
       )
     ).toBe('restored')
     expect(readFileSync(join(root, 'profiles', 'p.json'), 'utf8')).toBe('old')

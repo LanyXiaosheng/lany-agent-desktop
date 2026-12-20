@@ -38,7 +38,7 @@ const binPath = path.join(scratch, 'bin')
 const spawnMarkerPath = path.join(scratch, 'agent-spawns.txt')
 const inputMarkerPath = path.join(scratch, 'agent-input.txt')
 const exitTriggerPath = path.join(scratch, 'exit-agent')
-const agentSessionToken = '--orca-repro-agent-session'
+const agentSessionToken = '--lany-repro-agent-session'
 const childProcesses = new Set()
 let server = null
 let activePairingCode = null
@@ -57,7 +57,7 @@ try {
       '-c',
       'user.name=Lany Agent Repro',
       '-c',
-      'user.email=orca-repro@example.invalid',
+      'user.email=lany-repro@example.invalid',
       'commit',
       '--allow-empty',
       '-m',
@@ -365,12 +365,12 @@ async function startServer(port) {
   const env = {
     ...process.env,
     [pathKey]: `${binPath}${pathDelimiter}${process.env[pathKey] ?? ''}`,
-    ORCA_DEV_USER_DATA_PATH: profilePath,
-    ORCA_USER_DATA_PATH: profilePath,
-    ORCA_REPRO_SPAWN_MARKER: spawnMarkerPath,
-    ORCA_REPRO_EXIT_TRIGGER: exitTriggerPath,
-    ORCA_REPRO_INPUT_MARKER: inputMarkerPath,
-    ORCA_REPRO_AGENT_SESSION_TOKEN: agentSessionToken,
+    LANY_DEV_USER_DATA_PATH: profilePath,
+    LANY_USER_DATA_PATH: profilePath,
+    LANY_REPRO_SPAWN_MARKER: spawnMarkerPath,
+    LANY_REPRO_EXIT_TRIGGER: exitTriggerPath,
+    LANY_REPRO_INPUT_MARKER: inputMarkerPath,
+    LANY_REPRO_AGENT_SESSION_TOKEN: agentSessionToken,
     ...(process.platform === 'linux' ? { ELECTRON_DISABLE_SANDBOX: '1' } : {})
   }
   server = spawn(
@@ -399,7 +399,7 @@ async function startServer(port) {
     lines.on('line', (line) => {
       try {
         const parsed = JSON.parse(line)
-        if (parsed.type === 'orca_server_ready' && parsed.pairing?.url) {
+        if (parsed.type === 'lany_server_ready' && parsed.pairing?.url) {
           clearTimeout(timeout)
           resolve(parsed)
         }

@@ -11,9 +11,9 @@ import {
   writePairingKeychainItem
 } from '../../host-credentials/pairing-keychain'
 
-const INDEX_KEY = 'orca:shared-agents:v1'
+const INDEX_KEY = 'lany:shared-agents:v1'
 // SecureStore keys take [A-Za-z0-9._-] only.
-const secretsKey = (shareId: string) => `orca.shared-agent.${shareId}`
+const secretsKey = (shareId: string) => `lany.shared-agent.${shareId}`
 
 const Text = z.string().min(1)
 

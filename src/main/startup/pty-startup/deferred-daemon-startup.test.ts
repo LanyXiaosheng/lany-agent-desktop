@@ -91,7 +91,7 @@ describe('deferred desktop daemon startup and lazy single-flight initialization'
   let liveServer: DaemonRelayServer | null = null
 
   beforeEach(async () => {
-    userDataDir = await mkdtemp(join(os.tmpdir(), 'orca-deferred-daemon-'))
+    userDataDir = await mkdtemp(join(os.tmpdir(), 'lany-deferred-daemon-'))
     setAppEnvironment({
       isPackaged: () => false,
       getPath: () => userDataDir,

@@ -1,9 +1,9 @@
 import type { FolderWorkspace } from '../folder-workspaces/folder-workspace-types'
 import type {
-  OrcadMigrationCatalogPayload,
-  OrcadMigrationImportReceipt,
-  OrcadMigrationManifest,
-  OrcadMigrationManifestSource
+  LanydMigrationCatalogPayload,
+  LanydMigrationImportReceipt,
+  LanydMigrationManifest,
+  LanydMigrationManifestSource
 } from './lanyd-migration-manifest'
 import {
   assertLocalWslScopeMatchesPayload,
@@ -12,8 +12,8 @@ import {
 import type { ProjectGroup } from '../project/groups/project-group-types'
 import type { Repo } from '../repository/repo-types'
 import {
-  MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES,
-  MAX_ORCAD_MIGRATION_REPOSITORIES,
+  MAX_LANYD_MIGRATION_FOLDER_WORKSPACES,
+  MAX_LANYD_MIGRATION_REPOSITORIES,
   assertUniqueIds,
   boundedArray,
   boundedStringArray,
@@ -23,34 +23,34 @@ import {
   requiredString
 } from './lanyd-migration-manifest-fields'
 import {
-  assertOrcadMigrationDormantStateReferences,
-  parseOrcadMigrationDormantState
+  assertLanydMigrationDormantStateReferences,
+  parseLanydMigrationDormantState
 } from './lanyd-migration-dormant-state-validation'
 
-export { MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES, MAX_ORCAD_MIGRATION_REPOSITORIES }
-export const ORCAD_MIGRATION_MANIFEST_VERSION = 1 as const
-export type OrcadMigrationManifestVersion = typeof ORCAD_MIGRATION_MANIFEST_VERSION
-export const MAX_ORCAD_MIGRATION_MANIFEST_BYTES = 768 * 1024
-export const MAX_ORCAD_MIGRATION_PROJECT_GROUPS = 4_096
-export const MAX_ORCAD_MIGRATION_IMPORT_RECEIPTS = 64
+export { MAX_LANYD_MIGRATION_FOLDER_WORKSPACES, MAX_LANYD_MIGRATION_REPOSITORIES }
+export const LANYD_MIGRATION_MANIFEST_VERSION = 1 as const
+export type LanydMigrationManifestVersion = typeof LANYD_MIGRATION_MANIFEST_VERSION
+export const MAX_LANYD_MIGRATION_MANIFEST_BYTES = 768 * 1024
+export const MAX_LANYD_MIGRATION_PROJECT_GROUPS = 4_096
+export const MAX_LANYD_MIGRATION_IMPORT_RECEIPTS = 64
 
-export function parseOrcadMigrationManifest(value: unknown): OrcadMigrationManifest {
+export function parseLanydMigrationManifest(value: unknown): LanydMigrationManifest {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_invalid')
+    throw new Error('lanyd_migration_manifest_invalid')
   }
-  if (value.version !== ORCAD_MIGRATION_MANIFEST_VERSION) {
-    throw new Error('orcad_migration_manifest_version_unsupported')
+  if (value.version !== LANYD_MIGRATION_MANIFEST_VERSION) {
+    throw new Error('lanyd_migration_manifest_version_unsupported')
   }
   const migrationId = requiredString(value.migrationId, 'migrationId')
   const createdAt = requiredDate(value.createdAt, 'createdAt')
   const source = parseSource(value.source)
-  const payload = parseOrcadMigrationCatalogPayload(value.payload)
+  const payload = parseLanydMigrationCatalogPayload(value.payload)
   const manifestSha256 = requiredString(value.manifestSha256, 'manifestSha256')
   if (!/^[a-f0-9]{64}$/.test(manifestSha256)) {
-    throw new Error('orcad_migration_manifest_digest_invalid')
+    throw new Error('lanyd_migration_manifest_digest_invalid')
   }
-  const manifest: OrcadMigrationManifest = {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
+  const manifest: LanydMigrationManifest = {
+    version: LANYD_MIGRATION_MANIFEST_VERSION,
     migrationId,
     createdAt,
     source,
@@ -66,20 +66,20 @@ export function parseOrcadMigrationManifest(value: unknown): OrcadMigrationManif
     manifestSha256
   }
   const bytes = new TextEncoder().encode(JSON.stringify(manifest)).byteLength
-  if (bytes > MAX_ORCAD_MIGRATION_MANIFEST_BYTES) {
-    throw new Error('orcad_migration_manifest_too_large')
+  if (bytes > MAX_LANYD_MIGRATION_MANIFEST_BYTES) {
+    throw new Error('lanyd_migration_manifest_too_large')
   }
   assertLocalWslScopeMatchesPayload(manifest)
   return manifest
 }
 
-export function normalizeOrcadMigrationImportReceipts(
+export function normalizeLanydMigrationImportReceipts(
   value: unknown
-): OrcadMigrationImportReceipt[] {
+): LanydMigrationImportReceipt[] {
   if (!Array.isArray(value)) {
     return []
   }
-  const receipts: OrcadMigrationImportReceipt[] = []
+  const receipts: LanydMigrationImportReceipt[] = []
   const seen = new Set<string>()
   for (let index = value.length - 1; index >= 0; index--) {
     try {
@@ -87,7 +87,7 @@ export function normalizeOrcadMigrationImportReceipts(
       if (!seen.has(receipt.migrationId)) {
         seen.add(receipt.migrationId)
         receipts.push(receipt)
-        if (receipts.length === MAX_ORCAD_MIGRATION_IMPORT_RECEIPTS) {
+        if (receipts.length === MAX_LANYD_MIGRATION_IMPORT_RECEIPTS) {
           break
         }
       }
@@ -96,32 +96,32 @@ export function normalizeOrcadMigrationImportReceipts(
     }
   }
   // Keep persisted receipts readable in the documented Node 18 rollback slot.
-  return receipts.reduceRight<OrcadMigrationImportReceipt[]>((reversed, receipt) => {
+  return receipts.reduceRight<LanydMigrationImportReceipt[]>((reversed, receipt) => {
     reversed.push(receipt)
     return reversed
   }, [])
 }
 
 /** Without the manifest's size bound: commit also checks a payload rebuilt with blob-borne rows. */
-export function parseOrcadMigrationCatalogPayload(value: unknown): OrcadMigrationCatalogPayload {
+export function parseLanydMigrationCatalogPayload(value: unknown): LanydMigrationCatalogPayload {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_payload_invalid')
+    throw new Error('lanyd_migration_manifest_payload_invalid')
   }
   const repositories = boundedArray(
     value.repositories,
-    MAX_ORCAD_MIGRATION_REPOSITORIES,
+    MAX_LANYD_MIGRATION_REPOSITORIES,
     parseRepository,
     'repositories'
   )
   const projectGroups = boundedArray(
     value.projectGroups,
-    MAX_ORCAD_MIGRATION_PROJECT_GROUPS,
+    MAX_LANYD_MIGRATION_PROJECT_GROUPS,
     parseProjectGroup,
     'projectGroups'
   )
   const folderWorkspaces = boundedArray(
     value.folderWorkspaces,
-    MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES,
+    MAX_LANYD_MIGRATION_FOLDER_WORKSPACES,
     parseFolderWorkspace,
     'folderWorkspaces'
   )
@@ -131,9 +131,9 @@ export function parseOrcadMigrationCatalogPayload(value: unknown): OrcadMigratio
   const dormantState =
     value.dormantState === undefined
       ? undefined
-      : parseOrcadMigrationDormantState(value.dormantState)
+      : parseLanydMigrationDormantState(value.dormantState)
   if (dormantState) {
-    assertOrcadMigrationDormantStateReferences({
+    assertLanydMigrationDormantStateReferences({
       dormantState,
       repositoryIds: new Set(repositories.map((repo) => repo.id)),
       folderWorkspaceIds: new Set(folderWorkspaces.map((workspace) => workspace.id))
@@ -147,20 +147,20 @@ export function parseOrcadMigrationCatalogPayload(value: unknown): OrcadMigratio
   }
 }
 
-function parseSource(value: unknown): OrcadMigrationManifestSource {
+function parseSource(value: unknown): LanydMigrationManifestSource {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_source_invalid')
+    throw new Error('lanyd_migration_manifest_source_invalid')
   }
   if (value.kind === 'local-wsl') {
     return parseLocalWslSource(value)
   }
   // An explicit 'ssh-relay' is refused too: SSH has exactly one encoding, so one digest.
   if (value.kind !== undefined) {
-    throw new Error('orcad_migration_manifest_source_kind_unsupported')
+    throw new Error('lanyd_migration_manifest_source_kind_unsupported')
   }
   const generation = value.sshTargetGeneration
   if (generation !== null && (!Number.isSafeInteger(generation) || Number(generation) < 1)) {
-    throw new Error('orcad_migration_manifest_source_generation_invalid')
+    throw new Error('lanyd_migration_manifest_source_generation_invalid')
   }
   return {
     sshTargetId: requiredString(value.sshTargetId, 'source.sshTargetId'),
@@ -172,7 +172,7 @@ function parseSource(value: unknown): OrcadMigrationManifestSource {
 function parseRepository(value: unknown): Repo {
   const copy = structuredClone(value)
   if (!isMigratedRepository(copy)) {
-    throw new Error('orcad_migration_manifest_repository_invalid')
+    throw new Error('lanyd_migration_manifest_repository_invalid')
   }
   return copy
 }
@@ -181,7 +181,7 @@ function parseRepository(value: unknown): Repo {
 // the client's own load normalized them.
 function isMigratedRepository(value: unknown): value is Repo {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_repository_invalid')
+    throw new Error('lanyd_migration_manifest_repository_invalid')
   }
   requiredString(value.id, 'repository.id')
   requiredString(value.path, 'repository.path')
@@ -189,7 +189,7 @@ function isMigratedRepository(value: unknown): value is Repo {
   requiredString(value.badgeColor, 'repository.badgeColor')
   requiredFiniteNumber(value.addedAt, 'repository.addedAt')
   if (value.kind !== undefined && value.kind !== 'git' && value.kind !== 'folder') {
-    throw new Error('orcad_migration_manifest_repository_kind_invalid')
+    throw new Error('lanyd_migration_manifest_repository_kind_invalid')
   }
   return true
 }
@@ -197,7 +197,7 @@ function isMigratedRepository(value: unknown): value is Repo {
 function parseProjectGroup(value: unknown): ProjectGroup {
   const copy = structuredClone(value)
   if (!isMigratedProjectGroup(copy)) {
-    throw new Error('orcad_migration_manifest_project_group_invalid')
+    throw new Error('lanyd_migration_manifest_project_group_invalid')
   }
   return copy
 }
@@ -206,7 +206,7 @@ function parseProjectGroup(value: unknown): ProjectGroup {
 // the client's own load normalized them.
 function isMigratedProjectGroup(value: unknown): value is ProjectGroup {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_project_group_invalid')
+    throw new Error('lanyd_migration_manifest_project_group_invalid')
   }
   requiredString(value.id, 'projectGroup.id')
   requiredString(value.name, 'projectGroup.name')
@@ -214,19 +214,19 @@ function isMigratedProjectGroup(value: unknown): value is ProjectGroup {
   requiredFiniteNumber(value.createdAt, 'projectGroup.createdAt')
   requiredFiniteNumber(value.updatedAt, 'projectGroup.updatedAt')
   if (value.parentPath !== null && typeof value.parentPath !== 'string') {
-    throw new Error('orcad_migration_manifest_project_group_parent_path_invalid')
+    throw new Error('lanyd_migration_manifest_project_group_parent_path_invalid')
   }
   if (value.parentGroupId !== null && typeof value.parentGroupId !== 'string') {
-    throw new Error('orcad_migration_manifest_project_group_parent_invalid')
+    throw new Error('lanyd_migration_manifest_project_group_parent_invalid')
   }
   if (typeof value.isCollapsed !== 'boolean') {
-    throw new Error('orcad_migration_manifest_project_group_collapsed_invalid')
+    throw new Error('lanyd_migration_manifest_project_group_collapsed_invalid')
   }
   if (value.color !== null && typeof value.color !== 'string') {
-    throw new Error('orcad_migration_manifest_project_group_color_invalid')
+    throw new Error('lanyd_migration_manifest_project_group_color_invalid')
   }
   if (!['manual', 'folder-scan', 'migration'].includes(String(value.createdFrom))) {
-    throw new Error('orcad_migration_manifest_project_group_origin_invalid')
+    throw new Error('lanyd_migration_manifest_project_group_origin_invalid')
   }
   return true
 }
@@ -234,7 +234,7 @@ function isMigratedProjectGroup(value: unknown): value is ProjectGroup {
 function parseFolderWorkspace(value: unknown): FolderWorkspace {
   const copy = structuredClone(value)
   if (!isMigratedFolderWorkspace(copy)) {
-    throw new Error('orcad_migration_manifest_folder_workspace_invalid')
+    throw new Error('lanyd_migration_manifest_folder_workspace_invalid')
   }
   return copy
 }
@@ -243,7 +243,7 @@ function parseFolderWorkspace(value: unknown): FolderWorkspace {
 // the client's own load normalized them.
 function isMigratedFolderWorkspace(value: unknown): value is FolderWorkspace {
   if (!isRecord(value)) {
-    throw new Error('orcad_migration_manifest_folder_workspace_invalid')
+    throw new Error('lanyd_migration_manifest_folder_workspace_invalid')
   }
   requiredString(value.id, 'folderWorkspace.id')
   requiredString(value.projectGroupId, 'folderWorkspace.projectGroupId')
@@ -255,39 +255,39 @@ function isMigratedFolderWorkspace(value: unknown): value is FolderWorkspace {
   requiredFiniteNumber(value.updatedAt, 'folderWorkspace.updatedAt')
   for (const key of ['isArchived', 'isUnread', 'isPinned'] as const) {
     if (typeof value[key] !== 'boolean') {
-      throw new Error(`orcad_migration_manifest_folder_workspace_${key}_invalid`)
+      throw new Error(`lanyd_migration_manifest_folder_workspace_${key}_invalid`)
     }
   }
   return true
 }
 
-function parseReceipt(value: unknown): OrcadMigrationImportReceipt {
-  if (!isRecord(value) || value.version !== ORCAD_MIGRATION_MANIFEST_VERSION) {
-    throw new Error('orcad_migration_receipt_invalid')
+function parseReceipt(value: unknown): LanydMigrationImportReceipt {
+  if (!isRecord(value) || value.version !== LANYD_MIGRATION_MANIFEST_VERSION) {
+    throw new Error('lanyd_migration_receipt_invalid')
   }
   const manifestSha256 = requiredString(value.manifestSha256, 'receipt.manifestSha256')
   if (!/^[a-f0-9]{64}$/.test(manifestSha256)) {
-    throw new Error('orcad_migration_receipt_digest_invalid')
+    throw new Error('lanyd_migration_receipt_digest_invalid')
   }
   return {
-    version: ORCAD_MIGRATION_MANIFEST_VERSION,
+    version: LANYD_MIGRATION_MANIFEST_VERSION,
     migrationId: requiredString(value.migrationId, 'receipt.migrationId'),
     manifestSha256,
     source: parseSource(value.source),
     importedAt: requiredDate(value.importedAt, 'receipt.importedAt'),
     repositoryIds: boundedStringArray(
       value.repositoryIds,
-      MAX_ORCAD_MIGRATION_REPOSITORIES,
+      MAX_LANYD_MIGRATION_REPOSITORIES,
       'receipt.repositoryIds_invalid'
     ),
     projectGroupIds: boundedStringArray(
       value.projectGroupIds,
-      MAX_ORCAD_MIGRATION_PROJECT_GROUPS,
+      MAX_LANYD_MIGRATION_PROJECT_GROUPS,
       'receipt.projectGroupIds_invalid'
     ),
     folderWorkspaceIds: boundedStringArray(
       value.folderWorkspaceIds,
-      MAX_ORCAD_MIGRATION_FOLDER_WORKSPACES,
+      MAX_LANYD_MIGRATION_FOLDER_WORKSPACES,
       'receipt.folderWorkspaceIds_invalid'
     )
   }

@@ -61,7 +61,7 @@ async function mapDirentsYielding(
   return out
 }
 
-export function createOrcaDataChatFileEntries(deps: {
+export function createLanyDataChatFileEntries(deps: {
   stateDirectory: string
   deleteSessionCheckpoints: (sessionId: string) => Promise<unknown>
   remove?: (path: string) => Promise<void>

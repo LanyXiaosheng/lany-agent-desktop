@@ -1,20 +1,20 @@
 // Only refusals sealed by the pinned key may trigger repair; foreign servers fail identity checks.
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { pairingRevisionOf, type ManagedOrcadPairingGate } from './lanyd-managed-pairing-repair'
+import { pairingRevisionOf, type ManagedLanydPairingGate } from './lanyd-managed-pairing-repair'
 import {
-  OrcadManagedIdentityError,
-  OrcadManagedPairingRejectedError
+  LanydManagedIdentityError,
+  LanydManagedPairingRejectedError
 } from './lanyd-managed-tunnel-identity'
 
-export type ManagedOrcadPairingRecovery = {
+export type ManagedLanydPairingRecovery = {
   resolve: (environmentId: string) => KnownRuntimeEnvironment | Promise<KnownRuntimeEnvironment>
-  repairs: ManagedOrcadPairingGate
+  repairs: ManagedLanydPairingGate
   ensure: (environment: KnownRuntimeEnvironment) => Promise<void>
 }
 
 /** Check cached refusal before building; permit one repair and rebuild on a refused pairing. */
 export async function buildWithPairingRepair(
-  recovery: ManagedOrcadPairingRecovery,
+  recovery: ManagedLanydPairingRecovery,
   environmentId: string,
   build: (environment: KnownRuntimeEnvironment) => Promise<void>
 ): Promise<'built' | 'repaired'> {
@@ -28,7 +28,7 @@ export async function buildWithPairingRepair(
     await build(refused)
     return 'built'
   } catch (error) {
-    if (error instanceof OrcadManagedIdentityError && error.kind === 'replaced-server') {
+    if (error instanceof LanydManagedIdentityError && error.kind === 'replaced-server') {
       throw recovery.repairs.recordStandingRefusal(
         environmentId,
         pairingRevisionOf(refused),
@@ -36,7 +36,7 @@ export async function buildWithPairingRepair(
         error
       )
     }
-    if (!(error instanceof OrcadManagedPairingRejectedError)) {
+    if (!(error instanceof LanydManagedPairingRejectedError)) {
       throw error
     }
     console.warn(
@@ -49,7 +49,7 @@ export async function buildWithPairingRepair(
   try {
     await recovery.ensure(repaired)
   } catch (error) {
-    throw error instanceof OrcadManagedPairingRejectedError
+    throw error instanceof LanydManagedPairingRejectedError
       ? recovery.repairs.recordRefusedAfterRepair(environmentId, pairingRevisionOf(repaired), epoch)
       : error
   }

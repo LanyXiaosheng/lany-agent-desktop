@@ -76,10 +76,10 @@ declare global {
     Terminal?: unknown
     // Native shell capture starts before engine loading, so it can report failures that precede document startup.
     __engineErrors?: string[]
-    __orcaTerminalTextScale?: unknown
-    __orcaTerminalFontStyle?: unknown
-    __orcaTerminalShown?: unknown
-    __orcaTerminalWebgl?: unknown
+    __lanyTerminalTextScale?: unknown
+    __lanyTerminalFontStyle?: unknown
+    __lanyTerminalShown?: unknown
+    __lanyTerminalWebgl?: unknown
   }
   const Terminal: new (options: Record<string, unknown>) => TerminalDocumentTerminal
 }
@@ -102,8 +102,8 @@ export function createEngineUnicode11Addon() {
 
 // Android WebView's WebGL2 atlas clips glyph rows and inflates RSS; keep iOS WKWebView and desktop on WebGL.
 export function shouldSkipWebglRenderer() {
-  if (typeof window !== 'undefined' && typeof window.__orcaTerminalWebgl === 'boolean') {
-    return !window.__orcaTerminalWebgl
+  if (typeof window !== 'undefined' && typeof window.__lanyTerminalWebgl === 'boolean') {
+    return !window.__lanyTerminalWebgl
   }
   if (typeof navigator !== 'object' || typeof navigator.userAgent !== 'string') {
     return false
@@ -164,11 +164,11 @@ export function windowHasEngine() {
 }
 
 export function windowStart(): TerminalDocumentStart {
-  const scale = window.__orcaTerminalTextScale
+  const scale = window.__lanyTerminalTextScale
   return {
     textScale: typeof scale === 'number' && scale > 0 ? scale : 1,
-    fontStyle: readTerminalFontStyle(window.__orcaTerminalFontStyle, DEFAULT_TERMINAL_FONT_STYLE),
-    shown: window.__orcaTerminalShown !== false
+    fontStyle: readTerminalFontStyle(window.__lanyTerminalFontStyle, DEFAULT_TERMINAL_FONT_STYLE),
+    shown: window.__lanyTerminalShown !== false
   }
 }
 

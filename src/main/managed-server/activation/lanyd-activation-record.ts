@@ -2,15 +2,15 @@
 import {
   remoteInstallDirName,
   remoteInstallVersionDirRegex,
-  ORCAD_INSTALL_MODEL
+  LANYD_INSTALL_MODEL
 } from '../install/remote-install-model'
 
-export const ORCAD_ACTIVATION_FILENAME = 'lanyd-active.json'
-export const ORCAD_ACTIVATION_SCHEMA_VERSION = 1
+export const LANYD_ACTIVATION_FILENAME = 'lanyd-active.json'
+export const LANYD_ACTIVATION_SCHEMA_VERSION = 1
 
-export const ORCAD_STATE_SNAPSHOT_DIR = 'lanyd-state-snapshots'
+export const LANYD_STATE_SNAPSHOT_DIR = 'lanyd-state-snapshots'
 
-export type OrcadStateSnapshot = {
+export type LanydStateSnapshot = {
   dirName: string
   /** Activation this snapshot precedes. */
   takenBeforeVersion: string
@@ -19,28 +19,28 @@ export type OrcadStateSnapshot = {
   takenAt: string
 }
 
-export type OrcadActivationRecord = {
-  schemaVersion: typeof ORCAD_ACTIVATION_SCHEMA_VERSION
+export type LanydActivationRecord = {
+  schemaVersion: typeof LANYD_ACTIVATION_SCHEMA_VERSION
   /** Content-hashed install version; null before activation or after decommission. */
   active: string | null
   /** Rollback target, pinned against GC. */
   previous: string | null
   activatedAt: string | null
-  snapshot: OrcadStateSnapshot | null
+  snapshot: LanydStateSnapshot | null
   /** Optional app provenance; older builds omit it, so mixed-version readers must tolerate absence. */
   activeAppVersion?: string
   previousAppVersion?: string
   /** Explicit rollback suppresses reconnect auto-reactivation of this build. */
   rolledBackFrom?: string
   /** The base tarball a first standalone cutover replaced; `previous` is null for it. */
-  previousBase?: OrcadBaseIdentity
+  previousBase?: LanydBaseIdentity
 }
 
-export type OrcadBaseIdentity = { orcadVersion: string; buildHash: string }
+export type LanydBaseIdentity = { lanydVersion: string; buildHash: string }
 
-export function emptyOrcadActivationRecord(): OrcadActivationRecord {
+export function emptyLanydActivationRecord(): LanydActivationRecord {
   return {
-    schemaVersion: ORCAD_ACTIVATION_SCHEMA_VERSION,
+    schemaVersion: LANYD_ACTIVATION_SCHEMA_VERSION,
     active: null,
     previous: null,
     activatedAt: null,
@@ -49,12 +49,12 @@ export function emptyOrcadActivationRecord(): OrcadActivationRecord {
 }
 
 /** Distinguish absent from unreadable so older clients cannot deploy over records they cannot interpret. */
-export type OrcadActivationReadResult =
+export type LanydActivationReadResult =
   | { state: 'absent' }
-  | { state: 'ok'; record: OrcadActivationRecord }
+  | { state: 'ok'; record: LanydActivationRecord }
   | { state: 'unreadable'; reason: string }
 
-export function parseOrcadActivationRecord(raw: string | null): OrcadActivationReadResult {
+export function parseLanydActivationRecord(raw: string | null): LanydActivationReadResult {
   if (raw === null || raw.trim() === '') {
     return { state: 'absent' }
   }
@@ -70,19 +70,19 @@ export function parseOrcadActivationRecord(raw: string | null): OrcadActivationR
   if (typeof parsed !== 'object' || parsed === null) {
     return { state: 'unreadable', reason: 'activation record is not an object' }
   }
-  const record = parsed as Partial<OrcadActivationRecord>
-  if (record.schemaVersion !== ORCAD_ACTIVATION_SCHEMA_VERSION) {
+  const record = parsed as Partial<LanydActivationRecord>
+  if (record.schemaVersion !== LANYD_ACTIVATION_SCHEMA_VERSION) {
     return {
       state: 'unreadable',
       reason:
         `activation record schemaVersion ${String(record.schemaVersion)} is not ` +
-        `${ORCAD_ACTIVATION_SCHEMA_VERSION}; this client cannot safely interpret it`
+        `${LANYD_ACTIVATION_SCHEMA_VERSION}; this client cannot safely interpret it`
     }
   }
   return {
     state: 'ok',
     record: {
-      schemaVersion: ORCAD_ACTIVATION_SCHEMA_VERSION,
+      schemaVersion: LANYD_ACTIVATION_SCHEMA_VERSION,
       active: typeof record.active === 'string' ? record.active : null,
       previous: typeof record.previous === 'string' ? record.previous : null,
       activatedAt: typeof record.activatedAt === 'string' ? record.activatedAt : null,
@@ -101,22 +101,22 @@ export function parseOrcadActivationRecord(raw: string | null): OrcadActivationR
   }
 }
 
-function parsePreviousBase(value: unknown): Pick<OrcadActivationRecord, 'previousBase'> {
+function parsePreviousBase(value: unknown): Pick<LanydActivationRecord, 'previousBase'> {
   if (typeof value !== 'object' || value === null) {
     return {}
   }
-  const { orcadVersion, buildHash }: Partial<Record<keyof OrcadBaseIdentity, unknown>> = value
-  return typeof orcadVersion === 'string' && typeof buildHash === 'string'
-    ? { previousBase: { orcadVersion, buildHash } }
+  const { lanydVersion, buildHash }: Partial<Record<keyof LanydBaseIdentity, unknown>> = value
+  return typeof lanydVersion === 'string' && typeof buildHash === 'string'
+    ? { previousBase: { lanydVersion, buildHash } }
     : {}
 }
 
 /** Boot reads the record strictly: a blank file or an `active` that is neither a version nor null is damage, never "nothing active". */
-export function parseOrcadActivationRecordStrict(raw: string): OrcadActivationReadResult {
+export function parseLanydActivationRecordStrict(raw: string): LanydActivationReadResult {
   if (raw.trim() === '') {
     return { state: 'unreadable', reason: 'activation record is empty' }
   }
-  const parsed = parseOrcadActivationRecord(raw)
+  const parsed = parseLanydActivationRecord(raw)
   if (parsed.state !== 'ok') {
     return parsed
   }
@@ -124,18 +124,18 @@ export function parseOrcadActivationRecordStrict(raw: string): OrcadActivationRe
   const { active } = written
   return active === null ||
     (typeof active === 'string' &&
-      remoteInstallVersionDirRegex(ORCAD_INSTALL_MODEL).test(
-        remoteInstallDirName(ORCAD_INSTALL_MODEL, active)
+      remoteInstallVersionDirRegex(LANYD_INSTALL_MODEL).test(
+        remoteInstallDirName(LANYD_INSTALL_MODEL, active)
       ))
     ? parsed
     : { state: 'unreadable', reason: 'activation record `active` is neither a version nor null' }
 }
 
-function parseSnapshot(value: unknown): OrcadStateSnapshot | null {
+function parseSnapshot(value: unknown): LanydStateSnapshot | null {
   if (typeof value !== 'object' || value === null) {
     return null
   }
-  const snapshot = value as Partial<OrcadStateSnapshot>
+  const snapshot = value as Partial<LanydStateSnapshot>
   if (typeof snapshot.dirName !== 'string' || typeof snapshot.takenBeforeVersion !== 'string') {
     return null
   }
@@ -149,7 +149,7 @@ function parseSnapshot(value: unknown): OrcadStateSnapshot | null {
 }
 
 /** Omit advisory fields dropped by older peers so their journals still match the committed core record. */
-export function coreOrcadActivationRecord(record: OrcadActivationRecord): OrcadActivationRecord {
+export function coreLanydActivationRecord(record: LanydActivationRecord): LanydActivationRecord {
   const {
     activeAppVersion: _app,
     previousAppVersion: _prev,
@@ -160,19 +160,19 @@ export function coreOrcadActivationRecord(record: OrcadActivationRecord): OrcadA
   return core
 }
 
-export function serializeOrcadActivationRecord(record: OrcadActivationRecord): string {
+export function serializeLanydActivationRecord(record: LanydActivationRecord): string {
   return `${JSON.stringify(record, null, 2)}\n`
 }
 
 export function withActivatedVersion(
-  record: OrcadActivationRecord,
+  record: LanydActivationRecord,
   version: string,
-  snapshot: OrcadStateSnapshot | null,
+  snapshot: LanydStateSnapshot | null,
   now: Date,
   appVersion?: string,
   /** Standalone first cutover only: the base tarball this activation replaces. */
-  replacedBase?: OrcadBaseIdentity
-): OrcadActivationRecord {
+  replacedBase?: LanydBaseIdentity
+): LanydActivationRecord {
   const same = record.active === version
   const previousBase = same ? record.previousBase : replacedBase
   // A decommissioned record can retain app provenance without naming an active predecessor.
@@ -182,7 +182,7 @@ export function withActivatedVersion(
       ? record.activeAppVersion
       : undefined
   return {
-    schemaVersion: ORCAD_ACTIVATION_SCHEMA_VERSION,
+    schemaVersion: LANYD_ACTIVATION_SCHEMA_VERSION,
     active: version,
     // Re-activating identical bytes must preserve the existing rollback target.
     previous: same ? record.previous : record.active,
@@ -195,11 +195,11 @@ export function withActivatedVersion(
 }
 
 export function withRolledBackVersion(
-  record: OrcadActivationRecord,
+  record: LanydActivationRecord,
   now: Date
-): OrcadActivationRecord {
+): LanydActivationRecord {
   return {
-    schemaVersion: ORCAD_ACTIVATION_SCHEMA_VERSION,
+    schemaVersion: LANYD_ACTIVATION_SCHEMA_VERSION,
     active: record.previous,
     // Rolling back must not offer the failed build as the next rollback target.
     previous: null,
@@ -211,9 +211,9 @@ export function withRolledBackVersion(
   }
 }
 
-export function withDeactivatedVersion(record: OrcadActivationRecord): OrcadActivationRecord {
+export function withDeactivatedVersion(record: LanydActivationRecord): LanydActivationRecord {
   return {
-    schemaVersion: ORCAD_ACTIVATION_SCHEMA_VERSION,
+    schemaVersion: LANYD_ACTIVATION_SCHEMA_VERSION,
     active: null,
     // Pin the stopped build for redeploy and any daemon still using its entry.
     previous: record.active,
@@ -224,8 +224,8 @@ export function withDeactivatedVersion(record: OrcadActivationRecord): OrcadActi
 
 /** Commit-only provenance; never journal it because released peers compare core-only stop records byte for byte. */
 export function withDeactivatedVersionCommitted(
-  record: OrcadActivationRecord
-): OrcadActivationRecord {
+  record: LanydActivationRecord
+): LanydActivationRecord {
   return {
     ...withDeactivatedVersion(record),
     // Newer state may survive decommission; preserve provenance so older planners still refuse it.
@@ -235,14 +235,14 @@ export function withDeactivatedVersionCommitted(
 }
 
 /** Pin rollback bytes and any outgoing bundle still serving a live daemon. */
-export function orcadGcPinnedDirNames(
-  record: OrcadActivationRecord,
+export function lanydGcPinnedDirNames(
+  record: LanydActivationRecord,
   daemonEntryVersion?: string | null
 ): string[] {
-  return orcadInstallDirNames([record.active, record.previous, daemonEntryVersion])
+  return lanydInstallDirNames([record.active, record.previous, daemonEntryVersion])
 }
 
-export function orcadInstallDirNames(versions: readonly (string | null | undefined)[]): string[] {
+export function lanydInstallDirNames(versions: readonly (string | null | undefined)[]): string[] {
   const named = versions.filter((v): v is string => typeof v === 'string' && v.length > 0)
-  return [...new Set(named)].map((version) => remoteInstallDirName(ORCAD_INSTALL_MODEL, version))
+  return [...new Set(named)].map((version) => remoteInstallDirName(LANYD_INSTALL_MODEL, version))
 }

@@ -1,29 +1,29 @@
-const ORCA_JOURNAL_SESSION_MARKER = '#orca-journal:'
+const LANY_JOURNAL_SESSION_MARKER = '#lany-journal:'
 
-export function buildOrcaJournalSessionPath(dbPath: string, orcaSessionId: string): string {
-  return `${dbPath}${ORCA_JOURNAL_SESSION_MARKER}${orcaSessionId}`
+export function buildLanyJournalSessionPath(dbPath: string, lanySessionId: string): string {
+  return `${dbPath}${LANY_JOURNAL_SESSION_MARKER}${lanySessionId}`
 }
 
-export function splitOrcaJournalSessionPath(
+export function splitLanyJournalSessionPath(
   filePath: string
-): { dbPath: string; orcaSessionId: string } | null {
-  const index = filePath.lastIndexOf(ORCA_JOURNAL_SESSION_MARKER)
+): { dbPath: string; lanySessionId: string } | null {
+  const index = filePath.lastIndexOf(LANY_JOURNAL_SESSION_MARKER)
   if (index <= 0) {
     return null
   }
   const dbPath = filePath.slice(0, index)
-  const orcaSessionId = filePath.slice(index + ORCA_JOURNAL_SESSION_MARKER.length)
+  const lanySessionId = filePath.slice(index + LANY_JOURNAL_SESSION_MARKER.length)
   if (
-    !orcaSessionId ||
-    orcaSessionId.includes('/') ||
-    orcaSessionId.includes('\\') ||
-    orcaSessionId.includes('#')
+    !lanySessionId ||
+    lanySessionId.includes('/') ||
+    lanySessionId.includes('\\') ||
+    lanySessionId.includes('#')
   ) {
     return null
   }
-  return { dbPath, orcaSessionId }
+  return { dbPath, lanySessionId }
 }
 
-export function isOrcaJournalSessionPath(filePath: string): boolean {
-  return splitOrcaJournalSessionPath(filePath) !== null
+export function isLanyJournalSessionPath(filePath: string): boolean {
+  return splitLanyJournalSessionPath(filePath) !== null
 }

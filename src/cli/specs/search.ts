@@ -40,7 +40,7 @@ export const SEARCH_COMMAND_SPECS: CommandSpec[] = [
     examples: [
       'lany search "strict mode violation getByRole"',
       'lany search resolveTerminalPath --agent claude --sort newest',
-      'lany search "kernel panic" --path /Users/me/orca --since 2026-08-01T00:00:00Z --json',
+      'lany search "kernel panic" --path /Users/me/lany --since 2026-08-01T00:00:00Z --json',
       'lany search "kernel panic" --limit 50 --cursor eyJ2IjoxfQ',
       'lany search --index-status',
       'lany search "flaky test" --environment build-server'

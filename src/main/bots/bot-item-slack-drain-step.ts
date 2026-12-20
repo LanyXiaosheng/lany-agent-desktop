@@ -176,7 +176,7 @@ export async function executeOpenIntent(ctx: DrainPassCtx, i: Intent): Promise<b
       )
     }
     if (i.ackedRevision > 0) {
-      return await retire(ctx, i, col ? 'continue_in_orca' : 'moved_on')
+      return await retire(ctx, i, col ? 'continue_in_lany' : 'moved_on')
     }
     return (
       await store.ackSlackIntent(i.itemUid, i.cycle, i.revision), rt.retries.delete(rKey), false

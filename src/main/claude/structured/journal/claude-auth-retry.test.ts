@@ -29,7 +29,7 @@ function claudeChat(options?: { externalAuth?: () => boolean }) {
   const send = (message: Record<string, unknown>, startsTurn?: true) =>
     journal.handle({
       type: 'message',
-      sessionId: 'orca',
+      sessionId: 'lany',
       observedAt: 1_000,
       message: { session_id: SESSION, parent_tool_use_id: null, ...message },
       ...(startsTurn ? { startsTurn } : {})

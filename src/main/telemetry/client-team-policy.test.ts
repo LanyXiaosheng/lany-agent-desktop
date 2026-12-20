@@ -69,7 +69,7 @@ vi.mock('../network/http-client', () => ({
   getMainHttpClient: () => ({ fetch: vi.fn() })
 }))
 
-const TEAM_ROOT = '/tmp/orca-telemetry-team-policy-test'
+const TEAM_ROOT = '/tmp/lany-telemetry-team-policy-test'
 const PROFILE = {
   id: 'profile-1',
   name: 'Work',
@@ -141,7 +141,7 @@ describe('telemetry client live teamPolicy.disableTelemetry sync', () => {
     fakeInstances.length = 0
     for (const envVar of [
       'DO_NOT_TRACK',
-      'ORCA_TELEMETRY_DISABLED',
+      'LANY_TELEMETRY_DISABLED',
       'CI',
       'GITHUB_ACTIONS',
       'GITLAB_CI',
@@ -153,8 +153,8 @@ describe('telemetry client live teamPolicy.disableTelemetry sync', () => {
     ]) {
       vi.stubEnv(envVar, '')
     }
-    vi.stubGlobal('ORCA_BUILD_IDENTITY', 'stable')
-    vi.stubGlobal('ORCA_POSTHOG_WRITE_KEY', 'phc_test_write_key')
+    vi.stubGlobal('LANY_BUILD_IDENTITY', 'stable')
+    vi.stubGlobal('LANY_POSTHOG_WRITE_KEY', 'phc_test_write_key')
   })
 
   afterEach(() => {

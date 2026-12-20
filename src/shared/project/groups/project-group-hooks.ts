@@ -1,5 +1,5 @@
 import type {
-  OrcaHooks,
+  LanyHooks,
   RepoHookSettings,
   SetupRunPolicy
 } from '../../workspace-setup/lany-yaml-hook-types'
@@ -7,7 +7,7 @@ import type { SetupConfig } from '../../workspace-setup/hooks/lany-hook-setup-co
 export type GroupHookCheckResult = {
   status?: 'ok' | 'error'
   hasHooks: boolean
-  hooks: OrcaHooks | null
+  hooks: LanyHooks | null
   mayNeedUpdate: boolean
   unavailable?: 'wsl-distro-stopped' | 'wsl-distro-unverifiable'
   hookSettings?: RepoHookSettings

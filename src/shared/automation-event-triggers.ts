@@ -131,7 +131,7 @@ export type AutomationConnectorEventTrigger = {
     /** The owner's own events count too, beside anyone `from` names; with no `from`, only theirs.
      *  github.pr_opened only (OWN_EVENT_KINDS): the bot works as its owner on GitHub. */
     fromOwner?: true
-    /** Display names ("#orca", "Nora") by the in, project, subject or people value they name; never matched. */
+    /** Display names ("#lany", "Nora") by the in, project, subject or people value they name; never matched. */
     names?: Record<string, string>
   }
 }[ConnectorEventSource]

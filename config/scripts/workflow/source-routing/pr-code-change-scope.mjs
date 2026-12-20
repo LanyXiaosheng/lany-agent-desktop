@@ -29,7 +29,7 @@ export const PR_CHECK_JOBS = [
   'typecheck',
   'xterm_patch_sync',
   'test',
-  'orcad_browser',
+  'lanyd_browser',
   'mobile_web_app',
   'cross-version-wire',
   'managed_hook_node18',
@@ -57,7 +57,7 @@ const GLOBAL_FORCE_PREFIXES = [
 
 const GLOBAL_FORCE_FILES = new Set(['package.json', 'pnpm-lock.yaml'])
 
-const ORCAD_BROWSER_PREFIXES = [
+const LANYD_BROWSER_PREFIXES = [
   'src/main/lanyd/browser-providers/chromium/external-chromium-',
   'src/main/lanyd/browser-providers/lanyd-browser-provider',
   'src/main/lanyd/browser-providers/lanyd-agent-browser-binary',
@@ -442,8 +442,8 @@ function jobDetector(job) {
   switch (job) {
     case 'xterm_patch_sync':
       return (files) => files.some((file) => matchesPrefix(file, XTERM_PREFIXES))
-    case 'orcad_browser':
-      return (files) => files.some((file) => matchesPrefix(file, ORCAD_BROWSER_PREFIXES))
+    case 'lanyd_browser':
+      return (files) => files.some((file) => matchesPrefix(file, LANYD_BROWSER_PREFIXES))
     // Handle inside map too: default detector otherwise runs this job on every desktop-relevant PR.
     case 'mobile_web_app':
       return changesMobileWebApp

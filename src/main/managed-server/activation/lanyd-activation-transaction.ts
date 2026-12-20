@@ -1,64 +1,64 @@
 // Journal before mutation and retain until the recorded slot is restored; recordAfter/core matching determines commit during recovery.
 import {
-  parseOrcadActivationRecord,
-  coreOrcadActivationRecord,
-  serializeOrcadActivationRecord,
-  type OrcadActivationRecord
+  parseLanydActivationRecord,
+  coreLanydActivationRecord,
+  serializeLanydActivationRecord,
+  type LanydActivationRecord
 } from './lanyd-activation-record'
 import {
-  type ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
-  OrcadActivationTransactionSchema
+  type LANYD_ACTIVATION_TRANSACTION_SCHEMA_VERSION,
+  LanydActivationTransactionSchema
 } from './lanyd-activation-transaction-schema'
 import {
-  orcadDecommissionJournal,
-  orcadDecommissionTransactionDefect,
-  planOrcadDecommissionRecovery,
-  type OrcadDecommissionRecoveryPlan,
-  type OrcadDecommissionTransaction
+  lanydDecommissionJournal,
+  lanydDecommissionTransactionDefect,
+  planLanydDecommissionRecovery,
+  type LanydDecommissionRecoveryPlan,
+  type LanydDecommissionTransaction
 } from '../lifecycle/lanyd-decommission-transaction'
 import { errorMessage } from '../../../shared/errors/error-message'
-import type { OrcadCandidateProcess } from './lanyd-foreground-candidate-process'
+import type { LanydCandidateProcess } from './lanyd-foreground-candidate-process'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
 import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
+import type { LanydManagedStopRequest } from '../../../shared/remote-runtime/lanyd-lifecycle/lanyd-stop-request'
 
-export const ORCAD_ACTIVATION_TRANSACTION_FILENAME = 'transaction.json'
-export const ORCAD_ACTIVATION_TRANSACTION_DIRNAME = '.lanyd-activation-transaction'
+export const LANYD_ACTIVATION_TRANSACTION_FILENAME = 'transaction.json'
+export const LANYD_ACTIVATION_TRANSACTION_DIRNAME = '.lanyd-activation-transaction'
 
-export function orcadActivationTransactionRoot(
+export function lanydActivationTransactionRoot(
   host: RemoteHostPlatform,
   remoteHome: string
 ): string {
-  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, ORCAD_ACTIVATION_TRANSACTION_DIRNAME)
+  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, LANYD_ACTIVATION_TRANSACTION_DIRNAME)
 }
 
-export function orcadActivationFenceLockDir(host: RemoteHostPlatform, remoteHome: string): string {
+export function lanydActivationFenceLockDir(host: RemoteHostPlatform, remoteHome: string): string {
   return joinRemotePath(
     host,
-    orcadActivationTransactionRoot(host, remoteHome),
+    lanydActivationTransactionRoot(host, remoteHome),
     RELAY_INSTALL_LOCK_NAME
   )
 }
 
-export function orcadActivationTransactionPath(
+export function lanydActivationTransactionPath(
   host: RemoteHostPlatform,
   remoteHome: string
 ): string {
   return joinRemotePath(
     host,
-    orcadActivationTransactionRoot(host, remoteHome),
-    ORCAD_ACTIVATION_TRANSACTION_FILENAME
+    lanydActivationTransactionRoot(host, remoteHome),
+    LANYD_ACTIVATION_TRANSACTION_FILENAME
   )
 }
 
-export type OrcadSnapshotVerdict = {
+export type LanydSnapshotVerdict = {
   dirName: string
   state: 'pending' | 'captured' | 'empty'
 }
 
-export type OrcadActivateTransaction = {
-  schemaVersion: typeof ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
+export type LanydActivateTransaction = {
+  schemaVersion: typeof LANYD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
   transactionId: string
   operation: 'activate'
   phase: 'prepared' | 'incumbent-stopped' | 'snapshot-captured' | 'candidate-ready'
@@ -67,15 +67,15 @@ export type OrcadActivateTransaction = {
   candidateVersion: string
   /** Retain the initiating app version when recovery finishes the activation commit. */
   candidateAppVersion?: string | null
-  recordBefore: OrcadActivationRecord
-  recordAfter: OrcadActivationRecord | null
-  snapshot: OrcadSnapshotVerdict
+  recordBefore: LanydActivationRecord
+  recordAfter: LanydActivationRecord | null
+  snapshot: LanydSnapshotVerdict
   /** A foreground candidate has no slot PID file; journaled before it may take the profile. */
-  candidateProcess?: OrcadCandidateProcess
+  candidateProcess?: LanydCandidateProcess
 }
 
-export type OrcadRollbackTransaction = {
-  schemaVersion: typeof ORCAD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
+export type LanydRollbackTransaction = {
+  schemaVersion: typeof LANYD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
   transactionId: string
   operation: 'rollback'
   phase:
@@ -88,41 +88,41 @@ export type OrcadRollbackTransaction = {
   updatedAt: string
   incumbentVersion: string
   targetVersion: string
-  recordBefore: OrcadActivationRecord
-  recordAfter: OrcadActivationRecord
-  rescue: OrcadSnapshotVerdict
-  stopRequest?: OrcadManagedStopRequest
+  recordBefore: LanydActivationRecord
+  recordAfter: LanydActivationRecord
+  rescue: LanydSnapshotVerdict
+  stopRequest?: LanydManagedStopRequest
 }
 
-export type OrcadActivationTransaction =
-  | OrcadActivateTransaction
-  | OrcadRollbackTransaction
-  | OrcadDecommissionTransaction
+export type LanydActivationTransaction =
+  | LanydActivateTransaction
+  | LanydRollbackTransaction
+  | LanydDecommissionTransaction
 
-type OrcadActivationTransactionReadResult =
+type LanydActivationTransactionReadResult =
   | { state: 'absent' }
-  | { state: 'ok'; transaction: OrcadActivationTransaction }
+  | { state: 'ok'; transaction: LanydActivationTransaction }
   | { state: 'unreadable'; reason: string }
 
 /** Recovery must quiesce the launched slot before undoing state. */
-type OrcadTransactionRecoveryPlan =
+type LanydTransactionRecoveryPlan =
   | { action: 'stabilize-committed'; activeVersion: string | null }
   /** Candidate passed readiness; only committing its journaled activation record remains. */
-  | { action: 'finish-commit'; record: OrcadActivationRecord }
+  | { action: 'finish-commit'; record: LanydActivationRecord }
   | {
       action: 'undo'
       /** Slot that may have used state after the handoff. */
       launchedVersion: string | null
       activeVersion: string | null
-      restoreState: OrcadSnapshotVerdict | null
-      launchedFromState?: OrcadSnapshotVerdict | null
+      restoreState: LanydSnapshotVerdict | null
+      launchedFromState?: LanydSnapshotVerdict | null
     }
-  | OrcadDecommissionRecoveryPlan
+  | LanydDecommissionRecoveryPlan
   | { action: 'refuse'; code: string; reason: string }
 
-export function parseOrcadActivationTransaction(
+export function parseLanydActivationTransaction(
   raw: string | null
-): OrcadActivationTransactionReadResult {
+): LanydActivationTransactionReadResult {
   if (raw === null || raw.trim() === '') {
     return { state: 'absent' }
   }
@@ -132,7 +132,7 @@ export function parseOrcadActivationTransaction(
   } catch (error) {
     return unreadable(`transaction is not JSON: ${errorMessage(error)}`)
   }
-  const parsed = OrcadActivationTransactionSchema.safeParse(json)
+  const parsed = LanydActivationTransactionSchema.safeParse(json)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
     const path = issue?.path.length ? issue.path.join('.') : 'transaction'
@@ -154,7 +154,7 @@ export function parseOrcadActivationTransaction(
       recordBefore: recordBefore.record,
       recordAfter: after.record
     }
-    const defect = orcadDecommissionTransactionDefect(transaction)
+    const defect = lanydDecommissionTransactionDefect(transaction)
     return defect ? unreadable(defect) : { state: 'ok', transaction }
   }
   if (parsed.data.operation === 'activate') {
@@ -204,35 +204,35 @@ export function parseOrcadActivationTransaction(
   }
 }
 
-export function serializeOrcadActivationTransaction(
-  transaction: OrcadActivationTransaction & { fenceToken?: string }
+export function serializeLanydActivationTransaction(
+  transaction: LanydActivationTransaction & { fenceToken?: string }
 ): string {
   // Decommission serialization must preserve any existing fenceToken.
   const journal =
-    transaction.operation === 'decommission' ? orcadDecommissionJournal(transaction) : transaction
+    transaction.operation === 'decommission' ? lanydDecommissionJournal(transaction) : transaction
   return `${JSON.stringify(journal, null, 2)}\n`
 }
 
-export function planOrcadTransactionRecovery(
-  transaction: OrcadActivationTransaction,
-  currentRecord: OrcadActivationRecord
-): OrcadTransactionRecoveryPlan {
+export function planLanydTransactionRecovery(
+  transaction: LanydActivationTransaction,
+  currentRecord: LanydActivationRecord
+): LanydTransactionRecoveryPlan {
   if (transaction.operation === 'decommission') {
-    const committed = sameOrcadActivationRecord(currentRecord, transaction.recordAfter)
-    return committed || sameOrcadActivationRecord(currentRecord, transaction.recordBefore)
-      ? planOrcadDecommissionRecovery(transaction, committed)
+    const committed = sameLanydActivationRecord(currentRecord, transaction.recordAfter)
+    return committed || sameLanydActivationRecord(currentRecord, transaction.recordBefore)
+      ? planLanydDecommissionRecovery(transaction, committed)
       : recordChangedRefusal(transaction)
   }
   if (
     transaction.recordAfter &&
-    sameOrcadActivationRecord(currentRecord, transaction.recordAfter)
+    sameLanydActivationRecord(currentRecord, transaction.recordAfter)
   ) {
     return {
       action: 'stabilize-committed',
       activeVersion: transaction.recordAfter.active
     }
   }
-  if (!sameOrcadActivationRecord(currentRecord, transaction.recordBefore)) {
+  if (!sameLanydActivationRecord(currentRecord, transaction.recordBefore)) {
     return recordChangedRefusal(transaction)
   }
   if (transaction.phase === 'candidate-ready' || transaction.phase === 'target-ready') {
@@ -265,27 +265,27 @@ export function planOrcadTransactionRecovery(
 }
 
 export function rollbackStartingState(
-  transaction: Pick<OrcadRollbackTransaction, 'recordBefore'>
-): OrcadSnapshotVerdict | null {
+  transaction: Pick<LanydRollbackTransaction, 'recordBefore'>
+): LanydSnapshotVerdict | null {
   const snapshot = transaction.recordBefore.snapshot
   return snapshot ? { dirName: snapshot.dirName, state: 'captured' } : null
 }
 
-export function sameOrcadActivationRecord(
-  left: OrcadActivationRecord,
-  right: OrcadActivationRecord
+export function sameLanydActivationRecord(
+  left: LanydActivationRecord,
+  right: LanydActivationRecord
 ): boolean {
   return (
-    serializeOrcadActivationRecord(coreOrcadActivationRecord(left)) ===
-    serializeOrcadActivationRecord(coreOrcadActivationRecord(right))
+    serializeLanydActivationRecord(coreLanydActivationRecord(left)) ===
+    serializeLanydActivationRecord(coreLanydActivationRecord(right))
   )
 }
 
 function parseNestedRecord(
   value: unknown,
   field: string
-): { state: 'ok'; record: OrcadActivationRecord } | { state: 'unreadable'; reason: string } {
-  const parsed = parseOrcadActivationRecord(JSON.stringify(value))
+): { state: 'ok'; record: LanydActivationRecord } | { state: 'unreadable'; reason: string } {
+  const parsed = parseLanydActivationRecord(JSON.stringify(value))
   return parsed.state === 'ok'
     ? { state: 'ok', record: parsed.record }
     : unreadable(
@@ -294,11 +294,11 @@ function parseNestedRecord(
 }
 
 function recordChangedRefusal(
-  transaction: OrcadActivationTransaction
-): Extract<OrcadTransactionRecoveryPlan, { action: 'refuse' }> {
+  transaction: LanydActivationTransaction
+): Extract<LanydTransactionRecoveryPlan, { action: 'refuse' }> {
   return {
     action: 'refuse',
-    code: 'orcad_recovery_activation_record_changed',
+    code: 'lanyd_recovery_activation_record_changed',
     reason:
       `The activation record matches neither side of the interrupted ${transaction.operation}. ` +
       'Preserving the activation fence for operator inspection.'

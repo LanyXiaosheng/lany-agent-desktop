@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import { SPAWN_WITH_JOB_LIST_EXPORT } from '../../native-build/windows/windows-process-tree-gyp-rebuild.mjs'
-import { stageOrcadWindowsProcessTree } from './lanyd-windows-process-tree.mjs'
+import { stageLanydWindowsProcessTree } from './lanyd-windows-process-tree.mjs'
 
 const roots = []
 
@@ -69,7 +69,7 @@ function stageFrom(branch, omit) {
   mkdirSync(out)
   fakeAddon(branch.addon(root), omit)
   return {
-    stage: () => stageOrcadWindowsProcessTree(root, out, 'win32-x64', branch.host),
+    stage: () => stageLanydWindowsProcessTree(root, out, 'win32-x64', branch.host),
     staged: join(out, 'windows-process-tree.node'),
     source: branch.addon(root)
   }

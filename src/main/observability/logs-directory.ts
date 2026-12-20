@@ -10,12 +10,12 @@ function getUserDataDir(): string {
   }
   const home = homedir()
   if (platform() === 'darwin') {
-    return join(home, 'Library', 'Application Support', 'Orca')
+    return join(home, 'Library', 'Application Support', 'Lany')
   }
   if (platform() === 'win32') {
-    return join(process.env.APPDATA?.trim() || home, 'Orca')
+    return join(process.env.APPDATA?.trim() || home, 'Lany')
   }
-  return join(home, '.config', 'Orca')
+  return join(home, '.config', 'Lany')
 }
 
 export function getLogsDirectory(): string {
@@ -26,7 +26,7 @@ export function getTraceFilePath(): string {
   return join(getLogsDirectory(), 'main.trace.ndjson')
 }
 
-export function getOrcadTraceFilePath(): string {
+export function getLanydTraceFilePath(): string {
   return join(getLogsDirectory(), 'lanyd.trace.ndjson')
 }
 

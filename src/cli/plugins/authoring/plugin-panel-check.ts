@@ -2,7 +2,7 @@ import { existsSync, realpathSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@lany/process-host'
 import { z } from 'zod'
 import { pathInsidePluginRoot } from '../../../shared/plugins/artifacts/plugin-root-containment'
 import type { PluginDeclarativeNode } from '../../../shared/plugins/declarative/plugin-declarative-catalog'
@@ -186,8 +186,8 @@ async function runCheckChild(dir: string, input: CheckChildInput, appRoot?: stri
     env: {
       ...process.env,
       ...node.env,
-      ORCA_PLUGIN_TEST_ROOT: dir,
-      ORCA_PLUGIN_CHECK_PANELS: JSON.stringify(input)
+      LANY_PLUGIN_TEST_ROOT: dir,
+      LANY_PLUGIN_CHECK_PANELS: JSON.stringify(input)
     },
     timeoutMs: 60_000
   })
@@ -215,9 +215,9 @@ export async function readPluginCheckScenarioNames(
     }
   ]
   const result = await runCheckChild(dir, { panels, main: null, listOnly: true }, appRoot)
-  const marker = result.stdout.lastIndexOf('__ORCA_CHECK__')
+  const marker = result.stdout.lastIndexOf('__LANY_CHECK__')
   const listed = scenarioListSchema.safeParse(
-    marker === -1 ? null : JSON.parse(result.stdout.slice(marker + '__ORCA_CHECK__'.length))
+    marker === -1 ? null : JSON.parse(result.stdout.slice(marker + '__LANY_CHECK__'.length))
   )
   if (!listed.success || !listed.data[0]) {
     throw new Error(
@@ -258,7 +258,7 @@ export async function checkPluginPanels(
     },
     options.appRoot
   )
-  const marker = result.stdout.lastIndexOf('__ORCA_CHECK__')
+  const marker = result.stdout.lastIndexOf('__LANY_CHECK__')
   if (marker === -1) {
     // The process died before reporting (a syntax error in a module, say): report what it said.
     const message = (result.stderr || result.stdout).trim().split('\n').slice(0, 20).join('\n')
@@ -272,7 +272,7 @@ export async function checkPluginPanels(
     }))
   }
   const reported = checkReportSchema.parse(
-    JSON.parse(result.stdout.slice(marker + '__ORCA_CHECK__'.length))
+    JSON.parse(result.stdout.slice(marker + '__LANY_CHECK__'.length))
   )
   // Stacks name real paths (macOS /var is /private/var).
   const realDir = realpathSync(dir)

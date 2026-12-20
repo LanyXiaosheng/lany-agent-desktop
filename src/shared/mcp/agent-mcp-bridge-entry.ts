@@ -2,11 +2,11 @@
 // including entries carrying user-added flags or filters that Lany Agent intentionally refuses to import.
 import {
   agentMcpConfigEntryDisabled,
-  hasOrcaBridgeWords,
+  hasLanyBridgeWords,
   type AgentMcpConfigDialect
 } from './agent-mcp-config-entry'
 
-export type RawOrcaBridgeEntry = {
+export type RawLanyBridgeEntry = {
   env?: Record<string, string>
   disabled: boolean
   restricted: boolean
@@ -56,10 +56,10 @@ function stringEntries(value: unknown): Record<string, string> | undefined {
  * Recognizes a Lany Agent-owned stdio bridge entry even when the user added fields Lany Agent won't import
  * (such as `disabledTools` or `enabledTools`), so delivery can keep its disable/filter intact.
  */
-export function rawOrcaBridgeEntry(
+export function rawLanyBridgeEntry(
   raw: unknown,
   dialect: AgentMcpConfigDialect
-): RawOrcaBridgeEntry | null {
+): RawLanyBridgeEntry | null {
   const entry = record(raw)
   if (!entry) {
     return null
@@ -91,7 +91,7 @@ export function rawOrcaBridgeEntry(
     words = [entry.command, ...args]
     env = stringEntries(entry.env)
   }
-  if (env?.ORCA_USER_DATA_PATH === undefined && !hasOrcaBridgeWords(words)) {
+  if (env?.LANY_USER_DATA_PATH === undefined && !hasLanyBridgeWords(words)) {
     return null
   }
   return {

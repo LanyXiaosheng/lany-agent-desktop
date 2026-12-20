@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import {
-  refreshBotHostOrcaAccount,
-  useBotHostOrcaAccount,
-  useBotHostOrcaAccountSettled
+  refreshBotHostLanyAccount,
+  useBotHostLanyAccount,
+  useBotHostLanyAccountSettled
 } from '@/lib/bot-host-lany-account'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../shared/lany-account-runtime-capabilities'
+import { LANY_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../shared/lany-account-runtime-capabilities'
 
 /**
  * Whether Sign in on <server> can start here: 'start' only for a verified server that takes an
@@ -27,9 +27,9 @@ export type BotHostSignInFromHere =
 
 export function useBotHostSignInFromHere(hostId: ExecutionHostId): BotHostSignInFromHere {
   const verified = useBotHostVerified(hostId)
-  const approves = useBotHostHas(hostId, ORCA_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
-  const account = useBotHostOrcaAccount(hostId)
-  const settled = useBotHostOrcaAccountSettled(hostId)
+  const approves = useBotHostHas(hostId, LANY_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY)
+  const account = useBotHostLanyAccount(hostId)
+  const settled = useBotHostLanyAccountSettled(hostId)
   if (!verified) {
     return null
   }
@@ -85,7 +85,7 @@ export function BotHostSignInBlocked({
           variant="outline"
           size="xs"
           className="self-start"
-          onClick={() => void refreshBotHostOrcaAccount(hostId)}
+          onClick={() => void refreshBotHostLanyAccount(hostId)}
         >
           {t('bots.host.signIn.readAgain', 'Try again')}
         </Button>

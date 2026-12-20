@@ -3,12 +3,12 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Toaster, toast } from 'sonner'
 import { useAppStore } from '@/store/index'
-import { registerOrcaProfileAuthIpcBridge } from '@/components/lany-profiles/lany-profile-auth-ipc-bridge'
-import type { OrcaProfileAuthStatus } from '../../../../../shared/lany-profiles/lany-profiles'
+import { registerLanyProfileAuthIpcBridge } from '@/components/lany-profiles/lany-profile-auth-ipc-bridge'
+import type { LanyProfileAuthStatus } from '../../../../../shared/lany-profiles/lany-profiles'
 
 const REFUSAL = "Remove these bots' connectors or move the bots first: Bug investigation."
 const RETRY_REFUSAL = 'Lany Agent Cloud refused the sign-in.'
-const signedOut: OrcaProfileAuthStatus = {
+const signedOut: LanyProfileAuthStatus = {
   activeProfileId: 'default',
   configured: true,
   state: 'local',
@@ -22,8 +22,8 @@ beforeEach(() => {
   vi.useFakeTimers()
   render(<Toaster closeButton />)
   connectCurrent.mockReset().mockResolvedValue(failed)
-  vi.stubGlobal('api', { orcaProfiles: { connectCurrent } })
-  useAppStore.setState({ orcaProfileAuthStatus: null })
+  vi.stubGlobal('api', { lanyProfiles: { connectCurrent } })
+  useAppStore.setState({ lanyProfileAuthStatus: null })
 })
 
 afterEach(() => {
@@ -42,7 +42,7 @@ function settle(): void {
 }
 
 async function failSignIn(): Promise<void> {
-  await act(() => useAppStore.getState().connectCurrentOrcaProfile())
+  await act(() => useAppStore.getState().connectCurrentLanyProfile())
 }
 
 it('keeps a refused sign-in reason on screen until the person is back from the browser', async () => {
@@ -72,7 +72,7 @@ it('shows a retry that fails right after the previous refusal', async () => {
       finishRetry = resolve
     })
   )
-  const retry = useAppStore.getState().connectCurrentOrcaProfile()
+  const retry = useAppStore.getState().connectCurrentLanyProfile()
   act(() => vi.advanceTimersByTime(50))
   finishRetry({ ...failed, error: RETRY_REFUSAL })
   await act(() => retry)
@@ -91,13 +91,13 @@ it('clears the refusal when a retry ends without its own failure', async () => {
 })
 
 it('clears the refusal when the account connects by another route', async () => {
-  registerOrcaProfileAuthIpcBridge(unsubs)
+  registerLanyProfileAuthIpcBridge(unsubs)
   await failSignIn()
   settle()
   expect(screen.getByText(REFUSAL)).toBeTruthy()
 
   act(() => {
-    useAppStore.setState({ orcaProfileAuthStatus: { ...signedOut, state: 'connected' } })
+    useAppStore.setState({ lanyProfileAuthStatus: { ...signedOut, state: 'connected' } })
   })
   settle()
 
@@ -105,13 +105,13 @@ it('clears the refusal when the account connects by another route', async () => 
 })
 
 it('keeps a newer refusal when a superseded attempt ends later without its own failure', async () => {
-  let finishFirst: (result: { status: 'cancelled'; auth: OrcaProfileAuthStatus }) => void = () => {}
+  let finishFirst: (result: { status: 'cancelled'; auth: LanyProfileAuthStatus }) => void = () => {}
   connectCurrent.mockReturnValueOnce(
     new Promise((resolve) => {
       finishFirst = resolve
     })
   )
-  const first = useAppStore.getState().connectCurrentOrcaProfile()
+  const first = useAppStore.getState().connectCurrentLanyProfile()
   await failSignIn()
   finishFirst({ status: 'cancelled', auth: signedOut })
   await act(() => first)

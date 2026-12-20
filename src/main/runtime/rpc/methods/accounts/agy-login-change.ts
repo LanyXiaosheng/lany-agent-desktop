@@ -2,8 +2,8 @@
 // the checks that vouched for it.
 
 import { join } from 'node:path'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
-import { antigravityAgyOrcaAccountHome } from '../../../../antigravity/antigravity-agy-lany-home'
+import type { LanyRuntimeService } from '../../../lany-runtime'
+import { antigravityAgyLanyAccountHome } from '../../../../antigravity/antigravity-agy-lany-home'
 import { ANTIGRAVITY_CHAT_HOME_FOLDER } from '../../../../antigravity/antigravity-chat-home'
 import { agentModelCatalogFingerprint } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-fingerprint'
 import { agentModelCatalogStore } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-store'
@@ -21,10 +21,10 @@ import { sharedAgyLaunchHome, type AgyLaunchSettingsRuntime } from './antigravit
 import type { AntigravityAccountTarget } from '../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { getAntigravityAccountService } from '../../../../antigravity/native-account-host'
 
-function antigravityOrcaHomeCatalogFingerprints(): string[] {
+function antigravityLanyHomeCatalogFingerprints(): string[] {
   const data = getProfileUserDataPath()
   return [
-    antigravityAgyOrcaAccountHome(data),
+    antigravityAgyLanyAccountHome(data),
     { variable: 'GEMINI_HOME', path: join(data, ANTIGRAVITY_CHAT_HOME_FOLDER) }
   ].map((accountHome) =>
     agentModelCatalogFingerprint({ agent: 'antigravity', accountHome, wslDistro: null })
@@ -63,7 +63,7 @@ export function forgetAgyLogin(
   }
   const launchHome = sharedAgyLaunchHome(runtime)
   // Lany Agent's homes list with agy's Google login too (Enterprise, the retired server's chats).
-  const own = [...antigravityHostCatalogFingerprints(), ...antigravityOrcaHomeCatalogFingerprints()]
+  const own = [...antigravityHostCatalogFingerprints(), ...antigravityLanyHomeCatalogFingerprints()]
   agentModelCatalogStore.forgetSeenRows(own)
   agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
   // A listing started after the change, such as a Refresh, is already the new login's.
@@ -80,7 +80,7 @@ export function forgetAgyLogin(
 }
 
 export async function syncAntigravityUsageAfterAccountMutation(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   target: AntigravityAccountTarget,
   usageMenu = false
 ): Promise<void> {
@@ -94,7 +94,7 @@ export async function syncAntigravityUsageAfterAccountMutation(
 }
 
 export async function refreshAntigravityUsageAfterSignIn(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   outgoingAccountId: string | null
 ): Promise<void> {
   await runtime

@@ -91,7 +91,7 @@ export async function teardownSshTargetTransport(targetId: string): Promise<void
     portForwardManager?.removeAllForwards(targetId),
     // Import lazily: SSH-only callers may lack the app paths resolved by managed tunnels.
     import('../../managed-server/lifecycle/lanyd-managed-tunnel').then((tunnels) =>
-      tunnels.closeOrcadManagedTunnelsForTarget(targetId)
+      tunnels.closeLanydManagedTunnelsForTarget(targetId)
     ),
     (async () => connectionManager?.disconnect(targetId))()
   ])

@@ -59,7 +59,7 @@ export function noteClaudeAgentReplaced(session: {
   acquisitionGeneration: string
 }): void {
   session.events?.appendItem(
-    { provider: 'orca', clientMessageId: `kept-agent-replaced:${session.acquisitionGeneration}` },
+    { provider: 'lany', clientMessageId: `kept-agent-replaced:${session.acquisitionGeneration}` },
     {
       kind: 'status',
       tone: 'neutral',

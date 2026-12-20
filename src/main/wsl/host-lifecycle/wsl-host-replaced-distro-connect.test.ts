@@ -71,7 +71,7 @@ const fresh = { registry: NEW_GUID, server: 'fresh' } as const
 describe('Connect on a distro the registry shows replaced', () => {
   let userDataPath: string
   beforeEach(() => {
-    userDataPath = mkdtempSync(join(tmpdir(), 'orca-wsl-replaced-'))
+    userDataPath = mkdtempSync(join(tmpdir(), 'lany-wsl-replaced-'))
     vi.mocked(findPairedWslAccount).mockClear()
     storeFaults.refusePairingSave = false
   })

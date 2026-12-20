@@ -16,7 +16,7 @@ describe.skipIf(process.platform !== 'win32')('native Windows provider relay exi
   let onLiveCountChanged = (): void => {}
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'orca-relay-native-'))
+    dir = await mkdtemp(join(tmpdir(), 'lany-relay-native-'))
     onLiveCountChanged = () => {}
     host = new ProviderRelayHost({
       runtimeDir: dir,

@@ -31,7 +31,7 @@ function computerErrorLabel(blocked: BotCreateHostBlock, updatable: boolean, t: 
       return t('bots.new.validation.computerOffline', 'Offline')
     case 'no-bots':
       return updatable
-        ? t('bots.new.validation.updateOrca', 'Update Lany Agent')
+        ? t('bots.new.validation.updateLany', 'Update Lany Agent')
         : t('bots.new.validation.botsUnavailable', 'Bots unavailable')
     case 'needs-server':
       return t('bots.new.hostNeedsServer', 'Needs Lany Agent server')

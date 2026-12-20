@@ -25,7 +25,7 @@ import {
   markRuntimeEnvironmentManuallyDisconnected
 } from '../../../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'
 import { journalRowDeclaresMore } from '../../../native-chat/agent-session-journal/durable-rows/journal-storage-row-schema'
-import { OrcaRuntimeService } from '../../lany-runtime'
+import { LanyRuntimeService } from '../../lany-runtime'
 import {
   pairedOrchestrationPeers,
   type OrchestrationEnvironmentTransport
@@ -89,7 +89,7 @@ function pairedFixture(
   const replacement = makePairing('replacement-id', 2)
   const store = { environments: options.ambiguous ? [initial, replacement] : [initial] }
   const methods: string[] = []
-  const destinationRuntime = new OrcaRuntimeService(null)
+  const destinationRuntime = new LanyRuntimeService(null)
   vi.spyOn(destinationRuntime.bots, 'enabled').mockReturnValue(!options.off)
   vi.spyOn(destinationRuntime.bots, 'list').mockReturnValue(
     options.taken ? [makeTestBot({ name: name.toUpperCase() })] : []
@@ -178,7 +178,7 @@ function pairedFixture(
       return response
     }
   }
-  const runtime = new OrcaRuntimeService(null, undefined, {
+  const runtime = new LanyRuntimeService(null, undefined, {
     orchestrationEnvironmentTransport: transport
   })
   vi.spyOn(runtime.bots, 'list').mockReturnValue([
@@ -222,7 +222,7 @@ describe('a bot offering to create on a paired server', () => {
     expect(await offer({ on: alias })).toMatchObject({ ok: true, result: { offered: true } })
     const body = savedStatus()
     expect(body.providerFrame).toMatchObject({
-      provider: 'orca',
+      provider: 'lany',
       kind: 'bot-create-offer:destination.v1',
       payload: { truncated: false }
     })

@@ -12,8 +12,8 @@ import {
 } from './remote-install-lock-commands'
 import { removeOwnedInstallLockCommand } from './remote-install-lock-owner-commands'
 import {
-  ORCAD_INSTALL_MODEL,
-  ORCAD_STANDALONE_INSTALL_MODEL,
+  LANYD_INSTALL_MODEL,
+  LANYD_STANDALONE_INSTALL_MODEL,
   RELAY_INSTALL_MODEL
 } from './remote-install-model'
 import {
@@ -42,25 +42,25 @@ describe('Windows install commands sent inline', () => {
         RELAY_INSTALL_MODEL.installCompleteFilename
       ]),
       ...probeRemoteInstallCompleteCommands(host, `${base}/lanyd-0.1.0+0123456789ab`, [
-        ...ORCAD_INSTALL_MODEL.requiredArtifacts(host),
-        ORCAD_INSTALL_MODEL.installCompleteFilename
+        ...LANYD_INSTALL_MODEL.requiredArtifacts(host),
+        LANYD_INSTALL_MODEL.installCompleteFilename
       ]),
       ...probeRemoteInstallCompleteCommands(host, `${base}/lanyd-0.1.0+0123456789ab`, [
-        ...ORCAD_STANDALONE_INSTALL_MODEL.requiredArtifacts(host),
-        ORCAD_STANDALONE_INSTALL_MODEL.installCompleteFilename
+        ...LANYD_STANDALONE_INSTALL_MODEL.requiredArtifacts(host),
+        LANYD_STANDALONE_INSTALL_MODEL.installCompleteFilename
       ]),
       // Pre-lock reuse adds a cleanup-claim check to every batch.
       ...probeRemoteInstallCompleteCommands(
         host,
         `${base}/lanyd-0.1.0+0123456789ab`,
         [
-          ...ORCAD_INSTALL_MODEL.requiredArtifacts(host),
-          ORCAD_INSTALL_MODEL.installCompleteFilename
+          ...LANYD_INSTALL_MODEL.requiredArtifacts(host),
+          LANYD_INSTALL_MODEL.installCompleteFilename
         ],
         false,
         `${base}/lanyd-0.1.0+0123456789ab.gc-claim`
       ),
-      powerShellScriptFileCommand(`${base}/orca-script-${'0'.repeat(36)}.txt`)
+      powerShellScriptFileCommand(`${base}/lany-script-${'0'.repeat(36)}.txt`)
     ]
     expect(Math.max(...commands.map((command) => command.length))).toBeLessThanOrEqual(8_000)
   })
@@ -69,8 +69,8 @@ describe('Windows install commands sent inline', () => {
     const host = getRemoteHostPlatform('win32-x64')
     const slot = `C:/Users/${'u'.repeat(64)}/.lany-remote/lanyd-0.1.0+0123456789ab`
     const files = [
-      ...ORCAD_INSTALL_MODEL.requiredArtifacts(host),
-      ORCAD_INSTALL_MODEL.installCompleteFilename
+      ...LANYD_INSTALL_MODEL.requiredArtifacts(host),
+      LANYD_INSTALL_MODEL.installCompleteFilename
     ]
     const claimed = probeRemoteInstallCompleteCommands(host, slot, files, false, `${slot}.gc-claim`)
     expect(claimed.length).toBeGreaterThan(0)

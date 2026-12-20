@@ -1,33 +1,33 @@
 /** Resolve session identity before params, compatibility, receipts and dispatch branching; ids identify same-user callers, not credentials.
  * Refuse paired/SSH/WSL claims, provider ids that rotate on /clear, and non-live leases; a released (sleeping) one may act except as NEEDS_RUNNING_AGENT lists. Session identity overrides declarations and maps workers to minted handles/panes.
- * Without session evidence, a declared orca_session_id: may resolve a worker handle; a chat address alone identifies no caller. */
+ * Without session evidence, a declared lany_session_id: may resolve a worker handle; a chat address alone identifies no caller. */
 import {
   agentSessionLeaseAdmitsWriter,
   agentSessionLeaseIsReleased
 } from '../../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import type { AgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
-import { ORCA_AGENT_SESSION_ID_ENV } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { LANY_AGENT_SESSION_ID_ENV } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
-  isOrcaSessionId,
-  type OrcaSessionId,
-  parseOrcaSessionAddress
+  isLanySessionId,
+  type LanySessionId,
+  parseLanySessionAddress
 } from '../../../../../shared/agent-session/identity/lany-session-address'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/lany-session-address-prefix'
+import { LANY_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/lany-session-address-prefix'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../shared/orchestration/orchestration-session-caller-codes'
-import type { OrcaRuntimeService } from '../../../lany-runtime'
+import type { LanyRuntimeService } from '../../../lany-runtime'
 import type {
   OrchestrationEntryCaller,
   OrchestrationSessionCaller
 } from '../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
-import { canonicalOrcaSessionId } from '../../../orchestration/addressing/session-lineage/canonical-lany-session-id'
+import { canonicalLanySessionId } from '../../../orchestration/addressing/session-lineage/canonical-lany-session-id'
 import type { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import {
   resolveDeclaredCallerParty,
-  resolveOrcaSessionParty,
+  resolveLanySessionParty,
   resolveOrchestrationParty
 } from '../../../orchestration/addressing/orchestration-party'
-import { lookupOrcaAgentSession } from '../../../orchestration/mailbox/routing/structured-session-mail-address'
+import { lookupLanyAgentSession } from '../../../orchestration/mailbox/routing/structured-session-mail-address'
 import { conversationRecordReader } from '../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import type { AgentSessionRecordStore } from '../../../agent-session/records/agent-session-record-store'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -101,12 +101,12 @@ function declaredSessionAddress(
   }
   const values: Record<string, unknown> = { ...params }
   const declared = values[name]
-  return typeof declared === 'string' && parseOrcaSessionAddress(declared) ? declared : undefined
+  return typeof declared === 'string' && parseLanySessionAddress(declared) ? declared : undefined
 }
 
 /** Only for a request `needsOrchestrationCallerResolution` accepts. Throws the refusal, if any. */
 export async function resolveOrchestrationSessionCaller(
-  runtime: OrcaRuntimeService,
+  runtime: LanyRuntimeService,
   request: RpcRequest,
   route: OrchestrationRequestRoute | undefined,
   /** The method's declared caller field (its access declaration), if it reads one. */
@@ -137,7 +137,7 @@ export async function resolveOrchestrationSessionCaller(
   const { sessionId, record } = await readActingSessionRecord(runtime, claimed, request.method)
   const db = runtime.getOrchestrationDb()
   const caller: OrchestrationSessionCaller = Object.freeze({
-    ...resolveOrcaSessionParty(sessionId, db),
+    ...resolveLanySessionParty(sessionId, db),
     sessionId,
     workspaceId: record.location.workspaceId
   })
@@ -154,11 +154,11 @@ export async function resolveOrchestrationSessionCaller(
 
 /** The record of the session an id names, refused unless that session runs on this host and may act now. */
 export async function readActingSessionRecord(
-  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<LanyRuntimeService, 'ensureStructuredAgentSessionHost'>,
   claimed: unknown,
   method: string
-): Promise<{ sessionId: OrcaSessionId; record: AgentSessionRecord }> {
-  if (typeof claimed !== 'string' || !isOrcaSessionId(claimed)) {
+): Promise<{ sessionId: LanySessionId; record: AgentSessionRecord }> {
+  if (typeof claimed !== 'string' || !isLanySessionId(claimed)) {
     throw new OrchestrationError(
       CODES.unknown,
       'The caller named an ID that is not a Lany Agent session ID. No effects were applied.',
@@ -172,7 +172,7 @@ export async function readActingSessionRecord(
 
 /** The workspace an acting session runs in, refused like readActingSessionRecord. */
 export async function readActingSessionWorkspaceKey(
-  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<LanyRuntimeService, 'ensureStructuredAgentSessionHost'>,
   sessionId: string,
   method: string
 ): Promise<string> {
@@ -180,7 +180,7 @@ export async function readActingSessionWorkspaceKey(
 }
 
 async function readSessionRecord(
-  runtime: Pick<OrcaRuntimeService, 'ensureStructuredAgentSessionHost'>,
+  runtime: Pick<LanyRuntimeService, 'ensureStructuredAgentSessionHost'>,
   sessionId: string
 ): Promise<AgentSessionRecord> {
   let store: AgentSessionRecordStore | null
@@ -197,15 +197,15 @@ async function readSessionRecord(
       NO_EFFECTS
     )
   }
-  const found = lookupOrcaAgentSession(conversationRecordReader(store), sessionId)
+  const found = lookupLanyAgentSession(conversationRecordReader(store), sessionId)
   if (found.kind === 'found') {
     return store.requireWritableRecord(found.record.sessionId)
   }
   if (found.kind === 'provider-id') {
     throw new OrchestrationError(
       CODES.providerId,
-      `${sessionId} is the provider's own session id, which changes on /clear. This session's Lany Agent session ID is ${ORCA_SESSION_ADDRESS_PREFIX}${found.orcaSessionId}; set ${ORCA_AGENT_SESSION_ID_ENV}=${found.orcaSessionId} instead. No effects were applied.`,
-      { ...NO_EFFECTS, orcaSessionId: found.orcaSessionId }
+      `${sessionId} is the provider's own session id, which changes on /clear. This session's Lany Agent session ID is ${LANY_SESSION_ADDRESS_PREFIX}${found.lanySessionId}; set ${LANY_AGENT_SESSION_ID_ENV}=${found.lanySessionId} instead. No effects were applied.`,
+      { ...NO_EFFECTS, lanySessionId: found.lanySessionId }
     )
   }
   throw new OrchestrationError(
@@ -240,7 +240,7 @@ function assertSessionCanAct(sessionId: string, record: AgentSessionRecord, meth
   )
 }
 
-/** A request with no session id that declares an `orca_session_id:` caller: a worker's is its handle. */
+/** A request with no session id that declares an `lany_session_id:` caller: a worker's is its handle. */
 function bindDeclaredSessionAddress(
   db: OrchestrationDb,
   request: RpcRequest,
@@ -264,8 +264,8 @@ function declaredNamesCaller(
   if (typeof declared !== 'string') {
     return false
   }
-  if (isOrcaSessionId(declared)) {
-    return canonicalOrcaSessionId(declared) === caller.orcaSessionId
+  if (isLanySessionId(declared)) {
+    return canonicalLanySessionId(declared) === caller.lanySessionId
   }
   try {
     return resolveOrchestrationParty(declared, db).address === caller.address

@@ -1,13 +1,13 @@
 import { getDefaultRepoHookSettings } from '../../shared/workspace-setup/repo-hook-settings-defaults'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import {
-  approvedOrcaHookContentHashes,
+  approvedLanyHookContentHashes,
   canUseRepoWideTrust
 } from '../../shared/workspace-setup/hooks/lany-hook-trust-entries'
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
-  PersistedTrustedOrcaHooks,
+  LanyHooks,
+  PersistedTrustedLanyHooks,
   SetupRunPolicy
 } from '../../shared/workspace-setup/lany-yaml-hook-types'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
@@ -35,8 +35,8 @@ function getEffectiveHookScript(
 
 export function getEffectiveHooksFromConfig(
   repo: WorkspaceHookOwner,
-  yamlHooks: OrcaHooks | null
-): OrcaHooks | null {
+  yamlHooks: LanyHooks | null
+): LanyHooks | null {
   const localSetup = repo.hookSettings?.scripts.setup
   const localArchive = repo.hookSettings?.scripts.archive
   const rawPolicy = repo.hookSettings?.commandSourcePolicy
@@ -93,7 +93,7 @@ export type UnattendedSetupLaunch = {
 }
 
 export type UnattendedSetupTrustContext = {
-  trustedOrcaHooks?: PersistedTrustedOrcaHooks
+  trustedLanyHooks?: PersistedTrustedLanyHooks
   repos?: readonly { id: string }[]
 }
 
@@ -117,12 +117,12 @@ export function resolveUnattendedSetupLaunch(
   if (policy === 'local-only') {
     return { decision: 'run' }
   }
-  const trustedHooks = trust?.trustedOrcaHooks
+  const trustedHooks = trust?.trustedLanyHooks
   if (trustedHooks) {
     if (canUseRepoWideTrust(trustedHooks, trust?.repos ?? [repo], repo.id)) {
       return { decision: 'run' }
     }
-    const approvedSetupHashes = approvedOrcaHookContentHashes(trustedHooks, repo.id, 'setup')
+    const approvedSetupHashes = approvedLanyHookContentHashes(trustedHooks, repo.id, 'setup')
     if (approvedSetupHashes.length > 0) {
       return { decision: 'run', approvedSetupHashes }
     }
@@ -140,15 +140,15 @@ export function resolveUnattendedSetupDecision(
 
 /** Safely read persisted hook trust from a runtime service; fails closed when UI state is unavailable. */
 export function readUnattendedSetupTrustContext(runtime: {
-  getUIState?: () => { trustedOrcaHooks?: PersistedTrustedOrcaHooks }
+  getUIState?: () => { trustedLanyHooks?: PersistedTrustedLanyHooks }
   listRepos?: () => readonly { id: string }[]
 }): UnattendedSetupTrustContext | undefined {
   try {
-    const trustedOrcaHooks = runtime.getUIState?.()?.trustedOrcaHooks
-    if (!trustedOrcaHooks) {
+    const trustedLanyHooks = runtime.getUIState?.()?.trustedLanyHooks
+    if (!trustedLanyHooks) {
       return undefined
     }
-    return { trustedOrcaHooks, repos: runtime.listRepos?.() }
+    return { trustedLanyHooks, repos: runtime.listRepos?.() }
   } catch {
     return undefined
   }
@@ -174,7 +174,7 @@ export function formatUnattendedSetupSkipWarning(args: {
 }
 
 export function getDefaultTabsLaunch(
-  hooks: OrcaHooks | null,
+  hooks: LanyHooks | null,
   repo: WorkspaceHookOwner,
   decision: SetupDecision = 'inherit'
 ): WorktreeDefaultTabsLaunch | undefined {

@@ -982,8 +982,8 @@
     "googleSignInSaveFailed": "Lany Agent couldn’t save the Google account on this computer. Try again.",
     "mcpServerRemoved": "Lany Agent removed this server. Your next message restarts the chat without it.",
     "noMergeInProgress": "There is no merge in progress.",
-    "orcaAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
-    "orcaAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
+    "lanyAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
+    "lanyAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
     "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Lany Agent cancelled it.",
     "transcriptUnavailable": "Transcript unavailable"
   },

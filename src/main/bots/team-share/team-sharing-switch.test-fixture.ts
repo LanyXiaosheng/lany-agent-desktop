@@ -1,7 +1,7 @@
 // Sharing on for each test in the calling file, as Lany Agent Cloud says it for an account that has it.
 import { afterEach, beforeEach } from 'vitest'
 
-const SWITCH = 'ORCA_TEST_TEAM_SHARING'
+const SWITCH = 'LANY_TEST_TEAM_SHARING'
 
 export function withTeamSharingOn(): void {
   let before: string | undefined

@@ -16,7 +16,7 @@ import {
   isBunStandaloneRuntime
 } from '../../../../../shared/runtime/bun-compiled-executable'
 import { nodeModeEnv } from '../../../../../shared/runtime/install-sibling-require'
-import { buildOrcaInternalChildArgs } from '../../../../../shared/runtime/lanyd-internal-child'
+import { buildLanyInternalChildArgs } from '../../../../../shared/runtime/lanyd-internal-child'
 import type { WatcherToHostMessage } from '../parcel-watcher-process-protocol'
 import { trackRustNativeDaemonLaunch } from '../../../../telemetry/rust-native-daemon-telemetry'
 import {
@@ -49,10 +49,10 @@ export const WATCHER_CANARY_STALL_RESTART_EXIT_CODE = 2
 function forkNodeWatcherChild(entryPath: string, canaryDir: string | null): ChildProcess {
   const env = nodeModeEnv({
     ...process.env,
-    ...(canaryDir ? { ORCA_WATCHER_CANARY_DIR: canaryDir } : {})
+    ...(canaryDir ? { LANY_WATCHER_CANARY_DIR: canaryDir } : {})
   })
   if (isBunAotExecutable()) {
-    return spawn(process.execPath, buildOrcaInternalChildArgs('run-script', [entryPath]), {
+    return spawn(process.execPath, buildLanyInternalChildArgs('run-script', [entryPath]), {
       cwd: dirname(process.execPath),
       stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
       env,
@@ -94,8 +94,8 @@ export function launchWatcherChild(
           env: {
             ...process.env,
             ...(canaryDir
-              ? { ORCA_WATCHER_CANARY_DIR: canaryDir }
-              : { ORCA_WATCHER_CANARY_STATUS: 'failed' })
+              ? { LANY_WATCHER_CANARY_DIR: canaryDir }
+              : { LANY_WATCHER_CANARY_STATUS: 'failed' })
           },
           ...(process.platform === 'win32' ? { windowsHide: true } : {})
         })
@@ -135,7 +135,7 @@ export function launchWatcherChild(
   child.stdout?.on('error', () => undefined)
   child.stderr?.on('error', () => undefined)
 
-  const faultHarnessPidFile = process.env.ORCA_WATCHER_CHILD_PID_FILE
+  const faultHarnessPidFile = process.env.LANY_WATCHER_CHILD_PID_FILE
   if (faultHarnessPidFile && child.pid) {
     try {
       // Exclusive creation keeps a leaked harness path from overwriting an existing file.

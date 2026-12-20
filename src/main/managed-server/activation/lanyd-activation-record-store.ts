@@ -1,48 +1,48 @@
 // Unreadable activation records must fail closed; treating them as absent could overwrite a live install and its rollback target.
-import type { OrcadHostTransport } from '../install/lanyd-host-transport'
+import type { LanydHostTransport } from '../install/lanyd-host-transport'
 import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
 import {
-  ORCAD_ACTIVATION_FILENAME,
-  emptyOrcadActivationRecord,
-  parseOrcadActivationRecord,
-  parseOrcadActivationRecordStrict,
-  serializeOrcadActivationRecord,
-  type OrcadActivationReadResult,
-  type OrcadActivationRecord
+  LANYD_ACTIVATION_FILENAME,
+  emptyLanydActivationRecord,
+  parseLanydActivationRecord,
+  parseLanydActivationRecordStrict,
+  serializeLanydActivationRecord,
+  type LanydActivationReadResult,
+  type LanydActivationRecord
 } from './lanyd-activation-record'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import {
-  readBoundedOrcadRemoteRecord,
-  writeAtomicOrcadRemoteRecord
+  readBoundedLanydRemoteRecord,
+  writeAtomicLanydRemoteRecord
 } from '../install/lanyd-remote-record-file'
 
-const ORCAD_ACTIVATION_RECORD_MAX_BYTES = 64 * 1024
+const LANYD_ACTIVATION_RECORD_MAX_BYTES = 64 * 1024
 
 type ActivationRecordTarget = {
-  conn: OrcadHostTransport
+  conn: LanydHostTransport
   host: RemoteHostPlatform
   remoteHome: string
   signal?: AbortSignal
 }
 
-export function orcadActivationPath(host: RemoteHostPlatform, remoteHome: string): string {
-  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, ORCAD_ACTIVATION_FILENAME)
+export function lanydActivationPath(host: RemoteHostPlatform, remoteHome: string): string {
+  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, LANYD_ACTIVATION_FILENAME)
 }
 
 async function readActivationRecordState(
   options: ActivationRecordTarget
-): Promise<OrcadActivationReadResult> {
-  const read = await readBoundedOrcadRemoteRecord(
+): Promise<LanydActivationReadResult> {
+  const read = await readBoundedLanydRemoteRecord(
     options,
-    orcadActivationPath(options.host, options.remoteHome),
-    ORCAD_ACTIVATION_RECORD_MAX_BYTES
+    lanydActivationPath(options.host, options.remoteHome),
+    LANYD_ACTIVATION_RECORD_MAX_BYTES
   )
-  return read.state === 'absent' ? read : parseOrcadActivationRecord(read.raw)
+  return read.state === 'absent' ? read : parseLanydActivationRecord(read.raw)
 }
 
-export async function readOrcadActivationRecord(
+export async function readLanydActivationRecord(
   options: ActivationRecordTarget
-): Promise<OrcadActivationRecord> {
+): Promise<LanydActivationRecord> {
   const parsed = await readActivationRecordState(options)
   if (parsed.state === 'ok') {
     return parsed.record
@@ -50,19 +50,19 @@ export async function readOrcadActivationRecord(
   if (parsed.state === 'unreadable') {
     throw new Error(`Cannot read this host's lanyd activation record: ${parsed.reason}`)
   }
-  return emptyOrcadActivationRecord()
+  return emptyLanydActivationRecord()
 }
 
 /** For a supervisor boot: only a missing file or an explicit null means nothing is active. */
-export async function readOrcadActivationRecordStrict(
+export async function readLanydActivationRecordStrict(
   options: ActivationRecordTarget
-): Promise<OrcadActivationRecord> {
-  const path = orcadActivationPath(options.host, options.remoteHome)
-  const read = await readBoundedOrcadRemoteRecord(options, path, ORCAD_ACTIVATION_RECORD_MAX_BYTES)
+): Promise<LanydActivationRecord> {
+  const path = lanydActivationPath(options.host, options.remoteHome)
+  const read = await readBoundedLanydRemoteRecord(options, path, LANYD_ACTIVATION_RECORD_MAX_BYTES)
   if (read.state === 'absent') {
-    return emptyOrcadActivationRecord()
+    return emptyLanydActivationRecord()
   }
-  const parsed = parseOrcadActivationRecordStrict(read.raw)
+  const parsed = parseLanydActivationRecordStrict(read.raw)
   if (parsed.state !== 'ok') {
     throw new Error(
       `The activation record at ${path} is malformed (${parsed.state === 'absent' ? 'empty' : parsed.reason}).`
@@ -72,17 +72,17 @@ export async function readOrcadActivationRecordStrict(
 }
 
 /** Refuse replacement of unreadable records, including schemas written by newer clients. */
-export async function writeOrcadActivationRecord(
+export async function writeLanydActivationRecord(
   options: ActivationRecordTarget,
-  record: OrcadActivationRecord
+  record: LanydActivationRecord
 ): Promise<void> {
   const existing = await readActivationRecordState(options)
   if (existing.state === 'unreadable') {
     throw new Error(`Refusing to overwrite this host's lanyd activation record: ${existing.reason}`)
   }
-  await writeAtomicOrcadRemoteRecord(
+  await writeAtomicLanydRemoteRecord(
     options,
-    orcadActivationPath(options.host, options.remoteHome),
-    serializeOrcadActivationRecord(record)
+    lanydActivationPath(options.host, options.remoteHome),
+    serializeLanydActivationRecord(record)
   )
 }

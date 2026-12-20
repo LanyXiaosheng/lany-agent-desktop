@@ -19,9 +19,9 @@ import SmartWorkspaceNameField from './SmartWorkspaceNameField'
 import type { SmartWorkspaceNameFieldProps } from './name-field/smart-workspace-name-field-model'
 
 const repo: Repo = {
-  id: 'repo-orca',
-  path: '/Users/dev/orca',
-  displayName: 'orca',
+  id: 'repo-lany',
+  path: '/Users/dev/lany',
+  displayName: 'lany',
   badgeColor: '#64748b',
   addedAt: 0
 }
@@ -43,14 +43,14 @@ const linearStatusFixture: LinearConnectionStatus = {
       organizationId: 'org-stably',
       organizationName: 'Stably',
       displayName: 'Dev User',
-      email: 'dev@stably.ai'
+      email: 'dev@lanyxiaosheng.com'
     },
     {
       id: 'ws-platform',
       organizationId: 'org-platform',
       organizationName: 'Platform Ops',
       displayName: 'Dev User',
-      email: 'dev@stably.ai'
+      email: 'dev@lanyxiaosheng.com'
     }
   ]
 }
@@ -105,7 +105,7 @@ const linearIssuesFixture: LinearIssue[] = [
 const jiraProjectsFixture: JiraProject[] = [
   {
     id: '100',
-    key: 'ORCA',
+    key: 'LANY',
     name: 'Lany Agent Desktop',
     siteId: 'site-1',
     siteName: 'stably.atlassian.net'
@@ -128,7 +128,7 @@ const jiraStatusFixture: JiraConnectionStatus = {
     {
       id: 'site-1',
       siteUrl: 'https://stably.atlassian.net',
-      email: 'dev@stably.ai',
+      email: 'dev@lanyxiaosheng.com',
       displayName: 'stably.atlassian.net',
       accountId: 'acc-1'
     }
@@ -160,13 +160,13 @@ function makeJiraIssue(id: string, key: string, title: string, project: JiraProj
 const jiraIssuesFixture: JiraIssue[] = [
   makeJiraIssue(
     'jira-1',
-    'ORCA-412',
+    'LANY-412',
     'Align scope pickers inside workspace source results popover',
     jiraProjectsFixture[0]
   ),
   makeJiraIssue(
     'jira-2',
-    'ORCA-389',
+    'LANY-389',
     'Keep composer search input stationary across provider tabs',
     jiraProjectsFixture[0]
   ),
@@ -374,14 +374,14 @@ export const linearFilteredWorkspace = defineFixture({
 export const jira = defineFixture({
   width: 480,
   setup: seedSourceProviders,
-  render: () => <ComposerSurfacePreview initialQuery="ORCA" />,
+  render: () => <ComposerSurfacePreview initialQuery="LANY" />,
   interact: (frame) => selectMode(frame, 'jira')
 })
 
 export const jiraDropdownOpen = defineFixture({
   width: 480,
   setup: seedSourceProviders,
-  render: () => <ComposerSurfacePreview initialQuery="ORCA" />,
+  render: () => <ComposerSurfacePreview initialQuery="LANY" />,
   interact: async (frame) => {
     await selectMode(frame, 'jira')
     openScopeDropdown('Jira project')

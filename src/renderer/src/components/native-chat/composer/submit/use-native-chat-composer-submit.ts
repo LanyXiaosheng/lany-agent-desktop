@@ -66,19 +66,19 @@ export function useNativeChatComposerSubmit(args: {
   sendPty: () => void
   sendStructured: NativeChatStructuredComposerSend
   /** Commands Lany Agent owns, like `/resume`; `consume` true means the draft never reaches the agent. */
-  orcaCommands?: Pick<NativeChatResumeCommand, 'consume' | 'matchesDraft'>
+  lanyCommands?: Pick<NativeChatResumeCommand, 'consume' | 'matchesDraft'>
   setDraft: (value: string) => void
   setCaret: (caret: number) => void
 }): {
   send: (intent?: NativeChatComposerSendIntent) => void
   goalMode: NativeChatComposerGoalMode
   messageDelivery: boolean
-  orcaCommand: boolean
+  lanyCommand: boolean
 } {
   const { caret, disabled, draft, draftScopeKey, imageAttachments, sendPty, sendStructured } = args
   const held = args.held === true
   const heldReason = args.heldReason
-  const { agent, orcaCommands, setCaret, setDraft, structuredTransport, submitEmpty, textareaRef } =
+  const { agent, lanyCommands, setCaret, setDraft, structuredTransport, submitEmpty, textareaRef } =
     args
   const reportedMentionHold = useRef(false)
   useEffect(() => {
@@ -96,7 +96,7 @@ export function useNativeChatComposerSubmit(args: {
     <TItem extends NativeChatPickerItem>(pick: (item: TItem) => void) =>
       (item: TItem) => {
         const mode =
-          item.kind === 'command' && item.orcaOwned
+          item.kind === 'command' && item.lanyOwned
             ? agentSessionInteractionCommand(agent ?? '', item.token)
             : null
         const modePick =
@@ -222,7 +222,7 @@ export function useNativeChatComposerSubmit(args: {
   const send = useCallback(
     (intent?: NativeChatComposerSendIntent) => {
       // Before goal mode too: a navigation command must never become an objective.
-      if (orcaCommands?.consume(draft)) {
+      if (lanyCommands?.consume(draft)) {
         return
       }
       if (held) {
@@ -265,7 +265,7 @@ export function useNativeChatComposerSubmit(args: {
     [
       active,
       submitEmpty,
-      orcaCommands,
+      lanyCommands,
       disabled,
       draft,
       draftScopeKey,
@@ -288,10 +288,10 @@ export function useNativeChatComposerSubmit(args: {
   const commandText = structuredTransport
     ? resolveNativeChatPastedText(draftScopeKey, draft)
     : draft
-  const orcaCommand = orcaCommands?.matchesDraft(draft) === true
+  const lanyCommand = lanyCommands?.matchesDraft(draft) === true
   const messageDelivery =
     !(active && threadGoal !== undefined) &&
-    !orcaCommand &&
+    !lanyCommand &&
     !(
       structuredTransport &&
       !promptHasInteractionModeSkill(
@@ -307,5 +307,5 @@ export function useNativeChatComposerSubmit(args: {
         structuredTransport.mcpPanel !== undefined
       )
     )
-  return { send, goalMode, messageDelivery, orcaCommand }
+  return { send, goalMode, messageDelivery, lanyCommand }
 }

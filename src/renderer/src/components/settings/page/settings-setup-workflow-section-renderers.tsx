@@ -7,8 +7,8 @@ import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { GeneralPane } from '../general/GeneralPane'
 import { IntegrationsHostBadge, IntegrationsPane } from '../integrations/IntegrationsPane'
 import { MobileSettingsPane } from '../mobile/MobileSettingsPane'
-import { OrcaAccountSettingsPane } from '../accounts/lany/LanyAccountSettingsPane'
-import { ServerOrcaAccountPane } from '../accounts/lany/ServerLanyAccountPane'
+import { LanyAccountSettingsPane } from '../accounts/lany/LanyAccountSettingsPane'
+import { ServerLanyAccountPane } from '../accounts/lany/ServerLanyAccountPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import { SettingsSetupGuidePane } from '../setup-guide/SettingsSetupGuidePane'
 import { ShareSkillsSettingsPane } from '../skills/sharing/ShareSkillsSettingsPane'
@@ -20,7 +20,7 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 
-export function renderOrcaAccountSettingsSection(
+export function renderLanyAccountSettingsSection(
   context: SettingsRenderContext,
   t: Translate = translate
 ): React.JSX.Element | null {
@@ -28,30 +28,30 @@ export function renderOrcaAccountSettingsSection(
   const serverName = getSettingsHostServerName(model, t)
   return model.showDesktopOnlySettings ? (
     <SettingsSection
-      id="orca-account"
-      title={t('auto.components.settings.orcaAccount.title', 'Lany Agent Account')}
+      id="lany-account"
+      title={t('auto.components.settings.lanyAccount.title', 'Lany Agent Account')}
       description={
         serverName === null
           ? t(
-              'auto.components.settings.orcaAccount.description',
+              'auto.components.settings.lanyAccount.description',
               'Share work instantly and reach your desktop from Lany Agent Mobile wherever you are.'
             )
           : t(
-              'components.settings.orcaAccount.server.sectionDescription',
+              'components.settings.lanyAccount.server.sectionDescription',
               'The Lany Agent account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.',
               { host: serverName }
             )
       }
-      searchEntries={navigation.getSectionSearchEntries('orca-account')}
+      searchEntries={navigation.getSectionSearchEntries('lany-account')}
     >
-      {!view.isSectionMounted('orca-account') ? null : !model.settingsHostScope.available ? (
+      {!view.isSectionMounted('lany-account') ? null : !model.settingsHostScope.available ? (
         <SettingsHostScopeUnavailableNotice />
       ) : (
         <SettingsGroup bodyClassName="py-4">
           {model.settingsHostScope.target.kind === 'environment' ? (
-            <ServerOrcaAccountPane environmentId={model.settingsHostScope.target.environmentId} />
+            <ServerLanyAccountPane environmentId={model.settingsHostScope.target.environmentId} />
           ) : (
-            <OrcaAccountSettingsPane />
+            <LanyAccountSettingsPane />
           )}
         </SettingsGroup>
       )}

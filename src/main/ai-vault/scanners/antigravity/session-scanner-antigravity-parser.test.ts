@@ -23,7 +23,7 @@ function step(record: Record<string, unknown>): string {
 describe('Antigravity session scanner parser', () => {
   it('strips leading Lany Agent context blocks from user titles and previews', async () => {
     const rawOpening =
-      '<orca_context>mentioned /repo/auth.ts</orca_context>\n\nInvestigate login timeout'
+      '<lany_context>mentioned /repo/auth.ts</lany_context>\n\nInvestigate login timeout'
     const lines = [
       step({
         source: 'USER_EXPLICIT',
@@ -55,7 +55,7 @@ describe('Antigravity session scanner parser', () => {
       step({
         source: 'USER_EXPLICIT',
         type: 'USER_INPUT',
-        content: '<USER_REQUEST>[Orca: workspace context updated for this session]</USER_REQUEST>',
+        content: '<USER_REQUEST>[Lany: workspace context updated for this session]</USER_REQUEST>',
         created_at: '2026-12-01T10:00:00.000Z'
       }),
       step({
@@ -105,7 +105,7 @@ describe('Antigravity session scanner parser', () => {
   })
 
   it('reparses Antigravity rows cached before Lany Agent context stripping once on upgrade', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-antigravity-context-'))
+    const root = await mkdtemp(join(tmpdir(), 'lany-antigravity-context-'))
     try {
       const cachePath = join(root, 'parse-cache.sqlite')
       const session = await parseAntigravitySessionContent(
@@ -121,7 +121,7 @@ describe('Antigravity session scanner parser', () => {
       if (!session) {
         throw new Error('expected a parsed session')
       }
-      const stale = { ...session, title: '<orca_context>mentioned /repo/auth.ts</orca_context>' }
+      const stale = { ...session, title: '<lany_context>mentioned /repo/auth.ts</lany_context>' }
       const row = (cached: AiVaultSession): PersistedSessionParseCacheEntry => ({
         mtimeMs: 1,
         sizeBytes: 1,
@@ -138,7 +138,7 @@ describe('Antigravity session scanner parser', () => {
       )
       cache.close()
       const raw = new Database(cachePath)
-      raw.prepare("DELETE FROM meta WHERE key = 'antigravity_orca_context_rows_version'").run()
+      raw.prepare("DELETE FROM meta WHERE key = 'antigravity_lany_context_rows_version'").run()
       raw.close()
 
       const repaired = new SessionParseCacheDatabase(cachePath)

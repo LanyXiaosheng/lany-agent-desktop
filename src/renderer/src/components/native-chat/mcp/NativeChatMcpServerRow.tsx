@@ -49,7 +49,7 @@ export function NativeChatMcpServerRow({
   server,
   runtime,
   hostName,
-  signInWithOrca,
+  signInWithLany,
   signIn,
   pending,
   busy,
@@ -64,7 +64,7 @@ export function NativeChatMcpServerRow({
   runtime: 'local' | 'remote'
   hostName?: string
   /** Lany Agent signs in to this server itself, in its own sign-in dialog. */
-  signInWithOrca?: () => void
+  signInWithLany?: () => void
   /** This row's sign-in in progress. */
   signIn: AgentSessionMcpSignIn | null
   /** This row's action in flight. */
@@ -118,20 +118,20 @@ export function NativeChatMcpServerRow({
       )}
       {cancel}
     </>
-  ) : (server.canSignIn || signInWithOrca) &&
+  ) : (server.canSignIn || signInWithLany) &&
     agentSessionMcpShownStatus(server) === 'needs-auth' ? (
     <Button
       type="button"
       size="xs"
       disabled={busy}
-      onClick={signInWithOrca ?? (() => run({ action: 'signIn', server: name }))}
+      onClick={signInWithLany ?? (() => run({ action: 'signIn', server: name }))}
     >
       <PendingLabel pending={pending?.action === 'signIn'}>
         {t('components.native-chat.mcp.signIn.action', 'Sign in')}
       </PendingLabel>
     </Button>
   ) : server.canReconnect &&
-    server.orcaChange !== 'changed' &&
+    server.lanyChange !== 'changed' &&
     agentSessionMcpShownStatus(server) === 'failed' ? (
     <Button
       type="button"
@@ -178,7 +178,7 @@ export function NativeChatMcpServerRow({
           {statusLine}
         </span>
         {actions}
-        {server.canToggle && !signIn && server.orcaChange !== 'removed' ? (
+        {server.canToggle && !signIn && server.lanyChange !== 'removed' ? (
           <Switch
             size="compact"
             checked={enabled}

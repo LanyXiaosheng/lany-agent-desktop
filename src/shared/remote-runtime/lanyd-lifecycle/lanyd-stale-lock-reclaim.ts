@@ -3,15 +3,15 @@
 import { quotePosixShellUnlessPlain } from '../../shell/launch/shell-argument-quoting'
 import { isBunCompiledExecutable } from '../../runtime/bun-compiled-executable'
 
-export const ORCAD_RECLAIM_STALE_LOCK_FLAG = '--reclaim-stale-lock'
-export const ORCAD_STALE_LOCK_DATA_ROOT_FLAG = '--data-root'
+export const LANYD_RECLAIM_STALE_LOCK_FLAG = '--reclaim-stale-lock'
+export const LANYD_STALE_LOCK_DATA_ROOT_FLAG = '--data-root'
 /** Pin confirmation to dry-run evidence. Clients probe this flag in bundles; reclaim alone cannot confirm safely. */
-export const ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG = '--expect-nonce'
+export const LANYD_STALE_LOCK_EXPECT_NONCE_FLAG = '--expect-nonce'
 
 /** `--json` prints one of these; the exit code names the status too. */
-export type OrcadStaleLockReclaimStatus = 'none' | 'eligible' | 'refused' | 'reclaimed'
+export type LanydStaleLockReclaimStatus = 'none' | 'eligible' | 'refused' | 'reclaimed'
 
-export type OrcadStaleLockEvidence = {
+export type LanydStaleLockEvidence = {
   pid: number
   host: string
   bootId: string
@@ -22,19 +22,19 @@ export type OrcadStaleLockEvidence = {
 }
 
 // Why `none` is not 0: a command pointed at the wrong data root must never read as a recovery.
-export const ORCAD_STALE_LOCK_RECLAIM_EXIT_CODES: Record<OrcadStaleLockReclaimStatus, number> = {
+export const LANYD_STALE_LOCK_RECLAIM_EXIT_CODES: Record<LanydStaleLockReclaimStatus, number> = {
   reclaimed: 0,
   refused: 1,
   eligible: 2,
   none: 4
 }
 
-/** Managed hosts lack orca/lanyd on PATH, so pasteable hints must name the holder’s runtime, entry and data root. */
-export type OrcadReclaimHintRuntime = { execPath: string; entry: string | undefined }
+/** Managed hosts lack lany/lanyd on PATH, so pasteable hints must name the holder’s runtime, entry and data root. */
+export type LanydReclaimHintRuntime = { execPath: string; entry: string | undefined }
 
-export function orcadStaleLockReclaimCommand(
+export function lanydStaleLockReclaimCommand(
   dataRoot: string,
-  runtime: OrcadReclaimHintRuntime | null
+  runtime: LanydReclaimHintRuntime | null
 ): string {
   const program =
     runtime?.entry && isBunCompiledExecutable(runtime.entry)
@@ -42,5 +42,5 @@ export function orcadStaleLockReclaimCommand(
       : runtime?.entry
         ? `${quotePosixShellUnlessPlain(runtime.execPath)} ${quotePosixShellUnlessPlain(runtime.entry)}`
         : 'lany serve'
-  return `${program} ${ORCAD_RECLAIM_STALE_LOCK_FLAG} ${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} ${quotePosixShellUnlessPlain(dataRoot)}`
+  return `${program} ${LANYD_RECLAIM_STALE_LOCK_FLAG} ${LANYD_STALE_LOCK_DATA_ROOT_FLAG} ${quotePosixShellUnlessPlain(dataRoot)}`
 }

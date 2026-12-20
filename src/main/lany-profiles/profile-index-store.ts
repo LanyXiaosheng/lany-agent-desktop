@@ -12,22 +12,22 @@ import {
   fsyncFileSync
 } from '../../shared/secure-storage/secure-file'
 import {
-  createDefaultLocalOrcaProfile,
-  DEFAULT_LOCAL_ORCA_PROFILE_ID,
-  DEFAULT_LOCAL_ORCA_PROFILE_NAME,
-  ORCA_PROFILE_INDEX_SCHEMA_VERSION,
-  type CreateLocalOrcaProfileArgs,
-  type CreateLocalOrcaProfileResult,
-  type OrcaProfileIndex,
-  type OrcaProfileListState,
-  type OrcaProfileSummary
+  createDefaultLocalLanyProfile,
+  DEFAULT_LOCAL_LANY_PROFILE_ID,
+  DEFAULT_LOCAL_LANY_PROFILE_NAME,
+  LANY_PROFILE_INDEX_SCHEMA_VERSION,
+  type CreateLocalLanyProfileArgs,
+  type CreateLocalLanyProfileResult,
+  type LanyProfileIndex,
+  type LanyProfileListState,
+  type LanyProfileSummary
 } from '../../shared/lany-profiles/lany-profiles'
 import {
-  getOrcaProfileDataFile,
-  getOrcaProfileDirectory,
-  getOrcaProfileIndexPath,
-  getOrcaProfileStateDatabaseFile,
-  hasOrcaProfileStateDatabase,
+  getLanyProfileDataFile,
+  getLanyProfileDirectory,
+  getLanyProfileIndexPath,
+  getLanyProfileStateDatabaseFile,
+  hasLanyProfileStateDatabase,
   getProfileUserDataPath
 } from './profile-storage-paths'
 import { copyLegacyStateToProfile } from './storage/profile-legacy-state-import'
@@ -38,15 +38,15 @@ import { hasProfileStateAuthorityMarker } from '../persistence/profile-state/dat
 import { profileStateDatabaseBackups } from '../persistence/profile-state/backup/profile-state-backup-path'
 import { normalizeProfileIndex, sanitizeProfileName } from './profile-index-schema'
 
-export type ActiveOrcaProfileState = {
-  index: OrcaProfileIndex
-  profile: OrcaProfileSummary
+export type ActiveLanyProfileState = {
+  index: LanyProfileIndex
+  profile: LanyProfileSummary
   dataFile: string
   stateDatabaseFile: string
   profileDirectory: string
 }
 
-function readProfileIndexFile(indexPath: string): OrcaProfileIndex | null {
+function readProfileIndexFile(indexPath: string): LanyProfileIndex | null {
   try {
     const index = normalizeProfileIndex(JSON.parse(readFileSync(indexPath, 'utf-8')))
     return index
@@ -57,7 +57,7 @@ function readProfileIndexFile(indexPath: string): OrcaProfileIndex | null {
 
 type OwnedProfileIndexState = {
   indexPath: string
-  index: OrcaProfileIndex | null
+  index: LanyProfileIndex | null
   ensuredProfileId: string | null
 }
 
@@ -65,7 +65,7 @@ let owned: OwnedProfileIndexState | null = null
 
 export function ownProfileIndexInThisProcess(userDataPath: string): void {
   owned = {
-    indexPath: getOrcaProfileIndexPath(userDataPath),
+    indexPath: getLanyProfileIndexPath(userDataPath),
     index: null,
     ensuredProfileId: null
   }
@@ -81,7 +81,7 @@ function getOwnedState(indexPath: string): OwnedProfileIndexState | null {
 
 /** Read-only connector previews must not initialize or repair a server profile. */
 export async function readActiveProfileCloud(userDataPath: string) {
-  const path = getOrcaProfileIndexPath(userDataPath)
+  const path = getLanyProfileIndexPath(userDataPath)
   const ownedIndex = getOwnedState(path)?.index
   if (ownedIndex) {
     return getActiveProfile(ownedIndex).cloud
@@ -94,7 +94,7 @@ export async function readActiveProfileCloud(userDataPath: string) {
   return index ? getActiveProfile(index).cloud : undefined
 }
 
-export function readProfileIndex(indexPath: string): OrcaProfileIndex | null {
+export function readProfileIndex(indexPath: string): LanyProfileIndex | null {
   const ownedState = getOwnedState(indexPath)
   if (ownedState?.index) {
     return ownedState.index
@@ -108,7 +108,7 @@ export function readProfileIndex(indexPath: string): OrcaProfileIndex | null {
   return index
 }
 
-function readExistingProfileIndex(indexPath: string): OrcaProfileIndex | null {
+function readExistingProfileIndex(indexPath: string): LanyProfileIndex | null {
   const index = readProfileIndex(indexPath)
   if (!index && (existsSync(indexPath) || existsSync(`${indexPath}.bak`))) {
     throw new Error(`Could not read active profile index ${indexPath}`)
@@ -116,7 +116,7 @@ function readExistingProfileIndex(indexPath: string): OrcaProfileIndex | null {
   return index
 }
 
-export function writeProfileIndex(indexPath: string, index: OrcaProfileIndex): void {
+export function writeProfileIndex(indexPath: string, index: LanyProfileIndex): void {
   const ownedState = getOwnedState(indexPath)
   mkdirSync(dirname(indexPath), { recursive: true })
   // Never replace the recovery backup with a corrupt primary index.
@@ -142,17 +142,17 @@ export function writeProfileIndex(indexPath: string, index: OrcaProfileIndex): v
   bestEffortFsyncDirectorySync(dirname(indexPath))
 }
 
-function createInitialProfileIndex(now = Date.now()): OrcaProfileIndex {
-  const profile = createDefaultLocalOrcaProfile(now)
+function createInitialProfileIndex(now = Date.now()): LanyProfileIndex {
+  const profile = createDefaultLocalLanyProfile(now)
   return {
-    schemaVersion: ORCA_PROFILE_INDEX_SCHEMA_VERSION,
+    schemaVersion: LANY_PROFILE_INDEX_SCHEMA_VERSION,
     activeProfileId: profile.id,
     profiles: [profile]
   }
 }
 
-export function loadOrCreateProfileIndex(userDataPath: string): OrcaProfileIndex {
-  const indexPath = getOrcaProfileIndexPath(userDataPath)
+export function loadOrCreateProfileIndex(userDataPath: string): LanyProfileIndex {
+  const indexPath = getLanyProfileIndexPath(userDataPath)
   const index = readExistingProfileIndex(indexPath)
   if (index) {
     return index
@@ -162,32 +162,32 @@ export function loadOrCreateProfileIndex(userDataPath: string): OrcaProfileIndex
   return nextIndex
 }
 
-function getActiveProfile(index: OrcaProfileIndex): OrcaProfileSummary {
+function getActiveProfile(index: LanyProfileIndex): LanyProfileSummary {
   return (
     index.profiles.find((profile) => profile.id === index.activeProfileId) ??
     index.profiles[0] ??
-    createDefaultLocalOrcaProfile(Date.now())
+    createDefaultLocalLanyProfile(Date.now())
   )
 }
 
-function buildActiveOrcaProfileState(
-  index: OrcaProfileIndex,
-  profile: OrcaProfileSummary,
+function buildActiveLanyProfileState(
+  index: LanyProfileIndex,
+  profile: LanyProfileSummary,
   userDataPath: string
-): ActiveOrcaProfileState {
+): ActiveLanyProfileState {
   return {
     index,
     profile,
-    dataFile: getOrcaProfileDataFile(profile.id, userDataPath),
-    stateDatabaseFile: getOrcaProfileStateDatabaseFile(profile.id, userDataPath),
-    profileDirectory: getOrcaProfileDirectory(profile.id, userDataPath)
+    dataFile: getLanyProfileDataFile(profile.id, userDataPath),
+    stateDatabaseFile: getLanyProfileStateDatabaseFile(profile.id, userDataPath),
+    profileDirectory: getLanyProfileDirectory(profile.id, userDataPath)
   }
 }
 
-export function ensureActiveOrcaProfile(
+export function ensureActiveLanyProfile(
   userDataPath = getProfileUserDataPath()
-): ActiveOrcaProfileState {
-  const indexPath = getOrcaProfileIndexPath(userDataPath)
+): ActiveLanyProfileState {
+  const indexPath = getLanyProfileIndexPath(userDataPath)
   const ownedState = getOwnedState(indexPath)
   if (
     ownedState?.index &&
@@ -196,7 +196,7 @@ export function ensureActiveOrcaProfile(
   ) {
     const activeProfile = getActiveProfile(ownedState.index)
     if (activeProfile.id === ownedState.ensuredProfileId) {
-      return buildActiveOrcaProfileState(ownedState.index, activeProfile, userDataPath)
+      return buildActiveLanyProfileState(ownedState.index, activeProfile, userDataPath)
     }
   }
 
@@ -214,10 +214,10 @@ export function ensureActiveOrcaProfile(
     shouldWriteIndex = true
   }
 
-  const profileDirectory = getOrcaProfileDirectory(activeProfile.id, userDataPath)
+  const profileDirectory = getLanyProfileDirectory(activeProfile.id, userDataPath)
   mkdirSync(profileDirectory, { recursive: true })
-  const profileDatabaseFile = getOrcaProfileStateDatabaseFile(activeProfile.id, userDataPath)
-  const profileDataFile = getOrcaProfileDataFile(activeProfile.id, userDataPath)
+  const profileDatabaseFile = getLanyProfileStateDatabaseFile(activeProfile.id, userDataPath)
+  const profileDataFile = getLanyProfileDataFile(activeProfile.id, userDataPath)
   let hasRetainedProfileStateAuthority = false
   try {
     hasRetainedProfileStateAuthority =
@@ -229,8 +229,8 @@ export function ensureActiveOrcaProfile(
     hasRetainedProfileStateAuthority = true
   }
   if (
-    activeProfile.id === DEFAULT_LOCAL_ORCA_PROFILE_ID &&
-    !hasOrcaProfileStateDatabase(activeProfile.id, userDataPath) &&
+    activeProfile.id === DEFAULT_LOCAL_LANY_PROFILE_ID &&
+    !hasLanyProfileStateDatabase(activeProfile.id, userDataPath) &&
     !hasRetainedProfileStateAuthority
   ) {
     copyLegacyStateToProfile(userDataPath, activeProfile.id)
@@ -244,37 +244,37 @@ export function ensureActiveOrcaProfile(
     ownedState.ensuredProfileId = activeProfile.id
   }
 
-  return buildActiveOrcaProfileState(index, activeProfile, userDataPath)
+  return buildActiveLanyProfileState(index, activeProfile, userDataPath)
 }
 
-export function isDefaultLocalOrcaProfileId(profileId: string): boolean {
-  return profileId === DEFAULT_LOCAL_ORCA_PROFILE_ID
+export function isDefaultLocalLanyProfileId(profileId: string): boolean {
+  return profileId === DEFAULT_LOCAL_LANY_PROFILE_ID
 }
 
-export function getOrcaProfileListState(
+export function getLanyProfileListState(
   userDataPath = getProfileUserDataPath()
-): OrcaProfileListState {
-  const { index } = ensureActiveOrcaProfile(userDataPath)
+): LanyProfileListState {
+  const { index } = ensureActiveLanyProfile(userDataPath)
   return {
     activeProfileId: index.activeProfileId,
     profiles: index.profiles
   }
 }
 
-export function createLocalOrcaProfile(
-  args: CreateLocalOrcaProfileArgs = {},
+export function createLocalLanyProfile(
+  args: CreateLocalLanyProfileArgs = {},
   userDataPath = getProfileUserDataPath()
-): CreateLocalOrcaProfileResult {
+): CreateLocalLanyProfileResult {
   const index = loadOrCreateProfileIndex(userDataPath)
   const now = Date.now()
   const name = sanitizeProfileName(args.name)
-  const profile: OrcaProfileSummary = {
+  const profile: LanyProfileSummary = {
     id: `local-${randomUUID()}`,
     name,
     avatar: {
       kind: 'initials',
       initials: (
-        name.match(/[A-Za-z0-9]/)?.[0] ?? DEFAULT_LOCAL_ORCA_PROFILE_NAME[0]
+        name.match(/[A-Za-z0-9]/)?.[0] ?? DEFAULT_LOCAL_LANY_PROFILE_NAME[0]
       ).toUpperCase(),
       color: 'neutral'
     },
@@ -283,12 +283,12 @@ export function createLocalOrcaProfile(
     updatedAt: now,
     lastOpenedAt: now
   }
-  const nextIndex: OrcaProfileIndex = {
+  const nextIndex: LanyProfileIndex = {
     ...index,
     profiles: [...index.profiles, profile]
   }
-  mkdirSync(getOrcaProfileDirectory(profile.id, userDataPath), { recursive: true })
-  writeProfileIndex(getOrcaProfileIndexPath(userDataPath), nextIndex)
+  mkdirSync(getLanyProfileDirectory(profile.id, userDataPath), { recursive: true })
+  writeProfileIndex(getLanyProfileIndexPath(userDataPath), nextIndex)
   return {
     activeProfileId: nextIndex.activeProfileId,
     profiles: nextIndex.profiles,
@@ -296,10 +296,10 @@ export function createLocalOrcaProfile(
   }
 }
 
-export function setActiveOrcaProfile(
+export function setActiveLanyProfile(
   profileId: string,
   userDataPath = getProfileUserDataPath()
-): OrcaProfileListState {
+): LanyProfileListState {
   const index = loadOrCreateProfileIndex(userDataPath)
   const now = Date.now()
   let found = false
@@ -315,17 +315,17 @@ export function setActiveOrcaProfile(
     }
   })
   if (!found) {
-    throw new Error('unknown_orca_profile')
+    throw new Error('unknown_lany_profile')
   }
-  const nextIndex: OrcaProfileIndex = {
+  const nextIndex: LanyProfileIndex = {
     ...index,
     activeProfileId: profileId,
     profiles
   }
-  mkdirSync(getOrcaProfileDirectory(profileId, userDataPath), { recursive: true })
+  mkdirSync(getLanyProfileDirectory(profileId, userDataPath), { recursive: true })
   // A sign-in still in flight belongs to the profile being left.
   supersedeCloudConnectAttempts()
-  writeProfileIndex(getOrcaProfileIndexPath(userDataPath), nextIndex)
+  writeProfileIndex(getLanyProfileIndexPath(userDataPath), nextIndex)
   return {
     activeProfileId: nextIndex.activeProfileId,
     profiles: nextIndex.profiles

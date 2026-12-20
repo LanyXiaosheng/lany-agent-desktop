@@ -16,11 +16,11 @@ import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runt
 import { RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/relay/mobile-desktop-relay-contract'
 import { relayedWslExecutionHost } from '../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 import { sendRemoteRuntimeRequestOnOwnSocket } from '../../../../shared/remote-runtime/requests/remote-runtime-request-own-socket'
-import { OrcaRuntimeService } from '../../../runtime/lany-runtime'
+import { LanyRuntimeService } from '../../../runtime/lany-runtime'
 import { defineMethod, defineStreamingMethod } from '../../../runtime/rpc/core'
 import { STATUS_METHODS } from '../../../runtime/rpc/methods/host-management/status'
 import { PAIRING_METHODS } from '../../../runtime/rpc/methods/pairing/pairing'
-import { OrcaRuntimeRpcServer } from '../../../runtime/rpc/server/runtime-rpc'
+import { LanyRuntimeRpcServer } from '../../../runtime/rpc/server/runtime-rpc'
 import type { MobileDesktopRelayHosts } from '../../../runtime/mobile-desktop-relay/mobile-desktop-relay-hosts'
 import { pair } from '../../../runtime/mobile-desktop-relay/mobile-desktop-relay-phone.test-fixture'
 import {
@@ -34,7 +34,7 @@ vi.mock('../../../runtime/rpc/server/pairing/wsl-lanyd-runtime-children', () => 
   hostsRuntimeChildren: () => true
 }))
 
-const userData = mkdtempSync(join(tmpdir(), 'orca-relayed-wsl-path-app-'))
+const userData = mkdtempSync(join(tmpdir(), 'lany-relayed-wsl-path-app-'))
 setAppEnvironment({
   getPath: () => userData,
   getAppPath: () => userData,
@@ -94,9 +94,9 @@ afterEach(async () => {
 })
 
 async function startServer(name: string) {
-  const server = new OrcaRuntimeRpcServer({
-    runtime: new OrcaRuntimeService(),
-    userDataPath: mkdtempSync(join(tmpdir(), `orca-relayed-wsl-path-${name}-`)),
+  const server = new LanyRuntimeRpcServer({
+    runtime: new LanyRuntimeService(),
+    userDataPath: mkdtempSync(join(tmpdir(), `lany-relayed-wsl-path-${name}-`)),
     methods: methodsFor(name),
     enableWebSocket: true,
     wsPort: 0

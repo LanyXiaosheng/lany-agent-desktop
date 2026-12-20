@@ -38,16 +38,16 @@ export default defineCheck({
 const WORKER_TS = `// The plugin's own worker. Lany Agent starts it on the panel's first plugin.request and transpiles
 // this file when it loads: no build step. A save restarts it and drops its in-memory state, so
 // the total lives in lany.storage (the storage:own capability).
-import type { OrcaWorkerApi } from 'lany/worker'
+import type { LanyWorkerApi } from 'lany/worker'
 
 const TOTAL = 'total'
 
-async function storedTotal(lany: OrcaWorkerApi): Promise<number> {
+async function storedTotal(lany: LanyWorkerApi): Promise<number> {
   const value = await lany.storage.get(TOTAL)
   return typeof value === 'number' ? value : 0
 }
 
-export default function activate(lany: OrcaWorkerApi): void {
+export default function activate(lany: LanyWorkerApi): void {
   lany.panels.handle('counter.get', async () => ({ total: await storedTotal(lany) }))
 
   lany.panels.handle('counter.add', async ({ by }) => {

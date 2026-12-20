@@ -24,7 +24,7 @@ import {
 } from '../../shared/agent-session/failures/agent-session-failure'
 import { hasAntigravityChatApiKey } from './antigravity-chat-api-key-store'
 import { envHasGeminiApiKey } from './antigravity-chat-credential'
-import { copyAgyLoginIntoOrcaHome } from './agy-login-copy'
+import { copyAgyLoginIntoLanyHome } from './agy-login-copy'
 import { shareAntigravityInstallationId } from './antigravity-installation-id'
 import {
   agyUserConfigPath,
@@ -52,28 +52,28 @@ import {
 /** Under Lany Agent's data folder: new chats on any method but a Google account run here. */
 export const ANTIGRAVITY_AGY_CHAT_HOME_FOLDER = 'antigravity-agy-chat'
 const VARIABLE = 'GEMINI_HOME'
-const ORCA_HOME_FOLDERS = [ANTIGRAVITY_AGY_CHAT_HOME_FOLDER, ANTIGRAVITY_CHAT_HOME_FOLDER]
+const LANY_HOME_FOLDERS = [ANTIGRAVITY_AGY_CHAT_HOME_FOLDER, ANTIGRAVITY_CHAT_HOME_FOLDER]
 
-export function antigravityAgyOrcaAccountHome(stateDirectory: string): AgentSessionAccountHome {
+export function antigravityAgyLanyAccountHome(stateDirectory: string): AgentSessionAccountHome {
   return { variable: VARIABLE, path: join(stateDirectory, ANTIGRAVITY_AGY_CHAT_HOME_FOLDER) }
 }
 
 /** The Lany Agent home `home` is: this one, or the one Lany Agent's retired server kept its chats in, which
  *  agy reads in place. */
-export function antigravityOrcaHomeFolder(home: AgentSessionAccountHome): string | null {
+export function antigravityLanyHomeFolder(home: AgentSessionAccountHome): string | null {
   if (!isLegacyAgentSessionAccountHome(home) || home.variable !== VARIABLE) {
     return null
   }
   const name = home.path.split(/[\\/]+/).findLast(Boolean)
-  return name && ORCA_HOME_FOLDERS.includes(name) ? name : null
+  return name && LANY_HOME_FOLDERS.includes(name) ? name : null
 }
 
-export function isAntigravityAgyOrcaAccountHome(home: AgentSessionAccountHome): boolean {
-  return antigravityOrcaHomeFolder(home) !== null
+export function isAntigravityAgyLanyAccountHome(home: AgentSessionAccountHome): boolean {
+  return antigravityLanyHomeFolder(home) !== null
 }
 
 /** Points agy at the home instead of ~/.gemini; it reads settings.json from the app data folder. */
-export function agyOrcaHomeArgs(home: AgentSessionAccountHome): string[] {
+export function agyLanyHomeArgs(home: AgentSessionAccountHome): string[] {
   return isLegacyAgentSessionAccountHome(home)
     ? ['--gemini-dir', home.path, '--app-data-dir', ANTIGRAVITY_ACP_HOME]
     : []
@@ -133,7 +133,7 @@ function failListingBoundary(purpose: 'chat' | 'listing', error: unknown): never
 /** A Lany Agent home's binding: before every start or listing, settings.json for the saved method and
  *  that method's credential. A key chat without a key is refused: agy would fall back to its own
  *  saved login. A Google method uses agy's login; gcloud's ADC is agy's to find. */
-function orcaHomeAccount(folderName: string, role: 'chat' | 'naming' = 'chat'): AcpAccountBinding {
+function lanyHomeAccount(folderName: string, role: 'chat' | 'naming' = 'chat'): AcpAccountBinding {
   const folder = hostFolderAccountBinding(VARIABLE, folderName, [ANTIGRAVITY_ACP_HOME])
   return {
     ...folder,
@@ -211,7 +211,7 @@ function orcaHomeAccount(folderName: string, role: 'chat' | 'naming' = 'chat'): 
         role === 'chat' && isGoogle(auth.method)
           ? await restoreSelectedAntigravityAccount(env, envToDelete, invocation)
           : undefined
-      const copied = await copyAgyLoginIntoOrcaHome(
+      const copied = await copyAgyLoginIntoLanyHome(
         home,
         user,
         isGoogle(auth.method),
@@ -234,10 +234,10 @@ function orcaHomeAccount(folderName: string, role: 'chat' | 'naming' = 'chat'): 
   }
 }
 
-export const antigravityAgyOrcaAccount = orcaHomeAccount(ANTIGRAVITY_AGY_CHAT_HOME_FOLDER)
+export const antigravityAgyLanyAccount = lanyHomeAccount(ANTIGRAVITY_AGY_CHAT_HOME_FOLDER)
 
 /** Chats Lany Agent's retired server started; agy resumes them in place. */
-export const antigravityLegacyOrcaAccount = orcaHomeAccount(ANTIGRAVITY_CHAT_HOME_FOLDER)
+export const antigravityLegacyLanyAccount = lanyHomeAccount(ANTIGRAVITY_CHAT_HOME_FOLDER)
 
 /** A chat-naming run's own home, removed with everything agy kept there once agy exits: the chat's
  *  sign-in method, login and installation_id, without its skills, rules or account restore. */
@@ -245,7 +245,7 @@ export function antigravityAgyNamingAccount(
   home: string,
   chatAppDataDir: string
 ): AcpAccountBinding {
-  const account = orcaHomeAccount(basename(home), 'naming')
+  const account = lanyHomeAccount(basename(home), 'naming')
   return {
     ...account,
     resolve: async () => ({ variable: VARIABLE, path: home }),
