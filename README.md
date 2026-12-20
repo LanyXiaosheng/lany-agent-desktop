@@ -41,6 +41,17 @@
   - 默认界面语言为简体中文（仍可在设置中随时切换英文或其他语言）
   - 完整替换中英文界面词库、窗口标题与菜单中的品牌文案，保留所有 CLI 命令与占位符完整可用
 
+## 手机端 Android APK（免费侧载，不上应用商店）
+
+手机端（`mobile/`）不需要 Google Play：把仓库推送到 GitHub 后，在 Actions 里手动运行 **Mobile Android Sideload APK** 工作流，会免费构建可直接安装的 APK（公开仓库的 GitHub Actions 免费，首次构建约 10–15 分钟）：
+
+1. 在 `mobile/app.json` 里递增 `expo.version` 和 `expo.android.versionCode` 后推送；
+2. 仓库 Actions → **Mobile Android Sideload APK** → **Run workflow**；
+3. 构建完成后在仓库 **Releases** 下载 `android-v<版本>` 的 `app-release.apk`，用手机浏览器下载或 `adb install -r app-release.apk` 安装（需允许"安装未知来源应用"）；
+4. 应用内的"检查更新"会读取同一个 GitHub Release，后续发布新版本即可提示更新。
+
+默认使用 Expo 公共 debug 签名，个人自用足够；想用自己的签名，在仓库 Secrets 里配置 `LANY_ANDROID_KEYSTORE_BASE64`、`LANY_ANDROID_KEYSTORE_PASSWORD`、`LANY_ANDROID_KEY_ALIAS`、`LANY_ANDROID_KEY_PASSWORD` 即可（生成方法见 `mobile/README.md`）。详细的签名与发布说明在 [mobile/README.md](./mobile/README.md)。
+
 ## 本地开发与构建
 
 环境要求：Node.js 24+、`pnpm@12.18.0`

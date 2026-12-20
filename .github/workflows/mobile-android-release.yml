@@ -1,7 +1,8 @@
 name: Mobile Android Release
 
 # Release Android independently so App Store review cannot block its shipping cadence.
-# com.lany.mobile ships on Google Play and as an APK on GitHub; both are the same Play-signed build.
+# Upstream Google Play release pipeline (needs Play secrets + LANY_PLAY_APP_SIGNING_CERT_SHA256).
+# This personal fork does not publish to Google Play; build sideload APKs with mobile-android-sideload.yml.
 on:
   push:
     tags:
@@ -229,6 +230,8 @@ jobs:
       # Fails unless the V3.0 signer is Google's Play app signing key.
       - name: Download and verify the Play-signed universal APK
         id: signer
+        env:
+          LANY_PLAY_APP_SIGNING_CERT_SHA256: ${{ secrets.LANY_PLAY_APP_SIGNING_CERT_SHA256 }}
         run: bundle exec fastlane android download_signed_apk version_code:"${{ needs.android-build.outputs.version_code }}" destination:"$PWD/$APK"
 
       - name: Remove Play service account key

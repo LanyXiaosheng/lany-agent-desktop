@@ -191,24 +191,58 @@ other catalogs may lag and fall back to English. `pnpm verify:mobile-localizatio
 `plugins/android-release-signing.js` adds a `release` signing config to the generated
 `android/app/build.gradle`. It reads `LANY_ANDROID_KEYSTORE_PATH`, `LANY_ANDROID_KEYSTORE_PASSWORD`,
 `LANY_ANDROID_KEY_ALIAS` and `LANY_ANDROID_KEY_PASSWORD` at build time; nothing is written into the
-project. Without them, local release builds keep Expo's debug key.
+project. Without them, release builds keep Expo's public debug keystore: the APK installs by
+sideloading, and every build uses the same key so a newer build updates the installed app. Anyone
+can produce an APK with that key, which is fine for a personal phone.
 
-The keystore in these secrets is the Play **upload key**. Google re-signs every upload with its own
-Play app signing key (SHA-256 `A0:A6:67:69:…:DA:07`), which no one outside Google holds. The
-workflow fails before building if any of these is missing:
+To sign with your own free key instead, generate one once and keep the `.jks` file (every later
+APK must use the same key to update the installed app):
+
+```bash
+keytool -genkeypair -v -keystore lany-android-release.jks -alias lany \
+  -keyalg RSA -keysize 2048 -validity 10000
+base64 < lany-android-release.jks | tr -d '\n'
+```
+
+Store the output plus the passwords and alias as the four secrets:
 
 | Name                             | Kind   | Value                                                   |
 | -------------------------------- | ------ | ------------------------------------------------------- |
-| `LANY_ANDROID_KEYSTORE_BASE64`   | secret | the upload keystore, base64-encoded                     |
+| `LANY_ANDROID_KEYSTORE_BASE64`   | secret | the release keystore, base64-encoded                    |
 | `LANY_ANDROID_KEYSTORE_PASSWORD` | secret | keystore password                                       |
 | `LANY_ANDROID_KEY_ALIAS`         | secret | key alias                                               |
 | `LANY_ANDROID_KEY_PASSWORD`      | secret | key password (same as the keystore password for PKCS12) |
-| `LANY_PLAY_SERVICE_ACCOUNT_JSON` | secret | JSON key of a service account with release access       |
+
+The Play workflow below is upstream's and is not used by this fork. Enabling it needs all four
+secrets above as the Play upload key, plus `LANY_PLAY_SERVICE_ACCOUNT_JSON` (JSON key of a service
+account with release access) and `LANY_PLAY_APP_SIGNING_CERT_SHA256` (the Play app signing
+certificate SHA-256 from Play Console > Test and release > App integrity). Upstream's fingerprint
+belonged to the old package and was removed from `fastlane/Fastfile`.
 
 ## Android Release
 
-Android ships as `com.lany.mobile` (same as the iOS bundle ID). Pushing an `android-v<version>`
-tag, or running `.github/workflows/mobile-android-release.yml` by hand, does this:
+Android ships as `com.lany.mobile` (same as the iOS bundle ID).
+
+### Sideload APK (free, no Google Play)
+
+Run `.github/workflows/mobile-android-sideload.yml` from the Actions tab (`Mobile Android Sideload
+APK` > `Run workflow`). It needs no Play app, Play service account or Google-held signing key:
+
+- builds `app-release.apk` with `./gradlew assembleRelease`, signed with the four secrets above or
+  Expo's debug keystore when they are unset
+- uploads the APK and its `.sha256` as workflow artifacts
+- publishes the APK, its `.sha256` and a checksum note as the `android-v<version>` GitHub
+  pre-release, which is also where the app's in-app update check looks
+
+Bump `expo.version` and `expo.android.versionCode` in `app.json` before a new build: Android rejects
+installing a lower versionCode over the installed app. The `workflow_dispatch` button only appears
+once the workflow file is on the repository's default branch. GitHub Actions minutes are free for
+public repositories.
+
+### Google Play (upstream workflow, unused by this fork)
+
+Pushing an `android-v<version>` tag, or running `.github/workflows/mobile-android-release.yml` by
+hand, does this:
 
 - builds the AAB with the upload key and uploads it to Play's internal testing track
 - downloads Google's signed universal APK for that versionCode (`fastlane android download_signed_apk`)
