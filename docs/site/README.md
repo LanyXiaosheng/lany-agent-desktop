@@ -40,22 +40,21 @@ workflow; this is not a claim of complete ESLint rule parity.
 cd docs/site
 pnpm install
 pnpm build
-pnpm start
 ```
 
-`pnpm start` serves the production build on port 3004. Paths:
+`pnpm build` static-exports the site to `docs/site/out/` (`output: 'export'`). `pnpm start` (`next start`) is not supported with static export. Paths:
 
-| Path                | Purpose                                                                                                                 |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `/`                 | Redirects to `/docs`                                                                                                    |
-| `/robots.txt`       | Blocks crawling on standalone `*.vercel.app` origins (`agent.lanyxiaosheng.com/robots.txt` stays on the marketing zone) |
-| `/docs`             | Docs index                                                                                                              |
-| `/docs/...`         | Nested doc pages from `content/docs`                                                                                    |
-| `/docs/api/search`  | CDN-cached Fumadocs search index                                                                                        |
-| `/docs/og/...`      | Per-page Open Graph PNG image route (1200×630)                                                                          |
-| `/docs/sitemap.xml` | XML sitemap with per-page `lastModified` timestamps                                                                     |
-| `/docs/llms.txt`    | Structured AI/LLM documentation index                                                                                   |
-| `/docs/raw/...`     | Clean raw Markdown per page (`X-Robots-Tag: noindex, follow`)                                                           |
+| Path                | Purpose                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                 | Worker redirects to `/docs` (the exported `index.html` is a client redirect and is not served)                                  |
+| `/robots.txt`       | `Allow: /` and `Sitemap: https://agent.lanyxiaosheng.com/docs/sitemap.xml`                                                      |
+| `/docs`             | Docs index                                                                                                                      |
+| `/docs/...`         | Nested doc pages from `content/docs`                                                                                            |
+| `/docs/api/search`  | Static Fumadocs search index JSON (Worker sets `Content-Type` and cache headers)                                                |
+| `/docs/og/...`      | Per-page Open Graph PNG (1200×630); static export flattens slugs: `/docs/og/_root`, `/docs/og/agents__claude-code`              |
+| `/docs/sitemap.xml` | XML sitemap with per-page `lastModified` timestamps                                                                             |
+| `/docs/llms.txt`    | Structured AI/LLM documentation index                                                                                           |
+| `/docs/raw/...`     | Clean raw Markdown per page, flattened like OG (`/docs/raw/_root`; Worker sets `Content-Type`, `X-Robots-Tag: noindex, follow`) |
 
 ## Layout
 
@@ -77,7 +76,7 @@ To prevent binary bloat in the public `LanyXiaosheng/lany-multi-agent-desktop` r
 `pnpm check:seo` (also enforced in CI) verifies every MDX page has a unique `title`, a unique meta `description` (40–220 chars), and zero broken internal `/docs/...` links.
 
 - Every page emits canonical `https://agent.lanyxiaosheng.com/docs/...` URLs, `openGraph` / `twitter` metadata with per-page 1200×630 OG PNGs, `googleBot` large-preview directives, and JSON-LD structured data (`BreadcrumbList`, `TechArticle`, `SoftwareApplication` on `/docs`, and `FAQPage` on `/docs/troubleshooting`).
-- `src/app/robots.ts` returns `Disallow: /` on the standalone `*.vercel.app` deployment so search engines never duplicate-index the preview/origin host, while `https://agent.lanyxiaosheng.com/robots.txt` (marketing zone) keeps `https://agent.lanyxiaosheng.com/docs/*` fully indexable.
+- `src/app/robots.ts` emits `Allow: /` plus the sitemap URL; the static host sets `X-Robots-Tag: noindex, follow` on `/docs/raw/*` so search engines index the canonical HTML route.
 - When cutting over `lany-marketing-website`, add `https://agent.lanyxiaosheng.com/docs/sitemap.xml` to `lany-marketing-website/src/app/robots.ts` (or merge it in `sitemap.ts`) before deleting the old `content/docs/` directory.
 
 ## Updating content
@@ -88,81 +87,26 @@ third-party media rights, and feature/version claims, then copy only approved
 pages and assets. Keep the app shell and deployment configuration in this
 repository so a docs-only pull request can be reviewed and built independently.
 
-## Same-domain routing
+## Static hosting (agent.lanyxiaosheng.com)
 
-The docs app is a separate Vercel project (the **docs zone**) and keeps the
-public `/docs` URL namespace. The marketing site remains the default zone for
-`agent.lanyxiaosheng.com`; configure its Next/Vercel proxy with these `beforeFiles`
-rewrites, replacing `DOCS_ORIGIN` with the docs project's production URL:
+Production is the static export in `out/`, uploaded to the Cloudflare Worker `lany-agent-docs`
+with Static Assets bound to `agent.lanyxiaosheng.com`. Because `out/` contains extensionless
+files for the dynamic routes, the Worker owns the response headers those routes used to emit:
 
-```js
-return {
-  beforeFiles: [
-    {
-      source: '/docs',
-      destination: `${DOCS_ORIGIN}/docs`
-    },
-    {
-      source: '/docs/:path*',
-      destination: `${DOCS_ORIGIN}/docs/:path*`
-    },
-    {
-      source: '/docs-static/:path*',
-      destination: `${DOCS_ORIGIN}/docs-static/:path*`
-    }
-  ]
-}
-```
+- `/` and `/docs/index` → 308 `/docs`
+- `/docs/raw/*` → `text/markdown; charset=utf-8`, `X-Robots-Tag: noindex, follow`, 1h cache
+- `/docs/og/*` → `image/png`, 30d cache
+- `/docs/api/search` → `application/json; charset=utf-8`, 1h cache
 
-`/docs-static` is the docs zone's `assetPrefix`; it prevents `_next` asset
-collisions with the marketing zone. Keep the rewrites in the default zone and
-use ordinary `<a>` links when navigating between zones. Do not add
-`basePath: '/docs'` to this app: its route tree and Fumadocs `baseUrl` already
-include `/docs`, so doing so would publish `/docs/docs/...` URLs. If a future
-deployment needs `basePath`, first move the route tree to an unprefixed
+`_next/static` assets are referenced from the domain root (the old `/docs-static` `assetPrefix`
+was removed for static export). Do not add `basePath: '/docs'` to this app: its route tree and
+Fumadocs `baseUrl` already include `/docs`, so doing so would publish `/docs/docs/...` URLs.
+If a future deployment needs `basePath`, first move the route tree to an unprefixed
 `src/app/[[...slug]]` shape and update every generated/link URL together.
 
-## Deploy (Vercel)
-
-1. Create a Vercel project with **Root Directory** unset (`.`). The workflow
-   invokes Vercel from `docs/site`, so that directory is already the deployment
-   root; setting it again would resolve `docs/site/docs/site`. Leave automatic
-   Git deployments disabled so this workflow remains the only deployment path.
-2. Framework preset: Next.js. This package's `engines.node` selects Node.js 24 for
-   Vercel builds and functions. `vercel.json` pins install (`pnpm install --frozen-lockfile`) and build (`pnpm build`) over the dashboard settings; this package has its own lockfile beside the root workspace.
-3. Set GitHub Actions secrets (required by the production deploy job):
-   - `VERCEL_TOKEN`
-   - `VERCEL_ORG_ID`
-   - `VERCEL_PROJECT_ID` (docs project, not the marketing site)
-4. Protect the `docs-production` GitHub environment with custom deployment branch
-   policies for `main` and `v*` tags (do **not** add a manual required-reviewer gate
-   on `docs-production`, because `release_gate` already restricts deploys to
-   `github-actions[bot]`-authored stable `vX.Y.Z` releases; a manual approval gate
-   stalls automated release deploys and queues subsequent dispatches behind the
-   `docs-production` concurrency group).
-5. Prepare the three rewrites above in the `agent.lanyxiaosheng.com` marketing project,
-   but leave them disabled until the docs deployment is verified. A Vercel
-   custom domain cannot delegate only `/docs` by itself; the default zone must
-   proxy both page/API/media requests and `/docs-static` assets. Keep the
-   marketing project's old docs routes available for rollback during the
-   transition; putting the proxy rules in `beforeFiles` ensures they win once
-   enabled.
-6. Deploy a stable desktop tag that contains `docs/site`, verify the docs
-   origin, then enable the marketing rewrites. Tags cut before this package was
-   added cannot bootstrap the docs project because production intentionally
-   checks out the tag's exact commit. Remove the old marketing docs routes in a
-   follow-up after the proxy is stable.
-
-`.github/workflows/docs.yml` runs credential-free checks for every pull request.
-It intentionally does not deploy PR previews: a PR-controlled build must not
-receive Vercel credentials. A maintainer can add a separate trusted preview
-workflow later. Production deploys only from an authorized stable desktop release: an exact
-`vX.Y.Z` tag, a published non-prerelease release, and the
-`github-actions[bot]` release author. Manual dispatch must run from the default
-branch and name an existing release that meets the same checks. Mobile,
-prerelease, draft, and human-authored releases are skipped. Fork pull requests
-remain build-only because GitHub does not expose deployment secrets to fork
-jobs.
+`.github/workflows/docs.yml` runs credential-free checks for every pull request. Its legacy
+production job still targets Vercel from the earlier docs-zone architecture and is not used by the
+current Cloudflare static deployment.
 
 ## Versioning
 

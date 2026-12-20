@@ -73,8 +73,17 @@ export function getDocGithubEditUrl(relativePath: string): string {
   return `https://github.com/LanyXiaosheng/lany-multi-agent-desktop/blob/main/docs/site/${docsVersioning.current.sourceDir}/${relativePath}`
 }
 
+// Static export flattens catch-all routes into one file per page; join slugs with "__".
+export function encodeDocSlug(slug?: string[]): string {
+  return slug && slug.length > 0 ? slug.join('__') : '_root'
+}
+
+export function decodeDocSlug(id: string): string[] | undefined {
+  return id === '_root' ? undefined : id.split('__')
+}
+
 export function getDocRawMarkdownPath(slug?: string[]): string {
-  return slug && slug.length > 0 ? `/docs/raw/${slug.join('/')}` : '/docs/raw'
+  return `/docs/raw/${encodeDocSlug(slug)}`
 }
 
 export function getDocLastModified(relativePath: string): Date {

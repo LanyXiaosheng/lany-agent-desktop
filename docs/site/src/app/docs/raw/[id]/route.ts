@@ -1,17 +1,17 @@
 import { source } from '@/lib/source'
-import { readCleanDocMarkdown } from '@/lib/docs-metadata'
+import { decodeDocSlug, encodeDocSlug, readCleanDocMarkdown } from '@/lib/docs-metadata'
 
 export const dynamicParams = false
 
 export function generateStaticParams() {
   return source.generateParams().map(({ slug }) => ({
-    slug: slug ?? []
+    id: encodeDocSlug(slug)
   }))
 }
 
-export async function GET(_request: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
-  const { slug } = await params
-  const page = source.getPage(slug?.length ? slug : undefined)
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const page = source.getPage(decodeDocSlug(id))
 
   if (!page) {
     return new Response('Not found', { status: 404 })
