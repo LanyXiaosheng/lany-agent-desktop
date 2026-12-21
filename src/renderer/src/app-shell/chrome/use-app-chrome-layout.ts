@@ -33,10 +33,13 @@ export function useAppChromeLayout() {
   const workspaceWindowMode = isSingleWorkspaceWindow()
   const botWindowMode = isBotWindow()
   const activeView = useAppStoreKey('activeView')
+  const previousViewBeforeSettings = useAppStoreKey('previousViewBeforeSettings')
   const savedSidebarOpen = useAppStoreKey('sidebarOpen')
   const sidebarWidth = useAppStoreKey('sidebarWidth')
   // With the rail on, a rail page fills the width: the list collapses for layout only and the saved state is kept.
   const { cleanMode } = useLanyPreferences()
+  const settingsInModal = cleanMode && activeView === 'settings'
+  const chromeView = settingsInModal ? previousViewBeforeSettings : activeView
   const listHiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList) && !cleanMode
   const sidebarOpen = savedSidebarOpen && !listHiddenByRailPage
   const rightSidebarOpen = useAppStoreKey('rightSidebarOpen')
@@ -115,9 +118,9 @@ export function useAppChromeLayout() {
   // Creation owns faux chrome throughout; retain the previous workspace without its real chrome.
   const creationLayoutActive = useAppStore(selectWorktreeCreationSurfaceShown)
   const workspaceChromeActive =
-    activeView === 'terminal' && hasActiveWorktree && !creationLayoutActive
+    chromeView === 'terminal' && hasActiveWorktree && !creationLayoutActive
   // Activity/Space own full pages and hide the workspace sidebar; popped-out windows show a scoped sidebar.
-  const showSidebar = showsWorkspaceSidebarForView(activeView)
+  const showSidebar = showsWorkspaceSidebarForView(chromeView)
   // Tasks/Landing keep sidebar-width chrome when open; creation suppresses stacked chrome.
   const stackedSidebarOpen =
     !workspaceChromeActive && !creationLayoutActive && showSidebar && sidebarOpen
@@ -168,13 +171,15 @@ export function useAppChromeLayout() {
     0,
     collapsedSidebarHeaderWidth - appRailWidth
   )
-  const showRightSidebarControls = canShowRightSidebarForView(activeView)
+  const showRightSidebarControls = canShowRightSidebarForView(chromeView)
   const showTitlebarExpandButton = workspaceChromeActive && !hasTabBar && effectiveActiveTabExpanded
   const statusBarShown = !cleanMode && statusBarVisible && !workspaceWindowMode
 
   return useMemo(
     () => ({
       activeView,
+      chromeView,
+      settingsInModal,
       activePendingCreationId,
       activeTabCanExpand,
       appRailVisible,
@@ -185,7 +190,7 @@ export function useAppChromeLayout() {
       creationLayoutActive,
       hasActiveWorktree,
       showLanding:
-        activeView === 'terminal' &&
+        chromeView === 'terminal' &&
         !hasActiveWorktree &&
         !creationLayoutActive &&
         !workspaceWindowMode &&
@@ -220,6 +225,8 @@ export function useAppChromeLayout() {
       activePendingCreationId,
       activeTabCanExpand,
       activeView,
+      chromeView,
+      settingsInModal,
       appRailVisible,
       appRailWidth,
       botWindowMode,
