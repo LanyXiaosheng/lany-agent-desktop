@@ -3,6 +3,7 @@ name: Mobile Android Sideload APK
 # Free personal-use APK build: no Google Play app, upload key, Play service account, or Play app
 # signing fingerprint. Publishes the APK and its checksum to the android-v<version> GitHub
 # pre-release, which is what the app's in-app update check reads.
+# Trigger manually: Actions > Mobile Android Sideload APK > Run workflow.
 on:
   workflow_dispatch:
     inputs:
