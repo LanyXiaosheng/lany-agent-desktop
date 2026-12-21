@@ -72,6 +72,18 @@ pnpm run build:electron-vite
 pnpm run build:mac
 ```
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **Author / Committer:** [LanyXiaosheng](https://github.com/LanyXiaosheng)
+- **Reviewer:** [LanyXiaosheng](https://github.com/LanyXiaosheng)
+- **Approver:** [LanyXiaosheng](https://github.com/LanyXiaosheng)
+
+Each Windows release signing request is manually reviewed and approved by the approver above.
+
+**Privacy statement:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. Lany Agent only connects to third-party services (such as AI providers, GitHub, and update endpoints) that the user configures or requests; optional telemetry is sent only after the user explicitly opts in.
+
 ## 致谢与许可
 
 - 本项目基于上游开源项目 [stablyai/orca](https://github.com/stablyai/orca)（基线提交 `cde7e227`，MIT License）进行个人化二次开发，原项目版权归原作者所有。
