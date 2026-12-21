@@ -271,16 +271,21 @@ jobs:
           x64_zip="$(find . -maxdepth 1 -type f -name '*-mac.zip' ! -name '*-arm64-mac.zip' -print -quit)"
           test -n "$arm64_zip" || { echo "::error::Missing arm64 macOS zip"; exit 1; }
           test -n "$x64_zip" || { echo "::error::Missing x64 macOS zip"; exit 1; }
-          mv "$arm64_zip" lany-macos-arm64.zip
-          mv "$x64_zip" lany-macos-x64.zip
-          mv app-release.apk lany-android.apk
+          mv "$arm64_zip" lany-agent-macos-arm64.zip
+          mv "$x64_zip" lany-agent-macos-x64.zip
+          mv lany-macos-arm64.dmg lany-agent-macos-arm64.dmg
+          mv lany-macos-x64.dmg lany-agent-macos-x64.dmg
+          mv lany-windows-setup.exe lany-agent-windows-setup.exe
+          mv lany-windows-setup.exe.blockmap lany-agent-windows-setup.exe.blockmap
+          sed -i 's/lany-windows-setup\.exe/lany-agent-windows-setup.exe/g' latest.yml
+          mv app-release.apk lany-agent-android.apk
           rm -f app-release.apk.sha256 lany-windows-setup.exe.sha256 lany-macos-arm64-sha256.txt lany-macos-x64-sha256.txt
-          for required in lany-windows-setup.exe lany-windows-setup.exe.blockmap latest.yml lany-macos-arm64.dmg lany-macos-x64.dmg lany-macos-arm64.zip lany-macos-x64.zip lany-android.apk; do
+          for required in lany-agent-windows-setup.exe lany-agent-windows-setup.exe.blockmap latest.yml lany-agent-macos-arm64.dmg lany-agent-macos-x64.dmg lany-agent-macos-arm64.zip lany-agent-macos-x64.zip lany-agent-android.apk; do
             test -s "$required" || { echo "::error::Missing or empty $required"; exit 1; }
             ls -lh "$required"
           done
-          sha256sum lany-windows-setup.exe lany-windows-setup.exe.blockmap latest.yml \
-            lany-macos-arm64.dmg lany-macos-x64.dmg lany-macos-arm64.zip lany-macos-x64.zip lany-android.apk \
+          sha256sum lany-agent-windows-setup.exe lany-agent-windows-setup.exe.blockmap latest.yml \
+            lany-agent-macos-arm64.dmg lany-agent-macos-x64.dmg lany-agent-macos-arm64.zip lany-agent-macos-x64.zip lany-agent-android.apk \
             > checksums.txt
           cat checksums.txt
 
@@ -306,27 +311,42 @@ jobs:
 
           | Platform | Asset |
           | --- | --- |
-          | Windows x64 | \`lany-windows-setup.exe\` (unsigned NSIS installer) |
-          | macOS Apple Silicon | \`lany-macos-arm64.dmg\` (ad-hoc signed; \`lany-macos-arm64.zip\` for updates) |
-          | macOS Intel | \`lany-macos-x64.dmg\` (ad-hoc signed; \`lany-macos-x64.zip\` for updates) |
-          | Android | \`lany-android.apk\` (sideload; allow installs from this source) |
+          | Windows x64 | \`lany-agent-windows-setup.exe\` (unsigned NSIS installer) |
+          | macOS Apple Silicon | \`lany-agent-macos-arm64.dmg\` (ad-hoc signed; \`lany-agent-macos-arm64.zip\` for updates) |
+          | macOS Intel | \`lany-agent-macos-x64.dmg\` (ad-hoc signed; \`lany-agent-macos-x64.zip\` for updates) |
+          | Android | \`lany-agent-android.apk\` (sideload; allow installs from this source) |
 
           SHA-256 checksums for every asset are in \`checksums.txt\`. These are free personal-use builds: not code-signed, not notarized, and not for commercial distribution.
           EOF
           cd dist
           assets=(
+            lany-agent-windows-setup.exe
+            lany-agent-windows-setup.exe.blockmap
+            latest.yml
+            lany-agent-macos-arm64.dmg
+            lany-agent-macos-x64.dmg
+            lany-agent-macos-arm64.zip
+            lany-agent-macos-x64.zip
+            lany-agent-android.apk
+            checksums.txt
+          )
+          legacy_assets=(
             lany-windows-setup.exe
             lany-windows-setup.exe.blockmap
-            latest.yml
             lany-macos-arm64.dmg
             lany-macos-x64.dmg
             lany-macos-arm64.zip
             lany-macos-x64.zip
             lany-android.apk
-            checksums.txt
           )
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
+            existing="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+            for old in "${legacy_assets[@]}"; do
+              if printf '%s\n' "$existing" | grep -Fxq "$old"; then
+                gh release delete-asset "$tag" "$old" --repo "$GITHUB_REPOSITORY" --yes
+              fi
+            done
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$tag" --notes-file "$notes"
           else
             gh release create "$tag" \
