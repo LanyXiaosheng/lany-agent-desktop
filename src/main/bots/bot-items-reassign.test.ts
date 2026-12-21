@@ -75,7 +75,7 @@ describe('bot item reassignment', () => {
         doneMeans: 'Green across 3 runs.',
         status: 'working',
         links: [
-          { kind: 'pr', ref: 'LanyXiaosheng/lany-multi-agent-desktop#12345' },
+          { kind: 'pr', ref: 'LanyXiaosheng/lany-agent-desktop#12345' },
           { kind: 'dispatch', ref: 'ctx_worker_1' },
           { kind: 'file', ref: 'report.md' }
         ]
@@ -156,7 +156,7 @@ describe('bot item reassignment', () => {
     expect(updated.doneMeans).toBe('Green across 3 runs.')
     expect(store.links(uid).map((l) => `${l.kind}:${l.ref}`)).toEqual([
       `file:${resolve('/bots/a', 'report.md')}`,
-      'pr:LanyXiaosheng/lany-multi-agent-desktop#12345',
+      'pr:LanyXiaosheng/lany-agent-desktop#12345',
       'dispatch:ctx_worker_1'
     ])
 

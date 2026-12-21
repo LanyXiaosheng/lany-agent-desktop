@@ -11,7 +11,7 @@ const avatar = {
   type: 'image',
   src: 'https://github.com/lanyxiaosheng.png?size=64',
   source: 'github',
-  label: 'LanyXiaosheng/lany-multi-agent-desktop'
+  label: 'LanyXiaosheng/lany-agent-desktop'
 } as const
 
 const githubRepo: Repo = {
@@ -24,9 +24,9 @@ const githubRepo: Repo = {
   worktreeBaseRef: 'origin/main',
   upstream: null,
   gitRemoteIdentity: {
-    canonicalKey: 'github.com/LanyXiaosheng/lany-multi-agent-desktop',
+    canonicalKey: 'github.com/LanyXiaosheng/lany-agent-desktop',
     remoteName: 'origin',
-    remoteUrl: 'git@github.com:LanyXiaosheng/lany-multi-agent-desktop.git'
+    remoteUrl: 'git@github.com:LanyXiaosheng/lany-agent-desktop.git'
   }
 }
 

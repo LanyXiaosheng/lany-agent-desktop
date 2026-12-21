@@ -2,7 +2,7 @@
   "name": "lany",
   "version": "1.4.214",
   "description": "Next-gen IDE for parallel agentic development",
-  "homepage": "https://github.com/LanyXiaosheng/lany-multi-agent-desktop",
+  "homepage": "https://github.com/LanyXiaosheng/lany-agent-desktop",
   "author": "LanyXiaosheng",
   "bin": {
     "lany": "./out/cli/index.js",

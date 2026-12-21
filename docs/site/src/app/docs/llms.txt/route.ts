@@ -13,7 +13,7 @@ export function GET(): Response {
     '> Lany is the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other coding agents side by side in isolated git worktrees.',
     '',
     `Canonical site: ${SITE_URL}/docs`,
-    `Source repository: https://github.com/LanyXiaosheng/lany-multi-agent-desktop/tree/main/docs/site`,
+    `Source repository: https://github.com/LanyXiaosheng/lany-agent-desktop/tree/main/docs/site`,
     '',
     '## All documentation pages',
     ''

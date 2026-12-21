@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   check:
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -15,8 +15,7 @@ import type { GitHubProjectViewError } from '../../../../../shared/github/projec
 import type { VisibleProjectTable } from './project-row-filtering'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
-const LANY_FEATURE_REQUEST_URL =
-  'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues/new'
+const LANY_FEATURE_REQUEST_URL = 'https://github.com/LanyXiaosheng/lany-agent-desktop/issues/new'
 
 export function ProjectViewTabStrip({
   views,

@@ -10,7 +10,7 @@ import {
 } from '../bot-automation-eval/bot-automation-eval-gh'
 import { EMPTY_WORLD } from './bot-orchestration-eval-fixtures'
 
-export const LANY_GH = 'LanyXiaosheng/lany-multi-agent-desktop'
+export const LANY_GH = 'LanyXiaosheng/lany-agent-desktop'
 export const API_GH = 'acme/api'
 /** The owner's private repository: their `gh` reads it, the shared GitHub app never could. */
 export const PRIVATE_GH = 'acme/billing'

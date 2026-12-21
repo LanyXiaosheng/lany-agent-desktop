@@ -66,7 +66,7 @@ const issue = {
   title:
     '[Bug]: Renderer compositor thread spins at ~100% of one core for hours, producing no frames - recovered by minimize/restore',
   state: 'open' as const,
-  url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues/14882',
+  url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/issues/14882',
   labels: ['bug', 'os:Windows']
 }
 
@@ -76,7 +76,7 @@ const review = {
   title: 'perf(renderer): pause long-lived status animations offscreen and honor reduced motion',
   state: 'merged' as const,
   status: 'success' as const,
-  url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/37162'
+  url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/37162'
 }
 
 const linearIssue = {

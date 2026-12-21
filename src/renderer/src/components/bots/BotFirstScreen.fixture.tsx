@@ -73,7 +73,7 @@ function turn(psDone: boolean): NativeChatMessage[] {
         bash('2', "gh search prs --author=@me --state=open --limit 100 --jq '.[]'"),
         result(
           '2',
-          'LanyXiaosheng/lany-multi-agent-desktop#388 bots: take over workspaces\nLanyXiaosheng/lany-multi-agent-desktop#30410 Retry'
+          'LanyXiaosheng/lany-agent-desktop#388 bots: take over workspaces\nLanyXiaosheng/lany-agent-desktop#30410 Retry'
         ),
         bash('3', `${CLI} linear list-issues --assignee me --state open --limit 50`),
         result('3', 'ENG-1  Todo  me  Bot onboarding'),

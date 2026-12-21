@@ -117,7 +117,7 @@ export function ShareUsageButton(props: ShareUsageButtonProps): React.JSX.Elemen
       '',
       `${formatTokens(totalTokens)} tokens · ${costStr} est. cost`,
       '',
-      'github.com/LanyXiaosheng/lany-multi-agent-desktop'
+      'github.com/LanyXiaosheng/lany-agent-desktop'
     ]
     const url = `https://x.com/intent/post?text=${encodeURIComponent(lines.join('\n'))}`
     await window.api.shell.openUrl(url)

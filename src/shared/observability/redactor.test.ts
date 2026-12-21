@@ -250,9 +250,9 @@ describe('redactor — server-mode path redaction', () => {
     {
       name: 'lookalike hosts and https URLs',
       input:
-        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/LanyXiaosheng/lany-multi-agent-desktop',
+        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/LanyXiaosheng/lany-agent-desktop',
       expected:
-        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
+        'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/LanyXiaosheng/lany-agent-desktop'
     }
   ])('redacts forward-slash WSL paths in server mode: $name', ({ input, expected }) => {
     const once = redactString(input, 'server')

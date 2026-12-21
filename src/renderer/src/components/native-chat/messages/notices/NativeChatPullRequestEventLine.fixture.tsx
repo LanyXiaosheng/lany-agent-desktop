@@ -24,7 +24,7 @@ export const failingBesideOpenedCard = defineFixture({
         pullRequests={[
           {
             provider: 'github',
-            url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/3',
+            url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/3',
             slug: { owner: 'LanyXiaosheng', repo: 'lany' },
             number: 3
           }

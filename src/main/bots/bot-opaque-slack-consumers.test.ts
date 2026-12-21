@@ -348,9 +348,9 @@ describe('opaque Slack thread consumers', () => {
     expect(
       workspaceOfConversation({
         source: 'github',
-        externalId: 'LanyXiaosheng/lany-multi-agent-desktop:42'
+        externalId: 'LanyXiaosheng/lany-agent-desktop:42'
       })
-    ).toBe('LanyXiaosheng/lany-multi-agent-desktop')
+    ).toBe('LanyXiaosheng/lany-agent-desktop')
     expect(
       workspaceOfConversation({ source: 'linear', externalId: 'trigger:sha256deadbeef' })
     ).toBeNull()

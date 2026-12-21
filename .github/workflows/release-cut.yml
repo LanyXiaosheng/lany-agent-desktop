@@ -53,7 +53,7 @@ jobs:
   # the workflow commit's own scripts, so prepare runs source code with a read-only token and no say in the version.
   resolve:
     # Limit version/tag mutations to canonical repo; fork schedules must not diverge their main and conflict upstream.
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -2848,7 +2848,7 @@ jobs:
       # Only the protected main release path may write verified SignPath-signed PEs to durable R2 storage.
       - name: Upload newly signed Windows PEs to R2 cache
         id: upload-r2-pe-cache
-        if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' && github.ref == 'refs/heads/main' && steps.rerun-gate.outputs.run_signing == 'true' && steps.rebuild-nsis-signed.outcome == 'success' && steps.stage-inner.outputs.needs_inner_signing == 'true'
+        if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && github.ref == 'refs/heads/main' && steps.rerun-gate.outputs.run_signing == 'true' && steps.rebuild-nsis-signed.outcome == 'success' && steps.stage-inner.outputs.needs_inner_signing == 'true'
         timeout-minutes: 20
         continue-on-error: true
         shell: pwsh

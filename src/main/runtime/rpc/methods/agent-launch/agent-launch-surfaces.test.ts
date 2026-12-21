@@ -134,7 +134,7 @@ describe('agentLaunchSurfaceFactory structured model seeding', () => {
 })
 
 describe('executeAgentLaunch draft prompt delivery for task worktrees', () => {
-  const TASK_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues/57398'
+  const TASK_URL = 'https://github.com/LanyXiaosheng/lany-agent-desktop/issues/57398'
   const structuredReceipt = {
     mode: 'structured' as const,
     preferred: 'structured' as const,

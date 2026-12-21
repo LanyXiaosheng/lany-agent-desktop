@@ -20,7 +20,7 @@ concurrency:
 jobs:
   update:
     # Disabled until Lany has its own GitHub App; the token step below still points at upstream buf0-bot. Set repository variable LANY_RELEASE_BOT_ENABLED=true to enable.
-    if: vars.LANY_RELEASE_BOT_ENABLED == 'true' && github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
+    if: vars.LANY_RELEASE_BOT_ENABLED == 'true' && github.repository == 'LanyXiaosheng/lany-agent-desktop'
     runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:
@@ -31,7 +31,7 @@ jobs:
           app-id: 2590194
           private-key: ${{ secrets.BUFO_BOT_PRIVATE_KEY }}
           owner: LanyXiaosheng
-          repositories: lany-multi-agent-desktop
+          repositories: lany-agent-desktop
           permission-contents: write
           permission-pull-requests: write
 

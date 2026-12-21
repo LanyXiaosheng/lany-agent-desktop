@@ -71,7 +71,7 @@ const composerProjects: NewWorkspaceProjectOption[] = [
     projectId: 'lany',
     displayName: 'lany',
     badgeColor: 'var(--muted-foreground)',
-    detail: 'LanyXiaosheng/lany-multi-agent-desktop'
+    detail: 'LanyXiaosheng/lany-agent-desktop'
   },
   {
     kind: 'project',

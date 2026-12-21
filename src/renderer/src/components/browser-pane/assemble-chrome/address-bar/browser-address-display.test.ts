@@ -5,11 +5,11 @@ describe('splitUnfocusedBrowserAddress', () => {
   it('strips https always and splits host from path, query, and hash', () => {
     expect(
       splitUnfocusedBrowserAddress(
-        'https://github.com/LanyXiaosheng/lany-multi-agent-desktop?tab=prs#top'
+        'https://github.com/LanyXiaosheng/lany-agent-desktop?tab=prs#top'
       )
     ).toEqual({
       host: 'github.com',
-      rest: '/LanyXiaosheng/lany-multi-agent-desktop?tab=prs#top'
+      rest: '/LanyXiaosheng/lany-agent-desktop?tab=prs#top'
     })
     expect(splitUnfocusedBrowserAddress('https://bank.example.com/login')).toEqual({
       host: 'bank.example.com',

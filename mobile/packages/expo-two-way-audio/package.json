@@ -9,15 +9,15 @@
     "expo-two-way-audio",
     "react-native"
   ],
-  "homepage": "https://github.com/LanyXiaosheng/lany-multi-agent-desktop/tree/main/mobile/packages/expo-two-way-audio",
+  "homepage": "https://github.com/LanyXiaosheng/lany-agent-desktop/tree/main/mobile/packages/expo-two-way-audio",
   "bugs": {
-    "url": "https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues"
+    "url": "https://github.com/LanyXiaosheng/lany-agent-desktop/issues"
   },
   "license": "MIT",
   "author": "Lany contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git",
+    "url": "git+https://github.com/LanyXiaosheng/lany-agent-desktop.git",
     "directory": "mobile/packages/expo-two-way-audio"
   },
   "main": "src/index.ts",

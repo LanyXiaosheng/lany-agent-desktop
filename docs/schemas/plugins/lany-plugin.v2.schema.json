@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/LanyXiaosheng/lany-multi-agent-desktop/main/docs/schemas/plugins/lany-plugin.v2.schema.json",
+  "$id": "https://raw.githubusercontent.com/LanyXiaosheng/lany-agent-desktop/main/docs/schemas/plugins/lany-plugin.v2.schema.json",
   "title": "Lany Agent plugin manifest",
   "description": "The lany-plugin.json file at the root of a Lany Agent plugin (manifest format 2).",
   "type": "object",

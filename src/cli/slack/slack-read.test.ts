@@ -182,7 +182,7 @@ const readRefusal = (result: Record<string, string>, ref = SLACK_REF) =>
   )
 
 describe('Slack refs from other sources', () => {
-  it.each(['STA-335', '4K-12', 'linear:org:ENG-1', 'LanyXiaosheng/lany-multi-agent-desktop#12'])(
+  it.each(['STA-335', '4K-12', 'linear:org:ENG-1', 'LanyXiaosheng/lany-agent-desktop#12'])(
     'refuses %s before calling Lany Agent Cloud',
     async (ref) => {
       await expect(runRead({ ref }, {})).rejects.toThrow('`lany slack` works only in Slack')

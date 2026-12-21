@@ -52,7 +52,7 @@ describe('normalizeDefaultWorktreeHostId', () => {
 
 describe('resolveWorkspaceCreationTarget', () => {
   const projectLany: Project = {
-    id: 'github:LanyXiaosheng/lany-multi-agent-desktop',
+    id: 'github:LanyXiaosheng/lany-agent-desktop',
     displayName: 'lany',
     badgeColor: '#111111',
     sourceRepoIds: ['repo-lany-local', 'repo-lany-remote', 'repo-lany-ssh'],

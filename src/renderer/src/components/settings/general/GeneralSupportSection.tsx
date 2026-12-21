@@ -6,7 +6,7 @@ import { Button } from '../../ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 
 // Do not deep-link to /stargazers: GitHub 404s that page for users without repo write access.
-const LANY_GITHUB_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
+const LANY_GITHUB_URL = 'https://github.com/LanyXiaosheng/lany-agent-desktop'
 
 type SupportState =
   | 'loading'

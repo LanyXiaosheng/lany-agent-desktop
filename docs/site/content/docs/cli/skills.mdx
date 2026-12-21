@@ -19,16 +19,16 @@ Lany ships **skills** that agents install into their skill directories. Public i
 
 Use `npx skills add` with the public Lany repo and the skill name. Default agent setup usually installs `lany-cli`, `lany-computer-use`, and `orchestration`.
 
-| Skill                                               | Install                                                                                                            | Use it for                                                    |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| [`lany-cli`](#lany-cli)                             | `npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-cli --global`               | Worktrees, terminals, files, automations, embedded browser.   |
-| [`orchestration`](#orchestration)                   | `npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill orchestration --global`          | Multi-agent Runs, tasks, supervised workers, messages, gates. |
-| [`lany-computer-use`](#lany-computer-use)           | `npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-computer-use --global`      | Desktop apps via accessibility trees and safe UI actions.     |
-| [`lany-linear`](#lany-linear)                       | `npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-linear --global`            | Linear ticket read/write through `lany linear`.               |
-| [`lany-emulator`](#lany-emulator)                   | `npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-emulator --global`          | iOS Simulator control.                                        |
-| [`lany-emulator-android`](#lany-emulator-android)   | `npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-emulator-android --global`  | Android emulator/device via adb.                              |
-| [`lany-per-workspace-env`](#lany-per-workspace-env) | `npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-per-workspace-env --global` | Per-workspace environment recipes (`lany.yaml`).              |
-| [`lany-plugin-authoring`](#lany-plugin-authoring)   | `npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-plugin-authoring --global`  | Build, debug and publish Lany plugins.                        |
+| Skill                                               | Install                                                                                                      | Use it for                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| [`lany-cli`](#lany-cli)                             | `npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-cli --global`               | Worktrees, terminals, files, automations, embedded browser.   |
+| [`orchestration`](#orchestration)                   | `npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill orchestration --global`          | Multi-agent Runs, tasks, supervised workers, messages, gates. |
+| [`lany-computer-use`](#lany-computer-use)           | `npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-computer-use --global`      | Desktop apps via accessibility trees and safe UI actions.     |
+| [`lany-linear`](#lany-linear)                       | `npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-linear --global`            | Linear ticket read/write through `lany linear`.               |
+| [`lany-emulator`](#lany-emulator)                   | `npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-emulator --global`          | iOS Simulator control.                                        |
+| [`lany-emulator-android`](#lany-emulator-android)   | `npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-emulator-android --global`  | Android emulator/device via adb.                              |
+| [`lany-per-workspace-env`](#lany-per-workspace-env) | `npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-per-workspace-env --global` | Per-workspace environment recipes (`lany.yaml`).              |
+| [`lany-plugin-authoring`](#lany-plugin-authoring)   | `npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-plugin-authoring --global`  | Build, debug and publish Lany plugins.                        |
 
 ## Hybrid stubs vs the live guide
 
@@ -104,7 +104,7 @@ lany skills share --skill frontend --skill testing --bundle-name "Team Toolkit" 
 ## lany-cli
 
 ```bash
-npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-cli --global
+npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-cli --global
 ```
 
 After install, load the version-matched command guide with `lany skills get lany-cli`. See [Lany CLI](/docs/cli/overview).
@@ -112,7 +112,7 @@ After install, load the version-matched command guide with `lany skills get lany
 ## orchestration
 
 ```bash
-npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill orchestration --global
+npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill orchestration --global
 ```
 
 Use this when an agent should coordinate other agents through Runs, tasks, supervised workers, and decision gates. See [Orchestration](/docs/cli/orchestration). Always load `lany skills get orchestration --full` before mutating orchestration state — the legacy `orchestration run` command is retired.
@@ -122,7 +122,7 @@ Use this when an agent should coordinate other agents through Runs, tasks, super
 ## lany-computer-use
 
 ```bash
-npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-computer-use --global
+npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-computer-use --global
 ```
 
 Use this when an agent needs to inspect and operate local desktop app windows. See [Computer use](/docs/cli/computer-use).
@@ -130,7 +130,7 @@ Use this when an agent needs to inspect and operate local desktop app windows. S
 ## lany-linear
 
 ```bash
-npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-linear --global
+npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-linear --global
 ```
 
 Agents should load `lany skills get lany-linear` before mutating tickets. Covers `issue --full`, `save-issue`, `list-issues`, relations, completion attach+comment flow, and untrusted-ticket rules. Existing `linear-tickets` installs still resolve. See [CLI reference → Linear](/docs/cli/reference#linear).
@@ -138,7 +138,7 @@ Agents should load `lany skills get lany-linear` before mutating tickets. Covers
 ## lany-emulator
 
 ```bash
-npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-emulator --global
+npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-emulator --global
 ```
 
 Use this when an agent should control an iOS Simulator from inside Lany through `lany emulator` commands.
@@ -146,7 +146,7 @@ Use this when an agent should control an iOS Simulator from inside Lany through 
 ## lany-emulator-android
 
 ```bash
-npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-emulator-android --global
+npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-emulator-android --global
 ```
 
 Use for adb-connected Android AVDs/devices: list/boot, tap/swipe/type, hardware buttons, install/launch, permissions, accessibility tree, logcat. Load details with `lany skills get lany-emulator-android`.
@@ -154,7 +154,7 @@ Use for adb-connected Android AVDs/devices: list/boot, tap/swipe/type, hardware 
 ## lany-per-workspace-env
 
 ```bash
-npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-per-workspace-env --global
+npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-per-workspace-env --global
 ```
 
 Use when setting up or debugging per-workspace environment recipes in `lany.yaml`. See [Ways to run Lany](/docs/ways-to-run#4-cloud-vms-per-workspace-environments).
@@ -164,7 +164,7 @@ Use when setting up or debugging per-workspace environment recipes in `lany.yaml
 For a hands-on example, [build a theme and publish it in a custom catalog](/docs/plugins/publish).
 
 ```bash
-npx skills add https://github.com/LanyXiaosheng/lany-multi-agent-desktop --skill lany-plugin-authoring --global
+npx skills add https://github.com/LanyXiaosheng/lany-agent-desktop --skill lany-plugin-authoring --global
 ```
 
 Use when an agent should make, debug, test or publish an Lany plugin: themes, syntaxes, custom editors, TSX components panels and worker commands. Load it with `lany skills get lany-plugin-authoring`; its references (components, host API, events, manifest fields, CLI) are generated from the running Lany.

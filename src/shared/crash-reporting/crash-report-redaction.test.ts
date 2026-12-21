@@ -55,9 +55,9 @@ it.each([
   {
     name: 'lookalike hosts and https URLs',
     input:
-      'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a, https://example.com//wsl.localhost/x and https://github.com/LanyXiaosheng/lany-multi-agent-desktop',
+      'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a, https://example.com//wsl.localhost/x and https://github.com/LanyXiaosheng/lany-agent-desktop',
     expected:
-      'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a, https://example.com//wsl.localhost/x and https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
+      'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a, https://example.com//wsl.localhost/x and https://github.com/LanyXiaosheng/lany-agent-desktop'
   }
 ])('redacts forward-slash WSL paths in crash reports: $name', ({ input, expected }) => {
   const once = sanitizeCrashReportString(input)

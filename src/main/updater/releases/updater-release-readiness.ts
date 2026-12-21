@@ -15,7 +15,7 @@ import { raceWithAbort } from './updater-release-delay'
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
 
 const RELEASES_DOWNLOAD_BASE =
-  'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/download'
+  'https://github.com/LanyXiaosheng/lany-agent-desktop/releases/download'
 export const FETCH_TIMEOUT_MS = 5000
 
 export function getReleaseDownloadUrl(tag: string): string {
@@ -151,7 +151,7 @@ async function getReleaseAssetReadiness(
     forceManualRedirect ||
     (process.platform === 'win32' &&
       (isRelativeAsset ||
-        /^https:\/\/github\.com\/LanyXiaosheng\/lany-multi-agent-desktop\/releases\/download\//i.test(
+        /^https:\/\/github\.com\/LanyXiaosheng\/lany-agent-desktop\/releases\/download\//i.test(
           assetName
         )))
   const assetUrl = isRelativeAsset

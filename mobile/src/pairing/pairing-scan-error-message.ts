@@ -13,7 +13,7 @@ function isLanyInstallUrl(data: string): boolean {
       case 'https://testflight.apple.com':
         return path === '/join/YjeGMQBA'
       case 'https://github.com':
-        return /^\/LanyXiaosheng\/lany-multi-agent-desktop\/releases\/download\/mobile-android-v[^/]+\/app-release\.apk$/.test(
+        return /^\/LanyXiaosheng\/lany-agent-desktop\/releases\/download\/mobile-android-v[^/]+\/app-release\.apk$/.test(
           path
         )
       default:

@@ -11,7 +11,7 @@ describe('isPathTitle', () => {
   })
 
   it('keeps the head of page titles that merely contain a slash', () => {
-    expect(isPathTitle('Pull Request #66393 · LanyXiaosheng/lany-multi-agent-desktop')).toBe(false)
+    expect(isPathTitle('Pull Request #66393 · LanyXiaosheng/lany-agent-desktop')).toBe(false)
     expect(isPathTitle('lany')).toBe(false)
   })
 })

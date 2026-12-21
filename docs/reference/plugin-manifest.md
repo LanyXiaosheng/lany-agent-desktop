@@ -4,7 +4,7 @@
 
 The lany-plugin.json file at the root of a Lany Agent plugin (manifest format 2).
 
-Add `"$schema": "https://raw.githubusercontent.com/LanyXiaosheng/lany-multi-agent-desktop/main/docs/schemas/plugins/lany-plugin.v2.schema.json"` to `lany-plugin.json` for completion and inline errors in your editor.
+Add `"$schema": "https://raw.githubusercontent.com/LanyXiaosheng/lany-agent-desktop/main/docs/schemas/plugins/lany-plugin.v2.schema.json"` to `lany-plugin.json` for completion and inline errors in your editor.
 `Since` is the first Lany Agent release that reads the field; raise `engines.lany` when you use a newer one.
 
 ## Fields

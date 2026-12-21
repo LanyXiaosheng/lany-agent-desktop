@@ -6,8 +6,8 @@ import { BOT_ITEM_LINK_ROWS, botItemLinkPage, botItemLinkRows } from './bot-item
 import { botItemLinkChipOrder } from './bot-item-link-order'
 
 const others: BotItemLinkView[] = [
-  { kind: 'pr', ref: 'LanyXiaosheng/lany-multi-agent-desktop#48061', pr: null },
-  { kind: 'url', ref: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues/52000' },
+  { kind: 'pr', ref: 'LanyXiaosheng/lany-agent-desktop#48061', pr: null },
+  { kind: 'url', ref: 'https://github.com/LanyXiaosheng/lany-agent-desktop/issues/52000' },
   { kind: 'url', ref: 'https://acme.slack.com/archives/C1/p1700000000000100' },
   {
     kind: 'dispatch',
@@ -33,13 +33,13 @@ const ended = Array.from({ length: 18 }, (_, i): BotItemLinkView => ({
 const live: BotItemLinkView = {
   kind: 'automation',
   ref: 'live',
-  name: 'PR LanyXiaosheng/lany-multi-agent-desktop#48061',
+  name: 'PR LanyXiaosheng/lany-agent-desktop#48061',
   active: true,
   on: [
     {
       source: 'github',
       event: 'ci_finished',
-      subject: 'LanyXiaosheng/lany-multi-agent-desktop#48061'
+      subject: 'LanyXiaosheng/lany-agent-desktop#48061'
     }
   ]
 }
@@ -53,12 +53,12 @@ describe('automation link rows', () => {
         kind: 'automation',
         key: 'automation:live',
         ref: 'live',
-        name: 'PR LanyXiaosheng/lany-multi-agent-desktop#48061',
+        name: 'PR LanyXiaosheng/lany-agent-desktop#48061',
         on: [
           {
             source: 'github',
             event: 'ci_finished',
-            subject: 'LanyXiaosheng/lany-multi-agent-desktop#48061'
+            subject: 'LanyXiaosheng/lany-agent-desktop#48061'
           }
         ]
       }
@@ -70,10 +70,10 @@ describe('automation link rows', () => {
     // An older host sends no triggers: the stored name, as before.
     expect(
       itemAutomationRowLabel(
-        { name: 'PR LanyXiaosheng/lany-multi-agent-desktop#48061' },
+        { name: 'PR LanyXiaosheng/lany-agent-desktop#48061' },
         englishTranslate
       )
-    ).toBe('PR LanyXiaosheng/lany-multi-agent-desktop#48061')
+    ).toBe('PR LanyXiaosheng/lany-agent-desktop#48061')
     expect(botItemLinkChipOrder(botItemLinkPage(links, BOT_ITEM_LINK_ROWS).rows)).toHaveLength(
       others.length + 1
     )
@@ -86,8 +86,8 @@ describe('automation link rows', () => {
     )
     expect(rows.map((row) => [row.kind, row.key])).toEqual([
       ['worker', 'dispatch:ctx_1'],
-      ['github', 'url:https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues/52000'],
-      ['github', 'pr:lanyxiaosheng/lany-multi-agent-desktop#48061'],
+      ['github', 'url:https://github.com/LanyXiaosheng/lany-agent-desktop/issues/52000'],
+      ['github', 'pr:lanyxiaosheng/lany-agent-desktop#48061'],
       ['web', 'url:https://acme.slack.com/archives/C1/p1700000000000100']
     ])
     expect(rows).toEqual(botItemLinkRows(others))

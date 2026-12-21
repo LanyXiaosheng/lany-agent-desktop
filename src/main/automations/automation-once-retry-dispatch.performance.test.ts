@@ -75,7 +75,7 @@ async function createRetryAndScheduledFixture() {
         id: 'ci_finished',
         source: 'github',
         event: 'ci_finished',
-        subject: 'LanyXiaosheng/lany-multi-agent-desktop#62075'
+        subject: 'LanyXiaosheng/lany-agent-desktop#62075'
       }
     ],
     once: { by: eventAt + 2 * HOUR }
@@ -85,7 +85,7 @@ async function createRetryAndScheduledFixture() {
     source: 'github',
     event: 'ci_finished',
     key: 'ci-retry-1',
-    subject: 'LanyXiaosheng/lany-multi-agent-desktop#62075',
+    subject: 'LanyXiaosheng/lany-agent-desktop#62075',
     occurredAt: eventAt
   })
   store.updateAutomationRun({

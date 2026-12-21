@@ -230,7 +230,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     if (this.activeUpdateSource === 'release') {
       autoUpdater.setFeedURL(
         getGenericUpdateFeedOptions(
-          'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download'
+          'https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download'
         )
       )
     }

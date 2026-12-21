@@ -4,7 +4,7 @@ import { useAppStoreFieldsWhen } from '@/store/use-app-store-keys'
 import { selectProactiveSurfaceBusy } from '@/store/onboarding/onboarding-settled-gate'
 import type { StarNagMode } from './StarNagCardBody'
 
-const LANY_REPO_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
+const LANY_REPO_URL = 'https://github.com/LanyXiaosheng/lany-agent-desktop'
 
 const LazyStarNagCardBody = lazyWithRetry(
   () => import('./StarNagCardBody').then((module) => ({ default: module.StarNagCardBody })),

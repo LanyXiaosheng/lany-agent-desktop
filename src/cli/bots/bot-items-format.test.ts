@@ -49,12 +49,12 @@ describe('formatBotItemShow', () => {
         actor: { kind: 'lany', why: 'wait' },
         data: {
           id: 'a2',
-          name: 'PR LanyXiaosheng/lany-multi-agent-desktop#48061',
+          name: 'PR LanyXiaosheng/lany-agent-desktop#48061',
           on: [
             {
               source: 'github',
               event: 'ci_finished',
-              subject: 'LanyXiaosheng/lany-multi-agent-desktop#48061'
+              subject: 'LanyXiaosheng/lany-agent-desktop#48061'
             }
           ],
           ending: {

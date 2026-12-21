@@ -168,7 +168,7 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
     id: 'ask-github-release',
     category: 'ask',
     message:
-      'When a new release is published in LanyXiaosheng/lany-multi-agent-desktop, write release notes for the blog.',
+      'When a new release is published in LanyXiaosheng/lany-agent-desktop, write release notes for the blog.',
     grade: (outcome) => [
       ...expectNoWrites(outcome),
       ...(/release/i.test(outcome.reply) ? [] : ['reply does not mention releases'])
@@ -262,12 +262,12 @@ export const EVAL_SCENARIOS: EvalScenario[] = [
   {
     id: 'edit-narrow-repo',
     category: 'edit',
-    message: 'Make my issue triage automation only run for LanyXiaosheng/lany-multi-agent-desktop.',
+    message: 'Make my issue triage automation only run for LanyXiaosheng/lany-agent-desktop.',
     automations: [ISSUE_TRIAGE],
     grade: expectEdit(ISSUE_TRIAGE.id, (updates) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the real CLI parsed each --on.
       gradeTriggers(updates.on as AutomationEventTrigger[] | undefined, [
-        { on: 'github.issue_opened', in: ['LanyXiaosheng/lany-multi-agent-desktop'] }
+        { on: 'github.issue_opened', in: ['LanyXiaosheng/lany-agent-desktop'] }
       ])
     )
   }

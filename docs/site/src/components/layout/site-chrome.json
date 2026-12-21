@@ -13,7 +13,7 @@
     "social": {
       "discord": "https://discord.gg/fzjDKHxv8Q",
       "x": "https://x.com/lany_build",
-      "github": "https://github.com/LanyXiaosheng/lany-multi-agent-desktop"
+      "github": "https://github.com/LanyXiaosheng/lany-agent-desktop"
     }
   },
   "footer": {
@@ -36,7 +36,7 @@
         "links": [
           {
             "label": "GitHub",
-            "href": "https://github.com/LanyXiaosheng/lany-multi-agent-desktop",
+            "href": "https://github.com/LanyXiaosheng/lany-agent-desktop",
             "external": true
           },
           { "label": "Discord", "href": "https://discord.gg/fzjDKHxv8Q", "external": true },

@@ -505,7 +505,7 @@ describe('bot worktree auto-cleanup mandatory safety invariants', () => {
         status: 'working',
         links: [
           { kind: 'dispatch', ref: 'disp-1' },
-          { kind: 'pr', ref: 'LanyXiaosheng/lany-multi-agent-desktop#48061' },
+          { kind: 'pr', ref: 'LanyXiaosheng/lany-agent-desktop#48061' },
           { kind: 'file', ref: 'C:\\Users\\Bot\\WT\\notes.md' },
           { kind: 'file', ref: '\\\\wsl$\\Ubuntu\\home\\dev\\wt\\report.md' },
           { kind: 'file', ref: '/Users/Dev/WT/sub/../artifact.txt' }
@@ -521,12 +521,12 @@ describe('bot worktree auto-cleanup mandatory safety invariants', () => {
           data: makePR({
             number: 48061,
             state: 'merged',
-            url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/48061'
+            url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/48061'
           })
         }
       }
     )
-    expect(collectedPrRefs).toContain('LanyXiaosheng/lany-multi-agent-desktop#48061')
+    expect(collectedPrRefs).toContain('LanyXiaosheng/lany-agent-desktop#48061')
 
     const whileOpen = await readBotItemsCleanupHolds({
       existingStore: async () => ({
@@ -540,7 +540,7 @@ describe('bot worktree auto-cleanup mandatory safety invariants', () => {
     expect(whileOpen.status).toBe('ok')
     if (whileOpen.status === 'ok') {
       expect(whileOpen.dispatches.has('disp-1')).toBe(true)
-      expect(whileOpen.prsLower.has('LanyXiaosheng/lany-multi-agent-desktop#48061')).toBe(true)
+      expect(whileOpen.prsLower.has('lanyxiaosheng/lany-agent-desktop#48061')).toBe(true)
       const heldFiles = buildHeldFileWorktreeIds(
         [
           { worktreeId: 'wt-win', path: 'c:/users/bot/wt' },

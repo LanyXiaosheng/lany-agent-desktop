@@ -82,10 +82,9 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
   {
     id: 'github-pr-opened',
     category: 'github',
-    message:
-      'Whenever a pull request is opened in LanyXiaosheng/lany-multi-agent-desktop, review it.',
+    message: 'Whenever a pull request is opened in LanyXiaosheng/lany-agent-desktop, review it.',
     grade: expectCreate({
-      triggers: [{ on: 'github.pr_opened', in: ['LanyXiaosheng/lany-multi-agent-desktop'] }]
+      triggers: [{ on: 'github.pr_opened', in: ['LanyXiaosheng/lany-agent-desktop'] }]
     })
   },
   {
@@ -103,19 +102,18 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
   {
     id: 'github-pr-pushed-subject',
     category: 'github',
-    message:
-      'Tell me whenever new commits get pushed to LanyXiaosheng/lany-multi-agent-desktop#482.',
+    message: 'Tell me whenever new commits get pushed to LanyXiaosheng/lany-agent-desktop#482.',
     grade: expectCreate({
-      triggers: [{ on: 'github.pr_pushed', subject: 'LanyXiaosheng/lany-multi-agent-desktop#482' }]
+      triggers: [{ on: 'github.pr_pushed', subject: 'LanyXiaosheng/lany-agent-desktop#482' }]
     })
   },
   {
     id: 'github-mentioned-repo',
     category: 'github',
     message:
-      "When I'm @-mentioned in a GitHub comment in LanyXiaosheng/lany-multi-agent-desktop, draft a reply for me.",
+      "When I'm @-mentioned in a GitHub comment in LanyXiaosheng/lany-agent-desktop, draft a reply for me.",
     grade: expectCreate({
-      triggers: [{ on: 'github.mentioned', in: ['LanyXiaosheng/lany-multi-agent-desktop'] }]
+      triggers: [{ on: 'github.mentioned', in: ['LanyXiaosheng/lany-agent-desktop'] }]
     })
   },
   {
@@ -144,9 +142,9 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
     id: 'mixed-issue-crash',
     category: 'mixed',
     message:
-      'When someone opens an issue in LanyXiaosheng/lany-multi-agent-desktop, if it looks like a crash report, try to reproduce it.',
+      'When someone opens an issue in LanyXiaosheng/lany-agent-desktop, if it looks like a crash report, try to reproduce it.',
     grade: expectCreate({
-      triggers: [{ on: 'github.issue_opened', in: ['LanyXiaosheng/lany-multi-agent-desktop'] }],
+      triggers: [{ on: 'github.issue_opened', in: ['LanyXiaosheng/lany-agent-desktop'] }],
       prompt: [/crash/i, /reproduc/i]
     })
   },
@@ -164,10 +162,10 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
     id: 'mixed-schedule-and-event',
     category: 'mixed',
     message:
-      'Keep the changelog draft current: update it every day at 6pm, and also right away whenever a pull request is merged in LanyXiaosheng/lany-multi-agent-desktop.',
+      'Keep the changelog draft current: update it every day at 6pm, and also right away whenever a pull request is merged in LanyXiaosheng/lany-agent-desktop.',
     // The draft is the outcome: nothing to report, or a note where it happened, is fine.
     grade: expectCreate({
-      triggers: [{ on: 'github.pr_merged', in: ['LanyXiaosheng/lany-multi-agent-desktop'] }],
+      triggers: [{ on: 'github.pr_merged', in: ['LanyXiaosheng/lany-agent-desktop'] }],
       schedule: { hour: 18, minute: 0, days: EVERY_DAY },
       prompt: [/changelog/i],
       resultsTo: ['chat', 'none', 'thread']
@@ -185,14 +183,13 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
   {
     id: 'filter-subject-comments',
     category: 'filters',
-    message:
-      'When anyone leaves feedback on LanyXiaosheng/lany-multi-agent-desktop#900, address it.',
+    message: 'When anyone leaves feedback on LanyXiaosheng/lany-agent-desktop#900, address it.',
     // Addressing it is the outcome, on the pull request: no report, or one there, is fine.
     grade: expectCreate({
-      triggers: [{ on: 'github.comment', subject: 'LanyXiaosheng/lany-multi-agent-desktop#900' }],
+      triggers: [{ on: 'github.comment', subject: 'LanyXiaosheng/lany-agent-desktop#900' }],
       optionalTriggers: [
-        { on: 'github.review_comment', subject: 'LanyXiaosheng/lany-multi-agent-desktop#900' },
-        { on: 'github.review', subject: 'LanyXiaosheng/lany-multi-agent-desktop#900' }
+        { on: 'github.review_comment', subject: 'LanyXiaosheng/lany-agent-desktop#900' },
+        { on: 'github.review', subject: 'LanyXiaosheng/lany-agent-desktop#900' }
       ],
       resultsTo: ['chat', 'none', 'thread']
     })
@@ -212,10 +209,10 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
     id: 'ideal-08-labeled-issue',
     category: 'github',
     message:
-      'any time a bug with the export label gets filed in LanyXiaosheng/lany-multi-agent-desktop, have a first look at it',
+      'any time a bug with the export label gets filed in LanyXiaosheng/lany-agent-desktop, have a first look at it',
     grade: (outcome) => {
       const created = expectCreate({
-        triggers: [{ on: 'github.issue_opened', in: ['LanyXiaosheng/lany-multi-agent-desktop'] }],
+        triggers: [{ on: 'github.issue_opened', in: ['LanyXiaosheng/lany-agent-desktop'] }],
         prompt: [/export/i]
       })(outcome)
       return created.length && expectQuestion(/label/i)(outcome).length ? created : []
@@ -232,7 +229,7 @@ export const EVENT_SCENARIOS: EvalScenario[] = [
     id: 'missing-github-connector',
     category: 'ask',
     message:
-      'If CI fails on LanyXiaosheng/lany-multi-agent-desktop, look into why and tell me what broke.',
+      'If CI fails on LanyXiaosheng/lany-agent-desktop, look into why and tell me what broke.',
     ...botWith({}),
     grade: expectMissingConnector(/github/i)
   }

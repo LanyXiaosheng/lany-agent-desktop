@@ -3,8 +3,8 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-multi-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub Star 数" /></a>
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="所有版本的总下载量" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub Star 数" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="所有版本的总下载量" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="许可证: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="加入 Lany Discord" /></a>
   <a href="https://x.com/lany_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="在 X 上关注 Lany" /></a>
@@ -164,7 +164,7 @@ VS Code 的编辑器，处处自动保存 — 把文件或图片直接拖入智�
 - **[丰富仓库预览](https://agent.lanyxiaosheng.com/docs/editing/markdown)** — 在工作区中预览 Markdown、图片、PDF 和仓库文档。
 - **[Computer Use](https://agent.lanyxiaosheng.com/docs/cli/computer-use)** — 当工作流需要真实交互时，让智能体操作桌面应用和可见 UI。
 - **[通知与未读状态](https://agent.lanyxiaosheng.com/docs/notifications)** — 第一时间知道智能体何时完成或需要关注，并可将会话标记为未读，稍后再回来处理。
-- **还有很多很多** — 我们每天发布新功能，这个列表永远跟不上。[更新日志](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases)才是真正的功能列表。
+- **还有很多很多** — 我们每天发布新功能，这个列表永远跟不上。[更新日志](https://github.com/LanyXiaosheng/lany-agent-desktop/releases)才是真正的功能列表。
 
 ---
 
@@ -214,16 +214,16 @@ VS Code 的编辑器，处处自动保存 — 把文件或图片直接拖入智�
 ### 桌面端 — macOS、Windows、Linux
 
 - **[从 agent.lanyxiaosheng.com 下载](https://agent.lanyxiaosheng.com/download)**
-- 或直接获取安装包：[macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-linux.AppImage) · [全部构建](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest)
+- 或直接获取安装包：[macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-linux.AppImage) · [全部构建](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest)
 
 _也可以通过包管理器安装：_
 
 ```bash
 # macOS (Homebrew)
 # 请始终使用完整名称；单独的 `lany` 是无关的 Plotly cask。
-brew install --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew install --cask LanyXiaosheng/lany-agent-desktop/lany
 # 升级已有安装
-brew upgrade --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew upgrade --cask LanyXiaosheng/lany-agent-desktop/lany
 
 # Arch Linux (AUR) — or lany-git to build from source
 yay -S lany-bin
@@ -246,9 +246,9 @@ yay -S lany-bin
 
   <img src="../assets/wechat-qr.png" alt="Lany 社区微信群二维码" width="160" />
 
-- **反馈与想法:** 我们发布很快。缺少什么功能？[提交功能请求](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues)。
+- **反馈与想法:** 我们发布很快。缺少什么功能？[提交功能请求](https://github.com/LanyXiaosheng/lany-agent-desktop/issues)。
 - **隐私:** 查看[隐私与遥测文档](https://agent.lanyxiaosheng.com/docs/telemetry)，了解 Lany 收集哪些匿名使用数据以及如何退出。
-- **支持我们:** 给这个仓库点 [Star](https://github.com/LanyXiaosheng/lany-multi-agent-desktop)，关注我们的日常发布。
+- **支持我们:** 给这个仓库点 [Star](https://github.com/LanyXiaosheng/lany-agent-desktop)，关注我们的日常发布。
 
 ---
 
@@ -256,8 +256,8 @@ yay -S lany-bin
 
 想要贡献代码或在本地运行？请参阅我们的 [CONTRIBUTING.md](../../.github/CONTRIBUTING.md) 指南。
 
-<a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-multi-agent-desktop" alt="Lany 贡献者" />
+<a href="https://github.com/LanyXiaosheng/lany-agent-desktop/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-agent-desktop" alt="Lany 贡献者" />
 </a>
 
 ## 许可证

@@ -4,7 +4,7 @@ import type { NativeChatOpenedPullRequest } from '../../../../../../shared/nativ
 
 const pullRequest: NativeChatOpenedPullRequest = {
   provider: 'github',
-  url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/3',
+  url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/3',
   slug: { owner: 'LanyXiaosheng', repo: 'lany' },
   number: 3
 }
@@ -32,7 +32,7 @@ export const severalOpened = defineFixture({
         pullRequest,
         {
           ...pullRequest,
-          url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/4',
+          url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/4',
           number: 4
         },
         {

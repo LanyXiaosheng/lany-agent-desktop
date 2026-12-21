@@ -322,7 +322,7 @@ describe('resolveRemoteServerReleaseTarget', () => {
                 'redirect',
                 302,
                 'HEAD',
-                `https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/tag/${tag}`
+                `https://github.com/LanyXiaosheng/lany-agent-desktop/releases/tag/${tag}`
               )
             })
           }
@@ -403,7 +403,7 @@ describe('resolveRemoteServerReleaseTarget', () => {
   it('returns unavailable when REST history fails under a floor or unsettled delay instead of not-available', async () => {
     const atomFeed = (tag: string, updatedIso: string) =>
       new Response(
-        `<feed><entry><link href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/tag/${tag}"/><updated>${updatedIso}</updated></entry></feed>`,
+        `<feed><entry><link href="https://github.com/LanyXiaosheng/lany-agent-desktop/releases/tag/${tag}"/><updated>${updatedIso}</updated></entry></feed>`,
         { status: 200 }
       )
     const stubRest503 = (tag: string, updatedIso: string): void => {

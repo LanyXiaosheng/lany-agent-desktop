@@ -105,4 +105,4 @@ P3 shares the tracked source of new Lany worktrees. It requires independent writ
 Git indexes, and matching checkout settings, and has more compatibility risk than P2's
 immutable test source. The APFS experiment demonstrated substantial storage savings but
 variable creation time and stays out of this change. Its code, measurements, and design notes
-are preserved on `nwparker/tracked-source-sharing-experiment`; [the draft PR is closed](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/27618).
+are preserved on `nwparker/tracked-source-sharing-experiment`; [the draft PR is closed](https://github.com/LanyXiaosheng/lany-agent-desktop/pull/27618).

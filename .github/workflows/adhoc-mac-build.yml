@@ -7,7 +7,7 @@ on:
     inputs:
       ref:
         # Default empty ref to the dispatch picker; prefer main’s workflow plus explicit branch input to build old branches with current YAML.
-        description: 'Branch, tag, or SHA to build — must live in LanyXiaosheng/lany-multi-agent-desktop; PR refs are refused (default: the branch selected above)'
+        description: 'Branch, tag, or SHA to build — must live in LanyXiaosheng/lany-agent-desktop; PR refs are refused (default: the branch selected above)'
         required: false
         default: ''
         type: string
@@ -34,7 +34,7 @@ env:
 jobs:
   # Resolve once before source execution so concurrent pushes cannot mix slot/template/desktop commits.
   resolve-ref:
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           case "$REQUESTED_REF" in
             refs/pull/*|pull/*)
-              echo "::error::Refusing to build PR ref '$REQUESTED_REF': this workflow signs with release credentials, so it only builds branches, tags, or commits of LanyXiaosheng/lany-multi-agent-desktop. Push the code to a branch of this repo instead."
+              echo "::error::Refusing to build PR ref '$REQUESTED_REF': this workflow signs with release credentials, so it only builds branches, tags, or commits of LanyXiaosheng/lany-agent-desktop. Push the code to a branch of this repo instead."
               exit 1
               ;;
           esac
@@ -80,12 +80,12 @@ jobs:
             sha=""
           done
           if [[ -z "$sha" ]]; then
-            echo "::error::'$REQUESTED_REF' does not resolve to a branch, tag, or commit of LanyXiaosheng/lany-multi-agent-desktop."
+            echo "::error::'$REQUESTED_REF' does not resolve to a branch, tag, or commit of LanyXiaosheng/lany-agent-desktop."
             exit 1
           fi
           # Lazy-fetchable SHAs can be PR-only; require reachability from a trusted branch/tag, not local object presence.
           if [[ -z "$(git -C "$scratch" for-each-ref --count=1 --format='%(refname)' --contains "$sha" refs/heads refs/tags)" ]]; then
-            echo "::error::Commit $REQUESTED_REF is not reachable from any branch or tag of LanyXiaosheng/lany-multi-agent-desktop; refusing to build it with release credentials."
+            echo "::error::Commit $REQUESTED_REF is not reachable from any branch or tag of LanyXiaosheng/lany-agent-desktop; refusing to build it with release credentials."
             exit 1
           fi
           echo "Vetted $REQUESTED_REF -> $sha"
@@ -193,7 +193,7 @@ jobs:
   prepare-adhoc-mac-release:
     needs: [resolve-ref, lanyd-template-support, release-javascript]
     if: >-
-      !cancelled() && github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' &&
+      !cancelled() && github.repository == 'LanyXiaosheng/lany-agent-desktop' &&
       needs.lanyd-template-support.result == 'success' &&
       needs.release-javascript.result == 'success'
     environment: adhoc-mac-build
@@ -235,7 +235,7 @@ jobs:
             --draft \
             --notes "Adhoc macOS, Windows, and Linux dev build of \`$REF\` at commit \`$short_sha\`.
 
-          Built from [\`LanyXiaosheng/lany-multi-agent-desktop@$short_sha\`](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/commit/$SHA), cut by @$ACTOR.
+          Built from [\`LanyXiaosheng/lany-agent-desktop@$short_sha\`](https://github.com/LanyXiaosheng/lany-agent-desktop/commit/$SHA), cut by @$ACTOR.
 
           **Unlanded and unvetted.** This is somebody's branch, not main. No tests
           ran. The macOS build is signed and notarized like a release, so it installs
@@ -260,7 +260,7 @@ jobs:
       ]
     # Start after template qualification: overlapping ~2.5 min of preparation left both Macs idle ~7 min.
     if: >-
-      !cancelled() && github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' &&
+      !cancelled() && github.repository == 'LanyXiaosheng/lany-agent-desktop' &&
       needs.lanyd-template-support.result == 'success' &&
       (needs.lanyd-template.result == 'success' || needs.lanyd-template-support.outputs.ships != 'true') &&
       needs.release-javascript.result == 'success' &&
@@ -673,7 +673,7 @@ jobs:
   build-adhoc-win:
     needs: [resolve-ref, lanyd-template-support, release-javascript]
     if: >-
-      !cancelled() && github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' &&
+      !cancelled() && github.repository == 'LanyXiaosheng/lany-agent-desktop' &&
       needs.lanyd-template-support.result == 'success' &&
       needs.release-javascript.result == 'success'
     permissions:
@@ -710,7 +710,7 @@ jobs:
   build-adhoc-linux:
     needs: [resolve-ref, lanyd-template-support, release-javascript]
     if: >-
-      !cancelled() && github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' &&
+      !cancelled() && github.repository == 'LanyXiaosheng/lany-agent-desktop' &&
       needs.lanyd-template-support.result == 'success' &&
       needs.release-javascript.result == 'success'
     permissions:

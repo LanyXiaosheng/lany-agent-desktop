@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   windows:
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
     runs-on: windows-2022
     timeout-minutes: 90
     env:

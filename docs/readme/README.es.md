@@ -3,8 +3,8 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-multi-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Estrellas en GitHub" /></a>
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="Descargas totales en todas las versiones" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Estrellas en GitHub" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="Descargas totales en todas las versiones" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Licencia: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Únete al Discord de Lany" /></a>
   <a href="https://x.com/lany_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Sigue a Lany en X" /></a>
@@ -164,7 +164,7 @@ Los agentes también manejan Lany — automatiza cualquier flujo de trabajo con 
 - **[Previews ricos del repo](https://agent.lanyxiaosheng.com/docs/editing/markdown)** — Previsualiza Markdown, imágenes, PDFs y documentos del repo en el workspace.
 - **[Computer Use](https://agent.lanyxiaosheng.com/docs/cli/computer-use)** — Deja que los agentes manejen apps de escritorio y UI visible cuando un flujo de trabajo necesita interacción real.
 - **[Notificaciones y estado de no leído](https://agent.lanyxiaosheng.com/docs/notifications)** — Entérate cuando un agente termine o necesite tu atención, y marca hilos como no leídos para retomarlos después.
-- **Y muchas, muchas más** — lanzamos a diario, así que esta lista siempre va atrasada. El [changelog](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases) es la verdadera lista de funciones.
+- **Y muchas, muchas más** — lanzamos a diario, así que esta lista siempre va atrasada. El [changelog](https://github.com/LanyXiaosheng/lany-agent-desktop/releases) es la verdadera lista de funciones.
 
 ---
 
@@ -214,16 +214,16 @@ Funciona con **cualquier agente CLI** — si corre en una terminal, corre en Lan
 ### Escritorio — macOS, Windows, Linux
 
 - **[Descarga desde agent.lanyxiaosheng.com](https://agent.lanyxiaosheng.com/download)**
-- O descarga un build directamente: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-linux.AppImage) · [Todos los builds](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest)
+- O descarga un build directamente: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-linux.AppImage) · [Todos los builds](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest)
 
 _O mediante un gestor de paquetes:_
 
 ```bash
 # macOS (Homebrew)
 # Usa siempre el nombre completo; `lany` a secas es un cask de Plotly no relacionado.
-brew install --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew install --cask LanyXiaosheng/lany-agent-desktop/lany
 # Actualizar una instalación existente
-brew upgrade --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew upgrade --cask LanyXiaosheng/lany-agent-desktop/lany
 
 # Arch Linux (AUR) — or lany-git to build from source
 yay -S lany-bin
@@ -242,9 +242,9 @@ Vincúlala con tu app de escritorio para supervisar y dirigir a tus agentes desd
 
 - **Discord:** Únete a la comunidad en **[Discord](https://discord.gg/fzjDKHxv8Q)**.
 - **Twitter / X:** Sigue a **[@lany_build](https://x.com/lany_build)** para novedades y anuncios.
-- **Feedback e ideas:** Lanzamos rápido. ¿Te falta algo? [Pide una nueva feature](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues).
+- **Feedback e ideas:** Lanzamos rápido. ¿Te falta algo? [Pide una nueva feature](https://github.com/LanyXiaosheng/lany-agent-desktop/issues).
 - **Privacidad:** Consulta la [documentación de privacidad y telemetría](https://agent.lanyxiaosheng.com/docs/telemetry) para saber qué datos anónimos de uso recopila Lany y cómo desactivar su envío.
-- **Muéstranos tu apoyo:** Dale una [estrella](https://github.com/LanyXiaosheng/lany-multi-agent-desktop) a este repo para seguir nuestros lanzamientos diarios.
+- **Muéstranos tu apoyo:** Dale una [estrella](https://github.com/LanyXiaosheng/lany-agent-desktop) a este repo para seguir nuestros lanzamientos diarios.
 
 ---
 
@@ -252,8 +252,8 @@ Vincúlala con tu app de escritorio para supervisar y dirigir a tus agentes desd
 
 ¿Quieres contribuir o ejecutar Lany localmente? Consulta nuestra guía [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
 
-<a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-multi-agent-desktop" alt="Contribuidores de Lany" />
+<a href="https://github.com/LanyXiaosheng/lany-agent-desktop/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-agent-desktop" alt="Contribuidores de Lany" />
 </a>
 
 ## Licencia

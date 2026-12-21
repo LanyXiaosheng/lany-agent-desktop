@@ -68,7 +68,7 @@ env:
 
 jobs:
   preflight:
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' && github.ref == 'refs/heads/main'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
@@ -117,7 +117,7 @@ jobs:
               echo "::error::release mode requires a stable desktop tag vX.Y.Z (got '$TAG'). RCs are never published as Azure twins."
               exit 1
             fi
-            RELEASE_JSON="$(gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/releases/tags/${TAG}")"
+            RELEASE_JSON="$(gh api "repos/LanyXiaosheng/lany-agent-desktop/releases/tags/${TAG}")"
             IS_DRAFT="$(jq -r '.draft' <<<"$RELEASE_JSON")"
             IS_PRE="$(jq -r '.prerelease' <<<"$RELEASE_JSON")"
             if [ "$IS_DRAFT" != "false" ] || [ "$IS_PRE" != "false" ]; then
@@ -125,11 +125,11 @@ jobs:
               exit 1
             fi
 
-            REF_JSON="$(gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/git/ref/tags/${TAG}")"
+            REF_JSON="$(gh api "repos/LanyXiaosheng/lany-agent-desktop/git/ref/tags/${TAG}")"
             OBJ_SHA="$(jq -r '.object.sha' <<<"$REF_JSON")"
             OBJ_TYPE="$(jq -r '.object.type' <<<"$REF_JSON")"
             if [ "$OBJ_TYPE" = "tag" ]; then
-              RESOLVED_SHA="$(gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/git/tags/${OBJ_SHA}" --jq '.object.sha')"
+              RESOLVED_SHA="$(gh api "repos/LanyXiaosheng/lany-agent-desktop/git/tags/${OBJ_SHA}" --jq '.object.sha')"
             else
               RESOLVED_SHA="$OBJ_SHA"
             fi
@@ -176,7 +176,7 @@ jobs:
               exit 1
             fi
 
-            LATEST_TAG="$(gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/releases/latest" --jq '.tag_name')"
+            LATEST_TAG="$(gh api "repos/LanyXiaosheng/lany-agent-desktop/releases/latest" --jq '.tag_name')"
             if [ "$UPDATE_LATEST" = "true" ] && [ "$LATEST_TAG" = "$TAG" ]; then
               SHOULD_UPDATE_LATEST="true"
             fi
@@ -188,18 +188,18 @@ jobs:
             fi
             RESOLVED_SHA="${SOURCE_SHA:-$WORKFLOW_SHA}"
             if ! [[ "$RESOLVED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error::source_sha must be a 40-char lowercase hex SHA in LanyXiaosheng/lany-multi-agent-desktop (got '$RESOLVED_SHA')."
+              echo "::error::source_sha must be a 40-char lowercase hex SHA in LanyXiaosheng/lany-agent-desktop (got '$RESOLVED_SHA')."
               exit 1
             fi
-            gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/commits/${RESOLVED_SHA}" --jq '.sha' >/dev/null
+            gh api "repos/LanyXiaosheng/lany-agent-desktop/commits/${RESOLVED_SHA}" --jq '.sha' >/dev/null
 
-            COMPARE_STATUS="$(gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/compare/${RESOLVED_SHA}...main" --jq '.status')"
+            COMPARE_STATUS="$(gh api "repos/LanyXiaosheng/lany-agent-desktop/compare/${RESOLVED_SHA}...main" --jq '.status')"
             if [ "$COMPARE_STATUS" != "identical" ] && [ "$COMPARE_STATUS" != "ahead" ]; then
               echo "::error::Refusing source_sha ${RESOLVED_SHA}: test mode only builds and signs commits on main (compare status=${COMPARE_STATUS})."
               exit 1
             fi
 
-            BASE_VERSION="$(gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/contents/package.json?ref=${RESOLVED_SHA}" --jq '.content' | base64 -d | jq -r '.version')"
+            BASE_VERSION="$(gh api "repos/LanyXiaosheng/lany-agent-desktop/contents/package.json?ref=${RESOLVED_SHA}" --jq '.content' | base64 -d | jq -r '.version')"
             RESOLVED_VERSION="${BASE_VERSION}+azuretwin.${RUN_ID}"
             echo "Test mode verified (main commit): sha=$RESOLVED_SHA version=$RESOLVED_VERSION"
           else
@@ -215,7 +215,7 @@ jobs:
             local err_file="${out_file}.err"
             rm -f "$out_file" "$status_file" "$err_file"
             local raw
-            if raw="$(gh api -i "repos/LanyXiaosheng/lany-multi-agent-desktop/contents/${file_path}?ref=${RESOLVED_SHA}" 2>"$err_file")"; then
+            if raw="$(gh api -i "repos/LanyXiaosheng/lany-agent-desktop/contents/${file_path}?ref=${RESOLVED_SHA}" 2>"$err_file")"; then
               printf '%s\n' "$raw" | awk 'BEGIN{body=0} /^\r?$/{if(!body){body=1;next}} body{print}' >"$out_file"
               echo "200" >"$status_file"
               return 0
@@ -884,7 +884,7 @@ jobs:
             echo "::error::Invalid digests_sha256 '$DIGESTS_SHA256'."
             exit 1
           fi
-          META="$(gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/actions/artifacts/${BATCH_ARTIFACT_ID}")"
+          META="$(gh api "repos/LanyXiaosheng/lany-agent-desktop/actions/artifacts/${BATCH_ARTIFACT_ID}")"
           ART_RUN_ID="$(jq -r '.workflow_run.id' <<<"$META")"
           ART_EXPIRED="$(jq -r '.expired' <<<"$META")"
           if [ "$ART_RUN_ID" != "$RUN_ID" ] || [ "$ART_EXPIRED" != "false" ]; then
@@ -894,7 +894,7 @@ jobs:
           WORK_DIR="${RUNNER_TEMP}/azure-sign-work"
           rm -rf "$WORK_DIR"
           mkdir -p "$WORK_DIR"
-          gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/actions/artifacts/${BATCH_ARTIFACT_ID}/zip" > "${WORK_DIR}/batch.zip"
+          gh api "repos/LanyXiaosheng/lany-agent-desktop/actions/artifacts/${BATCH_ARTIFACT_ID}/zip" > "${WORK_DIR}/batch.zip"
 
       - name: Extract and verify approved batch digests before Azure signing
         id: prepare-batch
@@ -1405,7 +1405,7 @@ jobs:
             echo "::error::Invalid verified_json_sha256 '$VERIFIED_JSON_SHA256'."
             exit 1
           fi
-          META="$(gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/actions/artifacts/${SIGNED_ARTIFACT_ID}")"
+          META="$(gh api "repos/LanyXiaosheng/lany-agent-desktop/actions/artifacts/${SIGNED_ARTIFACT_ID}")"
           ART_RUN_ID="$(jq -r '.workflow_run.id' <<<"$META")"
           ART_EXPIRED="$(jq -r '.expired' <<<"$META")"
           if [ "$ART_RUN_ID" != "$RUN_ID" ] || [ "$ART_EXPIRED" != "false" ]; then
@@ -1415,7 +1415,7 @@ jobs:
           HANDOFF_DIR="${RUNNER_TEMP}/publish-handoff"
           rm -rf "$HANDOFF_DIR"
           mkdir -p "$HANDOFF_DIR"
-          gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/actions/artifacts/${SIGNED_ARTIFACT_ID}/zip" > "${RUNNER_TEMP}/signed.zip"
+          gh api "repos/LanyXiaosheng/lany-agent-desktop/actions/artifacts/${SIGNED_ARTIFACT_ID}/zip" > "${RUNNER_TEMP}/signed.zip"
           unzip -q "${RUNNER_TEMP}/signed.zip" -d "$HANDOFF_DIR"
 
           ACTUAL_JSON_SHA="$(sha256sum "${HANDOFF_DIR}/verified-installer.json" | awk '{print $1}')"
@@ -1573,7 +1573,7 @@ jobs:
           PROMOTE_NOTE=""
           LATEST_URL=""
           if [ "$MODE" = "release" ] && [ "$UPDATE_LATEST_INPUT" = "true" ] && [ -n "$LATEST_EXE_KEY" ]; then
-            if CURRENT_LATEST_TAG="$(gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/releases/latest" --jq '.tag_name')"; then
+            if CURRENT_LATEST_TAG="$(gh api "repos/LanyXiaosheng/lany-agent-desktop/releases/latest" --jq '.tag_name')"; then
               if [ "$CURRENT_LATEST_TAG" = "$TAG" ]; then
                 PROMOTE_LATEST="true"
                 LATEST_URL="${PUBLIC_BASE}/${LATEST_EXE_KEY}"
@@ -1706,7 +1706,7 @@ jobs:
     if: >-
       always() &&
       !cancelled() &&
-      github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' &&
+      github.repository == 'LanyXiaosheng/lany-agent-desktop' &&
       github.ref == 'refs/heads/main' &&
       inputs.mode == 'release' &&
       !(needs.preflight.result == 'success' && needs.preflight.outputs.already_published == 'true') &&

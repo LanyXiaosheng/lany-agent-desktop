@@ -79,7 +79,7 @@ describe('freeze-windows-legacy-manifests', () => {
     })
 
     expect(expectedUrl).toBe(
-      'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/download/v1.4.310/lany-windows-setup.exe'
+      'https://github.com/LanyXiaosheng/lany-agent-desktop/releases/download/v1.4.310/lany-windows-setup.exe'
     )
     expect(frozen.includes('\r\n')).toBe(true)
 
@@ -94,7 +94,7 @@ describe('freeze-windows-legacy-manifests', () => {
 
     // electron-updater resolves file URLs with new URL(file.url, baseUrl); absolute URL overrides base tag.
     const newerFeedBase = new URL(
-      'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/download/v1.4.320/'
+      'https://github.com/LanyXiaosheng/lany-agent-desktop/releases/download/v1.4.320/'
     )
     expect(new URL(parsed.files[0].url, newerFeedBase).href).toBe(expectedUrl)
     expect(extractManifestAssetNames(frozen)).toEqual(['lany-windows-setup.exe'])
@@ -160,7 +160,7 @@ describe('freeze-windows-legacy-manifests', () => {
         expectedInstaller: 'lany-windows-setup.exe'
       }).url
     ).toBe(
-      'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/download/v1.4.310/lany-windows-setup.exe'
+      'https://github.com/LanyXiaosheng/lany-agent-desktop/releases/download/v1.4.310/lany-windows-setup.exe'
     )
     expect(
       validateFrozenWindowsLegacyManifest(
@@ -171,7 +171,7 @@ describe('freeze-windows-legacy-manifests', () => {
         }
       ).url
     ).toBe(
-      'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/download/v1.4.310/lany-windows-setup-arm64.exe'
+      'https://github.com/LanyXiaosheng/lany-agent-desktop/releases/download/v1.4.310/lany-windows-setup-arm64.exe'
     )
 
     const fetchImpl = async (url) => {
@@ -239,14 +239,14 @@ describe('freeze-windows-legacy-manifests', () => {
   })
 
   it('rejects non-canonical release repos and verifies the bridge client source ref', () => {
-    expect(CANONICAL_RELEASE_REPO).toBe('LanyXiaosheng/lany-multi-agent-desktop')
+    expect(CANONICAL_RELEASE_REPO).toBe('LanyXiaosheng/lany-agent-desktop')
     expect(() =>
       buildFrozenWindowsInstallerUrl({
         repo: 'LanyXiaosheng/lany-private',
         bridgeTag: 'v1.4.310',
         installerName: 'lany-windows-setup.exe'
       })
-    ).toThrow(/LanyXiaosheng\/lany-multi-agent-desktop/)
+    ).toThrow(/LanyXiaosheng\/lany-agent-desktop/)
 
     expect(() => assertBridgeClientRef(process.cwd())).not.toThrow()
 

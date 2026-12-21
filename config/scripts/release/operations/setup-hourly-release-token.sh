@@ -13,7 +13,7 @@ if [[ -o xtrace ]]; then
 fi
 set +x
 
-MAIN_REPO="LanyXiaosheng/lany-multi-agent-desktop"
+MAIN_REPO="LanyXiaosheng/lany-agent-desktop"
 HOURLY_REPO="LanyXiaosheng/lany-hourly"
 APP_ID_SECRET="HOURLY_RELEASE_APP_ID"
 APP_KEY_SECRET="HOURLY_RELEASE_APP_PRIVATE_KEY"

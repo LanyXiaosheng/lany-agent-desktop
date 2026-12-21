@@ -6,7 +6,7 @@
 #   bash config/scripts/diagnostics/macos-launch/macos-launch-diagnostics.sh --tag v1.4.42-rc.1
 set -euo pipefail
 
-REPO="${LANY_DIAGNOSTIC_REPO:-LanyXiaosheng/lany-multi-agent-desktop}"
+REPO="${LANY_DIAGNOSTIC_REPO:-LanyXiaosheng/lany-agent-desktop}"
 TAG="${LANY_DIAGNOSTIC_TAG:-}"
 KEEP=0
 

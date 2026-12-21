@@ -69,10 +69,10 @@ export default function AboutScreen({
         />
         <ListRow
           key="source"
-          title="LanyXiaosheng/lany-multi-agent-desktop"
+          title="LanyXiaosheng/lany-agent-desktop"
           leading={<GithubIcon size={18} />}
           accessibilityLabel={t('settings.aboutScreen.sourceCode', 'Lany Agent source code')}
-          onPress={() => openLink('https://github.com/LanyXiaosheng/lany-multi-agent-desktop')}
+          onPress={() => openLink('https://github.com/LanyXiaosheng/lany-agent-desktop')}
         />
         <ListRow
           key="social"

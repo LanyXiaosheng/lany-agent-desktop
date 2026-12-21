@@ -23,7 +23,7 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
     ],
     examples: [
       'lany project setups',
-      'lany project setups --project github:LanyXiaosheng/lany-multi-agent-desktop',
+      'lany project setups --project github:LanyXiaosheng/lany-agent-desktop',
       'lany project setups --host local',
       'lany project setups --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3'
     ]
@@ -41,8 +41,8 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
       "--project takes a project id or an existing project's name. A remote-backed Git folder's project id usually comes from its remote: github:owner/repo, github:<host>/owner/repo for GitHub Enterprise, or git:<host>/<path> for other remotes."
     ],
     examples: [
-      'lany project setup-existing-folder --project github:LanyXiaosheng/lany-multi-agent-desktop --host local --path ~/lany',
-      'lany project setup-existing-folder --project github:LanyXiaosheng/lany-multi-agent-desktop --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --path /home/me/lany --kind git --json'
+      'lany project setup-existing-folder --project github:LanyXiaosheng/lany-agent-desktop --host local --path ~/lany',
+      'lany project setup-existing-folder --project github:LanyXiaosheng/lany-agent-desktop --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --path /home/me/lany --kind git --json'
     ]
   },
   {
@@ -66,8 +66,8 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
       'SSH targets are cloned through the desktop UI because the desktop client owns SSH connections.'
     ],
     examples: [
-      'lany project setup-clone --project github:LanyXiaosheng/lany-multi-agent-desktop --host local --url https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git --destination ~/src',
-      'lany project setup-clone --project github:LanyXiaosheng/lany-multi-agent-desktop --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --url https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git --destination /srv --json'
+      'lany project setup-clone --project github:LanyXiaosheng/lany-agent-desktop --host local --url https://github.com/LanyXiaosheng/lany-agent-desktop.git --destination ~/src',
+      'lany project setup-clone --project github:LanyXiaosheng/lany-agent-desktop --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --url https://github.com/LanyXiaosheng/lany-agent-desktop.git --destination /srv --json'
     ]
   },
   {
@@ -94,7 +94,7 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
       'Use setup-existing-folder when Lany Agent should import and manage an actual checkout path now.'
     ],
     examples: [
-      'lany project setup-create --project github:LanyXiaosheng/lany-multi-agent-desktop --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --state setting-up --method provisioned --json'
+      'lany project setup-create --project github:LanyXiaosheng/lany-agent-desktop --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --state setting-up --method provisioned --json'
     ]
   },
   {
@@ -120,8 +120,8 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
       'Path and availability state changes are only supported for independent setup records.'
     ],
     examples: [
-      'lany project setup-update --setup github:LanyXiaosheng/lany-multi-agent-desktop::gpu --display-name "GPU VM"',
-      'lany project setup-update --setup github:LanyXiaosheng/lany-multi-agent-desktop::gpu --path /srv/lany --state ready --json'
+      'lany project setup-update --setup github:LanyXiaosheng/lany-agent-desktop::gpu --display-name "GPU VM"',
+      'lany project setup-update --setup github:LanyXiaosheng/lany-agent-desktop::gpu --path /srv/lany --state ready --json'
     ]
   },
   {
@@ -136,7 +136,7 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
       'Refuses while the project has open terminals or saved workspace details; --force removes it anyway.'
     ],
     examples: [
-      'lany project setup-delete --setup github:LanyXiaosheng/lany-multi-agent-desktop::gpu --json'
+      'lany project setup-delete --setup github:LanyXiaosheng/lany-agent-desktop::gpu --json'
     ]
   }
 ]

@@ -62,12 +62,12 @@ describe('useWorktreeJumpPaletteTaskUrl', () => {
   it.each([
     {
       label: 'GitHub pull request',
-      url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/4541',
+      url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/4541',
       beforeKind: 'GitHub pull request',
       beforeCreate:
-        'Create worktree from GitHub pull request LanyXiaosheng/lany-multi-agent-desktop#4541',
+        'Create worktree from GitHub pull request LanyXiaosheng/lany-agent-desktop#4541',
       afterKind: 'ZH GitHub PR',
-      afterCreate: 'ZH 创建 ZH GitHub PR LanyXiaosheng/lany-multi-agent-desktop#4541'
+      afterCreate: 'ZH 创建 ZH GitHub PR LanyXiaosheng/lany-agent-desktop#4541'
     },
     {
       label: 'GitLab merge request',
@@ -117,7 +117,7 @@ describe('useWorktreeJumpPaletteTaskUrl', () => {
   )
 
   it('refreshes preview labels when a language pack updates the active language bundle and preserves memo identity otherwise', async () => {
-    const url = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/4541'
+    const url = 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/4541'
     const taskSourceUrl = requireTaskSourceUrl(url)
     const createLookupGuard = createWorktreePaletteRequestGuard()
 
@@ -139,7 +139,7 @@ describe('useWorktreeJumpPaletteTaskUrl', () => {
     const initialPreview = result.current.taskUrlCreatePreview
     expect(initialPreview?.kindLabel).toBe('ZH GitHub PR')
     expect(initialPreview?.createLabel).toBe(
-      'ZH 创建 ZH GitHub PR LanyXiaosheng/lany-multi-agent-desktop#4541'
+      'ZH 创建 ZH GitHub PR LanyXiaosheng/lany-agent-desktop#4541'
     )
 
     rerender()
@@ -164,7 +164,7 @@ describe('useWorktreeJumpPaletteTaskUrl', () => {
 
     expect(result.current.taskUrlCreatePreview?.kindLabel).toBe('PACK GitHub PR')
     expect(result.current.taskUrlCreatePreview?.createLabel).toBe(
-      'PACK 创建 PACK GitHub PR LanyXiaosheng/lany-multi-agent-desktop#4541'
+      'PACK 创建 PACK GitHub PR LanyXiaosheng/lany-agent-desktop#4541'
     )
   })
 })

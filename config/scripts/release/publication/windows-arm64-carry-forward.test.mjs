@@ -304,7 +304,7 @@ describe('windows-arm64-carry-forward', () => {
     }
 
     const result = await downloadCarryForwardWindowsArm64Assets({
-      repo: 'LanyXiaosheng/lany-multi-agent-desktop',
+      repo: 'LanyXiaosheng/lany-agent-desktop',
       targetTag: 'v1.4.306',
       destDir: rootDir,
       token: 'test-token',
@@ -373,7 +373,7 @@ describe('windows-arm64-carry-forward', () => {
     if (url.endsWith(`/git/commits/${commitSha}`)) {
       return makeMockResponse({ sha: commitSha, parents: [{ sha: sourceSha }] }, { isJson: true })
     }
-    if (url.endsWith('/repos/LanyXiaosheng/lany-multi-agent-desktop')) {
+    if (url.endsWith('/repos/LanyXiaosheng/lany-agent-desktop')) {
       return makeMockResponse({ default_branch: 'main' }, { isJson: true })
     }
     if (url.endsWith('/releases/generate-notes')) {
@@ -430,7 +430,7 @@ describe('windows-arm64-carry-forward', () => {
     }
 
     const baseArgs = {
-      repo: 'LanyXiaosheng/lany-multi-agent-desktop',
+      repo: 'LanyXiaosheng/lany-agent-desktop',
       tag: 'v1.4.306',
       token: 'test-token',
       targetCommitish: commitSha,
@@ -527,7 +527,7 @@ describe('windows-arm64-carry-forward', () => {
         getManifestFetches: () => manifestFetches,
         create: () =>
           createDraftRelease({
-            repo: 'LanyXiaosheng/lany-multi-agent-desktop',
+            repo: 'LanyXiaosheng/lany-agent-desktop',
             tag: 'v1.4.306',
             token: 'test-token',
             targetCommitish: commitSha,
@@ -558,7 +558,7 @@ describe('windows-arm64-carry-forward', () => {
     wrongExe[0] ^= 0xff
     const verify = (triple, opts) =>
       verifyDraftWindowsArm64Triple({
-        repo: 'LanyXiaosheng/lany-multi-agent-desktop',
+        repo: 'LanyXiaosheng/lany-agent-desktop',
         targetTag: 'v1.4.306',
         token: 'test-token',
         fetchImpl: runRecoveryWithDraftTriple(triple, opts).fetchImpl

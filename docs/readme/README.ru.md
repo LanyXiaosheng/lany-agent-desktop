@@ -3,8 +3,8 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-multi-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Звёзды на GitHub" /></a>
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="Общее число скачиваний всех выпусков" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Звёзды на GitHub" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="Общее число скачиваний всех выпусков" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Лицензия: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Присоединяйтесь к сообществу Lany в Discord" /></a>
   <a href="https://x.com/lany_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Подпишитесь на Lany в X" /></a>
@@ -164,7 +164,7 @@
 - **[Предпросмотр содержимого репозитория](https://agent.lanyxiaosheng.com/docs/editing/markdown)** — Просматривайте Markdown, изображения, PDF и документацию репозитория прямо в рабочем пространстве.
 - **[Управление компьютером](https://agent.lanyxiaosheng.com/docs/cli/computer-use)** — Позвольте агентам управлять настольными приложениями и видимым интерфейсом, когда задача требует непосредственного взаимодействия.
 - **[Уведомления и статус прочтения](https://agent.lanyxiaosheng.com/docs/notifications)** — Узнавайте, когда агент завершил работу или требует внимания, и отмечайте обсуждения как непрочитанные, чтобы вернуться к ним позже.
-- **И многое, многое другое** — мы выпускаем обновления каждый день, поэтому этот список постоянно отстаёт. Актуальный список возможностей — в [журнале изменений](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases).
+- **И многое, многое другое** — мы выпускаем обновления каждый день, поэтому этот список постоянно отстаёт. Актуальный список возможностей — в [журнале изменений](https://github.com/LanyXiaosheng/lany-agent-desktop/releases).
 
 ---
 
@@ -217,16 +217,16 @@
 ### Настольное приложение — macOS, Windows, Linux
 
 - **[Скачать с agent.lanyxiaosheng.com](https://agent.lanyxiaosheng.com/download)**
-- Или скачайте сборку напрямую: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-linux.AppImage) · [Все сборки](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest)
+- Или скачайте сборку напрямую: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-linux.AppImage) · [Все сборки](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest)
 
 _Или через менеджер пакетов:_
 
 ```bash
 # macOS (Homebrew)
 # Always use the full name; bare `lany` is an unrelated Plotly cask.
-brew install --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew install --cask LanyXiaosheng/lany-agent-desktop/lany
 # Upgrade an existing install
-brew upgrade --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew upgrade --cask LanyXiaosheng/lany-agent-desktop/lany
 
 # Arch Linux (AUR) — or lany-git to build from source
 yay -S lany-bin
@@ -249,9 +249,9 @@ yay -S lany-bin
 
   <img src="../assets/wechat-qr.png" alt="QR-код группы сообщества Lany в WeChat" width="160" />
 
-- **Отзывы и идеи:** Мы быстро выпускаем обновления. Чего-то не хватает? [Предложите новую возможность](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues).
+- **Отзывы и идеи:** Мы быстро выпускаем обновления. Чего-то не хватает? [Предложите новую возможность](https://github.com/LanyXiaosheng/lany-agent-desktop/issues).
 - **Конфиденциальность:** В [документации о конфиденциальности и телеметрии](https://agent.lanyxiaosheng.com/docs/telemetry) описано, какие анонимные данные об использовании собирает Lany и как отказаться от их сбора.
-- **Поддержите проект:** Отметьте этот репозиторий [звездой](https://github.com/LanyXiaosheng/lany-multi-agent-desktop), чтобы следить за нашими ежедневными выпусками.
+- **Поддержите проект:** Отметьте этот репозиторий [звездой](https://github.com/LanyXiaosheng/lany-agent-desktop), чтобы следить за нашими ежедневными выпусками.
 
 ---
 
@@ -262,12 +262,12 @@ yay -S lany-bin
 Сервис-посредник для подключения мобильного приложения к компьютеру тоже находится в этом репозитории —
 в [`cloud/`](../../cloud/README.md), с отдельным рабочим пространством pnpm и руководством по настройке.
 
-<a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-multi-agent-desktop" alt="Участники проекта Lany" />
+<a href="https://github.com/LanyXiaosheng/lany-agent-desktop/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-agent-desktop" alt="Участники проекта Lany" />
 </a>
 
 <p align="center">
-  <img src="../assets/star-history.png" alt="График числа звёзд LanyXiaosheng/lany-multi-agent-desktop на GitHub" width="880" />
+  <img src="../assets/star-history.png" alt="График числа звёзд LanyXiaosheng/lany-agent-desktop на GitHub" width="880" />
 </p>
 
 ## Подписанные сборки

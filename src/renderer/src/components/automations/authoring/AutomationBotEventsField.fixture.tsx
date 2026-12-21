@@ -34,7 +34,7 @@ const named: AutomationConnectorEventTrigger[] = [
     source: 'github',
     event: 'pr_opened',
     in: ['github:42:777'],
-    names: { 'github:42:777': 'LanyXiaosheng/lany-multi-agent-desktop' }
+    names: { 'github:42:777': 'LanyXiaosheng/lany-agent-desktop' }
   },
   {
     id: 'on-4',

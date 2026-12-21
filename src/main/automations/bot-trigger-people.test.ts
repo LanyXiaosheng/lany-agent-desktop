@@ -22,7 +22,7 @@ const ALL = {
 }
 
 describe('assertCloudTakesTriggers: github.ci_finished', () => {
-  const subject = 'LanyXiaosheng/lany-multi-agent-desktop#482'
+  const subject = 'LanyXiaosheng/lany-agent-desktop#482'
   const ciFinished: AutomationEventTrigger = {
     id: 'r1',
     source: 'github',

@@ -58,15 +58,15 @@ beforeEach(() => {
 })
 
 it.each([
-  ['github:LanyXiaosheng/lany-multi-agent-desktop', 'github.com', 'github'],
-  ['ghe-work:LanyXiaosheng/lany-multi-agent-desktop.git', 'ghes.example.test', 'ghe-work'],
-  ['git@ghe-work:LanyXiaosheng/lany-multi-agent-desktop.git', 'ghes.example.test', 'ghe-work']
+  ['github:LanyXiaosheng/lany-agent-desktop', 'github.com', 'github'],
+  ['ghe-work:LanyXiaosheng/lany-agent-desktop.git', 'ghes.example.test', 'ghe-work'],
+  ['git@ghe-work:LanyXiaosheng/lany-agent-desktop.git', 'ghes.example.test', 'ghe-work']
 ])('syncs upstream %s through its SSH Host alias', async (upstream, host, alias) => {
-  state.remotes = { origin: 'https://github.com/me/lany-multi-agent-desktop', upstream }
+  state.remotes = { origin: 'https://github.com/me/lany-agent-desktop', upstream }
 
   const result = await gitSyncForkDefaultBranch('/repo', {
     owner: 'LanyXiaosheng',
-    repo: 'lany-multi-agent-desktop',
+    repo: 'lany-agent-desktop',
     host
   })
 
@@ -77,13 +77,13 @@ it.each([
 
 it('blocks a user-less SSH alias that expands to another host', async () => {
   state.remotes = {
-    origin: 'https://github.com/me/lany-multi-agent-desktop',
-    upstream: 'ghe-work:LanyXiaosheng/lany-multi-agent-desktop'
+    origin: 'https://github.com/me/lany-agent-desktop',
+    upstream: 'ghe-work:LanyXiaosheng/lany-agent-desktop'
   }
 
   const result = await gitSyncForkDefaultBranch('/repo', {
     owner: 'LanyXiaosheng',
-    repo: 'lany-multi-agent-desktop',
+    repo: 'lany-agent-desktop',
     host: 'github.com'
   })
 
@@ -93,13 +93,13 @@ it('blocks a user-less SSH alias that expands to another host', async () => {
 
 it('never runs ssh -G for an HTTPS upstream', async () => {
   state.remotes = {
-    origin: 'https://github.com/me/lany-multi-agent-desktop',
-    upstream: 'https://ghes.example.test/LanyXiaosheng/lany-multi-agent-desktop'
+    origin: 'https://github.com/me/lany-agent-desktop',
+    upstream: 'https://ghes.example.test/LanyXiaosheng/lany-agent-desktop'
   }
 
   const result = await gitSyncForkDefaultBranch('/repo', {
     owner: 'LanyXiaosheng',
-    repo: 'lany-multi-agent-desktop',
+    repo: 'lany-agent-desktop',
     host: 'github.com'
   })
 

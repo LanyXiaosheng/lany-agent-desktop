@@ -15,35 +15,31 @@ describe('parseGitHubOwnerRepo', () => {
   })
 
   it('parses SCP-style GitHub SSH remotes with leading or trailing slashes', () => {
-    expect(
-      parseGitHubOwnerRepo('git@github.com:/LanyXiaosheng/lany-multi-agent-desktop.git')
-    ).toEqual({
+    expect(parseGitHubOwnerRepo('git@github.com:/LanyXiaosheng/lany-agent-desktop.git')).toEqual({
       owner: 'LanyXiaosheng',
-      repo: 'lany'
+      repo: 'lany-agent-desktop'
     })
-    expect(parseGitHubOwnerRepo('git@github.com:LanyXiaosheng/lany-multi-agent-desktop/')).toEqual({
+    expect(parseGitHubOwnerRepo('git@github.com:LanyXiaosheng/lany-agent-desktop/')).toEqual({
       owner: 'LanyXiaosheng',
-      repo: 'lany'
+      repo: 'lany-agent-desktop'
     })
-    expect(
-      parseGitHubOwnerRepo('git@github.com:/LanyXiaosheng/lany-multi-agent-desktop.git/')
-    ).toEqual({
+    expect(parseGitHubOwnerRepo('git@github.com:/LanyXiaosheng/lany-agent-desktop.git/')).toEqual({
       owner: 'LanyXiaosheng',
-      repo: 'lany'
+      repo: 'lany-agent-desktop'
     })
   })
 
   it('preserves SSH host alias expansion for SCP-style remotes with a leading slash', () => {
-    const remote = 'git@github-work:/LanyXiaosheng/lany-multi-agent-desktop.git'
+    const remote = 'git@github-work:/LanyXiaosheng/lany-agent-desktop.git'
     expect(parseGitHubRemoteIdentity(remote)).toEqual({
       host: 'github-work',
       owner: 'LanyXiaosheng',
-      repo: 'lany'
+      repo: 'lany-agent-desktop'
     })
     expect(gitHubSshConfigHostAlias(remote)).toBe('github-work')
     expect(parseGitHubOwnerRepoWithResolvedSshHostname(remote, 'github.com')).toEqual({
       owner: 'LanyXiaosheng',
-      repo: 'lany'
+      repo: 'lany-agent-desktop'
     })
   })
 

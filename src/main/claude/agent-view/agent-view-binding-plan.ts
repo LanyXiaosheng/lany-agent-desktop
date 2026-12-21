@@ -47,7 +47,7 @@ export function withClaudeAgentViewShortcut(config: HooksConfig): HooksConfig | 
     : null
 }
 
-export const ownership = { owner: 'LanyXiaosheng/lany-multi-agent-desktop/claude-agent-view' }
+export const ownership = { owner: 'LanyXiaosheng/lany-agent-desktop/claude-agent-view' }
 export const markerName = 'lany-agent-view.json'
 
 function shortcutOwnership(config: HooksConfig, next: HooksConfig): HooksConfig {

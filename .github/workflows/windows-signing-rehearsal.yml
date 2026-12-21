@@ -23,7 +23,7 @@ on:
           - release-signing
           - dry-run-standin
       ref:
-        description: 'Exact 40-char current head SHA of an open non-fork PR targeting main in LanyXiaosheng/lany-multi-agent-desktop (required for both test-signing and release-signing)'
+        description: 'Exact 40-char current head SHA of an open non-fork PR targeting main in LanyXiaosheng/lany-agent-desktop (required for both test-signing and release-signing)'
         required: true
         type: string
         default: ''
@@ -78,8 +78,8 @@ jobs:
               echo "::error::Stand-in mode requires confirm-quota-spend=dry-run-standin (got '$CONFIRM')."
               exit 1
             fi
-            if [ "$GITHUB_REPO_FULL" != "LanyXiaosheng/lany-multi-agent-desktop" ]; then
-              echo "::error::windows-signing-rehearsal.yml stand-in mode must run in LanyXiaosheng/lany-multi-agent-desktop (got $GITHUB_REPO_FULL)."
+            if [ "$GITHUB_REPO_FULL" != "LanyXiaosheng/lany-agent-desktop" ]; then
+              echo "::error::windows-signing-rehearsal.yml stand-in mode must run in LanyXiaosheng/lany-agent-desktop (got $GITHUB_REPO_FULL)."
               exit 1
             fi
           else
@@ -88,8 +88,8 @@ jobs:
               exit 1
             fi
             # Apply the same trusted-main dispatch and exact open PR head gate to every credentialed path (both release-signing and test-signing).
-            if [ "$GITHUB_REPO_FULL" != "LanyXiaosheng/lany-multi-agent-desktop" ] || [ "$GITHUB_REF_FULL" != "refs/heads/main" ]; then
-              echo "::error::windows-signing-rehearsal.yml must be dispatched from LanyXiaosheng/lany-multi-agent-desktop refs/heads/main (got $GITHUB_REPO_FULL $GITHUB_REF_FULL)."
+            if [ "$GITHUB_REPO_FULL" != "LanyXiaosheng/lany-agent-desktop" ] || [ "$GITHUB_REF_FULL" != "refs/heads/main" ]; then
+              echo "::error::windows-signing-rehearsal.yml must be dispatched from LanyXiaosheng/lany-agent-desktop refs/heads/main (got $GITHUB_REPO_FULL $GITHUB_REF_FULL)."
               exit 1
             fi
           fi
@@ -121,11 +121,11 @@ jobs:
           fi
           RESOLVED_SHA="$INPUT_REF"
           export RESOLVED_SHA
-          gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/commits/${RESOLVED_SHA}" --jq '.sha' > /dev/null
+          gh api "repos/LanyXiaosheng/lany-agent-desktop/commits/${RESOLVED_SHA}" --jq '.sha' > /dev/null
 
           # Stream paginated PR arrays with --slurp over stdin (no E2BIG or concatenated-JSON failure).
           # Require RESOLVED_SHA to be EXACTLY the current head SHA of an OPEN non-fork PR targeting main.
-          VERIFIED_PR="$(gh api --paginate --slurp "repos/LanyXiaosheng/lany-multi-agent-desktop/commits/${RESOLVED_SHA}/pulls" | node -e '
+          VERIFIED_PR="$(gh api --paginate --slurp "repos/LanyXiaosheng/lany-agent-desktop/commits/${RESOLVED_SHA}/pulls" | node -e '
             const fs = require("node:fs");
             const sha = process.env.RESOLVED_SHA || "";
             const pages = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -133,13 +133,13 @@ jobs:
             const match = pulls.find((pr) =>
               pr &&
               pr.state === "open" &&
-              pr.base?.repo?.full_name === "LanyXiaosheng/lany-multi-agent-desktop" &&
+              pr.base?.repo?.full_name === "LanyXiaosheng/lany-agent-desktop" &&
               pr.base?.ref === "main" &&
-              pr.head?.repo?.full_name === "LanyXiaosheng/lany-multi-agent-desktop" &&
+              pr.head?.repo?.full_name === "LanyXiaosheng/lany-agent-desktop" &&
               pr.head?.sha === sha
             );
             if (!match) {
-              console.error(`Commit ${sha} is not the exact current head SHA of any open non-fork PR targeting main in LanyXiaosheng/lany-multi-agent-desktop.`);
+              console.error(`Commit ${sha} is not the exact current head SHA of any open non-fork PR targeting main in LanyXiaosheng/lany-agent-desktop.`);
               process.exit(1);
             }
             const safeTitle = String(match.title || "")
@@ -160,7 +160,7 @@ jobs:
             fi
 
             # Preflight: paginate ALL non-draft release tag names via --jq and stream newline-delimited over stdin (no E2BIG).
-            gh api --paginate "repos/LanyXiaosheng/lany-multi-agent-desktop/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' | node -e '
+            gh api --paginate "repos/LanyXiaosheng/lany-agent-desktop/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' | node -e '
               const fs = require("node:fs");
               const ver = process.env.VERSION_OVERRIDE || "";
               const tags = fs.readFileSync(0, "utf8").split(/\r?\n/).map((t) => t.trim()).filter(Boolean);

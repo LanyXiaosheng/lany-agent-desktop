@@ -28,7 +28,7 @@ describe('verify-windows-azure-twin', () => {
   it('requires dual bridge publisherName list in packaged app-update.yml', () => {
     const dualYaml = [
       'owner: LanyXiaosheng',
-      'repo: lany-multi-agent-desktop',
+      'repo: lany-agent-desktop',
       'provider: github',
       'releaseType: draft',
       'publisherName:',

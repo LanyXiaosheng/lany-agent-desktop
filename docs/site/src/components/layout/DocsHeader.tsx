@@ -13,13 +13,10 @@ const SITE_ORIGIN = siteChrome.brand.siteOrigin
 
 async function getGithubStars(): Promise<number | undefined> {
   try {
-    const response = await fetch(
-      'https://api.github.com/repos/LanyXiaosheng/lany-multi-agent-desktop',
-      {
-        headers: { Accept: 'application/vnd.github+json' },
-        next: { revalidate: 3600 }
-      }
-    )
+    const response = await fetch('https://api.github.com/repos/LanyXiaosheng/lany-agent-desktop', {
+      headers: { Accept: 'application/vnd.github+json' },
+      next: { revalidate: 3600 }
+    })
     if (!response.ok) {
       return undefined
     }
@@ -99,7 +96,7 @@ export async function DocsHeader() {
               <XIcon className="size-3.5" />
             </a>
             <a
-              href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop"
+              href="https://github.com/LanyXiaosheng/lany-agent-desktop"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-white/90 transition-colors hover:bg-white/[0.05] hover:text-white"

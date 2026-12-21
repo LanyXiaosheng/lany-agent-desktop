@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/LanyXiaosheng/lany-multi-agent-desktop/main/docs/schemas/plugins/lany-plugin.v2.schema.json",
+  "$schema": "https://raw.githubusercontent.com/LanyXiaosheng/lany-agent-desktop/main/docs/schemas/plugins/lany-plugin.v2.schema.json",
   "manifestVersion": 2,
   "execution": "data",
   "id": "lany-gleam-syntax",

@@ -129,7 +129,7 @@ it.each([false, true])(
     writeFileSync(
       join(legacy, '.claude-plugin', 'lany-managed.json'),
       JSON.stringify({
-        owner: 'LanyXiaosheng/lany-multi-agent-desktop/claude-agent-view',
+        owner: 'LanyXiaosheng/lany-agent-desktop/claude-agent-view',
         binding: { context: 'Chat', chord: 'ctrl+alt+g' }
       })
     )
@@ -168,7 +168,7 @@ it('retires Lany Agent binding from minified and BOM-prefixed keybindings withou
     writeFileSync(
       join(legacy, '.claude-plugin', 'lany-managed.json'),
       JSON.stringify({
-        owner: 'LanyXiaosheng/lany-multi-agent-desktop/claude-agent-view',
+        owner: 'LanyXiaosheng/lany-agent-desktop/claude-agent-view',
         binding: { context: 'Chat', chord: 'ctrl+alt+g' }
       })
     )

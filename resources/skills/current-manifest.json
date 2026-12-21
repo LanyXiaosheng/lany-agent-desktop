@@ -4,176 +4,176 @@
     {
       "name": "jira-tickets",
       "sourcePath": "skills/jira-tickets",
-      "packageDigest": "05a3372b6b229021374acef7920de797e6f998f71fd46fd7111ab134dd128829",
+      "packageDigest": "cce0a4ab01254443917f1ab8e6d08720d160f729d1d61efadad0a6c80462db8c",
       "files": [
         {
           "path": "SKILL.md",
           "size": 3494,
           "executable": false,
           "classification": "text",
-          "exactSha256": "f4bebeb850fa94670360f262e652663d7c22b617e05bc3cdabe12a995786369f",
-          "textNormalizedSha256": "f4bebeb850fa94670360f262e652663d7c22b617e05bc3cdabe12a995786369f",
-          "identitySha256": "f4bebeb850fa94670360f262e652663d7c22b617e05bc3cdabe12a995786369f"
+          "exactSha256": "422b9ad4a9fb594a757f30d1cabcd812b89b3710a9302ced68237e2791fd8de4",
+          "textNormalizedSha256": "422b9ad4a9fb594a757f30d1cabcd812b89b3710a9302ced68237e2791fd8de4",
+          "identitySha256": "422b9ad4a9fb594a757f30d1cabcd812b89b3710a9302ced68237e2791fd8de4"
         }
       ]
     },
     {
       "name": "lany-cli",
       "sourcePath": "skills/lany-cli",
-      "packageDigest": "911876f02d7f78cf612692aa65609deeb0a3cb6a08ede1de742b256367957463",
+      "packageDigest": "40b7c98531b720b8c69362db1563fac0cea21c00323bce9375322f24bfa7c360",
       "files": [
         {
           "path": "SKILL.md",
           "size": 4054,
           "executable": false,
           "classification": "text",
-          "exactSha256": "4960ada9932fb8a7d173c7fab81fcdcdcd57935017252407869503c7f0d711ff",
-          "textNormalizedSha256": "4960ada9932fb8a7d173c7fab81fcdcdcd57935017252407869503c7f0d711ff",
-          "identitySha256": "4960ada9932fb8a7d173c7fab81fcdcdcd57935017252407869503c7f0d711ff"
+          "exactSha256": "8d725e46bf71ddc89e58929edddf66e8663aca683effae267b8c642b98c36272",
+          "textNormalizedSha256": "8d725e46bf71ddc89e58929edddf66e8663aca683effae267b8c642b98c36272",
+          "identitySha256": "8d725e46bf71ddc89e58929edddf66e8663aca683effae267b8c642b98c36272"
         }
       ]
     },
     {
       "name": "lany-computer-use",
       "sourcePath": "skills/lany-computer-use",
-      "packageDigest": "06945384985204b250de40b31083f2501aca3dbff12e3bb376d3ebe56f7044ec",
+      "packageDigest": "0bf27d3321787fd2ed20e774bec6e4eeaf0a18fe584d5f3d4e1d95b53f34bfa3",
       "files": [
         {
           "path": "SKILL.md",
           "size": 3709,
           "executable": false,
           "classification": "text",
-          "exactSha256": "2a842c0d6eec199c23e90354664a219a01a20a5842bb1241130c7ab3778face0",
-          "textNormalizedSha256": "2a842c0d6eec199c23e90354664a219a01a20a5842bb1241130c7ab3778face0",
-          "identitySha256": "2a842c0d6eec199c23e90354664a219a01a20a5842bb1241130c7ab3778face0"
+          "exactSha256": "3665c5d1029556e4450d702957429b89f4929c9121e7521f237ab05cef3d2de7",
+          "textNormalizedSha256": "3665c5d1029556e4450d702957429b89f4929c9121e7521f237ab05cef3d2de7",
+          "identitySha256": "3665c5d1029556e4450d702957429b89f4929c9121e7521f237ab05cef3d2de7"
         }
       ]
     },
     {
       "name": "lany-emulator",
       "sourcePath": "skills/lany-emulator",
-      "packageDigest": "3b9f472e0134585cf94cfc07a02ace4129caf2c3a5d8dc2e7aa6cdfb01f7d38c",
+      "packageDigest": "b0dd87c03e08ca166fff3e1812b92b893bd6d05ff59b3f8129882e6451ac4654",
       "files": [
         {
           "path": "SKILL.md",
           "size": 3738,
           "executable": false,
           "classification": "text",
-          "exactSha256": "3abefb5595839254349f7c99dcf91f83e66e56901a352f4898a3780bfa93a16a",
-          "textNormalizedSha256": "3abefb5595839254349f7c99dcf91f83e66e56901a352f4898a3780bfa93a16a",
-          "identitySha256": "3abefb5595839254349f7c99dcf91f83e66e56901a352f4898a3780bfa93a16a"
+          "exactSha256": "222b7dc146106b7bd27539b54d46baaf920b1961c79b9f9bcbc808d5689f0b3e",
+          "textNormalizedSha256": "222b7dc146106b7bd27539b54d46baaf920b1961c79b9f9bcbc808d5689f0b3e",
+          "identitySha256": "222b7dc146106b7bd27539b54d46baaf920b1961c79b9f9bcbc808d5689f0b3e"
         }
       ]
     },
     {
       "name": "lany-emulator-android",
       "sourcePath": "skills/lany-emulator-android",
-      "packageDigest": "009c7f45788b03826f6f5f65e95835fa2b0aca34beb30639f90db5591461d2be",
+      "packageDigest": "6ccdf4dc4e1d9d6b8695498a8b02dc46419bac1381d751a22625f57e1305def6",
       "files": [
         {
           "path": "SKILL.md",
           "size": 3623,
           "executable": false,
           "classification": "text",
-          "exactSha256": "1d063d575e5d0b94c2dff24ccd7973d46fdd7d2cb0fcd2667e7c2e5f57af0488",
-          "textNormalizedSha256": "1d063d575e5d0b94c2dff24ccd7973d46fdd7d2cb0fcd2667e7c2e5f57af0488",
-          "identitySha256": "1d063d575e5d0b94c2dff24ccd7973d46fdd7d2cb0fcd2667e7c2e5f57af0488"
+          "exactSha256": "08075e8057cd158bf4a05cb37ef2672b60dc8aa8256a3a8fea1ce4d75df41716",
+          "textNormalizedSha256": "08075e8057cd158bf4a05cb37ef2672b60dc8aa8256a3a8fea1ce4d75df41716",
+          "identitySha256": "08075e8057cd158bf4a05cb37ef2672b60dc8aa8256a3a8fea1ce4d75df41716"
         }
       ]
     },
     {
       "name": "lany-jira",
       "sourcePath": "skills/lany-jira",
-      "packageDigest": "927fccf2b0fa48cb5ceee893f2d3d57cd21ef78e8376b4a914e6f871a0acb019",
+      "packageDigest": "953fb4fce42cd19ec624403b1c06c10334335e37d1a850b4827932c8b90403be",
       "files": [
         {
           "path": "SKILL.md",
           "size": 3463,
           "executable": false,
           "classification": "text",
-          "exactSha256": "498a41b3d9eebb6e5ce5369ee5cf668b1369c05c9c2f5352eaf981761f674c76",
-          "textNormalizedSha256": "498a41b3d9eebb6e5ce5369ee5cf668b1369c05c9c2f5352eaf981761f674c76",
-          "identitySha256": "498a41b3d9eebb6e5ce5369ee5cf668b1369c05c9c2f5352eaf981761f674c76"
+          "exactSha256": "04e059e41eee99428df4f5a8197f5976cdb3c3ddb57109e4c7aadb3803ce02a2",
+          "textNormalizedSha256": "04e059e41eee99428df4f5a8197f5976cdb3c3ddb57109e4c7aadb3803ce02a2",
+          "identitySha256": "04e059e41eee99428df4f5a8197f5976cdb3c3ddb57109e4c7aadb3803ce02a2"
         }
       ]
     },
     {
       "name": "lany-linear",
       "sourcePath": "skills/lany-linear",
-      "packageDigest": "efd303bdc932cdf7d3b9b9f34b82afff8b63b7a44626ebd7cd81f31e18add0da",
+      "packageDigest": "ee14abed3cf4e6b7d8de03ff7d0cde1933d5310a0b7003a6f7d3f70e34842c68",
       "files": [
         {
           "path": "SKILL.md",
           "size": 3471,
           "executable": false,
           "classification": "text",
-          "exactSha256": "fecb3eac31ca31e91ad5abe8aa612f01157edec8e1c97ac07114caf9e032917f",
-          "textNormalizedSha256": "fecb3eac31ca31e91ad5abe8aa612f01157edec8e1c97ac07114caf9e032917f",
-          "identitySha256": "fecb3eac31ca31e91ad5abe8aa612f01157edec8e1c97ac07114caf9e032917f"
+          "exactSha256": "63eeb04c7d19063fadf3f7d287a142b834c8c4c8bf8de1d53a6fe6f233049959",
+          "textNormalizedSha256": "63eeb04c7d19063fadf3f7d287a142b834c8c4c8bf8de1d53a6fe6f233049959",
+          "identitySha256": "63eeb04c7d19063fadf3f7d287a142b834c8c4c8bf8de1d53a6fe6f233049959"
         }
       ]
     },
     {
       "name": "lany-per-workspace-env",
       "sourcePath": "skills/lany-per-workspace-env",
-      "packageDigest": "ade5d96f7e4523407f3d432b1a14a547603bb1054841137723b7d4a0aebbcda2",
+      "packageDigest": "af2d64d9f07097d6802ccd52d5530b4d106e10be80625b7ee1181d3690f8c71e",
       "files": [
         {
           "path": "SKILL.md",
           "size": 3639,
           "executable": false,
           "classification": "text",
-          "exactSha256": "a6db8d97be857e5366484a076915b184d3fc33b7d70b43aa26b05e2f34684572",
-          "textNormalizedSha256": "a6db8d97be857e5366484a076915b184d3fc33b7d70b43aa26b05e2f34684572",
-          "identitySha256": "a6db8d97be857e5366484a076915b184d3fc33b7d70b43aa26b05e2f34684572"
+          "exactSha256": "c25d2c9e565b60ce15c7ef0478592a95f6ecd8b83f11921c0875c4f0d7a54c17",
+          "textNormalizedSha256": "c25d2c9e565b60ce15c7ef0478592a95f6ecd8b83f11921c0875c4f0d7a54c17",
+          "identitySha256": "c25d2c9e565b60ce15c7ef0478592a95f6ecd8b83f11921c0875c4f0d7a54c17"
         }
       ]
     },
     {
       "name": "lany-plugin-authoring",
       "sourcePath": "skills/lany-plugin-authoring",
-      "packageDigest": "71506d3972192def74e7bfc2725d8a438bb6fc2c72e039fdaa2842c4787ecca6",
+      "packageDigest": "3b2bb7dd5d6b7bf4830528f0689c4a0fad084cebfe3c00de34bdf798cf9f87a6",
       "files": [
         {
           "path": "SKILL.md",
           "size": 3714,
           "executable": false,
           "classification": "text",
-          "exactSha256": "5a10f2c1a48a5da4d80733d20c51633d22976d26f2b862ae2e901fb69fffa5d7",
-          "textNormalizedSha256": "5a10f2c1a48a5da4d80733d20c51633d22976d26f2b862ae2e901fb69fffa5d7",
-          "identitySha256": "5a10f2c1a48a5da4d80733d20c51633d22976d26f2b862ae2e901fb69fffa5d7"
+          "exactSha256": "e24ecca376b9edf72d751537ffb5fe44c1368b76e574eddadc0d642f4f2709ee",
+          "textNormalizedSha256": "e24ecca376b9edf72d751537ffb5fe44c1368b76e574eddadc0d642f4f2709ee",
+          "identitySha256": "e24ecca376b9edf72d751537ffb5fe44c1368b76e574eddadc0d642f4f2709ee"
         }
       ]
     },
     {
       "name": "linear-tickets",
       "sourcePath": "skills/linear-tickets",
-      "packageDigest": "d9ff135cef1e1251b3c43d563629d13cc31cd9868eae5abf13356730b8e5ad1f",
+      "packageDigest": "e0dcc78bd5a84554d09b17f41326ac6d3f1efca885b87a110bb83f43b9fa7827",
       "files": [
         {
           "path": "SKILL.md",
           "size": 3602,
           "executable": false,
           "classification": "text",
-          "exactSha256": "e22c6e41cacc700d8f07af833edf433af5ccfea69cffc569bcf869a9923e3aee",
-          "textNormalizedSha256": "e22c6e41cacc700d8f07af833edf433af5ccfea69cffc569bcf869a9923e3aee",
-          "identitySha256": "e22c6e41cacc700d8f07af833edf433af5ccfea69cffc569bcf869a9923e3aee"
+          "exactSha256": "263137e22393385caa128b3c5f5240f67243894009840ac1271b2d1439fb311b",
+          "textNormalizedSha256": "263137e22393385caa128b3c5f5240f67243894009840ac1271b2d1439fb311b",
+          "identitySha256": "263137e22393385caa128b3c5f5240f67243894009840ac1271b2d1439fb311b"
         }
       ]
     },
     {
       "name": "orchestration",
       "sourcePath": "skills/orchestration",
-      "packageDigest": "73d158ca1ca1834f5b99c4c1df440e85408e9866066b4b822804c399e39a9a66",
+      "packageDigest": "183856d2ebae0db85c7e1e9821e2e898ab88f46e251147948a84fedc5e2f6d3c",
       "files": [
         {
           "path": "SKILL.md",
           "size": 4606,
           "executable": false,
           "classification": "text",
-          "exactSha256": "49398234521bce32d2d4e0ff904a91e03201ee3d9a750f0152d1333ca708bf7f",
-          "textNormalizedSha256": "49398234521bce32d2d4e0ff904a91e03201ee3d9a750f0152d1333ca708bf7f",
-          "identitySha256": "49398234521bce32d2d4e0ff904a91e03201ee3d9a750f0152d1333ca708bf7f"
+          "exactSha256": "d31c518b37e3c3a18d24aeaa180230132bd16525289b648d12d16c5cb18d2012",
+          "textNormalizedSha256": "d31c518b37e3c3a18d24aeaa180230132bd16525289b648d12d16c5cb18d2012",
+          "identitySha256": "d31c518b37e3c3a18d24aeaa180230132bd16525289b648d12d16c5cb18d2012"
         }
       ]
     }

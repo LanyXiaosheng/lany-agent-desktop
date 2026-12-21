@@ -56,7 +56,7 @@ lany plugin dev watch .    # loads this folder into Lany Agent and prints its lo
 
 Lany Agent names the publisher after where the plugin is installed from: the GitHub or GitLab owner of
 its repository, or \`local\` for a folder. See
-https://github.com/LanyXiaosheng/lany-multi-agent-desktop/blob/main/docs/reference/plugin-authoring.md.
+https://github.com/LanyXiaosheng/lany-agent-desktop/blob/main/docs/reference/plugin-authoring.md.
 `
 }
 

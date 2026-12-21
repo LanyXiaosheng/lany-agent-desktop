@@ -177,7 +177,7 @@ it('opens an unopened on-disk items store for waitEnded and startup recovery, an
 
   const ended = {
     id: 'wait-1',
-    name: 'PR LanyXiaosheng/lany-multi-agent-desktop#48061',
+    name: 'PR LanyXiaosheng/lany-agent-desktop#48061',
     ending: { kind: 'cancelled' as const, at: 1_700_000_000_000 }
   }
   const waitEnded = vi.fn(async () => [{ uid: 'item-1', ownerBotId: 'owner-1' }])

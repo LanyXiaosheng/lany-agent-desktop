@@ -236,7 +236,7 @@ export function CardFooter(props: {
         >
           {t(
             'auto.components.stats.share.card.utils.19f4b4dc75',
-            'github.com/LanyXiaosheng/lany-multi-agent-desktop'
+            'github.com/LanyXiaosheng/lany-agent-desktop'
           )}
         </span>
       </div>

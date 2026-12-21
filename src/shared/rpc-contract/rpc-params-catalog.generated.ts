@@ -54,10 +54,10 @@ import {
   DesktopBrowserBridgeResultParams,
   DesktopBrowserBridgeSetUnroutedStatusParams
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
-import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
-import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
 import { LanydMigrationBlobChunkRequestSchema } from '../lanyd-migration/lanyd-migration-blob-transfer'
 import { LanydMigrationSnapshotChunkRequestSchema } from '../lanyd-migration/lanyd-migration-scrollback'
+import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
+import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
 import {
   WorkerDockAcknowledge,
   WorkerDockRead,
@@ -670,6 +670,11 @@ import {
 import { DiagnosticsMemoryParams } from './host-management/diagnostics-memory-params'
 import { EnvironmentDoctorParams } from './host-management/environment-doctor-params'
 import {
+  LanydMigrationCatalogParams,
+  LanydMigrationCatalogReferenceParams,
+  LanydMigrationCommitCatalogParams
+} from './host-management/lanyd-migration-params'
+import {
   ManagedRuntimeAgentParams,
   ManagedRuntimeCancelParams
 } from './host-management/managed-runtime-install-params'
@@ -679,11 +684,6 @@ import {
   ManagedServerStatus,
   ManagedServerUpdate
 } from './host-management/managed-server-params'
-import {
-  LanydMigrationCatalogParams,
-  LanydMigrationCatalogReferenceParams,
-  LanydMigrationCommitCatalogParams
-} from './host-management/lanyd-migration-params'
 import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
 import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
 import { StatusGetParams } from './host-management/status-params'
@@ -709,6 +709,14 @@ import {
 } from './jira/jira-params'
 import { JiraQuickFilterStateParam } from './jira/jira-quick-filter-params'
 import { JiraSavedFilterMutationParam } from './jira/jira-saved-filter-params'
+import {
+  LanyAccountSelectOrgParams,
+  LanyAccountSignInCompleteParams,
+  LanyAccountSignInFlowParams,
+  LanyAccountSignInStartParams,
+  LanyAccountSignInWaitParams,
+  LanyAccountUnsubscribeParams
+} from './lany-account-params'
 import {
   AgentIssueContext,
   AgentSearchIssues,
@@ -782,14 +790,6 @@ import {
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
 } from './notifications/notifications-params'
-import {
-  LanyAccountSelectOrgParams,
-  LanyAccountSignInCompleteParams,
-  LanyAccountSignInFlowParams,
-  LanyAccountSignInStartParams,
-  LanyAccountSignInWaitParams,
-  LanyAccountUnsubscribeParams
-} from './lany-account-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
   FederationDispatchParams,
@@ -2138,6 +2138,23 @@ export const RPC_PARAMS_BY_METHOD = {
   'jira.status': null,
   'jira.testConnection': SiteSelection,
   'jira.updateIssue': IssueUpdate,
+  'lanyAccount.selectOrg': LanyAccountSelectOrgParams,
+  'lanyAccount.signIn.cancel': LanyAccountSignInFlowParams,
+  'lanyAccount.signIn.complete': LanyAccountSignInCompleteParams,
+  'lanyAccount.signIn.start': LanyAccountSignInStartParams,
+  'lanyAccount.signIn.wait': LanyAccountSignInWaitParams,
+  'lanyAccount.signOut': null,
+  'lanyAccount.status': null,
+  'lanyAccount.subscribe': null,
+  'lanyAccount.unsubscribe': LanyAccountUnsubscribeParams,
+  'lanyd.migration.abortCatalog': LanydMigrationCatalogParams,
+  'lanyd.migration.abortCatalogByReference': LanydMigrationCatalogReferenceParams,
+  'lanyd.migration.catalogState': LanydMigrationCatalogParams,
+  'lanyd.migration.commitCatalog': LanydMigrationCommitCatalogParams,
+  'lanyd.migration.stageBlobChunk': LanydMigrationBlobChunkRequestSchema,
+  'lanyd.migration.stageCatalog': LanydMigrationCatalogParams,
+  'lanyd.migration.stageSnapshotChunk': LanydMigrationSnapshotChunkRequestSchema,
+  'lanyd.terminalCensus': LanydTerminalCensusParamsSchema,
   'layout.apply': LayoutApplyParams,
   'layout.getRemoteSnapshots': null,
   'layout.reopenHeldPanes': LayoutReopenHeldPanesParams,
@@ -2247,23 +2264,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'notifications.testPush': null,
   'notifications.unregisterPush': null,
   'notifications.unsubscribe': NotificationUnsubscribeParams,
-  'lanyAccount.selectOrg': LanyAccountSelectOrgParams,
-  'lanyAccount.signIn.cancel': LanyAccountSignInFlowParams,
-  'lanyAccount.signIn.complete': LanyAccountSignInCompleteParams,
-  'lanyAccount.signIn.start': LanyAccountSignInStartParams,
-  'lanyAccount.signIn.wait': LanyAccountSignInWaitParams,
-  'lanyAccount.signOut': null,
-  'lanyAccount.status': null,
-  'lanyAccount.subscribe': null,
-  'lanyAccount.unsubscribe': LanyAccountUnsubscribeParams,
-  'lanyd.migration.abortCatalog': LanydMigrationCatalogParams,
-  'lanyd.migration.abortCatalogByReference': LanydMigrationCatalogReferenceParams,
-  'lanyd.migration.catalogState': LanydMigrationCatalogParams,
-  'lanyd.migration.commitCatalog': LanydMigrationCommitCatalogParams,
-  'lanyd.migration.stageBlobChunk': LanydMigrationBlobChunkRequestSchema,
-  'lanyd.migration.stageCatalog': LanydMigrationCatalogParams,
-  'lanyd.migration.stageSnapshotChunk': LanydMigrationSnapshotChunkRequestSchema,
-  'lanyd.terminalCensus': LanydTerminalCensusParamsSchema,
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
   'orchestration.brief': BriefParams,
@@ -2606,8 +2606,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.codexHistoryDiskUsage': WorkspaceCleanupCodexHistoryDiskUsageParams,
   'workspaceCleanup.deleteOldLanyChats': WorkspaceCleanupDeleteOldLanyChatsParams,
   'workspaceCleanup.getCachedScan': null,
-  'workspaceCleanup.oldLanyChats': null,
   'workspaceCleanup.lanyChatHistoryDiskUsage': null,
+  'workspaceCleanup.oldLanyChats': null,
   'workspaceCleanup.preview': WorkspaceCleanupPreviewParams,
   'workspaceCleanup.releaseCodexHistoryDiskUsage':
     WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,

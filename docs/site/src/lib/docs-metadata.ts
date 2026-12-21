@@ -70,7 +70,7 @@ function resolveDocFilePath(relativePath: string): string {
 }
 
 export function getDocGithubEditUrl(relativePath: string): string {
-  return `https://github.com/LanyXiaosheng/lany-multi-agent-desktop/blob/main/docs/site/${docsVersioning.current.sourceDir}/${relativePath}`
+  return `https://github.com/LanyXiaosheng/lany-agent-desktop/blob/main/docs/site/${docsVersioning.current.sourceDir}/${relativePath}`
 }
 
 // Static export flattens catch-all routes into one file per page; join slugs with "__".

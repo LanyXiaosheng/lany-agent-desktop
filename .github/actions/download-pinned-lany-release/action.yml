@@ -22,7 +22,7 @@ runs:
         LANY_PINNED_VERSION: ${{ inputs.version }}
         LANY_PINNED_SHA512: ${{ inputs.sha512 }}
       run: |
-        gh release download "v$LANY_PINNED_VERSION" --repo LanyXiaosheng/lany-multi-agent-desktop --pattern "lany-ide_${LANY_PINNED_VERSION}_amd64.deb" --dir "$RUNNER_TEMP/old-lany"
+        gh release download "v$LANY_PINNED_VERSION" --repo LanyXiaosheng/lany-agent-desktop --pattern "lany-ide_${LANY_PINNED_VERSION}_amd64.deb" --dir "$RUNNER_TEMP/old-lany"
         python3 - <<'PYVERIFY'
         import base64,hashlib,os,pathlib,subprocess
         version=os.environ['LANY_PINNED_VERSION']
