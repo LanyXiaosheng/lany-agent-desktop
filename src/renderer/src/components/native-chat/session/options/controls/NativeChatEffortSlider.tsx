@@ -236,8 +236,7 @@ export function NativeChatEffortSlider({
         <span
           aria-hidden
           className={cn(
-            'absolute inset-x-0 top-1.5 h-4 overflow-hidden rounded-full bg-primary/20 transition-colors duration-150 ease-out',
-            !off && 'group-hover/effort:bg-primary/28',
+            'lany-starfield-track absolute inset-x-0 top-0.5 h-6 overflow-hidden rounded-full transition-colors duration-150 ease-out',
             // With no thumb to carry the focus ring, the track carries the same one.
             unplaced &&
               !off &&
@@ -246,7 +245,7 @@ export function NativeChatEffortSlider({
         >
           <span className={cn(GLIDE, unplaced && 'invisible')} style={glide}>
             {/* Ends under the thumb's centre; the track clips its far-left overhang. */}
-            <span className="absolute inset-y-0 right-[calc(100%-11px)] w-[1000%] rounded-full bg-primary" />
+            <span className="lany-starfield-fill absolute inset-y-0 right-[calc(100%-11px)] w-[1000%] rounded-full" />
           </span>
         </span>
         {stops.map((stop, stopIndex) => (
@@ -255,7 +254,7 @@ export function NativeChatEffortSlider({
             aria-hidden
             data-effort-stop={stop.value}
             data-on={(!unplaced && fractionOf(stopIndex) <= f + 0.001) || undefined}
-            className="absolute top-3 -ml-0.5 size-1 rounded-full bg-primary/45 transition-colors duration-180 ease-out data-[on]:bg-primary-foreground/70 motion-reduce:transition-none"
+            className="absolute top-3 -ml-0.5 size-1 rounded-full bg-foreground/20 transition-colors duration-180 ease-out data-[on]:bg-primary-foreground/75 motion-reduce:transition-none"
             style={{ left: along(fractionOf(stopIndex), THUMB_PX / 2) }}
           />
         ))}
@@ -263,10 +262,10 @@ export function NativeChatEffortSlider({
           <span
             data-effort-thumb=""
             className={cn(
-              'absolute left-0 top-0.75 size-5.5 rounded-full bg-primary-foreground shadow-sm ring-1 ring-primary/40 outline-ring/50 outline-offset-1',
+              'lany-starfield-thumb absolute left-0 top-0.75 size-5.5 rounded-full outline-ring/50 outline-offset-1',
               'transition-[box-shadow,outline-color] duration-180 ease-out motion-reduce:transition-none',
               !off &&
-                'group-hover/effort:shadow-md group-hover/effort:ring-primary/65 group-data-[dragging]/effort:shadow-md group-data-[dragging]/effort:ring-primary/65 group-focus-visible/effort:outline-3 group-focus-visible/effort:ring-primary/65'
+                'group-hover/effort:shadow-md group-data-[dragging]/effort:shadow-md group-focus-visible/effort:outline-3'
             )}
           />
         </span>

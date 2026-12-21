@@ -10,83 +10,87 @@
   --chat-content-max-width: 44rem;
   --tab-contrast-mix: 8%;
   --pill-hover-mix: 4%;
-  --lany-rail: #f7f7f8;
+  --lany-rail: #f8f8f9;
   --lany-surface: #ffffff;
-  --lany-surface-subtle: rgb(0 0 0 / 0.038);
-  --lany-accent: #141413;
-  --lany-accent-soft: rgb(0 0 0 / 0.06);
-  --lany-accent-fg: #141413;
-  --lany-running: #10b981;
+  --lany-surface-subtle: rgb(0 0 0 / 0.036);
+  --lany-accent: #111113;
+  --lany-accent-soft: rgb(0 0 0 / 0.055);
+  --lany-accent-fg: #111113;
+  --lany-cobalt: #2563eb;
+  --lany-cobalt-soft: rgb(37 99 235 / 0.09);
+  --lany-running: #16a34a;
   --lany-warn: #d97706;
   --lany-warn-soft: rgb(217 119 6 / 0.11);
 }
 
-/* Light Mode — Pure Alabaster Paper (Zero blue IDE cast) */
+/* Light Mode — Pure Porcelain Paper (97% neutral + 3% cobalt pinpoint) */
 .light[data-lany-preset]:not([data-app-theme]) {
   --background: #ffffff;
   --editor-surface: #ffffff;
-  --foreground: #141413;
+  --foreground: #111113;
   --card: #fafafa;
-  --card-foreground: #141413;
-  --muted: #f4f4f5;
+  --card-foreground: #111113;
+  --muted: #f3f3f5;
   --muted-foreground: #666870;
-  --accent: rgb(0 0 0 / 0.048);
-  --accent-foreground: #141413;
-  --border: rgb(0 0 0 / 0.07);
-  --input: rgb(0 0 0 / 0.11);
-  --worktree-sidebar: #f7f7f8;
-  --worktree-sidebar-foreground: #141413;
+  --accent: rgb(0 0 0 / 0.044);
+  --accent-foreground: #111113;
+  --border: rgb(0 0 0 / 0.065);
+  --input: rgb(0 0 0 / 0.09);
+  --worktree-sidebar: #f8f8f9;
+  --worktree-sidebar-foreground: #111113;
   --worktree-sidebar-accent: rgb(0 0 0 / 0.055);
-  --worktree-sidebar-accent-foreground: #141413;
+  --worktree-sidebar-accent-foreground: #111113;
   --worktree-sidebar-border: rgb(0 0 0 / 0.065);
   --worktree-sidebar-section-divider: rgb(0 0 0 / 0.065);
-  --sidebar: #f7f7f8;
-  --sidebar-border: rgb(0 0 0 / 0.07);
-  --lany-rail: #f7f7f8;
+  --sidebar: #f8f8f9;
+  --sidebar-border: rgb(0 0 0 / 0.065);
+  --lany-rail: #f8f8f9;
   --lany-surface: #ffffff;
-  --lany-surface-subtle: rgb(0 0 0 / 0.04);
+  --lany-surface-subtle: rgb(0 0 0 / 0.036);
+  --lany-cobalt: #2563eb;
+  --lany-cobalt-soft: rgb(37 99 235 / 0.09);
 }
 
-/* Dark Mode — Warm-Neutral Deep Graphite (Codex / Antigravity Calm) */
+/* Dark Mode — Pure Graphite Obsidian (97% neutral + 3% cobalt pinpoint) */
 .dark[data-lany-preset]:not([data-app-theme]),
 .dark:not([data-lany-preset]):not([data-app-theme]) {
-  --background: #0e0f12;
-  --editor-surface: #111216;
-  --foreground: #ededec;
-  --card: #15161b;
-  --card-foreground: #ededec;
-  --popover: #18191f;
-  --popover-foreground: #ededec;
-  --secondary: #1b1c22;
-  --secondary-foreground: #ededec;
-  --muted: #191a20;
-  --muted-foreground: #8e9099;
-  --accent: rgb(255 255 255 / 0.065);
-  --accent-foreground: #ededec;
-  --border: rgb(255 255 255 / 0.065);
-  --input: rgb(255 255 255 / 0.12);
-  --worktree-sidebar: #131418;
-  --worktree-sidebar-foreground: #ededec;
+  --background: #0d0d0f;
+  --editor-surface: #0d0d0f;
+  --foreground: #f4f4f5;
+  --card: #141418;
+  --card-foreground: #f4f4f5;
+  --popover: #16161a;
+  --popover-foreground: #f4f4f5;
+  --secondary: #18181c;
+  --secondary-foreground: #f4f4f5;
+  --muted: #18181c;
+  --muted-foreground: #8e8e96;
+  --accent: rgb(255 255 255 / 0.055);
+  --accent-foreground: #f4f4f5;
+  --border: rgb(255 255 255 / 0.072);
+  --input: rgb(255 255 255 / 0.1);
+  --worktree-sidebar: #111114;
+  --worktree-sidebar-foreground: #f4f4f5;
   --worktree-sidebar-accent: rgb(255 255 255 / 0.075);
   --worktree-sidebar-accent-foreground: #ffffff;
-  --worktree-sidebar-border: rgb(255 255 255 / 0.06);
-  --worktree-sidebar-section-divider: rgb(255 255 255 / 0.06);
-  --sidebar: #131418;
-  --sidebar-foreground: #ededec;
-  --sidebar-accent: rgb(255 255 255 / 0.07);
+  --worktree-sidebar-border: rgb(255 255 255 / 0.065);
+  --worktree-sidebar-section-divider: rgb(255 255 255 / 0.065);
+  --sidebar: #111114;
   --sidebar-border: rgb(255 255 255 / 0.065);
-  --lany-rail: #131418;
-  --lany-surface: #17181d;
-  --lany-surface-subtle: rgb(255 255 255 / 0.05);
-  --lany-accent: #ededec;
+  --lany-rail: #111114;
+  --lany-surface: #16161a;
+  --lany-surface-subtle: rgb(255 255 255 / 0.048);
+  --lany-accent: #f4f4f5;
   --lany-accent-soft: rgb(255 255 255 / 0.08);
-  --lany-accent-fg: #ededec;
-  --lany-running: #34d399;
+  --lany-accent-fg: #f4f4f5;
+  --lany-cobalt: #3b82f6;
+  --lany-cobalt-soft: rgb(59 130 246 / 0.14);
+  --lany-running: #22c55e;
   --lany-warn: #f59e0b;
-  --lany-warn-soft: rgb(245 158 11 / 0.13);
-  --ring: rgb(255 255 255 / 0.28);
-  --worktree-sidebar-ring: rgb(255 255 255 / 0.28);
-  --ai-action-accent: #ededec;
+  --lany-warn-soft: rgb(245 158 11 / 0.14);
+  --ring: rgb(59 130 246 / 0.45);
+  --worktree-sidebar-ring: rgb(59 130 246 / 0.45);
+  --ai-action-accent: #f4f4f5;
 }
 
 /* Accent Preset: Subtle Indigo Star (Only star + focus ring) */
@@ -354,16 +358,159 @@
   background-color: var(--accent);
 }
 
-/* Soften Native Chat composer & quiet secondary floating controls in Clean Mode */
+/* Soften Native Chat composer & unify concentric radii (14px outer, 10px cards, 8px controls) */
 :root[data-lany-clean-mode='true'] [data-native-chat-composer-shell],
-:root[data-lany-clean-mode='true'] [data-composer-card] {
-  border-radius: 16px;
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.04);
+:root[data-lany-clean-mode='true'] [data-composer-card],
+:root[data-lany-clean-mode='true'] .native-chat-composer-card {
+  border-radius: 14px;
+  border-color: var(--border);
+  box-shadow:
+    0 4px 18px -8px rgb(0 0 0 / 0.07),
+    0 1px 2px rgb(0 0 0 / 0.03);
 }
 
 .dark[data-lany-clean-mode='true'] [data-native-chat-composer-shell],
-.dark[data-lany-clean-mode='true'] [data-composer-card] {
-  box-shadow: 0 4px 18px rgb(0 0 0 / 0.25);
+.dark[data-lany-clean-mode='true'] [data-composer-card],
+.dark[data-lany-clean-mode='true'] .native-chat-composer-card {
+  border-color: rgb(255 255 255 / 0.085);
+  box-shadow: 0 6px 22px -8px rgb(0 0 0 / 0.45);
+}
+
+/* Right Sidebar matches center canvas background (pure porcelain/graphite with 1px hairline seam) */
+:root[data-lany-clean-mode='true'] [data-right-sidebar-panel-card],
+:root[data-lany-clean-mode='true'] [data-right-sidebar-panel-column] {
+  background-color: var(--background);
+}
+
+/* Weakened secondary search boxes & inspector textareas (borderless quiet fill, 8px radius) */
+:root[data-lany-clean-mode='true'] [data-settings-sidebar] input,
+:root[data-lany-clean-mode='true']
+  [data-right-sidebar-panel-card]
+  input:not([type='checkbox']):not([type='radio']),
+:root[data-lany-clean-mode='true'] [data-right-sidebar-panel-card] textarea {
+  border-radius: 8px;
+  border-color: transparent;
+  background-color: var(--lany-surface-subtle);
+  box-shadow: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
+}
+
+:root[data-lany-clean-mode='true'] [data-settings-sidebar] input:focus,
+:root[data-lany-clean-mode='true']
+  [data-right-sidebar-panel-card]
+  input:not([type='checkbox']):not([type='radio']):focus,
+:root[data-lany-clean-mode='true'] [data-right-sidebar-panel-card] textarea:focus {
+  background-color: var(--background);
+  border-color: var(--input);
+}
+
+/* Floating Settings Modal Window (centered over dimmed frosted workspace) */
+.lany-settings-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: rgb(0 0 0 / 0.24);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.dark .lany-settings-modal-backdrop {
+  background-color: rgb(0 0 0 / 0.54);
+}
+
+.lany-settings-modal-frame {
+  width: min(920px, calc(100vw - 48px));
+  height: min(660px, calc(100vh - 48px));
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background-color: var(--background);
+  box-shadow:
+    0 24px 64px -16px rgb(0 0 0 / 0.22),
+    0 4px 18px -4px rgb(0 0 0 / 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dark .lany-settings-modal-frame {
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow:
+    0 32px 84px -14px rgb(0 0 0 / 0.8),
+    0 8px 24px -6px rgb(0 0 0 / 0.45);
+}
+
+.lany-settings-modal-frame [data-settings-sidebar] {
+  width: 224px;
+  background-color: var(--sidebar);
+}
+
+/* Floating Glass Model Deck (unified optical surface & concentric 14px / 10px / 8px radii) */
+[data-lany-model-deck] {
+  border-radius: 14px !important;
+  border: 1px solid var(--border) !important;
+  padding: 0;
+  background-color: rgb(255 255 255 / 0.9) !important;
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.94),
+    0 24px 60px -18px rgb(17 17 19 / 0.15),
+    0 4px 16px -6px rgb(17 17 19 / 0.05) !important;
+}
+
+.dark [data-lany-model-deck] {
+  background-color: rgb(20 20 24 / 0.88) !important;
+  border-color: rgb(255 255 255 / 0.085) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.075),
+    0 30px 76px -14px rgb(0 0 0 / 0.78),
+    0 6px 20px -6px rgb(0 0 0 / 0.42) !important;
+}
+
+/* Lany Cobalt-Indigo Starfield Reasoning Level Slider */
+.lany-starfield-track {
+  background-color: rgb(17 17 19 / 0.07);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.07);
+}
+
+.dark .lany-starfield-track {
+  background-color: rgb(255 255 255 / 0.085);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+.lany-starfield-fill {
+  background: linear-gradient(90deg, #172554 0%, #2563eb 46%, #4f46e5 78%, #6366f1 100%);
+}
+
+.lany-starfield-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.3px 1.3px at 14% 34%, rgb(255 255 255 / 0.92), transparent 60%),
+    radial-gradient(1px 1px at 26% 68%, rgb(255 255 255 / 0.75), transparent 60%),
+    radial-gradient(1.5px 1.5px at 39% 28%, rgb(219 234 254 / 0.95), transparent 60%),
+    radial-gradient(1px 1px at 51% 72%, rgb(255 255 255 / 0.7), transparent 60%),
+    radial-gradient(1.4px 1.4px at 64% 38%, rgb(255 255 255 / 0.95), transparent 60%),
+    radial-gradient(1px 1px at 74% 66%, rgb(191 219 254 / 0.85), transparent 60%),
+    radial-gradient(1.6px 1.6px at 85% 42%, rgb(255 255 255 / 0.95), transparent 60%),
+    radial-gradient(1px 1px at 92% 70%, rgb(255 255 255 / 0.65), transparent 60%),
+    radial-gradient(1px 1px at 8% 72%, rgb(255 255 255 / 0.6), transparent 60%),
+    radial-gradient(1.2px 1.2px at 58% 22%, rgb(255 255 255 / 0.8), transparent 60%);
+}
+
+.lany-starfield-thumb {
+  background-color: #ffffff;
+  box-shadow:
+    0 2px 6px rgb(15 23 42 / 0.28),
+    0 0 0 0.5px rgb(0 0 0 / 0.06);
 }
 
 /* Compact Bot Density Support */

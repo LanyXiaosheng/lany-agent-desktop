@@ -55,7 +55,7 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
   return {
     rightSidebarOpen: false,
     rightSidebarOpenBeforeBots: null,
-    rightSidebarWidth: 280,
+    rightSidebarWidth: 244,
     rightSidebarTab: 'explorer',
     rightSidebarTabBeforeBots: null,
     rightSidebarExplorerView: 'files',

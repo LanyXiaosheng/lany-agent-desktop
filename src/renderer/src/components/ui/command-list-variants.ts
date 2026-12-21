@@ -86,9 +86,9 @@ export const commandVariants = cva(
           '[&_[cmdk-group]]:p-1',
           '[&_[cmdk-item]]:h-8 [&_[cmdk-item]]:rounded-md [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-0 [&_[cmdk-item]]:text-[13px]'
         ],
-        // Why: the in-chat switcher's full-bleed 36px square rows matching the approved mock.
+        // Concentric 8px rounded model rows inside the floating glass Model Deck.
         switcher:
-          'rounded-none [&_[cmdk-group]]:p-0 [&_[cmdk-item]]:h-9 [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:gap-2 [&_[cmdk-item]]:rounded-none [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:py-0 [&_[cmdk-item]]:text-[13px] [&_[cmdk-item]]:leading-[18.57px]',
+          'rounded-none [&_[cmdk-group]]:p-1.5 [&_[cmdk-item]]:h-8 [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:gap-2 [&_[cmdk-item]]:rounded-[8px] [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:py-0 [&_[cmdk-item]]:text-[12.5px] [&_[cmdk-item]]:leading-[18px]',
         // Why: a flat launcher card (split-pane landing): field on a divider over a fixed-height list of 36px rows.
         card: [
           'rounded-[12px] border border-border',

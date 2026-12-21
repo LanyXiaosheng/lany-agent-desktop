@@ -144,12 +144,11 @@ function SessionOptionPopover(props: {
   const knownModel = model.valueSource !== 'unknown' && selectedNativeChatChoice(model)
   const pendingSwitch = harnessSwitch?.pendingSwitch ?? null
   const queuedSwitch = harnessSwitch?.queuedSwitch ?? null
-  const targetSelection = harnessSwitch?.pickedTargetSelection
   const shownAgent = harnessSwitch ? harnessSwitch.selectedAgent : null
   const shownAgentLabel = shownAgent ? structuredAgentLabel(shownAgent) : null
   const modelLabel =
     harnessSwitch?.targetModelLabel ??
-    targetSelection?.options?.model ??
+    harnessSwitch?.pickedTargetSelection?.options?.model ??
     (pendingSwitch ? (pendingSwitch.model ?? shownAgentLabel ?? liveModelLabel) : liveModelLabel)
   const liveOptionsLabel = nativeChatOptionValuesLabel(options, say)
   const optionsLabel = harnessSwitch
@@ -252,11 +251,13 @@ function SessionOptionPopover(props: {
         // Why end: the pill's label changes under an open picker; only its right edge stays put.
         align="end"
         side="top"
+        sideOffset={10}
         collisionPadding={8}
+        data-lany-model-deck=""
         className={
           harnessSwitch
-            ? 'flex w-[min(26rem,var(--radix-popover-content-available-width))] max-w-(--radix-popover-content-available-width) flex-col'
-            : 'flex w-96 max-w-(--radix-popover-content-available-width) flex-col'
+            ? 'flex w-[min(31.25rem,var(--radix-popover-content-available-width))] max-w-(--radix-popover-content-available-width) flex-col overflow-hidden'
+            : 'flex w-96 max-w-(--radix-popover-content-available-width) flex-col overflow-hidden'
         }
         onOpenAutoFocus={(event) => {
           const content = event.currentTarget
