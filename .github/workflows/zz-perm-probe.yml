@@ -1,0 +1,25 @@
+name: zz-permission-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Probe contents write
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -x
+          curl -sS -i -X POST "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs" \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -d "{\"ref\":\"refs/tags/zz-perm-probe\",\"sha\":\"$GITHUB_SHA\"}" | head -30
+          echo
+          curl -sS -i -X POST "https://api.github.com/repos/$GITHUB_REPOSITORY/releases" \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -d "{\"tag_name\":\"zz-perm-probe-rel\",\"name\":\"zz-perm-probe-rel\",\"prerelease\":true,\"draft\":true,\"target_commitish\":\"$GITHUB_SHA\"}" | head -30
+          echo
+          curl -sS -X DELETE "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs/tags/zz-perm-probe" -H "Authorization: Bearer $GH_TOKEN" || true
