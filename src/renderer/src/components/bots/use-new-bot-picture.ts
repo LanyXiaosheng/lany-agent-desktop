@@ -60,8 +60,8 @@ export type NewBotPicture = {
   src: string
   /** The outfit's art, drawn over `src`. */
   outfitArt: BotOutfitArt | null
-  /** createBot's `avatar`: undefined while using the default vendor agent icon, else the mascot shown. */
-  avatar: string | undefined
+  /** createBot's `avatar`: null while using the default vendor agent icon, else the mascot shown. */
+  avatar: string | null
   /** createBot's `avatarColor`: set only when a mascot is shown on another color. */
   avatarColor: string | undefined
   /** createBot's `avatarOutfit`: set only when a mascot is shown wearing one, or a shared one this version
@@ -176,7 +176,7 @@ export function useNewBotPicture(
     usingDefaultAgentIcon: usingDefaultAgentIcon && !showingUpload,
     src: showingUpload && custom ? custom.src : mascotLook.src,
     outfitArt: showingUpload || usingDefaultAgentIcon ? null : mascotLook.outfit,
-    avatar: usingDefaultAgentIcon && !showingUpload ? undefined : mascotAvatar(mascotId),
+    avatar: usingDefaultAgentIcon && !showingUpload ? null : mascotAvatar(mascotId),
     avatarColor: showingUpload || usingDefaultAgentIcon || !color ? undefined : color,
     avatarOutfit:
       showingUpload || usingDefaultAgentIcon || !host.outfits || !pickedOutfit

@@ -25,12 +25,12 @@ export function LanyBrandMark({
     >
       <path
         fill="currentColor"
-        d="M14 13C14 11.343 15.343 10 17 10H24C25.657 10 27 11.343 27 13V39H47C48.657 39 50 40.343 50 42V49C50 50.657 48.657 52 47 52H17C15.343 52 14 50.657 14 49V13Z"
+        d="M12 12C12 10.343 13.343 9 15 9H23C24.657 9 26 10.343 26 12V40H48C49.657 40 51 41.343 51 43V51C51 52.657 49.657 54 48 54H15C13.343 54 12 52.657 12 51V12Z"
       />
       <path
         className={cn('transition-colors duration-200', active && 'lany-star-pulse')}
-        style={{ fill: 'var(--lany-accent, var(--ai-action-accent))' }}
-        d="M41.5 10.5L44.6 19.4L53.5 22.5L44.6 25.6L41.5 34.5L38.4 25.6L29.5 22.5L38.4 19.4L41.5 10.5Z"
+        style={{ fill: 'var(--lany-cobalt, #2563eb)' }}
+        d="M42.5 9L45.9 18.6L55.5 22L45.9 25.4L42.5 35L39.1 25.4L29.5 22L39.1 18.6L42.5 9Z"
       />
     </svg>
   )

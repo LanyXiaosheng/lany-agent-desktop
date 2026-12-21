@@ -19,6 +19,7 @@ const SIDEBAR_SEGMENT_KEY = 'lany.ui.sidebarSegment'
 const BOT_DENSITY_KEY = 'lany.ui.botDensity'
 const PRISM_OPTICS_KEY = 'lany.ui.prismOptics'
 const CLEAN_MODE_MIGRATED_KEY = 'lany.ui.cleanModeMigrated.v1'
+const V6_LAYOUT_MIGRATED_KEY = 'lany.ui.v6LayoutMigrated.v1'
 
 const listeners = new Set<() => void>()
 
@@ -55,7 +56,7 @@ function parseSidebarSegment(value: string | null): LanySidebarSegment {
 }
 
 function parseBotDensity(value: string | null): LanyBotDensity {
-  return value === 'compact' ? 'compact' : 'standard'
+  return value === 'standard' ? 'standard' : 'compact'
 }
 
 function parsePrismOptics(value: string | null): boolean {
@@ -146,6 +147,14 @@ export function hasAppliedLanyCleanModeMigration(): boolean {
 
 export function markLanyCleanModeMigrationApplied(): void {
   writeStorage(CLEAN_MODE_MIGRATED_KEY, '1')
+}
+
+export function hasAppliedLanyV6LayoutMigration(): boolean {
+  return readStorage(V6_LAYOUT_MIGRATED_KEY) === '1'
+}
+
+export function markLanyV6LayoutMigrationApplied(): void {
+  writeStorage(V6_LAYOUT_MIGRATED_KEY, '1')
 }
 
 function subscribe(listener: () => void): () => void {

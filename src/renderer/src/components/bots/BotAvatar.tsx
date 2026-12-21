@@ -61,12 +61,12 @@ function BotVendorAvatar({
   className?: string
   style?: React.CSSProperties
 }): React.JSX.Element {
-  const iconSize = size === 'large' ? 28 : 14
+  const iconSize = size === 'large' ? 28 : 13
   return (
     <BotAvatarTileFrame
       src={null}
       fallback={<AgentIcon agent={agent} size={iconSize} />}
-      className={cn('bg-background', className)}
+      className={cn('rounded-[6px] border-border/75 bg-background', className)}
       style={style}
     >
       {useBotPictureGenerating(bot) ? <BotPictureGeneratingVeil /> : null}
