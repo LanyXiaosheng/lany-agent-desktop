@@ -10,7 +10,7 @@ describe('normalizeMobileMarkdownPreviewHtml', () => {
 </h1>
 
 <p align="center">
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/stargazers"><img src="https://badgen.net/github/stars/LanyXiaosheng/lany-multi-agent-desktop" alt="GitHub stars" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop/stargazers"><img src="https://badgen.net/github/stars/LanyXiaosheng/lany-agent-desktop" alt="GitHub stars" /></a>
   <strong>The AI Orchestrator</strong><br/>
   Run Codex side-by-side.
 </p>
@@ -18,7 +18,7 @@ describe('normalizeMobileMarkdownPreviewHtml', () => {
 
     expect(normalized).toContain('# [Lany](https://onLany.dev)')
     expect(normalized).toContain(
-      '[GitHub stars](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/stargazers)'
+      '[GitHub stars](https://github.com/LanyXiaosheng/lany-agent-desktop/stargazers)'
     )
     expect(normalized).toContain('**The AI Orchestrator**')
     expect(normalized).not.toContain('<h1')

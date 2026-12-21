@@ -28,7 +28,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="${REPO:-LanyXiaosheng/lany-multi-agent-desktop}"
+REPO="${REPO:-LanyXiaosheng/lany-agent-desktop}"
 BUCKET="${BUCKET:-lany-downloads}"
 PUBLIC_BASE="${PUBLIC_BASE:-https://downloads.lanyxiaosheng.com}"
 WEBSITE_ASSETS=(lany-macos-arm64.dmg lany-macos-x64.dmg lany-windows-setup.exe lany-windows-setup-arm64.exe lany-linux.AppImage)

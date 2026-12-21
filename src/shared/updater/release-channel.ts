@@ -14,7 +14,7 @@ export const RELEASE_CHANNEL_LABELS: Readonly<Record<ReleaseChannel, string>> = 
 /** Keep dev tags out of the 10-entry main releases feed, where hourlies would evict stable/RC updates. */
 export const HOURLY_RELEASE_REPO = 'LanyXiaosheng/lany-hourly'
 export const ADHOC_RELEASE_REPO = 'LanyXiaosheng/lany-adhoc'
-export const MAIN_RELEASE_REPO = 'LanyXiaosheng/lany-multi-agent-desktop'
+export const MAIN_RELEASE_REPO = 'LanyXiaosheng/lany-agent-desktop'
 
 /** The dev channels, each published to its own repo rather than the main one. */
 const DEDICATED_REPO_CHANNELS = ['hourly', 'adhoc'] as const

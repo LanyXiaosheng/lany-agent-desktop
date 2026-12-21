@@ -70,13 +70,13 @@ const activity: BotActivity = {
     row(
       facts({
         id: 'wait-ci',
-        name: 'CI on LanyXiaosheng/lany-multi-agent-desktop#400',
+        name: 'CI on LanyXiaosheng/lany-agent-desktop#400',
         on: [
           {
             id: 't2',
             source: 'github',
             event: 'ci_failed',
-            subject: 'LanyXiaosheng/lany-multi-agent-desktop#400'
+            subject: 'LanyXiaosheng/lany-agent-desktop#400'
           }
         ],
         once: {}

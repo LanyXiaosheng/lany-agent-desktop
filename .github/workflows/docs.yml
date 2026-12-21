@@ -94,7 +94,7 @@ jobs:
   release_gate:
     name: Authorize release
     if: >-
-      github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' &&
+      github.repository == 'LanyXiaosheng/lany-agent-desktop' &&
       (github.event_name == 'release' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-slim
     timeout-minutes: 5

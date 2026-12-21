@@ -279,7 +279,7 @@ export default function SearchDialog({ dialogId = 'docs-search-dialog', onClose 
               </div>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <a
-                  href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop"
+                  href="https://github.com/LanyXiaosheng/lany-agent-desktop"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={onClose}

@@ -86,7 +86,7 @@ index 452e93f..1039ce8 100644
 +            }
 +        }
          if (options.isForceRunAfter) {
-+            // Lany: keep the launch data root (LanyXiaosheng/lany-multi-agent-desktop#53161); Chromium reads only the --user-data-dir=PATH form.
++            // Lany: keep the launch data root (LanyXiaosheng/lany-agent-desktop#53161); Chromium reads only the --user-data-dir=PATH form.
 +            const userDataDir = require("electron").app.commandLine.getSwitchValue("user-data-dir");
 +            const relaunchArgs = userDataDir ? [`--user-data-dir=${userDataDir}`] : [];
 +            // Lany: wait for Linux to reparent the launcher when the old Electron process exits,

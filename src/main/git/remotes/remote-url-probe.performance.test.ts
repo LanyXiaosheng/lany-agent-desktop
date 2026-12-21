@@ -86,7 +86,7 @@ describe('signed remote URL and stand-in probe caching', () => {
       'remote',
       'add',
       'origin',
-      'https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git'
+      'https://github.com/LanyXiaosheng/lany-agent-desktop.git'
     ])
 
     const spawns = spyRemoteSpawns()
@@ -96,12 +96,12 @@ describe('signed remote URL and stand-in probe caching', () => {
       readRemoteUrl({ repoPath: alternatePath(repoPath) }, 'origin'),
       getRemoteUrl(repoPath)
     ])
-    expect(a?.trim()).toBe('https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git')
-    expect(b?.trim()).toBe('https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git')
-    expect(c).toBe('https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git')
+    expect(a?.trim()).toBe('https://github.com/LanyXiaosheng/lany-agent-desktop.git')
+    expect(b?.trim()).toBe('https://github.com/LanyXiaosheng/lany-agent-desktop.git')
+    expect(c).toBe('https://github.com/LanyXiaosheng/lany-agent-desktop.git')
 
     const d = await readRemoteUrl({ repoPath: alternatePath(repoPath) }, 'origin')
-    expect(d?.trim()).toBe('https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git')
+    expect(d?.trim()).toBe('https://github.com/LanyXiaosheng/lany-agent-desktop.git')
     expect(spawns.getUrlCount()).toBe(1)
 
     git(repoPath, ['remote', 'set-url', 'origin', 'https://github.com/LanyXiaosheng/lany-next.git'])
@@ -126,10 +126,10 @@ describe('signed remote URL and stand-in probe caching', () => {
       'remote',
       'add',
       'missing-remote',
-      'https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git'
+      'https://github.com/LanyXiaosheng/lany-agent-desktop.git'
     ])
     const added = await readRemoteUrl({ repoPath }, 'missing-remote')
-    expect(added?.trim()).toBe('https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git')
+    expect(added?.trim()).toBe('https://github.com/LanyXiaosheng/lany-agent-desktop.git')
     expect(spawns.getUrlCount()).toBe(2)
   })
 
@@ -139,7 +139,7 @@ describe('signed remote URL and stand-in probe caching', () => {
       'remote',
       'add',
       'github',
-      'https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git'
+      'https://github.com/LanyXiaosheng/lany-agent-desktop.git'
     ])
 
     const spawns = spyRemoteSpawns()
@@ -211,7 +211,7 @@ describe('signed remote URL and stand-in probe caching', () => {
       'remote',
       'add',
       'github',
-      'https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git'
+      'https://github.com/LanyXiaosheng/lany-agent-desktop.git'
     ])
     vi.spyOn(gitConfigSignature, 'readLocalGitConfigSignature').mockResolvedValue(undefined)
 
@@ -220,7 +220,7 @@ describe('signed remote URL and stand-in probe caching', () => {
       readRemoteUrl({ repoPath }, 'github'),
       readRemoteUrl({ repoPath: alternatePath(repoPath) }, 'github')
     ])
-    expect(u1?.trim()).toBe('https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git')
+    expect(u1?.trim()).toBe('https://github.com/LanyXiaosheng/lany-agent-desktop.git')
     expect(u2).toBe(u1)
     expect(spawns.getUrlCount()).toBe(1)
 

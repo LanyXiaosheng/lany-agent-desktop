@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   publish-win:
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
     environment: adhoc-mac-build
     runs-on: ubuntu-latest
     timeout-minutes: 165
@@ -101,7 +101,7 @@ jobs:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
         run: |
           set -euo pipefail
-          draft="$(gh release view "$TAG" --repo "LanyXiaosheng/lany-multi-agent-desktop-$CHANNEL" --json isDraft --jq '.isDraft')"
+          draft="$(gh release view "$TAG" --repo "LanyXiaosheng/lany-agent-desktop-$CHANNEL" --json isDraft --jq '.isDraft')"
           if [[ "$draft" != false ]]; then
             echo "::error::Release $TAG is not live; refusing to publish Windows artifacts."
             exit 1
@@ -113,7 +113,7 @@ jobs:
           timeout_minutes: 5
           max_attempts: 2
           retry_wait_seconds: 10
-          command: gh release upload "$TAG" staged-windows/lany-windows-setup.exe staged-windows/lany-windows-setup.exe.blockmap staged-windows/latest.yml --clobber --repo "LanyXiaosheng/lany-multi-agent-desktop-$CHANNEL"
+          command: gh release upload "$TAG" staged-windows/lany-windows-setup.exe staged-windows/lany-windows-setup.exe.blockmap staged-windows/latest.yml --clobber --repo "LanyXiaosheng/lany-agent-desktop-$CHANNEL"
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
 
@@ -127,7 +127,7 @@ jobs:
           shopt -s nullglob
           assets=(staged-windows/lany-runtime-*)
           if (( ${#assets[@]} > 0 )); then
-            gh release upload "$TAG" "${assets[@]}" --clobber --repo "LanyXiaosheng/lany-multi-agent-desktop-$CHANNEL"
+            gh release upload "$TAG" "${assets[@]}" --clobber --repo "LanyXiaosheng/lany-agent-desktop-$CHANNEL"
           fi
 
       - name: Verify Windows update manifest published
@@ -136,7 +136,7 @@ jobs:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
         run: |
           set -euo pipefail
-          assets="$(gh release view "$TAG" --repo "LanyXiaosheng/lany-multi-agent-desktop-$CHANNEL" --json assets --jq '.assets[].name')"
+          assets="$(gh release view "$TAG" --repo "LanyXiaosheng/lany-agent-desktop-$CHANNEL" --json assets --jq '.assets[].name')"
           for required in latest.yml lany-windows-setup.exe lany-windows-setup.exe.blockmap; do
             if ! grep -qx "$required" <<<"$assets"; then
               echo "::error::$TAG is missing $required; Windows could not install this build."

@@ -112,7 +112,7 @@ export function makePR(overrides: Partial<PRInfo>): PRInfo {
     number: 99,
     title: 'Squash PR',
     state: 'merged',
-    url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/99',
+    url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/99',
     checksStatus: 'success',
     updatedAt: '2026-04-01T00:00:00Z',
     mergeable: 'MERGEABLE',

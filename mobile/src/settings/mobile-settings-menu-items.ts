@@ -95,8 +95,7 @@ export function mobileSettingsMenuGroups({
         label: t('settings.menuScreen.support', 'Support'),
         icon: LifeBuoy,
         external: true,
-        onPress: () =>
-          openExternal('https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues')
+        onPress: () => openExternal('https://github.com/LanyXiaosheng/lany-agent-desktop/issues')
       }
     ]
   ]

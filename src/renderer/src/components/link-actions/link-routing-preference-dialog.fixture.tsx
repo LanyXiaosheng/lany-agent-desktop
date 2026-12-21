@@ -7,7 +7,7 @@ function AskOnMount({ openLinksInAppDefault }: { openLinksInAppDefault: boolean 
   const requestPreference = useLinkRoutingPreferenceDialog()
   useEffect(() => {
     void requestPreference({
-      url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop',
+      url: 'https://github.com/LanyXiaosheng/lany-agent-desktop',
       openLinksInAppDefault
     })
   }, [openLinksInAppDefault, requestPreference])

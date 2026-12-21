@@ -196,7 +196,7 @@ export const startedWorkersNarrow = defineFixture({
 
 // A PR watch re-armed after its deadline, a second wait cancelled, and the live one: each link reads
 // "set wait <name>" and each end one line with the chat it woke.
-const PR = 'LanyXiaosheng/lany-multi-agent-desktop#48061'
+const PR = 'LanyXiaosheng/lany-agent-desktop#48061'
 const watchFacts = (id: string) => ({
   id,
   name: `PR ${PR}`,

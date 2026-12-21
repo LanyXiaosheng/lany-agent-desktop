@@ -66,7 +66,7 @@ export const WORKTREE_CREATE_COMMAND_SPEC: CommandSpec = {
     'lany worktree create --name agent-task --agent codex --prompt "hi" --json',
     'lany worktree create --name design --no-parent --agent codex --model gpt-6-astra --effort high --prompt "Write the design doc" --json',
     'lany worktree create --repo id:<repoId> --name related-task --json',
-    'lany worktree create --project github:LanyXiaosheng/lany-multi-agent-desktop --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --name benchmark --json',
+    'lany worktree create --project github:LanyXiaosheng/lany-agent-desktop --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --name benchmark --json',
     'lany worktree create --repo id:<repoId> --name linear-task --linear-issue https://linear.app/stably/issue/STA-335/test-issue --json',
     'lany worktree create --repo id:<repoId> --name agent-task --agent codex --prompt "hi" --json',
     'lany worktree create --repo id:<repoId> --name folder-child --parent-worktree folder:<folderId> --json',

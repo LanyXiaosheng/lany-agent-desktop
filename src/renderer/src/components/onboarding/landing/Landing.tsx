@@ -30,7 +30,7 @@ import {
 import { appStoreActions } from '@/store/actions'
 
 // Do not deep-link to /stargazers: GitHub 404s that page for users without repo write access.
-const LANY_GITHUB_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
+const LANY_GITHUB_URL = 'https://github.com/LanyXiaosheng/lany-agent-desktop'
 
 type StarButtonProps = {
   hasRepos: boolean

@@ -45,7 +45,7 @@ describe('headless PR refresh stats feed', () => {
       number: 42,
       title: 'Fix stats',
       state: 'open' as const,
-      url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/42',
+      url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/42',
       checksStatus: 'pending' as const,
       headBranch: 'fix-stats',
       baseBranch: 'main',
@@ -73,7 +73,7 @@ describe('headless PR refresh stats feed', () => {
         pr: {
           ...pr,
           number: 43,
-          url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/43'
+          url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/43'
         },
         fetchedAt: 3
       })
@@ -88,7 +88,7 @@ describe('headless PR refresh stats feed', () => {
       pr: {
         ...pr,
         number: 44,
-        url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/44'
+        url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/44'
       },
       fetchedAt: 4
     }))

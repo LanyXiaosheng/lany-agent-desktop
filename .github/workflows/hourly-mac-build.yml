@@ -29,7 +29,7 @@ env:
 jobs:
   # Avoid occupying the limited Mac pool when main has not moved.
   preflight:
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -199,7 +199,7 @@ jobs:
             --draft \
             --notes "Automated hourly macOS, Windows, and Linux dev build from commit \`$short_sha\`.
 
-          Built from [\`LanyXiaosheng/lany-multi-agent-desktop@$short_sha\`](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/commit/$SHA).
+          Built from [\`LanyXiaosheng/lany-agent-desktop@$short_sha\`](https://github.com/LanyXiaosheng/lany-agent-desktop/commit/$SHA).
 
           **Unvetted.** No tests ran. The macOS build is signed and notarized like a
           release, so it installs through Lany's in-app updater and opens from a manual

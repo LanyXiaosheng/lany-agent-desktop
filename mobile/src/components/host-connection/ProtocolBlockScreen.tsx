@@ -12,7 +12,7 @@ import type { MobileWebBundleCompatVerdict } from '../../transport/web-bundle/mo
 import type { PageRouteRefusalVerdict } from '../../mobile-web-shell/routing/page-route-policy'
 import { HostUpdateNotice } from '../../host-update-notice/HostUpdateNotice'
 
-const RELEASES_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases'
+const RELEASES_URL = 'https://github.com/LanyXiaosheng/lany-agent-desktop/releases'
 const IOS_APP_STORE_URL = 'itms-apps://apps.apple.com/app/lany-ide/id6766130217'
 const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lany.mobile'
 

@@ -4,7 +4,7 @@
 
 The lany-catalog.json file that lists installable plugins and their releases.
 
-Add `"$schema": "https://raw.githubusercontent.com/LanyXiaosheng/lany-multi-agent-desktop/main/docs/schemas/plugins/lany-catalog.v2.schema.json"` to `lany-catalog.json` for completion and inline errors in your editor.
+Add `"$schema": "https://raw.githubusercontent.com/LanyXiaosheng/lany-agent-desktop/main/docs/schemas/plugins/lany-catalog.v2.schema.json"` to `lany-catalog.json` for completion and inline errors in your editor.
 `Since` is the first Lany Agent release that reads the field. Older releases ignore fields they do not know.
 
 ## Fields

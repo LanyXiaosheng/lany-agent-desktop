@@ -38,7 +38,7 @@ export const NEW_SOURCE: BundledSkillSource = {
 export const NPX_LOCK = JSON.stringify({
   version: 3,
   skills: {
-    [NAME]: { source: 'LanyXiaosheng/lany-multi-agent-desktop', skillFolderHash: 'b59f2737' }
+    [NAME]: { source: 'LanyXiaosheng/lany-agent-desktop', skillFolderHash: 'b59f2737' }
   }
 })
 

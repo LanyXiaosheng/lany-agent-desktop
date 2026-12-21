@@ -2,7 +2,7 @@
 
 **Windows only.** Proves that a **crash of Lany's main process** does not orphan
 open terminal PTYs — the regression behind
-[GitHub #7742](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues/7742) —
+[GitHub #7742](https://github.com/LanyXiaosheng/lany-agent-desktop/issues/7742) —
 with machine-checkable assertions against an **already-installed, packaged**
 `Lany.exe`.
 

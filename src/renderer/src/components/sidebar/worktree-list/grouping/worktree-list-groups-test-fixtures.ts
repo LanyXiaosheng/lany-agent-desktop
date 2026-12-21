@@ -55,7 +55,7 @@ export const remoteWorktree: Worktree = {
 }
 
 export const project: Project = {
-  id: 'github:LanyXiaosheng/lany-multi-agent-desktop',
+  id: 'github:LanyXiaosheng/lany-agent-desktop',
   displayName: 'Lany',
   badgeColor: '#737373',
   sourceRepoIds: [repo.id, remoteRepo.id],

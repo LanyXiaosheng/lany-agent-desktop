@@ -49,7 +49,7 @@ const projects: NewWorkspaceProjectOption[] = [
     displayName: 'lany',
     badgeColor: lanyRepo.badgeColor,
     repo: lanyRepo,
-    detail: 'LanyXiaosheng/lany-multi-agent-desktop'
+    detail: 'LanyXiaosheng/lany-agent-desktop'
   },
   {
     kind: 'project',

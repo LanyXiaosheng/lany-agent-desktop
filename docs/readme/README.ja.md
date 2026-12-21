@@ -3,8 +3,8 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-multi-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub スター数" /></a>
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="全リリースの合計ダウンロード数" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub スター数" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="全リリースの合計ダウンロード数" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="ライセンス: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Lany の Discord に参加" /></a>
   <a href="https://x.com/lany_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="X で Lany をフォロー" /></a>
@@ -164,7 +164,7 @@ PR、Issue、プロジェクトボードをアプリ内で閲覧 — 任意の�
 - **[リッチなリポジトリプレビュー](https://agent.lanyxiaosheng.com/docs/editing/markdown)** — Markdown、画像、PDF、リポジトリ文書をワークスペース内でプレビューできます。
 - **[Computer Use](https://agent.lanyxiaosheng.com/docs/cli/computer-use)** — 実際の操作が必要なワークフローでは、エージェントにデスクトップアプリや画面上の UI を操作させられます。
 - **[通知と未読ステータス](https://agent.lanyxiaosheng.com/docs/notifications)** — エージェントの完了や要対応をすぐに把握し、スレッドを未読に戻して後で確認できます。
-- **その他、まだまだたくさん** — 毎日リリースしているので、このリストは常に追いついていません。本当の機能一覧は[チェンジログ](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases)です。
+- **その他、まだまだたくさん** — 毎日リリースしているので、このリストは常に追いついていません。本当の機能一覧は[チェンジログ](https://github.com/LanyXiaosheng/lany-agent-desktop/releases)です。
 
 ---
 
@@ -214,16 +214,16 @@ PR、Issue、プロジェクトボードをアプリ内で閲覧 — 任意の�
 ### デスクトップ — macOS, Windows, Linux
 
 - **[agent.lanyxiaosheng.com からダウンロード](https://agent.lanyxiaosheng.com/download)**
-- またはビルドを直接入手: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-linux.AppImage) · [すべてのビルド](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest)
+- またはビルドを直接入手: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-linux.AppImage) · [すべてのビルド](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest)
 
 _パッケージマネージャーからもインストールできます:_
 
 ```bash
 # macOS (Homebrew)
 # 必ず完全な名前を使ってください。単なる `lany` は無関係な Plotly の cask です。
-brew install --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew install --cask LanyXiaosheng/lany-agent-desktop/lany
 # 既存のインストールをアップグレード
-brew upgrade --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew upgrade --cask LanyXiaosheng/lany-agent-desktop/lany
 
 # Arch Linux (AUR) — or lany-git to build from source
 yay -S lany-bin
@@ -242,9 +242,9 @@ yay -S lany-bin
 
 - **Discord:** **[Discord](https://discord.gg/fzjDKHxv8Q)** のコミュニティに参加してください。
 - **Twitter / X:** アップデートやお知らせは **[@lany_build](https://x.com/lany_build)** をフォローしてください。
-- **フィードバックとアイデア:** 私たちは高速にリリースしています。足りない機能がありますか？[機能リクエストを送信](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues)してください。
+- **フィードバックとアイデア:** 私たちは高速にリリースしています。足りない機能がありますか？[機能リクエストを送信](https://github.com/LanyXiaosheng/lany-agent-desktop/issues)してください。
 - **プライバシー:** Lany が収集する匿名の利用データとオプトアウトの方法については、[プライバシーとテレメトリーのドキュメント](https://agent.lanyxiaosheng.com/docs/telemetry)をご覧ください。
-- **応援する:** 毎日のリリースを追うために、このリポジトリに[スター](https://github.com/LanyXiaosheng/lany-multi-agent-desktop)を付けてください。
+- **応援する:** 毎日のリリースを追うために、このリポジトリに[スター](https://github.com/LanyXiaosheng/lany-agent-desktop)を付けてください。
 
 ---
 
@@ -252,8 +252,8 @@ yay -S lany-bin
 
 貢献したい、またはローカルで実行したいですか？ [CONTRIBUTING.md](../../.github/CONTRIBUTING.md) ガイドをご覧ください。
 
-<a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-multi-agent-desktop" alt="Lany のコントリビューター" />
+<a href="https://github.com/LanyXiaosheng/lany-agent-desktop/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-agent-desktop" alt="Lany のコントリビューター" />
 </a>
 
 ## ライセンス

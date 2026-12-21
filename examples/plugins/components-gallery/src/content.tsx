@@ -23,7 +23,7 @@ const loadedAt = Date.now()
 const README = `## Components Gallery
 
 Everything here is drawn by Lany Agent from plain data. Links such as
-[the components guide](https://github.com/LanyXiaosheng/lany-multi-agent-desktop) open in your browser.
+[the components guide](https://github.com/LanyXiaosheng/lany-agent-desktop) open in your browser.
 
 - **Tables** page and sort
 - **Trees** load children lazily

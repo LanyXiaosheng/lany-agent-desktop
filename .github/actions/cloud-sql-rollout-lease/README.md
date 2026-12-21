@@ -4,7 +4,7 @@ A compare-and-swap lease on one Cloud Storage object, used to serialize Cloud SQ
 **connection-budget** rollouts across two repositories.
 
 `concurrency.group: production-cloud-sql-rollout` only serializes runs inside a single repository.
-Once the relay workflows live in `LanyXiaosheng/lany-multi-agent-desktop` and the app workflows stay in
+Once the relay workflows live in `LanyXiaosheng/lany-agent-desktop` and the app workflows stay in
 `LanyXiaosheng/lany-cloud`, there are two independent queues pointed at one shared Cloud SQL instance.
 `relay-cloud-sql-connection-budget.mjs` computes `rolloutOverlap` as a `Math.max` over the relay
 director, api, auth and relay-cell candidates, which is only sound when exactly one rollout is in
@@ -136,8 +136,8 @@ runners; only the compare-and-swap algorithm is shared with the fence broker.
 
 ## Duplication
 
-This directory is copied verbatim into `LanyXiaosheng/lany-multi-agent-desktop`. It has no `package.json`, no
+This directory is copied verbatim into `LanyXiaosheng/lany-agent-desktop`. It has no `package.json`, no
 `node_modules`, and imports nothing outside itself. Keep it self-contained when updating the action.
-Cross-repo consumption via `uses: LanyXiaosheng/lany-multi-agent-desktop/.github/actions/...@<sha>` was rejected: it would
+Cross-repo consumption via `uses: LanyXiaosheng/lany-agent-desktop/.github/actions/...@<sha>` was rejected: it would
 put public-repo code inside private app deploys that hold a production credential, and neither
 repository protects `main` today.

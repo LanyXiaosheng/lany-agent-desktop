@@ -1,4 +1,4 @@
 provider: github
 owner: LanyXiaosheng
-repo: lany-multi-agent-desktop
+repo: lany-agent-desktop
 updaterCacheDirName: lany-updater

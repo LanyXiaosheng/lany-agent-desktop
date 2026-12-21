@@ -7,7 +7,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execu
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { reuseSavedCloneTarget } from './saved-clone-target'
 
-const url = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git'
+const url = 'https://github.com/LanyXiaosheng/lany-agent-desktop.git'
 const roots: string[] = []
 
 function git(cwd: string, ...args: string[]): void {
@@ -59,9 +59,9 @@ afterEach(() => {
 
 describe('reuseSavedCloneTarget', () => {
   it('reuses a finished clone of the same repo spelled differently', async () => {
-    const project = saved(checkout('git@github.com:LanyXiaosheng/lany-multi-agent-desktop.git'))
+    const project = saved(checkout('git@github.com:LanyXiaosheng/lany-agent-desktop.git'))
     await expect(
-      decide(project, 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop')
+      decide(project, 'https://github.com/LanyXiaosheng/lany-agent-desktop')
     ).resolves.toBe(project)
   })
 
@@ -139,7 +139,7 @@ describe('reuseSavedCloneTarget', () => {
 
   it('does not reuse a clone that was killed before it finished', async () => {
     const identity = {
-      canonicalKey: 'github.com/LanyXiaosheng/lany-multi-agent-desktop',
+      canonicalKey: 'github.com/LanyXiaosheng/lany-agent-desktop',
       remoteName: 'origin',
       remoteUrl: url
     }
@@ -157,7 +157,7 @@ describe('reuseSavedCloneTarget', () => {
   it('refuses to re-clone into a fork project whose stored identity is its upstream', async () => {
     const path = join(tmpdir(), 'lany-saved-clone-target-deleted-fork')
     const upstream = {
-      canonicalKey: 'github.com/LanyXiaosheng/lany-multi-agent-desktop',
+      canonicalKey: 'github.com/LanyXiaosheng/lany-agent-desktop',
       remoteName: 'upstream',
       remoteUrl: url
     }

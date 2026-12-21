@@ -207,7 +207,7 @@ Each release also publishes the server alone for Linux x64 and arm64: lanyd, the
 
 ```bash
 arch=$(uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/')
-base=https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download
+base=https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download
 curl -fsSLO "$base/lany-server-linux-$arch.tar.gz" -O "$base/lany-server-sha256sums.txt"
 sha256sum --check --ignore-missing lany-server-sha256sums.txt
 sudo mkdir -p /opt/lany-server
@@ -303,7 +303,7 @@ A server bound to loopback, such as one Lany manages over SSH or `--bind 127.0.0
 
 ### A Mac reached only over SSH
 
-On a packaged macOS app, `lany serve` uses the desktop app's server, which needs a desktop login: started from an SSH session with nobody logged in, it aborts at startup. To serve such a Mac, ask for Lany's Node server instead. It has no in-app updater, so update the app yourself (for example with `brew upgrade --cask LanyXiaosheng/lany-multi-agent-desktop/lany`) and restart the server:
+On a packaged macOS app, `lany serve` uses the desktop app's server, which needs a desktop login: started from an SSH session with nobody logged in, it aborts at startup. To serve such a Mac, ask for Lany's Node server instead. It has no in-app updater, so update the app yourself (for example with `brew upgrade --cask LanyXiaosheng/lany-agent-desktop/lany`) and restart the server:
 
 ```bash
 LANY_SERVE_RUNTIME=lanyd lany serve --pairing-address 100.64.1.20

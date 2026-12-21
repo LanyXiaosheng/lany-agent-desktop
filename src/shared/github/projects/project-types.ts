@@ -159,7 +159,7 @@ export type GitHubProjectRow = {
     stateReason: string | null
     /** PullRequest.isDraft; null otherwise. */
     isDraft: boolean | null
-    /** nameWithOwner, e.g. 'LanyXiaosheng/lany-multi-agent-desktop'. */
+    /** nameWithOwner, e.g. 'LanyXiaosheng/lany-agent-desktop'. */
     repository: string | null
     assignees: GitHubProjectUser[]
     labels: GitHubProjectLabel[]

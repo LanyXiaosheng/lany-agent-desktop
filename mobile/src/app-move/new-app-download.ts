@@ -5,7 +5,7 @@ import {
 } from '../app-update/github-release-update-source'
 
 export const NEW_APP_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lany.mobile'
-const RELEASES_PAGE_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases'
+const RELEASES_PAGE_URL = 'https://github.com/LanyXiaosheng/lany-agent-desktop/releases'
 const LOOKUP_TIMEOUT_MS = 10_000
 
 async function newAppDownloadUrl(): Promise<string> {

@@ -3,8 +3,8 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-multi-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Зірки на GitHub" /></a>
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="Загальна кількість завантажень усіх випусків" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Зірки на GitHub" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="Загальна кількість завантажень усіх випусків" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Ліцензія: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Приєднатися до спільноти Lany в Discord" /></a>
   <a href="https://x.com/lany_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Підписатися на Lany в X" /></a>
@@ -93,7 +93,7 @@
 
 З’єднайте Lany з мобільним застосунком, щоб отримувати сповіщення, коли агент потребує вашої участі, відповідати в чаті й продовжувати роботу на будь-якій зі своїх машин, навіть коли ви не за комп’ютером.
 
-[iOS App Store](https://apps.apple.com/us/app/lany-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=com.lany.mobile) · [Android APK 0.0.78](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/download/android-v0.0.78/app-release.apk) · [Документація →](https://agent.lanyxiaosheng.com/docs/mobile)
+[iOS App Store](https://apps.apple.com/us/app/lany-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=com.lany.mobile) · [Android APK 0.0.78](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/download/android-v0.0.78/app-release.apk) · [Документація →](https://agent.lanyxiaosheng.com/docs/mobile)
 
 </td>
 <td width="50%">
@@ -226,7 +226,7 @@
 - **[Використання й облікові записи](https://agent.lanyxiaosheng.com/docs/agents/usage-tracking)**: дізнавайтеся, яку частину лімітів використали агенти й коли ліміти оновляться, та перемикайте облікові записи без виходу з них.
 - **[Автоматизації](https://agent.lanyxiaosheng.com/docs/cli/automations)**: плануйте виконання запитів у будь-якому репозиторії: нічне оновлення залежностей, щотижневе сортування завдань, пошук нестабільних тестів.
 - **[Керування комп’ютером](https://agent.lanyxiaosheng.com/docs/cli/computer-use)**: якщо немає CLI чи API, агенти можуть бачити й керувати настільними застосунками та зовнішніми браузерами.
-- **І багато іншого**: ми випускаємо оновлення щодня, тож цей список не встигає за змінами. Актуальний перелік можливостей — у [журналі змін](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases).
+- **І багато іншого**: ми випускаємо оновлення щодня, тож цей список не встигає за змінами. Актуальний перелік можливостей — у [журналі змін](https://github.com/LanyXiaosheng/lany-agent-desktop/releases).
 
 ---
 
@@ -279,18 +279,18 @@
 ### Настільний застосунок — macOS, Windows, Linux
 
 - **[Завантажити з agent.lanyxiaosheng.com](https://agent.lanyxiaosheng.com/download)**
-- Або завантажте збірку напряму: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-linux.AppImage) · [Усі збірки](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest)
+- Або завантажте збірку напряму: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-linux.AppImage) · [Усі збірки](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest)
 
 _Або скористайтеся менеджером пакунків:_
 
 ```bash
 # macOS (Homebrew)
 # Завжди вказуйте повну назву: `lany` без префікса — інший пакет від Plotly.
-brew install --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew install --cask LanyXiaosheng/lany-agent-desktop/lany
 # Оновлення встановленого пакета
-brew upgrade --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew upgrade --cask LanyXiaosheng/lany-agent-desktop/lany
 # Кандидат на випуск (RC): спочатку видаліть стабільний пакет, бо вони конфліктують.
-brew install --cask LanyXiaosheng/lany-multi-agent-desktop/lany@rc
+brew install --cask LanyXiaosheng/lany-agent-desktop/lany@rc
 
 # Arch Linux (AUR) — для збирання з вихідного коду скористайтеся lany-git
 yay -S lany-bin
@@ -301,7 +301,7 @@ yay -S lany-bin
 З’єднайте мобільний застосунок із настільним, щоб стежити за агентами й керувати ними з телефона.
 
 - **iOS:** [Завантажити в App Store](https://apps.apple.com/us/app/lany-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=com.lany.mobile) · [Завантажити APK 0.0.78](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/download/android-v0.0.78/app-release.apk) · [Посібник зі встановлення](https://agent.lanyxiaosheng.com/docs/android-apk)
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=com.lany.mobile) · [Завантажити APK 0.0.78](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/download/android-v0.0.78/app-release.apk) · [Посібник зі встановлення](https://agent.lanyxiaosheng.com/docs/android-apk)
 
 ---
 
@@ -313,9 +313,9 @@ yay -S lany-bin
 
   <img src="../assets/wechat-qr.png" alt="QR-код WeChat для групи спільноти Lany" width="160" />
 
-- **Відгуки й ідеї:** Ми швидко випускаємо оновлення. Чогось бракує? [Запропонуйте нову можливість](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues).
+- **Відгуки й ідеї:** Ми швидко випускаємо оновлення. Чогось бракує? [Запропонуйте нову можливість](https://github.com/LanyXiaosheng/lany-agent-desktop/issues).
 - **Конфіденційність:** У [документації про конфіденційність і телеметрію](https://agent.lanyxiaosheng.com/docs/telemetry) описано, які анонімні дані про використання збирає Lany та як вимкнути їх збирання.
-- **Підтримка проєкту:** [Поставте зірку репозиторію](https://github.com/LanyXiaosheng/lany-multi-agent-desktop), щоб стежити за щоденними оновленнями.
+- **Підтримка проєкту:** [Поставте зірку репозиторію](https://github.com/LanyXiaosheng/lany-agent-desktop), щоб стежити за щоденними оновленнями.
 
 ---
 
@@ -323,12 +323,12 @@ yay -S lany-bin
 
 Хочете долучитися до розробки або запустити Lany локально? Див. посібник [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
 
-<a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-multi-agent-desktop&max=500&columns=30" alt="Учасники розробки Lany" />
+<a href="https://github.com/LanyXiaosheng/lany-agent-desktop/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-agent-desktop&max=500&columns=30" alt="Учасники розробки Lany" />
 </a>
 
 <p align="center">
-  <img src="../assets/star-history.png" alt="Графік зміни кількості зірок репозиторію LanyXiaosheng/lany-multi-agent-desktop на GitHub" width="880" />
+  <img src="../assets/star-history.png" alt="Графік зміни кількості зірок репозиторію LanyXiaosheng/lany-agent-desktop на GitHub" width="880" />
 </p>
 
 ## Підписані збірки

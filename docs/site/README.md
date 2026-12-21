@@ -65,7 +65,7 @@ pnpm build
 
 ## Media budget & large assets
 
-To prevent binary bloat in the public `LanyXiaosheng/lany-multi-agent-desktop` repository, `pnpm check:media` (enforced in `.github/workflows/docs.yml`) enforces:
+To prevent binary bloat in the public `LanyXiaosheng/lany-agent-desktop` repository, `pnpm check:media` (enforced in `.github/workflows/docs.yml`) enforces:
 
 - **No video or GIF binaries in `docs/site/public/`** (`.gif`, `.mp4`, `.mov`, `.webm`, etc.). Animated demo clips resolve via `src/lib/demoMedia.mjs` from `NEXT_PUBLIC_DOCS_MEDIA_BASE` (defaulting to Cloudflare R2 at `https://media.lanyxiaosheng.com/docs`).
 - **250 KB max per static image** under `docs/site/public/` (prefer compressed WebP/AVIF screenshots) and **3 MB total budget** for `docs/site/public/`.

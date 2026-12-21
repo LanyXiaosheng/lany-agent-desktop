@@ -3,8 +3,8 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-multi-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub yıldızları" /></a>
-  <a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="Tüm sürümlerdeki toplam indirme sayısı" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop"><img src="https://img.shields.io/github/stars/LanyXiaosheng/lany-agent-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub yıldızları" /></a>
+  <a href="https://github.com/LanyXiaosheng/lany-agent-desktop/releases"><img src="../assets/readme-downloads.svg" alt="Tüm sürümlerdeki toplam indirme sayısı" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Lisans: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Lany Discord'una katılın" /></a>
   <a href="https://x.com/lany_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Lany'yı X'te takip edin" /></a>
@@ -164,7 +164,7 @@ Lany'yı ajanlar da kullanır - her akışı `lany worktree create`, `snapshot`,
 - **[Zengin repo önizlemeleri](https://agent.lanyxiaosheng.com/docs/editing/markdown)** - Çalışma alanında Markdown, görsel, PDF ve repo dokümanlarını önizleyin.
 - **[Bilgisayar Kullanımı](https://agent.lanyxiaosheng.com/docs/cli/computer-use)** - Bir akış gerçek etkileşim gerektirdiğinde ajanların masaüstü uygulamalarını ve görünür arayüzü kullanmasına izin verin.
 - **[Bildirimler ve okunmadı durumu](https://agent.lanyxiaosheng.com/docs/notifications)** - Bir ajan bittiğinde ya da ilginizi istediğinde haberiniz olsun; sonra dönmek için konuşmaları okunmadı olarak işaretleyin.
-- **Ve çok daha fazlası** - her gün sürüm çıkarıyoruz, bu liste sürekli geride kalıyor. Asıl özellik listesi [changelog](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases).
+- **Ve çok daha fazlası** - her gün sürüm çıkarıyoruz, bu liste sürekli geride kalıyor. Asıl özellik listesi [changelog](https://github.com/LanyXiaosheng/lany-agent-desktop/releases).
 
 ---
 
@@ -217,13 +217,13 @@ Lany'yı ajanlar da kullanır - her akışı `lany worktree create`, `snapshot`,
 ### Masaüstü - macOS, Windows, Linux
 
 - **[agent.lanyxiaosheng.com üzerinden indirin](https://agent.lanyxiaosheng.com/download)**
-- Ya da derlemeyi doğrudan alın: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest/download/lany-linux.AppImage) · [Tüm derlemeler](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/releases/latest)
+- Ya da derlemeyi doğrudan alın: [macOS Apple Silicon](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-arm64.dmg) · [macOS Intel](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-macos-x64.dmg) · [Windows (.exe)](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-windows-setup.exe) · [Linux AppImage](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest/download/lany-linux.AppImage) · [Tüm derlemeler](https://github.com/LanyXiaosheng/lany-agent-desktop/releases/latest)
 
 _Ya da bir paket yöneticisiyle:_
 
 ```bash
 # macOS (Homebrew)
-brew install --cask LanyXiaosheng/lany-multi-agent-desktop/lany
+brew install --cask LanyXiaosheng/lany-agent-desktop/lany
 
 # Arch Linux (AUR) - kaynaktan derlemek için lany-git
 yay -S lany-bin
@@ -246,9 +246,9 @@ Ajanlarınızı telefonunuzdan izlemek ve yönlendirmek için masaüstü uygulam
 
   <img src="../assets/wechat-qr.png" alt="Lany topluluğunun WeChat grubu karekodu" width="160" />
 
-- **Geri bildirim ve fikirler:** Hızlı sürüm çıkarıyoruz. Eksik bulduğunuz bir şey mi var? [Yeni bir özellik isteyin](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues).
+- **Geri bildirim ve fikirler:** Hızlı sürüm çıkarıyoruz. Eksik bulduğunuz bir şey mi var? [Yeni bir özellik isteyin](https://github.com/LanyXiaosheng/lany-agent-desktop/issues).
 - **Gizlilik:** Lany'nın hangi anonim kullanım verisini topladığını ve bunu nasıl kapatacağınızı [gizlilik ve telemetri dokümanlarında](https://agent.lanyxiaosheng.com/docs/telemetry) bulabilirsiniz.
-- **Destek olun:** Günlük sürümleri takip etmek için bu repoyu [yıldızlayın](https://github.com/LanyXiaosheng/lany-multi-agent-desktop).
+- **Destek olun:** Günlük sürümleri takip etmek için bu repoyu [yıldızlayın](https://github.com/LanyXiaosheng/lany-agent-desktop).
 
 ---
 
@@ -259,12 +259,12 @@ Katkıda bulunmak veya yerelde çalıştırmak ister misiniz? [CONTRIBUTING.md](
 Mobil uygulamayı bir masaüstü sunucusuyla eşleştiren relay de bu repoda,
 [`cloud/`](../../cloud/README.md) altında yer alıyor; ayrı bir pnpm workspace'i ve kurulum rehberi var.
 
-<a href="https://github.com/LanyXiaosheng/lany-multi-agent-desktop/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-multi-agent-desktop" alt="Lany katkıda bulunanlar" />
+<a href="https://github.com/LanyXiaosheng/lany-agent-desktop/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=LanyXiaosheng/lany-agent-desktop" alt="Lany katkıda bulunanlar" />
 </a>
 
 <p align="center">
-  <img src="../assets/star-history.png" alt="LanyXiaosheng/lany-multi-agent-desktop için GitHub yıldız geçmişi grafiği" width="880" />
+  <img src="../assets/star-history.png" alt="LanyXiaosheng/lany-agent-desktop için GitHub yıldız geçmişi grafiği" width="880" />
 </p>
 
 ## İmzalı Derlemeler

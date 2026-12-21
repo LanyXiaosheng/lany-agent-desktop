@@ -3,7 +3,7 @@ name: Azure Artifact Signing smoke
 # Manual-only workflow proving Azure Artifact Signing (OIDC) works in GitHub Actions without touching SignPath or release artifacts.
 # - smoke: compiles and signs a throwaway C# exe.
 # - build-and-sign-e2etest: builds a fixed e2etest Windows installer ladder from the exact current head SHA of an
-#   open internal (non-fork) LanyXiaosheng/lany-multi-agent-desktop PR targeting main in secretless jobs with no cache writes, publishes an
+#   open internal (non-fork) LanyXiaosheng/lany-agent-desktop PR targeting main in secretless jobs with no cache writes, publishes an
 #   immutable hash-bound approval dossier, and signs only those exact bytes after explicit windows-signing approval.
 #   NOTE: open internal PR heads are intentionally allowed so signing-bridge PRs can be E2E-verified before merge;
 #   windows-signing reviewers MUST review the PR diff, PR title, source SHA, and per-file SHA-256 digests in
@@ -20,7 +20,7 @@ on:
           - smoke
           - build-and-sign-e2etest
       source_sha:
-        description: 'build-and-sign-e2etest only: exact 40-char current head SHA of an open non-fork PR targeting main in LanyXiaosheng/lany-multi-agent-desktop'
+        description: 'build-and-sign-e2etest only: exact 40-char current head SHA of an open non-fork PR targeting main in LanyXiaosheng/lany-agent-desktop'
         required: false
         type: string
         default: ''
@@ -39,7 +39,7 @@ permissions:
 
 jobs:
   smoke-sign:
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' && github.ref == 'refs/heads/main' && (inputs.mode == '' || inputs.mode == 'smoke')
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && github.ref == 'refs/heads/main' && (inputs.mode == '' || inputs.mode == 'smoke')
     concurrency:
       group: azure-signing-smoke
       cancel-in-progress: false
@@ -456,7 +456,7 @@ jobs:
           overwrite: true
 
   preflight-e2etest:
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' && github.ref == 'refs/heads/main' && inputs.mode == 'build-and-sign-e2etest'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && github.ref == 'refs/heads/main' && inputs.mode == 'build-and-sign-e2etest'
     runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
@@ -495,16 +495,16 @@ jobs:
               ;;
           esac
           if ! [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::source_sha must be a full 40-char lowercase hex commit SHA in LanyXiaosheng/lany-multi-agent-desktop (got '$SOURCE_SHA')."
+            echo "::error::source_sha must be a full 40-char lowercase hex commit SHA in LanyXiaosheng/lany-agent-desktop (got '$SOURCE_SHA')."
             exit 1
           fi
 
-          # Confirm commit exists in LanyXiaosheng/lany-multi-agent-desktop.
-          gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/commits/${SOURCE_SHA}" --jq '.sha' > /dev/null
+          # Confirm commit exists in LanyXiaosheng/lany-agent-desktop.
+          gh api "repos/LanyXiaosheng/lany-agent-desktop/commits/${SOURCE_SHA}" --jq '.sha' > /dev/null
 
           # Stream paginated PR arrays with --slurp over stdin (avoiding E2BIG and concatenated-JSON bugs).
           # Require source_sha to be EXACTLY the current head SHA of an OPEN non-fork PR targeting main.
-          VERIFIED_PR="$(gh api --paginate --slurp "repos/LanyXiaosheng/lany-multi-agent-desktop/commits/${SOURCE_SHA}/pulls" | node -e '
+          VERIFIED_PR="$(gh api --paginate --slurp "repos/LanyXiaosheng/lany-agent-desktop/commits/${SOURCE_SHA}/pulls" | node -e '
             const fs = require("node:fs");
             const sha = process.env.SOURCE_SHA;
             const pages = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -512,13 +512,13 @@ jobs:
             const match = pulls.find((pr) =>
               pr &&
               pr.state === "open" &&
-              pr.base?.repo?.full_name === "LanyXiaosheng/lany-multi-agent-desktop" &&
+              pr.base?.repo?.full_name === "LanyXiaosheng/lany-agent-desktop" &&
               pr.base?.ref === "main" &&
-              pr.head?.repo?.full_name === "LanyXiaosheng/lany-multi-agent-desktop" &&
+              pr.head?.repo?.full_name === "LanyXiaosheng/lany-agent-desktop" &&
               pr.head?.sha === sha
             );
             if (!match) {
-              console.error(`Commit ${sha} is not the exact current head SHA of any open non-fork PR targeting main in LanyXiaosheng/lany-multi-agent-desktop.`);
+              console.error(`Commit ${sha} is not the exact current head SHA of any open non-fork PR targeting main in LanyXiaosheng/lany-agent-desktop.`);
               process.exit(1);
             }
             const safeTitle = String(match.title || "")
@@ -538,7 +538,7 @@ jobs:
           fi
 
           # Preflight: paginate ALL non-draft release tag names via --jq and stream newline-delimited over stdin (no E2BIG).
-          LATEST_SHIPPED="$(gh api --paginate "repos/LanyXiaosheng/lany-multi-agent-desktop/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' | node -e '
+          LATEST_SHIPPED="$(gh api --paginate "repos/LanyXiaosheng/lany-agent-desktop/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' | node -e '
             const fs = require("node:fs");
             const tags = fs.readFileSync(0, "utf8").split(/\r?\n/).map((t) => t.trim()).filter(Boolean);
             const SEMVER_RE = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
@@ -591,7 +591,7 @@ jobs:
             console.log(highestTag);
           ')"
 
-          echo "Verified source_sha=$SOURCE_SHA via open main-targeted PR LanyXiaosheng/lany-multi-agent-desktop#$PR_NUMBER ($PR_TITLE); highest shipped release=$LATEST_SHIPPED"
+          echo "Verified source_sha=$SOURCE_SHA via open main-targeted PR LanyXiaosheng/lany-agent-desktop#$PR_NUMBER ($PR_TITLE); highest shipped release=$LATEST_SHIPPED"
           {
             echo "source_sha=$SOURCE_SHA"
             echo "pr_number=$PR_NUMBER"
@@ -604,7 +604,7 @@ jobs:
 
   build-e2etest:
     needs: preflight-e2etest
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' && github.ref == 'refs/heads/main' && inputs.mode == 'build-and-sign-e2etest'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && github.ref == 'refs/heads/main' && inputs.mode == 'build-and-sign-e2etest'
     strategy:
       fail-fast: true
       matrix:
@@ -999,7 +999,7 @@ jobs:
     needs:
       - preflight-e2etest
       - build-e2etest
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' && github.ref == 'refs/heads/main' && inputs.mode == 'build-and-sign-e2etest'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && github.ref == 'refs/heads/main' && inputs.mode == 'build-and-sign-e2etest'
     runs-on: ubuntu-slim
     timeout-minutes: 15
     permissions:
@@ -1147,7 +1147,7 @@ jobs:
               "### Azure Artifact Signing — e2etest Approval Dossier",
               "",
               "> **Reviewer checklist before approving `windows-signing`:**",
-              "> 1. Verify the open main-targeted PR number, title, and exact `source_sha` diff in `LanyXiaosheng/lany-multi-agent-desktop`.",
+              "> 1. Verify the open main-targeted PR number, title, and exact `source_sha` diff in `LanyXiaosheng/lany-agent-desktop`.",
               "> 2. Confirm all versions carry `+e2etest` and are strictly above `" + process.env.LATEST_SHIPPED + "`.",
               "> 3. Confirm the immutable bundle artifact ID and `manifest-digests.json` SHA-256 below match the run being approved.",
               "",
@@ -1171,7 +1171,7 @@ jobs:
     needs:
       - preflight-e2etest
       - stage-e2etest-for-approval
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' && github.ref == 'refs/heads/main' && inputs.mode == 'build-and-sign-e2etest'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && github.ref == 'refs/heads/main' && inputs.mode == 'build-and-sign-e2etest'
     concurrency:
       group: azure-signing-e2etest
       cancel-in-progress: false
@@ -1206,7 +1206,7 @@ jobs:
             exit 1
           fi
 
-          META="$(gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/actions/artifacts/${BUNDLE_ARTIFACT_ID}")"
+          META="$(gh api "repos/LanyXiaosheng/lany-agent-desktop/actions/artifacts/${BUNDLE_ARTIFACT_ID}")"
           ART_RUN_ID="$(echo "$META" | jq -r '.workflow_run.id')"
           ART_EXPIRED="$(echo "$META" | jq -r '.expired')"
           if [ "$ART_RUN_ID" != "$RUN_ID" ] || [ "$ART_EXPIRED" != "false" ]; then
@@ -1217,7 +1217,7 @@ jobs:
           WORK_DIR="${RUNNER_TEMP}/sign-work"
           rm -rf "$WORK_DIR"
           mkdir -p "$WORK_DIR"
-          gh api "repos/LanyXiaosheng/lany-multi-agent-desktop/actions/artifacts/${BUNDLE_ARTIFACT_ID}/zip" > "${WORK_DIR}/bundle.zip"
+          gh api "repos/LanyXiaosheng/lany-agent-desktop/actions/artifacts/${BUNDLE_ARTIFACT_ID}/zip" > "${WORK_DIR}/bundle.zip"
 
       - name: Verify bundle digests, layout, test branding, architecture, and publisher pins
         id: audit-unsigned

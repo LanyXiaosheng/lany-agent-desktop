@@ -91,7 +91,7 @@ function eventWord(event: AutomationRunMessageEvent, say: SayAutomationRun): str
   return event.replayed ? lowerFirst(word) : word
 }
 
-/** "#41812" from "LanyXiaosheng/lany-multi-agent-desktop#41812"; any other place as it is. */
+/** "#41812" from "LanyXiaosheng/lany-agent-desktop#41812"; any other place as it is. */
 function shortPlace(place: string): string {
   return /#\d+$/.exec(place)?.[0] ?? place
 }

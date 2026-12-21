@@ -22,7 +22,7 @@ vi.mock('../../platform/haptics/haptics', () => ({
   triggerSuccess: () => {}
 }))
 
-const TASK_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues/57398'
+const TASK_URL = 'https://github.com/LanyXiaosheng/lany-agent-desktop/issues/57398'
 const HOST_ID = 'host-1'
 
 const DRAFT_LAUNCH_CAPABILITIES = [

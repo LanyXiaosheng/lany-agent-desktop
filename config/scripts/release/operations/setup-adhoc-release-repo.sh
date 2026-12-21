@@ -6,7 +6,7 @@ set -euo pipefail
 
 ORG="LanyXiaosheng"
 ADHOC_REPO="$ORG/lany-adhoc"
-MAIN_REPO="$ORG/lany-multi-agent-desktop"
+MAIN_REPO="$ORG/lany-agent-desktop"
 APP_SLUG="lany-hourly-release"
 
 fail() {

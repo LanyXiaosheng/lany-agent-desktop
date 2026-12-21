@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   macos:
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
     strategy:
       fail-fast: false
       matrix:

@@ -31,12 +31,12 @@ describe('deriveGeneratedTabTitle', () => {
   it('keeps the clause after a leading URL line or ASCII sentence punctuation', () => {
     expect(
       deriveGeneratedTabTitle(
-        'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues/123\nFix login timeout'
+        'https://github.com/LanyXiaosheng/lany-agent-desktop/issues/123\nFix login timeout'
       )
     ).toBe('Fix login timeout')
     expect(
       deriveGeneratedTabTitle(
-        'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues/123\nBug: fix login timeout'
+        'https://github.com/LanyXiaosheng/lany-agent-desktop/issues/123\nBug: fix login timeout'
       )
     ).toBe('Fix login timeout')
     expect(deriveGeneratedTabTitle('Bug: ... login hangs')).toBe('Login hangs')

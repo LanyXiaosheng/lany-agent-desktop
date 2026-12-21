@@ -20,7 +20,7 @@ import { useTranslate } from '@/i18n/use-translate'
 const MACOS_UPDATE_GUIDE_URL = 'https://support.apple.com/en-us/108382'
 const VENTURA_COMPATIBILITY_URL = 'https://support.apple.com/en-us/102861'
 const MACOS_SUPPORT_DISCUSSION_URL =
-  'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/discussions/38765'
+  'https://github.com/LanyXiaosheng/lany-agent-desktop/discussions/38765'
 
 export function MacosUpdateRequirementDialog({
   open,

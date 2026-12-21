@@ -68,7 +68,7 @@ concurrency:
 
 jobs:
   build-linux:
-    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
     # Use mac workflows’ same environment for cross-repo App secrets.
     environment: adhoc-mac-build
     strategy:
@@ -149,11 +149,11 @@ jobs:
           git init -q --bare --ref-format=reftable "$scratch"
           git -C "$scratch" fetch -q --filter=tree:0 "$REPO_URL" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
           if ! git -C "$scratch" rev-parse --verify --quiet "$REQUESTED_SHA^{commit}" >/dev/null; then
-            echo "::error::Commit $REQUESTED_SHA is not in LanyXiaosheng/lany-multi-agent-desktop."
+            echo "::error::Commit $REQUESTED_SHA is not in LanyXiaosheng/lany-agent-desktop."
             exit 1
           fi
           if [[ -z "$(git -C "$scratch" for-each-ref --contains "$REQUESTED_SHA" refs/heads refs/tags | head -1)" ]]; then
-            echo "::error::Commit $REQUESTED_SHA is not reachable from any branch or tag of LanyXiaosheng/lany-multi-agent-desktop; refusing to build it."
+            echo "::error::Commit $REQUESTED_SHA is not reachable from any branch or tag of LanyXiaosheng/lany-agent-desktop; refusing to build it."
             exit 1
           fi
           echo "Vetted $CHANNEL $TAG ($LINUX_ARCH) at $REQUESTED_SHA"
@@ -344,8 +344,8 @@ jobs:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
         run: |
           set -euo pipefail
-          if ! gh release view "$TAG" --repo "LanyXiaosheng/lany-multi-agent-desktop-$CHANNEL" --json tagName >/dev/null 2>&1; then
-            echo "::error::Release $TAG no longer exists in LanyXiaosheng/lany-multi-agent-desktop-$CHANNEL; the mac leg most likely failed and discarded it. Not creating a Linux-only release."
+          if ! gh release view "$TAG" --repo "LanyXiaosheng/lany-agent-desktop-$CHANNEL" --json tagName >/dev/null 2>&1; then
+            echo "::error::Release $TAG no longer exists in LanyXiaosheng/lany-agent-desktop-$CHANNEL; the mac leg most likely failed and discarded it. Not creating a Linux-only release."
             exit 1
           fi
 
@@ -374,7 +374,7 @@ jobs:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
         run: |
           set -euo pipefail
-          assets="$(gh release view "$TAG" --repo "LanyXiaosheng/lany-multi-agent-desktop-$CHANNEL" --json assets --jq '.assets[].name')"
+          assets="$(gh release view "$TAG" --repo "LanyXiaosheng/lany-agent-desktop-$CHANNEL" --json assets --jq '.assets[].name')"
           echo "Assets on $TAG:"
           echo "$assets"
           for required in \
@@ -400,7 +400,7 @@ jobs:
           shopt -s nullglob
           assets=(.build/bun-aot-runtime/lany-runtime-*)
           if (( ${#assets[@]} > 0 )); then
-            gh release upload "$TAG" "${assets[@]}" --repo "LanyXiaosheng/lany-multi-agent-desktop-$CHANNEL" --clobber
+            gh release upload "$TAG" "${assets[@]}" --repo "LanyXiaosheng/lany-agent-desktop-$CHANNEL" --clobber
           fi
 
       - name: Package Linux artifacts without publishing

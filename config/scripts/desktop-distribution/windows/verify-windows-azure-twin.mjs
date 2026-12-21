@@ -41,7 +41,7 @@ export function verifyAppUpdateYmlContent(rawYaml) {
   if (
     parsed.provider !== 'github' ||
     parsed.owner !== 'LanyXiaosheng' ||
-    parsed.repo !== 'lany-multi-agent-desktop'
+    parsed.repo !== 'lany-agent-desktop'
   ) {
     throw new Error(`resources/app-update.yml unexpected publish target: ${JSON.stringify(parsed)}`)
   }

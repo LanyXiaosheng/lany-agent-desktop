@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <strong>个人多智能体桌面工作台（lany-multi-agent-desktop）</strong>
+  <strong>个人多智能体桌面工作台（lany-agent-desktop）</strong>
 </p>
 
 <p align="center">

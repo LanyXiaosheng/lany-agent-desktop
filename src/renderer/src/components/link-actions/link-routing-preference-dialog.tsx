@@ -61,7 +61,7 @@ export function LinkRoutingPreferenceDialogProvider({
     void requestPreference({
       openLinksInAppDefault: previewDefault === 'lany',
       preview: true,
-      url: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/1234'
+      url: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/1234'
     })
   }, [requestPreference])
 

@@ -44,7 +44,7 @@ export const LanyXiaosheng: ConnectorGitHubInstallation = {
   installationId: '1',
   accountLogin: 'LanyXiaosheng',
   repositories: [
-    { fullName: 'LanyXiaosheng/lany-multi-agent-desktop' },
+    { fullName: 'LanyXiaosheng/lany-agent-desktop' },
     { fullName: 'LanyXiaosheng/website' },
     { fullName: 'acme/widgets' }
   ]

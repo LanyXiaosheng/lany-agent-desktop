@@ -47,7 +47,7 @@ jobs:
 
   build-mac-arch:
     needs: qualification-template
-    if: ${{ !cancelled() && (!inputs.qualification_only || needs.qualification-template.result == 'success') && github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' }}
+    if: ${{ !cancelled() && (!inputs.qualification_only || needs.qualification-template.result == 'success') && github.repository == 'LanyXiaosheng/lany-agent-desktop' }}
     strategy:
       fail-fast: false
       matrix:
@@ -437,7 +437,7 @@ jobs:
 
   build-mac:
     needs: build-mac-arch
-    if: ${{ !cancelled() && needs.build-mac-arch.result == 'success' && github.repository == 'LanyXiaosheng/lany-multi-agent-desktop' }}
+    if: ${{ !cancelled() && needs.build-mac-arch.result == 'success' && github.repository == 'LanyXiaosheng/lany-agent-desktop' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

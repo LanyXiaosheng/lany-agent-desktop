@@ -12,7 +12,7 @@ const ORGANIZATION = {
     url: `${SITE_URL}/docs/logo.svg`
   },
   sameAs: [
-    'https://github.com/LanyXiaosheng/lany-multi-agent-desktop',
+    'https://github.com/LanyXiaosheng/lany-agent-desktop',
     'https://x.com/lany_build',
     'https://discord.gg/fzjDKHxv8Q'
   ]
@@ -88,7 +88,7 @@ export function buildDocJsonLd({
       operatingSystem: 'macOS, Windows, Linux',
       url: SITE_URL,
       downloadUrl: `${SITE_URL}/download`,
-      license: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/blob/main/LICENSE',
+      license: 'https://github.com/LanyXiaosheng/lany-agent-desktop/blob/main/LICENSE',
       description:
         'Lany is the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other coding agents in parallel across isolated git worktrees.',
       offers: {

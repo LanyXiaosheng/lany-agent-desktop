@@ -38,7 +38,7 @@ Create `lany-catalog.json` at the repository root, alongside the `plugins` direc
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/LanyXiaosheng/lany-multi-agent-desktop/main/docs/schemas/plugins/lany-catalog.v2.schema.json",
+  "$schema": "https://raw.githubusercontent.com/LanyXiaosheng/lany-agent-desktop/main/docs/schemas/plugins/lany-catalog.v2.schema.json",
   "catalogVersion": 2,
   "name": "Acme Plugins",
   "owner": "acme",
@@ -104,7 +104,7 @@ In both cases, validate the catalog again, commit it, push, and use **Refresh ca
 
 ## Publish to the community catalog
 
-For a public plugin, read the [listing policy](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/blob/main/docs/reference/plugin-listing-policy.md). Put `lany-plugin.json` at the root of a public GitHub repository, validate it with `lany plugin validate .`, and push the committed plugin. Tag that commit to match the manifest version (for example, `v0.1.0`), push the tag, and add the GitHub repository topic `lany-plugin`.
+For a public plugin, read the [listing policy](https://github.com/LanyXiaosheng/lany-agent-desktop/blob/main/docs/reference/plugin-listing-policy.md). Put `lany-plugin.json` at the root of a public GitHub repository, validate it with `lany plugin validate .`, and push the committed plugin. Tag that commit to match the manifest version (for example, `v0.1.0`), push the tag, and add the GitHub repository topic `lany-plugin`.
 
 The [community catalog](https://github.com/LanyXiaosheng/lany-community-plugins) is generated automatically. Publish changes through new versions in your repository. Keep private plugins in your own catalog.
 
@@ -112,5 +112,5 @@ The [community catalog](https://github.com/LanyXiaosheng/lany-community-plugins)
 
 - Browse the [official catalog file](https://github.com/LanyXiaosheng/lany-plugins/blob/main/lany-catalog.json) alongside the [plugin directories](https://github.com/LanyXiaosheng/lany-plugins/tree/main/plugins) to see how one repository distributes many plugins.
 - Compare [Lany Midnight](https://github.com/LanyXiaosheng/lany-plugins/tree/main/plugins/midnight-theme), [Gleam syntax highlighting](https://github.com/LanyXiaosheng/lany-plugins/tree/main/plugins/gleam), and the [Excalidraw editor](https://github.com/LanyXiaosheng/lany-plugins/tree/main/plugins/excalidraw) for working examples.
-- Look up [manifest fields](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/blob/main/docs/reference/plugin-manifest.md) and [catalog fields](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/blob/main/docs/reference/plugin-catalog.md), including listing images and screenshots.
-- Follow the [plugin authoring guide](https://github.com/LanyXiaosheng/lany-multi-agent-desktop/blob/main/docs/reference/plugin-authoring.md) for panels and workers, or give an agent the [plugin authoring skill](/docs/cli/skills#lany-plugin-authoring).
+- Look up [manifest fields](https://github.com/LanyXiaosheng/lany-agent-desktop/blob/main/docs/reference/plugin-manifest.md) and [catalog fields](https://github.com/LanyXiaosheng/lany-agent-desktop/blob/main/docs/reference/plugin-catalog.md), including listing images and screenshots.
+- Follow the [plugin authoring guide](https://github.com/LanyXiaosheng/lany-agent-desktop/blob/main/docs/reference/plugin-authoring.md) for panels and workers, or give an agent the [plugin authoring skill](/docs/cli/skills#lany-plugin-authoring).

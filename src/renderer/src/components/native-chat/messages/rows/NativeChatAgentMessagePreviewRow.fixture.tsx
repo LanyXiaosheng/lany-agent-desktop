@@ -189,7 +189,7 @@ const startedLong = projectStructuredAgentStartItem({
   body: {
     kind: 'agent-start',
     dispatchId: 'start-long-dispatch',
-    task: 'Review LanyXiaosheng/lany-multi-agent-desktop#47079 (head 9c1f7a2) for the usage switch and continue flow.',
+    task: 'Review LanyXiaosheng/lany-agent-desktop#47079 (head 9c1f7a2) for the usage switch and continue flow.',
     worker: {
       party: { address: 'dispatch:review-long', terminalHandle: null, lanySessionId: null },
       name: 'Review #47079 usage switch continue'

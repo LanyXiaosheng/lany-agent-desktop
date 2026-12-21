@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/LanyXiaosheng/lany-multi-agent-desktop/main/docs/schemas/plugins/lany-catalog.v2.schema.json",
+  "$id": "https://raw.githubusercontent.com/LanyXiaosheng/lany-agent-desktop/main/docs/schemas/plugins/lany-catalog.v2.schema.json",
   "title": "Lany Agent plugin catalog",
   "description": "The lany-catalog.json file that lists installable plugins and their releases.",
   "type": "object",

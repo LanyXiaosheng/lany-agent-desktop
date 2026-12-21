@@ -15,10 +15,7 @@ describe('matchesExtensionMatchPattern path ending in /*', () => {
     expect(matchesExtensionMatchPattern(pattern, 'https://github.com/LanyXiaosheng')).toBe(true)
     expect(matchesExtensionMatchPattern(pattern, 'https://github.com/LanyXiaosheng/')).toBe(true)
     expect(
-      matchesExtensionMatchPattern(
-        pattern,
-        'https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
-      )
+      matchesExtensionMatchPattern(pattern, 'https://github.com/LanyXiaosheng/lany-agent-desktop')
     ).toBe(true)
   })
 

@@ -37,7 +37,7 @@ vi.mock('electron', () => ({
 const TICK_MS = 60_000
 const HOUR = 3_600_000
 const AGENT: BotItemBotActor = { kind: 'bot', botId: 'b1', chatId: 'item-chat' }
-const PR = 'LanyXiaosheng/lany-multi-agent-desktop#48061'
+const PR = 'LanyXiaosheng/lany-agent-desktop#48061'
 
 describe('a linked automation ending', () => {
   let store: Awaited<ReturnType<typeof createStore>>

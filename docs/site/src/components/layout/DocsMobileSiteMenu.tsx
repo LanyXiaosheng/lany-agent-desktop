@@ -9,7 +9,7 @@ import { cn } from '@/lib/class-names'
 import pluginsLinkStyles from './plugins-link.module.css'
 
 const SITE_ORIGIN = 'https://agent.lanyxiaosheng.com'
-const GITHUB_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
+const GITHUB_URL = 'https://github.com/LanyXiaosheng/lany-agent-desktop'
 
 const primaryLinks = [
   { href: `${SITE_ORIGIN}/bots`, label: 'Bots', internal: false },

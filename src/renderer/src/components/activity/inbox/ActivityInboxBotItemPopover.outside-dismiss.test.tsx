@@ -41,7 +41,7 @@ async function flushTick(): Promise<void> {
 function makeLinkRequest(): LinkActionRequest {
   return {
     kind: 'url',
-    destination: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/66528',
+    destination: 'https://github.com/LanyXiaosheng/lany-agent-desktop/pull/66528',
     anchorX: 120,
     anchorY: 120,
     primary: { label: 'Open in Lany Agent Browser', external: false, run: vi.fn() },

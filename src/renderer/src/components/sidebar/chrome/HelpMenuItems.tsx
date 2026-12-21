@@ -29,7 +29,7 @@ import { appStoreActions } from '@/store/actions'
 
 const DOCS_URL = 'https://agent.lanyxiaosheng.com/docs'
 const CHANGELOG_URL = 'https://agent.lanyxiaosheng.com/changelog'
-const GITHUB_URL = 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop'
+const GITHUB_URL = 'https://github.com/LanyXiaosheng/lany-agent-desktop'
 const DISCORD_URL = 'https://discord.gg/fzjDKHxv8Q'
 const X_URL = 'https://x.com/lany_build'
 const NO_UPDATE_CHECK_MODIFIERS = {

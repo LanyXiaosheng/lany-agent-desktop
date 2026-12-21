@@ -66,12 +66,12 @@ const sshConfig = async (remoteUrl: string): Promise<string | null> => {
 describe('syncForkDefaultBranch', () => {
   it('syncs a fork whose upstream remote matches the saved parent', async () => {
     const { runGit, pushes, urlReads } = forkRunner({
-      origin: 'https://github.com/fork-owner/lany-multi-agent-desktop.git',
-      upstream: 'git@github.com:LanyXiaosheng/lany-multi-agent-desktop.git'
+      origin: 'https://github.com/fork-owner/lany-agent-desktop.git',
+      upstream: 'git@github.com:LanyXiaosheng/lany-agent-desktop.git'
     })
 
     const result = await syncForkDefaultBranch(runGit, {
-      expectedUpstream: { owner: 'LANYXIAOSHENG', repo: 'lany-multi-agent-desktop' }
+      expectedUpstream: { owner: 'LANYXIAOSHENG', repo: 'lany-agent-desktop' }
     })
 
     expect(result).toMatchObject({ status: 'synced', branchName: 'main', behind: 3 })
@@ -84,16 +84,16 @@ describe('syncForkDefaultBranch', () => {
   it('syncs a fork whose saved upstream is its own project identity when GitHub confirms the parent', async () => {
     // A fork linked as its own project saves the fork itself as repo.upstream (#55938).
     const { runGit, pushes } = forkRunner({
-      origin: 'https://github.com/Fork-Owner/lany-multi-agent-desktop.git',
-      upstream: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git'
+      origin: 'https://github.com/Fork-Owner/lany-agent-desktop.git',
+      upstream: 'https://github.com/LanyXiaosheng/lany-agent-desktop.git'
     })
     const lookedUp: string[] = []
 
     const result = await syncForkDefaultBranch(runGit, {
-      expectedUpstream: { owner: 'fork-owner', repo: 'lany-multi-agent-desktop' },
+      expectedUpstream: { owner: 'fork-owner', repo: 'lany-agent-desktop' },
       resolveForkParent: async (originPath) => {
         lookedUp.push(originPath)
-        return { owner: 'LANYXIAOSHENG', repo: 'lany-multi-agent-desktop' }
+        return { owner: 'LANYXIAOSHENG', repo: 'lany-agent-desktop' }
       }
     })
 
@@ -101,18 +101,18 @@ describe('syncForkDefaultBranch', () => {
     expect(pushes).toEqual([
       ['push', '--end-of-options', 'origin', `${UPSTREAM_OID}:refs/heads/main`]
     ])
-    expect(lookedUp).toEqual(['fork-owner/lany-multi-agent-desktop'])
+    expect(lookedUp).toEqual(['fork-owner/lany-agent-desktop'])
   })
 
   it('blocks a fork saved as its own project when upstream is a non-parent GitHub repo', async () => {
     const { runGit, pushes } = forkRunner({
-      origin: 'https://github.com/Fork-Owner/lany-multi-agent-desktop.git',
-      upstream: 'https://github.com/someone-else/lany-multi-agent-desktop.git'
+      origin: 'https://github.com/Fork-Owner/lany-agent-desktop.git',
+      upstream: 'https://github.com/someone-else/lany-agent-desktop.git'
     })
 
     const result = await syncForkDefaultBranch(runGit, {
-      expectedUpstream: { owner: 'fork-owner', repo: 'lany-multi-agent-desktop' },
-      resolveForkParent: async () => ({ owner: 'LanyXiaosheng', repo: 'lany-multi-agent-desktop' })
+      expectedUpstream: { owner: 'fork-owner', repo: 'lany-agent-desktop' },
+      resolveForkParent: async () => ({ owner: 'LanyXiaosheng', repo: 'lany-agent-desktop' })
     })
 
     expect(result).toMatchObject({ status: 'blocked', reason: 'upstream-mismatch' })
@@ -121,17 +121,17 @@ describe('syncForkDefaultBranch', () => {
 
   it('fails closed when saved upstream is origin and parent verification is missing or returns null', async () => {
     const { runGit, pushes } = forkRunner({
-      origin: 'https://github.com/Fork-Owner/lany-multi-agent-desktop.git',
-      upstream: 'https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git'
+      origin: 'https://github.com/Fork-Owner/lany-agent-desktop.git',
+      upstream: 'https://github.com/LanyXiaosheng/lany-agent-desktop.git'
     })
 
     const withoutResolver = await syncForkDefaultBranch(runGit, {
-      expectedUpstream: { owner: 'fork-owner', repo: 'lany-multi-agent-desktop' }
+      expectedUpstream: { owner: 'fork-owner', repo: 'lany-agent-desktop' }
     })
     expect(withoutResolver).toMatchObject({ status: 'blocked', reason: 'upstream-mismatch' })
 
     const withNullParent = await syncForkDefaultBranch(runGit, {
-      expectedUpstream: { owner: 'fork-owner', repo: 'lany-multi-agent-desktop' },
+      expectedUpstream: { owner: 'fork-owner', repo: 'lany-agent-desktop' },
       resolveForkParent: async () => null
     })
     expect(withNullParent).toMatchObject({ status: 'blocked', reason: 'upstream-mismatch' })
@@ -139,21 +139,21 @@ describe('syncForkDefaultBranch', () => {
   })
 
   it.each([
-    '/srv/mirrors/lany-multi-agent-desktop.git',
-    'https://gitlab.com/someone/lany-multi-agent-desktop.git'
+    '/srv/mirrors/lany-agent-desktop.git',
+    'https://gitlab.com/someone/lany-agent-desktop.git'
   ])(
     'blocks a fork saved as its own project when upstream %s is not a GitHub repo',
     async (upstream) => {
       const { runGit, pushes } = forkRunner({
-        origin: 'https://github.com/Fork-Owner/lany-multi-agent-desktop.git',
+        origin: 'https://github.com/Fork-Owner/lany-agent-desktop.git',
         upstream
       })
 
       const result = await syncForkDefaultBranch(runGit, {
-        expectedUpstream: { owner: 'fork-owner', repo: 'lany-multi-agent-desktop' },
+        expectedUpstream: { owner: 'fork-owner', repo: 'lany-agent-desktop' },
         resolveForkParent: async () => ({
           owner: 'LanyXiaosheng',
-          repo: 'lany-multi-agent-desktop'
+          repo: 'lany-agent-desktop'
         })
       })
 
@@ -164,12 +164,12 @@ describe('syncForkDefaultBranch', () => {
 
   it('blocks when the upstream remote is neither the saved parent nor origin', async () => {
     const { runGit, pushes } = forkRunner({
-      origin: 'git@github.com:fork-owner/lany-multi-agent-desktop.git',
-      upstream: 'https://github.com/someone-else/lany-multi-agent-desktop.git'
+      origin: 'git@github.com:fork-owner/lany-agent-desktop.git',
+      upstream: 'https://github.com/someone-else/lany-agent-desktop.git'
     })
 
     const result = await syncForkDefaultBranch(runGit, {
-      expectedUpstream: { owner: 'LanyXiaosheng', repo: 'lany-multi-agent-desktop' }
+      expectedUpstream: { owner: 'LanyXiaosheng', repo: 'lany-agent-desktop' }
     })
 
     expect(result).toMatchObject({ status: 'blocked', reason: 'upstream-mismatch' })
@@ -178,53 +178,53 @@ describe('syncForkDefaultBranch', () => {
 
   it.each([
     [
-      'https://ghes.example.test/me/lany-multi-agent-desktop',
-      'https://GHES.example.test/LanyXiaosheng/lany-multi-agent-desktop.git/',
+      'https://ghes.example.test/me/lany-agent-desktop',
+      'https://GHES.example.test/LanyXiaosheng/lany-agent-desktop.git/',
       'ghes.example.test'
     ],
     // gh records the API port while SSH remotes omit it.
     [
-      'https://ghes.example.test/me/lany-multi-agent-desktop',
-      'git@ghes.example.test:LANYXIAOSHENG/lany-multi-agent-desktop',
+      'https://ghes.example.test/me/lany-agent-desktop',
+      'git@ghes.example.test:LANYXIAOSHENG/lany-agent-desktop',
       'ghes.example.test:8443'
     ],
     [
-      'git@ghes.example.test:me/lany-multi-agent-desktop',
-      'ssh://git@ghes.example.test:2222/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@ghes.example.test:me/lany-agent-desktop',
+      'ssh://git@ghes.example.test:2222/LanyXiaosheng/lany-agent-desktop.git',
       'ghes.example.test'
     ],
     // Saved hosts are resolved; an SSH config alias matches through the HostName it expands to.
     [
-      'https://ghes.example.test/me/lany-multi-agent-desktop',
-      'git@ghe-work:LanyXiaosheng/lany-multi-agent-desktop.git',
+      'https://ghes.example.test/me/lany-agent-desktop',
+      'git@ghe-work:LanyXiaosheng/lany-agent-desktop.git',
       'ghes.example.test'
     ],
     [
-      'git@ghe-work:me/lany-multi-agent-desktop',
-      'git@ghe-work:LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@ghe-work:me/lany-agent-desktop',
+      'git@ghe-work:LanyXiaosheng/lany-agent-desktop.git',
       'ghes.example.test'
     ],
     [
-      'ssh://git@github-work/me/lany-multi-agent-desktop',
-      'ssh://git@github-work/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'ssh://git@github-work/me/lany-agent-desktop',
+      'ssh://git@github-work/LanyXiaosheng/lany-agent-desktop.git',
       'github.com'
     ],
     // The SSH alias on origin does not affect an upstream on the saved host.
     [
-      'git@github-work:me/lany-multi-agent-desktop',
-      'https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@github-work:me/lany-agent-desktop',
+      'https://github.com/LanyXiaosheng/lany-agent-desktop.git',
       'github.com'
     ],
     [
-      'https://github.com/me/lany-multi-agent-desktop',
-      'https://github.com/LANYXIAOSHENG/LANY-MULTI-AGENT-DESKTOP.GIT',
+      'https://github.com/me/lany-agent-desktop',
+      'https://github.com/LANYXIAOSHENG/LANY-AGENT-DESKTOP.GIT',
       'github.com'
     ]
   ])('syncs origin %s with upstream %s on saved host %s', async (origin, upstream, host) => {
     const { runGit, pushes } = forkRunner({ origin, upstream })
 
     const result = await syncForkDefaultBranch(runGit, {
-      expectedUpstream: { owner: 'LanyXiaosheng', repo: 'lany-multi-agent-desktop', host },
+      expectedUpstream: { owner: 'LanyXiaosheng', repo: 'lany-agent-desktop', host },
       resolveSshHost: sshConfig
     })
 
@@ -236,52 +236,52 @@ describe('syncForkDefaultBranch', () => {
 
   it.each([
     [
-      'https://ghes.example.test/me/lany-multi-agent-desktop',
-      'https://github.com/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'https://ghes.example.test/me/lany-agent-desktop',
+      'https://github.com/LanyXiaosheng/lany-agent-desktop.git',
       { host: 'ghes.example.test' }
     ],
     [
-      'https://github.com/me/lany-multi-agent-desktop',
-      'https://ghes.example.test/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'https://github.com/me/lany-agent-desktop',
+      'https://ghes.example.test/LanyXiaosheng/lany-agent-desktop.git',
       {}
     ],
     [
-      'git@gitlab.com:me/lany-multi-agent-desktop',
-      'git@gitlab.com:LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@gitlab.com:me/lany-agent-desktop',
+      'git@gitlab.com:LanyXiaosheng/lany-agent-desktop.git',
       { host: 'github.com' }
     ],
     [
-      'git@ghe-other:me/lany-multi-agent-desktop',
-      'git@ghe-work:LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@ghe-other:me/lany-agent-desktop',
+      'git@ghe-work:LanyXiaosheng/lany-agent-desktop.git',
       { host: 'github.com' }
     ],
     // HTTPS never reads ~/.ssh/config, so its host is a real DNS name.
     [
-      'git@ghe-work:me/lany-multi-agent-desktop',
-      'https://ghe-work/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@ghe-work:me/lany-agent-desktop',
+      'https://ghe-work/LanyXiaosheng/lany-agent-desktop.git',
       { host: 'ghes.example.test' }
     ],
     // Hostless saves predate Enterprise tracking and still never match another server or forge.
     [
-      'https://ghes.example.test/me/lany-multi-agent-desktop',
-      'https://other.example.test/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'https://ghes.example.test/me/lany-agent-desktop',
+      'https://other.example.test/LanyXiaosheng/lany-agent-desktop.git',
       {}
     ],
     [
-      'git@gitlab.com:me/lany-multi-agent-desktop',
-      'git@gitlab.com:LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@gitlab.com:me/lany-agent-desktop',
+      'git@gitlab.com:LanyXiaosheng/lany-agent-desktop.git',
       {}
     ],
     [
-      'https://bitbucket.org/me/lany-multi-agent-desktop',
-      'https://bitbucket.org/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'https://bitbucket.org/me/lany-agent-desktop',
+      'https://bitbucket.org/LanyXiaosheng/lany-agent-desktop.git',
       {}
     ]
   ])('blocks origin %s with upstream %s for saved %o', async (origin, upstream, saved) => {
     const { runGit, pushes } = forkRunner({ origin, upstream })
 
     const result = await syncForkDefaultBranch(runGit, {
-      expectedUpstream: { owner: 'LanyXiaosheng', repo: 'lany-multi-agent-desktop', ...saved },
+      expectedUpstream: { owner: 'LanyXiaosheng', repo: 'lany-agent-desktop', ...saved },
       resolveSshHost: sshConfig
     })
 
@@ -291,34 +291,34 @@ describe('syncForkDefaultBranch', () => {
 
   it.each([
     [
-      'https://ghes.example.test/me/lany-multi-agent-desktop',
-      'https://ghes.example.test/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'https://ghes.example.test/me/lany-agent-desktop',
+      'https://ghes.example.test/LanyXiaosheng/lany-agent-desktop.git',
       {}
     ],
     [
-      'git@ghe-work:me/lany-multi-agent-desktop',
-      'https://ghes.example.test/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@ghe-work:me/lany-agent-desktop',
+      'https://ghes.example.test/LanyXiaosheng/lany-agent-desktop.git',
       {}
     ],
     [
-      'https://ghes.example.test/me/lany-multi-agent-desktop',
-      'git@ghe-work:LanyXiaosheng/lany-multi-agent-desktop.git',
+      'https://ghes.example.test/me/lany-agent-desktop',
+      'git@ghe-work:LanyXiaosheng/lany-agent-desktop.git',
       {}
     ],
     // A saved host goes stale when the repo migrates servers.
     [
-      'https://github.com/me/lany-multi-agent-desktop',
-      'git@github.com:LanyXiaosheng/lany-multi-agent-desktop.git',
+      'https://github.com/me/lany-agent-desktop',
+      'git@github.com:LanyXiaosheng/lany-agent-desktop.git',
       { host: 'ghes.example.test' }
     ],
     [
-      'git@ghe-other:me/lany-multi-agent-desktop',
-      'git@ghe-other:LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@ghe-other:me/lany-agent-desktop',
+      'git@ghe-other:LanyXiaosheng/lany-agent-desktop.git',
       { host: 'ghes.example.test' }
     ],
     [
-      'git@ghes.example.test:me/lany-multi-agent-desktop',
-      'https://ghes.example.test/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@ghes.example.test:me/lany-agent-desktop',
+      'https://ghes.example.test/LanyXiaosheng/lany-agent-desktop.git',
       { host: 'github.com' }
     ]
   ])(
@@ -327,7 +327,7 @@ describe('syncForkDefaultBranch', () => {
       const { runGit, pushes } = forkRunner({ origin, upstream })
 
       const result = await syncForkDefaultBranch(runGit, {
-        expectedUpstream: { owner: 'LanyXiaosheng', repo: 'lany-multi-agent-desktop', ...saved },
+        expectedUpstream: { owner: 'LanyXiaosheng', repo: 'lany-agent-desktop', ...saved },
         resolveSshHost: sshConfig
       })
 
@@ -338,20 +338,20 @@ describe('syncForkDefaultBranch', () => {
 
   it.each([
     [
-      'git@ghes.example.test:me/lany-multi-agent-desktop',
-      'https://ghes.example.test/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@ghes.example.test:me/lany-agent-desktop',
+      'https://ghes.example.test/LanyXiaosheng/lany-agent-desktop.git',
       'ghes.example.test',
       'synced'
     ],
     [
-      'git@ghe-work:me/lany-multi-agent-desktop',
-      'git@ghe-work:LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@ghe-work:me/lany-agent-desktop',
+      'git@ghe-work:LanyXiaosheng/lany-agent-desktop.git',
       'ghes.example.test',
       'synced'
     ],
     [
-      'git@ghes.example.test:me/lany-multi-agent-desktop',
-      'https://ghes.example.test/LanyXiaosheng/lany-multi-agent-desktop.git',
+      'git@ghes.example.test:me/lany-agent-desktop',
+      'https://ghes.example.test/LanyXiaosheng/lany-agent-desktop.git',
       'github.com',
       'blocked'
     ]
@@ -363,12 +363,12 @@ describe('syncForkDefaultBranch', () => {
       const result = await syncForkDefaultBranch(runGit, {
         expectedUpstream: {
           owner: 'me',
-          repo: 'lany-multi-agent-desktop',
+          repo: 'lany-agent-desktop',
           host: 'ghes.example.test'
         },
         resolveForkParent: async () => ({
           owner: 'LANYXIAOSHENG',
-          repo: 'lany-multi-agent-desktop',
+          repo: 'lany-agent-desktop',
           host: parentHost
         }),
         resolveSshHost: sshConfig

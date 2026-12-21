@@ -38,7 +38,7 @@ describe('markdown-text-direction', () => {
     expect(detectMarkdownTextDirection('React هو إطار عمل لبناء واجهات المستخدم.')).toBe('rtl')
     expect(
       detectMarkdownTextDirection(
-        'افتح https://github.com/LanyXiaosheng/lany-multi-agent-desktop/issues/44278 الآن'
+        'افتح https://github.com/LanyXiaosheng/lany-agent-desktop/issues/44278 الآن'
       )
     ).toBe('rtl')
     expect(detectMarkdownTextDirection('ב-TypeScript זה עובד מצוין.')).toBe('rtl')

@@ -108,7 +108,7 @@ function eitherOf(names: string[], unnamed: number, unnamedWords: string): strin
       })
 }
 
-/** "in #lany", "in LanyXiaosheng/lany-multi-agent-desktop", or "in a Slack channel" for a rule saved before names. */
+/** "in #lany", "in LanyXiaosheng/lany-agent-desktop", or "in a Slack channel" for a rule saved before names. */
 export function placesPhrase(rule: Rule): string | null {
   if (!rule.in?.length) {
     return null
@@ -141,7 +141,7 @@ export function projectPhrase(rule: Rule): string | null {
       })
 }
 
-/** "in a thread in #lany" for a Slack thread; "on ENG-42" or "on LanyXiaosheng/lany-multi-agent-desktop#12" otherwise. */
+/** "in a thread in #lany" for a Slack thread; "on ENG-42" or "on LanyXiaosheng/lany-agent-desktop#12" otherwise. */
 export function subjectPhrase(rule: Rule): string | null {
   if (!rule.subject) {
     return null

@@ -21,7 +21,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     // Why: a trailing `--disallowedTools Agent` or `--debug` default arg would take the prompt as its value (#48072).
     argvPromptSeparator: '--',
     pasteNeedsTypedRequest: true,
-    // Native --prefill avoids paste-after-ready races (https://github.com/LanyXiaosheng/lany-multi-agent-desktop/pull/926).
+    // Native --prefill avoids paste-after-ready races (https://github.com/LanyXiaosheng/lany-agent-desktop/pull/926).
     draftPromptFlag: '--prefill',
     preflightTrust: 'claude',
     // Why: CLAUDE_CODE_DISABLE_TERMINAL_TITLE drops the `✳` title tui-idle waits on (#22655).
