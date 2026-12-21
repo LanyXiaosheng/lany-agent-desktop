@@ -9,6 +9,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { BotAvatarTile } from './BotAvatar'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import type { BotAgent } from '../../../../shared/bot-types'
 import { BotPictureVeil, useIntakeErrorMessage } from './BotPictureIntakeLine'
 import { BOT_PICTURE_DROP_OUTLINE, BotPicturePicker } from './BotPicturePicker'
 import { useBotAvatarIntakeHost, type BotAvatarIntake } from './use-bot-avatar-intake'
@@ -20,6 +22,7 @@ const DIALOG_PADDING_PX = 20
 
 export function NewBotPictureButton({
   picture,
+  agent,
   intake,
   submitted,
   generate,
@@ -30,6 +33,8 @@ export function NewBotPictureButton({
   children
 }: {
   picture: NewBotPicture
+  /** Selected engine agent, shown as the default icon before the owner picks a sigil or image. */
+  agent?: BotAgent | null
   /** The dialog's intake, which places a picture with `picture.placeUpload`. */
   intake: BotAvatarIntake
   submitted: boolean
@@ -93,14 +98,22 @@ export function NewBotPictureButton({
               disabled={disabled}
               aria-label={t('bots.new.changePicture', 'Change picture')}
               aria-describedby={showReading ? readingId : undefined}
-              className="group/picture relative size-16 shrink-0 cursor-pointer rounded-[18px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-default"
+              className="group/picture relative size-16 shrink-0 cursor-pointer rounded-[14px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-default"
             >
-              <BotAvatarTile
-                src={picture.src}
-                outfit={picture.outfitArt}
-                fallback=""
-                className="size-16 rounded-[inherit] shadow-[0_0_0_3px_var(--dialog-surface)] transition-[filter] group-hover/picture:brightness-95"
-              />
+              {picture.usingDefaultAgentIcon && agent ? (
+                <BotAvatarTile
+                  src={null}
+                  fallback={<AgentIcon agent={agent} size={30} />}
+                  className="size-16 rounded-[inherit] border border-border/80 bg-background shadow-[0_0_0_3px_var(--dialog-surface)] transition-[filter] group-hover/picture:brightness-95"
+                />
+              ) : (
+                <BotAvatarTile
+                  src={picture.src}
+                  outfit={picture.outfitArt}
+                  fallback=""
+                  className="size-16 rounded-[inherit] shadow-[0_0_0_3px_var(--dialog-surface)] transition-[filter] group-hover/picture:brightness-95"
+                />
+              )}
               {line.kind === 'drop' ? (
                 <span className="absolute inset-0 overflow-hidden rounded-[inherit] [&>span]:rounded-[inherit] [&>span]:text-[10px]">
                   <BotPictureVeil />

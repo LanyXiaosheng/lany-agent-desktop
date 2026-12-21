@@ -54,12 +54,14 @@ export type NewBotPicture = {
   outfit: BotAvatarOutfit | null
   /** Absent when the host can't store an outfit. */
   onOutfitChange?: (outfit: BotAvatarOutfit | null) => void
+  /** True until the owner explicitly picks a sigil/mascot or uploads a custom image. */
+  usingDefaultAgentIcon: boolean
   /** The picture shown, as an image URL. */
   src: string
   /** The outfit's art, drawn over `src`. */
   outfitArt: BotOutfitArt | null
-  /** createBot's `avatar`: the mascot shown, or the one before an upload, which the bot keeps if the upload is refused. */
-  avatar: string
+  /** createBot's `avatar`: undefined while using the default vendor agent icon, else the mascot shown. */
+  avatar: string | undefined
   /** createBot's `avatarColor`: set only when a mascot is shown on another color. */
   avatarColor: string | undefined
   /** createBot's `avatarOutfit`: set only when a mascot is shown wearing one, or a shared one this version
@@ -97,6 +99,9 @@ export function useNewBotPicture(
   const t = useTranslate()
   const [choiceKey] = useState(newAvatarDraftKey)
   const [dirty, setDirty] = useState(false)
+  const [usingDefaultAgentIcon, setUsingDefaultAgentIcon] = useState(
+    () => !mascot && !initialUpload
+  )
   const [value, setValue] = useState<BotPictureValue>(() =>
     initialUpload ? { kind: 'custom' } : firstMascot(mascot)
   )
@@ -132,15 +137,18 @@ export function useNewBotPicture(
     onChange: (next) => {
       noteBotPictureChoice(choiceKey)
       setDirty(true)
+      setUsingDefaultAgentIcon(false)
       setValue(next)
     },
     onUpload: (png, after) => {
       setDirty(true)
+      setUsingDefaultAgentIcon(false)
       setUpload({ png, after })
       setValue({ kind: 'custom' })
     },
     placeUpload: (png) => {
       setDirty(true)
+      setUsingDefaultAgentIcon(false)
       setUpload({
         png,
         after: showingUpload && upload ? upload.after : pictureMascotIndex(value, custom)
@@ -152,6 +160,7 @@ export function useNewBotPicture(
       ? (next) => {
           noteBotPictureChoice(choiceKey)
           setDirty(true)
+          setUsingDefaultAgentIcon(false)
           setColor(next)
         }
       : undefined,
@@ -160,14 +169,19 @@ export function useNewBotPicture(
       ? (next) => {
           noteBotPictureChoice(choiceKey)
           setDirty(true)
+          setUsingDefaultAgentIcon(false)
           setOutfit(next)
         }
       : undefined,
+    usingDefaultAgentIcon: usingDefaultAgentIcon && !showingUpload,
     src: showingUpload && custom ? custom.src : mascotLook.src,
-    outfitArt: showingUpload ? null : mascotLook.outfit,
-    avatar: mascotAvatar(mascotId),
-    avatarColor: showingUpload || !color ? undefined : color,
-    avatarOutfit: showingUpload || !host.outfits || !pickedOutfit ? undefined : pickedOutfit,
+    outfitArt: showingUpload || usingDefaultAgentIcon ? null : mascotLook.outfit,
+    avatar: usingDefaultAgentIcon && !showingUpload ? undefined : mascotAvatar(mascotId),
+    avatarColor: showingUpload || usingDefaultAgentIcon || !color ? undefined : color,
+    avatarOutfit:
+      showingUpload || usingDefaultAgentIcon || !host.outfits || !pickedOutfit
+        ? undefined
+        : pickedOutfit,
     shownUpload: showingUpload ? upload.png : null,
     dirty,
     saveUpload: async (bot) =>
@@ -186,6 +200,7 @@ export function useNewBotPicture(
         : bot,
     reset: () => {
       setDirty(false)
+      setUsingDefaultAgentIcon(!mascot && !initialUpload)
       setDescription('')
       setColor(look?.color ?? null)
       setOutfit(look?.outfit ?? null)

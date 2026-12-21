@@ -48,4 +48,16 @@ describe('unsaved-picture tracking', () => {
     act(() => result.current.descriptionDraft.onChange('a fox in a scarf'))
     expect(result.current.dirty).toBe(true)
   })
+
+  it('defaults to the vendor agent icon until the owner picks a sigil or image', () => {
+    const { result } = renderHook(() => useNewBotPicture({ colors: true, outfits: true }))
+    expect(result.current.usingDefaultAgentIcon).toBe(true)
+    expect(result.current.avatar).toBeUndefined()
+    act(() => result.current.onChange({ kind: 'mascot', index: 0 }))
+    expect(result.current.usingDefaultAgentIcon).toBe(false)
+    expect(result.current.avatar).toMatch(/^mascot:/)
+    act(() => result.current.reset())
+    expect(result.current.usingDefaultAgentIcon).toBe(true)
+    expect(result.current.avatar).toBeUndefined()
+  })
 })

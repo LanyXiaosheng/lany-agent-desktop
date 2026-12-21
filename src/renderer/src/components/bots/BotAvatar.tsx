@@ -11,6 +11,7 @@ import type { BotOutfitArt, BotPictureSize } from './bot-mascot-look'
 import { BotPictureGeneratingVeil, OutfitArt } from './BotMascotBitmapTile'
 import { useBotPictureGenerating } from './avatar-generation-requests'
 import { LanySigilAvatar } from './LanySigilAvatar'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 
 type BotAvatarBot = Pick<Bot, 'id' | 'name' | 'avatar' | 'avatarColor' | 'avatarOutfit'> &
   Partial<Pick<Bot, 'agent'>> &
@@ -44,6 +45,32 @@ function BotMascotAvatar({
       className={cn('size-6 rounded-md', className)}
       style={style}
     />
+  )
+}
+
+function BotVendorAvatar({
+  bot,
+  agent,
+  size,
+  className,
+  style
+}: {
+  bot: BotAvatarBot
+  agent: NonNullable<BotAvatarBot['agent']>
+  size?: BotPictureSize
+  className?: string
+  style?: React.CSSProperties
+}): React.JSX.Element {
+  const iconSize = size === 'large' ? 28 : 14
+  return (
+    <BotAvatarTileFrame
+      src={null}
+      fallback={<AgentIcon agent={agent} size={iconSize} />}
+      className={cn('bg-background', className)}
+      style={style}
+    >
+      {useBotPictureGenerating(bot) ? <BotPictureGeneratingVeil /> : null}
+    </BotAvatarTileFrame>
   )
 }
 
@@ -98,6 +125,17 @@ export function BotAvatar({
         size={size}
         status={status}
         showEngineBadge={showEngineBadge}
+        className={className}
+        style={style}
+      />
+    )
+  }
+  if (!parsed && bot.agent) {
+    return (
+      <BotVendorAvatar
+        bot={bot}
+        agent={bot.agent}
+        size={size}
         className={className}
         style={style}
       />
