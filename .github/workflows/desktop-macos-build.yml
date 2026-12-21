@@ -1,8 +1,8 @@
 name: Desktop macOS Build
 
-# Free personal-use macOS desktop build: unsigned arm64 + x64 .dmg/.zip from the local build
-# path on a GitHub-hosted macOS runner (full Xcode can compile the x86_64 Swift slices that
-# this machine's Command Line Tools cannot).
+# Free personal-use macOS desktop build: unsigned .dmg/.zip per arch from the local build path
+# on GitHub-hosted macOS runners, one runner per arch so each packaged slice boots natively
+# (full Xcode also compiles the x86_64 Swift slices this machine's Command Line Tools cannot).
 # Trigger manually: Actions > Desktop macOS Build > Run workflow.
 
 on:
@@ -18,12 +18,21 @@ concurrency:
 jobs:
   macos:
     if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     env:
       LANY_BACKGROUND_LAUNCH: '1'
       JOBS: max
       NODE_OPTIONS: --max-old-space-size=4096
+      ARCH: ${{ matrix.arch }}
 
     steps:
       - name: Checkout
@@ -40,15 +49,15 @@ jobs:
           node-version-file: package.json
           package-manager-cache: false
 
-      - name: Install dependencies (arm64 + x64)
-        run: pnpm install --frozen-lockfile --cpu=current,x64,arm64
+      - name: Install dependencies (${{ matrix.arch }})
+        run: pnpm install --frozen-lockfile --cpu=current,${{ matrix.arch }}
 
       - name: Install mobile dependencies
         uses: ./.github/actions/install-mobile-dependencies
 
-      # Same steps as pnpm build:mac, but electron-builder gets --publish never: under CI=true
-      # electron-builder otherwise tries to publish to GitHub and fails without GH_TOKEN.
-      - name: Build macOS app
+      # Same steps as pnpm build:mac for one arch, but electron-builder gets --publish never:
+      # under CI=true it otherwise tries to publish to GitHub and fails without GH_TOKEN.
+      - name: Build macOS app (${{ matrix.arch }})
         run: |
           set -euo pipefail
           pnpm run build:desktop
@@ -58,24 +67,21 @@ jobs:
           version=$(node --input-type=module -e "import { getLocalBuildIdentity } from './config/scripts/desktop-distribution/macos/build-mac-local.mjs'; console.log(getLocalBuildIdentity().version)")
           echo "local version: $version (commit $commit)"
           LANY_BUILD_COMMIT="$commit" LANY_LOCAL_BUILD_VERSION="$version" \
-            pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --publish never
+            pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --"$ARCH" --publish never
 
       - name: Verify macOS artifacts
         run: |
           set -euo pipefail
-          for arch in arm64 x64; do
-            test -s "dist/lany-macos-${arch}.dmg" || { echo "::error::Missing dist/lany-macos-${arch}.dmg"; exit 1; }
-          done
-          ls -lh dist/lany-macos-*.dmg dist/*.zip
-          shasum -a 256 dist/lany-macos-*.dmg dist/*.zip | tee dist/lany-macos-sha256.txt
+          test -s "dist/lany-macos-${ARCH}.dmg" || { echo "::error::Missing dist/lany-macos-${ARCH}.dmg"; exit 1; }
+          ls -lh dist/lany-macos-"${ARCH}".dmg dist/*.zip
+          shasum -a 256 dist/lany-macos-"${ARCH}".dmg dist/*.zip | tee "dist/lany-macos-${ARCH}-sha256.txt"
 
-      - name: Upload macOS artifacts
+      - name: Upload macOS artifacts (${{ matrix.arch }})
         uses: actions/upload-artifact@v7
         with:
-          name: lany-desktop-macos
+          name: lany-desktop-macos-${{ matrix.arch }}
           path: |
-            dist/lany-macos-arm64.dmg
-            dist/lany-macos-x64.dmg
-            dist/Lany-*-mac.zip
-            dist/lany-macos-sha256.txt
+            dist/lany-macos-${{ matrix.arch }}.dmg
+            dist/*.zip
+            dist/lany-macos-${{ matrix.arch }}-sha256.txt
           if-no-files-found: error
