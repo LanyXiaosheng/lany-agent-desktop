@@ -130,31 +130,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
-    # contents:write for the tag push and gh release create; build success alone does not publish.
+    # contents:write for gh release create; build success alone does not publish.
     permissions:
       contents: write
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
       - name: Download APK artifact
         uses: actions/download-artifact@v8
         with:
           name: lany-mobile-sideload-apk
           path: dist
 
-      - name: Ensure GitHub release tag
-        run: |
-          set -euo pipefail
-          tag="${{ needs.android-sideload-apk.outputs.tag }}"
-          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
-            echo "Tag $tag already exists"
-            exit 0
-          fi
-          git tag "$tag" "$GITHUB_SHA"
-          git push origin "refs/tags/$tag"
-
+      # gh release create --target creates the android-v<version> tag through the API. A git push of
+      # a tag with the workflow token is rejected whenever the commit touches .github/workflows/.
       - name: Publish GitHub pre-release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -171,6 +159,7 @@ jobs:
           else
             gh release create "$tag" \
               --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
               --title "Lany Mobile Android $tag" \
               --prerelease \
               --latest=false \
