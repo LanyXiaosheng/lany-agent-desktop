@@ -936,6 +936,9 @@ module.exports = {
     shortcutName: '${productName}',
     uninstallDisplayName: '${productName}',
     createDesktopShortcut: 'always',
+    // Assisted installer: lets users pick per-user/per-machine and install to another drive.
+    oneClick: false,
+    allowToChangeInstallationDirectory: true,
     // One NSIS include hosts update-guarded daemon cleanup and additive markdown Open With registration.
     // Avoid fileAssociations: it would steal default .md ownership; see the include’s header.
     include: resolve(__dirname, 'nsis', 'lany-installer-hooks.nsh')
