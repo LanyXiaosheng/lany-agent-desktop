@@ -61,7 +61,7 @@ export function NativeChatReasoningRow({
   )
 
   return (
-    <div className="min-w-0 text-sm text-chat-foreground-faint">
+    <div data-lany-reasoning-block="true" className="min-w-0 text-sm text-chat-foreground-faint">
       <Collapsible open={disclosure.open} onOpenChange={disclosure.setOpen}>
         <CollapsibleTrigger asChild>
           <button
