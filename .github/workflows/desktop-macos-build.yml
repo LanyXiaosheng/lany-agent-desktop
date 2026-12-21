@@ -46,8 +46,19 @@ jobs:
       - name: Install mobile dependencies
         uses: ./.github/actions/install-mobile-dependencies
 
+      # Same steps as pnpm build:mac, but electron-builder gets --publish never: under CI=true
+      # electron-builder otherwise tries to publish to GitHub and fails without GH_TOKEN.
       - name: Build macOS app
-        run: pnpm build:mac
+        run: |
+          set -euo pipefail
+          pnpm run build:desktop
+          pnpm run build:native
+          pnpm run ensure:electron-runtime
+          commit=$(node --input-type=module -e "import { getLocalBuildIdentity } from './config/scripts/desktop-distribution/macos/build-mac-local.mjs'; console.log(getLocalBuildIdentity().commit)")
+          version=$(node --input-type=module -e "import { getLocalBuildIdentity } from './config/scripts/desktop-distribution/macos/build-mac-local.mjs'; console.log(getLocalBuildIdentity().version)")
+          echo "local version: $version (commit $commit)"
+          LANY_BUILD_COMMIT="$commit" LANY_LOCAL_BUILD_VERSION="$version" \
+            pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --publish never
 
       - name: Verify macOS artifacts
         run: |
