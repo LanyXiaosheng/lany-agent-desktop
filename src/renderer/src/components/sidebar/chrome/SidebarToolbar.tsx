@@ -6,6 +6,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
@@ -16,7 +17,12 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { LanyBrandMark } from '@/components/lany/LanyBrandMark'
-import { setLanyThemePreset, useLanyPreferences } from '@/lib/lany-preferences'
+import {
+  LANY_PRISM_ACCENTS,
+  setLanyPrismOptics,
+  setLanyThemePreset,
+  useLanyPreferences
+} from '@/lib/lany-preferences'
 import { WorkspaceBoardMovedHint } from './WorkspaceBoardMovedHint'
 import { useWorkspaceBoardMovedHint } from './use-workspace-board-moved-hint'
 
@@ -42,7 +48,8 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
   const t = useTranslate()
   // The rail owns Settings, Help, Reveal current and the Workspace board toggle when it is on,
   // so the footer row has nothing left (and no empty bordered strip).
-  const { cleanMode, themePreset } = useLanyPreferences()
+  const { cleanMode, themePreset, prismOptics, prismSurface } = useLanyPreferences()
+  const prismActive = prismOptics && prismSurface !== 'minimal'
   const appRailVisible = useAppStore(selectAppRailVisible) && !cleanMode
   if (appRailVisible) {
     return null
@@ -66,22 +73,29 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                aria-label="Lany 星芒点缀色"
-                title="Lany 星芒点缀色"
-                className="flex size-7 items-center justify-center rounded-lg text-worktree-sidebar-foreground/55 transition-colors hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground"
+                aria-label="Obsidian Prism 折射点缀"
+                title="Obsidian Prism 折射点缀"
+                className="group flex size-7 items-center justify-center rounded-lg text-worktree-sidebar-foreground/55 transition-colors hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground"
               >
-                <LanyBrandMark className="size-3.5" />
+                <LanyBrandMark monochrome className="size-3.5" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" className="w-48">
-              <DropdownMenuItem onSelect={() => setLanyThemePreset('mono')}>
-                {themePreset === 'mono' ? '✓ ' : ''}纯粹单色
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setLanyThemePreset('indigo')}>
-                {themePreset === 'indigo' ? '✓ ' : ''}靛蓝星芒
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setLanyThemePreset('acid')}>
-                {themePreset === 'acid' ? '✓ ' : ''}Lany 酸绿星芒
+              {LANY_PRISM_ACCENTS.map((accent) => (
+                <DropdownMenuItem key={accent.id} onSelect={() => setLanyThemePreset(accent.id)}>
+                  <span
+                    className="size-2.5 shrink-0 rounded-full border border-black/15"
+                    style={{ backgroundColor: accent.swatch }}
+                  />
+                  <span>{accent.title}</span>
+                  {themePreset === accent.id ? (
+                    <span className="ml-auto text-xs text-muted-foreground">✓</span>
+                  ) : null}
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setLanyPrismOptics(!prismActive)}>
+                {prismActive ? '✓ ' : ''}Obsidian Prism 光学层
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
