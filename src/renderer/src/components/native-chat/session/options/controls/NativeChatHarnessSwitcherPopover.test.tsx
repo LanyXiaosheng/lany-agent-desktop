@@ -559,7 +559,7 @@ it('shows the browsed agent effort and speed footer staged until a model is pick
   const footer = document.querySelector<HTMLElement>(
     '[data-agent-launch-picker] > [data-agent-launch-setup] > div:last-child'
   )
-  expect(footer?.className).toContain('h-[38px]')
+  expect(footer?.className).toContain('min-h-[46px]')
   expect(footer?.childElementCount).toBeGreaterThan(0)
   const slider = screen.getByRole('slider', { name: 'Effort' })
   expect(slider.getAttribute('aria-valuetext')).toBe('Extra high')

@@ -83,15 +83,19 @@ export function AgentPickerRailTab({
             }
           }}
           className={cn(
-            'relative mx-auto grid size-[30px] shrink-0 place-items-center rounded-[8px] outline-none transition-[color,background-color,opacity] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
+            isSwitcher
+              ? 'relative inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[8px] border border-transparent px-2 text-[11.5px] font-medium outline-none transition-[color,background-color,border-color,opacity,filter] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset'
+              : 'relative mx-auto grid size-[30px] shrink-0 place-items-center rounded-[8px] outline-none transition-[color,background-color,opacity] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
             disabledReason
               ? 'cursor-not-allowed text-foreground opacity-40'
               : cn(
                   'cursor-pointer',
                   selected
-                    ? 'bg-foreground/14 text-foreground'
+                    ? isSwitcher
+                      ? 'border-border bg-accent text-foreground'
+                      : 'bg-foreground/14 text-foreground'
                     : isSwitcher
-                      ? 'text-foreground hover:bg-foreground/4'
+                      ? 'text-muted-foreground opacity-65 grayscale-[40%] hover:bg-foreground/4 hover:text-foreground hover:opacity-100 hover:grayscale-0'
                       : 'text-muted-foreground hover:bg-foreground/4 hover:text-foreground',
                   !isSwitcher &&
                     missing &&
@@ -104,11 +108,12 @@ export function AgentPickerRailTab({
             <span className="absolute right-0.5 top-0.5 size-1 rounded-full bg-foreground/55" />
           ) : null}
           {children}
+          {isSwitcher && selected ? <span className="max-w-28 truncate">{label}</span> : null}
         </button>
       </TooltipTrigger>
       {/* Beside the rail, so the label never covers the list. */}
       <TooltipContent
-        side="left"
+        side={isSwitcher ? 'top' : 'left'}
         sideOffset={6}
         onPointerDownOutside={(event) => {
           if (

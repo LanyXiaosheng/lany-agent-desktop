@@ -160,39 +160,48 @@ export function AgentPickerAgentRail({
   listPx?: number
 }) {
   const isSwitcher = variant === 'switcher'
+  if (isSwitcher) {
+    return (
+      <div className="flex shrink-0 flex-col">
+        {searchRef ? (
+          <div
+            ref={searchRef}
+            className="shrink-0 [&_[data-cmdk-input-wrapper]]:border-b-0 [&_[data-cmdk-input-wrapper]]:bg-transparent [&_[data-cmdk-input-wrapper]]:px-3"
+          />
+        ) : null}
+        <div className="shrink-0 border-b border-border px-2.5 pb-2 pt-0.5">
+          <AgentPickerAgentList {...rail} variant={variant} />
+        </div>
+        <div
+          className="flex min-h-0 flex-1"
+          style={{ height: `${listPx ?? SWITCHER_GEOMETRY.list}px`, flex: 'none' }}
+        >
+          <div className="relative min-w-0 flex-1 overflow-hidden">
+            <div
+              ref={paneRef}
+              data-agent-launch-setup=""
+              className="absolute inset-0 flex flex-col [&_[cmdk-list]]:h-auto [&_[cmdk-list]]:max-h-none [&_[cmdk-list]]:min-h-0! [&_[cmdk-list]]:flex-1 [&>[cmdk-root]]:overflow-y-auto [&>[cmdk-root]]:scrollbar-sleek"
+            />
+          </div>
+        </div>
+      </div>
+    )
+  }
   return (
     // The picker body holds one height (agentPickerBodyHeight); this row takes what its footers leave.
-    <div className={isSwitcher ? 'flex shrink-0 flex-col' : 'flex min-h-28 flex-1 flex-col'}>
-      {searchRef ? (
-        <div ref={searchRef} className={isSwitcher ? 'shrink-0' : 'shrink-0 px-2 pt-2 pb-1.5'} />
-      ) : null}
+    <div className="flex min-h-28 flex-1 flex-col">
+      {searchRef ? <div ref={searchRef} className="shrink-0 px-2 pt-2 pb-1.5" /> : null}
       <div
-        className={
-          isSwitcher
-            ? 'flex min-h-0 flex-1'
-            : cn('flex min-h-0 flex-1 pr-2 pb-1.5', searching && 'pl-2')
-        }
-        style={
-          listPx
-            ? { height: isSwitcher ? `${listPx}px` : `calc(${listPx}px + 0.375rem)`, flex: 'none' }
-            : undefined
-        }
+        className={cn('flex min-h-0 flex-1 pr-2 pb-1.5', searching && 'pl-2')}
+        style={listPx ? { height: `calc(${listPx}px + 0.375rem)`, flex: 'none' } : undefined}
       >
-        <div
-          className={cn(
-            'relative shrink-0',
-            // 8px + 30px tab + 8px aligns launch rail tiles with search's px-2 inset and keeps equal gutters on both sides.
-            isSwitcher ? 'w-10' : cn('w-[46px]', searching && 'hidden')
-          )}
-        >
+        <div className={cn('relative shrink-0 w-[46px]', searching && 'hidden')}>
           <AgentPickerAgentList {...rail} variant={variant} />
         </div>
         <div
           className={cn(
-            'relative min-w-0 flex-1 overflow-hidden',
-            isSwitcher
-              ? 'border-l border-border'
-              : cn('rounded-lg', searching ? 'bg-transparent' : 'bg-muted/55')
+            'relative min-w-0 flex-1 overflow-hidden rounded-lg',
+            searching ? 'bg-transparent' : 'bg-muted/55'
           )}
         >
           <div
@@ -241,10 +250,14 @@ function AgentPickerAgentList({
         }
       }}
       role="tablist"
-      aria-orientation="vertical"
+      aria-orientation={isSwitcher ? 'horizontal' : 'vertical'}
       aria-label={t('agentPicker.agents', 'Agents')}
-      // oxlint-disable-next-line renderer-scrollbar-style/require-styled-vertical-scrollbar -- rail uses edge fades instead of visible scrollbars
-      className="absolute inset-0 flex flex-col overflow-x-hidden overflow-y-auto py-1 scrollbar-none data-[scroll-fade=both]:[mask-image:linear-gradient(to_bottom,transparent,#000_20px,#000_calc(100%-20px),transparent)] data-[scroll-fade=bottom]:[mask-image:linear-gradient(to_bottom,#000_calc(100%-20px),transparent)] data-[scroll-fade=top]:[mask-image:linear-gradient(to_bottom,transparent,#000_20px)]"
+      className={
+        isSwitcher
+          ? 'flex flex-row items-center gap-1 overflow-x-auto overflow-y-hidden scrollbar-none'
+          : // oxlint-disable-next-line renderer-scrollbar-style/require-styled-vertical-scrollbar -- rail uses edge fades instead of visible scrollbars
+            'absolute inset-0 flex flex-col overflow-x-hidden overflow-y-auto py-1 scrollbar-none data-[scroll-fade=both]:[mask-image:linear-gradient(to_bottom,transparent,#000_20px,#000_calc(100%-20px),transparent)] data-[scroll-fade=bottom]:[mask-image:linear-gradient(to_bottom,#000_calc(100%-20px),transparent)] data-[scroll-fade=top]:[mask-image:linear-gradient(to_bottom,transparent,#000_20px)]'
+      }
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           return
@@ -263,6 +276,10 @@ function AgentPickerAgentList({
         ) {
           event.preventDefault()
           onLeaveUp()
+        } else if (isSwitcher && event.key === 'ArrowRight') {
+          move(index + 1)
+        } else if (isSwitcher && event.key === 'ArrowLeft') {
+          move(index - 1)
         } else if (event.key === 'ArrowDown') {
           move(index + 1)
         } else if (event.key === 'ArrowUp') {
@@ -271,7 +288,7 @@ function AgentPickerAgentList({
           move(0)
         } else if (event.key === 'End') {
           move(tabs.length - 1)
-        } else if (event.key === 'ArrowRight') {
+        } else if (!isSwitcher && event.key === 'ArrowRight') {
           focusSearch(event.currentTarget)
           event.preventDefault()
         } else if (event.key === 'Tab' && !event.shiftKey && focusAfterRail(event.currentTarget)) {
@@ -324,7 +341,7 @@ function AgentPickerAgentList({
               variant={variant}
               onClick={() => onSelect(entry.agent)}
             >
-              <AgentVariantIcon agent={entry.agent} size={18} />
+              <AgentVariantIcon agent={entry.agent} size={isSwitcher ? 15 : 18} />
             </AgentPickerRailTab>
           </AgentDefaultContextMenu>
         )
