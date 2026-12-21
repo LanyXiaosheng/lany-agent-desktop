@@ -68,9 +68,9 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
                 type="button"
                 aria-label="Lany 星芒点缀色"
                 title="Lany 星芒点缀色"
-                className="flex size-7 items-center justify-center rounded-lg text-worktree-sidebar-foreground/55 transition-colors hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground"
+                className="flex size-7 items-center justify-center rounded-[8px] border-0 bg-transparent text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground"
               >
-                <LanyBrandMark className="size-3.5" />
+                <LanyBrandMark className="size-4" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" className="w-48">

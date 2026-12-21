@@ -166,29 +166,9 @@
   padding-bottom: 12px;
 }
 
-/* Soft rounded worktree & bot rows in sidebar + Antigravity short active accent bar */
+/* Soft rounded worktree & bot rows in sidebar (clean quiet pill without heavy vertical bar) */
 [data-sidebar-content-shell] [data-worktree-card-surface='true'] {
   border-radius: 8px;
-}
-
-:root[data-lany-clean-mode='true']
-  [data-sidebar-content-shell]
-  [data-worktree-card-surface='true'][data-worktree-card-active='primary'] {
-  position: relative;
-}
-
-:root[data-lany-clean-mode='true']
-  [data-sidebar-content-shell]
-  [data-worktree-card-surface='true'][data-worktree-card-active='primary']::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 2.5px;
-  border-radius: 999px;
-  background-color: var(--lany-accent);
-  pointer-events: none;
 }
 
 /* Hide inline bots search input in Clean Mode (unified centered search lives in top-left magnifying glass) */
@@ -376,17 +356,24 @@
   box-shadow: 0 6px 22px -8px rgb(0 0 0 / 0.45);
 }
 
-/* Right Sidebar matches center canvas background (pure porcelain/graphite with 1px hairline seam) */
-:root[data-lany-clean-mode='true'] [data-right-sidebar-panel-card],
-:root[data-lany-clean-mode='true'] [data-right-sidebar-panel-column] {
+/* Right Sidebar matches center canvas background (override --sidebar locally + out-specify main.css) */
+:root[data-lany-clean-mode='true'] [data-shell-card] [data-right-sidebar-panel-column],
+:root[data-lany-clean-mode='true'] [data-shell-card] [data-right-sidebar-panel-card],
+:root[data-lany-clean-mode='true'] [data-right-sidebar-panel-column],
+:root[data-lany-clean-mode='true'] [data-right-sidebar-panel-card] {
+  --sidebar: var(--background);
   background-color: var(--background);
 }
 
+:root[data-lany-clean-mode='true'] [data-right-sidebar-open] [data-right-sidebar-panel-column] {
+  border-left: 1px solid var(--sidebar-border);
+}
+
 /* Weakened secondary search boxes & inspector textareas (borderless quiet fill, 8px radius) */
-:root[data-lany-clean-mode='true'] [data-settings-sidebar] input,
+:root[data-lany-clean-mode='true'] [data-settings-sidebar] input:not(.bg-transparent),
 :root[data-lany-clean-mode='true']
   [data-right-sidebar-panel-card]
-  input:not([type='checkbox']):not([type='radio']),
+  input:not([type='checkbox']):not([type='radio']):not(.bg-transparent),
 :root[data-lany-clean-mode='true'] [data-right-sidebar-panel-card] textarea {
   border-radius: 8px;
   border-color: transparent;
@@ -397,10 +384,10 @@
     border-color 0.14s ease;
 }
 
-:root[data-lany-clean-mode='true'] [data-settings-sidebar] input:focus,
+:root[data-lany-clean-mode='true'] [data-settings-sidebar] input:not(.bg-transparent):focus,
 :root[data-lany-clean-mode='true']
   [data-right-sidebar-panel-card]
-  input:not([type='checkbox']):not([type='radio']):focus,
+  input:not([type='checkbox']):not([type='radio']):not(.bg-transparent):focus,
 :root[data-lany-clean-mode='true'] [data-right-sidebar-panel-card] textarea:focus {
   background-color: var(--background);
   border-color: var(--input);
@@ -494,29 +481,32 @@
   inset: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(1.3px 1.3px at 14% 34%, rgb(255 255 255 / 0.92), transparent 60%),
-    radial-gradient(1px 1px at 26% 68%, rgb(255 255 255 / 0.75), transparent 60%),
-    radial-gradient(1.5px 1.5px at 39% 28%, rgb(219 234 254 / 0.95), transparent 60%),
-    radial-gradient(1px 1px at 51% 72%, rgb(255 255 255 / 0.7), transparent 60%),
-    radial-gradient(1.4px 1.4px at 64% 38%, rgb(255 255 255 / 0.95), transparent 60%),
-    radial-gradient(1px 1px at 74% 66%, rgb(191 219 254 / 0.85), transparent 60%),
-    radial-gradient(1.6px 1.6px at 85% 42%, rgb(255 255 255 / 0.95), transparent 60%),
-    radial-gradient(1px 1px at 92% 70%, rgb(255 255 255 / 0.65), transparent 60%),
-    radial-gradient(1px 1px at 8% 72%, rgb(255 255 255 / 0.6), transparent 60%),
-    radial-gradient(1.2px 1.2px at 58% 22%, rgb(255 255 255 / 0.8), transparent 60%);
+    radial-gradient(1.5px 1.5px at 14% 34%, rgb(255 255 255 / 0.96), transparent 62%),
+    radial-gradient(1.1px 1.1px at 26% 68%, rgb(255 255 255 / 0.8), transparent 62%),
+    radial-gradient(1.8px 1.8px at 39% 28%, rgb(219 234 254 / 0.98), transparent 62%),
+    radial-gradient(1.2px 1.2px at 51% 72%, rgb(255 255 255 / 0.78), transparent 62%),
+    radial-gradient(1.6px 1.6px at 64% 36%, rgb(255 255 255 / 0.96), transparent 62%),
+    radial-gradient(1.2px 1.2px at 74% 66%, rgb(191 219 254 / 0.9), transparent 62%),
+    radial-gradient(1.8px 1.8px at 85% 42%, rgb(255 255 255 / 0.98), transparent 62%),
+    radial-gradient(1.2px 1.2px at 92% 70%, rgb(255 255 255 / 0.72), transparent 62%),
+    radial-gradient(1.1px 1.1px at 8% 72%, rgb(255 255 255 / 0.68), transparent 62%),
+    radial-gradient(1.4px 1.4px at 58% 22%, rgb(255 255 255 / 0.88), transparent 62%);
 }
 
 .lany-starfield-thumb {
   background-color: #ffffff;
   box-shadow:
-    0 2px 6px rgb(15 23 42 / 0.28),
+    0 1.5px 4px rgb(15 23 42 / 0.28),
     0 0 0 0.5px rgb(0 0 0 / 0.06);
 }
 
-/* Compact Bot Density Support */
+/* Compact Bot Density (v6 default: sleek 30px single-line rows with 20px crisp vendor/sigil icon tile) */
 :root[data-lany-bot-density='compact'] [data-lany-bot-row='true'] {
-  padding-top: 3px;
-  padding-bottom: 3px;
+  min-height: 30px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 6px;
+  border-radius: 8px;
 }
 
 :root[data-lany-bot-density='compact'] [data-lany-bot-row='true'] [data-lany-bot-secondary='true'] {
@@ -526,4 +516,19 @@
 :root[data-lany-bot-density='compact'] [data-lany-bot-row='true'] [data-lany-bot-avatar='true'] {
   width: 20px;
   height: 20px;
+  margin-right: 8px;
+}
+
+:root[data-lany-bot-density='compact']
+  [data-lany-bot-row='true']
+  [data-lany-bot-avatar='true']
+  > span:first-child,
+:root[data-lany-bot-density='compact']
+  [data-lany-bot-row='true']
+  [data-lany-bot-avatar='true']
+  > span:first-child
+  > * {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
 }

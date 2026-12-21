@@ -156,7 +156,7 @@ export function AiVaultPanelHeader({
         />
       </div>
 
-      <div className="mt-2 flex h-8 items-center gap-1.5 rounded-md border border-sidebar-border bg-input/50 px-2 focus-within:border-sidebar-ring focus-within:ring-[2px] focus-within:ring-sidebar-ring/30">
+      <div className="mt-2 flex h-8 items-center gap-1.5 rounded-[8px] border border-transparent bg-muted/55 px-2.5 transition-[background-color,border-color] hover:bg-muted/75 focus-within:border-ring/50 focus-within:bg-background">
         <Search className="size-3.5 shrink-0 text-muted-foreground" />
         <ImeInput
           ref={searchInputRef}

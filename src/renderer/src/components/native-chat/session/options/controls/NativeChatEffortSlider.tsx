@@ -236,7 +236,7 @@ export function NativeChatEffortSlider({
         <span
           aria-hidden
           className={cn(
-            'lany-starfield-track absolute inset-x-0 top-0.5 h-6 overflow-hidden rounded-full transition-colors duration-150 ease-out',
+            'lany-starfield-track absolute inset-x-0 top-[3px] h-[22px] overflow-hidden rounded-full transition-colors duration-150 ease-out',
             // With no thumb to carry the focus ring, the track carries the same one.
             unplaced &&
               !off &&
@@ -244,8 +244,8 @@ export function NativeChatEffortSlider({
           )}
         >
           <span className={cn(GLIDE, unplaced && 'invisible')} style={glide}>
-            {/* Ends under the thumb's centre; the track clips its far-left overhang. */}
-            <span className="lany-starfield-fill absolute inset-y-0 right-[calc(100%-11px)] w-[1000%] rounded-full" />
+            {/* Wraps concentrically around the thumb's pill tip; the track clips its far-left overhang. */}
+            <span className="lany-starfield-fill absolute inset-y-0 right-[calc(100%-22px)] w-[1000%] rounded-full" />
           </span>
         </span>
         {stops.map((stop, stopIndex) => (
@@ -254,7 +254,7 @@ export function NativeChatEffortSlider({
             aria-hidden
             data-effort-stop={stop.value}
             data-on={(!unplaced && fractionOf(stopIndex) <= f + 0.001) || undefined}
-            className="absolute top-3 -ml-0.5 size-1 rounded-full bg-foreground/20 transition-colors duration-180 ease-out data-[on]:bg-primary-foreground/75 motion-reduce:transition-none"
+            className="absolute top-[12px] -ml-0.5 size-1 rounded-full bg-foreground/20 transition-colors duration-180 ease-out data-[on]:bg-primary-foreground/80 motion-reduce:transition-none"
             style={{ left: along(fractionOf(stopIndex), THUMB_PX / 2) }}
           />
         ))}
@@ -262,7 +262,7 @@ export function NativeChatEffortSlider({
           <span
             data-effort-thumb=""
             className={cn(
-              'lany-starfield-thumb absolute left-0 top-0.75 size-5.5 rounded-full outline-ring/50 outline-offset-1',
+              'lany-starfield-thumb absolute left-[2px] top-[5px] size-[18px] rounded-full outline-ring/50 outline-offset-1',
               'transition-[box-shadow,outline-color] duration-180 ease-out motion-reduce:transition-none',
               !off &&
                 'group-hover/effort:shadow-md group-data-[dragging]/effort:shadow-md group-focus-visible/effort:outline-3'

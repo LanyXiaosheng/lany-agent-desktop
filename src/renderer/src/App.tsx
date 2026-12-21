@@ -49,9 +49,12 @@ import { useRuntimeGraphSync } from './runtime/sync-runtime-graph/use-runtime-gr
 import { useWindowVisibilityEffects } from './app-shell/chrome/use-window-visibility-effects'
 import {
   hasAppliedLanyCleanModeMigration,
+  hasAppliedLanyV6LayoutMigration,
   markLanyCleanModeMigrationApplied,
+  markLanyV6LayoutMigrationApplied,
   useLanyPreferences
 } from './lib/lany-preferences'
+import { DEFAULT_LEFT_SIDEBAR_WIDTH } from '../../shared/ui-chrome/window-chrome-ui-state-parse'
 import { useLanyDefaultEntry } from './lib/lany-default-entry'
 import { appStoreActions } from './store/actions'
 import { SpaceWindowStatePublisher } from './components/workspace-space/SpaceWindowStatePublisher'
@@ -155,6 +158,20 @@ function App(): React.JSX.Element {
         rightSidebarOpenByDefault: false
       })
     }, 800)
+    return () => window.clearTimeout(timer)
+  }, [cleanMode])
+  // One-time v6 symmetric rail migration: align legacy 350px right drawer to the 244px left rail once.
+  useEffect(() => {
+    if (!cleanMode || hasAppliedLanyV6LayoutMigration()) {
+      return
+    }
+    const timer = window.setTimeout(() => {
+      if (hasAppliedLanyV6LayoutMigration()) {
+        return
+      }
+      markLanyV6LayoutMigrationApplied()
+      appStoreActions.setRightSidebarWidth(DEFAULT_LEFT_SIDEBAR_WIDTH)
+    }, 850)
     return () => window.clearTimeout(timer)
   }, [cleanMode])
   // App owns active-selection removal; the Space window only mirrors selection.
