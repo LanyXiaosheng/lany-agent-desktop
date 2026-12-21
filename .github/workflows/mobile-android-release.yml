@@ -3,10 +3,8 @@ name: Mobile Android Release
 # Release Android independently so App Store review cannot block its shipping cadence.
 # Upstream Google Play release pipeline (needs Play secrets + LANY_PLAY_APP_SIGNING_CERT_SHA256).
 # This personal fork does not publish to Google Play; build sideload APKs with mobile-android-sideload.yml.
+# The upstream `push.tags: android-v*` trigger is removed here so sideload releases do not start a Play build.
 on:
-  push:
-    tags:
-      - 'android-v*'
   workflow_dispatch:
     inputs:
       release_version:
