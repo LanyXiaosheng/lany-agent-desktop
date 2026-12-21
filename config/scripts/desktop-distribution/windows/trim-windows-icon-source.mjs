@@ -183,8 +183,10 @@ export function buildWindowsIcoFromPng(sourcePngBuffer, sizes = ICO_FRAME_SIZES)
 function resolveDefaultPaths() {
   const scriptDir = import.meta.dirname
   const projectDir = dirname(dirname(dirname(dirname(scriptDir))))
+  const cutoutPng = join(projectDir, 'resources', 'build', 'icon-win-cutout.png')
+  const fallbackPng = join(projectDir, 'resources', 'build', 'icon.png')
   return {
-    sourcePng: join(projectDir, 'resources', 'build', 'icon.png'),
+    sourcePng: existsSync(cutoutPng) ? cutoutPng : fallbackPng,
     outputIco: join(projectDir, 'resources', 'build', 'icon.ico')
   }
 }
