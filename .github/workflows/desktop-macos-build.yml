@@ -1,0 +1,70 @@
+name: Desktop macOS Build
+
+# Free personal-use macOS desktop build: unsigned arm64 + x64 .dmg/.zip from the local build
+# path on a GitHub-hosted macOS runner (full Xcode can compile the x86_64 Swift slices that
+# this machine's Command Line Tools cannot).
+# Trigger manually: Actions > Desktop macOS Build > Run workflow.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-macos-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  macos:
+    if: github.repository == 'LanyXiaosheng/lany-multi-agent-desktop'
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      LANY_BACKGROUND_LAUNCH: '1'
+      JOBS: max
+      NODE_OPTIONS: --max-old-space-size=4096
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Install dependencies (arm64 + x64)
+        run: pnpm install --frozen-lockfile --cpu=current,x64,arm64
+
+      - name: Install mobile dependencies
+        uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build macOS app
+        run: pnpm build:mac
+
+      - name: Verify macOS artifacts
+        run: |
+          set -euo pipefail
+          for arch in arm64 x64; do
+            test -s "dist/lany-macos-${arch}.dmg" || { echo "::error::Missing dist/lany-macos-${arch}.dmg"; exit 1; }
+          done
+          ls -lh dist/lany-macos-*.dmg dist/*.zip
+          shasum -a 256 dist/lany-macos-*.dmg dist/*.zip | tee dist/lany-macos-sha256.txt
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: lany-desktop-macos
+          path: |
+            dist/lany-macos-arm64.dmg
+            dist/lany-macos-x64.dmg
+            dist/Lany-*-mac.zip
+            dist/lany-macos-sha256.txt
+          if-no-files-found: error
