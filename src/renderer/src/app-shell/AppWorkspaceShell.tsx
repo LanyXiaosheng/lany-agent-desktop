@@ -1,6 +1,7 @@
 import { memo, Suspense, useCallback, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
+import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending-worktree-creation'
@@ -103,26 +104,33 @@ function PendingCreationSurface(props: {
 }
 
 function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
-  const { activeView, hasActiveWorktree, activePendingCreationId, creationLayoutActive } = layout
+  const {
+    activeView,
+    chromeView,
+    settingsInModal,
+    hasActiveWorktree,
+    activePendingCreationId,
+    creationLayoutActive
+  } = layout
   return (
     <>
-      {activeView === 'settings' ? <Settings /> : null}
-      {activeView === 'skills' ? <SkillsPage /> : null}
-      {activeView === 'artifacts' ? <ArtifactsPage /> : null}
-      {activeView === 'tasks' ? <TaskPage /> : null}
-      {activeView === 'automations' ? <AutomationsPage /> : null}
-      {activeView === 'activity' ? <ActivityPrototypePage /> : null}
-      {activeView === 'space' ? <WorkspaceSpacePage /> : null}
-      {activeView === 'mobile' ? <MobilePage /> : null}
-      {activeView === 'plugins' ? <PluginsPage /> : null}
+      {activeView === 'settings' && !settingsInModal ? <Settings /> : null}
+      {chromeView === 'skills' ? <SkillsPage /> : null}
+      {chromeView === 'artifacts' ? <ArtifactsPage /> : null}
+      {chromeView === 'tasks' ? <TaskPage /> : null}
+      {chromeView === 'automations' ? <AutomationsPage /> : null}
+      {chromeView === 'activity' ? <ActivityPrototypePage /> : null}
+      {chromeView === 'space' ? <WorkspaceSpacePage /> : null}
+      {chromeView === 'mobile' ? <MobilePage /> : null}
+      {chromeView === 'plugins' ? <PluginsPage /> : null}
       <BotDialogMounts />
-      {activeView === 'terminal' && creationLayoutActive && activePendingCreationId ? (
+      {chromeView === 'terminal' && creationLayoutActive && activePendingCreationId ? (
         <PendingCreationSurface
           creationId={activePendingCreationId}
           reserveCollapsedSidebarHeaderSpace={layout.leftTitlebarChromeLayout.isFloating}
         />
       ) : null}
-      {activeView === 'terminal' &&
+      {chromeView === 'terminal' &&
       !hasActiveWorktree &&
       !creationLayoutActive &&
       !layout.workspaceWindowMode &&
@@ -173,16 +181,16 @@ export function AppWorkspaceShell(props: {
   }
   const shouldMountRightSidebar =
     layout.showRightSidebarControls && (layout.rightSidebarOpen || hasOpenedRightSidebar)
-  // Settings is its own full page: on macOS its 42px header row takes the window's top edge, so the empty
-  // titlebar row (traffic lights + drag region only) must not stack above it.
-  const settingsOwnsTopRow = cleanMode && hasMacTrafficLights && layout.activeView === 'settings'
+  // Settings in Clean Mode opens as a centered floating modal over the active workspace.
+  const settingsOwnsTopRow =
+    !layout.settingsInModal && cleanMode && hasMacTrafficLights && layout.activeView === 'settings'
   const settingsReserveTrafficLights = settingsOwnsTopRow && !layout.isFullScreen
   return (
     // Avoid active-worktree reset keys that remount whole surfaces during wake.
     <RecoverableRenderErrorBoundary
       boundaryId="app.workspace-shell"
       surface="workspace-shell"
-      resetKey={layout.activeView}
+      resetKey={layout.chromeView}
       title={t('auto.App.df1d56bf87', 'The workspace shell hit an error.')}
       description={t(
         'auto.App.8504ddf267',
@@ -241,7 +249,9 @@ export function AppWorkspaceShell(props: {
               data-shell-card-inset-left={insetCardLeft ? '' : undefined}
               data-shell-card-below-header={cardBelowHeader ? '' : undefined}
               data-shell-card-right-connected={connectedToRightSidebar ? '' : undefined}
-              data-shell-card-settings={layout.activeView === 'settings' ? '' : undefined}
+              data-shell-card-settings={
+                layout.activeView === 'settings' && !layout.settingsInModal ? '' : undefined
+              }
               data-settings-owns-top-row={settingsOwnsTopRow ? '' : undefined}
               data-settings-traffic-lights={settingsReserveTrafficLights ? '' : undefined}
             >
@@ -296,9 +306,9 @@ export function AppWorkspaceShell(props: {
                   ) : null}
                   <Suspense fallback={null}>
                     <RecoverableRenderErrorBoundary
-                      boundaryId={`page.${layout.activeView}`}
+                      boundaryId={`page.${layout.chromeView}`}
                       surface="page"
-                      resetKey={layout.activeView}
+                      resetKey={layout.chromeView}
                       title={t('auto.App.b7a714db1e', 'This page hit an error.')}
                       description={t(
                         'auto.App.03a14f6b5b',
@@ -343,6 +353,40 @@ export function AppWorkspaceShell(props: {
             open={floatingWorkspace.open}
             onToggle={toggleFloatingWorkspace}
           />
+        ) : null}
+        {layout.settingsInModal ? (
+          <div
+            className="lany-settings-modal-backdrop"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                appStoreActions.closeSettingsPage()
+              }
+            }}
+          >
+            <div
+              className="lany-settings-modal-frame"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t('settings.breadcrumb.settings', 'Settings')}
+              data-lany-settings-modal="true"
+            >
+              <Suspense fallback={null}>
+                <RecoverableRenderErrorBoundary
+                  boundaryId="page.settings-modal"
+                  surface="page"
+                  resetKey="settings-modal"
+                  title={t('auto.App.b7a714db1e', 'This page hit an error.')}
+                  description={t(
+                    'auto.App.03a14f6b5b',
+                    'Retry the page or navigate to another Lany Agent surface.'
+                  )}
+                >
+                  <Settings />
+                </RecoverableRenderErrorBoundary>
+              </Suspense>
+            </div>
+          </div>
         ) : null}
       </div>
     </RecoverableRenderErrorBoundary>
