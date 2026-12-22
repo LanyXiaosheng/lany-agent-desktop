@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { ArrowUp } from 'lucide-react'
+import { ArrowUp, GitBranch, LayoutGrid, Plus, Sparkles, Zap } from 'lucide-react'
+import { ImeTextarea } from '@/lib/text-input/ime/ime-text-field'
 import { LanyBrandMark } from './LanyBrandMark'
 import { NewWorkspaceComposerModal } from '@/components/new-workspace/composer/new-workspace-composer-modal-preload'
 import { LazyBotCreationDialog } from '@/components/bots/lazy-bot-dialogs'
@@ -24,7 +25,7 @@ export type LanyLandingProps = {
 }
 
 const CARD_CLASS =
-  'flex flex-col items-start gap-1 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:bg-accent cursor-pointer'
+  'flex flex-col items-start gap-1.5 rounded-[10px] border border-border bg-background px-3.5 py-3 text-left transition-colors hover:border-foreground/15 hover:bg-muted/35 cursor-pointer'
 
 function useLanyLandingCounts(): { automations: number | null; skills: number | null } {
   const { skills: discoveredSkills, settled } = useInstalledAgentSkillNames([], {
@@ -82,16 +83,16 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
       data-lany-prism-stage="true"
       className="absolute inset-0 flex items-center justify-center bg-background px-6 pb-8"
     >
-      <div className="w-full max-w-[640px]">
-        <div className="flex flex-col items-center gap-6">
-          <LanyBrandMark active className="size-11 text-foreground" />
+      <div className="w-full max-w-[620px]">
+        <div className="flex flex-col items-center gap-5">
+          <LanyBrandMark active className="size-10 text-foreground" />
 
           <div className="space-y-1.5 text-center">
-            <h1 className="text-[24px] font-semibold tracking-tight text-foreground">
+            <h1 className="text-[22px] leading-[1.35] font-semibold tracking-[-0.02em] text-foreground">
               {primaryRepoName ? (
                 <>
                   你想在{' '}
-                  <span className="underline decoration-dotted underline-offset-4">
+                  <span className="inline-block max-w-[340px] truncate align-bottom border-b border-foreground/25 pb-0.5">
                     {primaryRepoName}
                   </span>{' '}
                   中构建什么？
@@ -100,73 +101,99 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
                 '今天想让智能体帮你构建什么？'
               )}
             </h1>
-            <p className="text-[13px] text-muted-foreground">
-              {hasProjects
-                ? '直接描述目标，自动创建隔离工作区并调度智能体开工'
-                : '先添加一个本地项目目录，即可并行编排多个智能体'}
-            </p>
+            {!hasProjects ? (
+              <p className="text-[13px] text-muted-foreground">
+                先添加一个本地项目目录，即可并行编排多个智能体
+              </p>
+            ) : null}
           </div>
 
           {preflightBanner}
 
           <form
             onSubmit={onSubmit}
-            className="native-chat-composer-card w-full rounded-[14px] border border-border bg-card p-3.5 shadow-xs transition-colors focus-within:border-ring/60"
+            className="flex min-h-[112px] w-full flex-col justify-between rounded-[14px] border border-border bg-background px-4 pt-3.5 pb-3 shadow-[0_2px_10px_-4px_rgb(0_0_0/0.06)] transition-colors focus-within:border-foreground/20 dark:bg-card"
           >
-            <input
-              type="text"
+            <ImeTextarea
+              rows={2}
               value={quickPrompt}
               onChange={(event) => onQuickPromptChange(event.target.value)}
               onFocus={NewWorkspaceComposerModal.preload}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && (event.metaKey || event.ctrlKey || !event.shiftKey)) {
+                  event.preventDefault()
+                  event.currentTarget.form?.requestSubmit()
+                }
+              }}
               placeholder={
                 hasProjects
-                  ? '描述你想完成的功能、修复的 Bug 或研究课题...'
+                  ? '描述任务目标、修复的问题或研究课题，按 ⌘↵ 开始...'
                   : '输入想法，或点击下方添加第一个项目...'
               }
-              className="w-full bg-transparent px-1 py-1 text-[14px] text-foreground placeholder:text-muted-foreground/65 outline-none"
+              className="min-h-[52px] w-full resize-none border-0 bg-transparent p-0 text-[14px] leading-relaxed text-foreground placeholder:text-muted-foreground/55 outline-none ring-0 focus:outline-none focus:ring-0"
             />
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                {primaryRepoName ? (
-                  <span className="rounded-lg bg-muted/70 px-2 py-1 font-medium text-foreground/80">
-                    {primaryRepoName}
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2 text-[12px] text-muted-foreground">
+                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground/75">
+                  <Plus className="size-3.5" />
+                </span>
+                <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                  <GitBranch className="size-3.5 shrink-0 opacity-75" />
+                  <span className="truncate">
+                    {primaryRepoName ? `隔离工作树 · ${primaryRepoName}` : '新建隔离工作树'}
                   </span>
-                ) : null}
-                <span className="rounded-lg bg-muted/50 px-2 py-1">新建隔离分支</span>
+                </span>
               </div>
               <button
                 type="submit"
-                className="inline-flex h-7 items-center gap-1 rounded-lg bg-foreground px-3 text-xs font-medium text-background transition-opacity hover:opacity-90 cursor-pointer"
+                aria-label={hasProjects ? '开始执行' : '添加项目'}
+                title={hasProjects ? '开始执行' : '添加项目'}
+                className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-90 cursor-pointer"
               >
-                <span>{hasProjects ? '开始执行' : '添加项目'}</span>
-                <ArrowUp className="size-3.5" />
+                <ArrowUp className="size-3.5" strokeWidth={2.2} />
               </button>
             </div>
           </form>
 
-          <div className="grid w-full grid-cols-1 gap-2.5 pt-1 text-left sm:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-2.5 text-left sm:grid-cols-3">
             {botsEnabled ? (
               <button type="button" onClick={() => setBotDialog('new')} className={CARD_CLASS}>
-                <span className="text-[13px] font-medium text-foreground">新建专属智能体</span>
-                <span className="text-[11.5px] text-muted-foreground">
-                  定制角色、图标与飞书渠道
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+                  <Sparkles className="size-3.5 shrink-0 text-muted-foreground" />
+                  新建专属 Bot
+                </span>
+                <span className="text-[11.5px] leading-snug text-muted-foreground">
+                  独立记忆、巡检与外部消息渠道
                 </span>
               </button>
             ) : !projectScoped ? (
               <button type="button" onClick={onAddRepo} className={CARD_CLASS}>
-                <span className="text-[13px] font-medium text-foreground">添加项目</span>
-                <span className="text-[11.5px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+                  <Plus className="size-3.5 shrink-0 text-muted-foreground" />
+                  添加项目
+                </span>
+                <span className="text-[11.5px] leading-snug text-muted-foreground">
                   接入本地 Git 仓库或文件夹
                 </span>
               </button>
             ) : null}
             <button type="button" onClick={onOpenAutomations} className={CARD_CLASS}>
-              <span className="text-[13px] font-medium text-foreground">定时自动化</span>
-              <span className="text-[11.5px] text-muted-foreground">{automationsSubtitle}</span>
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+                <Zap className="size-3.5 shrink-0 text-muted-foreground" />
+                定时自动化
+              </span>
+              <span className="text-[11.5px] leading-snug text-muted-foreground">
+                {automationsSubtitle}
+              </span>
             </button>
             <button type="button" onClick={onOpenSkills} className={CARD_CLASS}>
-              <span className="text-[13px] font-medium text-foreground">管理技能库</span>
-              <span className="text-[11.5px] text-muted-foreground">{skillsSubtitle}</span>
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+                <LayoutGrid className="size-3.5 shrink-0 text-muted-foreground" />
+                管理技能库
+              </span>
+              <span className="text-[11.5px] leading-snug text-muted-foreground">
+                {skillsSubtitle}
+              </span>
             </button>
           </div>
         </div>

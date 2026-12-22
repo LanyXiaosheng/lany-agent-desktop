@@ -503,12 +503,14 @@
     0 0 0 0.5px rgb(0 0 0 / 0.06);
 }
 
-/* Compact Bot Density (v6 default: sleek 30px single-line rows with 20px crisp vendor/sigil icon tile) */
+/* Compact Bot Density (v6 default: sleek 32px single-line rows with 22px crisp vendor/sigil icon tile) */
 :root[data-lany-bot-density='compact'] [data-lany-bot-row='true'] {
-  min-height: 30px;
-  padding-top: 4px;
-  padding-bottom: 4px;
-  padding-left: 6px;
+  height: 32px;
+  min-height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 8px;
+  padding-right: 8px;
   border-radius: 8px;
 }
 
@@ -517,9 +519,9 @@
 }
 
 :root[data-lany-bot-density='compact'] [data-lany-bot-row='true'] [data-lany-bot-avatar='true'] {
-  width: 20px;
-  height: 20px;
-  margin-right: 8px;
+  width: 22px;
+  height: 22px;
+  margin-right: 9px;
 }
 
 :root[data-lany-bot-density='compact']
@@ -531,7 +533,16 @@
   [data-lany-bot-avatar='true']
   > span:first-child
   > * {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 6px;
+}
+
+:root[data-lany-bot-density='compact']
+  [data-lany-bot-row='true']
+  [data-lany-bot-avatar='true']
+  > span:first-child
+  svg {
+  width: 13px;
+  height: 13px;
 }

@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { BotAvatarTile } from './BotAvatar'
+import { LanySigilAvatar } from './LanySigilAvatar'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import type { BotAgent } from '../../../../shared/bot-types'
 import { BotPictureVeil, useIntakeErrorMessage } from './BotPictureIntakeLine'
@@ -100,17 +101,23 @@ export function NewBotPictureButton({
               aria-describedby={showReading ? readingId : undefined}
               className="group/picture relative size-16 shrink-0 cursor-pointer rounded-[14px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-default"
             >
-              {picture.usingDefaultAgentIcon && agent ? (
+              {picture.shownUpload ? (
+                <BotAvatarTile
+                  src={picture.src}
+                  outfit={null}
+                  fallback=""
+                  className="size-16 rounded-[inherit] shadow-[0_0_0_3px_var(--dialog-surface)] transition-[filter] group-hover/picture:brightness-95"
+                />
+              ) : picture.usingDefaultAgentIcon && agent ? (
                 <BotAvatarTile
                   src={null}
                   fallback={<AgentIcon agent={agent} size={30} />}
                   className="size-16 rounded-[inherit] border border-border/80 bg-background shadow-[0_0_0_3px_var(--dialog-surface)] transition-[filter] group-hover/picture:brightness-95"
                 />
               ) : (
-                <BotAvatarTile
-                  src={picture.src}
-                  outfit={picture.outfitArt}
-                  fallback=""
+                <LanySigilAvatar
+                  mascotId={picture.mascotId}
+                  color={picture.color}
                   className="size-16 rounded-[inherit] shadow-[0_0_0_3px_var(--dialog-surface)] transition-[filter] group-hover/picture:brightness-95"
                 />
               )}

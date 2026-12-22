@@ -10,7 +10,12 @@ import {
   BOTS_AVATAR_OUTFIT_RUNTIME_CAPABILITY
 } from '../../../../shared/bot-runtime-capabilities'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { PICKABLE_BOT_MASCOT_IDS, isBotMascotId, mascotAvatar } from '../../../../shared/bot-avatar'
+import {
+  PICKABLE_BOT_MASCOT_IDS,
+  isBotMascotId,
+  mascotAvatar,
+  type BotMascotId
+} from '../../../../shared/bot-avatar'
 import type { Bot } from '../../../../shared/bot-types'
 import { botErrorMessage } from './bot-presentation'
 import { useBotMascotLook, type BotOutfitArt } from './bot-mascot-look'
@@ -56,6 +61,8 @@ export type NewBotPicture = {
   onOutfitChange?: (outfit: BotAvatarOutfit | null) => void
   /** True until the owner explicitly picks a sigil/mascot or uploads a custom image. */
   usingDefaultAgentIcon: boolean
+  /** The currently chosen sigil/mascot id, used to render LanySigilAvatar in the dialog preview. */
+  mascotId: BotMascotId
   /** The picture shown, as an image URL. */
   src: string
   /** The outfit's art, drawn over `src`. */
@@ -174,6 +181,7 @@ export function useNewBotPicture(
         }
       : undefined,
     usingDefaultAgentIcon: usingDefaultAgentIcon && !showingUpload,
+    mascotId,
     src: showingUpload && custom ? custom.src : mascotLook.src,
     outfitArt: showingUpload || usingDefaultAgentIcon ? null : mascotLook.outfit,
     avatar: usingDefaultAgentIcon && !showingUpload ? null : mascotAvatar(mascotId),
