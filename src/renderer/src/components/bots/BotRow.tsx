@@ -133,6 +133,7 @@ export function BotRow({
           ) : null
         }
         windowMarkerKey={windowMarkerKey}
+        entryId={purposeKey}
         workspaceId={workspaceId}
         hostId={bot.hostId}
         status={offline ? null : status}

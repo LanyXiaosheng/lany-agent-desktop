@@ -36,6 +36,8 @@ export type BotSidebarRowProps = {
   windowBadge?: React.ReactNode
   /** Set when this row is a marker for a bot owned by another window. */
   windowMarkerKey?: string | null
+  /** Its host-scoped sidebar entry key (`hostId/id`), used for custom folder assignment. */
+  entryId?: string
   /** Its home's key: the status and unread mark are the home's. */
   workspaceId: string
   hostId: ExecutionHostId
@@ -115,6 +117,7 @@ export function BotSidebarRow({
   nameMark = null,
   windowBadge = null,
   windowMarkerKey = null,
+  entryId,
   workspaceId,
   hostId,
   status,
@@ -304,6 +307,7 @@ export function BotSidebarRow({
         />
       ) : (
         <BotSidebarRowMenuContent
+          entryId={entryId}
           workspaceId={workspaceId}
           hostId={hostId}
           isUnread={isUnread}

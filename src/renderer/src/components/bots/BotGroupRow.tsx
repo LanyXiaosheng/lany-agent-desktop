@@ -24,6 +24,7 @@ import { BotRowWindowMenuItems } from './BotRowContextMenu'
 import { botErrorMessage, botErrorText } from './bot-presentation'
 import { botGroupFaces } from '../../../../shared/bots/bot-group-face-layout'
 import { BotGroupFaces } from './BotGroupFaces'
+import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
 import { WindowMarkerBadge } from '@/components/window-ownership/WindowMarkerBadge'
 import { focusWindowByKey } from '@/lib/workspace/ownership/window-ownership-client'
 import {
@@ -95,6 +96,7 @@ export function BotGroupRow({
         windowMarkerKey ? <WindowMarkerBadge windowKey={windowMarkerKey} variant="icon" /> : null
       }
       windowMarkerKey={windowMarkerKey}
+      entryId={botSidebarEntryKey(group)}
       workspaceId={workspaceId}
       hostId={LOCAL_EXECUTION_HOST_ID}
       status={status}
