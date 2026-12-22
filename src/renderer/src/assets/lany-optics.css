@@ -370,9 +370,9 @@
   z-index: 0;
 }
 
-/* Why isolate: the sheen must sit above the surface but below every child. */
-:root[data-lany-optics='prism'] .pane-card > *,
-:root[data-lany-optics='prism'] .native-chat-composer-card > * {
+/* Why isolate: the sheen must sit above the surface but below every child (never override .sr-only positioning). */
+:root[data-lany-optics='prism'] .pane-card > :not(.sr-only),
+:root[data-lany-optics='prism'] .native-chat-composer-card > :not(.sr-only) {
   position: relative;
   z-index: 1;
 }
