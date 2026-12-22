@@ -49,6 +49,7 @@ export function NativeChatSurface({
       ref={rootRef}
       data-native-chat-root="true"
       data-native-chat-working={working ? 'true' : 'false'}
+      data-lany-prism-stage="true"
       tabIndex={-1}
       {...dataAttributes}
       {...rootProps}
