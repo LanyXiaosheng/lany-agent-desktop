@@ -472,7 +472,10 @@
 }
 
 .lany-starfield-fill {
-  background: linear-gradient(90deg, #172554 0%, #2563eb 46%, #4f46e5 78%, #6366f1 100%);
+  background: var(
+    --lany-starfield-grad,
+    linear-gradient(90deg, #172554 0%, #2563eb 46%, #4f46e5 78%, #6366f1 100%)
+  );
 }
 
 .lany-starfield-fill::after {

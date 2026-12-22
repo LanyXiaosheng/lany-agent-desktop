@@ -14,7 +14,12 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { LanyBrandMark } from '@/components/lany/LanyBrandMark'
-import { setLanyThemePreset, useLanyPreferences } from '@/lib/lany-preferences'
+import {
+  LANY_PRISM_ACCENTS,
+  setLanyPrismOptics,
+  setLanyThemePreset,
+  useLanyPreferences
+} from '@/lib/lany-preferences'
 import { shouldShowWorktreeHistoryControls } from './titlebar-worktree-history-controls'
 import {
   canGoBackWorktreeHistory,
@@ -115,7 +120,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
   const openModal = appStoreActions.openModal
   const [appNameMenuOpen, setAppNameMenuOpen] = useState(false)
   const hasOpenedAppNameMenu = useLatchedOpen(appNameMenuOpen)
-  const { themePreset, cleanMode } = useLanyPreferences()
+  const { themePreset, cleanMode, prismOptics, prismSurface } = useLanyPreferences()
+  const prismActive = prismOptics && prismSurface !== 'minimal'
   // Owned reference for focus fallbacks (the app rail), instead of a shared CSS-class query.
   const registeredToggleRef = useRef<HTMLButtonElement | null>(null)
   const controlsRef = useRef<TitlebarControls>({
@@ -212,26 +218,24 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
               </ContextMenuTrigger>
               {hasOpenedAppNameMenu ? (
                 <ContextMenuContent>
+                  {LANY_PRISM_ACCENTS.map((accent) => (
+                    <ContextMenuItem
+                      key={accent.id}
+                      onSelect={() => {
+                        setLanyThemePreset(accent.id)
+                      }}
+                    >
+                      {themePreset === accent.id ? '✓ ' : ''}
+                      {accent.title}
+                    </ContextMenuItem>
+                  ))}
+                  <ContextMenuSeparator />
                   <ContextMenuItem
                     onSelect={() => {
-                      setLanyThemePreset('mono')
+                      setLanyPrismOptics(!prismActive)
                     }}
                   >
-                    {themePreset === 'mono' ? '✓ ' : ''}纯粹单色（极简默认）
-                  </ContextMenuItem>
-                  <ContextMenuItem
-                    onSelect={() => {
-                      setLanyThemePreset('indigo')
-                    }}
-                  >
-                    {themePreset === 'indigo' ? '✓ ' : ''}靛蓝星芒（Indigo）
-                  </ContextMenuItem>
-                  <ContextMenuItem
-                    onSelect={() => {
-                      setLanyThemePreset('acid')
-                    }}
-                  >
-                    {themePreset === 'acid' ? '✓ ' : ''}酸绿星芒（Lany Acid）
+                    {prismActive ? '✓ ' : ''}Obsidian Prism 光学层
                   </ContextMenuItem>
                   <ContextMenuSeparator />
                   <ContextMenuItem
