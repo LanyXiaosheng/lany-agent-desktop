@@ -345,8 +345,7 @@
     0 6px 20px -6px rgb(0 0 0 / 0.45) !important;
 }
 
-:root[data-lany-optics='prism'] .pane-card::before,
-:root[data-lany-optics='prism'] .native-chat-composer-card::before {
+:root[data-lany-optics='prism'] .pane-card::before {
   content: '';
   position: absolute;
   inset-inline: 0;
@@ -422,7 +421,14 @@
 /* ── 7. Focus Glow & Ambient Sidebar Seam ─────────────────────────────────── */
 
 :root[data-lany-optics='prism']
-  :is(button, a, [role='button'], input, textarea, select):focus-visible {
+  :is(
+    button,
+    a,
+    [role='button'],
+    input:not(.bg-transparent),
+    textarea:not(.bg-transparent),
+    select
+  ):focus-visible {
   box-shadow: var(--lany-prism-glow);
 }
 
@@ -446,7 +452,6 @@
 @media (forced-colors: active) {
   :root[data-lany-optics='prism'] .pane-card::before,
   :root[data-lany-optics='prism'] .pane-card::after,
-  :root[data-lany-optics='prism'] .native-chat-composer-card::before,
   :root[data-lany-optics='prism'] .native-chat-composer-card::after,
   :root[data-lany-optics='prism'] [data-lany-prism-stage='true']::before,
   :root[data-lany-optics='prism'] [data-app-left-column]::before {
