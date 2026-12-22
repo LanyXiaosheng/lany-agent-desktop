@@ -103,14 +103,8 @@ export function BotSidebarFolderRow({
               startRename()
             }}
             aria-expanded={!folder.collapsed}
-            className="flex min-w-0 flex-1 items-center gap-1.5 text-left outline-none"
+            className="flex min-w-0 flex-1 items-center gap-1 text-left outline-none"
           >
-            <ChevronRight
-              className={cn(
-                'size-3 shrink-0 text-muted-foreground/65 transition-transform duration-150',
-                !folder.collapsed && 'rotate-90'
-              )}
-            />
             {renaming ? (
               <ImeInput
                 ref={inputRef}
@@ -133,7 +127,17 @@ export function BotSidebarFolderRow({
                 className="h-5 min-w-0 flex-1 rounded-[5px] border border-border bg-background px-1.5 text-[11.5px] font-medium text-foreground outline-none"
               />
             ) : (
-              <span className="min-w-0 truncate">{folder.name}</span>
+              <>
+                <span className="truncate">{folder.name}</span>
+                <ChevronRight
+                  className={cn(
+                    'size-3 shrink-0 text-muted-foreground/65 transition-[transform,opacity] duration-150',
+                    folder.collapsed
+                      ? 'opacity-100'
+                      : 'rotate-90 opacity-0 group-hover/bot-folder:opacity-100'
+                  )}
+                />
+              </>
             )}
           </button>
 
