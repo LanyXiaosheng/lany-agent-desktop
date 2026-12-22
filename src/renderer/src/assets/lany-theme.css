@@ -542,6 +542,7 @@
   [data-lany-bot-row='true']
   [data-lany-bot-avatar='true']
   > span:first-child
+  > :not([data-testid='bot-group-faces'])
   svg {
   width: 13px;
   height: 13px;
