@@ -52,6 +52,7 @@ import { botErrorMessage } from './bot-presentation'
 import { openBotSettings } from './bot-settings-open'
 import { useBotGroupDelete } from './use-bot-group-delete'
 import { useDeleteBot } from './use-delete-bot'
+import { BotMoveToFolderMenu } from './BotSidebarFolderRow'
 import { appStoreActions } from '@/store/actions'
 
 export function BotRowWindowMenuItems({
@@ -146,6 +147,7 @@ export function BotRowWindowMenuItems({
 }
 
 function BotSidebarRowMenuItems({
+  entryId,
   workspaceId,
   hostId,
   isUnread,
@@ -155,6 +157,7 @@ function BotSidebarRowMenuItems({
   menuItems,
   menuFooter
 }: {
+  entryId?: string
   workspaceId: string
   hostId: ExecutionHostId
   isUnread: boolean
@@ -174,6 +177,7 @@ function BotSidebarRowMenuItems({
         <Pencil className="size-3.5" />
         {t('bots.row.rename', 'Rename')}
       </ContextMenuItem>
+      {entryId ? <BotMoveToFolderMenu entryId={entryId} /> : null}
       {menuItems}
       <ContextMenuItem disabled={actionsDisabled} onSelect={toggleUnread}>
         {isUnread ? <BellOff className="size-3.5" /> : <Bell className="size-3.5" />}

@@ -59,12 +59,20 @@ import {
 } from './bot-window-scope'
 import { appStoreActions } from '@/store/actions'
 import { useLanyPreferences } from '@/lib/lany-preferences'
+import {
+  buildBotFolderDisplayItems,
+  useBotFolders,
+  type BotSidebarFolder
+} from './bot-folders-store'
+import { BotFolderCreateDialog, BotSidebarFolderRow } from './BotSidebarFolderRow'
 import * as cycle from './bots-keyboard-cycle-publication'
 
 const BotEntry = lazyWithPreload(
   () => import('./BotSidebarEntry').then((module) => ({ default: module.BotSidebarEntry })),
   { reloadKey: 'bot-sidebar-entry' }
 )
+
+const EMPTY_FOLDERS: readonly BotSidebarFolder[] = []
 
 const cycleOriginFields = ['activeView', 'activeWorkspaceKey', 'activeWorktreeId'] as const
 
@@ -193,8 +201,17 @@ export function SidebarBotsSectionContent({
   }
   const factById = new Map(savedFacts.map((fact) => [botSidebarEntryKey(fact.bot), fact]))
   const facts = entries.flatMap((entry) => factById.get(entry.id) ?? [])
+  const customFolders = useBotFolders()
+  const activeFolders = windowScoped || tabScoped ? EMPTY_FOLDERS : customFolders
+  const displayItems = buildBotFolderDisplayItems(entries, activeFolders, (entry) => {
+    const fact = entry.kind === 'bot' ? factById.get(entry.id) : undefined
+    return {
+      unread: entry.home.isUnread,
+      working: fact?.status === 'working'
+    }
+  })
   // Bots reorder through the project-group header drag: one root bucket, each bot's order saved on its host.
-  const drag = useBotSidebarReorder(entries, listRef, draggable)
+  const drag = useBotSidebarReorder(entries, listRef, draggable && activeFolders.length === 0)
 
   const listShown = !collapsed && entries.length > 0
   const onlyBot = windowScoped && savedEntries.length === 1 && unresolvedClaims.length === 0
@@ -329,17 +346,29 @@ export function SidebarBotsSectionContent({
               )
             ) : (
               <>
-                {entries.length > 0 ? (
+                {displayItems.length > 0 ? (
                   <BotSidebarVirtualRows
                     getPendingEntry={recoveryEnabled ? BotEntry.WithFallback.getPending : undefined}
-                    entries={entries}
+                    entries={displayItems}
                     draggingId={drag.state.draggingGroupId}
                     revealId={revealId}
                     previewId={keyboardPreview?.botEntryKey}
-                    renderEntry={(entry, index, fallback, previewRef) => {
+                    renderEntry={(item, _displayIndex, fallback, previewRef) => {
+                      if (item.kind === 'folder') {
+                        return (
+                          <BotSidebarFolderRow
+                            folder={item.folder}
+                            count={item.count}
+                            hasUnread={item.hasUnread}
+                            hasWorking={item.hasWorking}
+                          />
+                        )
+                      }
+                      const { entry, entryIndex: index } = item
                       const rowRef = focusRequest?.refFor(entry.id) ?? previewRef
                       const entryDrag: BotSidebarEntryDrag | undefined =
-                        draggable || (windowDrag && entry.kind === 'bot')
+                        (draggable && activeFolders.length === 0) ||
+                        (windowDrag && entry.kind === 'bot')
                           ? {
                               index,
                               dragging: drag.state.draggingGroupId === entry.id,
@@ -364,7 +393,7 @@ export function SidebarBotsSectionContent({
                               onOpen={onOpenBot}
                               onManageMembers={() => setEditingGroup(entry.group)}
                               onDelete={() => void deleteGroup(entry.group)}
-                              dragHandle={draggable}
+                              dragHandle={draggable && activeFolders.length === 0}
                               {...rename}
                               selection={selectionForEntry(entry)}
                             />
@@ -425,6 +454,7 @@ export function SidebarBotsSectionContent({
           onClose={() => setEditingGroup(null)}
         />
       ) : null}
+      {!windowScoped && !tabScoped ? <BotFolderCreateDialog /> : null}
     </div>
   )
 }
