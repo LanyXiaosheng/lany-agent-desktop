@@ -87,19 +87,14 @@ export function NativeChatAssistantMessageRow({
     (words.length > 0 || hasImages) &&
     activeTurnIsWorking !== true
 
-  return (
-    <div
-      ref={rowRef}
-      // The context menu offers Copy message only where the row's controls offer Copy.
-      data-native-chat-message-id={showControls && words.length > 0 ? message.id : undefined}
-      data-native-chat-message-author={message.role === 'assistant' ? 'agent' : undefined}
-      data-native-chat-message-tone={isSystem ? 'faint' : undefined}
-      className={cn(
-        'group relative max-w-full select-text text-sm leading-relaxed text-chat-foreground',
-        NATIVE_CHAT_ROW_LANDING_RING,
-        isSystem && 'text-xs text-chat-foreground-faint'
-      )}
-    >
+  const useBotBubble =
+    inBotChat &&
+    !isSystem &&
+    !inSheet &&
+    (Boolean(shownWords) || hasImages || quiet.nothingToReport)
+
+  const replyBody = (
+    <>
       <NativeChatImageAttachments
         blocks={prose}
         runtimeContext={runtimeContext}
@@ -126,6 +121,33 @@ export function NativeChatAssistantMessageRow({
           {t('bots.chat.nothingToReport', 'Nothing to report')}
         </p>
       ) : null}
+    </>
+  )
+
+  return (
+    <div
+      ref={rowRef}
+      // The context menu offers Copy message only where the row's controls offer Copy.
+      data-native-chat-message-id={showControls && words.length > 0 ? message.id : undefined}
+      data-native-chat-message-author={message.role === 'assistant' ? 'agent' : undefined}
+      data-native-chat-message-tone={isSystem ? 'faint' : undefined}
+      className={cn(
+        'group relative max-w-full select-text text-sm leading-relaxed text-chat-foreground',
+        NATIVE_CHAT_ROW_LANDING_RING,
+        isSystem && 'text-xs text-chat-foreground-faint'
+      )}
+    >
+      {useBotBubble ? (
+        <div
+          data-lany-bot-bubble="assistant"
+          data-lany-bot-bubble-joined={continuesTurn ? 'true' : undefined}
+          className="min-w-0"
+        >
+          {replyBody}
+        </div>
+      ) : (
+        replyBody
+      )}
       {/* Tool runs rebuild and reorder their images as reads finish. */}
       {toolRun ? (
         <NativeChatGalleryMessageContext value={null}>
@@ -140,7 +162,7 @@ export function NativeChatAssistantMessageRow({
           onScrollToTop={scrollToTop}
           action={fork ? <NativeChatForkAction itemId={message.id} fork={fork} /> : null}
           className={cn(
-            'mt-2 w-fit select-none',
+            useBotBubble ? 'mt-1.5 w-fit select-none' : 'mt-2 w-fit select-none',
             !latestResponse &&
               fork?.pendingItemId !== message.id &&
               'transition-opacity can-hover:pointer-events-none can-hover:opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 [.group:has(:focus-visible)_&]:pointer-events-auto [.group:has(:focus-visible)_&]:opacity-100'

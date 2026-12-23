@@ -23,6 +23,7 @@ export function NativeChatSurface({
   working,
   children,
   className,
+  style,
   ...dataAttributes
 }: {
   surface: NativeChatSurfaceState
@@ -30,6 +31,8 @@ export function NativeChatSurface({
   children: ReactNode
   /** Extra root classes, e.g. `relative` for panes with a sliding sheet layer. */
   className?: string
+  /** Optional CSS custom properties (such as `--lany-bot-hue`) merged onto the surface root. */
+  style?: React.CSSProperties
 } & Record<`data-${string}`, string | undefined>): React.JSX.Element {
   const {
     rootRef,
@@ -65,7 +68,7 @@ export function NativeChatSurface({
         'flex h-full min-h-0 w-full flex-col outline-none [container-type:size]',
         className
       )}
-      style={appearance}
+      style={style ? { ...appearance, ...style } : appearance}
       data-native-chat-scheme={appearance.colorScheme}
     >
       <SyntaxColorSchemeContext.Provider value={syntaxColorScheme}>

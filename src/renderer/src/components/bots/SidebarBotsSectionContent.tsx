@@ -382,8 +382,19 @@ export function SidebarBotsSectionContent({
                         onBeginRenameConsumed: () =>
                           setPendingRenameKey((c) => (c === entry.id ? null : c))
                       }
+                      const wrapFolderChild = (node: React.ReactNode): React.ReactNode =>
+                        item.folderId !== null ? (
+                          <div
+                            data-lany-bot-folder-child={item.folderId}
+                            className="ml-2.5 border-l border-sidebar-border/75 pl-2"
+                          >
+                            {node}
+                          </div>
+                        ) : (
+                          node
+                        )
                       if (entry.kind === 'group') {
-                        return (
+                        return wrapFolderChild(
                           <BotSidebarDragFrame id={entry.id} drag={entryDrag} rowRef={rowRef}>
                             <BotGroupRow
                               group={entry.group}
@@ -414,13 +425,13 @@ export function SidebarBotsSectionContent({
                         selection: selectionForEntry(entry)
                       }
                       if (EagerEntry) {
-                        return <EagerEntry {...props} />
+                        return wrapFolderChild(<EagerEntry {...props} />)
                       }
                       if (!recoveryEnabled && !BotEntry.isLoaded()) {
-                        return fallback
+                        return wrapFolderChild(fallback)
                       }
                       const loading = { fallback, recoveryEnabled }
-                      return <BotEntry.WithFallback {...loading} {...props} />
+                      return wrapFolderChild(<BotEntry.WithFallback {...loading} {...props} />)
                     }}
                   />
                 ) : null}

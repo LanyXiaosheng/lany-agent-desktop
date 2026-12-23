@@ -1,5 +1,7 @@
 import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
 import { BotAvatarTile } from '../../../bots/BotAvatar'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import { parseBotAvatar } from '../../../../../../shared/bot-avatar'
 import type { ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
@@ -85,13 +87,24 @@ export function NativeChatWorkingStatus({
     'components.native-chat.status.toggleDetails',
     NATIVE_CHAT_TURN_STATUS_COPY.toggleDetails
   )
+  const useVendorTile = Boolean(bot && !bot.src && !parseBotAvatar(bot.avatar ?? null) && bot.agent)
   const identity = bot ? (
-    <span role="img" aria-label={bot.name} className="mr-1 shrink-0">
+    <span
+      role="img"
+      aria-label={bot.name}
+      data-lany-turn-bot-avatar="true"
+      className="mr-1 shrink-0"
+    >
       <BotAvatarTile
         src={bot.src}
         outfit={bot.outfit}
-        fallback={bot.fallback}
-        className="size-6 text-xs"
+        fallback={
+          useVendorTile && bot.agent ? <AgentIcon agent={bot.agent} size={13} /> : bot.fallback
+        }
+        className={cn(
+          'size-6 text-xs',
+          useVendorTile && 'rounded-[6px] border-border/75 bg-background'
+        )}
       />
     </span>
   ) : null
