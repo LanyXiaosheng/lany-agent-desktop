@@ -309,6 +309,7 @@ export function NativeChatNoticeRow({
       data-native-chat-message-id={
         failure?.kind === 'usageLimitReached' && lanyStop === undefined ? messageId : undefined
       }
+      data-lany-notice-card={Icon && !resolved ? 'true' : undefined}
       className={cn(
         'space-y-2 text-sm text-chat-foreground',
         Icon && !resolved && 'rounded-md border border-border bg-muted/20 p-3',

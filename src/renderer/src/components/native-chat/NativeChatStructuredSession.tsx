@@ -24,7 +24,7 @@ import {
 } from './session/status/native-chat-view-state'
 import { useNativeChatFileLinkContext } from './links/actions/use-native-chat-file-link-context'
 import { useRecheckNativeChatFileLinksWhenTurnEnds } from './links/actions/use-native-chat-file-link-existence'
-import { useBotChatOwner } from '../bots/use-bot-chat-identity'
+import { botDialogueSurfaceProps, useBotChatOwner } from '../bots/use-bot-chat-identity'
 import {
   NativeChatSlackMirrorContext,
   useNativeChatSlackMirror
@@ -255,7 +255,12 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   return (
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
-        <NativeChatSurface surface={surface} working={controller.isWorking} className="relative">
+        <NativeChatSurface
+          surface={surface}
+          working={controller.isWorking}
+          className="relative"
+          {...botDialogueSurfaceProps(chatBot)}
+        >
           <NativeChatSubagentSheetLayer {...subagents.layer}>
             {nativeChatPaneHeader(
               activeProps,

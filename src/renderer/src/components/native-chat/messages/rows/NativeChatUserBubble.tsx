@@ -10,6 +10,7 @@ export function NativeChatUserBubble({
 }): React.JSX.Element {
   return (
     <div
+      data-lany-user-bubble="true"
       className={cn(
         'min-w-0 max-w-[80%] rounded-xl border border-chat-user-border bg-chat-user-surface px-3.5 py-2.5 text-sm text-chat-foreground-strong',
         className
