@@ -88,7 +88,7 @@ export function BotItemsSection({
     }
     if (items.length === 0 && teammate) {
       return (
-        <p className="px-2 py-10 text-left text-xs text-muted-foreground">
+        <p className="-mt-3.5 px-2 py-3 text-left text-xs text-muted-foreground">
           {t('bots.items.empty.person', 'No items from {{name}}.', { name: teammate })}
         </p>
       )
@@ -104,7 +104,7 @@ export function BotItemsSection({
         </p>
       ) : (
         // Icon and title on one row, the body below: all flush on the rows' and section headers' left rail.
-        <div className="flex flex-col gap-2 px-2 py-10 text-left text-xs text-muted-foreground">
+        <div className="-mt-3.5 flex flex-col gap-2 px-2 py-3 text-left text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <ListChecks className="size-4 shrink-0" />
             <b className="text-[13px] font-medium text-foreground">
@@ -167,7 +167,7 @@ export function BotItemsSection({
 function FilteredEmpty({ onClear }: { onClear: () => void }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex flex-col items-center gap-2 px-6 py-10 text-center text-xs text-muted-foreground">
+    <div className="-mt-3.5 flex flex-col items-center gap-2 px-6 py-4 text-center text-xs text-muted-foreground">
       {t('bots.items.empty.needsYou', 'Nothing needs you.')}
       <Button variant="outline" size="xs" onClick={onClear}>
         {t('bots.items.filter.clearAll', 'Clear filters')}

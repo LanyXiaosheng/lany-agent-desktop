@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { ArrowUp, GitBranch, LayoutGrid, Plus, Sparkles, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUp, GitBranch, LayoutGrid, Plus, Sparkles, Zap } from 'lucide-react'
 import { ImeTextarea } from '@/lib/text-input/ime/ime-text-field'
 import { LanyBrandMark } from './LanyBrandMark'
 import { NewWorkspaceComposerModal } from '@/components/new-workspace/composer/new-workspace-composer-modal-preload'
@@ -24,8 +24,8 @@ export type LanyLandingProps = {
   onOpenSkills: () => void
 }
 
-const CARD_CLASS =
-  'flex flex-col items-start gap-1.5 rounded-[10px] border border-border bg-background px-3.5 py-3 text-left transition-colors hover:border-foreground/15 hover:bg-muted/35 cursor-pointer'
+const ROW_CLASS =
+  'group flex h-9 w-full items-center justify-between gap-3 rounded-[9px] px-2.5 text-left text-[13.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer'
 
 function useLanyLandingCounts(): { automations: number | null; skills: number | null } {
   const { skills: discoveredSkills, settled } = useInstalledAgentSkillNames([], {
@@ -112,7 +112,7 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
 
           <form
             onSubmit={onSubmit}
-            className="flex min-h-[112px] w-full flex-col justify-between rounded-[14px] border border-border bg-background px-4 pt-3.5 pb-3 shadow-[0_2px_10px_-4px_rgb(0_0_0/0.06)] transition-colors focus-within:border-foreground/20 dark:bg-card"
+            className="flex min-h-[116px] w-full flex-col justify-between rounded-[18px] border border-input bg-background px-4 pt-3.5 pb-3 shadow-[0_4px_20px_-6px_rgb(15_23_42/0.08),0_1px_2px_rgb(15_23_42/0.03)] transition-[border-color,box-shadow] duration-150 focus-within:border-[color-mix(in_srgb,var(--lany-cobalt)_42%,transparent)] focus-within:shadow-[0_0_0_3px_var(--lany-cobalt-soft),0_6px_22px_-8px_rgb(15_23_42/0.1)] dark:bg-card"
           >
             <ImeTextarea
               rows={2}
@@ -155,45 +155,49 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
             </div>
           </form>
 
-          <div className="grid w-full grid-cols-1 gap-2.5 text-left sm:grid-cols-3">
+          <div className="flex w-full flex-col gap-0.5 text-left">
             {botsEnabled ? (
-              <button type="button" onClick={() => setBotDialog('new')} className={CARD_CLASS}>
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-                  <Sparkles className="size-3.5 shrink-0 text-muted-foreground" />
-                  新建专属 Bot
+              <button type="button" onClick={() => setBotDialog('new')} className={ROW_CLASS}>
+                <span className="inline-flex min-w-0 items-center gap-2.5">
+                  <Sparkles className="size-4 shrink-0 text-[var(--lany-cobalt)]" />
+                  <span className="truncate font-medium text-foreground">新建专属智能体</span>
+                  <span className="hidden truncate text-[12px] text-muted-foreground/80 sm:inline">
+                    独立记忆、巡检与外部消息渠道
+                  </span>
                 </span>
-                <span className="text-[11.5px] leading-snug text-muted-foreground">
-                  独立记忆、巡检与外部消息渠道
-                </span>
+                <ArrowRight className="size-3.5 shrink-0 opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-70" />
               </button>
             ) : !projectScoped ? (
-              <button type="button" onClick={onAddRepo} className={CARD_CLASS}>
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-                  <Plus className="size-3.5 shrink-0 text-muted-foreground" />
-                  添加项目
+              <button type="button" onClick={onAddRepo} className={ROW_CLASS}>
+                <span className="inline-flex min-w-0 items-center gap-2.5">
+                  <Plus className="size-4 shrink-0 text-[var(--lany-cobalt)]" />
+                  <span className="truncate font-medium text-foreground">添加本地项目</span>
+                  <span className="hidden truncate text-[12px] text-muted-foreground/80 sm:inline">
+                    接入 Git 仓库或文件夹
+                  </span>
                 </span>
-                <span className="text-[11.5px] leading-snug text-muted-foreground">
-                  接入本地 Git 仓库或文件夹
-                </span>
+                <ArrowRight className="size-3.5 shrink-0 opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-70" />
               </button>
             ) : null}
-            <button type="button" onClick={onOpenAutomations} className={CARD_CLASS}>
-              <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-                <Zap className="size-3.5 shrink-0 text-muted-foreground" />
-                定时自动化
+            <button type="button" onClick={onOpenAutomations} className={ROW_CLASS}>
+              <span className="inline-flex min-w-0 items-center gap-2.5">
+                <Zap className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                <span className="truncate font-medium text-foreground">定时自动化</span>
+                <span className="hidden truncate text-[12px] text-muted-foreground/80 sm:inline">
+                  {automationsSubtitle}
+                </span>
               </span>
-              <span className="text-[11.5px] leading-snug text-muted-foreground">
-                {automationsSubtitle}
-              </span>
+              <ArrowRight className="size-3.5 shrink-0 opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-70" />
             </button>
-            <button type="button" onClick={onOpenSkills} className={CARD_CLASS}>
-              <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-                <LayoutGrid className="size-3.5 shrink-0 text-muted-foreground" />
-                管理技能库
+            <button type="button" onClick={onOpenSkills} className={ROW_CLASS}>
+              <span className="inline-flex min-w-0 items-center gap-2.5">
+                <LayoutGrid className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                <span className="truncate font-medium text-foreground">管理技能与插件</span>
+                <span className="hidden truncate text-[12px] text-muted-foreground/80 sm:inline">
+                  {skillsSubtitle}
+                </span>
               </span>
-              <span className="text-[11.5px] leading-snug text-muted-foreground">
-                {skillsSubtitle}
-              </span>
+              <ArrowRight className="size-3.5 shrink-0 opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-70" />
             </button>
           </div>
         </div>

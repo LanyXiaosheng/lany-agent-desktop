@@ -37,7 +37,7 @@
   --lany-prism-glow-3: rgb(56 189 248 / 0.12);
 }
 
-/* ── 1. Optical Surfaces: Cool Pair (Daylight Crystal <-> Obsidian Dark) ──── */
+/* ── 1. Optical Surfaces: Cool Pair (Porcelain Crystal <-> Obsidian Dark) ─── */
 
 .light[data-lany-optics='prism']:not([data-app-theme]),
 .light[data-lany-optics='prism'][data-lany-prism-surface='crystal']:not([data-app-theme]),
@@ -45,70 +45,70 @@
   --background: #ffffff;
   --editor-surface: #ffffff;
   --foreground: #0f172a;
-  --card: #f8fafd;
+  --card: #f8fafc;
   --card-foreground: #0f172a;
-  --popover: rgb(255 255 255 / 0.94);
+  --popover: rgb(255 255 255 / 0.95);
   --popover-foreground: #0f172a;
-  --muted: #f2f5fa;
+  --muted: #f2f4f7;
   --muted-foreground: #64748b;
-  --accent: rgb(15 23 42 / 0.044);
+  --accent: rgb(15 23 42 / 0.042);
   --accent-foreground: #0f172a;
   --border: rgb(15 23 42 / 0.072);
-  --input: rgb(15 23 42 / 0.11);
-  --worktree-sidebar: #f3f6fb;
+  --input: rgb(15 23 42 / 0.115);
+  --worktree-sidebar: #f7f8fa;
   --worktree-sidebar-foreground: #0f172a;
-  --worktree-sidebar-accent: rgb(37 99 235 / 0.08);
+  --worktree-sidebar-accent: rgb(15 23 42 / 0.068);
   --worktree-sidebar-accent-foreground: #0f172a;
   --worktree-sidebar-border: rgb(15 23 42 / 0.072);
   --worktree-sidebar-section-divider: rgb(15 23 42 / 0.072);
-  --sidebar: #f3f6fb;
+  --sidebar: #f7f8fa;
   --sidebar-border: rgb(15 23 42 / 0.072);
-  --lany-rail: #f3f6fb;
+  --lany-rail: #f7f8fa;
   --lany-surface: #ffffff;
   --lany-surface-subtle: rgb(15 23 42 / 0.042);
-  --lany-prism-glass: rgb(255 255 255 / 0.82);
-  --lany-prism-glass-strong: rgb(255 255 255 / 0.92);
+  --lany-prism-glass: rgb(255 255 255 / 0.9);
+  --lany-prism-glass-strong: rgb(255 255 255 / 0.95);
   --lany-prism-specular: inset 0 1px 0 rgb(255 255 255 / 0.96);
-  --lany-prism-glow-1: rgb(96 165 250 / 0.19);
-  --lany-prism-glow-2: rgb(129 140 248 / 0.15);
-  --lany-prism-glow-3: rgb(56 189 248 / 0.13);
+  --lany-prism-glow-1: transparent;
+  --lany-prism-glow-2: transparent;
+  --lany-prism-glow-3: transparent;
 }
 
 .dark[data-lany-optics='prism']:not([data-app-theme]),
 .dark[data-lany-optics='prism'][data-lany-prism-surface='obsidian']:not([data-app-theme]),
 .dark[data-lany-optics='prism'][data-lany-prism-surface='crystal']:not([data-app-theme]) {
-  --background: #0b0e14;
-  --editor-surface: #0b0e14;
+  --background: #0b0d12;
+  --editor-surface: #0b0d12;
   --foreground: #eef2f9;
-  --card: #111621;
+  --card: #141923;
   --card-foreground: #eef2f9;
-  --popover: rgb(17 22 33 / 0.92);
+  --popover: rgb(20 25 35 / 0.94);
   --popover-foreground: #eef2f9;
-  --secondary: #151b28;
+  --secondary: #161b26;
   --secondary-foreground: #eef2f9;
-  --muted: #151b28;
+  --muted: #161b26;
   --muted-foreground: #8b99b0;
   --accent: rgb(148 163 184 / 0.085);
   --accent-foreground: #eef2f9;
   --border: rgb(148 163 184 / 0.11);
-  --input: rgb(148 163 184 / 0.17);
-  --worktree-sidebar: #0f131b;
+  --input: rgb(148 163 184 / 0.18);
+  --worktree-sidebar: #0f1218;
   --worktree-sidebar-foreground: #eef2f9;
-  --worktree-sidebar-accent: rgb(96 165 250 / 0.13);
+  --worktree-sidebar-accent: rgb(96 165 250 / 0.14);
   --worktree-sidebar-accent-foreground: #ffffff;
   --worktree-sidebar-border: rgb(148 163 184 / 0.1);
   --worktree-sidebar-section-divider: rgb(148 163 184 / 0.1);
-  --sidebar: #0f131b;
+  --sidebar: #0f1218;
   --sidebar-border: rgb(148 163 184 / 0.1);
-  --lany-rail: #0f131b;
-  --lany-surface: #111621;
-  --lany-surface-subtle: rgb(148 163 184 / 0.08);
-  --lany-prism-glass: rgb(17 22 33 / 0.78);
-  --lany-prism-glass-strong: rgb(17 22 33 / 0.92);
+  --lany-rail: #0f1218;
+  --lany-surface: #141923;
+  --lany-surface-subtle: rgb(148 163 184 / 0.085);
+  --lany-prism-glass: rgb(20 25 35 / 0.86);
+  --lany-prism-glass-strong: rgb(20 25 35 / 0.94);
   --lany-prism-specular: inset 0 1px 0 rgb(255 255 255 / 0.09);
-  --lany-prism-glow-1: rgb(59 130 246 / 0.18);
-  --lany-prism-glow-2: rgb(129 140 248 / 0.15);
-  --lany-prism-glow-3: rgb(56 189 248 / 0.12);
+  --lany-prism-glow-1: transparent;
+  --lany-prism-glow-2: transparent;
+  --lany-prism-glow-3: transparent;
 }
 
 /* ── 2. Optical Surfaces: Warm Pair (Warm Alabaster <-> Warm Charcoal) ────── */
@@ -120,67 +120,67 @@
   --foreground: #1c1917;
   --card: #f7f4ee;
   --card-foreground: #1c1917;
-  --popover: rgb(252 251 249 / 0.94);
+  --popover: rgb(252 251 249 / 0.96);
   --popover-foreground: #1c1917;
-  --muted: #f3efe7;
+  --muted: #efece5;
   --muted-foreground: #78716c;
   --accent: rgb(28 25 23 / 0.045);
   --accent-foreground: #1c1917;
   --border: rgb(28 25 23 / 0.075);
-  --input: rgb(28 25 23 / 0.12);
-  --worktree-sidebar: #f4f1ea;
+  --input: rgb(28 25 23 / 0.125);
+  --worktree-sidebar: #f5f2eb;
   --worktree-sidebar-foreground: #1c1917;
-  --worktree-sidebar-accent: rgb(28 25 23 / 0.068);
+  --worktree-sidebar-accent: rgb(28 25 23 / 0.075);
   --worktree-sidebar-accent-foreground: #1c1917;
   --worktree-sidebar-border: rgb(28 25 23 / 0.075);
   --worktree-sidebar-section-divider: rgb(28 25 23 / 0.075);
-  --sidebar: #f4f1ea;
+  --sidebar: #f5f2eb;
   --sidebar-border: rgb(28 25 23 / 0.075);
-  --lany-rail: #f4f1ea;
+  --lany-rail: #f5f2eb;
   --lany-surface: #fcfbf9;
   --lany-surface-subtle: rgb(28 25 23 / 0.042);
-  --lany-prism-glass: rgb(252 251 249 / 0.84);
-  --lany-prism-glass-strong: rgb(252 251 249 / 0.94);
+  --lany-prism-glass: rgb(252 251 249 / 0.91);
+  --lany-prism-glass-strong: rgb(252 251 249 / 0.96);
   --lany-prism-specular: inset 0 1px 0 rgb(255 255 255 / 0.95);
-  --lany-prism-glow-1: rgb(251 191 36 / 0.14);
-  --lany-prism-glow-2: rgb(147 197 253 / 0.14);
-  --lany-prism-glow-3: rgb(196 181 253 / 0.12);
+  --lany-prism-glow-1: transparent;
+  --lany-prism-glow-2: transparent;
+  --lany-prism-glow-3: transparent;
 }
 
 .dark[data-lany-optics='prism'][data-lany-prism-surface='charcoal']:not([data-app-theme]),
 .dark[data-lany-optics='prism'][data-lany-prism-surface='alabaster']:not([data-app-theme]) {
-  --background: #111113;
-  --editor-surface: #111113;
+  --background: #101012;
+  --editor-surface: #101012;
   --foreground: #f4f4f2;
-  --card: #18181c;
+  --card: #1a1a1e;
   --card-foreground: #f4f4f2;
-  --popover: rgb(24 24 28 / 0.92);
+  --popover: rgb(26 26 30 / 0.95);
   --popover-foreground: #f4f4f2;
-  --secondary: #1b1b1f;
+  --secondary: #1c1c20;
   --secondary-foreground: #f4f4f2;
-  --muted: #1b1b1f;
+  --muted: #1c1c20;
   --muted-foreground: #93918b;
-  --accent: rgb(255 255 255 / 0.062);
+  --accent: rgb(255 255 255 / 0.068);
   --accent-foreground: #f4f4f2;
   --border: rgb(255 255 255 / 0.085);
-  --input: rgb(255 255 255 / 0.14);
-  --worktree-sidebar: #161619;
+  --input: rgb(255 255 255 / 0.145);
+  --worktree-sidebar: #141416;
   --worktree-sidebar-foreground: #f4f4f2;
-  --worktree-sidebar-accent: rgb(255 255 255 / 0.09);
+  --worktree-sidebar-accent: rgb(255 255 255 / 0.1);
   --worktree-sidebar-accent-foreground: #ffffff;
-  --worktree-sidebar-border: rgb(255 255 255 / 0.08);
-  --worktree-sidebar-section-divider: rgb(255 255 255 / 0.08);
-  --sidebar: #161619;
-  --sidebar-border: rgb(255 255 255 / 0.08);
-  --lany-rail: #161619;
-  --lany-surface: #18181c;
-  --lany-surface-subtle: rgb(255 255 255 / 0.06);
-  --lany-prism-glass: rgb(24 24 28 / 0.8);
-  --lany-prism-glass-strong: rgb(24 24 28 / 0.92);
+  --worktree-sidebar-border: rgb(255 255 255 / 0.085);
+  --worktree-sidebar-section-divider: rgb(255 255 255 / 0.085);
+  --sidebar: #141416;
+  --sidebar-border: rgb(255 255 255 / 0.085);
+  --lany-rail: #141416;
+  --lany-surface: #1a1a1e;
+  --lany-surface-subtle: rgb(255 255 255 / 0.062);
+  --lany-prism-glass: rgb(26 26 30 / 0.88);
+  --lany-prism-glass-strong: rgb(26 26 30 / 0.95);
   --lany-prism-specular: inset 0 1px 0 rgb(255 255 255 / 0.08);
-  --lany-prism-glow-1: rgb(245 158 11 / 0.12);
-  --lany-prism-glow-2: rgb(99 102 241 / 0.13);
-  --lany-prism-glow-3: rgb(59 130 246 / 0.1);
+  --lany-prism-glow-1: transparent;
+  --lany-prism-glow-2: transparent;
+  --lany-prism-glow-3: transparent;
 }
 
 /* ── 3. Five Dynamic Prism Accent Channels + Starfield Gradients ──────────── */
@@ -302,17 +302,37 @@
 
 :root[data-lany-optics='prism'] .native-chat-composer-card {
   background-color: var(--lany-prism-glass);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
   box-shadow:
     var(--lany-prism-specular),
-    0 12px 34px -14px rgb(15 23 42 / 0.12);
+    0 4px 20px -6px rgb(15 23 42 / 0.08),
+    0 1px 2px rgb(15 23 42 / 0.03);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+:root[data-lany-optics='prism'] .native-chat-composer-card:focus-within {
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 42%, transparent);
+  box-shadow:
+    var(--lany-prism-specular),
+    0 0 0 3px var(--lany-cobalt-soft),
+    0 6px 22px -8px rgb(15 23 42 / 0.1);
 }
 
 .dark[data-lany-optics='prism'] .native-chat-composer-card {
   box-shadow:
     var(--lany-prism-specular),
-    0 18px 44px -14px rgb(0 0 0 / 0.56);
+    0 12px 32px -12px rgb(0 0 0 / 0.62);
+}
+
+.dark[data-lany-optics='prism'] .native-chat-composer-card:focus-within {
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 50%, transparent);
+  box-shadow:
+    var(--lany-prism-specular),
+    0 0 0 3px var(--lany-cobalt-soft),
+    0 14px 36px -12px rgb(0 0 0 / 0.68);
 }
 
 :root[data-lany-optics='prism'] .lany-settings-modal-frame {
@@ -377,24 +397,14 @@
   z-index: 1;
 }
 
-/* ── 5. Atmospheric Horizon Prism Glow (Zero-Thrash Static Layer) ─────────── */
+/* ── 5. Pure Canvas Stage (v8 Porcelain Prism: zero muddy horizon haze) ───── */
 
 :root[data-lany-optics='prism'] [data-lany-prism-stage='true'] {
   isolation: isolate;
 }
 
 :root[data-lany-optics='prism'] [data-lany-prism-stage='true']::before {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 200px;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(60% 88% at 24% 108%, var(--lany-prism-glow-1), transparent 72%),
-    radial-gradient(56% 85% at 74% 108%, var(--lany-prism-glow-2), transparent 70%),
-    radial-gradient(46% 72% at 50% 112%, var(--lany-prism-glow-3), transparent 68%);
+  content: none;
 }
 
 :where(:root[data-lany-optics='prism'] [data-lany-prism-stage='true'] > *) {

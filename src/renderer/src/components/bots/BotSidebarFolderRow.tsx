@@ -93,7 +93,7 @@ export function BotSidebarFolderRow({
       <ContextMenuTrigger asChild>
         <div
           data-lany-bot-folder={folder.id}
-          className="group/bot-folder mt-2.5 flex h-7 items-center gap-1 rounded-[7px] px-2 text-[11.5px] font-medium text-muted-foreground/85 transition-colors first:mt-0.5 hover:bg-worktree-sidebar-foreground/[0.04] hover:text-foreground"
+          className="group/bot-folder mt-2 flex h-7 items-center gap-1 rounded-[7px] px-2.5 text-[11.5px] font-medium text-muted-foreground/85 transition-colors first:mt-0.5 hover:bg-worktree-sidebar-foreground/[0.04] hover:text-foreground"
         >
           <button
             type="button"

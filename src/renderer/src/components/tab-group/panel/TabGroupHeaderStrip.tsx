@@ -94,6 +94,9 @@ export function TabGroupHeaderStrip({
   const clientHostedRows = ownsClientHostedRows
     ? worktreeClientHostedRows
     : EMPTY_CLIENT_HOSTED_ROWS
+  const visibleStripTabCount =
+    groupTabs.filter((tab) => tab.id !== breadcrumb.homeTabId).length + clientHostedRows.length
+  const singleTabHeader = cleanMode && visibleStripTabCount <= 1
 
   const holdTabStripPointerGesture = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
     const targetWindow = event.currentTarget.ownerDocument.defaultView
@@ -124,18 +127,21 @@ export function TabGroupHeaderStrip({
       >
         {cleanMode ? (
           <div
-            className="flex min-w-0 max-w-[50%] shrink items-center pl-4 pr-2"
+            className="flex min-w-0 max-w-[50%] shrink items-center pl-3 pr-1.5"
             data-lany-strip-breadcrumb=""
           >
             <LanyHeaderBreadcrumb
               parent={breadcrumb.parent}
-              child={breadcrumb.child}
+              child={singleTabHeader ? breadcrumb.child : undefined}
               onActivate={homeTabId ? activateHomeTab : undefined}
             />
           </div>
         ) : null}
         {/* Why: the tab-strip container excludes reserved spacers, so width rules see only shared room. */}
-        <div className="@container/tab-strip group/tab-strip-row flex h-pill min-w-0 flex-1 items-stretch self-center overflow-hidden">
+        <div
+          data-lany-single-tab={singleTabHeader ? 'true' : undefined}
+          className="@container/tab-strip group/tab-strip-row flex h-pill min-w-0 flex-1 items-stretch self-center overflow-hidden"
+        >
           <div className="min-w-0 flex-1 h-full overflow-hidden">
             <TabBar
               tabs={terminalTabs}

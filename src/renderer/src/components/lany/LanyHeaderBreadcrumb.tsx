@@ -1,6 +1,6 @@
 import { cn } from '@/lib/class-names'
 
-/** Design v4 single-row header breadcrumb: `Parent / Child`. */
+/** Design v8 single-row header identity breadcrumb: `Parent` or `Parent / Child`. */
 export function LanyHeaderBreadcrumb({
   parent,
   child,
@@ -8,17 +8,22 @@ export function LanyHeaderBreadcrumb({
   className
 }: {
   parent: string
-  child: string
+  child?: string
   onActivate?: () => void
   className?: string
 }): React.JSX.Element {
+  const showChild = Boolean(child && child.trim().length > 0 && child.trim() !== parent.trim())
   const content = (
     <>
-      <span className="shrink-0 font-medium tracking-tight text-foreground">{parent}</span>
-      <span aria-hidden className="shrink-0 text-muted-foreground/60">
-        /
-      </span>
-      <span className="truncate text-muted-foreground">{child}</span>
+      <span className="shrink-0 font-semibold tracking-tight text-foreground">{parent}</span>
+      {showChild ? (
+        <>
+          <span aria-hidden className="shrink-0 text-muted-foreground/50">
+            /
+          </span>
+          <span className="truncate font-normal text-muted-foreground">{child}</span>
+        </>
+      ) : null}
     </>
   )
   if (onActivate) {

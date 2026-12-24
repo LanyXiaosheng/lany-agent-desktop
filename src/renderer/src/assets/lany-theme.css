@@ -5,50 +5,50 @@
  * ============================================================================ */
 
 :root {
-  --lany-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lany-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --shell-card-radius: 10px;
-  --chat-content-max-width: 44rem;
+  --chat-content-max-width: 46.25rem;
   --tab-contrast-mix: 8%;
   --pill-hover-mix: 4%;
-  --lany-rail: #f8f8f9;
+  --lany-rail: #f7f8fa;
   --lany-surface: #ffffff;
-  --lany-surface-subtle: rgb(0 0 0 / 0.036);
-  --lany-accent: #111113;
-  --lany-accent-soft: rgb(0 0 0 / 0.055);
-  --lany-accent-fg: #111113;
+  --lany-surface-subtle: rgb(15 23 42 / 0.042);
+  --lany-accent: #0f172a;
+  --lany-accent-soft: rgb(15 23 42 / 0.068);
+  --lany-accent-fg: #0f172a;
   --lany-cobalt: #2563eb;
-  --lany-cobalt-soft: rgb(37 99 235 / 0.09);
+  --lany-cobalt-soft: rgb(37 99 235 / 0.1);
   --lany-running: #16a34a;
   --lany-warn: #d97706;
   --lany-warn-soft: rgb(217 119 6 / 0.11);
 }
 
-/* Light Mode — Pure Porcelain Paper (97% neutral + 3% cobalt pinpoint) */
+/* Light Mode — Pure Porcelain Paper (Antigravity calm: 96% neutral + 1% cobalt pinpoint) */
 .light[data-lany-preset]:not([data-app-theme]) {
   --background: #ffffff;
   --editor-surface: #ffffff;
-  --foreground: #111113;
-  --card: #fafafa;
-  --card-foreground: #111113;
-  --muted: #f3f3f5;
-  --muted-foreground: #666870;
-  --accent: rgb(0 0 0 / 0.044);
-  --accent-foreground: #111113;
-  --border: rgb(0 0 0 / 0.065);
-  --input: rgb(0 0 0 / 0.09);
-  --worktree-sidebar: #f8f8f9;
-  --worktree-sidebar-foreground: #111113;
-  --worktree-sidebar-accent: rgb(0 0 0 / 0.055);
-  --worktree-sidebar-accent-foreground: #111113;
-  --worktree-sidebar-border: rgb(0 0 0 / 0.065);
-  --worktree-sidebar-section-divider: rgb(0 0 0 / 0.065);
-  --sidebar: #f8f8f9;
-  --sidebar-border: rgb(0 0 0 / 0.065);
-  --lany-rail: #f8f8f9;
+  --foreground: #0f172a;
+  --card: #f8fafc;
+  --card-foreground: #0f172a;
+  --muted: #f2f4f7;
+  --muted-foreground: #64748b;
+  --accent: rgb(15 23 42 / 0.042);
+  --accent-foreground: #0f172a;
+  --border: rgb(15 23 42 / 0.072);
+  --input: rgb(15 23 42 / 0.115);
+  --worktree-sidebar: #f7f8fa;
+  --worktree-sidebar-foreground: #0f172a;
+  --worktree-sidebar-accent: rgb(15 23 42 / 0.068);
+  --worktree-sidebar-accent-foreground: #0f172a;
+  --worktree-sidebar-border: rgb(15 23 42 / 0.072);
+  --worktree-sidebar-section-divider: rgb(15 23 42 / 0.072);
+  --sidebar: #f7f8fa;
+  --sidebar-border: rgb(15 23 42 / 0.072);
+  --lany-rail: #f7f8fa;
   --lany-surface: #ffffff;
-  --lany-surface-subtle: rgb(0 0 0 / 0.036);
+  --lany-surface-subtle: rgb(15 23 42 / 0.042);
   --lany-cobalt: #2563eb;
-  --lany-cobalt-soft: rgb(37 99 235 / 0.09);
+  --lany-cobalt-soft: rgb(37 99 235 / 0.1);
 }
 
 /* Dark Mode — Pure Graphite Obsidian (97% neutral + 3% cobalt pinpoint) */
@@ -178,11 +178,12 @@
 
 /* Design v4 shell: 42px single-row header, flush square main pane (no rounded card or insets). */
 :root[data-lany-clean-mode='true'] {
-  --app-header-height: 42px;
+  --app-header-height: 44px;
+  --chat-content-max-width: 46.25rem;
   --shell-card-radius: 0px;
   --shell-card-inset: 0px;
-  /* Settings keeps the app's 42px header row and 244px rail so the two shells line up. */
-  --settings-header-height: 42px;
+  /* Settings keeps the app's 44px header row and 244px rail so the two shells line up. */
+  --settings-header-height: 44px;
   --settings-nav-width: 244px;
 }
 
@@ -338,22 +339,39 @@
   background-color: var(--accent);
 }
 
-/* Soften Native Chat composer & unify concentric radii (14px outer, 10px cards, 8px controls) */
+/* Soften Native Chat composer & unify concentric radii (18px composer, 12px cards, 8px controls) */
 :root[data-lany-clean-mode='true'] [data-native-chat-composer-shell],
 :root[data-lany-clean-mode='true'] [data-composer-card],
 :root[data-lany-clean-mode='true'] .native-chat-composer-card {
-  border-radius: 14px;
-  border-color: var(--border);
+  border-radius: 18px;
+  border-color: var(--input);
   box-shadow:
-    0 4px 18px -8px rgb(0 0 0 / 0.07),
-    0 1px 2px rgb(0 0 0 / 0.03);
+    0 4px 20px -6px rgb(15 23 42 / 0.08),
+    0 1px 2px rgb(15 23 42 / 0.03);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+:root[data-lany-clean-mode='true'] .native-chat-composer-card:focus-within {
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 42%, transparent);
+  box-shadow:
+    0 0 0 3px var(--lany-cobalt-soft),
+    0 6px 22px -8px rgb(15 23 42 / 0.1);
 }
 
 .dark[data-lany-clean-mode='true'] [data-native-chat-composer-shell],
 .dark[data-lany-clean-mode='true'] [data-composer-card],
 .dark[data-lany-clean-mode='true'] .native-chat-composer-card {
-  border-color: rgb(255 255 255 / 0.085);
-  box-shadow: 0 6px 22px -8px rgb(0 0 0 / 0.45);
+  border-color: rgb(148 163 184 / 0.18);
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.62);
+}
+
+.dark[data-lany-clean-mode='true'] .native-chat-composer-card:focus-within {
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 50%, transparent);
+  box-shadow:
+    0 0 0 3px var(--lany-cobalt-soft),
+    0 14px 36px -12px rgb(0 0 0 / 0.68);
 }
 
 /* Right Sidebar matches center canvas background (override --sidebar locally + out-specify main.css) */
@@ -554,26 +572,23 @@
  * so coding/workspace chats retain their full-width document ergonomics.
  * ============================================================================ */
 
-:root {
+[data-lany-bot-dialogue] {
   --lany-bot-bubble-max: min(35rem, 80%, calc(100% - 5.125rem));
-  --lany-bot-bubble-bg: #eeede9;
-  --lany-bot-code-bg: rgb(255 255 255 / 0.72);
-  --lany-bot-code-border: rgb(11 11 12 / 0.07);
-  --lany-bot-user-tint: 15%;
-  --lany-bot-calm-bg: #f3f2ef;
-  --lany-bot-calm-border: rgb(11 11 12 / 0.1);
+  --lany-bot-bubble-bg: var(--muted);
+  --lany-bot-code-bg: color-mix(in srgb, var(--background) 70%, transparent);
+  --lany-bot-code-border: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --lany-bot-user-accent: var(--lany-accent, var(--lany-cobalt, #2563eb));
+  --lany-bot-user-tint: 12%;
+  --lany-bot-calm-bg: var(--card);
+  --lany-bot-calm-border: var(--border);
 }
 
-.dark {
-  --lany-bot-bubble-bg: #202024;
-  --lany-bot-code-bg: rgb(255 255 255 / 0.07);
-  --lany-bot-code-border: rgb(255 255 255 / 0.08);
-  --lany-bot-user-tint: 26%;
-  --lany-bot-calm-bg: #1c1c20;
-  --lany-bot-calm-border: rgb(255 255 255 / 0.09);
+.dark [data-lany-bot-dialogue] {
+  --lany-bot-user-accent: var(--lany-cobalt, #60a5fa);
+  --lany-bot-user-tint: 20%;
 }
 
-/* 1. AI Assistant Reply Bubble — flat warm alabaster / midnight tile, zero heavy frame */
+/* 1. AI Assistant Reply Bubble — flat theme surface tile, zero heavy frame */
 [data-lany-bot-dialogue] [data-lany-bot-bubble='assistant'] {
   width: fit-content;
   max-width: var(--lany-bot-bubble-max);
@@ -602,7 +617,7 @@
   padding: 1px 6px;
 }
 
-/* 2. User Dialogue Bubble — soft color-mix tinted to the active Bot's hue */
+/* 2. User Dialogue Bubble — quiet tint of the active theme accent */
 [data-lany-bot-dialogue] [data-lany-user-bubble='true'] {
   max-width: var(--lany-bot-bubble-max);
   border-radius: 18px;
@@ -610,7 +625,7 @@
   border-color: transparent;
   background-color: color-mix(
     in srgb,
-    var(--lany-bot-hue, var(--lany-cobalt, #2563eb)) var(--lany-bot-user-tint),
+    var(--lany-bot-user-accent) var(--lany-bot-user-tint),
     var(--background)
   );
   color: var(--foreground);
@@ -647,7 +662,7 @@
 :root:not(.dark) [data-lany-bot-dialogue] .native-chat-composer-card {
   border-radius: 18px;
   border-color: transparent;
-  background-color: #ffffff;
+  background-color: var(--background);
   box-shadow:
     0 2px 10px -2px rgb(0 0 0 / 0.06),
     0 1px 2px rgb(0 0 0 / 0.03),
@@ -668,5 +683,196 @@
 
 .dark [data-lany-bot-dialogue] .native-chat-composer-card:hover,
 .dark [data-lany-bot-dialogue] .native-chat-composer-card:focus-within {
-  border-color: rgb(255 255 255 / 0.16);
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 50%, transparent);
+}
+
+/* ============================================================================
+ * Lany Agent v8 — Porcelain Prism Structural Polish
+ * 1. Deduplicate single-tab header pill when breadcrumb already shows active chat
+ * 2. Calm sidebar hierarchy (quiet chevrons, nested chat guide rail, sleek switches)
+ * 3. Publication-grade Dual-Track output typography & Porcelain working status pill
+ * ============================================================================ */
+
+/* 1. Header deduplication: hide redundant single tab pill when breadcrumb shows same title */
+:root[data-lany-clean-mode='true'] [data-lany-single-tab='true'] [data-tab-id] {
+  display: none;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-header-breadcrumb] {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  transition: background-color 140ms ease;
+}
+
+:root[data-lany-clean-mode='true'] button[data-lany-header-breadcrumb]:hover {
+  background-color: var(--accent);
+}
+
+/* 2. Sidebar Bots & Workspaces calm discipline */
+:root[data-lany-clean-mode='true'] [data-lany-bot-row='true'] [aria-expanded] svg,
+:root[data-lany-clean-mode='true'] [data-lany-bot-row='true'] button[aria-label] svg {
+  transition:
+    opacity 140ms ease,
+    transform 160ms var(--lany-ease);
+}
+
+/* Quiet trailing fold chevrons on bot rows until hover */
+:root[data-lany-clean-mode='true'] [data-lany-bot-row='true'] > div > button:last-child {
+  opacity: 0.32;
+  transition:
+    opacity 140ms ease,
+    background-color 140ms ease;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-bot-row='true']:hover > div > button:last-child,
+:root[data-lany-clean-mode='true']
+  [data-lany-bot-row='true']:focus-within
+  > div
+  > button:last-child {
+  opacity: 0.92;
+}
+
+/* Refined left vertical guide rail for nested bot sub-chats */
+:root[data-lany-clean-mode='true'] [data-lany-bot-nested-list='true'] {
+  margin-left: 17px !important;
+  padding-left: 9px;
+  border-left: 1px solid var(--border);
+  gap: 2px;
+  padding-top: 2px;
+  padding-bottom: 6px;
+}
+
+/* Calmer workspace cards & popover switches in Clean Mode */
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true'] {
+  border-radius: 8px;
+  border-color: transparent;
+  transition: background-color 130ms ease;
+}
+
+:root[data-lany-clean-mode='true'] [data-slot='popover-content'],
+:root[data-lany-clean-mode='true'] [data-slot='dropdown-menu-content'] {
+  border-radius: 12px;
+  border-color: var(--border);
+  box-shadow:
+    0 18px 46px -12px rgb(15 23 42 / 0.16),
+    0 0 0 1px rgb(15 23 42 / 0.06);
+}
+
+.dark[data-lany-clean-mode='true'] [data-slot='popover-content'],
+.dark[data-lany-clean-mode='true'] [data-slot='dropdown-menu-content'] {
+  box-shadow:
+    0 24px 64px -12px rgb(0 0 0 / 0.78),
+    0 0 0 1px rgb(148 163 184 / 0.14);
+}
+
+/* Soften heavy solid-black switches to refined Porcelain Prism Cobalt pills */
+:root[data-lany-clean-mode='true'] [data-slot='switch'][data-state='checked'] {
+  background-color: var(--lany-cobalt, #2563eb);
+}
+
+:root[data-lany-clean-mode='true'] [data-slot='switch'][data-state='unchecked'] {
+  background-color: var(--input);
+}
+
+:root[data-lany-clean-mode='true'] [data-slot='switch'] [data-slot='switch-thumb'] {
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.22);
+}
+
+/* 3. Quiet Porcelain Pill for Working / Thought Status (replaces naked grey "工作了 0s >") */
+:root[data-lany-clean-mode='true'] [data-native-chat-turn-status] {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 26px;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 9px;
+  border-radius: 8px;
+  background-color: var(--lany-surface-subtle);
+  border: 0.5px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+:root[data-lany-clean-mode='true'] button[data-native-chat-turn-status]:hover {
+  background-color: var(--accent);
+  color: var(--foreground);
+}
+
+:root[data-lany-clean-mode='true'] [data-native-chat-turn-status='active']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--lany-cobalt, #2563eb);
+  box-shadow: 0 0 0 3px var(--lany-cobalt-soft);
+  flex-shrink: 0;
+}
+
+/* 4. Publication-Grade Editorial Output Typography (740px reading rhythm) */
+:root[data-lany-clean-mode='true']
+  [data-lany-editorial-output='true']
+  .native-chat-markdown.text-sm,
+:root[data-lany-clean-mode='true']
+  [data-native-chat-root='true']:not([data-lany-bot-dialogue])
+  .native-chat-markdown.text-sm {
+  font-size: 14.5px;
+  line-height: 24px;
+  letter-spacing: -0.004em;
+}
+
+:root[data-lany-clean-mode='true'] .native-chat-markdown h1 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+
+:root[data-lany-clean-mode='true'] .native-chat-markdown h2 {
+  font-size: 16px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  margin-top: 12px;
+  margin-bottom: 5px;
+}
+
+:root[data-lany-clean-mode='true'] .native-chat-markdown h3 {
+  font-size: 14.5px;
+  font-weight: 620;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+:root[data-lany-clean-mode='true'] .native-chat-markdown :not(pre) > code {
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 12.5px;
+  background-color: var(--lany-surface-subtle);
+  border: 0.5px solid var(--border);
+}
+
+:root[data-lany-clean-mode='true'] .native-chat-markdown table {
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+:root[data-lany-clean-mode='true'] .native-chat-markdown th {
+  background-color: var(--lany-rail);
+  font-weight: 600;
+}
+
+:root[data-lany-clean-mode='true'] .native-chat-markdown blockquote {
+  border-left: 2.5px solid var(--lany-cobalt, #2563eb);
+  background-color: var(--lany-surface-subtle);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 12px;
 }

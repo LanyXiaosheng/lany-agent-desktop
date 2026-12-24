@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { useMemo, useSyncExternalStore } from 'react'
 import { isListedBotHost } from '@/lib/bot-hosts'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -18,21 +17,11 @@ import { selectFolderWorkspaceOnHost } from '../../store/folder-workspaces/folde
 import type { Bot } from '../../../../shared/bot-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
-const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
-
-/** Surface attributes & tint variable for 1-on-1 Bot conversational bubble styling. */
-export function botDialogueSurfaceProps(bot: Pick<Bot, 'avatarColor'> | null): {
+/** Surface attribute for 1-on-1 Bot conversational bubble styling. */
+export function botDialogueSurfaceProps(bot: Bot | null): {
   'data-lany-bot-dialogue'?: 'dm'
-  style?: CSSProperties
 } {
-  if (!bot) {
-    return {}
-  }
-  const hue = bot.avatarColor && HEX_COLOR.test(bot.avatarColor) ? bot.avatarColor : null
-  return {
-    'data-lany-bot-dialogue': 'dm',
-    ...(hue ? { style: { '--lany-bot-hue': hue } as CSSProperties } : {})
-  }
+  return bot ? { 'data-lany-bot-dialogue': 'dm' } : {}
 }
 
 /** Resolved avatar & vendor identity for a bot speaking inside a multi-bot group turn. */

@@ -5,12 +5,26 @@ import type { NativeChatTranscriptSlot } from '../native-chat/conversation/slots
 export function createBotGroupTurnSlots() {
   let previous: NativeChatTranscriptSlot[] = []
   return (slots: readonly NativeChatTranscriptSlot[]): NativeChatTranscriptSlot[] => {
-    previous = slots.map((slot, index) => {
+    const rows: NativeChatTranscriptSlot[] = []
+    for (const slot of slots) {
       // A room turn draws its status in its own header.
       const row = slot.kind === 'message' && slot.status ? { ...slot, status: undefined } : slot
-      const prior = previous[index]
-      return prior && shallow(prior, row) ? prior : row
-    })
+      // A folded row that carried only the turn's bar draws nothing once the header has that bar;
+      // left in, its empty row still takes a gap above the first row the turn draws.
+      if (
+        row.kind === 'message' &&
+        row.status === undefined &&
+        !row.drawsMessage &&
+        row.receipt === undefined &&
+        row.turnDiff === undefined &&
+        row.openedPullRequests === undefined
+      ) {
+        continue
+      }
+      const prior = previous[rows.length]
+      rows.push(prior && shallow(prior, row) ? prior : row)
+    }
+    previous = rows
     return previous
   }
 }
