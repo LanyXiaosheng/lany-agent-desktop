@@ -31,7 +31,7 @@ export function NativeChatSurface({
   children: ReactNode
   /** Extra root classes, e.g. `relative` for panes with a sliding sheet layer. */
   className?: string
-  /** Optional CSS custom properties (such as `--lany-bot-hue`) merged onto the surface root. */
+  /** Optional CSS custom properties merged onto the surface root. */
   style?: React.CSSProperties
 } & Record<`data-${string}`, string | undefined>): React.JSX.Element {
   const {

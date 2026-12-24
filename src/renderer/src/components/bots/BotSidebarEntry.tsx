@@ -158,6 +158,7 @@ export function BotSidebarEntry({
       {/* Folded or popped out to another window, the bot reads nothing from its host. */}
       {!listsUnderRow ? null : (
         <div
+          data-lany-bot-nested-list="true"
           className={cn(
             // Nested workspace rows' spacing, so a selected row's highlight clears its neighbours.
             'flex flex-col gap-1 pt-1 pb-2 transition-opacity duration-200 empty:hidden',

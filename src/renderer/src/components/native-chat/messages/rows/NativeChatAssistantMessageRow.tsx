@@ -87,10 +87,22 @@ export function NativeChatAssistantMessageRow({
     (words.length > 0 || hasImages) &&
     activeTurnIsWorking !== true
 
+  // Dual-Track output classifier (Porcelain Prism v8):
+  // Rich/structured answers (code fences, headings, GFM tables, or long prose) breathe in the
+  // full 740px editorial column instead of being cramped inside a narrow dialogue bubble.
+  const isRichEditorial =
+    Boolean(shownWords) &&
+    (/```/.test(shownWords) ||
+      /^#{1,3}\s/m.test(shownWords) ||
+      /^\|.+\|\s*\n\|[\s:-]+\|/m.test(shownWords) ||
+      shownWords.length > 360 ||
+      shownWords.split(/\n{2,}/).filter((part) => part.trim().length > 0).length >= 3)
+
   const useBotBubble =
     inBotChat &&
     !isSystem &&
     !inSheet &&
+    !isRichEditorial &&
     (Boolean(shownWords) || hasImages || quiet.nothingToReport)
 
   const replyBody = (
@@ -146,7 +158,9 @@ export function NativeChatAssistantMessageRow({
           {replyBody}
         </div>
       ) : (
-        replyBody
+        <div data-lany-editorial-output={isRichEditorial ? 'true' : undefined} className="min-w-0">
+          {replyBody}
+        </div>
       )}
       {/* Tool runs rebuild and reorder their images as reads finish. */}
       {toolRun ? (

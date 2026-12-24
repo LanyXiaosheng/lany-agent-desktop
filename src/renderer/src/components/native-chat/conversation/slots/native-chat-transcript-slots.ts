@@ -78,8 +78,10 @@ export type NativeChatMessageSlot = {
   status: NativeChatTurnStatus | undefined
   /** Provider-opened turns have no prompt; draw their bar at the turn position. */
   statusAbove?: boolean
-  /** The bar sits right above a work or compaction row, which it draws close under it. */
+  /** The bar sits right above a work, compaction or boxed error row, which it draws close under it. */
   barJoinsBelow?: boolean
+  /** The bar sits right under a one-line timeline row, which it draws close above it. */
+  barJoinsAbove?: boolean
   /** In a quiet turn that just settled, what fades out and then goes: the row, or only its bar. */
   leaving?: 'row' | 'bar'
   /** Fold prose/tools behind turn status while retaining work that outlives the turn. */
@@ -333,7 +335,7 @@ export function buildNativeChatTranscript(
     chargeNativeChatResponseControls(drawn, typography)
   }
   markNativeChatActivityJoins(drawn, typography)
-  markNativeChatTurnBarJoins(drawn, typography)
+  markNativeChatTurnBarJoins(drawn, typography, input.botChat === true)
   return {
     slots: drawn,
     quietTurnKeys: leaving.turns.size ? new Set([...quiet.turns, ...leaving.turns]) : quiet.turns,

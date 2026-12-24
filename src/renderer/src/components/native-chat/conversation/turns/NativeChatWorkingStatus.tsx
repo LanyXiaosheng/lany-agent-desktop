@@ -56,6 +56,7 @@ export function NativeChatWorkingStatus({
   expanded = false,
   onToggleExpanded,
   actions,
+  joinsAbove = false,
   joinsBelow = false
 }: {
   bot?: BotChatIdentity | null
@@ -67,8 +68,11 @@ export function NativeChatWorkingStatus({
   onToggleExpanded?: () => void
   /** Controls at the line's end. */
   actions?: ReactNode
-  /** A work or compaction row sits right below, so the line draws it the small gap under it
-   *  (`-mb-2`; the slot estimate agrees). */
+  /** A one-line row sits right above, so the line draws it the small gap under it (`-mt-2`; the
+   *  slot estimate agrees). */
+  joinsAbove?: boolean
+  /** The row or block this line heads sits right below (a work, compaction, boxed error or reply
+   *  row), so the line draws it the small gap under it (`-mb-2`; the slot estimate agrees). */
   joinsBelow?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -111,6 +115,7 @@ export function NativeChatWorkingStatus({
   // `tabular-nums`: the live clock reflows its own label every second otherwise.
   const className = cn(
     'flex min-h-6 items-center gap-1 text-sm text-chat-foreground-faint tabular-nums',
+    !actions && joinsAbove && '-mt-2',
     !actions && joinsBelow && '-mb-2'
   )
   const caret =
@@ -171,7 +176,13 @@ export function NativeChatWorkingStatus({
       </div>
     )
   return actions ? (
-    <div className={cn('flex min-h-6 items-center gap-2', joinsBelow && '-mb-2')}>
+    <div
+      className={cn(
+        'flex min-h-6 items-center gap-2',
+        joinsAbove && '-mt-2',
+        joinsBelow && '-mb-2'
+      )}
+    >
       <div className="min-w-0 flex-1">{line}</div>
       {actions}
     </div>

@@ -321,6 +321,13 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
   if (openerKeepsTurn && !working) {
     return line ? <BotGroupPeerRequestLine message={line} /> : null
   }
+  // The header heads whatever draws under it: the short gap when there is content below.
+  const joinsBelow =
+    rows.length > 0 ||
+    rejection !== null ||
+    noReplyLabel !== null ||
+    scope.bar !== null ||
+    scope.lead !== null
   return (
     <BotGroupTranscriptOwner
       context={files}
@@ -334,7 +341,7 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
         <section
           data-group-turn={turn.operationId}
           data-group-bot={turn.botId}
-          className="space-y-4"
+          className="flex flex-col gap-4"
           onKeyDown={(event) => closeNativeChatSubagentOnEscape(event, subagentKey)}
         >
           <NativeChatWorkingStatus
@@ -348,6 +355,7 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
             onToggleExpanded={
               lifecycle || savedStatus || (turn.revoked && groupId) ? toggleExpanded : undefined
             }
+            joinsBelow={joinsBelow}
             actions={
               <>
                 {!turn.revoked && !rejection && (working || waiting) ? (
