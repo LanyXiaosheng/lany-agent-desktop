@@ -12,6 +12,11 @@ on:
         required: false
         default: true
         type: boolean
+      all_abis:
+        description: 'Build all 4 ABIs instead of arm64-v8a only (larger & slower)'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -43,16 +48,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Setup pnpm
+        uses: ./.github/actions/setup-pnpm
+
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 24
           package-manager-cache: false
 
-      - name: Setup pnpm
-        uses: pnpm/setup@v2
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache mobile pnpm store
+        uses: actions/cache@v5
         with:
-          install: false
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: desktop-release-pnpm-android-${{ hashFiles('mobile/pnpm-lock.yaml') }}
+          restore-keys: |
+            desktop-release-pnpm-android-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -68,6 +83,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+
+      - name: Cache Gradle & Android build cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.android/build-cache
+          key: desktop-release-gradle-${{ inputs.all_abis && 'all' || 'arm64' }}-${{ hashFiles('mobile/pnpm-lock.yaml', 'mobile/app.json') }}
+          restore-keys: |
+            desktop-release-gradle-${{ inputs.all_abis && 'all' || 'arm64' }}-
+            desktop-release-gradle-
 
       - name: Expo prebuild
         run: npx expo prebuild --platform android --no-install
@@ -94,7 +121,15 @@ jobs:
           LANY_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.LANY_ANDROID_KEYSTORE_PASSWORD }}
           LANY_ANDROID_KEY_ALIAS: ${{ secrets.LANY_ANDROID_KEY_ALIAS }}
           LANY_ANDROID_KEY_PASSWORD: ${{ secrets.LANY_ANDROID_KEY_PASSWORD }}
-        run: cd android && ./gradlew assembleRelease --parallel --build-cache
+          ANDROID_ALL_ABIS: ${{ inputs.all_abis }}
+        run: |
+          set -euo pipefail
+          cd android
+          gradle_args=(assembleRelease --parallel --build-cache)
+          if [ "$ANDROID_ALL_ABIS" != "true" ]; then
+            gradle_args+=("-PreactNativeArchitectures=arm64-v8a")
+          fi
+          ./gradlew "${gradle_args[@]}"
 
       - name: Remove upload keystore
         if: always()
