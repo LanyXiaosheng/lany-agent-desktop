@@ -1,18 +1,49 @@
 name: Desktop Release
 
-# Personal-use multi-platform release, patterned after lany-agent-cli's release workflow: builds
-# Windows x64, macOS arm64/x64, and the Android APK from the dispatched commit, then attaches every
-# build plus checksums.txt to one GitHub Release named after the tag (e.g. v1.0.0).
+# Personal-use multi-platform release: builds selected desktop targets (Windows x64, macOS arm64/x64)
+# and optional Android APK from the dispatched commit with full build caching, then attaches every
+# built asset (optionally carrying forward the previous Android APK when mobile/ is unchanged) plus
+# checksums.txt to one GitHub Release named after the tag (e.g. v1.0.8).
 # Trigger manually: Actions > Desktop Release > Run workflow.
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag and title in vX.Y.Z form, e.g. v1.0.0'
+        description: 'Release tag and title in vX.Y.Z form, e.g. v1.0.8'
         required: true
-        default: v1.0.0
+        default: v1.0.8
         type: string
+      build_windows:
+        description: 'Build Windows x64 NSIS installer'
+        required: false
+        default: true
+        type: boolean
+      build_macos_arm64:
+        description: 'Build macOS Apple Silicon (arm64) DMG & ZIP'
+        required: false
+        default: true
+        type: boolean
+      build_macos_x64:
+        description: 'Build macOS Intel (x64) DMG & ZIP (slower runner; enable when needed)'
+        required: false
+        default: false
+        type: boolean
+      build_android:
+        description: 'Build fresh Android APK (off skips mobile rebuild when mobile/ is unchanged)'
+        required: false
+        default: false
+        type: boolean
+      android_all_abis:
+        description: 'Build all 4 Android ABIs instead of arm64-v8a only (larger & slower)'
+        required: false
+        default: false
+        type: boolean
+      reuse_previous_android:
+        description: 'When build_android is off, carry forward lany-agent-android.apk from the latest previous release'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -23,9 +54,11 @@ concurrency:
 
 jobs:
   windows:
-    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && inputs.build_windows
     runs-on: windows-2022
     timeout-minutes: 90
+    outputs:
+      desktop_version: ${{ steps.pkg-meta.outputs.desktop_version }}
     env:
       LANY_BACKGROUND_LAUNCH: '1'
       JOBS: max
@@ -36,15 +69,59 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup pnpm
-        uses: pnpm/setup@v2
-        with:
-          install: false
+        uses: ./.github/actions/setup-pnpm
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
           node-version-file: package.json
           package-manager-cache: false
+
+      - name: Read package versions
+        id: pkg-meta
+        shell: bash
+        run: |
+          node -e "
+            const p = require('./package.json');
+            const d = p.devDependencies || {};
+            console.log('desktop_version=' + p.version);
+            console.log('eb_versions=electron' + d.electron + '-builder' + d['electron-builder']);
+          " >> "$GITHUB_OUTPUT"
+
+      - name: Locate caches
+        id: cache-paths
+        shell: bash
+        run: |
+          echo "pnpm_store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+          echo "LANY_NODE_RUNTIME_CACHE_DIR=${LOCALAPPDATA:-$HOME/AppData/Local}/lany-node-runtime" >> "$GITHUB_ENV"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.cache-paths.outputs.pnpm_store }}
+          key: desktop-release-pnpm-win-${{ hashFiles('pnpm-lock.yaml', 'mobile/pnpm-lock.yaml') }}
+          restore-keys: |
+            desktop-release-pnpm-win-
+
+      - name: Cache pinned Node runtime
+        uses: actions/cache@v5
+        with:
+          path: ~\AppData\Local\lany-node-runtime
+          key: lany-node-runtime-win-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
+
+      - name: Cache electron-builder downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+          key: electron-builder-win-${{ steps.pkg-meta.outputs.eb_versions }}
+          restore-keys: |
+            electron-builder-win-
+
+      - name: Prune stale Electron downloads
+        shell: bash
+        run: if [ -f config/scripts/electron-installation/prune-electron-download-cache.mjs ]; then node config/scripts/electron-installation/prune-electron-download-cache.mjs; fi
 
       - name: Install dependencies
         shell: bash
@@ -53,9 +130,9 @@ jobs:
       - name: Install mobile dependencies
         uses: ./.github/actions/install-mobile-dependencies
 
-      - name: Build app
+      - name: Build app (parallel)
         shell: bash
-        run: pnpm build:release
+        run: pnpm run build:release:parallel
 
       - name: Package Windows installer
         shell: bash
@@ -88,32 +165,24 @@ jobs:
             dist/latest.yml
           if-no-files-found: error
 
-  macos:
-    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: arm64
-            runner: macos-15
-          - arch: x64
-            runner: macos-15-intel
-    runs-on: ${{ matrix.runner }}
+  macos-arm64:
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && inputs.build_macos_arm64
+    runs-on: macos-15
     timeout-minutes: 120
+    outputs:
+      desktop_version: ${{ steps.pkg-meta.outputs.desktop_version }}
     env:
       LANY_BACKGROUND_LAUNCH: '1'
       JOBS: max
       NODE_OPTIONS: --max-old-space-size=4096
-      ARCH: ${{ matrix.arch }}
+      ARCH: arm64
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Setup pnpm
-        uses: pnpm/setup@v2
-        with:
-          install: false
+        uses: ./.github/actions/setup-pnpm
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -121,19 +190,64 @@ jobs:
           node-version-file: package.json
           package-manager-cache: false
 
-      - name: Install dependencies (${{ matrix.arch }})
-        run: pnpm install --frozen-lockfile --cpu=current,${{ matrix.arch }}
+      - name: Read package versions
+        id: pkg-meta
+        shell: bash
+        run: |
+          node -e "
+            const p = require('./package.json');
+            const d = p.devDependencies || {};
+            console.log('desktop_version=' + p.version);
+            console.log('eb_versions=electron' + d.electron + '-builder' + d['electron-builder']);
+          " >> "$GITHUB_OUTPUT"
+
+      - name: Locate caches
+        id: cache-paths
+        shell: bash
+        run: |
+          echo "pnpm_store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+          echo "LANY_NODE_RUNTIME_CACHE_DIR=$HOME/Library/Caches/lany-node-runtime" >> "$GITHUB_ENV"
+
+      - name: Cache pnpm store (arm64)
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.cache-paths.outputs.pnpm_store }}
+          key: desktop-release-pnpm-mac-arm64-${{ hashFiles('pnpm-lock.yaml', 'mobile/pnpm-lock.yaml') }}
+          restore-keys: |
+            desktop-release-pnpm-mac-arm64-
+
+      - name: Cache pinned Node runtime (arm64)
+        uses: actions/cache@v5
+        with:
+          path: ~/Library/Caches/lany-node-runtime
+          key: lany-node-runtime-mac-arm64-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
+
+      - name: Cache electron-builder downloads (arm64)
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+          key: electron-builder-mac-arm64-${{ steps.pkg-meta.outputs.eb_versions }}
+          restore-keys: |
+            electron-builder-mac-arm64-
+
+      - name: Prune stale Electron downloads
+        shell: bash
+        run: if [ -f config/scripts/electron-installation/prune-electron-download-cache.mjs ]; then node config/scripts/electron-installation/prune-electron-download-cache.mjs; fi
+
+      - name: Install dependencies (arm64)
+        run: pnpm install --frozen-lockfile --cpu=current,arm64
 
       - name: Install mobile dependencies
         uses: ./.github/actions/install-mobile-dependencies
 
-      # Same steps as pnpm build:mac for one arch, but electron-builder gets --publish never:
-      # under CI=true it otherwise tries to publish to GitHub and fails without GH_TOKEN.
-      - name: Build macOS app (${{ matrix.arch }})
+      # Parallel release build skips redundant full typecheck (already checked locally/CI) and
+      # overlaps electron-vite targets with mobile-web bundling before packaging one macOS arch.
+      - name: Build macOS app (arm64)
         run: |
           set -euo pipefail
-          pnpm run build:desktop
-          pnpm run build:native
+          pnpm run build:release:parallel
           pnpm run ensure:electron-runtime
           commit=$(node --input-type=module -e "import { getLocalBuildIdentity } from './config/scripts/desktop-distribution/macos/build-mac-local.mjs'; console.log(getLocalBuildIdentity().commit)")
           version=$(node --input-type=module -e "import { getLocalBuildIdentity } from './config/scripts/desktop-distribution/macos/build-mac-local.mjs'; console.log(getLocalBuildIdentity().version)")
@@ -148,18 +262,123 @@ jobs:
           ls -lh dist/lany-macos-"${ARCH}".dmg dist/*.zip
           shasum -a 256 dist/lany-macos-"${ARCH}".dmg dist/*.zip | tee "dist/lany-macos-${ARCH}-sha256.txt"
 
-      - name: Upload macOS artifacts (${{ matrix.arch }})
+      - name: Upload macOS artifacts (arm64)
         uses: actions/upload-artifact@v7
         with:
-          name: desktop-release-macos-${{ matrix.arch }}
+          name: desktop-release-macos-arm64
           path: |
-            dist/lany-macos-${{ matrix.arch }}.dmg
+            dist/lany-macos-arm64.dmg
             dist/*.zip
-            dist/lany-macos-${{ matrix.arch }}-sha256.txt
+            dist/lany-macos-arm64-sha256.txt
+          if-no-files-found: error
+
+  macos-x64:
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && inputs.build_macos_x64
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    outputs:
+      desktop_version: ${{ steps.pkg-meta.outputs.desktop_version }}
+    env:
+      LANY_BACKGROUND_LAUNCH: '1'
+      JOBS: max
+      NODE_OPTIONS: --max-old-space-size=4096
+      ARCH: x64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Read package versions
+        id: pkg-meta
+        shell: bash
+        run: |
+          node -e "
+            const p = require('./package.json');
+            const d = p.devDependencies || {};
+            console.log('desktop_version=' + p.version);
+            console.log('eb_versions=electron' + d.electron + '-builder' + d['electron-builder']);
+          " >> "$GITHUB_OUTPUT"
+
+      - name: Locate caches
+        id: cache-paths
+        shell: bash
+        run: |
+          echo "pnpm_store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+          echo "LANY_NODE_RUNTIME_CACHE_DIR=$HOME/Library/Caches/lany-node-runtime" >> "$GITHUB_ENV"
+
+      - name: Cache pnpm store (x64)
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.cache-paths.outputs.pnpm_store }}
+          key: desktop-release-pnpm-mac-x64-${{ hashFiles('pnpm-lock.yaml', 'mobile/pnpm-lock.yaml') }}
+          restore-keys: |
+            desktop-release-pnpm-mac-x64-
+
+      - name: Cache pinned Node runtime (x64)
+        uses: actions/cache@v5
+        with:
+          path: ~/Library/Caches/lany-node-runtime
+          key: lany-node-runtime-mac-x64-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
+
+      - name: Cache electron-builder downloads (x64)
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+          key: electron-builder-mac-x64-${{ steps.pkg-meta.outputs.eb_versions }}
+          restore-keys: |
+            electron-builder-mac-x64-
+
+      - name: Prune stale Electron downloads
+        shell: bash
+        run: if [ -f config/scripts/electron-installation/prune-electron-download-cache.mjs ]; then node config/scripts/electron-installation/prune-electron-download-cache.mjs; fi
+
+      - name: Install dependencies (x64)
+        run: pnpm install --frozen-lockfile --cpu=current,x64
+
+      - name: Install mobile dependencies
+        uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build macOS app (x64)
+        run: |
+          set -euo pipefail
+          pnpm run build:release:parallel
+          pnpm run ensure:electron-runtime
+          commit=$(node --input-type=module -e "import { getLocalBuildIdentity } from './config/scripts/desktop-distribution/macos/build-mac-local.mjs'; console.log(getLocalBuildIdentity().commit)")
+          version=$(node --input-type=module -e "import { getLocalBuildIdentity } from './config/scripts/desktop-distribution/macos/build-mac-local.mjs'; console.log(getLocalBuildIdentity().version)")
+          echo "local version: $version (commit $commit)"
+          LANY_BUILD_COMMIT="$commit" LANY_LOCAL_BUILD_VERSION="$version" \
+            pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --"$ARCH" --publish never
+
+      - name: Verify macOS artifacts
+        run: |
+          set -euo pipefail
+          test -s "dist/lany-macos-${ARCH}.dmg" || { echo "::error::Missing dist/lany-macos-${ARCH}.dmg"; exit 1; }
+          ls -lh dist/lany-macos-"${ARCH}".dmg dist/*.zip
+          shasum -a 256 dist/lany-macos-"${ARCH}".dmg dist/*.zip | tee "dist/lany-macos-${ARCH}-sha256.txt"
+
+      - name: Upload macOS artifacts (x64)
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-release-macos-x64
+          path: |
+            dist/lany-macos-x64.dmg
+            dist/*.zip
+            dist/lany-macos-x64-sha256.txt
           if-no-files-found: error
 
   android:
-    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
+    if: github.repository == 'LanyXiaosheng/lany-agent-desktop' && inputs.build_android
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
@@ -172,16 +391,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Setup pnpm
+        uses: ./.github/actions/setup-pnpm
+
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 24
           package-manager-cache: false
 
-      - name: Setup pnpm
-        uses: pnpm/setup@v2
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache mobile pnpm store
+        uses: actions/cache@v5
         with:
-          install: false
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: desktop-release-pnpm-android-${{ hashFiles('mobile/pnpm-lock.yaml') }}
+          restore-keys: |
+            desktop-release-pnpm-android-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -197,6 +426,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+
+      - name: Cache Gradle & Android build cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.android/build-cache
+          key: desktop-release-gradle-${{ inputs.android_all_abis && 'all' || 'arm64' }}-${{ hashFiles('mobile/pnpm-lock.yaml', 'mobile/app.json') }}
+          restore-keys: |
+            desktop-release-gradle-${{ inputs.android_all_abis && 'all' || 'arm64' }}-
+            desktop-release-gradle-
 
       - name: Expo prebuild
         run: npx expo prebuild --platform android --no-install
@@ -219,7 +460,15 @@ jobs:
           LANY_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.LANY_ANDROID_KEYSTORE_PASSWORD }}
           LANY_ANDROID_KEY_ALIAS: ${{ secrets.LANY_ANDROID_KEY_ALIAS }}
           LANY_ANDROID_KEY_PASSWORD: ${{ secrets.LANY_ANDROID_KEY_PASSWORD }}
-        run: cd android && ./gradlew assembleRelease --parallel --build-cache
+          ANDROID_ALL_ABIS: ${{ inputs.android_all_abis }}
+        run: |
+          set -euo pipefail
+          cd android
+          gradle_args=(assembleRelease --parallel --build-cache)
+          if [ "$ANDROID_ALL_ABIS" != "true" ]; then
+            gradle_args+=("-PreactNativeArchitectures=arm64-v8a")
+          fi
+          ./gradlew "${gradle_args[@]}"
 
       - name: Remove upload keystore
         if: always()
@@ -244,9 +493,15 @@ jobs:
   publish:
     needs:
       - windows
-      - macos
+      - macos-arm64
+      - macos-x64
       - android
-    if: github.repository == 'LanyXiaosheng/lany-agent-desktop'
+    if: >-
+      always() &&
+      github.repository == 'LanyXiaosheng/lany-agent-desktop' &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled') &&
+      contains(needs.*.result, 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -263,30 +518,75 @@ jobs:
           path: dist
           merge-multiple: true
 
+      - name: Carry forward previous Android APK when Android build is skipped
+        id: carry-android
+        if: inputs.build_android != true && inputs.reuse_previous_android == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          prev_tag="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --limit 10 --json tagName --jq ".[] | select(.tagName != \"$RELEASE_TAG\") | .tagName" | head -n 1)"
+          if [ -n "$prev_tag" ]; then
+            if gh release download "$prev_tag" --repo "$GITHUB_REPOSITORY" --pattern "lany-agent-android.apk" --dir dist --clobber >/dev/null 2>&1 && [ -s dist/lany-agent-android.apk ]; then
+              echo "Carried forward lany-agent-android.apk from ${prev_tag}"
+              echo "source=reused from ${prev_tag}" >> "$GITHUB_OUTPUT"
+            else
+              echo "Previous release ${prev_tag} had no lany-agent-android.apk; skipping."
+            fi
+          fi
+
       - name: Normalize asset names and write checksums
+        env:
+          BUILD_WINDOWS: ${{ inputs.build_windows }}
+          BUILD_MACOS_ARM64: ${{ inputs.build_macos_arm64 }}
+          BUILD_MACOS_X64: ${{ inputs.build_macos_x64 }}
+          BUILD_ANDROID: ${{ inputs.build_android }}
         run: |
           set -euo pipefail
           cd dist
-          arm64_zip="$(find . -maxdepth 1 -type f -name '*-arm64-mac.zip' -print -quit)"
-          x64_zip="$(find . -maxdepth 1 -type f -name '*-mac.zip' ! -name '*-arm64-mac.zip' -print -quit)"
-          test -n "$arm64_zip" || { echo "::error::Missing arm64 macOS zip"; exit 1; }
-          test -n "$x64_zip" || { echo "::error::Missing x64 macOS zip"; exit 1; }
-          mv "$arm64_zip" lany-agent-macos-arm64.zip
-          mv "$x64_zip" lany-agent-macos-x64.zip
-          mv lany-macos-arm64.dmg lany-agent-macos-arm64.dmg
-          mv lany-macos-x64.dmg lany-agent-macos-x64.dmg
-          mv lany-windows-setup.exe lany-agent-windows-setup.exe
-          mv lany-windows-setup.exe.blockmap lany-agent-windows-setup.exe.blockmap
-          sed -i 's/lany-windows-setup\.exe/lany-agent-windows-setup.exe/g' latest.yml
-          mv app-release.apk lany-agent-android.apk
-          rm -f app-release.apk.sha256 lany-windows-setup.exe.sha256 lany-macos-arm64-sha256.txt lany-macos-x64-sha256.txt
-          for required in lany-agent-windows-setup.exe lany-agent-windows-setup.exe.blockmap latest.yml lany-agent-macos-arm64.dmg lany-agent-macos-x64.dmg lany-agent-macos-arm64.zip lany-agent-macos-x64.zip lany-agent-android.apk; do
+          assets=()
+
+          if [ "$BUILD_WINDOWS" = "true" ]; then
+            mv lany-windows-setup.exe lany-agent-windows-setup.exe
+            mv lany-windows-setup.exe.blockmap lany-agent-windows-setup.exe.blockmap
+            sed -i 's/lany-windows-setup\.exe/lany-agent-windows-setup.exe/g' latest.yml
+            rm -f lany-windows-setup.exe.sha256
+            assets+=(lany-agent-windows-setup.exe lany-agent-windows-setup.exe.blockmap latest.yml)
+          fi
+
+          if [ "$BUILD_MACOS_ARM64" = "true" ]; then
+            arm64_zip="$(find . -maxdepth 1 -type f -name '*-arm64-mac.zip' -print -quit)"
+            test -n "$arm64_zip" || { echo "::error::Missing arm64 macOS zip"; exit 1; }
+            mv "$arm64_zip" lany-agent-macos-arm64.zip
+            mv lany-macos-arm64.dmg lany-agent-macos-arm64.dmg
+            rm -f lany-macos-arm64-sha256.txt
+            assets+=(lany-agent-macos-arm64.dmg lany-agent-macos-arm64.zip)
+          fi
+
+          if [ "$BUILD_MACOS_X64" = "true" ]; then
+            x64_zip="$(find . -maxdepth 1 -type f -name '*-mac.zip' ! -name '*-arm64-mac.zip' -print -quit)"
+            test -n "$x64_zip" || { echo "::error::Missing x64 macOS zip"; exit 1; }
+            mv "$x64_zip" lany-agent-macos-x64.zip
+            mv lany-macos-x64.dmg lany-agent-macos-x64.dmg
+            rm -f lany-macos-x64-sha256.txt
+            assets+=(lany-agent-macos-x64.dmg lany-agent-macos-x64.zip)
+          fi
+
+          if [ "$BUILD_ANDROID" = "true" ]; then
+            mv app-release.apk lany-agent-android.apk
+            rm -f app-release.apk.sha256
+            assets+=(lany-agent-android.apk)
+          elif [ -s lany-agent-android.apk ]; then
+            assets+=(lany-agent-android.apk)
+          fi
+
+          test "${#assets[@]}" -gt 0 || { echo "::error::No release assets found to publish"; exit 1; }
+          for required in "${assets[@]}"; do
             test -s "$required" || { echo "::error::Missing or empty $required"; exit 1; }
             ls -lh "$required"
           done
-          sha256sum lany-agent-windows-setup.exe lany-agent-windows-setup.exe.blockmap latest.yml \
-            lany-agent-macos-arm64.dmg lany-agent-macos-x64.dmg lany-agent-macos-arm64.zip lany-agent-macos-x64.zip lany-agent-android.apk \
-            > checksums.txt
+          sha256sum "${assets[@]}" > checksums.txt
           cat checksums.txt
 
       # gh release create --target creates the vX.Y.Z tag through the API; a workflow-token git push
@@ -295,41 +595,84 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
+          DESKTOP_VERSION_WIN: ${{ needs.windows.outputs.desktop_version }}
+          DESKTOP_VERSION_MAC_ARM64: ${{ needs.macos-arm64.outputs.desktop_version }}
+          DESKTOP_VERSION_MAC_X64: ${{ needs.macos-x64.outputs.desktop_version }}
           ANDROID_VERSION: ${{ needs.android.outputs.version }}
+          ANDROID_CARRIED_SOURCE: ${{ steps.carry-android.outputs.source }}
+          ANDROID_ALL_ABIS: ${{ inputs.android_all_abis }}
         run: |
           set -euo pipefail
           tag="$RELEASE_TAG"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag must look like v1.0.0"; exit 1; }
-          desktop_version="$(awk '/^version:/ {print $2; exit}' dist/latest.yml)"
-          notes="$RUNNER_TEMP/release-notes.md"
-          cat > "$notes" <<EOF
-          Lany Agent ${tag} — personal-use builds
-
-          Desktop app version ${desktop_version}; Android version ${ANDROID_VERSION}. Built on GitHub Actions from ${GITHUB_SHA}.
-
-          ## Downloads
-
-          | Platform | Asset |
-          | --- | --- |
-          | Windows x64 | \`lany-agent-windows-setup.exe\` (unsigned NSIS installer) |
-          | macOS Apple Silicon | \`lany-agent-macos-arm64.dmg\` (ad-hoc signed; \`lany-agent-macos-arm64.zip\` for updates) |
-          | macOS Intel | \`lany-agent-macos-x64.dmg\` (ad-hoc signed; \`lany-agent-macos-x64.zip\` for updates) |
-          | Android | \`lany-agent-android.apk\` (sideload; allow installs from this source) |
-
-          SHA-256 checksums for every asset are in \`checksums.txt\`. These are free personal-use builds: not code-signed, not notarized, and not for commercial distribution.
-          EOF
           cd dist
-          assets=(
-            lany-agent-windows-setup.exe
-            lany-agent-windows-setup.exe.blockmap
-            latest.yml
-            lany-agent-macos-arm64.dmg
-            lany-agent-macos-x64.dmg
-            lany-agent-macos-arm64.zip
-            lany-agent-macos-x64.zip
-            lany-agent-android.apk
-            checksums.txt
-          )
+
+          desktop_version="${DESKTOP_VERSION_WIN:-${DESKTOP_VERSION_MAC_ARM64:-${DESKTOP_VERSION_MAC_X64:-}}}"
+          if [ -z "$desktop_version" ] && [ -s latest.yml ]; then
+            desktop_version="$(awk '/^version:/ {print $2; exit}' latest.yml)"
+          fi
+
+          meta_parts=()
+          if [ -n "$desktop_version" ]; then
+            meta_parts+=("Desktop app version ${desktop_version}")
+          fi
+          if [ -n "$ANDROID_VERSION" ]; then
+            abi_note="arm64-v8a"
+            if [ "$ANDROID_ALL_ABIS" = "true" ]; then
+              abi_note="universal ABIs"
+            fi
+            meta_parts+=("Android version ${ANDROID_VERSION} (${abi_note})")
+          elif [ -n "$ANDROID_CARRIED_SOURCE" ]; then
+            meta_parts+=("Android APK ${ANDROID_CARRIED_SOURCE}")
+          fi
+          meta_line="$(IFS='; '; echo "${meta_parts[*]}")"
+
+          rows=()
+          assets=()
+          # shellcheck disable=SC2016
+          if [ -s lany-agent-windows-setup.exe ]; then
+            rows+=('| Windows x64 | `lany-agent-windows-setup.exe` (unsigned NSIS installer) |')
+            assets+=(lany-agent-windows-setup.exe lany-agent-windows-setup.exe.blockmap latest.yml)
+          fi
+          # shellcheck disable=SC2016
+          if [ -s lany-agent-macos-arm64.dmg ]; then
+            rows+=('| macOS Apple Silicon | `lany-agent-macos-arm64.dmg` (ad-hoc signed; `lany-agent-macos-arm64.zip` for updates) |')
+            assets+=(lany-agent-macos-arm64.dmg lany-agent-macos-arm64.zip)
+          fi
+          # shellcheck disable=SC2016
+          if [ -s lany-agent-macos-x64.dmg ]; then
+            rows+=('| macOS Intel | `lany-agent-macos-x64.dmg` (ad-hoc signed; `lany-agent-macos-x64.zip` for updates) |')
+            assets+=(lany-agent-macos-x64.dmg lany-agent-macos-x64.zip)
+          fi
+          # shellcheck disable=SC2016
+          if [ -s lany-agent-android.apk ]; then
+            android_desc='`lany-agent-android.apk` (sideload; allow installs from this source)'
+            if [ -n "$ANDROID_CARRIED_SOURCE" ]; then
+              android_desc="\`lany-agent-android.apk\` (carried forward — ${ANDROID_CARRIED_SOURCE})"
+            fi
+            rows+=("| Android | ${android_desc} |")
+            assets+=(lany-agent-android.apk)
+          fi
+          assets+=(checksums.txt)
+
+          notes="$RUNNER_TEMP/release-notes.md"
+          {
+            echo "Lany Agent ${tag} — personal-use builds"
+            echo ""
+            echo "${meta_line}. Built on GitHub Actions from ${GITHUB_SHA}."
+            echo ""
+            echo "## Downloads"
+            echo ""
+            echo "| Platform | Asset |"
+            echo "| --- | --- |"
+            for row in "${rows[@]}"; do
+              echo "$row"
+            done
+            echo ""
+            # shellcheck disable=SC2016
+            echo 'SHA-256 checksums for every asset are in `checksums.txt`. These are free personal-use builds: not code-signed, not notarized, and not for commercial distribution.'
+          } > "$notes"
+
           legacy_assets=(
             lany-windows-setup.exe
             lany-windows-setup.exe.blockmap
@@ -343,7 +686,7 @@ jobs:
             gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
             existing="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
             for old in "${legacy_assets[@]}"; do
-              if printf '%s\n' "$existing" | grep -Fxq "$old"; then
+              if grep -Fxq "$old" <<< "$existing"; then
                 gh release delete-asset "$tag" "$old" --repo "$GITHUB_REPOSITORY" --yes
               fi
             done
