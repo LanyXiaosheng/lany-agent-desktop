@@ -19,6 +19,8 @@ type VisibleFileExplorerRowProjectionOptions = {
   ignoredSet: Set<string>
   showDotfiles: boolean
   showGitIgnoredFiles: boolean
+  /** Collapse single-child nested directory chains (e.g. `com / example / service`) into one row. */
+  compactFolders?: boolean
 }
 
 type VisibleFileExplorerRowProjectionInput = {
@@ -78,7 +80,9 @@ export function createVisibleFileExplorerRowProjection(
     return !options.showGitIgnoredFiles && isPathIgnored(options.ignoredSet, row.relativePath)
   }
 
-  const visitChildren = (parentPath: string): void => {
+  const compactFolders = options.compactFolders === true
+
+  const visitChildren = (parentPath: string, visualDepth: number): void => {
     const cached = dirCache[parentPath]
     if (!cached?.children) {
       return
@@ -87,15 +91,54 @@ export function createVisibleFileExplorerRowProjection(
       if (shouldHideRow(row)) {
         continue
       }
-      visibleFlatRows.push(row)
-      rowsByPath.set(row.path, row)
+      if (row.isDirectory && compactFolders) {
+        let leaf = row
+        const segments: string[] = [row.name]
+        const paths: string[] = [row.path]
+        while (segments.length < 16) {
+          const leafCache = dirCache[leaf.path]
+          if (!leafCache || leafCache.error || leafCache.more) {
+            break
+          }
+          const visibleKids = leafCache.children.filter((child) => !shouldHideRow(child))
+          if (visibleKids.length !== 1 || !visibleKids[0]!.isDirectory) {
+            break
+          }
+          const onlyChild = visibleKids[0]!
+          if (paths.includes(onlyChild.path)) {
+            break
+          }
+          segments.push(onlyChild.name)
+          paths.push(onlyChild.path)
+          leaf = onlyChild
+        }
+        const emitted: TreeNode =
+          segments.length > 1
+            ? { ...leaf, depth: visualDepth, compactSegments: segments, compactPaths: paths }
+            : leaf.depth === visualDepth
+              ? leaf
+              : { ...leaf, depth: visualDepth }
+        visibleFlatRows.push(emitted)
+        for (const p of paths) {
+          rowsByPath.set(p, emitted)
+        }
+        if (expanded.has(leaf.path)) {
+          visitChildren(leaf.path, visualDepth + 1)
+        }
+        continue
+      }
+      const emitted = row.depth === visualDepth ? row : { ...row, depth: visualDepth }
+      visibleFlatRows.push(emitted)
+      rowsByPath.set(row.path, emitted)
       if (row.isDirectory && expanded.has(row.path)) {
-        visitChildren(row.path)
+        visitChildren(row.path, visualDepth + 1)
       }
     }
   }
   if (displayRootPath) {
-    visitChildren(displayRootPath)
+    const rootChildren = dirCache[displayRootPath]?.children
+    const baseDepth = rootChildren?.[0]?.depth ?? 0
+    visitChildren(displayRootPath, baseDepth)
   }
 
   return createFileExplorerRowProjectionFromParts(visibleFlatRows, rowsByPath)
@@ -180,7 +223,8 @@ export function useFileExplorerVisibleRowProjection(
         {
           ignoredSet,
           showDotfiles,
-          showGitIgnoredFiles
+          showGitIgnoredFiles,
+          compactFolders: true
         }
       ),
     [

@@ -1,11 +1,13 @@
 import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
 import { BotAvatarTile } from '../../../bots/BotAvatar'
+import { LanySigilAvatar } from '../../../bots/LanySigilAvatar'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { parseBotAvatar } from '../../../../../../shared/bot-avatar'
 import type { ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 import { cn } from '@/lib/class-names'
 import {
   describeNativeChatTurnStatus,
@@ -76,6 +78,7 @@ export function NativeChatWorkingStatus({
   joinsBelow?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const { cleanMode } = useLanyPreferences()
   const elapsedSeconds = useNativeChatElapsedSeconds(
     startedAt,
     workedSeconds == null && !pendingLabel
@@ -91,25 +94,33 @@ export function NativeChatWorkingStatus({
     'components.native-chat.status.toggleDetails',
     NATIVE_CHAT_TURN_STATUS_COPY.toggleDetails
   )
-  const useVendorTile = Boolean(bot && !bot.src && !parseBotAvatar(bot.avatar ?? null) && bot.agent)
+  const parsedAvatar = parseBotAvatar(bot?.avatar ?? null)
+  const useSigil = parsedAvatar?.kind === 'mascot'
+  const useVendorTile = Boolean(bot && !bot.src && !parsedAvatar && bot.agent)
   const identity = bot ? (
     <span
       role="img"
       aria-label={bot.name}
       data-lany-turn-bot-avatar="true"
-      className="mr-1 shrink-0"
+      className="mr-1 inline-flex shrink-0 items-center"
     >
-      <BotAvatarTile
-        src={bot.src}
-        outfit={bot.outfit}
-        fallback={
-          useVendorTile && bot.agent ? <AgentIcon agent={bot.agent} size={13} /> : bot.fallback
-        }
-        className={cn(
-          'size-6 text-xs',
-          useVendorTile && 'rounded-[6px] border-border/75 bg-background'
-        )}
-      />
+      {useSigil ? (
+        <LanySigilAvatar
+          mascotId={parsedAvatar.id}
+          seed={bot.id || bot.name}
+          color={bot.avatarColor}
+          className="size-6"
+        />
+      ) : (
+        <BotAvatarTile
+          src={bot.src}
+          outfit={bot.outfit}
+          fallback={
+            useVendorTile && bot.agent ? <AgentIcon agent={bot.agent} size={15} /> : bot.fallback
+          }
+          className={cn('size-6 text-xs', useVendorTile && 'border-0 bg-transparent')}
+        />
+      )}
     </span>
   ) : null
   // `tabular-nums`: the live clock reflows its own label every second otherwise.
@@ -129,10 +140,36 @@ export function NativeChatWorkingStatus({
       />
     ) : null
   const active = workedSeconds == null && !pendingLabel
+  const statusOrb = cleanMode ? (
+    active ? (
+      <span
+        aria-hidden="true"
+        className="mr-0.5 inline-block size-1.5 shrink-0 rounded-full bg-(--lany-cobalt,#2563eb) shadow-[0_0_0_3px_var(--lany-cobalt-soft)]"
+      />
+    ) : verdict === 'failure' || verdict === 'interruption' || verdict === 'cancellation' ? (
+      <span
+        aria-hidden="true"
+        className="mr-0.5 inline-block size-1.5 shrink-0 rounded-full bg-amber-500"
+      />
+    ) : (
+      <Check
+        aria-hidden="true"
+        className="mr-0.5 size-3 shrink-0 text-emerald-600 dark:text-emerald-400"
+      />
+    )
+  ) : null
   const content = (
     <>
       {identity}
-      {bot?.showName ? <span className="mr-1 text-chat-foreground">{bot.name}</span> : null}
+      {bot?.showName ? (
+        <>
+          <span className="font-medium text-chat-foreground-strong">{bot.name}</span>
+          <span aria-hidden="true" className="mx-0.5 text-muted-foreground/45">
+            ·
+          </span>
+        </>
+      ) : null}
+      {statusOrb}
       <span>{label}</span>
       {caret}
     </>

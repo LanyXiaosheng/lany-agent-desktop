@@ -21,6 +21,7 @@ export function getDefaultRightSidebarActivityItems({
   portsShortcut,
   isBot = false,
   showsHomeTab = isBot,
+  labeledWorkspaceTabs = false,
   needsYou = 0,
   connectorsNeedingOwner = 0,
   showsPeopleTab = false
@@ -32,21 +33,26 @@ export function getDefaultRightSidebarActivityItems({
   portsShortcut: string
   isBot?: boolean
   showsHomeTab?: boolean
+  /** In Porcelain Clean Mode, label core workspace tabs identically to Bot tabs (with compact icon fallback). */
+  labeledWorkspaceTabs?: boolean
   needsYou?: number
   connectorsNeedingOwner?: number
   /** The owner's window on the host of a shared-capable agent: who has access, and their workspaces. */
   showsPeopleTab?: boolean
 }): ActivityBarItem[] {
+  const labelTab = isBot || labeledWorkspaceTabs
   return [
     {
       id: 'explorer',
       icon: Files,
-      title: isBot
-        ? t('bots.files.tab', 'Files')
-        : t('auto.components.right.sidebar.index.8bc2bbc3a0', 'Explorer'),
+      title:
+        isBot || labeledWorkspaceTabs
+          ? t('bots.files.tab', 'Files')
+          : t('auto.components.right.sidebar.index.8bc2bbc3a0', 'Explorer'),
+      accessibleTitle: t('auto.components.right.sidebar.index.8bc2bbc3a0', 'Explorer'),
       shortcut: explorerShortcut === 'Unassigned' ? '' : explorerShortcut,
       onBotPage: true,
-      labeledTab: isBot
+      labeledTab: labelTab
     },
     {
       id: 'bot-activity',
@@ -105,8 +111,12 @@ export function getDefaultRightSidebarActivityItems({
     {
       id: 'vault',
       icon: AgentSessionHistoryIcon,
-      title: t('auto.components.right.sidebar.index.aiVaultSessionHistory', 'Agents'),
-      shortcut: ''
+      title: labeledWorkspaceTabs
+        ? t('lany.rightSidebar.historyTab', '历史')
+        : t('auto.components.right.sidebar.index.aiVaultSessionHistory', 'Agents'),
+      accessibleTitle: t('auto.components.right.sidebar.index.aiVaultSessionHistory', 'Agents'),
+      shortcut: '',
+      labeledTab: labeledWorkspaceTabs
     },
     {
       id: 'workspaces',
@@ -125,16 +135,24 @@ export function getDefaultRightSidebarActivityItems({
     {
       id: 'source-control',
       icon: GitBranch,
-      title: t('auto.components.right.sidebar.index.0314901467', 'Source Control'),
+      title: labeledWorkspaceTabs
+        ? t('lany.rightSidebar.changesTab', '变更')
+        : t('auto.components.right.sidebar.index.0314901467', 'Source Control'),
+      accessibleTitle: t('auto.components.right.sidebar.index.0314901467', 'Source Control'),
       shortcut: sourceControlShortcut === 'Unassigned' ? '' : sourceControlShortcut,
-      gitOnly: true
+      gitOnly: true,
+      labeledTab: labeledWorkspaceTabs
     },
     {
       id: 'checks',
       icon: ListChecks,
-      title: t('auto.components.right.sidebar.index.83a10e3c44', 'Checks'),
+      title: labeledWorkspaceTabs
+        ? t('lany.rightSidebar.checksTab', '检查')
+        : t('auto.components.right.sidebar.index.83a10e3c44', 'Checks'),
+      accessibleTitle: t('auto.components.right.sidebar.index.83a10e3c44', 'Checks'),
       shortcut: checksShortcut === 'Unassigned' ? '' : checksShortcut,
-      gitOnly: true
+      gitOnly: true,
+      labeledTab: labeledWorkspaceTabs
     },
     {
       id: 'ports',

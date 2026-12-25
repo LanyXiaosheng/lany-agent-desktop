@@ -17,9 +17,11 @@ import { useClientHostedBrowserRows } from '@/runtime/browser/client-hosting/cli
 import { resolveClientHostedBrowserRowStripGroupId } from '../../tab-bar/browser-tabs/client-hosted-browser-row-strip-placement'
 import { holdTabStripPointerGestureUntilRelease } from '../../tab-bar/strip/tab-strip-pointer-gesture'
 import { LanyHeaderBreadcrumb } from '@/components/lany/LanyHeaderBreadcrumb'
+import { LanyBotBreadcrumbMenu } from '@/components/lany/LanyBotBreadcrumbMenu'
 import { LanyHeaderActionsSlot } from '@/components/lany/LanyHeaderActionsSlot'
 import { useLanyHeaderBreadcrumb } from '@/components/lany/use-lany-header-breadcrumb'
 import { useLanyPreferences } from '@/lib/lany-preferences'
+import { useBotForWorkspace } from '@/components/bots/bot-workspace'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_CLIENT_HOSTED_ROWS: readonly ClientHostedBrowserRow[] = []
@@ -76,6 +78,7 @@ export function TabGroupHeaderStrip({
     terminalTabs
   } = model
   const breadcrumb = useLanyHeaderBreadcrumb(worktreeId, activeTab, groupTabs)
+  const headerBot = useBotForWorkspace(worktreeId)
   const homeTabId =
     breadcrumb.homeTabId && breadcrumb.homeTabId !== activeTab?.id ? breadcrumb.homeTabId : null
   const activateHomeTab = useCallback(() => {
@@ -130,11 +133,19 @@ export function TabGroupHeaderStrip({
             className="flex min-w-0 max-w-[50%] shrink items-center pl-3 pr-1.5"
             data-lany-strip-breadcrumb=""
           >
-            <LanyHeaderBreadcrumb
-              parent={breadcrumb.parent}
-              child={singleTabHeader ? breadcrumb.child : undefined}
-              onActivate={homeTabId ? activateHomeTab : undefined}
-            />
+            {headerBot ? (
+              <LanyBotBreadcrumbMenu
+                bot={headerBot}
+                activeChatTitle={singleTabHeader ? breadcrumb.child : ''}
+                activeSessionId={activeTab?.entityId ?? null}
+              />
+            ) : (
+              <LanyHeaderBreadcrumb
+                parent={breadcrumb.parent}
+                child={singleTabHeader ? breadcrumb.child : undefined}
+                onActivate={homeTabId ? activateHomeTab : undefined}
+              />
+            )}
           </div>
         ) : null}
         {/* Why: the tab-strip container excludes reserved spacers, so width rules see only shared room. */}

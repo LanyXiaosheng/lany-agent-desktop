@@ -10,6 +10,7 @@ import { decideExpandedDirLoad } from '../watching/file-explorer-stale-dir-cache
 import { clearFileExplorerUndoHistory } from '../mutations/fileExplorerUndoRedo'
 import type { DirCache } from './file-explorer-types'
 import { fileExplorerDirDepth } from './file-explorer-dir-pages'
+import { useFileExplorerCompactFolderDrill } from './use-file-explorer-compact-folder-drill'
 import { takeRecentWorkspaceSwitchWake } from '@/lib/workspace/activation/workspace-switch-user-act'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { subscribeRuntimeHostContactRegained } from '@/runtime/hosts/connections/runtime-host-contact-regained'
@@ -214,6 +215,17 @@ export function useFileExplorerTreeLoadEffects({
       })
     }
   }, [expanded, visibleFilesWorktreePath]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useFileExplorerCompactFolderDrill({
+    workspaceKey,
+    visibleFilesWorktreePath,
+    displayRootPath,
+    expanded,
+    dirCache,
+    loadingDirPaths,
+    runtimeEnvironmentId,
+    loadDir
+  })
 
   useEffect(() => {
     if (

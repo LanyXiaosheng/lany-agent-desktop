@@ -64,8 +64,13 @@ export function NativeChatDiffCard({
   const warm = hasBody ? () => warmNativeChatDiffCard(file.path) : undefined
 
   return (
-    <div ref={cardRef} className="my-1 min-w-0">
-      <div className="flex min-w-0 items-center gap-2">
+    <div
+      ref={cardRef}
+      data-lany-diff-card="true"
+      data-lany-diff-open={expanded ? 'true' : 'false'}
+      className="my-1.5 min-w-0"
+    >
+      <div data-lany-diff-header="true" className="flex min-w-0 items-center gap-2">
         <button
           type="button"
           onClick={() => hasBody && setExpanded(!expanded)}

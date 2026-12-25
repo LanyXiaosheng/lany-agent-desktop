@@ -7,6 +7,7 @@ import { useScrollEdgeFades } from '@/lib/list-interaction/use-scroll-edge-fades
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 import { NATIVE_CHAT_EMPTY_STATE_COPY } from '../../../../../shared/native-chat/native-chat-empty-state'
 import type { NativeChatSession } from '../../../../../shared/native-chat/native-chat-types'
+import { NativeChatProjectEmptyHero } from './NativeChatProjectEmptyHero'
 import './native-chat-empty-state.css'
 
 /** Who an empty chat introduces in the agent's place, e.g. a bot. */
@@ -19,7 +20,8 @@ export function NativeChatEmptyState({
   agent,
   persona,
   retrying = false,
-  status
+  status,
+  onPickStarter
 }: {
   kind: 'loading' | 'empty' | 'error' | 'not-agent'
   message?: string
@@ -31,6 +33,8 @@ export function NativeChatEmptyState({
   retrying?: boolean
   /** Progress the chat is waiting on before it can start, e.g. its workspace being created. */
   status?: React.ReactNode
+  /** Fills the composer with a clicked starter prompt in an empty project chat. */
+  onPickStarter?: (prompt: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const {
@@ -63,34 +67,38 @@ export function NativeChatEmptyState({
           fadeClassName
         )}
       >
-        <div className="native-chat-empty-state-content flex w-full shrink-0 flex-col items-center gap-3 p-6 text-center">
-          <div className="native-chat-empty-state-icon empty:hidden">
-            {shownPersona ? (
-              shownPersona.icon
-            ) : (
-              <div
-                className={
-                  kind === 'error'
-                    ? 'flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive'
-                    : 'flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground'
-                }
-              >
-                {kind === 'error' ? (
-                  <TriangleAlert className="size-6" />
-                ) : (
-                  <MessageSquare className="size-6" />
-                )}
-              </div>
-            )}
+        {kind === 'empty' && !shownPersona && !status ? (
+          <NativeChatProjectEmptyHero agent={agent} onPickStarter={onPickStarter} />
+        ) : (
+          <div className="native-chat-empty-state-content flex w-full shrink-0 flex-col items-center gap-3 p-6 text-center">
+            <div className="native-chat-empty-state-icon empty:hidden">
+              {shownPersona ? (
+                shownPersona.icon
+              ) : (
+                <div
+                  className={
+                    kind === 'error'
+                      ? 'flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive'
+                      : 'flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground'
+                  }
+                >
+                  {kind === 'error' ? (
+                    <TriangleAlert className="size-6" />
+                  ) : (
+                    <MessageSquare className="size-6" />
+                  )}
+                </div>
+              )}
+            </div>
+            <p className="text-sm font-medium text-chat-foreground-strong">{copy.title}</p>
+            {copy.subtitle ? (
+              <p className="max-w-sm text-balance text-xs text-chat-foreground-faint">
+                {copy.subtitle}
+              </p>
+            ) : null}
+            {status}
           </div>
-          <p className="text-sm font-medium text-chat-foreground-strong">{copy.title}</p>
-          {copy.subtitle ? (
-            <p className="max-w-sm text-balance text-xs text-chat-foreground-faint">
-              {copy.subtitle}
-            </p>
-          ) : null}
-          {status}
-        </div>
+        )}
       </div>
     </div>
   )

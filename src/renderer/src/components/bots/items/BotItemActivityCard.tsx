@@ -6,14 +6,12 @@ import { UserRound } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotItemActor } from '../../../../../shared/bots/bot-items'
-import { botFallback, botInitial } from '../../../../../shared/bots/bot-avatar-fallback'
+import { botInitial } from '../../../../../shared/bots/bot-avatar-fallback'
 import { showsBotItemSenderHeader } from '../../../../../shared/bots/bot-item-actor-name'
 import { NativeChatMessageTimestamp } from '../../native-chat/messages/rows/NativeChatMessageTimestamp'
 import { BotAvatar, BotAvatarTile } from '../BotAvatar'
-import { useBotAvatarLook } from '../bot-avatar-image'
-import { useBotPictureGenerating } from '../avatar-generation-requests'
 
-const AVATAR = 'size-5 rounded text-2xs'
+const AVATAR = 'size-5 text-2xs'
 
 // The item agent's face, resolved once per timeline so each of its rows doesn't subscribe again.
 const OwnFace = createContext<React.ReactNode>(null)
@@ -25,21 +23,7 @@ export function BotItemOwnFaceProvider({
   bot: Bot
   children: React.ReactNode
 }): React.JSX.Element {
-  const look = useBotAvatarLook(bot)
-  const generating = useBotPictureGenerating(bot)
-  const fallback = botFallback(bot)
-  const face = useMemo(
-    () => (
-      <BotAvatarTile
-        src={look.src}
-        outfit={look.outfit}
-        fallback={fallback}
-        generating={generating}
-        className={AVATAR}
-      />
-    ),
-    [look.src, look.outfit, fallback, generating]
-  )
+  const face = useMemo(() => <BotAvatar bot={bot} className={AVATAR} />, [bot])
   return <OwnFace.Provider value={face}>{children}</OwnFace.Provider>
 }
 

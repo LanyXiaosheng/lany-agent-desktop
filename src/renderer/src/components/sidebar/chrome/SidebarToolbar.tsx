@@ -62,9 +62,9 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
             type="button"
             onClick={appStoreActions.openSettingsPage}
             aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
-            className="flex h-[32px] items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring"
+            className="flex h-[32px] items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-worktree-sidebar-foreground transition-colors hover:bg-worktree-sidebar-foreground/[0.05] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring"
           >
-            <Settings className="size-[15px] shrink-0 opacity-75" strokeWidth={1.7} />
+            <Settings className="size-[15px] shrink-0" strokeWidth={1.7} />
             <span>
               {t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
             </span>

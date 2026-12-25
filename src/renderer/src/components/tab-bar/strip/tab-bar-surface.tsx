@@ -154,6 +154,7 @@ export function renderTabBarSurface(
         renderStrip={(segments) => (
           // Why pills own no-drag instead of this full-height wrapper: the gaps above and below the pills stay window-draggable.
           <div
+            data-lany-tab-strip-box=""
             // Why: tabs are the only drag source, so a narrow pane clips the "+" before the last tab sliver.
             className={`group/tab-strip relative flex min-h-0 w-max max-w-full ${stripSizeClassName(strip)}`}
           >

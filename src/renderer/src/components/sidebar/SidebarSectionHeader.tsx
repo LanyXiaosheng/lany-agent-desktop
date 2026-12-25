@@ -1,8 +1,10 @@
 import React from 'react'
+import { Bot, FolderKanban } from 'lucide-react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { useCombinedRefs } from '@dnd-kit/utilities'
 import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 import { animateSidebarSectionFold, SidebarSectionFoldChevron } from './sidebar-section-fold'
 
 export type SidebarSectionFold = {
@@ -55,17 +57,31 @@ export function SidebarSectionHeader({
     disabled: !reorderable
   })
   const headerRef = useCombinedRefs(setNodeRef, setDropRef)
+  const { cleanMode } = useLanyPreferences()
   const showChevron = fold !== undefined && !fold.disabled
   const projectHeader = sectionId === 'projects' || sectionId === 'workspaces'
+  const leadingIcon =
+    cleanMode && sectionId === 'bots' ? (
+      <Bot
+        className="pointer-events-none mr-1.5 size-[15px] shrink-0 text-worktree-sidebar-foreground"
+        strokeWidth={1.7}
+      />
+    ) : cleanMode && projectHeader ? (
+      <FolderKanban
+        className="pointer-events-none mr-1.5 size-[15px] shrink-0 text-worktree-sidebar-foreground"
+        strokeWidth={1.7}
+      />
+    ) : null
   return (
     <div
       ref={headerRef}
       data-sidebar-section-header={fold ? sectionId : undefined}
+      data-collapsed={fold?.collapsed ? 'true' : undefined}
       data-sidebar-title-overlay={projectHeader && !fold?.collapsed ? '' : undefined}
       className={cn(
         'group/sidebar-header flex h-8 min-w-0 shrink-0 items-center justify-between px-2',
         projectHeader ? 'gap-0.5 overflow-x-clip' : 'gap-1.5',
-        !flushTop && 'mt-2',
+        !flushTop && (leadingIcon ? 'mt-0.5' : 'mt-2'),
         isDragging && 'pointer-events-none opacity-0',
         isOver &&
           !isDragging &&
@@ -75,7 +91,7 @@ export function SidebarSectionHeader({
       <div
         className={cn(
           'flex min-w-0 items-center',
-          !projectHeader && 'gap-1',
+          leadingIcon ? 'gap-1 pl-2' : !projectHeader && 'gap-1',
           // The fold button spans the free header width; group/section-header lets summaries react to it.
           fold && 'group/section-header relative h-full flex-1'
         )}
@@ -89,7 +105,12 @@ export function SidebarSectionHeader({
                 ref={setActivatorNodeRef}
                 {...listeners}
                 type="button"
-                className="peer absolute inset-0 rounded-md enabled:cursor-pointer focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                className={cn(
+                  'peer absolute inset-0 enabled:cursor-pointer focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                  leadingIcon
+                    ? 'rounded-lg transition-colors hover:bg-worktree-sidebar-foreground/[0.05]'
+                    : 'rounded-md'
+                )}
                 aria-label={fold.label}
                 aria-expanded={!fold.collapsed}
                 disabled={fold.disabled}
@@ -108,19 +129,26 @@ export function SidebarSectionHeader({
             </TooltipContent>
           </Tooltip>
         ) : null}
+        {leadingIcon}
         <span
           className={cn(
-            'min-w-0 truncate select-none pl-2 text-xs font-semibold text-muted-foreground/80',
-            !projectHeader && 'pr-0.5',
+            leadingIcon
+              ? 'shrink-0 whitespace-nowrap select-none text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground'
+              : 'min-w-0 truncate select-none pl-2 text-xs font-semibold text-muted-foreground/80',
+            !leadingIcon && !projectHeader && 'pr-0.5',
             fold && 'pointer-events-none'
           )}
           data-sidebar-section-title={sectionId}
+          data-lany-section-with-icon={leadingIcon ? 'true' : undefined}
           title={projectHeader && !fold ? title : undefined}
         >
           {title}
         </span>
         {showChevron ? (
-          <SidebarSectionFoldChevron collapsed={fold.collapsed} compact={projectHeader} />
+          <SidebarSectionFoldChevron
+            collapsed={fold.collapsed}
+            compact={projectHeader || Boolean(leadingIcon)}
+          />
         ) : null}
         {titleAccessory}
         {summary}

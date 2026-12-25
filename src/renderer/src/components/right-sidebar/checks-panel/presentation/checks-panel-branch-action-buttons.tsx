@@ -39,6 +39,8 @@ export function ChecksPanelBranchActionButtons({
       {canPublishBranch && (
         <Button
           size="xs"
+          data-lany-checks-cta="true"
+          className="h-8 rounded-[8px] px-3 text-xs font-medium"
           disabled={isPublishingBranch || isRemoteOperationActive}
           onClick={() => void onPublish()}
         >
@@ -50,6 +52,8 @@ export function ChecksPanelBranchActionButtons({
       {reviewShowSyncBranch && (
         <Button
           size="xs"
+          data-lany-checks-cta="true"
+          className="h-8 rounded-[8px] px-3 text-xs font-medium"
           disabled={isSyncingBranch || isRemoteOperationActive}
           onClick={() => void onSync()}
         >

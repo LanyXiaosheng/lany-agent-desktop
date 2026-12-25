@@ -8,7 +8,8 @@
     <sub>Agent-First Multi-Agent Desktop Workspace &nbsp;·&nbsp; macOS · Windows · Linux · iOS · Android</sub>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/Version-1.4.214-111113?style=flat-square" alt="Version 1.4.214" />
+    <img src="https://img.shields.io/badge/Release-v1.0.7-2563eb?style=flat-square" alt="Release v1.0.7" />
+    <img src="https://img.shields.io/badge/Core-1.4.214-111113?style=flat-square" alt="Core 1.4.214" />
     <img src="https://img.shields.io/badge/Desktop-macOS%20%7C%20Windows%20%7C%20Linux-27272a?style=flat-square" alt="Desktop: macOS | Windows | Linux" />
     <img src="https://img.shields.io/badge/Mobile-iOS%20%7C%20Android-27272a?style=flat-square" alt="Mobile: iOS | Android" />
     <img src="https://img.shields.io/badge/Stack-Electron%2045%20%C2%B7%20React%2019%20%C2%B7%20TS-2563eb?style=flat-square" alt="Tech Stack" />
@@ -16,7 +17,7 @@
     <img src="https://img.shields.io/badge/Usage-Personal%20Learning-3f3f46?style=flat-square" alt="Personal learning / non-commercial" />
   </p>
   <p>
-    <a href="#v6-极简设计系统">设计系统</a> &nbsp;·&nbsp;
+    <a href="#v8-porcelain--obsidian-prism-设计系统">设计系统</a> &nbsp;·&nbsp;
     <a href="#核心能力">核心能力</a> &nbsp;·&nbsp;
     <a href="#支持的智能体">支持智能体</a> &nbsp;·&nbsp;
     <a href="#多端原生图标与移动端侧载">多端交付</a> &nbsp;·&nbsp;
@@ -43,7 +44,7 @@
 
 ---
 
-## v6 极简设计系统
+## v8 Porcelain & Obsidian Prism 设计系统
 
 <table>
   <tr>
@@ -72,13 +73,14 @@
   </tr>
 </table>
 
-| 设计维度               | 规范细节                                                                                                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **97 / 3 色彩纪律**    | 浅色采用纯云白画布（`#FFFFFF`）与轻瓷灰侧栏（`#F8F8F9`），深色采用暖石墨基底（`#0D0D0F` / `#111114`）；品牌钴蓝（`#2563EB` / `#3B82F6`）仅点缀于星芒标识、活跃状态与推理滑轨。 |
-| **对称双轨与同色画布** | 左右侧栏默认对称 `244px`；右侧检查器背景统一回归主画布色 `var(--background)`，仅以 1px 细线分隔，消除多灰阶拼贴感。                                                            |
-| **同心圆角与弱化输入** | 严格统一 `14px`（弹窗 / 浮层 / 主对话框）→ `10px`（内嵌卡片）→ `8px`（列表行 / 胶囊 / 二级输入）圆角层级；搜索框与次级表单默认去硬边框，聚焦时轻描边响应。                     |
-| **厂商优先 Bot 图标**  | 新建 Bot 默认展示所选引擎的官方厂商图标（Claude / Codex / Gemini / DeepSeek 等），Lany 极简瑞士几何标识保留为头像选择器中的可选风格。                                          |
-| **原生中文与独立隔离** | 默认开箱即用简体中文与优化中文字体栈（`Geist` / `SF Pro Text` / `PingFang SC`）；独立 Bundle ID（`com.lany.agent` / `com.lany.agent.dev`），与上游应用数据及钥匙串完全隔离。   |
+| 设计维度                          | 规范细节                                                                                                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **4 套光学表面 & 全局 Token**     | 内置浅色（Porcelain 瓷白 / Alabaster 柔白）与深色（Obsidian 黑曜石 / Charcoal 暖炭）双套光学基底，由 `lany-surface-tokens.css` 统一治理全局弹窗、菜单、选择器、聚焦环与中性触感按钮。 |
+| **无边框动态像素萌宠 & 群组拼贴** | 全面移除旧版方形卡通贴图边框，采用轻量 SVG 像素萌宠精灵（呼吸、眨眼、听歌、工作态节奏联动）与厂商标识并存；多人群组统一 4 宫格 2×2 拼贴，`+N` 角标稳定落在右下 4 号位。               |
+| **极简双栏侧边与精准对齐**        | 左侧采用 Antigravity 风格零噪声层级：精简项目筛选菜单（5 项主选项 + 二级高级筛选）、统一 `32px` 行高节律、连续纵向引导细线与智能体滚动区上下柔光渐隐遮罩，杜绝头像硬切。              |
+| **Porcelain 对话交付舞台**        | 短回复轻盈气泡 + 长交付全宽瓷白卡片与底部输入框垂直对齐；行内 Bot 创建建议卡采用中性触感按钮；灵魂/记忆变更降噪为静默瓷白印章，搭配 8px 半透明细圆角滚动条与视口上下缘微渐隐。        |
+| **右侧常驻 Bot 与记忆工作区**     | 无冗余空闲角标的 Bot Hero 卡片 + 极简下划线检查器标签；记忆子页升级瓷白微圆角分段器、静默浅灰快速记录条与清晰容量进度条，完整保留 Reduced-Motion 与单色无障碍兜底。                   |
+| **原生中文与独立隔离**            | 默认开箱即用简体中文与优化中文字体栈（`Geist` / `SF Pro Text` / `PingFang SC`）；独立 Bundle ID（`com.lany.agent` / `com.lany.agent.dev`），与上游应用数据及钥匙串完全隔离。          |
 
 ---
 
@@ -214,7 +216,7 @@ lany-agent-desktop/
 ├── src/
 │   ├── main/           # Electron 主进程：会话守护、Worktree、Bots、SSH、Skills 与系统集成
 │   ├── preload/        # 隔离预加载桥接层与安全 IPC 契约
-│   ├── renderer/       # React 19 桌面界面、Lany v6 主题系统与状态管理
+│   ├── renderer/       # React 19 桌面界面、Lany v8 Porcelain Prism 主题系统与状态管理
 │   ├── cli/            # 命令行接口（工作区创建、快照、自动化与脚本编排）
 │   ├── shared/         # 跨进程共享类型、协议与领域模型
 │   └── wsl-guest/      # Windows WSL 宿主机协同守护进程

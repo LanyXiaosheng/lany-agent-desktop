@@ -45,8 +45,10 @@ export function BotPreviewEdge({
           type="button"
           aria-label={accessibleLabel}
           className={cn(
-            'pointer-events-auto absolute inset-y-0 z-30 grid w-3 cursor-pointer place-items-center from-worktree-sidebar to-transparent text-worktree-sidebar-foreground/85 outline-none hover:text-worktree-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring',
-            direction === -1 ? 'left-0 bg-linear-to-r' : 'right-0 bg-linear-to-l'
+            'pointer-events-auto absolute inset-y-0 z-30 flex w-6 cursor-pointer items-center from-worktree-sidebar via-worktree-sidebar/90 to-transparent text-worktree-sidebar-foreground/80 outline-none hover:text-worktree-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring',
+            direction === -1
+              ? 'left-0 justify-start bg-linear-to-r pl-0.5'
+              : 'right-0 justify-end bg-linear-to-l pr-0.5'
           )}
           onClick={(event) => onPage(direction, event.detail === 0)}
         >

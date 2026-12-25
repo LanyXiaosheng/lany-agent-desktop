@@ -163,7 +163,7 @@ export function NativeChatToolRun({
         />
       ) : null}
       {!showsHeader ? null : (
-        <div className="flex items-start gap-1">
+        <div data-lany-tool-run="true" className="flex items-start gap-1">
           {/* Keep one header across live/settled states; summary line-height aligns marks and wrapped text. */}
           <button
             type="button"
@@ -204,7 +204,10 @@ export function NativeChatToolRun({
             {/* Mark only stated success after settlement; idle gaps between live calls are not completion. */}
             {!live && runSucceeded ? (
               <span className="flex h-[1lh] shrink-0 items-center self-start">
-                <Check aria-hidden className="size-3 shrink-0 text-chat-foreground-faint" />
+                <Check
+                  aria-hidden
+                  className="size-3 shrink-0 text-emerald-600 dark:text-emerald-400"
+                />
               </span>
             ) : null}
             {latestCallLabel ? (

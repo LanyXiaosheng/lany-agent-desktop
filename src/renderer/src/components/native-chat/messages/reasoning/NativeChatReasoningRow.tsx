@@ -61,12 +61,17 @@ export function NativeChatReasoningRow({
   )
 
   return (
-    <div data-lany-reasoning-block="true" className="min-w-0 text-sm text-chat-foreground-faint">
+    <div
+      data-lany-reasoning-block="true"
+      data-lany-reasoning-state={disclosure.open ? 'open' : 'closed'}
+      data-lany-reasoning-live={turnIsWorking ? 'true' : undefined}
+      className="min-w-0 text-sm text-chat-foreground-faint"
+    >
       <Collapsible open={disclosure.open} onOpenChange={disclosure.setOpen}>
         <CollapsibleTrigger asChild>
           <button
             type="button"
-            className="group/reasoning flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="group/reasoning flex min-h-7 w-full min-w-0 items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-left transition-colors hover:border-border/70 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none"
           >
             {headline === label ? null : <span className="sr-only">{label}: </span>}
             <NativeChatToolRunIcon iconName="brain" className="text-chat-foreground-faint" />

@@ -414,18 +414,17 @@
 /* ── 6. Obsidian Prism Reasoning / Thought Block Styling ──────────────────── */
 
 :root[data-lany-optics='prism'] [data-lany-reasoning-block='true'] {
-  border-radius: 10px;
-  background-color: var(--lany-surface-subtle);
-  padding: 4px 10px;
+  border-radius: 8px;
+  background-color: transparent;
   transition: background-color 0.14s ease;
 }
 
 :root[data-lany-optics='prism'] [data-lany-reasoning-body='true'] {
-  margin-top: 6px;
-  margin-bottom: 4px;
+  margin-top: 3px;
+  margin-bottom: 6px;
   margin-left: 7px;
-  padding-left: 12px;
-  border-left: 1.5px solid color-mix(in srgb, var(--lany-cobalt, var(--ring)) 42%, var(--border));
+  padding-left: 11px;
+  border-left: 1.5px solid color-mix(in srgb, var(--lany-cobalt, var(--ring)) 36%, var(--border));
 }
 
 /* ── 7. Focus Glow & Ambient Sidebar Seam ─────────────────────────────────── */
@@ -435,7 +434,7 @@
     button,
     a,
     [role='button'],
-    input:not(.bg-transparent),
+    input:not(.bg-transparent):not([data-slot='command-input']),
     textarea:not(.bg-transparent),
     select
   ):focus-visible {

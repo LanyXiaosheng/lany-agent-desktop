@@ -9,7 +9,7 @@ import { useScrolledUnder } from '@/lib/list-interaction/use-scrolled-under'
 /** For the list under the header: anything in it scrolled to (Tab, Back) lands below the pinned band
  *  (12 + 44 + 10 px) with 8 px of air, not under it. A margin on the list rather than the scroller's scroll-padding,
  *  which would scroll the list back to the top whenever a header control takes focus. */
-export const BOT_PANEL_STICKY_HEADER_CLEARANCE = '[&_*]:scroll-mt-[74px]'
+export const BOT_PANEL_STICKY_HEADER_CLEARANCE = '[&_*]:scroll-mt-[126px]'
 
 export function revealFocusBelowBotPanelHeader(control: HTMLElement, row = control): void {
   const header = row

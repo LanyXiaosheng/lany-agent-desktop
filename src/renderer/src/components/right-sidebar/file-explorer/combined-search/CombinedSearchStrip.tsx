@@ -25,7 +25,8 @@ export function CombinedSearchStrip({
 
   return (
     <div
-      className="px-2 pt-0.5 pb-1.5"
+      data-lany-explorer-search-shelf=""
+      className="border-b border-border/55 bg-muted/20 pl-3.5 pr-2.5 py-2"
       data-ignore-file-explorer-keys="true"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && !event.nativeEvent.isComposing) {

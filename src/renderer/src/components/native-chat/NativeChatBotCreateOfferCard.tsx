@@ -2,7 +2,7 @@
 // owner presses Create bot (or creates it from Edit); the card then reads Created, from the bots there are.
 import { Suspense, useRef } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
-import { ArrowUpRight, ChevronRight, Pencil } from 'lucide-react'
+import { ArrowUpRight, ChevronRight, Pencil, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -10,15 +10,14 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useBots, useCardBot } from '@/lib/bot-catalog'
 import { useSharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { cn } from '@/lib/class-names'
-import { BotAvatar, BotAvatarTile } from '../bots/BotAvatar'
-import { BOT_MASCOT_URLS } from '../bots/bot-mascots'
+import { BotAvatar } from '../bots/BotAvatar'
+import { LanySigilAvatar } from '../bots/LanySigilAvatar'
 import { botErrorMessage } from '../bots/bot-presentation'
 import { useBotOfferCard } from '../bots/use-bot-offer-card'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { NativeChatBotOfferHost } from './NativeChatBotOfferHost'
 import { isBotMascotId } from '../../../../shared/bot-avatar'
-import { botInitial } from '../../../../shared/bots/bot-avatar-fallback'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { AgentIcon } from '../agent/icons/AgentIcon'
 import { StateIndicatorTooltip } from '../agent/status/StateIndicatorTooltip'
@@ -49,11 +48,7 @@ import {
 import { botTemplateText } from '../../../../shared/bots/bot-template-text'
 import { botCreateOfferSay } from './bot-create-offer-copy'
 import { sayNativeChatSessionOptionTranslated } from './session/options/controls/native-chat-session-option-labels-text'
-import {
-  NativeChatCardActions,
-  NativeChatCardFrame,
-  NativeChatCardStatus
-} from './NativeChatCardFrame'
+import { NativeChatCardFrame, NativeChatCardStatus } from './NativeChatCardFrame'
 import { NativeChatCardFact } from './NativeChatAutomationCardDetails'
 import { NativeChatOfferActions, useNativeChatOffer } from './NativeChatOfferActions'
 import { NativeChatExpandable } from './messages/disclosure/NativeChatExpandable'
@@ -74,17 +69,23 @@ function useTakenOver(bot: Bot | undefined, worktrees: BotProposal['worktrees'])
   )
 }
 
-/** A proposed bot's picture: its mascot, else its initial. Also drawn on Bot templates' suggestions. */
+const OFFER_PRIMARY_BTN =
+  'h-7 rounded-[8px] border border-[var(--lany-inline-cta-border)] bg-[var(--lany-inline-cta-bg)] px-2.5 text-xs font-medium text-[var(--lany-inline-cta-fg)] shadow-[var(--lany-inline-cta-shadow)] transition-[background-color,border-color,transform] duration-150 hover:border-[var(--lany-inline-cta-border-hover)] hover:bg-[var(--lany-inline-cta-bg-hover)] active:scale-[0.98]'
+const OFFER_SECONDARY_BTN =
+  'h-7 rounded-[8px] border-border/80 bg-background px-2.5 text-xs font-medium shadow-none transition-[background-color,transform] duration-150 hover:bg-accent active:scale-[0.98]'
+const OFFER_META_PILL =
+  'inline-flex min-w-0 items-center gap-1 rounded-full bg-[var(--lany-surface-subtle,var(--muted))] px-2 py-0.5 text-2xs font-medium text-muted-foreground'
+
+/** A proposed bot's picture: its borderless living pixel companion. Also drawn on Bot templates' suggestions. */
 export function ProposalAvatar({
   proposal,
-  className = 'mt-0.5 size-8 rounded-lg'
+  className = 'mt-0.5 size-10'
 }: {
   proposal: BotProposal
   className?: string
 }): React.JSX.Element {
-  const src =
-    proposal.mascot && isBotMascotId(proposal.mascot) ? BOT_MASCOT_URLS[proposal.mascot] : null
-  return <BotAvatarTile src={src} fallback={botInitial(proposal.name)} className={className} />
+  const mascotId = proposal.mascot && isBotMascotId(proposal.mascot) ? proposal.mascot : null
+  return <LanySigilAvatar mascotId={mascotId} seed={proposal.name} className={className} />
 }
 
 type OfferCardProps = {
@@ -188,36 +189,89 @@ function OfferCard({
       }}
     >
       <NativeChatCardFrame
+        className={cn(
+          'overflow-hidden rounded-[15px] border-border/80 bg-background/95 shadow-[0_2px_10px_-4px_rgb(15_23_42/0.06)] transition-[border-color,box-shadow] duration-150 hover:border-border dark:bg-card/85',
+          view.line.kind === 'created' &&
+            'border-border/65 bg-muted/35 shadow-none dark:border-white/[0.07] dark:bg-card/55'
+        )}
+        bodyClassName="gap-3 px-3.5 py-3"
         avatar={
           created ? (
-            <BotAvatar bot={created} className="mt-0.5 size-8 rounded-lg" />
+            <BotAvatar bot={created} className="mt-0.5 size-9 rounded-[10px]" />
           ) : (
-            <ProposalAvatar proposal={proposal} />
+            <ProposalAvatar proposal={proposal} className="mt-0.5 size-9 rounded-[10px]" />
           )
         }
-        heading={t('components.native-chat.botCreateOffer.heading', 'New bot')}
         trailing={
-          !teammate && !card.checkCreation && view.open?.actions === 'editAndCreate' ? (
-            <Tooltip>
-              <span className="-my-1 flex opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 [@media(hover:none)]:opacity-100">
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost-muted"
-                    size="icon-xs"
-                    aria-label={editLabel}
-                    disabled={creating}
-                    onClick={card.edit}
-                  >
-                    <Pencil aria-hidden />
-                  </Button>
-                </TooltipTrigger>
-              </span>
-              <TooltipContent side="top" sideOffset={4}>
-                {editLabel}
-              </TooltipContent>
-            </Tooltip>
-          ) : null
+          <div className="flex shrink-0 items-center gap-1.5">
+            {!teammate && !card.checkCreation && view.open?.actions === 'editAndCreate' ? (
+              <Tooltip>
+                <span className="flex opacity-0 transition-opacity duration-150 group-hover/card:opacity-100 group-focus-within/card:opacity-100 [@media(hover:none)]:opacity-100">
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost-muted"
+                      size="icon-xs"
+                      aria-label={editLabel}
+                      disabled={creating}
+                      onClick={card.edit}
+                    >
+                      <Pencil aria-hidden />
+                    </Button>
+                  </TooltipTrigger>
+                </span>
+                <TooltipContent side="top" sideOffset={4}>
+                  {editLabel}
+                </TooltipContent>
+              </Tooltip>
+            ) : null}
+            {teammate ||
+            (view.line.kind === 'deleted' && !card.checkCreation) ? null : card.checkCreation ? (
+              <Button
+                type="button"
+                size="sm"
+                className="h-7 rounded-full px-3 text-xs font-medium"
+                disabled={creating || Boolean(card.blockedHint)}
+                onClick={card.checkCreation}
+              >
+                {t('components.native-chat.botCreateOffer.recover', 'Check creation')}
+              </Button>
+            ) : view.line.kind === 'created' ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className={OFFER_SECONDARY_BTN}
+                aria-label={say('openBot', { name: view.title })}
+                disabled={!card.canOpen}
+                onClick={card.openCreated}
+              >
+                <ArrowUpRight className="size-3.5" aria-hidden />
+                {say('open')}
+              </Button>
+            ) : view.open?.actions === 'rename' ? (
+              <Button
+                type="button"
+                size="sm"
+                className={OFFER_PRIMARY_BTN}
+                disabled={creating}
+                onClick={card.edit}
+              >
+                {say('rename')}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                className={OFFER_PRIMARY_BTN}
+                disabled={createDisabled}
+                onClick={create}
+              >
+                <Plus className="size-3.5" aria-hidden />
+                {say('create')}
+              </Button>
+            )}
+          </div>
         }
         status={
           view.line.kind === 'purpose' ? null : (
@@ -228,97 +282,47 @@ function OfferCard({
         }
         label={view.title}
         title={
-          card.canOpen ? (
-            <button
-              type="button"
-              className="min-w-0 rounded-sm text-left [overflow-wrap:anywhere] hover:underline focus-visible:outline-none"
-              onClick={card.openCreated}
-            >
-              {view.title}
-            </button>
-          ) : (
-            view.title
-          )
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {card.canOpen ? (
+              <button
+                type="button"
+                className="min-w-0 rounded-sm text-left text-sm leading-5 font-semibold tracking-[-0.015em] text-foreground [overflow-wrap:anywhere] hover:underline focus-visible:outline-none"
+                onClick={card.openCreated}
+              >
+                {view.title}
+              </button>
+            ) : (
+              <span className="text-sm leading-5 font-semibold tracking-[-0.015em] text-foreground">
+                {view.title}
+              </span>
+            )}
+            {agent ? (
+              <StateIndicatorTooltip label={agent.label}>
+                <span role="img" aria-label={agent.label} className={OFFER_META_PILL}>
+                  <span className="flex shrink-0" aria-hidden>
+                    <AgentIcon agent={agent.agent} size={11} />
+                  </span>
+                  <span className="[overflow-wrap:anywhere]">{agent.text}</span>
+                </span>
+              </StateIndicatorTooltip>
+            ) : null}
+            {host ? (
+              <span className={cn(OFFER_META_PILL, 'font-normal')}>
+                <NativeChatBotOfferHost host={host} problem={card.blockedHint} />
+              </span>
+            ) : null}
+          </div>
         }
         footer={
-          teammate ? (
-            view.open === null || answering.dismissed ? undefined : (
-              <NativeChatOfferActions offer={answering} />
-            )
-          ) : view.line.kind === 'deleted' && !card.checkCreation ? undefined : (
-            <NativeChatCardActions stretchOnNarrow={false}>
-              {card.checkCreation ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={creating || Boolean(card.blockedHint)}
-                  onClick={card.checkCreation}
-                >
-                  {t('components.native-chat.botCreateOffer.recover', 'Check creation')}
-                </Button>
-              ) : view.line.kind === 'created' ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-label={say('openBot', { name: view.title })}
-                  disabled={!card.canOpen}
-                  onClick={card.openCreated}
-                >
-                  <ArrowUpRight aria-hidden />
-                  {say('open')}
-                </Button>
-              ) : view.open?.actions === 'rename' ? (
-                <Button type="button" size="sm" disabled={creating} onClick={card.edit}>
-                  {say('rename')}
-                </Button>
-              ) : (
-                <Button type="button" size="sm" disabled={createDisabled} onClick={create}>
-                  {say('create')}
-                </Button>
-              )}
-            </NativeChatCardActions>
-          )
+          teammate && view.open !== null && !answering.dismissed ? (
+            <NativeChatOfferActions offer={answering} />
+          ) : undefined
         }
       >
-        {host || agent ? (
-          <div className="mb-1 overflow-hidden text-xs text-muted-foreground">
-            {/* Clip the separator of whichever group starts a line. */}
-            <div className="-ml-3.5 flex flex-wrap items-baseline *:flex *:min-w-0 *:max-w-full">
-              {host ? (
-                <span>
-                  <span className="w-3.5 shrink-0 text-center" aria-hidden>
-                    ·
-                  </span>
-                  <NativeChatBotOfferHost host={host} problem={card.blockedHint} />
-                </span>
-              ) : null}
-              {agent ? (
-                <span>
-                  <span className="w-3.5 shrink-0 text-center" aria-hidden>
-                    ·
-                  </span>
-                  <StateIndicatorTooltip label={agent.label}>
-                    <span
-                      role="img"
-                      aria-label={agent.label}
-                      className="inline-flex min-w-0 items-center gap-1"
-                    >
-                      <span className="flex shrink-0" aria-hidden>
-                        <AgentIcon agent={agent.agent} size={12} />
-                      </span>
-                      <span className="[overflow-wrap:anywhere]">{agent.text}</span>
-                    </span>
-                  </StateIndicatorTooltip>
-                </span>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
-        <div className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+        <div className="mt-1.5 min-w-0 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
           <p className={hasDetails && !open ? 'line-clamp-2' : undefined}>{view.purpose}</p>
-          {view.takeover ? <p>{view.takeover}</p> : null}
-          {view.open?.note ? <p>{view.open.note}</p> : null}
+          {view.takeover ? <p className="mt-1">{view.takeover}</p> : null}
+          {view.open?.note ? <p className="mt-1">{view.open.note}</p> : null}
         </div>
         {hasDetails ? (
           <Button

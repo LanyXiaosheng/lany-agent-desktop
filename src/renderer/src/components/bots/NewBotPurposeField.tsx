@@ -29,7 +29,10 @@ export function NewBotPurposeField({
   return (
     <div>
       {/* The field's frame holds the padding, so the scrolling text shows whole lines. */}
-      <div className="rounded-[10px] border border-transparent bg-muted/50 px-3 py-2 transition-[color,background-color,border-color] hover:bg-muted/70 focus-within:border-foreground/15 focus-within:bg-background has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20 dark:bg-muted/35 dark:hover:bg-muted/50 dark:focus-within:bg-background dark:has-aria-invalid:ring-destructive/40">
+      <div
+        data-lany-bot-purpose=""
+        className="rounded-[10px] border border-border/70 bg-muted/40 px-3 py-2.5 transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-muted/55 focus-within:border-[color-mix(in_srgb,var(--lany-cobalt,var(--ring))_42%,transparent)] focus-within:bg-background focus-within:shadow-[0_0_0_2.5px_var(--lany-cobalt-soft)] has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20 dark:bg-muted/30 dark:hover:bg-muted/45 dark:focus-within:bg-background dark:has-aria-invalid:ring-destructive/40"
+      >
         <ImeTextarea
           className={cn(
             'block w-full resize-none border-0 bg-transparent p-0 text-sm leading-5 outline-none scrollbar-sleek placeholder:text-muted-foreground',

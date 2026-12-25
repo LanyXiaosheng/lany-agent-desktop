@@ -1,6 +1,8 @@
 import { Check } from 'lucide-react'
 import { CommandItem } from '@/components/ui/command'
 import { useTranslate } from '@/i18n/use-translate'
+import { useLanyPreferences } from '@/lib/lany-preferences'
+import { cleanModelDisplayLabel } from '@/lib/lany-model-label'
 
 /**
  * One model row in the agent picker, for every agent: the live chat's own list and every other
@@ -26,10 +28,13 @@ export function AgentPickerModelRow({
   onSelect: () => void
 }) {
   const t = useTranslate()
+  const { cleanMode } = useLanyPreferences()
+  const shownLabel = cleanMode ? cleanModelDisplayLabel(label) : label
+  const fullTitle = detail ? `${label} ${detail}` : shownLabel !== label ? label : undefined
   return (
     <CommandItem
       value={value}
-      keywords={detail ? [label, detail] : [label]}
+      keywords={detail ? [label, shownLabel, detail] : [label, shownLabel]}
       selection="palette"
       disabled={disabled}
       data-current={current}
@@ -38,11 +43,8 @@ export function AgentPickerModelRow({
       // Keep focus in search; a pick that leaves the picker open keeps typing and Shift+Tab working.
       onMouseDown={(event) => event.preventDefault()}
     >
-      <span
-        className="flex min-w-0 flex-1 items-baseline gap-2"
-        title={detail ? `${label} ${detail}` : undefined}
-      >
-        <span className="min-w-0 truncate">{label}</span>
+      <span className="flex min-w-0 flex-1 items-baseline gap-2" title={fullTitle}>
+        <span className="min-w-0 truncate">{shownLabel}</span>
         {/* The name gives way first, so long shared names keep their providers apart. */}
         {detail ? (
           <span className="min-w-0 shrink-[0.2] truncate text-xs text-muted-foreground">
@@ -60,7 +62,9 @@ export function AgentPickerModelRow({
       ) : null}
       {/* Reserve the check slot so selecting a model cannot rewrap its label. */}
       <span className="flex size-3.5 shrink-0 items-center justify-center">
-        {current ? <Check className="size-3.5 text-muted-foreground" /> : null}
+        {current ? (
+          <Check className="size-3.5 text-(--lany-cobalt,var(--muted-foreground))" />
+        ) : null}
       </span>
     </CommandItem>
   )

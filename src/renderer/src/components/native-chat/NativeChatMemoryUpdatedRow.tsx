@@ -52,30 +52,32 @@ export function NativeChatMemoryUpdatedRow({
   const t = useTranslate()
   const summary = botMemoryUpdatedSummary(note, t)
   return (
-    <NativeChatEventRow
-      icon={<Brain aria-hidden className="size-3.5" />}
-      label={summary}
-      clampDetails={false}
-      hoverFill={false}
-      details={
-        <div className="space-y-2">
-          {botMemoryUpdatedRows(note).map((row) => (
-            <ReceiptRow key={`${row.change}:${row.key}`} row={row} />
-          ))}
-          {note.otherChanges > 0 ? (
-            <p>{t('components.native-chat.memoryUpdated.indexChanged', COPY.indexChanged)}</p>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => openBotSettings(note.botId, 'memory')}
-            className="rounded-md text-xs text-chat-foreground-faint underline underline-offset-2 hover:text-chat-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {t('components.native-chat.memoryUpdated.openMemory', COPY.openMemory)}
-          </button>
-        </div>
-      }
-    >
-      {summary}
-    </NativeChatEventRow>
+    <div data-lany-living-stamp="memory">
+      <NativeChatEventRow
+        icon={<Brain aria-hidden className="size-3.5" />}
+        label={summary}
+        clampDetails={false}
+        hoverFill={false}
+        details={
+          <div className="space-y-2">
+            {botMemoryUpdatedRows(note).map((row) => (
+              <ReceiptRow key={`${row.change}:${row.key}`} row={row} />
+            ))}
+            {note.otherChanges > 0 ? (
+              <p>{t('components.native-chat.memoryUpdated.indexChanged', COPY.indexChanged)}</p>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => openBotSettings(note.botId, 'memory')}
+              className="rounded-md text-xs text-chat-foreground-faint underline underline-offset-2 hover:text-chat-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t('components.native-chat.memoryUpdated.openMemory', COPY.openMemory)}
+            </button>
+          </div>
+        }
+      >
+        {summary}
+      </NativeChatEventRow>
+    </div>
   )
 }

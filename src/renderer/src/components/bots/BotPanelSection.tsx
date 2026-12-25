@@ -108,7 +108,11 @@ export function BotPanelSection({
   const bodyId = useId()
   const open = fold?.open ?? true
   return (
-    <section ref={ref} className={cn('flex flex-col gap-0.5', className)}>
+    <section
+      ref={ref}
+      data-lany-bot-panel-section="true"
+      className={cn('flex flex-col gap-0.5', className)}
+    >
       <BotPanelSectionHeader
         title={title}
         fold={fold}

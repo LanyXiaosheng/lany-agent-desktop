@@ -13,7 +13,7 @@ export function BotCreateButton({
   busy?: boolean
 }): React.JSX.Element {
   return (
-    <Button size="sm" {...props}>
+    <Button size="sm" data-lany-create-cta="true" {...props}>
       {busy ? <LoaderCircle className="size-4 animate-spin" /> : null}
       {/* Caption-sized like Create worktree's label; Button owns its own type size. */}
       <span className="text-xs">{children}</span>

@@ -1,8 +1,9 @@
 // A bot page's Chats tab: search (with a person filter on a shared bot) on top, then every chat as one folded row, its workers behind a chevron.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostDown, useBotHostOffline } from '@/lib/bot-host-views'
 import { callBotRpc } from '@/lib/bot-hosts'
@@ -37,6 +38,8 @@ import { useBotPictureSetting } from '../settings/bots/use-bot-picture-setting'
 import { BotChatsSkeleton } from './BotChatsSkeleton'
 import { BotChatsPersonFilter } from './BotChatsPersonFilter'
 import { botPersonPickName, useBotPeoplePick } from './BotPersonPickItems'
+import { useBotNewChatLaunch } from './use-bot-new-chat-launch'
+import { useBotHomeFrontTab } from './use-bot-sidebar-older-chats'
 import {
   botChatPickParam,
   botPersonPick,
@@ -87,6 +90,9 @@ export function BotChatsTab({
 }): React.JSX.Element {
   const t = useTranslate()
   const tree = useBotOwnChatTree(bot)
+  const front = useBotHomeFrontTab(bot.folderWorkspaceId)
+  const { startSideChat } = useBotNewChatLaunch(bot, workspaceId)
+  const newChatLabel = t('lany.botChats.newBranch', '新建分支对话')
   // Its server is down: the last read shows with its actions off until it's back.
   const offline = useBotHostOffline(bot.hostId)
   const connecting = useBotHostDown(bot.hostId) === 'connecting'
@@ -167,12 +173,13 @@ export function BotChatsTab({
     <BotUsageLimitStopsContext.Provider value={stopIndex}>
       <div
         tabIndex={-1}
-        className="@container scrollbar-sleek flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pt-2.5 pb-3 outline-none"
+        data-lany-bot-panel-body="chats"
+        className="@container scrollbar-sleek flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 pt-2.5 pb-3 outline-none"
       >
         {/* Outside the fieldset, so its settings open offline too and say what's unavailable. */}
         {offline ? <OfflineHeader bot={bot} /> : null}
-        <div className="relative px-0.5 pb-2">
-          <div className="relative min-w-0">
+        <div className="flex items-center gap-1.5 px-0.5 pb-2">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
@@ -195,6 +202,24 @@ export function BotChatsTab({
               />
             ) : null}
           </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                className="size-7 shrink-0 rounded-[8px] border-border/80 bg-card/80 text-muted-foreground transition-[background-color,color,transform] duration-150 hover:bg-accent hover:text-foreground active:scale-[0.96]"
+                aria-label={newChatLabel}
+                disabled={offline}
+                onClick={() => startSideChat(bot.agent)}
+              >
+                <Plus className="size-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={4}>
+              {newChatLabel}
+            </TooltipContent>
+          </Tooltip>
         </div>
         <fieldset disabled={offline} className="contents">
           {chats.length === 0 && tree.state !== 'ready' ? (
@@ -221,6 +246,7 @@ export function BotChatsTab({
               bot={bot}
               workspaceId={workspaceId}
               chat={chat}
+              active={front?.entityId === chat.chatId}
               hidePerson={!entries || pick.kind !== 'everyone'}
               unfolded={searching ? null : unfolded.has(chat.chatId)}
               onFold={(open) => fold(chat.chatId, open)}

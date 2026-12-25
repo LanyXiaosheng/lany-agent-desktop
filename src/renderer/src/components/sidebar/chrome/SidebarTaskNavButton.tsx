@@ -12,7 +12,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { PER_REPO_FETCH_LIMIT } from '../../../../../shared/work-items/work-item-pagination'
 import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
 import { cn } from '@/lib/class-names'
-import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
@@ -182,16 +181,10 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
               'flex h-[32px] w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] font-medium tracking-tight transition-colors',
               tasksActive
                 ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                : 'text-worktree-sidebar-foreground/65 group-hover:bg-worktree-sidebar-foreground/[0.05] group-hover:text-worktree-sidebar-foreground'
+                : 'text-worktree-sidebar-foreground group-hover:bg-worktree-sidebar-foreground/[0.05]'
             )}
           >
-            <List
-              className={cn(
-                'size-[15px] shrink-0',
-                !tasksActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
-              )}
-              strokeWidth={tasksActive ? 2 : 1.7}
-            />
+            <List className="size-[15px] shrink-0" strokeWidth={tasksActive ? 2 : 1.7} />
             <span className="flex-1">
               {t('auto.components.sidebar.SidebarNav.fee535205b', 'Tasks')}
             </span>

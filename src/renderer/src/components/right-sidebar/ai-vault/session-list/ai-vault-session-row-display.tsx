@@ -24,6 +24,7 @@ import { aiVaultSessionMessageCountKnown } from '../../../../../../shared/ai-vau
 import { sessionModelLabel } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-display'
 import './ai-vault-session-filters'
 import { agentLabel } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
+import { cleanModelDisplayLabel } from '@/lib/lany-model-label'
 import './ai-vault-session-worktree'
 import {
   aiVaultWorktreeStatusLabel,
@@ -128,7 +129,7 @@ export function SessionMetadata({
           <>
             <span className="shrink-0 text-muted-foreground/55">·</span>
             <span className="min-w-0 truncate" title={modelLabel}>
-              {modelLabel}
+              {cleanModelDisplayLabel(modelLabel)}
             </span>
           </>
         ) : null}

@@ -59,7 +59,7 @@ function Crumb({
       ? t('bots.settingsView.backToItems', 'Back to Home')
       : t('bots.settingsView.backToBots', 'Back to Bots')
   const sep = (
-    <span aria-hidden className="shrink-0 text-muted-foreground">
+    <span aria-hidden className="shrink-0 text-muted-foreground/45">
       /
     </span>
   )
@@ -77,11 +77,12 @@ function Crumb({
           <Button
             variant="ghost"
             size="icon-sm"
+            className="size-7 rounded-[7px] text-muted-foreground hover:text-foreground"
             aria-label={back}
             title={back}
             onClick={() => go(page ? 'root' : 'exit')}
           >
-            <ChevronLeft />
+            <ChevronLeft className="size-4" />
           </Button>
         ) : null}
         <BreadcrumbButton onClick={() => go('exit')}>{bot.name}</BreadcrumbButton>

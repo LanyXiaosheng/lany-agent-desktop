@@ -20,6 +20,7 @@ export function NewBotTopBand({ band }: { band: string | null }): React.JSX.Elem
   return (
     <div
       aria-hidden
+      data-lany-new-bot-band=""
       style={style}
       className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[84px] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--new-bot-band)_46%,transparent),transparent)] dark:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--new-bot-band)_26%,transparent),transparent)]"
     />
@@ -42,7 +43,10 @@ export function NewBotDialogFooter({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <DialogFooter className="mt-0 shrink-0">
+    <DialogFooter
+      data-lany-bot-dialog-footer=""
+      className="mt-0 shrink-0 border-t border-border/65 pt-3"
+    >
       {onTemplate ? (
         <Button type="button" variant="ghost" size="sm" disabled={creating} onClick={onTemplate}>
           <LayoutTemplate aria-hidden />

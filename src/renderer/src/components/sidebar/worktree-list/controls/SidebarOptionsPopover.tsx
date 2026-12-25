@@ -21,6 +21,7 @@ export type SidebarOptionsHint = {
 export function SidebarOptionsPopover({
   ariaLabel,
   tooltip,
+  hasActiveFilters = false,
   preserveWorkspaceBoardOpen = false,
   onMenuOpenChange,
   hint,
@@ -28,6 +29,7 @@ export function SidebarOptionsPopover({
 }: {
   ariaLabel: string
   tooltip: string
+  hasActiveFilters?: boolean
   preserveWorkspaceBoardOpen?: boolean
   onMenuOpenChange?: (open: boolean) => void
   hint?: SidebarOptionsHint
@@ -66,10 +68,17 @@ export function SidebarOptionsPopover({
                   variant="ghost-muted"
                   size="icon-xs"
                   type="button"
+                  className="relative"
                   aria-label={ariaLabel}
                   data-workspace-board-preserve-open={preserveOpen}
                 >
                   <SlidersHorizontal className="size-3.5" strokeWidth={2.25} />
+                  {hasActiveFilters ? (
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-[var(--lany-cobalt,#2563eb)] ring-1 ring-worktree-sidebar"
+                    />
+                  ) : null}
                 </Button>
               </PopoverAnchor>
             </DropdownMenuTrigger>
@@ -83,7 +92,7 @@ export function SidebarOptionsPopover({
             side="right"
             align="start"
             sideOffset={8}
-            className="w-72 pb-2"
+            className="w-64 pb-1.5"
             data-workspace-board-preserve-open={preserveOpen}
           >
             {children}

@@ -227,7 +227,7 @@ export function BotProjectPicker({
             <button
               type="button"
               disabled={disabled}
-              className="inline-flex h-7 items-center gap-1.5 rounded-full border border-dashed border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-solid hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border border-border/75 bg-muted/35 px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,border-color,color] duration-150 hover:border-border hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
             >
               <Plus className="size-3.5" />
               <span>{t('bots.new.linkProject', 'Link to a project')}</span>

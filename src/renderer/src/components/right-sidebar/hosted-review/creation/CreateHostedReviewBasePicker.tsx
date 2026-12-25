@@ -210,6 +210,7 @@ export function CreateHostedReviewBasePicker({
         <div
           id={resultsId}
           role="listbox"
+          data-lany-floating-menu="true"
           className="max-h-40 overflow-auto rounded-md border border-input bg-popover p-1 shadow-xs scrollbar-sleek"
         >
           {baseResults.map((ref, index) => {

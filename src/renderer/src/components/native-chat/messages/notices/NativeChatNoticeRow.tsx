@@ -154,14 +154,16 @@ export function NativeChatNoticeRow({
     const { botId, changed } = block.botContext
     const text = changed.map((change) => BOT_CONTEXT_WORDS[change]()).join(' · ')
     return (
-      <NativeChatEventRow
-        icon={<Notebook aria-hidden className="size-3.5" />}
-        label={text}
-        timestamp={timestamp}
-        onOpen={() => openBotSettings(botId, changed.length === 1 ? changed[0] : undefined)}
-      >
-        {text}
-      </NativeChatEventRow>
+      <div data-lany-living-stamp="soul">
+        <NativeChatEventRow
+          icon={<Notebook aria-hidden className="size-3.5" />}
+          label={text}
+          timestamp={timestamp}
+          onOpen={() => openBotSettings(botId, changed.length === 1 ? changed[0] : undefined)}
+        >
+          {text}
+        </NativeChatEventRow>
+      </div>
     )
   }
   if (look.kind === 'host-status') {

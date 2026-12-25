@@ -148,7 +148,7 @@ const SidebarNav = React.memo(function SidebarNav({
 
   return (
     <div
-      className="flex flex-col gap-0.5 px-2 pt-1.5 pb-1.5"
+      className={cn('flex flex-col gap-0.5 px-2 pt-1.5', cleanMode ? 'pb-0' : 'pb-1.5')}
       data-contextual-tour-target="sidebar-navigation"
     >
       {cleanMode ? (
@@ -207,16 +207,10 @@ const SidebarNav = React.memo(function SidebarNav({
                     'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
                     artifactsActive
                       ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                      : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
+                      : 'text-worktree-sidebar-foreground hover:bg-worktree-sidebar-foreground/[0.05]'
                   )}
                 >
-                  <Files
-                    className={cn(
-                      'size-4 shrink-0',
-                      !artifactsActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
-                    )}
-                    strokeWidth={artifactsActive ? 2.25 : 1.75}
-                  />
+                  <Files className="size-4 shrink-0" strokeWidth={artifactsActive ? 2.25 : 1.75} />
                   <span className="flex-1">
                     {t('auto.components.sidebar.SidebarNav.artifacts', 'Artifacts')}
                   </span>
@@ -236,15 +230,12 @@ const SidebarNav = React.memo(function SidebarNav({
                     'flex h-[32px] w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] font-medium tracking-tight transition-colors',
                     skillsActive
                       ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                      : 'text-worktree-sidebar-foreground/65 hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground'
+                      : 'text-worktree-sidebar-foreground hover:bg-worktree-sidebar-foreground/[0.05]'
                   )}
                 >
                   {cleanMode ? (
                     <LayoutGrid
-                      className={cn(
-                        'size-[15px] shrink-0',
-                        !skillsActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
-                      )}
+                      className="size-[15px] shrink-0"
                       strokeWidth={skillsActive ? 2 : 1.7}
                     />
                   ) : (
@@ -275,15 +266,12 @@ const SidebarNav = React.memo(function SidebarNav({
                     'flex h-[32px] w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] font-medium tracking-tight transition-colors',
                     automationsActive
                       ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                      : 'text-worktree-sidebar-foreground/65 hover:bg-worktree-sidebar-foreground/[0.05] hover:text-worktree-sidebar-foreground'
+                      : 'text-worktree-sidebar-foreground hover:bg-worktree-sidebar-foreground/[0.05]'
                   )}
                 >
                   {cleanMode ? (
                     <Zap
-                      className={cn(
-                        'size-[15px] shrink-0',
-                        !automationsActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
-                      )}
+                      className="size-[15px] shrink-0"
                       strokeWidth={automationsActive ? 2 : 1.7}
                     />
                   ) : (

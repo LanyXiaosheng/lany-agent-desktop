@@ -61,8 +61,9 @@ export function NewWorkspaceComposerFooter({
       ) : null}
 
       <div
+        data-lany-composer-footer=""
         className={cn(
-          'flex items-center gap-3',
+          'flex items-center gap-3 border-t border-border/65 pt-3',
           showCreateMultiple ? 'justify-between' : 'justify-end'
         )}
       >
@@ -84,6 +85,7 @@ export function NewWorkspaceComposerFooter({
           onClick={() => void onCreate()}
           disabled={createDisabled}
           size="sm"
+          data-lany-create-cta="true"
           className="text-xs"
           // Why: the title already says what is created; the button keeps the full name for AT.
           aria-label={primaryActionLabel}

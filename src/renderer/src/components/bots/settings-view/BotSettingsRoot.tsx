@@ -291,7 +291,10 @@ export function BotSettingsRoot({
   return (
     <>
       {sharingCopy ? <BotShareFlow bot={bot} onClose={() => setSharingCopy(false)} /> : null}
-      <div className="rounded-[10px] bg-foreground/[0.035] p-3">
+      <div
+        data-lany-bot-settings-hero=""
+        className="rounded-[12px] border border-border/80 bg-card/85 p-3"
+      >
         <div className="flex min-w-0 items-center gap-2.5">
           <fieldset disabled={controlsOff} className="contents">
             <BotPictureButton
@@ -302,13 +305,18 @@ export function BotSettingsRoot({
             />
           </fieldset>
           <div className="min-w-0 flex-1">
-            <fieldset disabled={controlsOff} className="contents">
-              <BotNameInlineEdit
-                bot={bot}
-                update={update}
-                className="text-sm font-semibold leading-5"
-              />
-            </fieldset>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <fieldset disabled={controlsOff} className="contents">
+                <BotNameInlineEdit
+                  bot={bot}
+                  update={update}
+                  className="text-sm font-semibold leading-5"
+                />
+              </fieldset>
+              <span className="shrink-0 rounded-[5px] bg-muted/75 px-1.5 py-[1px] text-[10.5px] font-medium leading-[15px] text-muted-foreground">
+                {botAgentLabel(bot.agent)}
+              </span>
+            </div>
             <BotSharedFromLine bot={bot} />
           </div>
           <div data-slot="bot-settings-actions" className="flex shrink-0 items-center gap-0.5">
@@ -333,6 +341,8 @@ export function BotSettingsRoot({
           </div>
         </div>
       </div>
+      {home ? <SoulAndMemoryGroup home={home} open={open} /> : null}
+      <BotProjectBindingGroup bot={bot} update={update} />
       <SettingsInsetGroup title={t('settings.bots.agent', 'Agent')}>
         <SettingsInsetRow
           icon={<BotIcon />}
@@ -367,10 +377,8 @@ export function BotSettingsRoot({
           }
         />
       </SettingsInsetGroup>
-      <BotProjectBindingGroup bot={bot} update={update} />
       {tidyUpSupported(bot.agent) ? <ScheduleGroup bot={bot} update={update} open={open} /> : null}
       <BotItemsSettingsGroup bot={bot} update={update} />
-      {home ? <SoulAndMemoryGroup home={home} open={open} /> : null}
       <AccessGroup bot={bot} open={open} />
       <BotSharingGroup bot={bot} open={open} />
       <NotificationsGroup bot={bot} update={update} />

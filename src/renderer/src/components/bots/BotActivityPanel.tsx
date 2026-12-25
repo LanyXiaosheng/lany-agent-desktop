@@ -16,6 +16,7 @@ import { useBotNeedsYouCount, useBotNow } from './use-bot-now'
 import { updateBotReporting } from './bot-update-reporting'
 import { useBotPictureSetting } from '../settings/bots/use-bot-picture-setting'
 import { BotPanelHeader } from './BotPanelHeader'
+import { BotPanelQuickBar } from './BotPanelQuickBar'
 import { BotProjectContextChip } from './BotProjectContextChip'
 import { BOT_PANEL_STICKY_HEADER_CLEARANCE, BotPanelStickyHeader } from './BotPanelStickyHeader'
 import {
@@ -293,6 +294,7 @@ function BotActivityTab({
               />
             ) : null
           }
+          footer={<BotPanelQuickBar bot={bot} readOnly={readOnly} />}
         />
       </BotPanelStickyHeader>
       {/* Items act for a teammate as for the owner; only the agent's settings stay the owner's. */}
@@ -301,7 +303,7 @@ function BotActivityTab({
           role="tablist"
           aria-label="智能体面板视图"
           data-lany-bot-inspector-tabs=""
-          className="flex items-center gap-0.5 self-start rounded-lg border border-border/70 bg-muted/40 p-0.5 text-[12px]"
+          className="flex items-center gap-4 border-b border-border px-1 text-[12.5px]"
         >
           {(
             [
@@ -322,10 +324,10 @@ function BotActivityTab({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setInspectorSection(tab.id)}
-                className={`flex h-6 items-center gap-1.5 rounded-md px-2.5 font-medium transition-colors ${
+                className={`relative flex h-8 cursor-pointer items-center gap-1.5 pb-1 transition-colors ${
                   active
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground/85'
+                    ? "font-semibold text-foreground after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-[1.5px] after:rounded-full after:bg-foreground after:content-['']"
+                    : 'font-medium text-muted-foreground hover:text-foreground/85'
                 }`}
               >
                 <span>{tab.label}</span>

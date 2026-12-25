@@ -149,7 +149,12 @@ export function NewWorkspaceComposerProjectSection({
   )
   return (
     <fieldset disabled={disabled} className="space-y-1">
-      <div className={cn('grid gap-3', shouldShowRunTargetPicker && 'grid-cols-2')}>
+      <div
+        className={cn(
+          'grid gap-2.5',
+          shouldShowRunTargetPicker && 'grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]'
+        )}
+      >
         <div className="min-w-0 space-y-1">
           <div className="flex h-5 items-center justify-between gap-2">
             <label className="text-xs font-medium text-muted-foreground">

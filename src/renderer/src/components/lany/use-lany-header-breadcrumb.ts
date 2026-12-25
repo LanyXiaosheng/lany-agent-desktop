@@ -1,10 +1,10 @@
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotForWorkspace } from '@/components/bots/bot-workspace'
+import { useBotForWorkspace, useBotGroupForWorkspace } from '@/components/bots/bot-workspace'
 import { isBotHomeTab } from '../../../../shared/bots/bot-home-tab'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
-/** `Parent / Child` for the clean-mode header: bot name / chat title, or repo / workspace. */
+/** `Parent / Child` for the clean-mode header: bot name / chat title, group name / members, or repo / workspace. */
 export function useLanyHeaderBreadcrumb(
   worktreeId: string,
   activeTab: Tab | null | undefined,
@@ -12,6 +12,7 @@ export function useLanyHeaderBreadcrumb(
 ): { parent: string; child: string; homeTabId: string | null } {
   const t = useTranslate()
   const bot = useBotForWorkspace(worktreeId)
+  const botGroup = useBotGroupForWorkspace(bot ? null : worktreeId)
   const worktree = useAppStoreFields(['worktreesByRepo'], (state) =>
     Object.values(state.worktreesByRepo)
       .flat()
@@ -31,6 +32,20 @@ export function useLanyHeaderBreadcrumb(
       parent: bot.name,
       child: activeTab && isBotHomeTab(activeTab, bot) ? homeTitle : tabTitle || homeTitle,
       homeTabId
+    }
+  }
+  if (botGroup) {
+    const memberCount = botGroup.members.length
+    const groupMeta =
+      tabTitle && tabTitle !== botGroup.name
+        ? tabTitle
+        : memberCount > 0
+          ? t('lany.botGroup.memberCount', '{{count}} 位智能体协作', { count: memberCount })
+          : ''
+    return {
+      parent: botGroup.name,
+      child: groupMeta,
+      homeTabId: null
     }
   }
   const parent = repoName ?? worktreeName ?? 'Lany Agent'

@@ -20,7 +20,7 @@ export type AppsView<C extends string> = 'all' | 'mine' | C | 'composio' | 'cata
 type Chip<C extends string> = { value: AppsView<C>; label: string }
 
 const CHIP =
-  'inline-flex h-7.5 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-secondary px-3 text-sm font-medium whitespace-nowrap text-secondary-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[on=true]:bg-foreground data-[on=true]:text-background'
+  'inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-transparent bg-secondary/80 px-2.5 text-[12.5px] font-medium whitespace-nowrap text-secondary-foreground/85 transition-[background-color,border-color,color,transform] duration-150 outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:scale-[0.97] data-[on=true]:border-[color-mix(in_srgb,var(--lany-cobalt,#2563eb)_28%,transparent)] data-[on=true]:bg-[var(--lany-cobalt-soft,var(--accent))] data-[on=true]:text-[var(--lany-cobalt,var(--foreground))] data-[on=true]:font-semibold'
 const GAP = 6
 // The More menu's own chip id, apart from any category's (Add an MCP server has a "more" category).
 const FOLD = 'fold:more'

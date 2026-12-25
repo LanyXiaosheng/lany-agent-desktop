@@ -174,9 +174,10 @@ export function VaultSessionRow({
 
   const body = (
     <div
+      data-lany-vault-row=""
       className={cn(
-        'group/session-row flex w-full min-w-0 cursor-pointer flex-col border-b border-sidebar-border px-3 py-2 text-left transition-colors hover:bg-sidebar-accent/55',
-        !detailsExpanded && 'min-h-[98px]'
+        'group/session-row mx-1.5 my-0.5 flex min-w-0 cursor-pointer flex-col rounded-[10px] border border-transparent px-2.5 py-2.5 text-left transition-colors hover:bg-accent/60',
+        !detailsExpanded && 'min-h-[90px]'
       )}
       onClick={(event) => {
         // Ignore portaled React clicks outside the row DOM so menu actions cannot expand the row.
@@ -246,13 +247,13 @@ export function VaultSessionRow({
       </div>
       {searchHit ? <AiVaultSearchEvidence hit={searchHit} /> : null}
       {!detailsExpanded && !searchHit ? (
-        <div className="mt-0.5 min-w-0 line-clamp-2 text-[12px] leading-4 text-muted-foreground">
+        <div className="mt-1 min-w-0 line-clamp-2 text-[11.5px] leading-[1.5] text-muted-foreground/85">
           {latestTurn ? (
             <>
-              <span className="font-medium text-foreground/80">
+              <span className="font-medium text-foreground/75">
                 {conversationRoleLabel(latestTurn.role, t)}
               </span>
-              <span>: {latestTurn.text}</span>
+              <span>: {latestTurn.text.replace(/`/g, '')}</span>
             </>
           ) : (
             t(

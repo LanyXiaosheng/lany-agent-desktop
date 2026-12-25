@@ -3,6 +3,7 @@ import type { KeyboardEvent, ReactNode, Ref } from 'react'
 import { LoaderCircle, RefreshCw, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 import type {
   AiVaultAgent,
   AiVaultGroup,
@@ -75,11 +76,15 @@ export function AiVaultPanelHeader({
   onRefresh
 }: AiVaultPanelHeaderProps): React.JSX.Element {
   const t = useTranslate()
+  const { cleanMode } = useLanyPreferences()
   return (
-    <div className="shrink-0 border-b border-sidebar-border px-2.5 py-2">
+    <div
+      data-lany-vault-header=""
+      className="shrink-0 border-b border-sidebar-border/75 px-3 py-2.5"
+    >
       <div className="flex items-center gap-1.5">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-xs font-semibold text-foreground">
+          <div className="truncate text-[13px] font-semibold tracking-[-0.01em] text-foreground">
             {/* Why: below 300px the header competes with fixed controls, so compact copy prevents overlap. */}
             <span className="@max-[300px]/ai-vault:hidden">
               {t(
@@ -91,14 +96,16 @@ export function AiVaultPanelHeader({
               {t('auto.components.right.sidebar.AiVaultPanel.agents', 'Agents')}
             </span>
           </div>
-          <div className="truncate text-[11px] text-muted-foreground">
-            {searching || hasScanResult
-              ? t('sessionSearch.panel.indexedHistory', 'Indexed history')
-              : t(
-                  'auto.components.right.sidebar.AiVaultPanel.resumePastSessions',
-                  'Resume past sessions'
-                )}
-          </div>
+          {!cleanMode ? (
+            <div className="truncate text-[11px] text-muted-foreground">
+              {searching || hasScanResult
+                ? t('sessionSearch.panel.indexedHistory', 'Indexed history')
+                : t(
+                    'auto.components.right.sidebar.AiVaultPanel.resumePastSessions',
+                    'Resume past sessions'
+                  )}
+            </div>
+          ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-1 @max-[300px]/ai-vault:gap-0.5">
           <VaultHostScopeMenu
@@ -156,7 +163,7 @@ export function AiVaultPanelHeader({
         />
       </div>
 
-      <div className="mt-2 flex h-8 items-center gap-1.5 rounded-[8px] border border-transparent bg-muted/55 px-2.5 transition-[background-color,border-color] hover:bg-muted/75 focus-within:border-ring/50 focus-within:bg-background">
+      <div className="mt-2 flex h-8 items-center gap-1.5 rounded-[9px] border border-transparent bg-muted/45 px-2.5 transition-[background-color,border-color,box-shadow] duration-150 hover:bg-muted/65 focus-within:border-[color-mix(in_srgb,var(--lany-cobalt,var(--ring))_42%,transparent)] focus-within:bg-background focus-within:shadow-[0_0_0_2.5px_var(--lany-cobalt-soft)]">
         <Search className="size-3.5 shrink-0 text-muted-foreground" />
         <ImeInput
           ref={searchInputRef}

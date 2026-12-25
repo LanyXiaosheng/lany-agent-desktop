@@ -36,24 +36,21 @@ export function estimateRenderRowSize(
     return (
       HOST_HEADER_ROW_HEIGHT +
       6 +
-      (shouldUseHeaderTopSpacing({
-        rows,
-        index,
-        firstHeaderIndex
-      })
+      (shouldUseHeaderTopSpacing({ rows, index, firstHeaderIndex })
         ? SECONDARY_GROUP_HEADER_TOP_MARGIN
         : 0)
     )
   }
   if (row?.type === 'header') {
+    const collapsed =
+      index === firstHeaderIndex || (index > 0 && rows[index - 1]?.type === 'header')
+    if (collapsed) {
+      return GROUP_HEADER_ROW_HEIGHT + 6
+    }
     return (
       GROUP_HEADER_ROW_HEIGHT +
       6 +
-      (shouldUseHeaderTopSpacing({
-        rows,
-        index,
-        firstHeaderIndex
-      })
+      (shouldUseHeaderTopSpacing({ rows, index, firstHeaderIndex })
         ? SECONDARY_GROUP_HEADER_TOP_MARGIN
         : 0)
     )

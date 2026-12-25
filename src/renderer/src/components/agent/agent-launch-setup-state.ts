@@ -34,6 +34,7 @@ import {
   agentLaunchSetupCatalogState,
   agentLaunchSetupOptionRows
 } from './agent-launch-setup-option-rows'
+import { cleanModelDisplayLabel } from '@/lib/lany-model-label'
 
 /** What the setup pane shows for one agent's draft: its models, current model and option rows. */
 /** The panel's setup state, kept across renders that change none of its inputs: typing a search re-renders the panel, and a wide catalog is costly to project. */
@@ -241,7 +242,7 @@ export function agentLaunchSetupSummary(
           (choice) => choice.value === speed.currentValue && isFastServiceTier(choice)
         )
   return [
-    model,
+    model ? cleanModelDisplayLabel(model) : undefined,
     levelChoice &&
     level &&
     levelChoice.value !== 'arguments' &&

@@ -297,7 +297,18 @@ export function NativeChatResolvedView({
           ) : viewState.kind === 'error' ? (
             <NativeChatEmptyState kind="error" message={viewState.message} />
           ) : viewState.kind === 'empty' ? (
-            <NativeChatEmptyState kind="empty" agent={agent} />
+            <NativeChatEmptyState
+              kind="empty"
+              agent={agent}
+              onPickStarter={
+                composerReady
+                  ? (prompt) => {
+                      composerRef.current?.appendText(prompt, { glow: true })
+                      composerRef.current?.focus({ caretAtEnd: true, glow: true })
+                    }
+                  : undefined
+              }
+            />
           ) : (
             <NativeChatSubagentTranscripts
               find={surface.find}

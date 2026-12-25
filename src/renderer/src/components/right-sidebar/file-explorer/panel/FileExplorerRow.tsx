@@ -147,9 +147,9 @@ export function FileExplorerRow({
           data-file-explorer-row=""
           data-selected={isSelected ? 'true' : undefined}
           className={cn(
-            'flex h-[26px] w-full items-center gap-1 rounded-sm px-2 py-1 text-left text-xs transition-colors',
-            !isSelected && 'hover:bg-accent hover:text-foreground',
-            isSelected && 'text-accent-foreground',
+            'flex h-[26px] w-full items-center gap-1.5 rounded-[7px] px-2 py-1 text-left text-[12.5px] transition-colors',
+            !isSelected && 'hover:bg-accent/65 hover:text-foreground',
+            isSelected && 'text-foreground font-medium',
             isFlashing && 'bg-amber-400/20 ring-1 ring-inset ring-amber-400/70'
           )}
           style={{ paddingLeft: `${(node.depth - displayDepthOffset) * 16 + 8}px` }}
@@ -208,14 +208,14 @@ export function FileExplorerRow({
                 )}
               />
               {isLoading ? (
-                <Loader2 className="size-3 shrink-0 animate-spin text-muted-foreground" />
+                <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" />
               ) : showLoadError ? (
-                <CircleAlert className="size-3 shrink-0 text-destructive" />
+                <CircleAlert className="size-3.5 shrink-0 text-destructive" />
               ) : (
                 <FolderIcon
                   folderPath={node.name}
                   open={isExpanded}
-                  className="size-3 shrink-0 text-muted-foreground"
+                  className="size-3.5 shrink-0"
                 />
               )}
             </>
@@ -223,19 +223,20 @@ export function FileExplorerRow({
             <>
               <span className="size-3 shrink-0" />
               {node.isSymlink ? (
-                <Link className="size-3 shrink-0 text-muted-foreground" />
+                <Link className="size-3.5 shrink-0 text-muted-foreground" />
               ) : (
                 React.createElement(FileTypeIcon, {
                   filePath: node.relativePath || node.name,
-                  className: 'size-3 shrink-0 text-muted-foreground'
+                  className: 'size-3.5 shrink-0'
                 })
               )}
             </>
           )}
           <span
+            title={node.compactSegments ? node.compactSegments.join(' / ') : undefined}
             className={cn(
               'truncate',
-              isSelected && !nodeStatus && !isIgnored && 'text-accent-foreground',
+              isSelected && !nodeStatus && !isIgnored && 'text-foreground',
               // Reserve space for italic overhang so truncation does not clip the final letter.
               isIgnored && 'italic pr-0.5'
             )}
@@ -247,7 +248,16 @@ export function FileExplorerRow({
                   : undefined
             }
           >
-            {node.name}
+            {node.compactSegments && node.compactSegments.length > 1
+              ? node.compactSegments.map((segment, index) => (
+                  <React.Fragment key={`${index}:${segment}`}>
+                    {index > 0 ? (
+                      <span className="mx-[1.5px] font-normal text-muted-foreground/45">/</span>
+                    ) : null}
+                    <span>{segment}</span>
+                  </React.Fragment>
+                ))
+              : node.name}
           </span>
           {showLoadError ? (
             <span className="w-0 flex-1 truncate text-destructive" title={loadError}>

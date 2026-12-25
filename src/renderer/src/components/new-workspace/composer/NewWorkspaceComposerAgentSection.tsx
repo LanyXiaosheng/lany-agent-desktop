@@ -74,7 +74,10 @@ export function NewWorkspaceComposerAgentSection({
       <div className="min-w-0 space-y-1" data-contextual-tour-target="workspace-creation-agent">
         <div className="flex items-center justify-between gap-2">
           <label className="text-xs font-medium text-muted-foreground">
-            {t('components.newWorkspace.agentOptional', 'Agent [Optional]')}
+            {t('components.newWorkspace.agentOptional', 'Agent [Optional]').replace(
+              /\s*\[([^\]]+)\]/g,
+              ' · $1'
+            )}
           </label>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -114,19 +117,19 @@ export function NewWorkspaceComposerAgentSection({
         />
       </div>
 
-      <div className="!mb-2 flex items-center gap-2">
+      <div className="!-mt-1 !mb-0 flex items-center gap-2">
         <Button
           type="button"
           variant="disclosure"
           size="sm"
           onClick={onToggleAdvanced}
           aria-expanded={advancedOpen}
-          className="-ml-2"
+          className="-ml-2 h-7 text-xs font-medium text-muted-foreground hover:text-foreground"
         >
           {t('auto.components.NewWorkspaceComposerCard.f0470c7383', 'Advanced')}
           <ChevronDown
             className={cn(
-              'size-4 transition-transform motion-reduce:transition-none',
+              'size-3.5 transition-transform motion-reduce:transition-none',
               advancedOpen && 'rotate-180'
             )}
           />

@@ -42,6 +42,7 @@ import {
   type BotWindowEntryWorkersHandler
 } from './bot-window-scope'
 import { appStoreActions } from '@/store/actions'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 
 // The bot row's status lane and gap, so a line's status glyph lands under the bot's avatar.
 export const BOT_WORKSPACE_LINE_INDENT = 19
@@ -100,7 +101,9 @@ export function BotSidebarEntry({
     [statusWorkspaces]
   )
   const entryKey = botSidebarEntryKey(bot)
-  const listsUnderRow = !windowMarkerKey && botListsUnderRow({ folded, hostDown: offline })
+  const { cleanMode } = useLanyPreferences()
+  const listsUnderRow =
+    !windowMarkerKey && (cleanMode ? !offline : botListsUnderRow({ folded, hostDown: offline }))
   useBotEntryShortcutWorkersLifecycle(onShortcutWorkersChange, entryKey, listsUnderRow)
   useEffect(() => {
     setBotSidebarChildren(entryKey, {
@@ -144,8 +147,9 @@ export function BotSidebarEntry({
         onBeginRenameConsumed={onBeginRenameConsumed}
         selection={selection}
         // A popped-out bot or down host's bot is its row alone, so it has nothing to fold.
+        // In Clean Mode (Plan 1+4 radar), rows stay flat single-line at rest and auto-surface only live/needs-you branches.
         fold={
-          alwaysExpanded || offline || windowMarkerKey
+          cleanMode || alwaysExpanded || offline || windowMarkerKey
             ? null
             : {
                 folded,
@@ -177,6 +181,7 @@ export function BotSidebarEntry({
             lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
             activeLine={activeLine}
             lineLive={lineLive}
+            radarOnly={cleanMode}
             allowFold={!alwaysExpanded}
             onFoldBot={alwaysExpanded ? undefined : () => toggleCollapsedGroup(groupKey)}
             onOpen={onOpen}
@@ -197,6 +202,7 @@ export function BotSidebarList({
   lineageChildrenByParentIdentity,
   activeLine,
   lineLive,
+  radarOnly = false,
   onFoldBot,
   onOpen,
   allowFold = true,
@@ -209,6 +215,8 @@ export function BotSidebarList({
   lineageChildrenByParentIdentity: ReadonlyMap<string, Worktree[]>
   activeLine: Worktree | undefined
   lineLive: BotLineLive
+  /** Plan 1+4 Clean Mode radar: hide Home Chat and idle branches; auto-surface only running/needs-you branches. */
+  radarOnly?: boolean
   onFoldBot?: () => void
   onOpen: () => void
   allowFold?: boolean
@@ -256,12 +264,28 @@ export function BotSidebarList({
         lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
         activeLine={activeLine}
         lineLive={lineLive}
+        radarOnly={radarOnly}
         steps={chatSteps}
         onStep={setChatSteps}
         showOlder={showOlderChats}
         onToggleOlder={toggleOlderChats}
         onOpen={onOpen}
         onShortcutWorkersChange={onShortcutWorkersChange}
+      />
+    )
+  }
+  if (radarOnly) {
+    const liveWorkspaces = workspaces.filter((worktree) => lineLive.has(worktree.id))
+    if (liveWorkspaces.length === 0) {
+      return null
+    }
+    return (
+      <AttachedWorktreeCards
+        roots={liveWorkspaces}
+        lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
+        compactLine
+        lineOwnerHostId={bot.hostId}
+        onOpen={onOpen}
       />
     )
   }

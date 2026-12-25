@@ -159,7 +159,8 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
         surface="opaque-panel"
         showCloseButton={false}
         aria-describedby={undefined}
-        className="@container grid h-[min(780px,calc(100vh-2rem))] w-[min(1080px,calc(100vw-2rem))] max-w-none grid-rows-[auto_minmax(0,1fr)] sm:max-w-none"
+        data-lany-bot-templates-dialog="true"
+        className="@container grid h-[min(760px,calc(100vh-2.5rem))] w-[min(1040px,calc(100vw-2.5rem))] max-w-none grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-[16px] border-border/80 bg-background p-0 shadow-2xl sm:max-w-none"
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           searchRef.current?.focus()
@@ -177,32 +178,44 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
         }}
         onKeyDown={onKeyDown}
       >
-        <div className="flex items-center gap-2 border-b border-border py-3.5 pr-4 pl-6">
-          <DialogTitle className="min-w-0 flex-1">
-            {t('bots.templates.title', 'Bot templates')}
-          </DialogTitle>
+        <div className="flex h-13 items-center gap-2 border-b border-border/75 bg-background pr-3.5 pl-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <DialogTitle className="truncate text-[15px] font-semibold tracking-[-0.015em] text-foreground">
+              {t('bots.templates.title', 'Bot templates')}
+            </DialogTitle>
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--lany-surface-subtle,var(--muted))] px-1.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+              {shown.length}
+            </span>
+          </div>
           <Button
             variant="ghost"
             size="sm"
+            className="h-8 rounded-[8px] px-2.5 text-[12.5px] font-medium text-muted-foreground hover:text-foreground"
             onClick={() => {
               onClose()
               openBotShareLink(null)
             }}
           >
-            <Link2 className="size-4" />
+            <Link2 className="size-3.5" />
             {t('bots.templates.fromLink', 'From a link')}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => openNewBot({ template: null })}>
-            <Plus className="size-4" />
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 rounded-[8px] border-border/85 bg-background px-2.5 text-[12.5px] font-medium shadow-none hover:bg-accent"
+            onClick={() => openNewBot({ template: null })}
+          >
+            <Plus className="size-3.5" />
             {t('bots.templates.blank', 'Blank bot')}
           </Button>
-          <div className="mx-1 h-5 w-px bg-border/50" aria-hidden />
+          <div className="mx-1 h-4 w-px bg-border/60" aria-hidden />
           <Tooltip>
             <TooltipTrigger asChild>
               <DialogClose asChild>
                 <Button
                   variant="ghost"
                   size="icon-sm"
+                  className="size-8 rounded-[8px] text-muted-foreground hover:text-foreground"
                   aria-label={t('bots.templates.close', 'Close')}
                 >
                   <X className="size-4" />
@@ -216,11 +229,16 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
         </div>
         <div className="flex min-h-0">
           {/* Narrow toggles sit on wrappers without a display class, so the two never compete. */}
-          <div className={cn('min-w-0 flex-1', inPlace && '@max-[56rem]:hidden')}>
+          <div
+            className={cn(
+              'min-w-0 flex-1 bg-[var(--lany-rail,var(--muted)/0.35)]',
+              inPlace && '@max-[56rem]:hidden'
+            )}
+          >
             <div className="flex h-full flex-col">
-              <div className="shrink-0 px-6 pt-4 pb-2">
+              <div className="shrink-0 border-b border-border/55 px-5 pt-4 pb-3">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground/80" />
                   <Input
                     ref={searchRef}
                     value={query}
@@ -228,21 +246,22 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
                     placeholder={t('bots.templates.search', 'Search templates')}
                     aria-label={t('bots.templates.search', 'Search templates')}
                     inset="leadingIcon"
+                    className="h-9 rounded-[10px] border-border/70 bg-background/90 pl-8.5 text-[13px] shadow-none placeholder:text-muted-foreground/75 focus-visible:border-[var(--lany-cobalt,var(--ring))] focus-visible:bg-background focus-visible:ring-[3px] focus-visible:ring-[var(--lany-cobalt-soft,var(--ring)/0.2)]"
                   />
                 </div>
                 <div
                   ref={bindHorizontalWheelScroll}
-                  className="-mx-1 mt-1 overflow-x-auto p-1 hover-scrollbar-x"
+                  className="-mx-1 mt-2.5 overflow-x-auto px-1 py-0.5 hover-scrollbar-x"
                 >
                   <ToggleGroup
                     type="single"
                     orientation="horizontal"
                     variant="chip"
                     size="xs"
-                    spacing={1.5}
+                    spacing={1}
                     value={category ?? 'all'}
                     aria-label={t('bots.templates.filterCategory', 'Filter by category')}
-                    className="w-max"
+                    className="w-max gap-1"
                     onValueChange={(value) => {
                       setCategory(
                         BOT_TEMPLATE_CATEGORIES.find((option) => option === value) ?? null
@@ -250,14 +269,21 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
                       listRef.current?.scrollTo({ top: 0 })
                     }}
                   >
-                    <ToggleGroupItem value="all">
+                    <ToggleGroupItem
+                      value="all"
+                      className="h-7 rounded-full border-0 bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground shadow-none transition-colors hover:bg-background/70 hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-[0_1px_2px_rgb(15_23_42/0.07),inset_0_0_0_1px_var(--border)]"
+                    >
                       <LayoutGrid className="size-3" aria-hidden />
                       {t('bots.templates.allCategories', 'All')}
                     </ToggleGroupItem>
                     {BOT_TEMPLATE_CATEGORIES.map((option) => {
                       const Icon = CATEGORY_ICONS[option]
                       return (
-                        <ToggleGroupItem key={option} value={option}>
+                        <ToggleGroupItem
+                          key={option}
+                          value={option}
+                          className="h-7 rounded-full border-0 bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground shadow-none transition-colors hover:bg-background/70 hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-[0_1px_2px_rgb(15_23_42/0.07),inset_0_0_0_1px_var(--border)]"
+                        >
                           <Icon className="size-3" aria-hidden />
                           {label(option)}
                         </ToggleGroupItem>
@@ -280,7 +306,7 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
                   <div
                     role="listbox"
                     aria-label={t('bots.templates.title', 'Bot templates')}
-                    className="px-6 pb-8"
+                    className="space-y-4 px-5 pt-2 pb-8"
                   >
                     {groups.map((group) => {
                       const Icon = CATEGORY_ICONS[group.category]
@@ -289,9 +315,10 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
                           key={group.category}
                           role="group"
                           aria-label={label(group.category)}
+                          className="space-y-1"
                         >
-                          <h2 className="sticky top-0 z-[5] flex items-center gap-1.5 bg-popover py-2 text-xs font-medium text-muted-foreground">
-                            <Icon className="size-3 shrink-0" aria-hidden />
+                          <h2 className="sticky top-0 z-[5] -mx-1 flex items-center gap-1.5 bg-[color-mix(in_srgb,var(--lany-rail,var(--background))_92%,transparent)] px-1 py-2 text-[11.5px] font-medium tracking-[0.01em] text-muted-foreground backdrop-blur-sm">
+                            <Icon className="size-3 shrink-0 opacity-80" aria-hidden />
                             {label(group.category)}
                           </h2>
                           {group.templates.map((template) => (
@@ -324,7 +351,7 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
             </div>
           </div>
           {selected && inPlace ? (
-            <div className="min-w-0 flex-1 @min-[56rem]:hidden">
+            <div className="min-w-0 flex-1 bg-background @min-[56rem]:hidden">
               <div className="flex h-full flex-col">
                 <div className="shrink-0 px-4 pt-3">
                   <Button variant="ghost" size="xs" onClick={() => setInPlace(false)}>
@@ -341,7 +368,7 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
             </div>
           ) : null}
           {selected ? (
-            <aside className="w-[30%] min-w-100 shrink-0 border-l border-border @max-[56rem]:hidden">
+            <aside className="w-[40%] min-w-[360px] max-w-[432px] shrink-0 border-l border-border/75 bg-background @max-[56rem]:hidden">
               <div className="flex h-full flex-col">
                 <BotTemplateDetail
                   key={selected.id}

@@ -1,6 +1,7 @@
 import { githubCreationImageUploadAddress } from '@/components/github/github-creation-image-upload-address'
 import React from 'react'
 import { Button } from '@/components/ui/button'
+import { ChecksPanelEmptyCard } from './checks-panel-empty-card'
 import { DetachedHeadBadge } from '@/components/source-control/DetachedHeadBadge'
 import { CreateHostedReviewComposer } from '../../hosted-review/creation/CreateHostedReviewComposer'
 import {
@@ -109,32 +110,24 @@ export function ChecksPanelEmptyContent({
   } = model
   if (!activeWorktree) {
     return (
-      <div className="px-4 py-6">
-        <div className="text-sm font-medium text-foreground">
-          {t('auto.components.right.sidebar.ChecksPanel.a4ef4e0832', 'No workspace selected')}
-        </div>
-        <div className="mt-1 text-xs text-muted-foreground">
-          {t(
-            'auto.components.right.sidebar.ChecksPanel.b5dd73a105',
-            'Select a workspace to view checks'
-          )}
-        </div>
-      </div>
+      <ChecksPanelEmptyCard
+        title={t('auto.components.right.sidebar.ChecksPanel.a4ef4e0832', 'No workspace selected')}
+        description={t(
+          'auto.components.right.sidebar.ChecksPanel.b5dd73a105',
+          'Select a workspace to view checks'
+        )}
+      />
     )
   }
   if (isFolder) {
     return (
-      <div className="px-4 py-6">
-        <div className="text-sm font-medium text-foreground">
-          {t('auto.components.right.sidebar.ChecksPanel.976cefd02f', 'Checks unavailable')}
-        </div>
-        <div className="mt-1 text-xs text-muted-foreground">
-          {t(
-            'auto.components.right.sidebar.ChecksPanel.dda5924a40',
-            'Checks require a Git branch and hosted review context'
-          )}
-        </div>
-      </div>
+      <ChecksPanelEmptyCard
+        title={t('auto.components.right.sidebar.ChecksPanel.976cefd02f', 'Checks unavailable')}
+        description={t(
+          'auto.components.right.sidebar.ChecksPanel.dda5924a40',
+          'Checks require a Git branch and hosted review context'
+        )}
+      />
     )
   }
 
@@ -142,23 +135,20 @@ export function ChecksPanelEmptyContent({
     prNumber !== null && isGitHubPRSuppressed({ linkedPR, suppressedGitHubPR }, prNumber)
   if (!activeReview && linkedReviewNumber === null && currentGitHubPRIsSuppressed) {
     return (
-      <div className="px-4 py-6">
-        <div className="text-sm font-medium text-foreground">
-          {t('checksPanel.unlinked.title', 'Pull request unlinked')}
-        </div>
-        <div className="mt-1 text-xs text-muted-foreground">
-          {t(
-            'checksPanel.unlinked.description',
-            'PR #{{number}} is hidden for this workspace. Link it again to restore checks and review details.',
-            { number: suppressedGitHubPR }
-          )}
-        </div>
+      <ChecksPanelEmptyCard
+        title={t('checksPanel.unlinked.title', 'Pull request unlinked')}
+        description={t(
+          'checksPanel.unlinked.description',
+          'PR #{{number}} is hidden for this workspace. Link it again to restore checks and review details.',
+          { number: suppressedGitHubPR }
+        )}
+      >
         <Button size="xs" className="mt-3" onClick={handleLinkSuppressedPullRequest}>
           {t('checksPanel.unlinked.relink', 'Link PR #{{number}}', {
             number: suppressedGitHubPR
           })}
         </Button>
-      </div>
+      </ChecksPanelEmptyCard>
     )
   }
 
@@ -267,22 +257,22 @@ export function ChecksPanelEmptyContent({
       (reviewShowOpenReview && Boolean(reviewState.openReviewUrl)) ||
       reviewShowRetryOrRefresh
     return (
-      <div className="px-4 py-6">
+      <ChecksPanelEmptyCard title={emptyStateCopy.title} description={emptyStateCopy.description}>
         {detachedHeadDisplay && (
-          <div className="mb-3">
+          <div className="mt-2.5">
             <DetachedHeadBadge display={detachedHeadDisplay} side="bottom" />
           </div>
         )}
-        <div className="text-sm font-medium text-foreground">{emptyStateCopy.title}</div>
-        <div className="mt-1 text-xs text-muted-foreground">{emptyStateCopy.description}</div>
         {!refreshFailure && reviewState.detail ? (
-          <div className="mt-1 text-xs text-muted-foreground">{reviewState.detail}</div>
+          <div className="mt-1 text-xs leading-[1.55] text-muted-foreground">
+            {reviewState.detail}
+          </div>
         ) : null}
         {!refreshFailure && reviewStateAutoRetryText ? (
           <div className="mt-1 text-xs text-muted-foreground">{reviewStateAutoRetryText}</div>
         ) : null}
         {!operationInProgress && createComposerOpen ? (
-          <div className="mt-4 border-t border-border pt-3">
+          <div className="mt-4 border-t border-border/65 pt-3">
             <CreateHostedReviewComposer
               key={panelContextKey}
               className="p-0"
@@ -339,7 +329,7 @@ export function ChecksPanelEmptyContent({
           </div>
         ) : null}
         {!operationInProgress && reviewShowActionRow && (
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3.5 flex flex-wrap gap-2">
             <ChecksPanelBranchActionButtons
               canPublishBranch={canPublishBranch}
               reviewShowSyncBranch={reviewShowSyncBranch}
@@ -401,7 +391,7 @@ export function ChecksPanelEmptyContent({
             ) : null}
           </div>
         )}
-      </div>
+      </ChecksPanelEmptyCard>
     )
   }
   return null

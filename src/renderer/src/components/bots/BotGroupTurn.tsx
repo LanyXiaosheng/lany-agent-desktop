@@ -341,7 +341,8 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
         <section
           data-group-turn={turn.operationId}
           data-group-bot={turn.botId}
-          className="flex flex-col gap-4"
+          data-lany-group-turn="true"
+          className="group/group-turn flex flex-col gap-2"
           onKeyDown={(event) => closeNativeChatSubagentOnEscape(event, subagentKey)}
         >
           <NativeChatWorkingStatus
@@ -357,7 +358,7 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
             }
             joinsBelow={joinsBelow}
             actions={
-              <>
+              <div className="flex items-center gap-0.5 transition-opacity duration-150 can-hover:opacity-0 group-hover/group-turn:opacity-100 group-focus-within/group-turn:opacity-100">
                 {!turn.revoked && !rejection && (working || waiting) ? (
                   <Button
                     variant="ghost"
@@ -380,7 +381,7 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
                 >
                   <Reply className="size-3.5" />
                 </Button>
-              </>
+              </div>
             }
           />
           {rejection ? (

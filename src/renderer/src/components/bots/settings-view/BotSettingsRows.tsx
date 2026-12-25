@@ -48,7 +48,12 @@ export function SettingsInsetGroup({
           {action}
         </div>
       ) : null}
-      <div className={cn(INSET_GROUP, overflowVisible && 'overflow-visible')}>{children}</div>
+      <div
+        data-lany-settings-group=""
+        className={cn(INSET_GROUP, overflowVisible && 'overflow-visible')}
+      >
+        {children}
+      </div>
       {foot ? <p className="px-3 text-xs leading-[17px] text-muted-foreground">{foot}</p> : null}
     </section>
   )

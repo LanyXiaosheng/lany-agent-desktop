@@ -35,7 +35,7 @@ const isSpeed = (descriptor: SessionOptionDescriptor): boolean =>
     speedButtonTiers(descriptor) !== null)
 
 const ROW =
-  'flex h-7 w-full shrink-0 items-center gap-2 rounded-md px-2 text-left text-[13px] outline-none transition-colors hover:bg-foreground/6 focus-visible:bg-foreground/6 disabled:pointer-events-none disabled:opacity-45'
+  'flex h-7 w-full shrink-0 items-center gap-2 rounded-[7px] px-2 text-left text-[12.5px] outline-none transition-colors hover:bg-foreground/6 focus-visible:bg-foreground/6 disabled:pointer-events-none disabled:opacity-45'
 
 /** The picker's effort column: one radio row per level, then Fast and Ultracode as switches. */
 export function AgentLaunchEffortColumn({
@@ -52,7 +52,7 @@ export function AgentLaunchEffortColumn({
   return (
     <div
       {...scrollReveal}
-      className="flex min-h-0 flex-1 flex-col overflow-y-auto p-1 scrollbar-sleek"
+      className="flex min-h-0 flex-1 flex-col overflow-y-auto p-1 pb-2 scrollbar-sleek"
     >
       <div className="px-2 pt-1 pb-1 text-xs font-medium text-muted-foreground">
         {say('effort')}
@@ -137,13 +137,19 @@ function EffortLevels({
                 aria-checked={checked}
                 disabled={off}
                 // Dimmed, not locked: picking a level also leaves Ultracode, as the slider did.
-                className={cn(ROW, checked && 'bg-foreground/8', ultracodeOn && 'opacity-60')}
+                className={cn(
+                  ROW,
+                  checked && 'bg-foreground/[0.07] font-medium text-foreground',
+                  ultracodeOn && 'opacity-60'
+                )}
                 onClick={() => onSet(stop.value)}
               >
                 <span className="min-w-0 flex-1 truncate">
                   {nativeChatSessionChoiceLabel(stop, say, descriptor.id)}
                 </span>
-                {checked ? <Check className="size-3.5 shrink-0" /> : null}
+                {checked ? (
+                  <Check className="size-3.5 shrink-0 text-(--lany-cobalt,var(--foreground))" />
+                ) : null}
               </button>
             )
           })}

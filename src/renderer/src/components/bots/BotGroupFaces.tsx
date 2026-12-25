@@ -25,20 +25,22 @@ export function BotGroupFaces({
   return (
     <span
       className={cn(
-        'relative grid shrink-0 grid-cols-2 grid-rows-2 place-items-center overflow-hidden rounded-[6px] border border-border/75 bg-muted/55',
-        isCompact ? 'gap-[1px] p-[1.5px]' : 'gap-[1.5px] p-[2px]',
+        'relative grid shrink-0 grid-cols-2 grid-rows-2 place-items-center overflow-visible bg-transparent',
+        isCompact ? 'gap-[1px] p-0' : 'gap-[2px] p-0',
         className
       )}
       data-testid="bot-group-faces"
     >
-      {cells.map((face) =>
+      {cells.map((face, index) =>
         'member' in face.face ? (
           <BotAvatar
             key={face.key}
             bot={face.face.member}
             className={cn(
-              'size-full rounded-[3px] border-0 [&_svg]:size-[72%]',
-              cells.length <= 2 && 'row-span-2'
+              'size-full border-0 bg-transparent [&_svg]:size-[85%]',
+              cells.length === 1 && 'col-span-2 row-span-2',
+              cells.length === 2 && 'row-span-2',
+              cells.length === 3 && index === 2 && 'col-span-2 w-1/2'
             )}
             style={{ fontSize: cellFontPx }}
           />
@@ -47,7 +49,7 @@ export function BotGroupFaces({
             key={face.key}
             src={null}
             fallback={`+${face.face.more}`}
-            className="size-full rounded-[3px] border-0 bg-background/85 font-semibold text-muted-foreground tabular-nums"
+            className="col-start-2 row-start-2 size-full rounded-full border-0 bg-muted/75 font-semibold text-muted-foreground tabular-nums"
             style={{ fontSize: cellFontPx }}
           />
         )

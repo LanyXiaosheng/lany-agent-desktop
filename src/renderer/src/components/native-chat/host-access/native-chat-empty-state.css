@@ -2,6 +2,12 @@
   container: native-chat-empty-state / size;
 }
 
+@container native-chat-empty-state (height < 21rem) {
+  .native-chat-empty-starters {
+    display: none;
+  }
+}
+
 @container native-chat-empty-state (height < 12rem) {
   .native-chat-empty-state-content {
     gap: calc(var(--spacing) * 2);

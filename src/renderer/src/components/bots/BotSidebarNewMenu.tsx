@@ -55,12 +55,12 @@ export function BotSidebarNewMenu({
           <DropdownMenuTrigger asChild>
             <Button
               type="button"
-              variant="ghost"
+              variant="ghost-muted"
               size="icon-xs"
               className="shrink-0"
               aria-label={newLabel}
             >
-              <Plus className="size-3" />
+              <Plus className="size-3.5" />
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
