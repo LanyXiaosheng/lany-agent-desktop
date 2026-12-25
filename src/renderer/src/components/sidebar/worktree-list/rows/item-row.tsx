@@ -108,6 +108,7 @@ export function renderWorktreeItemRow(
       data-worktree-host-identity={worktreeIdentity}
       data-worktree-row-key={itemRow.rowKey}
       data-worktree-section-key={itemRow.sectionKey}
+      data-lany-worktree-grouped={ctx.groupBy === 'repo' ? 'true' : undefined}
       data-worktree-window-marker={isWindowMarker ? 'true' : undefined}
       data-worktree-drag-id={worktreeDragGroupKey ? itemRow.worktree.id : undefined}
       data-worktree-drag-group-key={worktreeDragGroupKey}

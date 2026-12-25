@@ -30,26 +30,22 @@ export function FilterToggleRow({
       onClick={() => onChange(!checked)}
       className={cn(
         // Avoid px-* because Tailwind v4 padding-inline outranks physical pl-* indentation.
-        'flex w-full items-start justify-between gap-2 rounded-[5px] py-1.5 pr-2 text-left text-[12px] font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+        'flex min-h-[29px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--lany-menu-item-radius,8px)] py-1 pr-2 text-left text-[12.5px] font-normal transition-colors duration-100 hover:bg-[var(--lany-menu-item-hover,var(--muted))] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
         indented ? 'pl-7' : 'pl-2'
       )}
     >
       <span
         className={cn(
-          'inline-flex items-start gap-2',
+          'inline-flex min-w-0 items-center gap-2',
           indented ? 'text-muted-foreground' : 'text-foreground'
         )}
       >
-        <span className="text-muted-foreground mt-0.5">{icon}</span>
-        {label}
+        <span className="shrink-0 text-muted-foreground">{icon}</span>
+        <span className="truncate">{label}</span>
       </span>
-      <span className="inline-flex items-center gap-2 mt-0.5">
+      <span className="inline-flex shrink-0 items-center gap-2">
         {shortcutLabel ? <DropdownMenuShortcut>{shortcutLabel}</DropdownMenuShortcut> : null}
-        <SwitchIndicator
-          checked={checked}
-          size="compact"
-          className="data-[state=checked]:bg-primary"
-        />
+        <SwitchIndicator checked={checked} size="compact" />
       </span>
     </button>
   )

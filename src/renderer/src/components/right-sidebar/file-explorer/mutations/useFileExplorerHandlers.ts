@@ -1,5 +1,6 @@
 import { fileExplorerOwnerReadOnly } from '../tree/file-explorer-types'
 import { useCallback, useRef } from 'react'
+import { useAppStore } from '@/store/index'
 import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
 import { toast } from 'sonner'
 import type { TreeNode } from '../tree/file-explorer-types'
@@ -79,6 +80,23 @@ export async function activateFileExplorerNode(args: {
   if (node.isDirectory) {
     if (!canToggleDirectories) {
       return
+    }
+    if (node.compactPaths && node.compactPaths.length > 1) {
+      const current = useAppStore.getState().expandedDirs[activeWorktreeId]
+      if (current?.has(node.path)) {
+        useAppStore.setState((state) => {
+          const prev = state.expandedDirs[activeWorktreeId]
+          if (!prev) {
+            return state
+          }
+          const next = new Set(prev)
+          for (const dirPath of node.compactPaths ?? []) {
+            next.delete(dirPath)
+          }
+          return { expandedDirs: { ...state.expandedDirs, [activeWorktreeId]: next } }
+        })
+        return
+      }
     }
     toggleDir(activeWorktreeId, node.path)
     return

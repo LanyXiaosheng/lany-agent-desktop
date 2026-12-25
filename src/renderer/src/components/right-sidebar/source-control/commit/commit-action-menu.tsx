@@ -41,7 +41,7 @@ export function CommitActionMenu({
               size="xs"
               disabled={primaryAction.disabled}
               onClick={() => onPrimaryAction()}
-              className="w-full rounded-r-none px-3 text-[11px]"
+              className="h-8 w-full rounded-l-[8px] rounded-r-none border-border/80 bg-card px-3 text-[12px] font-medium hover:bg-accent"
             >
               {showSpinner ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -61,7 +61,7 @@ export function CommitActionMenu({
                   variant="outline"
                   size="xs"
                   className={cn(
-                    'rounded-l-none border-l border-border px-1.5 shrink-0',
+                    'h-8 rounded-l-none rounded-r-[8px] border-l-0 border-border/80 bg-card px-2 shrink-0 hover:bg-accent',
                     // Dim with the primary but keep the chevron clickable because remote actions may remain valid.
                     primaryAction.disabled && 'opacity-50'
                   )}

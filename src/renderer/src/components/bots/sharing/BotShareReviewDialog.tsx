@@ -16,8 +16,7 @@ import { isBotMascotId } from '../../../../../shared/bot-avatar'
 import { botInitial } from '../../../../../shared/bots/bot-avatar-fallback'
 import type { BotShareReview } from '../../../../../shared/bots/bot-share-received'
 import { BotAvatarTile } from '../BotAvatar'
-import { DressedBotMascotTile } from '../BotMascotBitmapTile'
-import { wornBotOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
+import { LanySigilAvatar } from '../LanySigilAvatar'
 import { botShareCheckSummary, botShareFlagLabel, botShareFlagPage } from './bot-share-flags'
 import type { BotShareFlagSpot } from '../../../../../shared/bots/bot-share-flag-spots'
 import { reviewFlagSpots, reviewPartFiles } from '../../../../../shared/bots/bot-share-review-files'
@@ -38,11 +37,11 @@ function ReviewPicture({ review }: { review: BotShareReview }): React.JSX.Elemen
   const mascotId = shared && isBotMascotId(shared.mascot) ? shared.mascot : null
   if (mascotId) {
     return (
-      <DressedBotMascotTile
-        id={mascotId}
+      <LanySigilAvatar
+        mascotId={mascotId}
+        seed={review.bot.name}
         color={shared?.color}
-        outfit={wornBotOutfit(shared?.outfit)}
-        className="size-11 shrink-0 rounded-lg"
+        className="size-11 shrink-0"
       />
     )
   }

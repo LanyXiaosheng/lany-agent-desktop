@@ -52,25 +52,32 @@ function BotVendorAvatar({
   bot,
   agent,
   size,
+  status,
   className,
   style
 }: {
   bot: BotAvatarBot
   agent: NonNullable<BotAvatarBot['agent']>
   size?: BotPictureSize
+  status?: WorktreeStatus | null
   className?: string
   style?: React.CSSProperties
 }): React.JSX.Element {
-  const iconSize = size === 'large' ? 28 : 13
+  const iconSize = size === 'large' ? 36 : 16
   return (
-    <BotAvatarTileFrame
-      src={null}
-      fallback={<AgentIcon agent={agent} size={iconSize} />}
-      className={cn('rounded-[6px] border-border/75 bg-background', className)}
+    <span
+      aria-hidden
+      data-lany-vendor-avatar={agent}
+      data-lany-bot-working={status === 'working' ? 'true' : undefined}
       style={style}
+      className={cn(
+        'relative inline-flex size-6 shrink-0 items-center justify-center bg-transparent select-none',
+        className
+      )}
     >
+      <AgentIcon agent={agent} size={iconSize} />
       {useBotPictureGenerating(bot) ? <BotPictureGeneratingVeil /> : null}
-    </BotAvatarTileFrame>
+    </span>
   )
 }
 
@@ -136,6 +143,7 @@ export function BotAvatar({
         bot={bot}
         agent={bot.agent}
         size={size}
+        status={status}
         className={className}
         style={style}
       />

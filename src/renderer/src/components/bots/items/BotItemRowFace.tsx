@@ -3,8 +3,7 @@ import { parseBotAvatar } from '../../../../../shared/bot-avatar'
 import type { Bot } from '../../../../../shared/bot-types'
 import { botFallback } from '../../../../../shared/bots/bot-avatar-fallback'
 import { BotAvatar, BotAvatarTile } from '../BotAvatar'
-import { DressedBotMascotTile } from '../BotMascotBitmapTile'
-import { wornBotOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
+import { LanySigilAvatar } from '../LanySigilAvatar'
 import {
   BotGroupFacePicturesContext,
   BotItemFaceFolded,
@@ -12,7 +11,7 @@ import {
   type BotGroupFacePictures
 } from './bot-group-face-pictures'
 
-const FACE_CLASS = 'size-4 rounded-full text-[9px]'
+const FACE_CLASS = 'size-4 text-[9px]'
 const NO_UPLOAD: BotGroupFacePicture = { subscribe: () => () => {}, read: () => null }
 
 /** The row's bot in a group's merged list, beside its status glyph: item numbers repeat across bots. */
@@ -46,10 +45,10 @@ function BotPanelFace({
   const upload = useSyncExternalStore(picture.subscribe, picture.read, picture.read)
   if (mascotId) {
     return (
-      <DressedBotMascotTile
-        id={mascotId}
+      <LanySigilAvatar
+        mascotId={mascotId}
+        seed={bot.id || bot.name}
         color={bot.avatarColor}
-        outfit={wornBotOutfit(bot.avatarOutfit)}
         className={FACE_CLASS}
       />
     )

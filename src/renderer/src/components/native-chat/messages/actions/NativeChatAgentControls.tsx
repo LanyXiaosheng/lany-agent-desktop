@@ -42,41 +42,43 @@ export function NativeChatAgentControls({
       data-native-chat-reply-actions
       className={cn('-ml-1.25 flex h-5 items-center gap-1', className)}
     >
-      {/* A visual line means nothing pasted outside Lany Agent, so the copy leaves it out. An image-only
-          response has nothing to copy, so it has no Copy. */}
-      {markdown.length > 0 ? (
-        <NativeChatCopyButton
-          text={withoutNativeChatVisualDirectiveLines(markdown)}
-          className={ROW_ACTION_TONE}
-        />
-      ) : null}
-      {messageId && markdown.length > 0 ? (
-        <NativeChatReplyAction
-          source={{
-            messageId,
-            author: 'agent',
-            text: withoutNativeChatVisualDirectiveLines(markdown),
-            ...replyBot
-          }}
-          className={ROW_ACTION_TONE}
-        />
-      ) : null}
-      {action}
-      <Tooltip>
-        <TooltipTrigger asChild aria-describedby={undefined}>
-          <button
-            type="button"
-            onClick={onScrollToTop}
-            aria-label={scrollToTopLabel}
-            className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-hint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ArrowUp className="size-3.5" />
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4}>
-          {scrollToTopLabel}
-        </TooltipContent>
-      </Tooltip>
+      <span data-lany-reply-action-buttons="true" className="inline-flex items-center gap-0.5">
+        {/* A visual line means nothing pasted outside Lany Agent, so the copy leaves it out. An image-only
+            response has nothing to copy, so it has no Copy. */}
+        {markdown.length > 0 ? (
+          <NativeChatCopyButton
+            text={withoutNativeChatVisualDirectiveLines(markdown)}
+            className={ROW_ACTION_TONE}
+          />
+        ) : null}
+        {messageId && markdown.length > 0 ? (
+          <NativeChatReplyAction
+            source={{
+              messageId,
+              author: 'agent',
+              text: withoutNativeChatVisualDirectiveLines(markdown),
+              ...replyBot
+            }}
+            className={ROW_ACTION_TONE}
+          />
+        ) : null}
+        {action}
+        <Tooltip>
+          <TooltipTrigger asChild aria-describedby={undefined}>
+            <button
+              type="button"
+              onClick={onScrollToTop}
+              aria-label={scrollToTopLabel}
+              className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-hint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ArrowUp className="size-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={4}>
+            {scrollToTopLabel}
+          </TooltipContent>
+        </Tooltip>
+      </span>
       <NativeChatMessageTimestamp timestamp={timestamp} />
     </div>
   )

@@ -329,7 +329,7 @@ export function SidebarBotsSectionContent({
             className={cn(
               'bot-sidebar-scrollbar relative flex min-h-0 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]',
               windowScoped && 'flex-1',
-              (entries.length > 0 || hasRequests || unresolvedClaims.length > 0) && 'pb-1 px-1',
+              (entries.length > 0 || hasRequests || unresolvedClaims.length > 0) && 'py-1.5 px-2',
               collapsed && 'hidden'
             )}
           >
@@ -384,10 +384,7 @@ export function SidebarBotsSectionContent({
                       }
                       const wrapFolderChild = (node: React.ReactNode): React.ReactNode =>
                         item.folderId !== null ? (
-                          <div
-                            data-lany-bot-folder-child={item.folderId}
-                            className="ml-2.5 border-l border-sidebar-border/75 pl-2"
-                          >
+                          <div data-lany-bot-folder-child={item.folderId} className="pl-2.5">
                             {node}
                           </div>
                         ) : (

@@ -1,6 +1,8 @@
+import type { RefObject } from 'react'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { useBotChatPersona } from '../../bots/bot-chat-persona'
+import type { NativeChatComposerHandle } from '../composer/native-chat-composer-types'
 import { NativeChatEmptyState } from './NativeChatEmptyState'
 import { NativeChatInstallHero } from './NativeChatInstallHero'
 import type { NativeChatInstallSlotState } from './NativeChatInstallSlot'
@@ -10,12 +12,24 @@ export function NativeChatEmptyPane(props: {
   slot: NativeChatInstallSlotState
   agent: AgentType
   home: BotChatHome | null
+  composerRef?: RefObject<NativeChatComposerHandle | null>
 }): React.JSX.Element {
-  const { slot, agent, home } = props
+  const { slot, agent, home, composerRef } = props
   const persona = useBotChatPersona(home)
+  const onPickStarter = composerRef
+    ? (prompt: string) => {
+        composerRef.current?.appendText(prompt, { glow: true })
+        composerRef.current?.focus({ caretAtEnd: true, glow: true })
+      }
+    : undefined
   return slot.kind === 'install' ? (
     <NativeChatInstallHero slot={slot} agentLabel={structuredAgentLabel(agent)} />
   ) : (
-    <NativeChatEmptyState kind="empty" agent={agent} persona={persona} />
+    <NativeChatEmptyState
+      kind="empty"
+      agent={agent}
+      persona={persona}
+      onPickStarter={onPickStarter}
+    />
   )
 }

@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useShallow } from '@/store/shallow'
 import { AttachedWorktreeCards } from '@/components/sidebar/AttachedWorktreeCards'
-import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
-import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import { cn } from '@/lib/class-names'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { Bot } from '../../../../shared/bot-types'
-import { botChatFoldKey, chatFoldSummary } from '../../../../shared/bots/bot-chat-tree'
+import { botChatFoldKey } from '../../../../shared/bots/bot-chat-tree'
 import {
   botLiveWorkspaceIds,
   botSidebarListedChats,
@@ -16,7 +15,6 @@ import {
 import {
   botSidebarWorkerPagingLabel,
   buildBotSidebarTree,
-  type BotSidebarChatTrailing,
   type BotSidebarChatView
 } from '../../../../shared/bots/bot-sidebar-tree'
 import type { Worktree } from '../../../../shared/worktree/types'
@@ -42,6 +40,7 @@ import {
   type BotWindowEntryWorkersHandler
 } from './bot-window-scope'
 import { appStoreActions } from '@/store/actions'
+import { isRadarLiveBotChat, olderRowView, trailingText } from './bot-sidebar-radar'
 
 /** Not a chat id: chat ids are session ids. */
 const OLDER_TOGGLE_KEY = '\u0000older-toggle'
@@ -56,6 +55,7 @@ export function BotSidebarChats({
   lineageChildrenByParentIdentity,
   activeLine,
   lineLive,
+  radarOnly = false,
   steps,
   onStep,
   showOlder,
@@ -73,6 +73,8 @@ export function BotSidebarChats({
   activeLine: Worktree | undefined
   /** The viewer's own live lines; one whose chat is not listed shows under Home Chat. */
   lineLive?: BotLineLive
+  /** Plan 1+4 Clean Mode radar: omit Home Chat and idle branches; surface only live/needs-you branches. */
+  radarOnly?: boolean
   steps: Readonly<Record<string, number>>
   onStep: (chatId: string, steps: number) => void
   showOlder: boolean
@@ -242,26 +244,31 @@ export function BotSidebarChats({
       onOpen={onOpen}
     />
   )
-  // One keyed list, toggle included, so a chat moving between recent and older keeps its row (focus,
-  // open menu) instead of mounting again under another parent.
-  const rows = [
-    ...recent.map((chatView) => chatRow(chatView, false)),
-    ...(older.length > 0
-      ? [
-          <BotSidebarOlderToggle
-            key={OLDER_TOGGLE_KEY}
-            count={older.length}
-            open={showOlder}
-            onToggle={onToggleOlder}
-            onRemovedWithFocus={markToggleLeftWithFocus}
-            olderFocused={olderFocused}
-          />
-        ]
-      : []),
-    ...(older.length > 0 && showOlder ? older.map((chatView) => chatRow(chatView, true)) : [])
-  ]
+  // Plan 1+4 Radar Mode: flat single-line at rest; auto-surface only running / needs-you branches.
+  const radarChats = radarOnly
+    ? view.chats.filter((chatView) => isRadarLiveBotChat(chatView, liveLineIds))
+    : null
+  const radarStray = radarOnly ? view.stray.filter((wt) => liveLineIds.has(wt.id)) : view.stray
+  const olderToggle =
+    older.length > 0 ? (
+      <BotSidebarOlderToggle
+        key={OLDER_TOGGLE_KEY}
+        count={older.length}
+        open={showOlder}
+        onToggle={onToggleOlder}
+        onRemovedWithFocus={markToggleLeftWithFocus}
+        olderFocused={olderFocused}
+      />
+    ) : null
+  const rows = radarChats
+    ? radarChats.map((chatView) => chatRow(chatView, false))
+    : [
+        ...recent.map((chatView) => chatRow(chatView, false)),
+        ...(olderToggle ? [olderToggle] : []),
+        ...(older.length > 0 && showOlder ? older.map((chatView) => chatRow(chatView, true)) : [])
+      ]
 
-  if (rows.length === 0 && view.stray.length === 0) {
+  if (rows.length === 0 && radarStray.length === 0) {
     return null
   }
 
@@ -269,9 +276,9 @@ export function BotSidebarChats({
     // `contents`, so the rows stay the parent's flex children; it only watches the pointer and focus.
     <div ref={holdRef} className="contents" {...holdHandlers}>
       {rows}
-      {view.stray.length > 0 ? (
+      {radarStray.length > 0 ? (
         <AttachedWorktreeCards
-          roots={view.stray}
+          roots={radarStray}
           lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
           compactLine
           lineOwnerHostId={bot.hostId}
@@ -281,31 +288,6 @@ export function BotSidebarChats({
       ) : null}
     </div>
   )
-}
-
-/** An older chat's row with nothing under it: no fold, no workspace lines, its time at the edge. */
-function olderRowView(chatView: BotSidebarChatView<Worktree>): BotSidebarChatView<Worktree> {
-  const at = chatView.chat.lastActiveAt
-  return {
-    ...chatView,
-    foldable: false,
-    open: false,
-    lines: [],
-    paging: null,
-    trailing: at > 0 ? { kind: 'time', at } : null
-  }
-}
-
-function trailingText(
-  t: Translate,
-  trailing: BotSidebarChatTrailing | null,
-  intlLocale: string
-): string | null {
-  return !trailing
-    ? null
-    : trailing.kind === 'summary'
-      ? chatFoldSummary(t, trailing.counts)
-      : formatUiShortTimeAgo(trailing.at, intlLocale)
 }
 
 function BotSidebarChat({

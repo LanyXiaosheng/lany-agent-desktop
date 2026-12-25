@@ -39,9 +39,9 @@ export function AppsCatalogFrame({
   const t = useTranslate()
   const showList = useDeferredValue(true, false)
   return (
-    <>
-      <div className="flex h-16 shrink-0 items-center gap-2 pr-4.5 pl-6">
-        <DialogTitle className="min-w-0 flex-1">
+    <div data-lany-apps-catalog="true" className="contents">
+      <div className="flex h-14 shrink-0 items-center gap-2 pr-4.5 pl-6">
+        <DialogTitle className="min-w-0 flex-1 text-[15px] font-semibold tracking-[-0.015em]">
           <span className="block truncate" title={title}>
             {title}
           </span>
@@ -56,10 +56,10 @@ export function AppsCatalogFrame({
           <X className="size-4" />
         </Button>
       </div>
-      <div className="flex shrink-0 flex-col gap-3 px-6">
+      <div className="flex shrink-0 flex-col gap-2.5 px-6">
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={searchRef}
               autoFocus
@@ -69,7 +69,8 @@ export function AppsCatalogFrame({
               placeholder={searchLabel}
               aria-label={searchLabel}
               inset="leadingIcon"
-              className="h-9.5"
+              data-lany-apps-search="true"
+              className="h-9 rounded-[10px]"
             />
           </div>
           {custom}
@@ -83,6 +84,6 @@ export function AppsCatalogFrame({
       >
         {showList ? children : null}
       </div>
-    </>
+    </div>
   )
 }

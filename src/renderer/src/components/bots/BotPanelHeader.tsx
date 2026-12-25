@@ -137,7 +137,7 @@ const NOTHING_RUNS: BotQuietFacts = { running: null, next: null }
 
 /** The picture's corner while nothing waits or runs: the stopped mark when a chat, worker or run is
  *  held at its usage limit, else Idle, so a stopped bot never reads as fine. */
-function QuietMark({ bot, home }: { bot: Bot; home: FolderWorkspace }): React.JSX.Element {
+function QuietMark({ bot, home }: { bot: Bot; home: FolderWorkspace }): React.JSX.Element | null {
   const statusWorkers = useBotStatusWorkerWorkspaces(bot, home)
   const workspaces = useMemo(
     () => [folderWorkspaceKey(home.id), ...statusWorkers.map((worktree) => worktree.id)],
@@ -145,10 +145,10 @@ function QuietMark({ bot, home }: { bot: Bot; home: FolderWorkspace }): React.JS
   )
   const [stop] = useBotUsageLimitStops(bot, workspaces)
   return stop ? (
-    <UsageLimitStopMark stop={stop} className="size-2.5" />
-  ) : (
-    <AgentStateDot state="idle" title={null} />
-  )
+    <span className="absolute -bottom-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full bg-card ring-1 ring-border/40">
+      <UsageLimitStopMark stop={stop} className="size-2.5" />
+    </span>
+  ) : null
 }
 
 export function BotPanelHeader({
@@ -158,7 +158,8 @@ export function BotPanelHeader({
   picture,
   offline = false,
   readOnly = false,
-  filter = null
+  filter = null,
+  footer = null
 }: {
   bot: Bot
   now: BotNowCounts
@@ -171,6 +172,8 @@ export function BotPanelHeader({
   readOnly?: boolean
   /** The Items filter, before the gear. */
   filter?: React.ReactNode
+  /** Integrated footer actions inside the Hero card (e.g. Soul, Memory, Connectors). */
+  footer?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const home = useAppStore((state) =>
@@ -190,62 +193,64 @@ export function BotPanelHeader({
   const connectors = botConnectorTags(bot)
   const metaLine = [engineLabel, ...connectors].join(' · ')
   return (
-    <div
-      data-lany-bot-hero=""
-      className="flex items-center gap-2.5 px-0.5 py-1 @max-[284px]:gap-1.5"
-    >
-      <fieldset disabled={offline || readOnly} className="contents">
-        <BotPictureButton
-          bot={bot}
-          picture={picture}
-          avatarClassName="size-8 rounded-lg text-sm"
-          className="rounded-lg"
-        >
-          {/* A down server's bot shows no live state, as its sidebar row doesn't. */}
-          {bot.paused || offline || working ? null : (
-            <span className="absolute -bottom-1 -right-1 flex size-3.5 items-center justify-center rounded-full bg-sidebar">
-              {now.needsYou > 0 || !home ? (
-                <AgentStateDot state={now.needsYou > 0 ? 'waiting' : 'idle'} title={null} />
-              ) : (
-                <QuietMark bot={bot} home={home} />
-              )}
-            </span>
-          )}
-        </BotPictureButton>
-      </fieldset>
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-baseline gap-1.5">
-          <div className="truncate text-sm font-semibold leading-5">{bot.name}</div>
-          <span className="truncate text-[11px] text-muted-foreground">{metaLine}</span>
-        </div>
-        {home ? (
-          <BotNowLine
+    <div data-lany-bot-hero="" className="flex flex-col overflow-hidden">
+      <div className="flex items-center gap-3 px-3.5 py-3.5 @max-[284px]:gap-2 @max-[284px]:px-2.5">
+        <fieldset disabled={offline || readOnly} className="contents">
+          <BotPictureButton
             bot={bot}
-            home={home}
-            quiet={quiet}
-            needsYou={now.needsYou}
-            offline={offline}
-          />
-        ) : (
-          <BotPanelHostLine hostId={bot.hostId} offline={offline}>
-            {() => null}
-          </BotPanelHostLine>
-        )}
-      </div>
-      {filter || !readOnly ? (
-        <div className="flex shrink-0 items-center gap-1">
-          {filter}
-          {readOnly ? null : (
-            <BotPanelHeaderActions
+            picture={picture}
+            avatarClassName="size-10 rounded-[11px] text-base"
+            className="rounded-[11px]"
+          >
+            {/* A down server's bot shows no live state, as its sidebar row doesn't. */}
+            {bot.paused || offline || working ? null : now.needsYou > 0 ? (
+              <span className="absolute -bottom-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full bg-card ring-1 ring-border/40">
+                <AgentStateDot state="waiting" title={null} />
+              </span>
+            ) : home ? (
+              <QuietMark bot={bot} home={home} />
+            ) : null}
+          </BotPictureButton>
+        </fieldset>
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex min-w-0 items-baseline gap-1.5">
+            <div className="truncate text-[14.5px] font-semibold tracking-[-0.015em] leading-5 text-foreground">
+              {bot.name}
+            </div>
+            <span className="truncate text-[11.5px] font-normal text-muted-foreground/85">
+              {metaLine}
+            </span>
+          </div>
+          {home ? (
+            <BotNowLine
               bot={bot}
+              home={home}
+              quiet={quiet}
+              needsYou={now.needsYou}
               offline={offline}
-              folderPath={folderPath}
-              settingsLabel={settingsLabel}
-              openSettings={openSettings}
             />
+          ) : (
+            <BotPanelHostLine hostId={bot.hostId} offline={offline}>
+              {() => null}
+            </BotPanelHostLine>
           )}
         </div>
-      ) : null}
+        {filter || !readOnly ? (
+          <div className="flex shrink-0 items-center gap-0.5 self-start">
+            {filter}
+            {readOnly ? null : (
+              <BotPanelHeaderActions
+                bot={bot}
+                offline={offline}
+                folderPath={folderPath}
+                settingsLabel={settingsLabel}
+                openSettings={openSettings}
+              />
+            )}
+          </div>
+        ) : null}
+      </div>
+      {footer}
     </div>
   )
 }

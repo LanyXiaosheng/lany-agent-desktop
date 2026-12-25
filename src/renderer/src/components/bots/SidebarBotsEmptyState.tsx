@@ -5,13 +5,13 @@ import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { HideSidebarMenu } from '@/components/sidebar/chrome/sidebar-nav-controls'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useTranslate } from '@/i18n/use-translate'
-import { BotAvatarTileFrame } from './BotAvatarTileFrame'
-import { BOT_MASCOT_URLS } from './bot-mascots'
+import type { BotMascotId } from '../../../../shared/bot-avatar'
+import { LanySigilAvatar } from './LanySigilAvatar'
 import { appStoreActions } from '@/store/actions'
 import { useSidebarBotsCardPitch } from './sidebar-bots-card-pitch'
 
-// Three faces hint at a team of bots, the intro's fleet story in miniature.
-const FACES = [BOT_MASCOT_URLS.A1, BOT_MASCOT_URLS.E1, BOT_MASCOT_URLS.M1]
+// Three living pixel companions hint at a team of bots, the intro's fleet story in miniature.
+const FACES: readonly BotMascotId[] = ['A1', 'E1', 'M1']
 
 /**
  * The Bots section before the first bot: a raised card to make one, or a quiet New bot row before then. Skip (or right-click › Hide) turns
@@ -44,14 +44,9 @@ export function SidebarBotsEmptyState({ onNewBot }: { onNewBot: () => void }): J
     <div className="mx-2 rounded-[10px] bg-(--bots-onboarding-card) p-3 shadow-xs ring-1 ring-foreground/[0.08] ring-inset [--bots-onboarding-card:var(--background)] dark:shadow-none dark:ring-foreground/10 dark:[--bots-onboarding-card:color-mix(in_srgb,var(--foreground)_7%,var(--sidebar))]">
       {/* The title wraps beside the faces, and drops below them before it would split a word. */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <span className="flex shrink-0 -space-x-1" aria-hidden="true">
-          {FACES.map((src) => (
-            <BotAvatarTileFrame
-              key={src}
-              src={src}
-              fallback=""
-              className="size-5 rounded-[5px] ring-2 ring-(--bots-onboarding-card)"
-            />
+        <span className="flex shrink-0 items-center gap-0.5" aria-hidden="true">
+          {FACES.map((id) => (
+            <LanySigilAvatar key={id} mascotId={id} seed={id} className="size-5" />
           ))}
         </span>
         <div className="max-w-full grow basis-16 text-[13px] leading-tight font-semibold break-words text-foreground">

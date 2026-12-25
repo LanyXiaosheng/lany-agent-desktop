@@ -163,7 +163,13 @@
    so the sidebar reads as one continuous, breathable Codex / Antigravity list. */
 :root[data-lany-clean-mode='true'] [data-sidebar-bots-split] {
   border-color: transparent;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
+}
+
+:root[data-lany-clean-mode='true'] [data-sidebar-bots-split][data-collapsed='true'] {
+  min-height: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
 }
 
 /* Soft rounded worktree & bot rows in sidebar (clean quiet pill without heavy vertical bar) */
@@ -521,10 +527,11 @@
     0 0 0 0.5px rgb(0 0 0 / 0.06);
 }
 
-/* Compact Bot Density (v6 default: sleek 32px single-line rows with 22px crisp vendor/sigil icon tile) */
+/* Compact Bot Density (v6 default: sleek 32px single-line rows locked to the 26px Level-1 sidebar grid) */
 :root[data-lany-bot-density='compact'] [data-lany-bot-row='true'] {
   height: 32px;
   min-height: 32px;
+  margin-left: 10px;
   padding-top: 0;
   padding-bottom: 0;
   padding-left: 8px;
@@ -560,7 +567,7 @@
   [data-lany-bot-row='true']
   [data-lany-bot-avatar='true']
   > span:first-child
-  > :not([data-testid='bot-group-faces'])
+  > :not([data-testid='bot-group-faces']):not([data-lany-bot-character])
   svg {
   width: 13px;
   height: 13px;
@@ -588,41 +595,69 @@
   --lany-bot-user-tint: 20%;
 }
 
-/* 1. AI Assistant Reply Bubble — flat theme surface tile, zero heavy frame */
+/* 1. AI Assistant Reply Bubble — Dual-Track Porcelain Bot Stage
+      Unified concentric radius scale: 16px bubbles/delivery cards, 14px action/error cards, 7px trace rows. */
 [data-lany-bot-dialogue] [data-lany-bot-bubble='assistant'] {
   width: fit-content;
   max-width: var(--lany-bot-bubble-max);
-  border-radius: 18px;
-  padding: 10px 14px;
-  background-color: var(--lany-bot-bubble-bg);
+  border-radius: 16px;
+  padding: 10px 15px;
+  background-color: color-mix(in srgb, var(--foreground) 4.2%, var(--background));
   color: var(--foreground);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 5.5%, transparent);
   border: none;
+}
+
+.dark [data-lany-bot-dialogue] [data-lany-bot-bubble='assistant'] {
+  background-color: var(--card);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.065);
+}
+
+/* Rich multi-point Bot replies elevate into a crisp Porcelain Paper Delivery Card */
+[data-lany-bot-dialogue] [data-lany-bot-bubble='assistant'][data-lany-bot-bubble-rich='true'] {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 16px;
+  padding: 14px 18px;
+  background-color: var(--background);
+  box-shadow:
+    0 2px 10px -4px rgb(15 23 42 / 0.06),
+    0 0 0 1px var(--border);
+}
+
+.dark
+  [data-lany-bot-dialogue]
+  [data-lany-bot-bubble='assistant'][data-lany-bot-bubble-rich='true'] {
+  background-color: var(--card);
+  box-shadow:
+    0 8px 24px -10px rgb(0 0 0 / 0.48),
+    0 0 0 1px rgb(255 255 255 / 0.08);
 }
 
 /* Joined bottom-left tail ONLY for consecutive multi-part turns */
 [data-lany-bot-dialogue] [data-lany-bot-bubble='assistant'][data-lany-bot-bubble-joined='true'] {
-  border-bottom-left-radius: 6px;
+  border-bottom-left-radius: 5px;
 }
 
 [data-lany-bot-dialogue] [data-lany-bot-bubble='assistant'] .native-chat-markdown.text-sm {
   font-size: 14.5px;
-  line-height: 22px;
+  line-height: 23px;
 }
 
 [data-lany-bot-dialogue] [data-lany-bot-bubble='assistant'] .native-chat-markdown :not(pre) > code {
-  background-color: var(--lany-bot-code-bg);
-  border: 0.5px solid var(--lany-bot-code-border);
-  border-radius: 6px;
-  padding: 1px 6px;
+  font-size: 0.875em;
+  background-color: color-mix(in srgb, var(--foreground) 5%, var(--background));
+  border: 0.5px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  border-radius: 5.5px;
+  padding: 1px 5.5px;
 }
 
-/* 2. User Dialogue Bubble — quiet tint of the active theme accent */
+/* 2. User Dialogue Bubble — quiet ice-cobalt tint with matching 16px concentric radius */
 [data-lany-bot-dialogue] [data-lany-user-bubble='true'] {
   max-width: var(--lany-bot-bubble-max);
-  border-radius: 18px;
-  padding: 10px 14px;
-  border-color: transparent;
+  border-radius: 16px 16px 5px 16px;
+  padding: 10px 15px;
+  border-color: color-mix(in srgb, var(--lany-bot-user-accent) 14%, transparent);
   background-color: color-mix(
     in srgb,
     var(--lany-bot-user-accent) var(--lany-bot-user-tint),
@@ -632,6 +667,173 @@
   font-size: 14.5px;
   line-height: 22px;
   box-shadow: none;
+}
+
+/* 2.5 Porcelain Bot Stage — Unified Quiet Trace Timeline (ZERO boxes-inside-boxes!) */
+:root[data-lany-clean-mode='true'] [data-lany-bot-dialogue] [data-lany-bot-action-card='true'] {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 14px;
+}
+
+/* Expanded tool/thought trace aligns cleanly with the chat column width */
+:root[data-lany-clean-mode='true'] [data-lany-bot-dialogue] [data-native-chat-tool-run-members] {
+  max-width: 100%;
+  margin-left: 7px;
+  margin-top: 4px;
+  padding-left: 12px;
+  border-left: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-bot-dialogue]
+  [data-native-chat-tool-run-members]
+  [data-native-chat-tool-run-row]
+  .group\/tool-line {
+  min-height: 26px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  transition:
+    background-color 130ms ease,
+    color 130ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-bot-dialogue]
+  [data-native-chat-tool-run-members]
+  [data-native-chat-tool-run-row]
+  .group\/tool-line:hover {
+  background-color: var(--accent);
+  color: var(--foreground);
+}
+
+/* Living Memory & Soul Stamp Pills — quiet Porcelain neutral surface with subtle icon tint only */
+:root[data-lany-clean-mode='true'] [data-lany-living-stamp] .group\/event-row {
+  container-type: normal !important;
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 10px 2px 8px;
+  gap: 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 450;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  background-color: var(
+    --lany-surface-subtle,
+    color-mix(in srgb, var(--foreground) 3%, var(--background))
+  );
+  color: var(--muted-foreground);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-living-stamp] .group\/event-row > span {
+  flex-grow: 0 !important;
+  flex-basis: auto !important;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-living-stamp='memory'] .group\/event-row svg {
+  color: color-mix(in srgb, var(--lany-cobalt, #2563eb) 72%, var(--muted-foreground));
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-living-stamp='soul'] .group\/event-row svg {
+  color: color-mix(in srgb, var(--lany-warn, #d97706) 76%, var(--muted-foreground));
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-living-stamp] .group\/event-row:hover {
+  background-color: var(--accent);
+  border-color: var(--input);
+  color: var(--foreground);
+}
+
+/* Soft edge fade on scrolled bots list & chat transcript so items dissolve cleanly instead of hard-clipping */
+:root[data-lany-clean-mode='true'] [data-bot-sidebar-list] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 6px,
+    #000 calc(100% - 6px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 6px,
+    #000 calc(100% - 6px),
+    transparent 100%
+  );
+}
+
+:root[data-lany-clean-mode='true'] [data-native-chat-scroll] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 12px,
+    #000 calc(100% - 10px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 12px,
+    #000 calc(100% - 10px),
+    transparent 100%
+  );
+}
+
+/* Hover-quiet footer action bar in Bot chats: keep timestamp calm at rest, reveal icons on hover/focus */
+@media (hover: hover) {
+  :root[data-lany-clean-mode='true'] [data-lany-bot-dialogue] [data-native-chat-reply-actions] {
+    margin-left: 2px;
+    gap: 6px;
+  }
+
+  :root[data-lany-clean-mode='true']
+    [data-lany-bot-dialogue]
+    [data-lany-reply-action-buttons='true'] {
+    order: 2;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-4px);
+    transition:
+      opacity 150ms var(--lany-ease),
+      transform 150ms var(--lany-ease);
+  }
+
+  :root[data-lany-clean-mode='true']
+    [data-lany-bot-dialogue]
+    .group:hover
+    [data-lany-reply-action-buttons='true'],
+  :root[data-lany-clean-mode='true']
+    [data-lany-bot-dialogue]
+    .group:focus-within
+    [data-lany-reply-action-buttons='true'],
+  :root[data-lany-clean-mode='true']
+    [data-lany-bot-dialogue]
+    [data-lany-group-turn='true']:hover
+    [data-lany-reply-action-buttons='true'] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+}
+
+/* Multi-Bot Group Chat Avatar Gutter: align bubbles & cards cleanly under the Bot's name */
+:root[data-lany-clean-mode='true']
+  [data-lany-bot-dialogue='group']
+  [data-lany-group-turn='true']
+  > :not(:first-child) {
+  padding-left: 32px;
 }
 
 /* 3. 1-on-1 Bot DM: hide redundant per-turn avatar (header already identifies the bot);
@@ -693,9 +895,44 @@
  * 3. Publication-grade Dual-Track output typography & Porcelain working status pill
  * ============================================================================ */
 
-/* 1. Header deduplication: hide redundant single tab pill when breadcrumb shows same title */
-:root[data-lany-clean-mode='true'] [data-lany-single-tab='true'] [data-tab-id] {
+/* 1. Header deduplication: collapse single-tab strip box to 0px so '+' sits flush right next to breadcrumb */
+:root[data-lany-clean-mode='true'] [data-lany-single-tab='true'] [data-tab-id],
+:root[data-lany-clean-mode='true'] [data-lany-single-tab='true'] [data-lany-tab-strip-box] {
   display: none;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-single-tab='true']
+  [data-contextual-tour-target='tab-create-menu'] {
+  margin-left: 2px;
+  opacity: 0.72;
+  transition:
+    opacity 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-single-tab='true']
+  [data-contextual-tour-target='tab-create-menu']:hover {
+  opacity: 1;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-header-actions-slot] .pane-title-actions button {
+  color: var(--muted-foreground);
+  opacity: 0.78;
+  transition:
+    opacity 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-header-actions-slot]
+  .pane-title-actions
+  button:hover {
+  color: var(--foreground);
+  opacity: 1;
 }
 
 :root[data-lany-clean-mode='true'] [data-lany-header-breadcrumb] {
@@ -709,97 +946,356 @@
   background-color: var(--accent);
 }
 
-/* 2. Sidebar Bots & Workspaces calm discipline */
-:root[data-lany-clean-mode='true'] [data-lany-bot-row='true'] [aria-expanded] svg,
-:root[data-lany-clean-mode='true'] [data-lany-bot-row='true'] button[aria-label] svg {
+/* 2. Sidebar Bots & Workspaces calm discipline (v8 Porcelain Prism exact parity) */
+
+/* Hide quiet trailing fold chevron on bot rows at rest so timestamps align flush-right;
+   reveal smoothly on hover/focus (or stay visible whenever a live working/permission mark exists). */
+:root[data-lany-clean-mode='true']
+  [data-lany-bot-fold-toggle='true']:not([data-lany-bot-fold-mark='true']) {
+  width: 0;
+  min-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  margin-right: 0;
+  opacity: 0;
+  overflow: hidden;
   transition:
+    width 150ms var(--lany-ease),
     opacity 140ms ease,
-    transform 160ms var(--lany-ease);
+    padding 150ms var(--lany-ease);
 }
 
-/* Quiet trailing fold chevrons on bot rows until hover */
-:root[data-lany-clean-mode='true'] [data-lany-bot-row='true'] > div > button:last-child {
-  opacity: 0.32;
-  transition:
-    opacity 140ms ease,
-    background-color 140ms ease;
-}
-
-:root[data-lany-clean-mode='true'] [data-lany-bot-row='true']:hover > div > button:last-child,
+:root[data-lany-clean-mode='true']
+  [data-lany-bot-row='true']:hover
+  [data-lany-bot-fold-toggle='true']:not([data-lany-bot-fold-mark='true']),
 :root[data-lany-clean-mode='true']
   [data-lany-bot-row='true']:focus-within
-  > div
-  > button:last-child {
-  opacity: 0.92;
+  [data-lany-bot-fold-toggle='true']:not([data-lany-bot-fold-mark='true']) {
+  width: 22px;
+  min-width: 22px;
+  padding-left: 2px;
+  padding-right: 2px;
+  margin-right: -4px;
+  opacity: 0.85;
 }
 
-/* Refined left vertical guide rail for nested bot sub-chats */
+/* Borderless floating icons for Bots in sidebar (matching the clean '+' menu aesthetic) */
+:root[data-lany-clean-mode='true'][data-lany-bot-density='compact']
+  [data-lany-bot-row='true']
+  [data-lany-bot-avatar='true']
+  > span:first-child
+  > :is([data-lany-bot-character], [data-lany-vendor-avatar], [data-testid='bot-group-faces']) {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Calm Projects / Repo Group Headers inside Sidebar (32px height & 8px radius matching BotRow) */
+:root[data-lany-clean-mode='true'] [data-sidebar-content-shell] [data-repo-header-id],
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-project-group-header-id]:not([data-bot-sidebar-entry]) {
+  height: 32px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  transition:
+    background-color 130ms ease,
+    color 130ms ease;
+}
+
+:root[data-lany-clean-mode='true'] [data-sidebar-content-shell] [data-repo-header-id]:hover,
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-project-group-header-id]:not([data-bot-sidebar-entry]):hover {
+  background-color: var(--accent);
+  color: var(--foreground);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  :is([data-repo-header-id], [data-project-group-header-id]:not([data-bot-sidebar-entry]))
+  .font-semibold {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  :is([data-repo-header-id], [data-project-group-header-id]:not([data-bot-sidebar-entry])):hover
+  .font-semibold {
+  color: var(--foreground);
+}
+
+/* Soften oversized cartoon / AA repo icons on project group headers to crisp 14px muted glyphs */
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  :is([data-repo-header-id], [data-project-group-header-id]:not([data-bot-sidebar-entry]))
+  [data-repo-header-drag-handle]
+  > div:first-child {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  opacity: 0.78;
+}
+
+/* Strict 3-Step Sidebar Alignment Grid (L0: 16px/41px, L1: 26px, Tree Rail: 33.5px, L2 Pill: 41px) */
+:root[data-lany-clean-mode='true'] [data-lany-bot-folder-child] {
+  margin-left: 0;
+  padding-left: 10px;
+  border-left: none;
+}
+
+/* Refined subtle left guide rail ONLY for live radar nested bot sub-chats when actively surfacing */
 :root[data-lany-clean-mode='true'] [data-lany-bot-nested-list='true'] {
-  margin-left: 17px !important;
-  padding-left: 9px;
+  margin-left: 29px !important;
+  padding-left: 10px;
   border-left: 1px solid var(--border);
   gap: 2px;
   padding-top: 2px;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
 }
 
-/* Calmer workspace cards & popover switches in Clean Mode */
+/* Section headers (智能体 / 项目): match 新建会话 / 任务 / 技能 / 自动化 / 设置 at X1=16px icon & 13px text at X2=41px */
+:root[data-lany-clean-mode='true'] [data-sidebar-section-header] {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-section-title]:not([data-lany-section-with-icon='true']) {
+  padding-left: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-section-title][data-lany-section-with-icon='true'] {
+  padding-left: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--worktree-sidebar-foreground);
+}
+
+/* Level-1 Project / Repo Headers locked to exact X=26px and 32px row stride matching Bots & Bot folders */
 :root[data-lany-clean-mode='true']
   [data-sidebar-content-shell]
-  [data-worktree-card-surface='true'] {
+  [data-worktree-sticky-header]:has([data-lany-repo-header='true']) {
+  padding-top: 2px !important;
+  padding-bottom: 0 !important;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-sticky-header][data-index='0']:has([data-lany-repo-header='true']) {
+  padding-top: 0 !important;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-repo-header='true'] {
+  height: 32px;
+  margin-top: 0;
+  margin-bottom: 0;
+  margin-left: 18px;
+  margin-right: 8px;
+  width: calc(100% - 26px);
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  transition:
+    background-color 130ms ease,
+    color 130ms ease;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-repo-header='true']:hover {
+  background-color: var(--accent);
+  color: var(--foreground);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-repo-header='true'] .font-semibold {
+  font-size: 12px;
+  font-weight: 500;
+  color: inherit;
+}
+
+/* Continuous 1px vertical tree guide rail directly under repo icon center (X=33.5px) + tight 32px row cadence matching Bots */
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-virtual-row]:has([data-lany-worktree-grouped='true'])
+  > div {
+  padding-top: 1px !important;
+  padding-bottom: 1px !important;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-virtual-row]:has([data-lany-worktree-grouped='true'])::before {
+  content: '';
+  position: absolute;
+  left: 33px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--border);
+  pointer-events: none;
+}
+
+/* Level-2 Project-grouped worktree rows: pill starts at X=41px (aligned with L0 title rail), right timestamps at right=16px matching Bots */
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  :is([data-lany-worktree-grouped='true'], [data-worktree-section-key^='repo:']) {
+  position: relative;
+  margin-left: 0;
+  padding-left: 41px !important;
+  padding-right: 8px !important;
+  border-left: none;
+}
+
+/* Hide redundant flat "All" sub-heading directly under Workspaces header */
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-virtual-row-key='header:all'] {
+  opacity: 0.45;
+}
+
+/* Level-1 Flat worktree rows (全部 / 活跃 mode) locked to exact X=26px (18px pad + 8px card pad = 26px) */
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [role='option'][data-worktree-id]:not([data-lany-worktree-grouped='true']):not(
+    [data-worktree-section-key^='repo:']
+  ) {
+  padding-left: 18px !important;
+  padding-right: 8px !important;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true']) {
+  min-height: 30px;
+  height: 30px;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  justify-content: center;
   border-radius: 8px;
   border-color: transparent;
-  transition: background-color 130ms ease;
+  color: var(--muted-foreground);
+  transition:
+    background-color 130ms ease,
+    color 130ms ease;
 }
 
-:root[data-lany-clean-mode='true'] [data-slot='popover-content'],
-:root[data-lany-clean-mode='true'] [data-slot='dropdown-menu-content'] {
-  border-radius: 12px;
-  border-color: var(--border);
-  box-shadow:
-    0 18px 46px -12px rgb(15 23 42 / 0.16),
-    0 0 0 1px rgb(15 23 42 / 0.06);
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true']):hover,
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true'][data-worktree-card-active]:not([data-lany-bot-row='true']) {
+  color: var(--foreground);
 }
 
-.dark[data-lany-clean-mode='true'] [data-slot='popover-content'],
-.dark[data-lany-clean-mode='true'] [data-slot='dropdown-menu-content'] {
-  box-shadow:
-    0 24px 64px -12px rgb(0 0 0 / 0.78),
-    0 0 0 1px rgb(148 163 184 / 0.14);
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true'])
+  [data-worktree-card-meta-row] {
+  display: none;
 }
 
-/* Soften heavy solid-black switches to refined Porcelain Prism Cobalt pills */
-:root[data-lany-clean-mode='true'] [data-slot='switch'][data-state='checked'] {
+/* Hide chunky square repo avatar inside flat rows; unified 6px status dot takes its place cleanly */
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true'])
+  [data-worktree-card-identity-indicator][data-window-marker-avatar] {
+  display: none;
+}
+
+/* Authentic workspace status dots: quiet muted slate at rest, Cobalt glow only on active row */
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true'])
+  [data-worktree-card-hover-trigger]
+  > div:first-child
+  > div:first-child::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  min-width: 5px;
+  border-radius: 999px;
+  background-color: var(--muted-foreground);
+  opacity: 0.34;
+  flex-shrink: 0;
+  transition:
+    background-color 140ms ease,
+    opacity 140ms ease,
+    box-shadow 140ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true']):hover
+  [data-worktree-card-hover-trigger]
+  > div:first-child
+  > div:first-child::before {
+  opacity: 0.7;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-sidebar-content-shell]
+  [data-worktree-card-surface='true'][data-worktree-card-active]:not([data-lany-bot-row='true'])
+  [data-worktree-card-hover-trigger]
+  > div:first-child
+  > div:first-child::before {
+  width: 6px;
+  height: 6px;
+  min-width: 6px;
+  background-color: var(--lany-cobalt, #2563eb);
+  opacity: 1;
+  box-shadow: 0 0 0 2.5px var(--lany-cobalt-soft);
+}
+
+/* Overlay/popover/menu elevation & radii are unified via CSS variables in lany-surface-tokens.css. */
+
+/* Soften heavy solid-black switches & menu switch-indicators to refined Porcelain Prism Cobalt pills */
+:root[data-lany-clean-mode='true']
+  :is([data-slot='switch'], [data-slot='switch-indicator'])[data-state='checked'] {
   background-color: var(--lany-cobalt, #2563eb);
 }
 
-:root[data-lany-clean-mode='true'] [data-slot='switch'][data-state='unchecked'] {
+:root[data-lany-clean-mode='true']
+  :is([data-slot='switch'], [data-slot='switch-indicator'])[data-state='unchecked'] {
   background-color: var(--input);
 }
 
-:root[data-lany-clean-mode='true'] [data-slot='switch'] [data-slot='switch-thumb'] {
+:root[data-lany-clean-mode='true']
+  :is([data-slot='switch'], [data-slot='switch-indicator'])
+  [data-slot='switch-thumb'] {
   background-color: #ffffff;
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.22);
 }
 
-/* 3. Quiet Porcelain Pill for Working / Thought Status (replaces naked grey "工作了 0s >") */
+/* 3. Unified Quiet Working / Reasoning / Tool Trace Timeline (100% consistent across 1v1, Group & Workspace) */
 :root[data-lany-clean-mode='true'] [data-native-chat-turn-status] {
   display: inline-flex;
   width: fit-content;
   min-height: 26px;
   align-items: center;
-  gap: 6px;
-  padding: 2px 10px 2px 9px;
-  border-radius: 8px;
-  background-color: var(--lany-surface-subtle);
-  border: 0.5px solid var(--border);
-  font-size: 12px;
+  gap: 5px;
+  margin-left: -6px;
+  padding: 2px 7px 2px 6px;
+  border-radius: 7px;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--muted-foreground);
   transition:
-    background-color 140ms ease,
-    color 140ms ease,
-    border-color 140ms ease;
+    background-color 140ms var(--lany-ease),
+    color 140ms var(--lany-ease);
 }
 
 :root[data-lany-clean-mode='true'] button[data-native-chat-turn-status]:hover {
@@ -807,14 +1303,172 @@
   color: var(--foreground);
 }
 
-:root[data-lany-clean-mode='true'] [data-native-chat-turn-status='active']::before {
-  content: '';
-  width: 6px;
-  height: 6px;
+/* Reasoning block — completely frameless quiet disclosure line + soft cobalt left refraction rail */
+:root[data-lany-clean-mode='true'] [data-lany-reasoning-block='true'] {
+  max-width: 100%;
+  border: none;
+  background-color: transparent;
+  padding: 0;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-reasoning-block='true'] > div > button,
+:root[data-lany-clean-mode='true'] [data-lany-reasoning-block='true'] button.group\/reasoning {
+  width: fit-content;
+  min-height: 26px;
+  margin-left: -6px;
+  padding: 2px 7px 2px 6px;
+  border: none !important;
+  border-radius: 7px;
+  background-color: transparent;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  transition:
+    background-color 130ms ease,
+    color 130ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-reasoning-block='true']
+  button.group\/reasoning:hover {
+  background-color: var(--accent);
+  color: var(--foreground);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-reasoning-body='true'] {
+  margin-left: 7px;
+  margin-top: 2px;
+  margin-bottom: 6px;
+  padding-left: 11px;
+  border-left: 1.5px solid color-mix(in srgb, var(--lany-cobalt, #2563eb) 32%, var(--border));
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: var(--muted-foreground);
+}
+
+/* Tool run disclosure — quiet frameless summary line (no pill-under-pill stacking) */
+:root[data-lany-clean-mode='true'] [data-lany-tool-run='true'] {
+  width: fit-content;
+  max-width: 100%;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-tool-run='true'] > button {
+  flex: 0 1 auto;
+  min-height: 26px;
+  margin-left: -6px;
+  padding: 2px 7px 2px 6px;
+  border-radius: 7px;
+  border: none;
+  background-color: transparent;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  transition:
+    background-color 130ms ease,
+    color 130ms ease;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-tool-run='true'] > button:hover {
+  background-color: var(--accent);
+  color: var(--foreground);
+}
+
+/* Framed Porcelain Prism Diff Card */
+:root[data-lany-clean-mode='true'] [data-lany-diff-card='true'] {
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background-color: var(--background);
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.03);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-diff-header='true'] {
+  padding: 5px 10px;
+  background-color: var(--lany-rail);
+  border-bottom: 1px solid transparent;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-diff-card='true'][data-lany-diff-open='true']
+  [data-lany-diff-header='true'] {
+  border-bottom-color: var(--border);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-diff-card='true'] [data-native-chat-code-content] {
+  margin-left: 0;
+  margin-top: 0;
+  border: none;
+  border-radius: 0;
+}
+
+/* Calm Neutral Notice / Limit Recovery Card across ALL chats (not just Bot chats) */
+:root[data-lany-clean-mode='true'] [data-lany-notice-card='true'] {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--lany-warn, #d97706) 22%, var(--border));
+  background-color: color-mix(in srgb, var(--lany-warn, #d97706) 4%, var(--background));
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--foreground);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.03);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-notice-card='true'] svg {
+  color: var(--lany-warn, #d97706);
+}
+
+/* Above-Composer Antigravity External Context Pills (Mac mini / workspace / branch) */
+:root[data-lany-clean-mode='true']
+  [data-lany-composer-context-top='true']
+  [data-lany-composer-workspace-bar='true'] {
+  margin-top: 0;
+  height: auto;
+  min-height: 24px;
+  padding-left: 2px;
+  padding-right: 2px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-composer-context-top='true']
+  [data-lany-composer-workspace-bar='true']
+  > span:not(:empty),
+:root[data-lany-clean-mode='true']
+  [data-lany-composer-context-top='true']
+  [data-lany-composer-workspace-bar='true']
+  button {
+  height: 24px;
+  padding-left: 9px;
+  padding-right: 9px;
   border-radius: 999px;
-  background-color: var(--lany-cobalt, #2563eb);
-  box-shadow: 0 0 0 3px var(--lany-cobalt-soft);
-  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-composer-context-top='true']
+  [data-lany-composer-workspace-bar='true']
+  button:hover {
+  background-color: var(--lany-surface-subtle);
+  border-color: var(--input);
+  color: var(--foreground);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-composer-context-top='true']
+  [data-lany-composer-workspace-bar='true']
+  > span.ml-auto {
+  border: none;
+  background-color: transparent;
+  padding: 0;
 }
 
 /* 4. Publication-Grade Editorial Output Typography (740px reading rhythm) */
@@ -875,4 +1529,659 @@
   background-color: var(--lany-surface-subtle);
   border-radius: 0 8px 8px 0;
   padding: 8px 12px;
+}
+
+/* ============================================================================
+ * 5. Antigravity-Style Living Pixel Companion & Vendor SVG Micro-Animations
+ *    Crisp pixelated sprites with rich personality:
+ *    - Head-sway (摇头), Music Groove + floating ♪ (听音乐), Edge-Peek (左右靠贴边)
+ *    - Natural eye blink, cozy z-bubble, energetic speedup on hover & working state
+ * ============================================================================ */
+
+@keyframes lany-px-hop {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1.2px);
+  }
+}
+
+/* 听音乐摇头晃脑：带节奏感的左右摇摆 + 轻弹 */
+@keyframes lany-px-groove {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-1px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-1px) rotate(6deg);
+  }
+}
+
+/* 左右靠贴边偷看：平滑滑向侧边微倾再回中 */
+@keyframes lany-px-edge-peek {
+  0%,
+  18%,
+  100% {
+    transform: translateX(0px) rotate(0deg);
+  }
+  30%,
+  46% {
+    transform: translateX(-2px) rotate(-4deg);
+  }
+  62%,
+  78% {
+    transform: translateX(2px) rotate(4deg);
+  }
+}
+
+/* 温和摇头 */
+@keyframes lany-px-head-sway {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  33% {
+    transform: rotate(-4.5deg) translateY(-0.6px);
+  }
+  66% {
+    transform: rotate(4.5deg) translateY(-0.6px);
+  }
+}
+
+/* 酷熊律动点头 */
+@keyframes lany-px-nod {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0px);
+  }
+  80% {
+    transform: translateY(1.2px);
+  }
+  90% {
+    transform: translateY(-0.6px);
+  }
+}
+
+/* 自然像素眨眼 */
+@keyframes lany-px-blink {
+  0%,
+  89%,
+  100% {
+    transform: scaleY(1);
+  }
+  93%,
+  96% {
+    transform: scaleY(0.15);
+  }
+}
+
+/* 飘浮音符 ♪ 与 z 气泡 */
+@keyframes lany-px-note-float {
+  0% {
+    transform: translate(0px, 1px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate(1.2px, -2.2px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(1.8px, -3px);
+    opacity: 0;
+  }
+}
+
+@keyframes lany-px-spark {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes lany-sigil-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lany-vendor-bob {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-1.3px) scale(1.05);
+  }
+}
+
+.lany-px-svg {
+  image-rendering: pixelated;
+  transition: transform 200ms var(--lany-ease);
+}
+
+.lany-px-svg .lany-px-hop,
+.lany-px-svg .lany-px-groove,
+.lany-px-svg .lany-px-edge-peek,
+.lany-px-svg .lany-px-head-sway,
+.lany-px-svg .lany-px-nod,
+.lany-px-svg .lany-px-eyes,
+.lany-px-svg .lany-px-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.lany-px-svg .lany-px-hop {
+  animation: lany-px-hop 2.2s steps(2, end) var(--lany-bot-phase, 0s) infinite;
+}
+
+.lany-px-svg .lany-px-groove {
+  transform-origin: 10px 15px;
+  animation: lany-px-groove 1.9s ease-in-out var(--lany-bot-phase, 0s) infinite;
+}
+
+.lany-px-svg .lany-px-edge-peek {
+  transform-origin: 10px 15px;
+  animation: lany-px-edge-peek 5.2s ease-in-out var(--lany-bot-phase, 0s) infinite;
+}
+
+.lany-px-svg .lany-px-head-sway {
+  transform-origin: 10px 15px;
+  animation: lany-px-head-sway 3.6s ease-in-out var(--lany-bot-phase, 0s) infinite;
+}
+
+.lany-px-svg .lany-px-nod {
+  animation: lany-px-nod 2.8s ease-in-out var(--lany-bot-phase, 0s) infinite;
+}
+
+.lany-px-svg .lany-px-eyes {
+  animation: lany-px-blink 4.4s steps(1, end) var(--lany-bot-phase, 0s) infinite;
+}
+
+.lany-px-svg .lany-px-note {
+  animation: lany-px-note-float 2.2s ease-out var(--lany-bot-phase, 0s) infinite;
+}
+
+.lany-px-svg .lany-px-zzz {
+  animation: lany-px-note-float 3.2s ease-out var(--lany-bot-phase, 0s) infinite;
+}
+
+.lany-px-svg .lany-px-spark {
+  animation: lany-px-spark 2.2s ease-in-out var(--lany-bot-phase, 0s) infinite;
+}
+
+/* Tactile hover response: lively hop & zoom */
+[data-lany-bot-row='true']:hover .lany-px-svg,
+[data-lany-bot-character='porcelain-v8']:hover .lany-px-svg {
+  transform: translateY(-1px) scale(1.1);
+}
+
+[data-lany-bot-row='true']:hover .lany-px-svg .lany-px-groove,
+[data-lany-bot-character='porcelain-v8']:hover .lany-px-svg .lany-px-groove {
+  animation-duration: 0.9s;
+}
+
+/* Working state: energetic dance & faster music notes */
+[data-lany-bot-working='true'] .lany-px-hop,
+[data-lany-bot-working='true'] .lany-px-groove,
+[data-lany-bot-working='true'] .lany-px-head-sway,
+[data-lany-bot-working='true'] .lany-px-nod {
+  animation-duration: 0.85s;
+}
+
+[data-lany-bot-working='true'] .lany-px-edge-peek {
+  animation-duration: 2.2s;
+}
+
+[data-lany-bot-working='true'] .lany-px-note {
+  animation-duration: 1.1s;
+}
+
+/* Vendor SVG icons (Claude starburst, Gemini sparkle, DeepSeek whale, Codex) */
+[data-lany-vendor-avatar] svg {
+  transition: transform 240ms var(--lany-ease);
+}
+
+[data-lany-bot-row='true']:hover [data-lany-vendor-avatar='claude'] svg,
+[data-lany-vendor-avatar='claude']:hover svg {
+  transform: rotate(45deg) scale(1.1);
+}
+
+[data-lany-bot-row='true']:hover
+  [data-lany-vendor-avatar]:not([data-lany-vendor-avatar='claude'])
+  svg,
+[data-lany-vendor-avatar]:not([data-lany-vendor-avatar='claude']):hover svg {
+  transform: translateY(-1px) scale(1.12);
+}
+
+[data-lany-vendor-avatar='claude'][data-lany-bot-working='true'] svg {
+  animation: lany-sigil-spin 4.5s linear infinite;
+}
+
+[data-lany-vendor-avatar]:not([data-lany-vendor-avatar='claude'])[data-lany-bot-working='true']
+  svg {
+  animation: lany-vendor-bob 1.5s ease-in-out infinite;
+}
+
+[data-lany-bot-row='true'] [data-lany-vendor-avatar='claude'] svg {
+  animation: lany-sigil-spin 26s linear infinite;
+}
+
+[data-lany-bot-row='true'] [data-lany-vendor-avatar]:not([data-lany-vendor-avatar='claude']) svg {
+  animation: lany-vendor-bob 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lany-px-svg,
+  .lany-px-svg *,
+  [data-lany-vendor-avatar] svg {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+:root[data-reduce-effects] .lany-px-svg *,
+:root[data-reduce-effects] [data-lany-vendor-avatar] svg {
+  animation: none !important;
+}
+
+/* ============================================================================
+ * 6. Wave 2 — Porcelain Prism Bot Right Panel, Group Chat & Workspace Inspector
+ * ============================================================================ */
+
+/* Right sidebar top bar aligned strictly at 44px with center header */
+:root[data-lany-clean-mode='true'] [data-lany-right-activity-bar='true'] {
+  background-color: var(--background);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-right-activity-bar='true'] button[role='tab'],
+:root[data-lany-clean-mode='true'] [data-lany-right-activity-bar='true'] [data-state='active'] {
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* Bot Right Panel Hero Card & Segmented Tabs (harmonized with unified surface tokens) */
+/* Bot Right Panel Hero Card: ONE elevated identity card (zero extra boxes below) */
+:root[data-lany-clean-mode='true'] [data-lany-bot-hero] {
+  border-radius: 14px;
+  border: 1px solid var(--lany-control-border, var(--border));
+  background: linear-gradient(
+    180deg,
+    var(--card) 0%,
+    color-mix(in srgb, var(--lany-surface-subtle) 55%, var(--card)) 100%
+  );
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 6px 16px -8px rgb(15 23 42 / 0.06);
+  padding: 0;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-bot-inspector-tabs] {
+  border-radius: 0;
+  background-color: transparent;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-bot-panel-section='true'] {
+  padding-top: 2px;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-bot-panel-section='true'] h3 {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* Bot Group Turn Header: inherits the exact same unified quiet status row (zero hover padding jump!) */
+:root[data-lany-clean-mode='true']
+  [data-lany-bot-dialogue='group']
+  [data-lany-group-turn='true']
+  [data-native-chat-turn-status] {
+  margin-left: -6px;
+}
+
+/* ============================================================================
+ * 7. Wave 3 — Porcelain List Shell for All Feature Pages (Excludes Settings)
+ *    Covers Tasks, Skills, Automations, Artifacts, Plugins, and Activity.
+ * ============================================================================ */
+
+:root[data-lany-clean-mode='true'] [data-rail-page] {
+  --rail-page-gutter: 24px;
+}
+
+/* Unify 44px top header across all rail pages to match chat & sidebar headers */
+:root[data-lany-clean-mode='true'] [data-rail-page] [data-rail-page-header] {
+  height: var(--app-header-height);
+  min-height: var(--app-header-height);
+  border-bottom-color: var(--sidebar-border);
+  background-color: var(--background);
+}
+
+:root[data-lany-clean-mode='true'] [data-rail-page] [data-rail-page-header] h1,
+:root[data-lany-clean-mode='true'] [data-rail-page] [data-automations-page-title] {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+:root[data-lany-clean-mode='true'] [data-rail-page] [data-rail-page-count] {
+  height: 19px;
+  min-width: 19px;
+  background-color: var(--lany-surface-subtle);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Sleek 38px toolbar with borderless underline tabs & quiet search field */
+:root[data-lany-clean-mode='true'] [data-rail-page] [data-rail-page-toolbar] {
+  height: 38px;
+  border-bottom-color: var(--border);
+  background-color: var(--background);
+}
+
+:root[data-lany-clean-mode='true'] [data-rail-page] [data-rail-page-search] input {
+  height: 28px;
+  border-radius: 8px;
+  border-color: transparent;
+  background-color: var(--lany-surface-subtle);
+  box-shadow: none;
+  font-size: 12.5px;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+:root[data-lany-clean-mode='true'] [data-rail-page] [data-rail-page-search] input:focus {
+  background-color: var(--background);
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 42%, transparent);
+  box-shadow: 0 0 0 2.5px var(--lany-cobalt-soft);
+}
+
+:root[data-lany-clean-mode='true'] [data-rail-page] [data-rail-page-primary] {
+  height: 28px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+:root[data-lany-clean-mode='true'] [data-rail-page] [data-rail-page-filter] {
+  height: 28px;
+  border-radius: 8px;
+  border-color: var(--border);
+  background-color: var(--background);
+  font-size: 12px;
+}
+
+:root[data-lany-clean-mode='true'] [data-rail-page] [data-rail-page-filter]:hover {
+  background-color: var(--accent);
+}
+
+/* Activity Center split-pane: quiet rail list + crisp porcelain detail canvas */
+:root[data-lany-clean-mode='true'] [data-lany-activity-page='true'] > main > div:first-child {
+  background-color: var(--lany-rail);
+  border-right: 1px solid var(--sidebar-border);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-activity-page='true'] input:not([type='checkbox']) {
+  border-radius: 8px;
+  border-color: transparent;
+  background-color: var(--lany-surface-subtle);
+  box-shadow: none;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-activity-page='true']
+  input:not([type='checkbox']):focus {
+  background-color: var(--background);
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 42%, transparent);
+  box-shadow: 0 0 0 2.5px var(--lany-cobalt-soft);
+}
+
+/* ============================================================================
+ * 8. Porcelain Bot Inspector — Right Sidebar Home, Settings, Apps Modal, Chats & Files
+ * ============================================================================ */
+
+/* Bot Settings inset groups: crisp 12px porcelain cards with hairline border */
+:root[data-lany-clean-mode='true'] [data-lany-settings-group] {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+}
+
+/* Bot Home Automation rows: clean 8px hover radius & subtle transitions */
+:root[data-lany-clean-mode='true'] [data-bot-panel-row] {
+  border-radius: 8px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  transition: background-color 140ms ease;
+}
+
+/* Bot Chats panel quiet search input */
+:root[data-lany-clean-mode='true'] [data-lany-bot-panel-body='chats'] input {
+  border-radius: 8px;
+  border-color: transparent;
+  background-color: var(--lany-surface-subtle);
+  box-shadow: none;
+  font-size: 12.5px;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-bot-panel-body='chats'] input:focus {
+  background-color: var(--background);
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 42%, transparent);
+  box-shadow: 0 0 0 2.5px var(--lany-cobalt-soft);
+}
+
+/* Add Connector modal: Porcelain search field & refined hairline pill actions */
+:root[data-lany-clean-mode='true'] [data-lany-apps-search='true'] {
+  border-color: var(--border);
+  background-color: var(--lany-surface-subtle);
+  box-shadow: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-apps-search='true']:focus {
+  background-color: var(--background);
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 45%, transparent);
+  box-shadow: 0 0 0 3px var(--lany-cobalt-soft);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-app-row-btn] {
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--foreground);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-app-row-btn]:hover {
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--foreground)) 35%, var(--border));
+  background-color: var(--lany-cobalt-soft);
+  color: var(--lany-cobalt);
+}
+
+/* Right-sidebar File Explorer quiet porcelain polish, clean selection & safe left gutter clearance */
+:root[data-lany-clean-mode='true'] [data-lany-explorer-shell] [role='tree'] {
+  padding-left: 6px;
+  padding-right: 4px;
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-explorer-shell] [data-file-explorer-row] {
+  width: calc(100% - 12px);
+  margin-inline: 6px;
+  border-radius: 7px;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-explorer-shell]
+  [data-file-explorer-row][data-selected='true'] {
+  background: var(--lany-cobalt-soft, color-mix(in srgb, #2563eb 10%, transparent));
+  box-shadow: none;
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-explorer-shell]
+  [data-file-explorer-row][data-selected='true']:hover {
+  background: color-mix(in srgb, var(--lany-cobalt, #2563eb) 14%, transparent);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-explorer-shell]
+  [data-explorer-search-toggle][aria-expanded='true'] {
+  border-radius: 7px;
+  background-color: var(--lany-cobalt-soft);
+  color: var(--lany-cobalt);
+}
+
+/* Checks Panel Obsidian Ink primary button */
+:root[data-lany-clean-mode='true'] [data-lany-checks-cta='true'] {
+  background-color: var(--foreground);
+  color: var(--background);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.14);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-checks-cta='true']:hover:not(:disabled) {
+  background-color: var(--foreground);
+  opacity: 0.9;
+}
+
+/* ============================================================================
+ * 9. Creation Dialogs (Create Workspace + New Bot) & Shared Agent/Model Picker
+ * ============================================================================ */
+
+/* Sculpted Obsidian Ink primary CTA shared by Create Workspace & New Bot (beats lany-surface-tokens dialog rule) */
+:root[data-lany-clean-mode='true']
+  :is(
+    [data-slot='dialog-content']:not(.plugin-security-chrome),
+    [data-slot='sheet-content']:not(.plugin-security-chrome)
+  )
+  [data-slot='button'][data-variant='default'][data-lany-create-cta='true'] {
+  height: 34px;
+  border-radius: 9px;
+  background-color: var(--foreground);
+  color: var(--background);
+  padding-inline: 14px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.14);
+  transition:
+    opacity 140ms ease,
+    transform 120ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  :is(
+    [data-slot='dialog-content']:not(.plugin-security-chrome),
+    [data-slot='sheet-content']:not(.plugin-security-chrome)
+  )
+  [data-slot='button'][data-variant='default'][data-lany-create-cta='true']:hover:not(:disabled) {
+  background-color: var(--foreground);
+  opacity: 0.9;
+}
+
+:root[data-lany-clean-mode='true']
+  :is(
+    [data-slot='dialog-content']:not(.plugin-security-chrome),
+    [data-slot='sheet-content']:not(.plugin-security-chrome)
+  )
+  [data-slot='button'][data-variant='default'][data-lany-create-cta='true']:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:root[data-lany-clean-mode='true']
+  :is(
+    [data-slot='dialog-content']:not(.plugin-security-chrome),
+    [data-slot='sheet-content']:not(.plugin-security-chrome)
+  )
+  [data-slot='button'][data-variant='default'][data-lany-create-cta='true']
+  kbd {
+  border-color: color-mix(in srgb, var(--background) 22%, transparent);
+  background-color: color-mix(in srgb, var(--background) 14%, transparent);
+  color: color-mix(in srgb, var(--background) 85%, transparent);
+}
+
+/* Unify Agent trigger surface with Project / Run On / Name inputs inside Create Workspace & New Bot */
+:root[data-lany-clean-mode='true']
+  [data-workspace-composer-root='true']
+  [data-agent-launch-picker-trigger='true'],
+:root[data-lany-clean-mode='true'] [role='dialog'] [data-agent-launch-picker-trigger='true'] {
+  height: 36px;
+  border-radius: var(--lany-control-radius, 9px);
+  border-color: var(--lany-control-border, var(--input));
+  background-color: var(--lany-control-bg, var(--lany-surface-subtle));
+  box-shadow: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-workspace-composer-root='true']
+  [data-agent-launch-picker-trigger='true']:hover:not(:disabled),
+:root[data-lany-clean-mode='true']
+  [role='dialog']
+  [data-agent-launch-picker-trigger='true']:hover:not(:disabled) {
+  background-color: var(--background);
+  border-color: color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-workspace-composer-root='true']
+  [data-agent-launch-picker-trigger='true'][data-state='open'],
+:root[data-lany-clean-mode='true']
+  [role='dialog']
+  [data-agent-launch-picker-trigger='true'][data-state='open'] {
+  background-color: var(--background);
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 42%, transparent);
+  box-shadow: 0 0 0 2.5px var(--lany-cobalt-soft);
+}
+
+/* Soften New Bot top tint band from loud sky-blue wash into whisper-quiet porcelain sheen */
+:root[data-lany-clean-mode='true'] [data-lany-new-bot-band] {
+  height: 56px;
+  opacity: 0.16;
+}
+
+/* Refine shared Agent/Model Picker popup: quiet rows, soft current highlight, crisp outer shell */
+:root[data-lany-clean-mode='true'] [data-agent-launch-setup] [cmdk-item][data-current='true'] {
+  background-color: color-mix(in srgb, var(--lany-cobalt-soft) 72%, var(--accent));
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+:root[data-lany-clean-mode='true'] [data-agent-launch-setup] [cmdk-item] {
+  border-radius: 7px;
+  font-size: 12.5px;
 }

@@ -142,7 +142,7 @@
 /* The message rail overlays the physical right edge, so only that side keeps its clearance. */
 @container native-chat-scroll (width >= 512px) {
   .native-chat-transcript-inset {
-    padding-right: max(calc(var(--spacing) * 9), var(--chat-lane-half));
+    padding-right: max(calc(var(--spacing) * 7), var(--chat-lane-half));
   }
 }
 

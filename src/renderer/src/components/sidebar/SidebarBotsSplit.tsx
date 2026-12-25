@@ -180,8 +180,10 @@ export function SidebarBotsSplit({
     <div
       ref={containerRef}
       data-sidebar-bots-split=""
+      data-collapsed={collapsed ? 'true' : undefined}
       className={cn(
-        'relative flex min-h-12 flex-col border-worktree-sidebar-section-divider pb-2',
+        'relative flex flex-col border-worktree-sidebar-section-divider',
+        collapsed && cleanMode ? 'min-h-0 pb-0' : 'min-h-12 pb-2',
         !fullHeight && (projectsFirst ? 'scroll-mt-1 border-t' : 'scroll-mb-1 border-b'),
         'has-[>:where([role=status]:not(:empty))]:min-h-22',
         'has-[[data-bot-sidebar-search=single-row]]:min-h-34 has-[[data-bot-sidebar-search=multiple-rows]]:min-h-47',

@@ -39,9 +39,9 @@ export function SearchFilters({
         {t('fileSearch.filters.active', '{{count}} active', { count: activeCount })}
       </span>
       <CollapsibleContent id={regionId} animation="height">
-        <div className="space-y-1.5 pt-1.5">
-          <label className="flex flex-col gap-1">
-            <span className="text-2xs text-muted-foreground">
+        <div className="grid grid-cols-2 gap-1.5 pt-2">
+          <label className="flex min-w-0 flex-col gap-1">
+            <span className="truncate text-[10.5px] font-medium text-muted-foreground">
               {t('auto.components.right.sidebar.SearchFilters.a69ee1bd0e', 'files to include')}
             </span>
             <div className={EXPLORER_QUERY_FIELD_CLASS}>
@@ -60,8 +60,8 @@ export function SearchFilters({
               />
             </div>
           </label>
-          <label className="flex flex-col gap-1">
-            <span className="text-2xs text-muted-foreground">
+          <label className="flex min-w-0 flex-col gap-1">
+            <span className="truncate text-[10.5px] font-medium text-muted-foreground">
               {t('auto.components.right.sidebar.SearchFilters.0a6412a895', 'files to exclude')}
             </span>
             <div className={EXPLORER_QUERY_FIELD_CLASS}>

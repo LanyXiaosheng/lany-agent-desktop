@@ -288,7 +288,7 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
           ) : (
             <CommandList
               {...listScrollReveal}
-              className="max-h-56 min-h-0 scroll-py-0"
+              className="max-h-64 min-h-0 scroll-py-0 pb-1"
               data-focus-behavior="page"
             >
               {!searching && !catalogBannerOutsideList ? catalogStatus : null}

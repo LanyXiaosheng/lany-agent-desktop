@@ -64,20 +64,17 @@ export function VaultGroupHeader({
   return (
     <button
       type="button"
-      className="flex h-8 w-full items-center gap-2 border-b border-border/70 bg-background/95 px-3 text-left text-xs font-semibold text-foreground transition-colors hover:bg-muted/45"
+      className="flex h-7.5 w-full items-center gap-1.5 px-3 text-left text-[11.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
       onClick={onToggle}
       aria-expanded={!collapsed}
     >
+      <ChevronRight
+        className={cn('size-3 shrink-0 opacity-70 transition-transform', !collapsed && 'rotate-90')}
+      />
       <span className="min-w-0 flex-1 truncate">{group.label}</span>
-      <span className="rounded-md border border-sidebar-border bg-background px-2 py-0.5 text-[11px] font-semibold tabular-nums leading-none text-foreground shadow-xs">
+      <span className="rounded-full bg-muted/65 px-1.5 py-0.5 text-[10.5px] font-medium tabular-nums leading-none text-muted-foreground">
         {group.sessions.length}
       </span>
-      <ChevronRight
-        className={cn(
-          'size-3.5 shrink-0 text-foreground/80 transition-transform',
-          !collapsed && 'rotate-90'
-        )}
-      />
     </button>
   )
 }

@@ -15,7 +15,7 @@ export type BotGroupFace<T> = {
 }
 
 type Spot = { x: number; y: number; size: number; font: number }
-type Spots = { one: Spot; pair: Spot[]; trio: Spot[] }
+type Spots = { one: Spot; pair: Spot[]; trio: Spot[]; quad: Spot[] }
 const LOOSE: Spots = {
   one: { x: 4, y: 4, size: 20, font: 11 },
   pair: [
@@ -26,6 +26,12 @@ const LOOSE: Spots = {
     { x: 14, y: 0, size: 14, font: 8 },
     { x: 0, y: 3, size: 15, font: 9 },
     { x: 5, y: 15, size: 13, font: 8 }
+  ],
+  quad: [
+    { x: 0, y: 0, size: 13, font: 8 },
+    { x: 15, y: 0, size: 13, font: 8 },
+    { x: 0, y: 15, size: 13, font: 8 },
+    { x: 15, y: 15, size: 13, font: 7 }
   ]
 }
 /** Equal faces that reach every edge of the slot: the phone's rows, beside square bot pictures. */
@@ -39,10 +45,16 @@ const FILLED: Spots = {
     { x: 12, y: 0, size: 16, font: 9 },
     { x: 0, y: 0, size: 16, font: 9 },
     { x: 6, y: 12, size: 16, font: 9 }
+  ],
+  quad: [
+    { x: 0, y: 0, size: 14, font: 8 },
+    { x: 14, y: 0, size: 14, font: 8 },
+    { x: 0, y: 14, size: 14, font: 8 },
+    { x: 14, y: 14, size: 14, font: 7 }
   ]
 }
 
-/** A group's circles, back to front: every member up to three; past that two faces and a "+N" circle.
+/** A group's 2x2 mosaic faces: up to four members; past that three faces and a "+N" badge in slot 4.
  *  `scale` sizes the row's 28px picture for a larger slot. */
 export function botGroupFaces<T>(
   members: readonly T[],
@@ -50,8 +62,8 @@ export function botGroupFaces<T>(
   scale = 1,
   filled = false
 ): BotGroupFace<T>[] {
-  const { one, pair, trio } = filled ? FILLED : LOOSE
-  const [first, second, third] = members
+  const { one, pair, trio, quad } = filled ? FILLED : LOOSE
+  const [first, second, third, fourth] = members
   if (!first) {
     return []
   }
@@ -72,12 +84,20 @@ export function botGroupFaces<T>(
       at(pair[1]!, { member: first }, keyOf(first))
     ]
   }
+  if (!fourth) {
+    return [
+      at(trio[0]!, { member: first }, keyOf(first)),
+      at(trio[1]!, { member: second }, keyOf(second)),
+      at(trio[2]!, { member: third }, keyOf(third))
+    ]
+  }
   return [
-    at(trio[0]!, { member: second }, keyOf(second)),
-    at(trio[1]!, { member: first }, keyOf(first)),
-    members.length === 3
-      ? at(trio[2]!, { member: third }, keyOf(third))
-      : at({ ...trio[2]!, font: trio[2]!.font - 1 }, { more: members.length - 2 }, 'more')
+    at(quad[0]!, { member: first }, keyOf(first)),
+    at(quad[1]!, { member: second }, keyOf(second)),
+    at(quad[2]!, { member: third }, keyOf(third)),
+    members.length === 4
+      ? at(quad[3]!, { member: fourth }, keyOf(fourth))
+      : at(quad[3]!, { more: members.length - 3 }, 'more')
   ]
 }
 

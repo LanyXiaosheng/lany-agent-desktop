@@ -30,6 +30,10 @@ export type TreeNode = {
   /** Inferred from an opened link, not the parent's latest host listing. */
   isDirectoryFromOpenedLink?: boolean
   depth: number
+  /** Compacted single-child folder names (e.g. `['src', 'main', 'java', 'com', 'acme']`). */
+  compactSegments?: readonly string[]
+  /** Paths merged into this compact folder row from outermost head to leaf (`path`). */
+  compactPaths?: readonly string[]
   /** Listed through a folder link that leads out of the project, so it opens by absolute path. */
   outsideProject?: true
   /** Host snapshot that produced this node. Destructive actions fail closed without it. */

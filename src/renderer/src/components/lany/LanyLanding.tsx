@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { ArrowRight, ArrowUp, GitBranch, LayoutGrid, Plus, Sparkles, Zap } from 'lucide-react'
+import {
+  ArrowRight,
+  ArrowUp,
+  CheckCircle2,
+  FolderOpen,
+  GitBranch,
+  LayoutGrid,
+  Plus,
+  Sparkles,
+  Zap
+} from 'lucide-react'
 import { ImeTextarea } from '@/lib/text-input/ime/ime-text-field'
 import { LanyBrandMark } from './LanyBrandMark'
 import { NewWorkspaceComposerModal } from '@/components/new-workspace/composer/new-workspace-composer-modal-preload'
@@ -26,6 +36,11 @@ export type LanyLandingProps = {
 
 const ROW_CLASS =
   'group flex h-9 w-full items-center justify-between gap-3 rounded-[9px] px-2.5 text-left text-[13.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer'
+
+const PROMPT_SUGGESTIONS = [
+  { label: '整理这个项目的下一步任务', value: '分析当前项目，整理出下一步任务和优先级' },
+  { label: '检查最近的代码改动', value: '检查最近的代码改动，指出风险并给出最小修复方案' }
+] as const
 
 function useLanyLandingCounts(): { automations: number | null; skills: number | null } {
   const { skills: discoveredSkills, settled } = useInstalledAgentSkillNames([], {
@@ -108,6 +123,26 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
             ) : null}
           </div>
 
+          <div className="flex w-full items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/70 px-3 py-2 text-left shadow-xs">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-muted-foreground">
+                <FolderOpen className="size-3.5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-medium text-foreground">
+                  {primaryRepoName ?? '尚未选择项目'}
+                </p>
+                <p className="truncate text-2xs text-muted-foreground">
+                  {hasProjects ? '本机项目 · 新任务将使用隔离工作树' : '添加项目后即可开始编排任务'}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1 text-2xs text-muted-foreground">
+              <CheckCircle2 className="size-3 text-emerald-500/80" />
+              {hasProjects ? '已就绪' : '待配置'}
+            </span>
+          </div>
+
           {preflightBanner}
 
           <form
@@ -154,6 +189,25 @@ export function LanyLanding(props: LanyLandingProps): React.JSX.Element {
               </button>
             </div>
           </form>
+
+          {hasProjects ? (
+            <div className="w-full space-y-1 text-left">
+              <p className="px-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+                快速开始
+              </p>
+              {PROMPT_SUGGESTIONS.map((suggestion) => (
+                <button
+                  key={suggestion.value}
+                  type="button"
+                  onClick={() => onQuickPromptChange(suggestion.value)}
+                  className="group flex h-8 w-full items-center justify-between gap-3 rounded-lg px-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <span className="truncate">{suggestion.label}</span>
+                  <ArrowRight className="size-3.5 shrink-0 opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-70" />
+                </button>
+              ))}
+            </div>
+          ) : null}
 
           <div className="flex w-full flex-col gap-0.5 text-left">
             {botsEnabled ? (

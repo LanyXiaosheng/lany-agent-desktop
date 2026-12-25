@@ -103,21 +103,21 @@ export function BotItemsSection({
           )}
         </p>
       ) : (
-        // Icon and title on one row, the body below: all flush on the rows' and section headers' left rail.
-        <div className="-mt-3.5 flex flex-col gap-2 px-2 py-3 text-left text-xs text-muted-foreground">
+        // Frameless editorial empty note: zero extra borders or icon boxes below the Hero card.
+        <div className="-mt-1 flex flex-col gap-1.5 px-1.5 py-2 text-left text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
-            <ListChecks className="size-4 shrink-0" />
-            <b className="text-[13px] font-medium text-foreground">
+            <ListChecks className="size-3.5 shrink-0 text-muted-foreground/85" />
+            <span className="text-[12.5px] font-medium text-foreground">
               {t('bots.items.empty.title', 'No items yet')}
-            </b>
+            </span>
           </div>
-          <span className="text-[12px] leading-[1.6]">
+          <p className="pl-[22px] text-[12px] leading-[1.55] text-muted-foreground">
             {t(
               'bots.items.empty.body',
               'When {{bot}} takes on something for you, it shows up here with what it is doing and what it needs from you.',
               { bot: bot.name }
             )}
-          </span>
+          </p>
         </div>
       )
     }

@@ -1,4 +1,5 @@
 import { Fragment, type ComponentType, type JSX } from 'react'
+import { SlidersHorizontal } from 'lucide-react'
 import {
   isProjectWindow,
   isSingleWorkspaceWindow
@@ -218,6 +219,19 @@ export function SectionHeading({ section }: { section: WorkspaceViewSection }): 
   }
 }
 
+const ADVANCED_OPTION_KEYS: ReadonlySet<WorkspaceViewOptionKey> = new Set([
+  'projectOrderBy',
+  'cardLayout',
+  'cardProperties',
+  'cardDisplay',
+  'alwaysShowDefaultBranchWorkspace',
+  'hideDefaultBranchWorkspace',
+  'hideAutomationGeneratedWorkspaces',
+  'hideCliCreatedWorkspaces',
+  'hideWorkspacesFromOtherDevices',
+  'hideDetachedHeadWorkspaces'
+])
+
 export function WorkspaceOptionsMenuItems({
   preserveWorkspaceBoardOpen = false,
   showClearProjectFilter
@@ -230,6 +244,11 @@ export function WorkspaceOptionsMenuItems({
   const groupBy = useAppStoreKey('groupBy')
   const showSleepingWorkspaces = useAppStoreKey('showSleepingWorkspaces')
   const hideWorkspacesFromOtherDevices = useAppStoreKey('hideWorkspacesFromOtherDevices')
+  const hideDefaultBranchWorkspace = useAppStoreKey('hideDefaultBranchWorkspace')
+  const hideAutomationGeneratedWorkspaces = useAppStoreKey('hideAutomationGeneratedWorkspaces')
+  const hideCliCreatedWorkspaces = useAppStoreKey('hideCliCreatedWorkspaces')
+  const hideDetachedHeadWorkspaces = useAppStoreKey('hideDetachedHeadWorkspaces')
+  const hidePoppedOutWorkspaces = useAppStoreKey('hidePoppedOutWorkspaces')
   const newCardStyle = useAppStore(selectDrawsNewWorktreeCards)
   const showCardStyle = useAppStoreKey('settings', (settings) =>
     isWorktreeCardStyleInSettings(settings)
@@ -260,6 +279,31 @@ export function WorkspaceOptionsMenuItems({
     )
     .filter((entry) => entry.options.length > 0)
 
+  const primarySections = sections
+    .map((entry) => ({
+      ...entry,
+      options: entry.options.filter((option) => !ADVANCED_OPTION_KEYS.has(option.key))
+    }))
+    .filter((entry) => entry.options.length > 0 || entry.section === 'filters')
+
+  const advancedArrangeOptions = sections
+    .filter((entry) => entry.section !== 'filters')
+    .flatMap((entry) => entry.options.filter((option) => ADVANCED_OPTION_KEYS.has(option.key)))
+
+  const advancedFilterOptions = sections
+    .filter((entry) => entry.section === 'filters')
+    .flatMap((entry) => entry.options.filter((option) => ADVANCED_OPTION_KEYS.has(option.key)))
+
+  const advancedActiveCount =
+    Number(hideDefaultBranchWorkspace) +
+    Number(hideAutomationGeneratedWorkspaces) +
+    Number(hideCliCreatedWorkspaces) +
+    Number(hideDetachedHeadWorkspaces) +
+    Number(hideWorkspacesFromOtherDevices) +
+    Number(hidePoppedOutWorkspaces)
+
+  const hasAdvancedSection = advancedArrangeOptions.length > 0 || advancedFilterOptions.length > 0
+
   return (
     <>
       {showClearProjectFilter && (
@@ -273,36 +317,81 @@ export function WorkspaceOptionsMenuItems({
           <DropdownMenuSeparator />
         </>
       )}
-      {sections.map(({ section, options }, index) => (
+      {primarySections.map(({ section, options }, index) => (
         <Fragment key={section}>
           {index > 0 && <DropdownMenuSeparator />}
           <SectionHeading section={section} />
           {options.map((option) => {
             const OptionItem = OPTION_ITEMS[option.key]
             return (
-              <Fragment key={option.key}>
-                {showCardStyle && (option.key === 'cardLayout' || option.key === 'cardDisplay') && (
-                  <CardStyleOption
+              <OptionItem
+                key={option.key}
+                preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+                hostOptions={hostOptions}
+              />
+            )
+          })}
+          {section === 'filters' && <HideBotCreatedFilterRow />}
+        </Fragment>
+      ))}
+      {hasAdvancedSection ? (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <SlidersHorizontal className="size-3.5 text-muted-foreground" />
+              <span className="flex flex-1 items-center justify-between gap-2">
+                <span>
+                  {t(
+                    'auto.components.sidebar.SidebarWorkspaceOptionsMenu.advancedOptions',
+                    'More filters & display'
+                  )}
+                </span>
+                {advancedActiveCount > 0 ? (
+                  <span className="rounded-full bg-[var(--lany-cobalt-soft,var(--muted))] px-1.5 py-0.5 text-[10px] leading-none font-medium text-[var(--lany-cobalt,var(--foreground))] tabular-nums">
+                    {advancedActiveCount}
+                  </span>
+                ) : null}
+              </span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent
+              className="w-64 pb-1.5"
+              data-workspace-board-preserve-open={preserveWorkspaceBoardOpen ? '' : undefined}
+            >
+              {advancedArrangeOptions.map((option) => {
+                const OptionItem = OPTION_ITEMS[option.key]
+                return (
+                  <Fragment key={option.key}>
+                    {showCardStyle &&
+                      (option.key === 'cardLayout' || option.key === 'cardDisplay') && (
+                        <CardStyleOption
+                          preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+                          hostOptions={hostOptions}
+                        />
+                      )}
+                    <OptionItem
+                      preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+                      hostOptions={hostOptions}
+                    />
+                  </Fragment>
+                )
+              })}
+              {advancedArrangeOptions.length > 0 && <DropdownMenuSeparator />}
+              {advancedFilterOptions.map((option) => {
+                const OptionItem = OPTION_ITEMS[option.key]
+                return (
+                  <OptionItem
+                    key={option.key}
                     preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
                     hostOptions={hostOptions}
                   />
-                )}
-                <OptionItem
-                  preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
-                  hostOptions={hostOptions}
-                />
-              </Fragment>
-            )
-          })}
-          {/* Desktop-only filters stay out of the shared mobile/desktop option list. */}
-          {section === 'filters' && (
-            <>
+                )
+              })}
               <HidePoppedOutWorkspacesFilterRow />
-              <HideBotCreatedFilterRow />
-            </>
-          )}
-        </Fragment>
-      ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </>
+      ) : null}
     </>
   )
 }

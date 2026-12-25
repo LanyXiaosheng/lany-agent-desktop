@@ -6,6 +6,14 @@ import { useTranslate } from '@/i18n/use-translate'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { useLanyPreferences } from '@/lib/lany-preferences'
+
+function formatCleanModelLabel(raw: string): string {
+  return raw
+    .replace(/\s*[·•|-]\s*routing\b.*$/i, '')
+    .replace(/\s*\(\s*\d+[kKmM]\s*con(?:text)?\.?\s*\)\s*$/i, '')
+    .trim()
+}
 
 export function NativeChatSessionOptionPickerTrigger({
   triggerRef,
@@ -28,6 +36,8 @@ export function NativeChatSessionOptionPickerTrigger({
   onKeyDown: React.KeyboardEventHandler<HTMLButtonElement>
 }): React.JSX.Element {
   const t = useTranslate()
+  const { cleanMode } = useLanyPreferences()
+  const shownModelLabel = cleanMode ? formatCleanModelLabel(props.modelLabel) : props.modelLabel
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -67,7 +77,7 @@ export function NativeChatSessionOptionPickerTrigger({
                   <AgentVariantIcon agent={props.agentIcon} size={12} />
                 </span>
               ) : null}
-              <span className="truncate text-chat-foreground">{props.modelLabel}</span>
+              <span className="truncate text-chat-foreground">{shownModelLabel}</span>
               {props.optionsLabel ? <span className="shrink-0">{props.optionsLabel}</span> : null}
               <ChevronDown className="size-3 shrink-0" />
             </span>

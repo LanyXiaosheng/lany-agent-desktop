@@ -41,6 +41,7 @@ import type { Bot } from '../../../../../shared/bot-types'
 import { usePublishedBotsNeedsYou } from '../../bots/bot-needs-you-published'
 import { useBotGroupMembers } from '../../bots/use-bot-group-members'
 import { useCanViewTeammates } from '@/runtime/teammate-view/teammate-view-owner'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 
 export type RightSidebarActivityItems = {
   visibleItems: ActivityBarItem[]
@@ -84,6 +85,7 @@ export function useRightSidebarActivityItems({
   botBadges?: RightSidebarBotBadges
 }): RightSidebarActivityItems {
   const t = useTranslate()
+  const { cleanMode } = useLanyPreferences()
   const languageRevision = useUiLanguageRevision()
   const explorerShortcut = useShortcutLabel('sidebar.explorer.toggle')
   const sourceControlShortcut = useShortcutLabel('sidebar.sourceControl.toggle')
@@ -149,7 +151,7 @@ export function useRightSidebarActivityItems({
     s.rightSidebarOpen && !creatingWorktree ? getActiveChecksStatus(s) : null
   )
 
-  // A bot's page labels every tab (labeledTab): Home, Connectors, Chats, Files.
+  // A bot's page (and Clean Mode workspace pages) labels core tabs: Home/Files/History/Changes/Checks.
   const activityItems = useMemo<ActivityBarItem[]>(() => {
     const builtInItems = getDefaultRightSidebarActivityItems({
       t,
@@ -159,6 +161,7 @@ export function useRightSidebarActivityItems({
       portsShortcut,
       isBot,
       showsHomeTab,
+      labeledWorkspaceTabs: cleanMode && !isBot,
       needsYou,
       connectorsNeedingOwner,
       showsPeopleTab
@@ -189,6 +192,7 @@ export function useRightSidebarActivityItems({
     needsYou,
     connectorsNeedingOwner,
     showsPeopleTab,
+    cleanMode,
     languageRevision,
     t
   ])

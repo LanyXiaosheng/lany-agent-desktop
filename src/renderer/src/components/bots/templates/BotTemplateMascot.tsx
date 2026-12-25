@@ -1,13 +1,13 @@
 import type { BotTemplate } from '../../../../../shared/bots/bot-templates'
-import { BotMascotBitmapTile } from '../BotMascotBitmapTile'
+import { LanySigilAvatar } from '../LanySigilAvatar'
 
-/** The mascot a bot made from the template starts with. Decorative: the name always sits beside it. */
+/** The living pixel companion a bot made from the template starts with. Decorative: the name sits beside it. */
 export function BotTemplateMascot({
   template,
-  className = 'size-8 rounded-lg'
+  className = 'size-8'
 }: {
   template: Pick<BotTemplate, 'mascot'>
   className?: string
 }): React.JSX.Element {
-  return <BotMascotBitmapTile id={template.mascot} color={null} className={className} />
+  return <LanySigilAvatar mascotId={template.mascot} seed={template.mascot} className={className} />
 }

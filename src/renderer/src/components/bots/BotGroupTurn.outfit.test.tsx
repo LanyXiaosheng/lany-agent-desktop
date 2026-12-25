@@ -1,9 +1,7 @@
 // @vitest-environment happy-dom
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { createRef } from 'react'
 import { cleanup, render } from '@testing-library/react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { BotGroupTurn as Turn } from '../../../../shared/bots/bot-group'
 import { BotGroupTurn } from './BotGroupTurn'
@@ -21,7 +19,6 @@ const turn: Turn = {
 
 afterEach(() => {
   cleanup()
-  vi.unstubAllGlobals()
 })
 
 function renderTurn(shown: Turn) {
@@ -43,15 +40,7 @@ function renderTurn(shown: Turn) {
   )
 }
 
-it("draws the member's outfit as it was when the turn ran", async () => {
-  // The outfit's art is a bundled file the page fetches; serve it from the checkout.
-  vi.stubGlobal('fetch', async (url: string) => {
-    const path = decodeURIComponent(new URL(url, 'http://test').pathname).replace(/^\/@fs/, '')
-    const file = path.startsWith(process.cwd()) ? path : join(process.cwd(), path)
-    return new Response(await readFile(file))
-  })
+it('renders the member pixel companion sigil when the turn carries a mascot avatar', () => {
   const view = renderTurn({ ...turn, avatar: 'mascot:A1', avatarOutfit: 'tie' })
-  await vi.waitFor(() =>
-    expect(view.container.querySelector('img[src*="outfits/small/tie.webp"]')).not.toBeNull()
-  )
+  expect(view.container.querySelector('[data-lany-sigil="orbit"]')).not.toBeNull()
 })

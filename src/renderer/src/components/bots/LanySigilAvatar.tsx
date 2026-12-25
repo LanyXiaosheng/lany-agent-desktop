@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useId } from 'react'
 import { cn } from '@/lib/class-names'
 import type { BotMascotId } from '../../../../shared/bot-avatar'
 import type { Bot } from '../../../../shared/bot-types'
@@ -11,25 +11,23 @@ import {
 } from '../../../../shared/bot-types'
 import type { WorktreeStatus } from '../../../../shared/worktree/row-display/worktree-status-rollup'
 import { BotPictureGeneratingVeil } from './BotMascotBitmapTile'
+import { PorcelainBotGlyph, type BotCharacterKind } from './PorcelainBotGlyph'
 
-type SigilKind = 'orbit' | 'layers' | 'compass' | 'star' | 'shield' | 'pulse' | 'prism' | 'rings'
-
-type SigilStyle = {
-  kind: SigilKind
-  color: string
-  bg: string
+type BotLookStyle = {
+  kind: BotCharacterKind
+  accent: string
 }
 
-const PALETTE: readonly { color: string; bg: string }[] = [
-  { color: '#6366f1', bg: 'rgba(99, 102, 241, 0.11)' }, // Indigo
-  { color: '#0ea5e9', bg: 'rgba(14, 165, 233, 0.11)' }, // Sky
-  { color: '#10b981', bg: 'rgba(16, 185, 129, 0.11)' }, // Emerald
-  { color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)' }, // Violet
-  { color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' }, // Amber
-  { color: '#ec4899', bg: 'rgba(236, 72, 153, 0.11)' } // Rose
+const PALETTE: readonly { accent: string }[] = [
+  { accent: '#3b82f6' }, // Cobalt
+  { accent: '#06b6d4' }, // Cyan
+  { accent: '#10b981' }, // Emerald
+  { accent: '#8b5cf6' }, // Iris
+  { accent: '#f59e0b' }, // Amber
+  { accent: '#f43f5e' } // Rose
 ]
 
-const SIGIL_KINDS: readonly SigilKind[] = [
+const CHARACTER_KINDS: readonly BotCharacterKind[] = [
   'orbit',
   'layers',
   'compass',
@@ -40,7 +38,7 @@ const SIGIL_KINDS: readonly SigilKind[] = [
   'rings'
 ]
 
-const MASCOT_SIGIL_MAP: Record<BotMascotId, SigilStyle> = {
+const MASCOT_CHARACTER_MAP: Record<BotMascotId, BotLookStyle> = {
   A1: { kind: 'orbit', ...PALETTE[0] },
   B1: { kind: 'layers', ...PALETTE[1] },
   D1: { kind: 'compass', ...PALETTE[2] },
@@ -71,16 +69,20 @@ function hashSeed(input: string): number {
   return hash
 }
 
-function resolveSigil(
+function relativeLuminance(r: number, g: number, b: number): number {
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255
+}
+
+function resolveBotLook(
   mascotId?: BotMascotId | null,
   seed?: string,
   customColor?: string | null
-): SigilStyle {
+): BotLookStyle {
   const base =
-    mascotId && mascotId in MASCOT_SIGIL_MAP
-      ? MASCOT_SIGIL_MAP[mascotId]
+    mascotId && mascotId in MASCOT_CHARACTER_MAP
+      ? MASCOT_CHARACTER_MAP[mascotId]
       : {
-          kind: SIGIL_KINDS[hashSeed(seed ?? 'lany') % SIGIL_KINDS.length],
+          kind: CHARACTER_KINDS[hashSeed(seed ?? 'lany') % CHARACTER_KINDS.length],
           ...PALETTE[hashSeed(seed ?? 'lany') % PALETTE.length]
         }
 
@@ -88,10 +90,11 @@ function resolveSigil(
     const r = Number.parseInt(customColor.slice(1, 3), 16)
     const g = Number.parseInt(customColor.slice(3, 5), 16)
     const b = Number.parseInt(customColor.slice(5, 7), 16)
+    const lum = relativeLuminance(r, g, b)
+    const accent = lum > 0.85 || lum < 0.25 ? base.accent : customColor
     return {
       kind: base.kind,
-      color: customColor,
-      bg: `rgba(${r}, ${g}, ${b}, 0.12)`
+      accent
     }
   }
   return base
@@ -132,173 +135,6 @@ export function botConnectorTags(
   return tags
 }
 
-function SigilGlyph({ kind, color }: { kind: SigilKind; color: string }): React.JSX.Element {
-  switch (kind) {
-    case 'orbit':
-      return (
-        <svg viewBox="0 0 32 32" className="size-[58%]" aria-hidden="true">
-          <circle
-            cx="16"
-            cy="16"
-            r="10"
-            fill={color}
-            fillOpacity="0.16"
-            stroke={color}
-            strokeWidth="1.7"
-          />
-          <path
-            d="M9.5 19.5c2.2 1.8 10.8 1.8 13-3.5"
-            fill="none"
-            stroke={color}
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-          <circle cx="16" cy="14" r="2.6" fill={color} />
-        </svg>
-      )
-    case 'layers':
-      return (
-        <svg viewBox="0 0 32 32" className="size-[58%]" aria-hidden="true">
-          <path
-            d="M16 5.5 26 11l-10 5.5L6 11 16 5.5Z"
-            fill={color}
-            fillOpacity="0.22"
-            stroke={color}
-            strokeWidth="1.65"
-            strokeLinejoin="round"
-          />
-          <path
-            d="m6 16.5 10 5.5 10-5.5"
-            fill="none"
-            stroke={color}
-            strokeWidth="1.65"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="m6 21.5 10 5 10-5"
-            fill="none"
-            stroke={color}
-            strokeWidth="1.5"
-            strokeOpacity="0.55"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )
-    case 'compass':
-      return (
-        <svg viewBox="0 0 32 32" className="size-[58%]" aria-hidden="true">
-          <polygon
-            points="16,4.5 26.5,16 16,27.5 5.5,16"
-            fill={color}
-            fillOpacity="0.16"
-            stroke={color}
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-          />
-          <polygon points="16,10.5 21.5,16 16,21.5 10.5,16" fill={color} />
-        </svg>
-      )
-    case 'star':
-      return (
-        <svg viewBox="0 0 32 32" className="size-[60%]" aria-hidden="true">
-          <path
-            d="M16 4.5 19.2 12.8 27.5 16 19.2 19.2 16 27.5 12.8 19.2 4.5 16 12.8 12.8Z"
-            fill={color}
-            fillOpacity="0.22"
-            stroke={color}
-            strokeWidth="1.65"
-            strokeLinejoin="round"
-          />
-          <circle cx="16" cy="16" r="2.1" fill={color} />
-        </svg>
-      )
-    case 'shield':
-      return (
-        <svg viewBox="0 0 32 32" className="size-[58%]" aria-hidden="true">
-          <path
-            d="M16 4.5 25 8v7.5c0 5.6-3.8 10.2-9 12-5.2-1.8-9-6.4-9-12V8l9-3.5Z"
-            fill={color}
-            fillOpacity="0.16"
-            stroke={color}
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-          />
-          <path
-            d="m12.5 16 2.3 2.3 4.8-4.8"
-            fill="none"
-            stroke={color}
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )
-    case 'pulse':
-      return (
-        <svg viewBox="0 0 32 32" className="size-[58%]" aria-hidden="true">
-          <rect
-            x="5.5"
-            y="5.5"
-            width="21"
-            height="21"
-            rx="6"
-            fill={color}
-            fillOpacity="0.15"
-            stroke={color}
-            strokeWidth="1.65"
-          />
-          <path
-            d="M9.5 16.5h3.5l2-5 2.6 9.5 2-4.5h3"
-            fill="none"
-            stroke={color}
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )
-    case 'prism':
-      return (
-        <svg viewBox="0 0 32 32" className="size-[58%]" aria-hidden="true">
-          <polygon
-            points="16,5 26.5,24 5.5,24"
-            fill={color}
-            fillOpacity="0.18"
-            stroke={color}
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-          />
-          <line
-            x1="16"
-            y1="5"
-            x2="16"
-            y2="24"
-            stroke={color}
-            strokeWidth="1.4"
-            strokeOpacity="0.6"
-          />
-        </svg>
-      )
-    case 'rings':
-      return (
-        <svg viewBox="0 0 32 32" className="size-[60%]" aria-hidden="true">
-          <circle
-            cx="13"
-            cy="16"
-            r="6.8"
-            fill={color}
-            fillOpacity="0.18"
-            stroke={color}
-            strokeWidth="1.65"
-          />
-          <circle cx="19" cy="16" r="6.8" fill="none" stroke={color} strokeWidth="1.65" />
-        </svg>
-      )
-  }
-}
-
 export type LanySigilAvatarProps = {
   mascotId?: BotMascotId | null
   seed?: string
@@ -312,32 +148,34 @@ export type LanySigilAvatarProps = {
 }
 
 /**
- * Dual-tone layered architectural geometric Bot icons (Lany Agent v3).
- * Clean soft translucent backdrop + refined 1.65px vector glyph + solid accent core.
+ * Tactile Porcelain-Prism Mini-Bot Character Avatars (Lany Agent v8).
+ * Harmonizes with every picker color swatch while reading clearly from 22px to 112px.
  */
 export function LanySigilAvatar({
   mascotId,
   seed,
   color,
+  status,
   generating = false,
   className,
   style
 }: LanySigilAvatarProps): React.JSX.Element {
-  const { kind, color: glyphColor, bg } = resolveSigil(mascotId, seed, color)
+  const uid = useId()
+  const { kind, accent } = resolveBotLook(mascotId, seed, color)
+  const phaseDelaySec = (hashSeed(`${mascotId ?? ''}:${seed ?? kind}`) % 42) / 10
 
   return (
     <span
       data-lany-sigil={kind}
+      data-lany-bot-character="porcelain-v8"
+      data-lany-bot-working={status === 'working' ? 'true' : undefined}
       className={cn(
-        'relative inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-lg select-none',
+        'relative inline-flex size-6 shrink-0 items-center justify-center overflow-visible bg-transparent select-none',
         className
       )}
-      style={{
-        backgroundColor: bg,
-        ...style
-      }}
+      style={style}
     >
-      <SigilGlyph kind={kind} color={glyphColor} />
+      <PorcelainBotGlyph kind={kind} accent={accent} uid={uid} phaseDelaySec={phaseDelaySec} />
       {generating ? <BotPictureGeneratingVeil /> : null}
     </span>
   )

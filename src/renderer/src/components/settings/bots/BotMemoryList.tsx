@@ -193,8 +193,8 @@ export function BotMemoryList({
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 shadow-xs transition-colors focus-within:border-ring has-aria-invalid:border-destructive dark:bg-input/50">
-        <Plus className="size-3.5 shrink-0 text-muted-foreground" />
+      <div className="flex h-9 items-center gap-2 rounded-[10px] border border-border/70 bg-muted/40 px-3 transition-[background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-muted/55 focus-within:border-border focus-within:bg-background focus-within:shadow-[0_1px_4px_rgb(15_23_42/0.06)] has-aria-invalid:border-destructive dark:bg-white/[0.03] dark:focus-within:bg-card">
+        <Plus className="size-3.5 shrink-0 text-muted-foreground/80" />
         <input
           type="text"
           aria-label={t('settings.bots.addMemory', 'Add memory')}
@@ -229,7 +229,9 @@ export function BotMemoryList({
       <SettingsInsetGroup
         title={
           <span className="inline-flex items-center gap-1">
-            <span className="font-mono text-2xs">MEMORY.md</span>
+            <span className="font-mono text-[11px] font-medium tracking-[0.01em] text-muted-foreground">
+              MEMORY.md
+            </span>
             {onOpenAsFile ? (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -258,10 +260,10 @@ export function BotMemoryList({
                 cap: BOT_MEMORY_INDEX_LINE_CAP
               })}
             </span>
-            <div className="h-1 w-10 overflow-hidden rounded-full bg-foreground/10">
+            <div className="h-1.5 w-12 overflow-hidden rounded-full bg-foreground/[0.09]">
               <div
-                className="h-full rounded-full bg-foreground/60 transition-[width]"
-                style={{ width: `${pct}%` }}
+                className="h-full rounded-full bg-foreground/45 transition-[width]"
+                style={{ width: lines > 0 ? `${Math.max(pct, 8)}%` : '0%' }}
               />
             </div>
           </div>
@@ -288,17 +290,17 @@ export function BotMemoryList({
               <div
                 key={fact.line}
                 data-inset-row=""
-                className="group relative px-3 py-2 transition-colors hover:bg-accent/50"
+                className="group relative px-3.5 py-2.5 transition-colors hover:bg-accent/50"
               >
                 <button
                   type="button"
-                  className="block w-full text-left text-[13px] leading-[18.5px] text-foreground focus-visible:outline-none"
+                  className="block w-full text-left text-[13px] leading-[19px] text-foreground focus-visible:outline-none"
                   onClick={() => openEdit(fact)}
                 >
                   {fact.text}
                 </button>
                 {fact.date || fact.source ? (
-                  <div className="mt-1 flex items-center gap-1.5 text-2xs text-muted-foreground">
+                  <div className="mt-2 flex items-center gap-1.5 text-[11px] text-muted-foreground/85">
                     {fact.date ? (
                       <span className="shrink-0 tabular-nums">{shortDate(fact.date)}</span>
                     ) : null}
@@ -306,7 +308,7 @@ export function BotMemoryList({
                     {fact.source ? <FactSource source={fact.source} /> : null}
                   </div>
                 ) : null}
-                <div className="pointer-events-none absolute top-1.5 right-2 flex items-center gap-0.5 rounded-md bg-sidebar/90 pl-1.5 opacity-0 motion-safe:[transition:opacity_150ms_cubic-bezier(0.4,0,0.2,1),backdrop-filter_150ms_step-end] group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-focus-within:backdrop-blur-xs motion-safe:group-focus-within:[transition:opacity_150ms_cubic-bezier(0.4,0,0.2,1),backdrop-filter_0ms] group-hover:pointer-events-auto group-hover:opacity-100 group-hover:backdrop-blur-xs motion-safe:group-hover:[transition:opacity_150ms_cubic-bezier(0.4,0,0.2,1),backdrop-filter_0ms]">
+                <div className="pointer-events-none absolute top-2 right-2 flex items-center gap-0.5 rounded-[7px] border border-border/70 bg-background/95 p-0.5 shadow-xs opacity-0 motion-safe:[transition:opacity_150ms_cubic-bezier(0.4,0,0.2,1),backdrop-filter_150ms_step-end] group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-focus-within:backdrop-blur-xs motion-safe:group-focus-within:[transition:opacity_150ms_cubic-bezier(0.4,0,0.2,1),backdrop-filter_0ms] group-hover:pointer-events-auto group-hover:opacity-100 group-hover:backdrop-blur-xs motion-safe:group-hover:[transition:opacity_150ms_cubic-bezier(0.4,0,0.2,1),backdrop-filter_0ms] dark:bg-card/95">
                   <Button
                     type="button"
                     variant="muted-field-icon"

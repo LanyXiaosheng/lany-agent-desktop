@@ -284,7 +284,12 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                       kind={viewState.kind}
                       readFailure={readFailure}
                       cue={historyPhase !== 'unread'}
-                      pane={{ slot: install.slot, agent: install.agent, home }}
+                      pane={{
+                        slot: install.slot,
+                        agent: install.agent,
+                        home,
+                        composerRef: composerShown ? composerRef : undefined
+                      }}
                     />
                   ) : (
                     <NativeChatRowActionsProvider

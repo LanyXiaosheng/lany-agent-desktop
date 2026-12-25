@@ -10,6 +10,9 @@ export function NativeChatCardFrame({
   title,
   footer,
   label,
+  className,
+  bodyClassName,
+  footerClassName,
   children
 }: {
   avatar?: ReactNode
@@ -23,20 +26,27 @@ export function NativeChatCardFrame({
   footer?: ReactNode
   /** Names the card for screen readers when its title isn't plain text. */
   label?: string
+  className?: string
+  bodyClassName?: string
+  footerClassName?: string
   children?: ReactNode
 }): React.JSX.Element {
   return (
     <div
       role="group"
+      data-lany-bot-action-card="true"
       aria-label={label ?? (typeof title === 'string' ? title : undefined)}
       // Same fill as the user's own messages, so cards read as one family on every chat palette.
       // Scope --card and --muted to this fill so ring-card matches the card and bg-muted steps off it.
-      className="@container/card w-full min-w-0 rounded-xl border border-border [--card:color-mix(in_srgb,var(--chat-source-foreground)_var(--chat-user-mix),var(--chat-canvas))] [--muted:color-mix(in_srgb,var(--chat-source-foreground)_7%,var(--card))] bg-card text-sm text-card-foreground shadow-xs"
+      className={cn(
+        '@container/card w-full min-w-0 rounded-xl border border-border [--card:color-mix(in_srgb,var(--chat-source-foreground)_var(--chat-user-mix),var(--chat-canvas))] [--muted:color-mix(in_srgb,var(--chat-source-foreground)_7%,var(--card))] bg-card text-sm text-card-foreground shadow-xs',
+        className
+      )}
     >
-      <div className="flex gap-3 p-3">
+      <div className={cn('flex gap-3 p-3', bodyClassName)}>
         {avatar}
         <div className="min-w-0 flex-1">
-          {heading || status || trailing ? (
+          {heading || (!title && (status || trailing)) ? (
             // A long state or translation wraps under the kind line rather than being cut off.
             <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
               <span className="min-w-0 [overflow-wrap:anywhere]">{heading}</span>
@@ -49,12 +59,24 @@ export function NativeChatCardFrame({
             </div>
           ) : null}
           {title ? (
-            <div className="font-semibold text-foreground [overflow-wrap:anywhere]">{title}</div>
+            <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1 font-semibold text-foreground [overflow-wrap:anywhere]">
+                {title}
+              </div>
+              {!heading && (status || trailing) ? (
+                <div className="ml-auto flex shrink-0 items-center gap-2 text-xs">
+                  {status}
+                  {trailing}
+                </div>
+              ) : null}
+            </div>
           ) : null}
           {children}
         </div>
       </div>
-      {footer ? <div className="border-t border-border px-3 py-2">{footer}</div> : null}
+      {footer ? (
+        <div className={cn('border-t border-border px-3 py-2', footerClassName)}>{footer}</div>
+      ) : null}
     </div>
   )
 }

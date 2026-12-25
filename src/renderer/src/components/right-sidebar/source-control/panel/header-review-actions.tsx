@@ -38,10 +38,12 @@ export function CreatePrHeaderButton({
       <span className="inline-flex shrink-0">
         <Button
           type="button"
+          variant={action.disabled ? 'outline' : 'default'}
           size="xs"
           disabled={action.disabled}
           onClick={onClick}
-          className="h-6 shrink-0 px-2 text-[11px]"
+          data-lany-create-pr-btn=""
+          className="h-6.5 shrink-0 rounded-[7px] px-2.5 text-[11px] font-medium disabled:border-border/75 disabled:bg-transparent disabled:text-muted-foreground/65"
         >
           {action.label}
         </Button>

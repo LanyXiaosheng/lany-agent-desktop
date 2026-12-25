@@ -87,22 +87,20 @@ export function NativeChatAssistantMessageRow({
     (words.length > 0 || hasImages) &&
     activeTurnIsWorking !== true
 
-  // Dual-Track output classifier (Porcelain Prism v8):
-  // Rich/structured answers (code fences, headings, GFM tables, or long prose) breathe in the
-  // full 740px editorial column instead of being cramped inside a narrow dialogue bubble.
-  const isRichEditorial =
+  const isRichContent =
     Boolean(shownWords) &&
     (/```/.test(shownWords) ||
       /^#{1,3}\s/m.test(shownWords) ||
       /^\|.+\|\s*\n\|[\s:-]+\|/m.test(shownWords) ||
-      shownWords.length > 360 ||
+      shownWords.length > 240 ||
       shownWords.split(/\n{2,}/).filter((part) => part.trim().length > 0).length >= 3)
 
+  // Every Bot reply (1v1 DM & Group chat) stays inside the Porcelain dialogue bubble;
+  // rich multi-point replies smoothly widen via data-lany-bot-bubble-rich instead of dropping the bubble.
   const useBotBubble =
     inBotChat &&
     !isSystem &&
     !inSheet &&
-    !isRichEditorial &&
     (Boolean(shownWords) || hasImages || quiet.nothingToReport)
 
   const replyBody = (
@@ -143,6 +141,8 @@ export function NativeChatAssistantMessageRow({
       data-native-chat-message-id={showControls && words.length > 0 ? message.id : undefined}
       data-native-chat-message-author={message.role === 'assistant' ? 'agent' : undefined}
       data-native-chat-message-tone={isSystem ? 'faint' : undefined}
+      data-lany-assistant-streaming={streaming ? 'true' : undefined}
+      data-lany-response-shape={useBotBubble ? 'bubble' : isRichContent ? 'editorial' : 'default'}
       className={cn(
         'group relative max-w-full select-text text-sm leading-relaxed text-chat-foreground',
         NATIVE_CHAT_ROW_LANDING_RING,
@@ -153,12 +153,13 @@ export function NativeChatAssistantMessageRow({
         <div
           data-lany-bot-bubble="assistant"
           data-lany-bot-bubble-joined={continuesTurn ? 'true' : undefined}
+          data-lany-bot-bubble-rich={isRichContent ? 'true' : undefined}
           className="min-w-0"
         >
           {replyBody}
         </div>
       ) : (
-        <div data-lany-editorial-output={isRichEditorial ? 'true' : undefined} className="min-w-0">
+        <div data-lany-editorial-output={isRichContent ? 'true' : undefined} className="min-w-0">
           {replyBody}
         </div>
       )}

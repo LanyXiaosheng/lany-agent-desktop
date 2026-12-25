@@ -8,6 +8,7 @@ import { getIntlLocale, translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { cn } from '@/lib/class-names'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 import type {
   AiVaultScanAgentProgress,
   AiVaultScanProgress
@@ -191,11 +192,16 @@ export function AiVaultScanProgressStrip({
   progress: AiVaultScanProgress
   agents?: AiVaultScanAgentProgress[]
   active?: boolean
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
+  const { cleanMode } = useLanyPreferences()
   const [open, setOpen] = useState(false)
   const finished = progress.stage === 'finished'
   const now = useNow(active ? 1_000 : 30_000, active || finished)
+  // In Porcelain Clean Mode, hide the idle "History refreshed · just now" strip; show only while actively scanning.
+  if (cleanMode && finished && !active) {
+    return null
+  }
   const elapsedAt = active ? now : progress.settledAt
   const time =
     finished && progress.settledAt !== null

@@ -22,19 +22,10 @@ import { useMascotTileLayers } from './bot-mascot-look-stage'
 import type { BotOutfitSprite } from './bot-outfit-art'
 import type { BotMascotId } from '../../../../shared/bot-avatar'
 import type { BotAvatarOutfit } from '../../../../shared/bots/bot-avatar-outfit'
-import {
-  DEFAULT_BOT_AVATAR_COLOR,
-  isDarkBotAvatarColor
-} from '../../../../shared/bots/bot-avatar-color'
+import { BOT_MASCOT_URLS } from './bot-mascots'
 
-const BITMAPS = import.meta.glob<string>('../../../../shared/bot-mascots/*.webp', {
-  query: '?url',
-  import: 'default',
-  eager: true
-})
-
-function bitmap(name: string): string | undefined {
-  return BITMAPS[`../../../../shared/bot-mascots/${name}.webp`]
+function bitmap(id: BotMascotId): string {
+  return BOT_MASCOT_URLS[id]
 }
 
 /** Renders a bundled mascot base/rim WebP with zero-delay initial paint, bounded reconnect retries
@@ -204,7 +195,7 @@ function MascotLookLayers({
 export function BotMascotBitmapTile({
   ref,
   id,
-  color,
+  color: _color,
   outfitKey,
   cacheKey = null,
   face,
@@ -232,8 +223,6 @@ export function BotMascotBitmapTile({
   /** A new picture is being made: a light veil with a spinner, the current face still showing. */
   generating?: boolean
 }): React.JSX.Element {
-  const tile = color ?? DEFAULT_BOT_AVATAR_COLOR
-  const rim = isDarkBotAvatarColor(tile) ? bitmap(`${id}-rim`) : undefined
   const primaryTarget: BotMascotTileLook | null =
     face || outfit ? { face: face ?? null, outfit: outfit ?? null, cacheKey } : null
   const primarySignature = primaryTarget ? mascotLookSignature(primaryTarget) : null
@@ -257,11 +246,12 @@ export function BotMascotBitmapTile({
     <span
       ref={ref}
       aria-hidden
-      // Preserve decorative mascot tile color & rim contrast in forced-colors mode; controls sit outside.
-      style={{ ...style, backgroundColor: tile, forcedColorAdjust: 'none' }}
-      className={cn('relative block shrink-0 overflow-hidden', className)}
+      style={style}
+      className={cn(
+        'relative inline-flex shrink-0 items-center justify-center bg-transparent',
+        className
+      )}
     >
-      {rim ? <MascotAssetImage src={rim} /> : null}
       {!hideBase ? <MascotAssetImage src={bitmap(id)} /> : null}
       {renderedLayers.map((layer) => {
         const activeStage = layer.stage

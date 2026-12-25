@@ -205,6 +205,7 @@ export function BotChatTreeGroup({
   bot,
   workspaceId,
   chat,
+  active = false,
   unfolded,
   onFold,
   loadMore,
@@ -213,6 +214,7 @@ export function BotChatTreeGroup({
   bot: Bot
   workspaceId?: string
   chat: BotChatTreeChat
+  active?: boolean
   hidePerson?: boolean
   /** The panel's own fold, apart from the sidebar's; null for a search's chat hit, which lists no workers. */
   unfolded: boolean | null
@@ -227,8 +229,10 @@ export function BotChatTreeGroup({
   const open = foldable && unfolded === true
   const { workers, more, read } = chatsTabWorkers(chat, limit)
   const source = isConnectorChatOrigin(chat.origin) ? CONNECTOR_SOURCE_NAMES[chat.origin] : null
-  // A side chat has no title until its first turn.
-  const title = chat.title || t('bots.chats.untitled', 'New chat')
+  const title =
+    chat.origin === 'home'
+      ? t('bots.chats.home', 'Home Chat')
+      : chat.title || t('bots.chats.untitled', 'New chat')
   const chatName = [source, title].filter(Boolean).join(' · ')
   const label = useBotChatLabel(chat, title)
   const toggleFold = (): void => {
@@ -257,13 +261,20 @@ export function BotChatTreeGroup({
         chat={chat}
         onOpen={() => openWorkspaceChatRow(bot, chat, workspaceId)}
       >
-        <div className="group/bot-chat relative flex w-full min-w-0 items-start gap-1 rounded-md py-1.5 pr-2 pl-2 hover:bg-accent">
+        <div
+          data-active={active ? 'true' : undefined}
+          className={cn(
+            'group/bot-chat relative flex w-full min-w-0 items-start gap-1 rounded-[8px] py-1.5 pr-2 pl-2 transition-colors hover:bg-accent/70',
+            active && 'bg-accent/85 ring-1 ring-inset ring-border/60'
+          )}
+        >
           <button
             type="button"
+            aria-current={active ? 'true' : undefined}
             aria-label={[label, chat.unread ? t('bots.chats.unread', 'Unread') : null]
               .filter(Boolean)
               .join(' · ')}
-            className="absolute inset-0 rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="absolute inset-0 rounded-[8px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             onClick={pressRow}
             // A held key repeats its click; it must not open the chat again and again.
             onKeyDown={(event) => {
@@ -313,11 +324,16 @@ export function BotChatTreeGroup({
               <span
                 className={cn(
                   'min-w-0 truncate text-[13px] font-medium text-foreground',
-                  chat.unread && 'font-semibold'
+                  (chat.unread || active) && 'font-semibold'
                 )}
               >
                 {title}
               </span>
+              {chat.origin === 'home' ? (
+                <span className="shrink-0 rounded-[5px] bg-(--lany-cobalt-soft,var(--muted)) px-1.5 py-[1px] text-[10px] leading-[14px] font-medium text-(--lany-cobalt,var(--muted-foreground))">
+                  {t('lany.botChats.pinnedHome', '常驻')}
+                </span>
+              ) : null}
               {chat.unseen ? (
                 <span className="shrink-0 rounded border border-input px-1 text-[10px] leading-[14px] font-semibold text-foreground">
                   {t('bots.chats.newTag', 'New')}

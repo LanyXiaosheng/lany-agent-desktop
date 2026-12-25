@@ -338,8 +338,8 @@ function QuickTabBody({
 
   return (
     <>
-      <DialogHeader className="gap-1">
-        <DialogTitle className="text-base font-semibold">
+      <DialogHeader className="gap-1 pb-0.5">
+        <DialogTitle className="text-[15px] font-semibold tracking-[-0.015em]">
           {isFolderWorkspaceTarget
             ? t(
                 'auto.components.sidebar.FolderWorkspaceComposerDialog.title',
@@ -347,7 +347,7 @@ function QuickTabBody({
               )
             : primaryActionLabel}
         </DialogTitle>
-        <DialogDescription className="sr-only">
+        <DialogDescription className="text-xs text-muted-foreground">
           {t(
             'components.newWorkspace.createDescription',
             'Choose the project and workspace name. Select an agent if you want to start one.'

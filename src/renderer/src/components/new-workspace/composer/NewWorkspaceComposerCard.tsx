@@ -280,7 +280,7 @@ export default function NewWorkspaceComposerCard(
         containerClassName
       )}
     >
-      <div className={cn('min-h-0 min-w-0 space-y-4 pt-3', contentClassName)}>
+      <div className={cn('min-h-0 min-w-0 space-y-3.5 pt-2', contentClassName)}>
         <NewWorkspaceComposerProjectSection
           {...props}
           disabled={sparseHasUnsavedChanges}
@@ -340,7 +340,7 @@ export default function NewWorkspaceComposerCard(
           activeFolderWorkspaceId={activeFolderWorkspaceId}
         />
       </div>
-      <div className="shrink-0 space-y-1 pt-2.5">
+      <div className="shrink-0 space-y-1 pt-1">
         <NewWorkspaceComposerFooter
           {...props}
           createDisabled={props.createDisabled || sparseHasUnsavedChanges}

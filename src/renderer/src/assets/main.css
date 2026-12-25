@@ -6,6 +6,7 @@
 @import './text-shimmer.css';
 @import './lany-theme.css';
 @import './lany-optics.css';
+@import './lany-surface-tokens.css';
 @import '../../../shared/styles/scrollbar-sleek.css';
 
 @font-face {

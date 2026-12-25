@@ -1,7 +1,5 @@
-import { createElement, type CSSProperties } from 'react'
-import { Folder, FolderOpen } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import {
-  getFileTypeIcon,
   getPluginFileTypeIconIndex,
   getPluginFolderIconIndex
 } from '@/lib/file-icons/file-type-icons'
@@ -9,6 +7,7 @@ import {
   PLUGIN_ICON_ATTRIBUTE,
   useActivePluginIconTheme
 } from '@/store/plugins/appearance/plugin-icon-themes'
+import { LanyFileGlyph, LanyFolderGlyph } from './LanyColoredFileIcons'
 
 type IconProps = { className?: string; style?: CSSProperties }
 
@@ -34,7 +33,7 @@ export function FileTypeIcon({
     filePath
   )
   return index === null ? (
-    createElement(getFileTypeIcon(filePath), { 'aria-hidden': true, className, style })
+    <LanyFileGlyph filePath={filePath} className={className} style={style} />
   ) : (
     <PluginIcon index={index} className={className} style={style} />
   )
@@ -53,7 +52,7 @@ export function FolderIcon({
     open
   )
   return index === null ? (
-    createElement(open ? FolderOpen : Folder, { 'aria-hidden': true, className, style })
+    <LanyFolderGlyph folderPath={folderPath} open={open} className={className} style={style} />
   ) : (
     <PluginIcon index={index} className={className} style={style} />
   )

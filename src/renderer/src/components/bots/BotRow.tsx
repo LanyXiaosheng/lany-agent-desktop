@@ -124,7 +124,13 @@ export function BotRow({
   return (
     <>
       <BotSidebarRow
-        avatar={<BotAvatar bot={bot} className="size-7 rounded-lg text-sm" />}
+        avatar={
+          <BotAvatar
+            bot={bot}
+            status={offline ? null : status}
+            className="size-7 rounded-lg text-sm"
+          />
+        }
         name={bot.name}
         nameMark={shareLine ? <BotShareMark line={shareLine} /> : null}
         windowBadge={
@@ -330,6 +336,8 @@ function BotRowFoldToggle({
     // leftward.
     <button
       type="button"
+      data-lany-bot-fold-toggle="true"
+      data-lany-bot-fold-mark={mark ? 'true' : undefined}
       className={cn(
         FOLD_TOGGLE_CLASS,
         // Negative margins cancel the row's padding so the strip spans its full height and right

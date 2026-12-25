@@ -156,6 +156,8 @@ export function NativeChatTurnActivityLine({
         className="group/reasoning relative flex min-h-6 items-center gap-1.5 text-sm leading-relaxed text-chat-foreground-faint"
         data-native-chat-turn-activity="true"
         data-state={open ? 'open' : 'closed'}
+        data-lany-reasoning-state={open ? 'open' : 'closed'}
+        data-lany-reasoning-live={reasoning ? 'true' : undefined}
         aria-live="polite"
         aria-atomic="true"
       >
