@@ -234,7 +234,13 @@ function renderPhrasing(
       )
     case 'mention':
       return (
-        <MarkdownText key={key} style={[outer, ctx.styles.mention]}>
+        <MarkdownText key={key} style={[outer, ctx.styles.mention, ctx.tone.mention]}>
+          {node.value}
+        </MarkdownText>
+      )
+    case 'slashCommand':
+      return (
+        <MarkdownText key={key} style={[outer, ctx.styles.slashCommand, ctx.tone.slashCommand]}>
           {node.value}
         </MarkdownText>
       )

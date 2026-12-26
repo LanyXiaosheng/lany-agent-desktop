@@ -17,7 +17,8 @@ import {
 import { protectMobileMarkdownVisualLines } from '../blocks/mobile-markdown-visual-lines'
 import {
   drawMobileMarkdownBotMentions,
-  drawMobileMarkdownSlackMentions
+  drawMobileMarkdownSlackMentions,
+  drawMobileMarkdownTextMentions
 } from './mobile-markdown-mentions'
 import type { SlackPeople } from '../../../../../src/shared/connectors/slack-message-markup'
 import { showSlackMentionTokens } from '../../../../../src/shared/connectors/slack-mention-tokens'
@@ -34,7 +35,12 @@ export type MobileMarkdownTreeLinks = {
   githubRepo: GitHubRepoReference | null | undefined
   slackMentions?: boolean
   slackPeople?: SlackPeople | null
+  mentionNames?: readonly string[] | null
+  mentionEveryone?: boolean
+  genericMentions?: boolean
 }
+
+const NO_MENTION_NAMES: readonly string[] = []
 
 function mentionNode(value: string): { type: string; value: string } {
   return { type: 'mention', value }
@@ -51,7 +57,10 @@ export function useMobileMarkdownTree(
     fileLinkRootName,
     githubRepo,
     slackMentions = false,
-    slackPeople = null
+    slackPeople = null,
+    mentionNames = null,
+    mentionEveryone = false,
+    genericMentions = false
   }: MobileMarkdownTreeLinks
 ): {
   root: Root
@@ -78,8 +87,25 @@ export function useMobileMarkdownTree(
       if (githubRepo) {
         linkGitHubReferences(tree, githubRepo)
       }
+      if ((mentionNames && mentionNames.length > 0) || mentionEveryone || genericMentions) {
+        drawMobileMarkdownTextMentions(
+          tree,
+          mentionNames ?? NO_MENTION_NAMES,
+          mentionEveryone,
+          genericMentions
+        )
+      }
     },
-    [fileLinkExists, fileLinkRootName, githubRepo, slackMentions, slackPeople]
+    [
+      fileLinkExists,
+      fileLinkRootName,
+      githubRepo,
+      slackMentions,
+      slackPeople,
+      mentionNames,
+      mentionEveryone,
+      genericMentions
+    ]
   )
   // Streaming text grows a little each frame; blocks it finished earlier are not parsed again.
   const cache = useRef<MobileMarkdownTreeCache | null>(null)

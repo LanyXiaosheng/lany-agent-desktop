@@ -1,4 +1,5 @@
 import { createContext } from 'react'
+import { splitChatKeywordSegments } from '../../../../../src/shared/native-chat/markdown/chat-keyword-tokens'
 import {
   BOT_CHAT_MENTION_PREFIX,
   botMentionLabel
@@ -12,10 +13,52 @@ import {
 /** The Slack people the chat knows; with them, Slack's `<@U…>` tokens in its text draw as names. */
 export const MobileMarkdownSlackPeopleContext = createContext<SlackPeople | null>(null)
 
+/** Room member names whose `@Name` mentions draw as highlighted keywords in this chat's messages. */
+export const MobileMarkdownMentionNamesContext = createContext<readonly string[] | null>(null)
+
+/** Whether `@everyone` draws as a mention keyword (true in bot groups). */
+export const MobileMarkdownMentionEveryoneContext = createContext(false)
+
 type MarkdownNode = { type: string; value?: string; url?: string; children?: MarkdownNode[] }
+
+const SKIPPED_MENTION_CONTAINERS = new Set([
+  'code',
+  'inlineCode',
+  'link',
+  'linkReference',
+  'html',
+  'math',
+  'inlineMath',
+  'mention',
+  'slashCommand'
+])
 
 function plainText(node: MarkdownNode): string {
   return node.value ?? node.children?.map(plainText).join('') ?? ''
+}
+
+/** Splits `@Name`, `@everyone`, standalone `@keyword`, and `/command` tokens in prose into keyword nodes. */
+export function drawMobileMarkdownTextMentions(
+  node: MarkdownNode,
+  names: readonly string[],
+  everyone: boolean,
+  highlightGeneric: boolean
+): void {
+  if (SKIPPED_MENTION_CONTAINERS.has(node.type) || !node.children) {
+    return
+  }
+  node.children = node.children.flatMap((child) => {
+    if (child.type === 'text' && child.value !== undefined) {
+      return splitChatKeywordSegments(child.value, {
+        names,
+        everyone,
+        genericMentions: highlightGeneric,
+        slashCommands: highlightGeneric
+      }).map((segment) => ({ type: segment.kind, value: segment.value }))
+    }
+    drawMobileMarkdownTextMentions(child, names, everyone, highlightGeneric)
+    return [child]
+  })
 }
 
 /** A Slack message's drawn form writes each mention as a link to the marker: drawn as a mention. */

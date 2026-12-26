@@ -21,6 +21,10 @@ import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { groupStylesSheet } from './mobile-bot-group-styles'
 import { MobileBotFaceStack } from './MobileBotFaceStack'
 import type { MobileBotAvatarSource } from './host-bot-row-facts'
+import {
+  MobileMarkdownMentionEveryoneContext,
+  MobileMarkdownMentionNamesContext
+} from '../components/markdown/parsing/mobile-markdown-mentions'
 import type { Translate } from '../i18n/mobile-i18n'
 import { useThemedStyles } from '../theme/themed-styles'
 
@@ -88,6 +92,12 @@ export function MobileBotGroupTranscript({
     () => (folderId ? { client, worktreeId: folderWorkspaceKey(folderId) } : undefined),
     [client, folderId]
   )
+  // Stable member name list so transcript markdown preserves its parsed cache across polls.
+  const memberNamesKey = members.map((member) => member.name).join('\n')
+  const mentionNames = useMemo(
+    () => (memberNamesKey ? memberNamesKey.split('\n') : null),
+    [memberNamesKey]
+  )
   // Memoized so local tail-follow state changes on scroll never rebuild loaded posts.
   const renderedPosts = useMemo(() => children(fontScale), [children, fontScale])
   // A loaded room with no messages yet: who is in it, its name, and their names, as an empty chat shows.
@@ -113,50 +123,54 @@ export function MobileBotGroupTranscript({
     )
   }
   return (
-    <MobileNativeChatRowOverlaysHost
-      conversation={conversation}
-      imageSource={imageSource}
-      linkOpenMode="ask"
-    >
-      <GestureHandlerRootView style={styles.grow}>
-        <MobileNativeChatPinchZoom gesture={pinchGesture}>
-          <ScrollView
-            ref={ref}
-            keyboardShouldPersistTaps="handled"
-            style={styles.grow}
-            contentContainerStyle={styles.transcript}
-            onContentSizeChange={tail.pinToTailAfterContentResize}
-            onLayout={tail.pinToTail}
-            onScroll={(event) =>
-              Platform.OS === 'web'
-                ? tail.pageListProps.onEndDistance(
-                    distanceFromTail(event.nativeEvent),
-                    Date.now() - readerAt.current < READER_SCROLL_MS
-                  )
-                : tail.recordScrollMetrics(event.nativeEvent)
-            }
-            onTouchMove={noteReader}
-            onScrollBeginDrag={tail.beginUserScroll}
-            onScrollEndDrag={tail.endUserDrag}
-            onMomentumScrollBegin={tail.beginMomentum}
-            onMomentumScrollEnd={tail.endMomentum}
-            scrollEventThrottle={32}
-          >
-            {data?.hasEarlier && onLoadEarlier ? (
-              <Pressable accessibilityRole="button" onPress={onLoadEarlier}>
-                <Text style={[styles.notice, scaledType(typography.metaSize, fontScale, 4)]}>
-                  {t('bots.groups.loadEarlierMessages', 'Load earlier messages')}
-                </Text>
-              </Pressable>
-            ) : null}
-            {renderedPosts}
-          </ScrollView>
-        </MobileNativeChatPinchZoom>
-        <MobileNativeChatFloatingControls
-          showJumpToTail={tail.showJumpToTail}
-          onJumpToTail={tail.jumpToTail}
-        />
-      </GestureHandlerRootView>
-    </MobileNativeChatRowOverlaysHost>
+    <MobileMarkdownMentionEveryoneContext.Provider value>
+      <MobileMarkdownMentionNamesContext.Provider value={mentionNames}>
+        <MobileNativeChatRowOverlaysHost
+          conversation={conversation}
+          imageSource={imageSource}
+          linkOpenMode="ask"
+        >
+          <GestureHandlerRootView style={styles.grow}>
+            <MobileNativeChatPinchZoom gesture={pinchGesture}>
+              <ScrollView
+                ref={ref}
+                keyboardShouldPersistTaps="handled"
+                style={styles.grow}
+                contentContainerStyle={styles.transcript}
+                onContentSizeChange={tail.pinToTailAfterContentResize}
+                onLayout={tail.pinToTail}
+                onScroll={(event) =>
+                  Platform.OS === 'web'
+                    ? tail.pageListProps.onEndDistance(
+                        distanceFromTail(event.nativeEvent),
+                        Date.now() - readerAt.current < READER_SCROLL_MS
+                      )
+                    : tail.recordScrollMetrics(event.nativeEvent)
+                }
+                onTouchMove={noteReader}
+                onScrollBeginDrag={tail.beginUserScroll}
+                onScrollEndDrag={tail.endUserDrag}
+                onMomentumScrollBegin={tail.beginMomentum}
+                onMomentumScrollEnd={tail.endMomentum}
+                scrollEventThrottle={32}
+              >
+                {data?.hasEarlier && onLoadEarlier ? (
+                  <Pressable accessibilityRole="button" onPress={onLoadEarlier}>
+                    <Text style={[styles.notice, scaledType(typography.metaSize, fontScale, 4)]}>
+                      {t('bots.groups.loadEarlierMessages', 'Load earlier messages')}
+                    </Text>
+                  </Pressable>
+                ) : null}
+                {renderedPosts}
+              </ScrollView>
+            </MobileNativeChatPinchZoom>
+            <MobileNativeChatFloatingControls
+              showJumpToTail={tail.showJumpToTail}
+              onJumpToTail={tail.jumpToTail}
+            />
+          </GestureHandlerRootView>
+        </MobileNativeChatRowOverlaysHost>
+      </MobileMarkdownMentionNamesContext.Provider>
+    </MobileMarkdownMentionEveryoneContext.Provider>
   )
 }

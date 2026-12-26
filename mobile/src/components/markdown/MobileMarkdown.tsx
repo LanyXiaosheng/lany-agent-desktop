@@ -16,7 +16,11 @@ import { classifyRemoteChatImageUrl } from '../../../../src/shared/native-chat/m
 import { MarkdownTextContext, type MarkdownTextSetup } from './mobile-markdown-text-setup'
 import { MarkdownLinkHandlerContext } from './links/markdown-link-handler'
 import { useMobileMarkdownTree } from './parsing/use-mobile-markdown-tree'
-import { MobileMarkdownSlackPeopleContext } from './parsing/mobile-markdown-mentions'
+import {
+  MobileMarkdownMentionEveryoneContext,
+  MobileMarkdownMentionNamesContext,
+  MobileMarkdownSlackPeopleContext
+} from './parsing/mobile-markdown-mentions'
 import {
   MobileMarkdownLinksContext,
   useNativeChatFileLinkExistsFrom
@@ -111,6 +115,8 @@ function MobileMarkdownContent({
   const onOpenLink = useContext(MarkdownLinkHandlerContext)
   const links = useContext(MobileMarkdownLinksContext)
   const slackPeople = useContext(MobileMarkdownSlackPeopleContext)
+  const mentionNames = useContext(MobileMarkdownMentionNamesContext)
+  const mentionEveryone = useContext(MobileMarkdownMentionEveryoneContext)
   const fileLinkExists = useNativeChatFileLinkExistsFrom(
     links?.fileLinks ?? null,
     onOpenFile !== undefined,
@@ -127,7 +133,10 @@ function MobileMarkdownContent({
       fileLinkRootName: links?.fileLinks?.rootName,
       githubRepo: links?.githubRepo,
       slackMentions,
-      slackPeople
+      slackPeople,
+      mentionNames,
+      mentionEveryone,
+      genericMentions: ramp === 'chat' || mentionNames !== null || mentionEveryone
     }
   )
   if (!text) {

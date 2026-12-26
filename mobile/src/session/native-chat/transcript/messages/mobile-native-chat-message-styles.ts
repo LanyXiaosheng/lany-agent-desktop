@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { StyleSheet, type ViewStyle } from 'react-native'
+import { Platform, StyleSheet, type ViewStyle } from 'react-native'
 import * as Chat from '../../../../../../src/shared/native-chat/native-chat-types'
 import {
   MobileNativeChatBotIdentityContext,
@@ -34,6 +34,7 @@ type BotDialogueStyleSet = {
   readonly botAssistantBubble: ViewStyle
   readonly botAssistantBubbleGroup: ViewStyle
   readonly botDeliveryCard: ViewStyle
+  readonly botDeliveryCardGroup: ViewStyle
 }
 
 export function useMobileBotDialogueStyles(
@@ -48,6 +49,7 @@ export function useMobileBotDialogueStyles(
   const isBotProse =
     isBotDialogue && message.role === 'assistant' && !hasAgentFrom && blocks.length > 0
   const isRich = isBotProse && isRichBotDeliveryBlocks(blocks)
+  const isGroupBot = botIdentity?.showName === true
   return {
     bubbleStyle: [
       styles.content,
@@ -55,11 +57,8 @@ export function useMobileBotDialogueStyles(
     ],
     assistantProseStyle: isBotProse
       ? isRich
-        ? styles.botDeliveryCard
-        : [
-            styles.botAssistantBubble,
-            botIdentity?.showName === true && styles.botAssistantBubbleGroup
-          ]
+        ? [styles.botDeliveryCard, isGroupBot && styles.botDeliveryCardGroup]
+        : [styles.botAssistantBubble, isGroupBot && styles.botAssistantBubbleGroup]
       : undefined
   }
 }
@@ -146,7 +145,7 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     borderRadius: 18,
     borderBottomRightRadius: 5,
     paddingHorizontal: 14,
-    paddingVertical: 10
+    paddingVertical: 9
   },
   botAssistantBubble: {
     alignSelf: 'flex-start',
@@ -154,7 +153,7 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     backgroundColor: colors.botAssistantBubbleSurface,
     borderWidth: 1,
     borderColor: colors.botAssistantBubbleBorder,
-    borderRadius: 18,
+    borderRadius: 16,
     borderTopLeftRadius: 6,
     paddingHorizontal: 14,
     paddingVertical: 10
@@ -164,18 +163,26 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     maxWidth: '88%'
   },
   botDeliveryCard: {
-    width: '100%',
+    alignSelf: 'stretch',
     backgroundColor: colors.botDeliveryCardSurface,
     borderWidth: 1,
     borderColor: colors.botDeliveryCardBorder,
-    borderRadius: radii.surface,
-    paddingHorizontal: 15,
+    borderRadius: 16,
+    borderTopLeftRadius: 6,
+    paddingHorizontal: 14,
     paddingVertical: 12,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1
+    ...Platform.select({
+      ios: {
+        shadowColor: '#0f172a',
+        shadowOpacity: 0.035,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 2 }
+      },
+      default: {}
+    })
+  },
+  botDeliveryCardGroup: {
+    marginLeft: BOT_GROUP_BUBBLE_INDENT
   },
   hostNotice: {
     color: colors.textMuted

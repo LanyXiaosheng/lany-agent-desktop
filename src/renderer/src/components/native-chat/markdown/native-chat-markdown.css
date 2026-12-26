@@ -56,6 +56,38 @@
   font-size: var(--chat-inline-code-ratio, 0.8571428571em);
 }
 
+/* Porcelain Prism inline chat keyword chips (`@mention` and `/slash-command`) */
+.native-chat-markdown :is([data-lany-mention], [data-lany-slash-command]),
+.lany-chat-keyword {
+  border-radius: 5px;
+  padding: 0.0625rem 0.3125rem;
+  font-weight: 500;
+  color: var(--lany-cobalt, #1d4ed8);
+  background-color: color-mix(in srgb, var(--lany-cobalt, #2563eb) 10%, transparent);
+}
+
+.dark .native-chat-markdown :is([data-lany-mention], [data-lany-slash-command]),
+.dark .lany-chat-keyword {
+  color: #93c5fd;
+  background-color: rgb(96 165 250 / 0.16);
+}
+
+/* Inside the cobalt-tinted user bubble, lift the chip subtly with crisp translucent paper */
+[data-lany-user-bubble='true']
+  :is([data-lany-mention], [data-lany-slash-command], .lany-chat-keyword) {
+  color: #1d4ed8;
+  background-color: rgb(255 255 255 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(37 99 235 / 0.12);
+}
+
+.dark
+  [data-lany-user-bubble='true']
+  :is([data-lany-mention], [data-lany-slash-command], .lany-chat-keyword) {
+  color: #bfdbfe;
+  background-color: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(147 197 253 / 0.18);
+}
+
 .native-chat-markdown pre:not([data-native-chat-code-content]) {
   border: 1px solid var(--chat-code-border);
   border-radius: var(--radius);
