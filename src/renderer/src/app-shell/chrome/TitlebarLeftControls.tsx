@@ -14,6 +14,7 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { LanyBrandMark } from '@/components/lany/LanyBrandMark'
+import { LanyTitlebarActivityBell } from '@/components/lany/LanyTitlebarActivityBell'
 import {
   LANY_PRISM_ACCENTS,
   setLanyPrismOptics,
@@ -339,6 +340,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
                 {searchPaletteShortcutLabel ? ` (${searchPaletteShortcutLabel})` : ''}
               </TooltipContent>
             </Tooltip>
+            <LanyTitlebarActivityBell />
           </div>
         )}
         {isSecondaryWindow && (
