@@ -1,4 +1,4 @@
-import { Image, Text, View } from 'react-native'
+import { Image, View } from 'react-native'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import type { MobileBotAvatarSource } from './host-bot-row-facts'
 import { useBotAvatarUpload } from './bot-avatar-uploads'
@@ -34,25 +34,23 @@ export function MobileBotAvatar({
   if (upload) {
     return picture(upload)
   }
-  if (avatar.kind !== 'mascot') {
-    return (
-      <View style={[styles.tile, frame]}>
-        <Text style={[styles.letter, { fontSize: Math.round(size * 0.6) }]}>{avatar.text}</Text>
-      </View>
-    )
-  }
-  // Render the same animated Porcelain Prism pixel mini-bot companion as the desktop sidebar.
+  const mascotId = avatar.kind === 'mascot' ? avatar.id : null
+  const color = avatar.kind === 'mascot' ? avatar.color : null
+  const seed =
+    avatar.kind === 'upload' ? avatar.botId : avatar.kind === 'text' ? avatar.text : undefined
+
+  // Render the same animated Porcelain Prism pixel mini-bot companion for both mascot and fallback bots.
   if (circular) {
     const innerSize = Math.max(12, Math.round(size * 0.86))
     return (
       <View style={[styles.tile, frame]}>
-        <MobilePorcelainBotGlyph mascotId={avatar.id} color={avatar.color} size={innerSize} />
+        <MobilePorcelainBotGlyph mascotId={mascotId} seed={seed} color={color} size={innerSize} />
       </View>
     )
   }
   return (
     <View style={[styles.livingTile, { width: size, height: size }]}>
-      <MobilePorcelainBotGlyph mascotId={avatar.id} color={avatar.color} size={size} />
+      <MobilePorcelainBotGlyph mascotId={mascotId} seed={seed} color={color} size={size} />
     </View>
   )
 }
@@ -69,9 +67,5 @@ const stylesSheet = themedStyleSheet((colors) => ({
     justifyContent: 'center',
     backgroundColor: 'transparent',
     overflow: 'visible'
-  },
-  letter: {
-    color: colors.textSecondary,
-    fontWeight: '600'
   }
 }))
