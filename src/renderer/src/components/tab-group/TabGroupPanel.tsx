@@ -245,6 +245,7 @@ export default function TabGroupPanel({
           worktreeId={worktreeId}
           isFocused={isFocused}
           hasSplitGroups={hasSplitGroups}
+          showWorkspaceBreadcrumb={!hasSplitGroups || outerEdges.left}
           isTopEdge={isTopEdge}
           isShellTopStrip={isShellTopStrip}
           reservedRightWidth={reservedRightWidth}

@@ -103,7 +103,8 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
       ) : null}
 
       <div
-        className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-muted px-3 py-6"
+        data-lany-emulator-stage="true"
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-muted px-3 py-5"
         onPointerDownCapture={checkOnInteraction}
         onWheelCapture={checkOnInteraction}
         onKeyDownCapture={checkOnInteraction}

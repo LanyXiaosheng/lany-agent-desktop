@@ -44,7 +44,10 @@ export function applyPickerSuggestion(
   }
   const tokenStart = before.length - query.length - 1
   // Absorb the rest of a typed name the picked name or alias contains, plus one space.
-  const names = [item.token.slice(1), ...(item.kind === 'command' ? (item.aliases ?? []) : [])]
+  const names = [
+    item.token.slice(1),
+    ...(item.kind === 'command' || item.kind === 'mcp' ? (item.aliases ?? []) : [])
+  ]
   const rest = draft.slice(caret).match(/^[\w:-]*/)?.[0] ?? ''
   const typedName = toComposedSearchQuery(`${query}${rest}`)
   // Composed too, so an item listed for its decomposed (NFD) name still absorbs the typed rest.

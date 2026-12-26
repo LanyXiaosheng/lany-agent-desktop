@@ -224,3 +224,19 @@ export function scopeLabel(
   }
   return sourceKind ? (labels[sourceKind] ?? '') : ''
 }
+
+export function mcpBadgeLabel(
+  item: Extract<NativeChatPickerItem, { kind: 'mcp' }>,
+  t: Translate = translate
+): string {
+  if (item.status === 'needs-sign-in') {
+    return t('settings.mcpServers.status.needsSignIn', 'Sign in needed')
+  }
+  if (item.status === 'signed-in') {
+    return t('settings.mcpServers.status.signedIn', 'Signed in')
+  }
+  if (item.source === 'agent' && item.agents && item.agents.length > 0) {
+    return item.agents.join(', ')
+  }
+  return 'MCP'
+}

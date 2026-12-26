@@ -102,7 +102,7 @@ export function EmulatorDevicePicker({
           aria-expanded={open}
           aria-label={chooseLabel}
           disabled={disabled || devices.length === 0}
-          className="h-7 w-56 min-w-7 shrink justify-between"
+          className="h-7 w-52 min-w-7 shrink justify-between rounded-[8px] border-border/80 bg-background/70 font-normal shadow-[0_1px_2px_rgb(15_23_42/0.03)] hover:bg-accent"
         >
           <span className="truncate">
             {selected ? `${selected.name} · ${emulatorDeviceDescription(selected)}` : chooseLabel}

@@ -177,7 +177,7 @@ export function mobileComposerSkillTokens(catalog: MobileComposerCatalog): Reado
 }
 
 export function boundedMenuItems(items: readonly NativeChatPickerItem[]): NativeChatPickerItem[] {
-  const counts = { command: 0, skill: 0 }
+  const counts = { command: 0, mcp: 0, skill: 0 }
   return items.filter((item) => ++counts[item.kind] <= MENU_ROWS_PER_GROUP)
 }
 

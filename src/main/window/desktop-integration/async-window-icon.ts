@@ -1,8 +1,6 @@
 import { access } from 'node:fs/promises'
-import { app, type BrowserWindow } from 'electron'
+import type { BrowserWindow } from 'electron'
 import classicIcon from '../../../../resources/icon.png?asset'
-import classicDevIcon from '../../../../resources/icon-dev.png?asset'
-import classicDevMacIcon from '../../../../resources/icon-dev-mac.png?asset'
 import watercolorIcon from '../../../../resources/app-icons/lany-watercolor.png?asset'
 import watercolorMacIcon from '../../../../resources/app-icons/lany-watercolor-mac.png?asset'
 import blueIcon from '../../../../resources/app-icons/lany-blue.png?asset'
@@ -17,7 +15,7 @@ const isMac = process.platform === 'darwin'
 
 function builtinIconPath(iconId: BuiltInAppIconId): string {
   const paths: Record<BuiltInAppIconId, string> = {
-    classic: app?.isPackaged ? classicIcon : isMac ? classicDevMacIcon : classicDevIcon,
+    classic: classicIcon,
     watercolor: isMac ? watercolorMacIcon : watercolorIcon,
     blue: blueIcon
   }

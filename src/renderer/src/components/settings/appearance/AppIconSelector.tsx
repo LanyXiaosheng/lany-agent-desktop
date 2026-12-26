@@ -3,7 +3,6 @@ import type React from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
 import {
-  APP_ICON_OPTIONS,
   CUSTOM_APP_ICON_ID,
   CUSTOM_APP_ICON_MAX_BYTES,
   CUSTOM_APP_ICON_MAX_SIDE,
@@ -19,7 +18,8 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { APP_ICON_URLS } from './app-icon-urls'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
-const BUILT_IN_APP_ICON_IDS: readonly AppIconId[] = APP_ICON_OPTIONS.map((option) => option.id)
+// Classic and watercolor share the Porcelain desktop icon; cycle only visually distinct built-ins.
+const BUILT_IN_APP_ICON_IDS: readonly AppIconId[] = ['watercolor', 'blue']
 
 type AppIconSelectorProps = {
   value: AppIconId
@@ -125,8 +125,9 @@ export function AppIconSelector({ value, onChange }: AppIconSelectorProps): Reac
     ? [...BUILT_IN_APP_ICON_IDS, CUSTOM_APP_ICON_ID]
     : BUILT_IN_APP_ICON_IDS
   const normalized = normalizeAppIconId(value)
-  // Main falls back to Classic when the imported file is gone, so the preview does too.
-  const builtInSelection = normalized === CUSTOM_APP_ICON_ID ? DEFAULT_APP_ICON_ID : normalized
+  // Main falls back to Classic when the imported file is gone; Classic shares the default Porcelain artwork.
+  const builtInSelection =
+    normalized === CUSTOM_APP_ICON_ID || normalized === 'classic' ? DEFAULT_APP_ICON_ID : normalized
   const showsCustom = normalized === CUSTOM_APP_ICON_ID && customPreviewUrl !== null
   const selected = showsCustom ? CUSTOM_APP_ICON_ID : builtInSelection
   const selectedUrl = showsCustom ? customPreviewUrl : APP_ICON_URLS[builtInSelection]

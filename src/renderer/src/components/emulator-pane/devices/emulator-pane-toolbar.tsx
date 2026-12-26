@@ -41,22 +41,31 @@ export function EmulatorPaneToolbar({
     : loading
       ? t('auto.components.emulator.pane.emulator.pane.toolbar.868c0f2938', 'Working…')
       : t('auto.components.emulator.pane.emulator.pane.toolbar.statusNotConnected', 'Not connected')
-  const subtleStatus = isLive || loading
-  const statusClassName = subtleStatus
-    ? 'text-muted-foreground'
-    : 'border-border bg-muted text-muted-foreground'
+  const statusDotClassName = isLive
+    ? 'bg-emerald-500'
+    : loading
+      ? 'bg-amber-500 animate-pulse'
+      : 'bg-muted-foreground/45'
+  const statusPillClassName = isLive
+    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+    : loading
+      ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+      : 'bg-muted text-muted-foreground'
 
   return (
-    <div className={`@container flex items-center gap-2 px-3 py-2 ${STRIP_TINTED_TOOLBAR_CLASS}`}>
-      <Smartphone className="size-4 shrink-0 text-primary" />
-      <span className="truncate font-medium">{displayName}</span>
+    <div
+      data-lany-emulator-toolbar="true"
+      className={`@container flex h-10 shrink-0 items-center gap-2 px-3 ${STRIP_TINTED_TOOLBAR_CLASS}`}
+    >
+      <Smartphone className="size-3.5 shrink-0 text-muted-foreground" />
+      <span className="truncate text-[13px] font-medium tracking-[-0.01em]">{displayName}</span>
       <span
         className={cn(
-          'shrink-0 text-[11px] @max-xs:hidden',
-          !subtleStatus && 'rounded border px-1.5 py-0.5 text-[10px]',
-          statusClassName
+          'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium @max-xs:hidden',
+          statusPillClassName
         )}
       >
+        <span className={cn('size-1.5 shrink-0 rounded-full', statusDotClassName)} aria-hidden />
         {statusLabel}
       </span>
       <div className="flex-1" />
@@ -67,91 +76,96 @@ export function EmulatorPaneToolbar({
         onSelectDevice={onSelectDevice}
         disabled={loading}
       />
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-7 gap-1 px-2 text-xs"
-            onClick={onRotate}
-            disabled={!isLive || loading}
-            aria-label={t(
-              'auto.components.emulator.pane.emulator.pane.toolbar.6bd8dff42a',
-              'Rotate'
-            )}
-          >
-            <RotateCw className="size-3.5" />
-            <span className="hidden @xl:inline">
-              {t('auto.components.emulator.pane.emulator.pane.toolbar.6bd8dff42a', 'Rotate')}
-            </span>
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={4}>
-          {t('auto.components.emulator.pane.emulator.pane.toolbar.6bd8dff42a', 'Rotate')}
-        </TooltipContent>
-      </Tooltip>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-xs"
-            className="size-7"
-            onClick={onHome}
-            disabled={!isLive || loading}
-            aria-label={t('auto.components.emulator.pane.emulator.pane.toolbar.e7a0d1897e', 'Home')}
-          >
-            <Home className="size-3.5" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={4}>
-          {t('auto.components.emulator.pane.emulator.pane.toolbar.e7a0d1897e', 'Home')}
-        </TooltipContent>
-      </Tooltip>
-      {isLive ? (
+      <div className="inline-flex shrink-0 items-center gap-0.5 rounded-[8px] border border-border/80 bg-background/70 p-0.5 shadow-[0_1px_2px_rgb(15_23_42/0.03)]">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
               type="button"
-              variant="outline"
-              size="icon-xs"
-              className="size-7 text-muted-foreground hover:text-destructive"
-              onClick={onShutdown}
-              disabled={loading}
+              variant="ghost"
+              size="sm"
+              className="h-6 gap-1 rounded-[6px] px-2 text-xs font-normal text-foreground/85 hover:bg-accent hover:text-foreground"
+              onClick={onRotate}
+              disabled={!isLive || loading}
               aria-label={t(
-                'auto.components.emulator.pane.emulator.pane.toolbar.06e10d7356',
-                'Shut down emulator'
+                'auto.components.emulator.pane.emulator.pane.toolbar.6bd8dff42a',
+                'Rotate'
               )}
             >
-              <Power className="size-3.5" />
+              <RotateCw className="size-3.5" />
+              <span className="hidden @xl:inline">
+                {t('auto.components.emulator.pane.emulator.pane.toolbar.6bd8dff42a', 'Rotate')}
+              </span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={4}>
-            {t(
-              'auto.components.emulator.pane.emulator.pane.toolbar.06e10d7356',
-              'Shut down emulator'
-            )}
+            {t('auto.components.emulator.pane.emulator.pane.toolbar.6bd8dff42a', 'Rotate')}
           </TooltipContent>
         </Tooltip>
-      ) : (
-        <Button
-          type="button"
-          size="sm"
-          variant={loading ? 'ghost' : 'default'}
-          className={cn('h-7 px-2 text-xs', loading && 'text-muted-foreground')}
-          onClick={onAttach}
-          disabled={
-            loading ||
-            devices.length === 0 ||
-            devices.find((device) => device.udid === selectedUdid)?.isAvailable === false
-          }
-        >
-          {loading
-            ? t('auto.components.emulator.pane.emulator.pane.toolbar.868c0f2938', 'Working…')
-            : t('auto.components.emulator.pane.emulator.pane.toolbar.81b3571a07', 'Connect')}
-        </Button>
-      )}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="size-6 rounded-[6px] text-foreground/80 hover:bg-accent hover:text-foreground"
+              onClick={onHome}
+              disabled={!isLive || loading}
+              aria-label={t(
+                'auto.components.emulator.pane.emulator.pane.toolbar.e7a0d1897e',
+                'Home'
+              )}
+            >
+              <Home className="size-3.5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={4}>
+            {t('auto.components.emulator.pane.emulator.pane.toolbar.e7a0d1897e', 'Home')}
+          </TooltipContent>
+        </Tooltip>
+        {isLive ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                className="size-6 rounded-[6px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                onClick={onShutdown}
+                disabled={loading}
+                aria-label={t(
+                  'auto.components.emulator.pane.emulator.pane.toolbar.06e10d7356',
+                  'Shut down emulator'
+                )}
+              >
+                <Power className="size-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={4}>
+              {t(
+                'auto.components.emulator.pane.emulator.pane.toolbar.06e10d7356',
+                'Shut down emulator'
+              )}
+            </TooltipContent>
+          </Tooltip>
+        ) : (
+          <Button
+            type="button"
+            size="sm"
+            variant={loading ? 'ghost' : 'default'}
+            className={cn('h-6 rounded-[6px] px-2 text-xs', loading && 'text-muted-foreground')}
+            onClick={onAttach}
+            disabled={
+              loading ||
+              devices.length === 0 ||
+              devices.find((device) => device.udid === selectedUdid)?.isAvailable === false
+            }
+          >
+            {loading
+              ? t('auto.components.emulator.pane.emulator.pane.toolbar.868c0f2938', 'Working…')
+              : t('auto.components.emulator.pane.emulator.pane.toolbar.81b3571a07', 'Connect')}
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

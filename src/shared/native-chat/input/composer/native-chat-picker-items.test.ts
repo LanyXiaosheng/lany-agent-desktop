@@ -54,4 +54,63 @@ describe('buildNativeChatPickerItems', () => {
     const items = buildNativeChatPickerItems([{ name: decomposed }], [], '한글', '/')
     expect(items.map((item) => item.token)).toEqual([`/${decomposed}`])
   })
+
+  it('lists and filters configured MCP servers by name, slug, or mcp prefix', () => {
+    const servers = [
+      {
+        id: 'srv-cf',
+        name: 'Cloudflare',
+        detail: 'mcp.cloudflare.com/mcp',
+        source: 'lany' as const,
+        enabledForChat: true,
+        status: 'signed-in' as const
+      },
+      {
+        id: 'discovered:cg',
+        name: 'Codegraph',
+        detail: 'npx codegraph',
+        source: 'agent' as const,
+        enabledForChat: true,
+        agents: ['Claude', 'OpenCode']
+      }
+    ]
+    const all = buildNativeChatPickerItems(
+      [{ name: 'mcp', description: 'Manage MCP servers' }],
+      [],
+      '',
+      '/',
+      undefined,
+      undefined,
+      '/',
+      undefined,
+      servers
+    )
+    expect(all.map((item) => item.token)).toEqual(['/mcp', '/mcp:cloudflare', '/mcp:codegraph'])
+
+    const byName = buildNativeChatPickerItems(
+      [{ name: 'mcp', description: 'Manage MCP servers' }],
+      [],
+      'cloud',
+      '/',
+      undefined,
+      undefined,
+      '/',
+      undefined,
+      servers
+    )
+    expect(byName.map((item) => item.token)).toEqual(['/mcp:cloudflare'])
+
+    const byPrefix = buildNativeChatPickerItems(
+      [{ name: 'mcp', description: 'Manage MCP servers' }],
+      [],
+      'mcp:graph',
+      '/',
+      undefined,
+      undefined,
+      '/',
+      undefined,
+      servers
+    )
+    expect(byPrefix.map((item) => item.token)).toEqual(['/mcp:codegraph'])
+  })
 })

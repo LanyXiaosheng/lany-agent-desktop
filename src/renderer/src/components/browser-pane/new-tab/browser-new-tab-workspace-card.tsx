@@ -52,10 +52,10 @@ export function BrowserNewTabWorkspaceCard({
   return (
     <div className="flex flex-col gap-1.5">
       {own.length > 0 || linkedItems.length > 0 ? (
-        <div className="flex flex-col gap-0.5 rounded-2xl border border-border bg-card p-1.5">
+        <div className="-mx-2 flex flex-col gap-0.5">
           {own.map((server) => serverRow(server, false))}
           {own.length > 0 && linkedItems.length > 0 ? (
-            <div className="mx-3 my-1 h-px bg-border" />
+            <div className="mx-2 my-1 h-px bg-border/50" />
           ) : null}
           {linkedItems.map((row) => (
             <LinkedItemRow key={row.key} row={row} onOpenUrl={onOpenUrl} />
@@ -68,19 +68,22 @@ export function BrowserNewTabWorkspaceCard({
             type="button"
             aria-expanded={othersOpen}
             onClick={() => setOthersOpen((open) => !open)}
-            className="flex w-fit items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex w-fit items-center gap-1.5 rounded-lg px-1 py-1 text-xs text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t('browser.newTab.runningElsewhere', '{{count}} running in other workspaces', {
               count: others.length
             })}
             <ChevronRight
-              className={cn('size-3.5 transition-transform motion-reduce:transition-none', {
-                'rotate-90': othersOpen
-              })}
+              className={cn(
+                'size-3.5 transition-transform duration-150 motion-reduce:transition-none',
+                {
+                  'rotate-90': othersOpen
+                }
+              )}
             />
           </button>
           {othersOpen ? (
-            <div className="flex flex-col gap-px">
+            <div className="-mx-2 flex flex-col gap-0.5">
               {others.map((server) => serverRow(server, true))}
             </div>
           ) : null}

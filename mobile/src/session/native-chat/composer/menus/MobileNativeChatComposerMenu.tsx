@@ -11,7 +11,7 @@ import {
   View,
   type HostInstance
 } from 'react-native'
-import { AtSign, FileText, Folder, Package, Terminal } from 'lucide-react-native'
+import { AtSign, FileText, Folder, Package, Plug, Terminal } from 'lucide-react-native'
 import type { NativeChatPickerItem } from '../../../../../../src/shared/native-chat/input/composer/native-chat-picker-items'
 import { localizeSkillUnavailableReason } from '../../../../../../src/shared/native-chat/input/composer/native-chat-reported-skill'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
@@ -55,7 +55,7 @@ export function isMentionBotRow(row: ComposerMenuRow): row is MentionBotRow {
   )
 }
 
-type HeadingGroup = 'command' | 'skill' | 'file' | 'member' | 'recent' | 'bots'
+type HeadingGroup = 'command' | 'mcp' | 'skill' | 'file' | 'member' | 'recent' | 'bots'
 
 function headingGroupOf(row: ComposerMenuRow | undefined): HeadingGroup | null {
   if (!row) {
@@ -63,6 +63,7 @@ function headingGroupOf(row: ComposerMenuRow | undefined): HeadingGroup | null {
   }
   switch (row.kind) {
     case 'command':
+    case 'mcp':
     case 'skill':
     case 'file':
     case 'member':
@@ -78,6 +79,8 @@ function headingLabel(group: HeadingGroup, t: ReturnType<typeof useMobileTransla
   switch (group) {
     case 'command':
       return t('components.native-chat.composer.commands', 'Commands')
+    case 'mcp':
+      return t('settings.mcpServers.title', 'MCP servers')
     case 'skill':
       return t('components.native-chat.composer.skills', 'Skills')
     case 'file':
@@ -211,13 +214,15 @@ function MenuRow({
   const Icon =
     row.kind === 'skill'
       ? Package
-      : row.kind === 'command'
-        ? Terminal
-        : row.kind === 'member'
-          ? AtSign
-          : isFolderPath(row.path)
-            ? Folder
-            : FileText
+      : row.kind === 'mcp'
+        ? Plug
+        : row.kind === 'command'
+          ? Terminal
+          : row.kind === 'member'
+            ? AtSign
+            : isFolderPath(row.path)
+              ? Folder
+              : FileText
   const unavailableReason =
     row.kind === 'skill' && row.unavailableReason
       ? localizeSkillUnavailableReason(row.unavailableReason, t)
@@ -262,7 +267,11 @@ function MenuRow({
           <Text style={[styles.name, member ? styles.memberName : styles.code]} numberOfLines={1}>
             {label}
           </Text>
-          {row.kind !== 'file' && row.kind !== 'member' && row.argumentHint ? (
+          {row.kind === 'mcp' ? (
+            <Text style={styles.hint} numberOfLines={1}>
+              {row.serverName}
+            </Text>
+          ) : row.kind !== 'file' && row.kind !== 'member' && row.argumentHint ? (
             <Text style={styles.hint} numberOfLines={1}>
               {row.argumentHint}
             </Text>

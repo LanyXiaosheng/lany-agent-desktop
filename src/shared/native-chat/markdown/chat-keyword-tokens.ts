@@ -15,7 +15,7 @@ const GENERIC_MENTION_RE =
 // ignores prose slashes (`商业/决策思考`, `a/b`, `10/20`), multi-segment paths (`/Users/a/b`, `/etc/hosts`),
 // file paths with extensions (`/foo.ts`), and `//` comments.
 const SLASH_COMMAND_RE =
-  /(^|[\s([「【（，、：;；])(\/[a-zA-Z][a-zA-Z0-9_-]{0,47}(?::[a-zA-Z0-9_-]{1,32})?)(?![a-zA-Z0-9_/\\:-]|\.(?:[a-zA-Z0-9_]))/gu
+  /(^|[\s([「【（，、：;；])(\/[a-zA-Z][a-zA-Z0-9_-]{0,47}(?::[\p{L}\p{N}_-]{1,32})?)(?![a-zA-Z0-9_/\\:-]|\.(?:[a-zA-Z0-9_]))/gu
 
 function splitWithRegex(
   text: string,

@@ -8,6 +8,7 @@ import type {
 } from '../commands/native-chat-slash-commands'
 import {
   buildNativeChatPickerItems,
+  type NativeChatMcpServerSuggestion,
   type NativeChatPickerItem,
   type NativeChatSkillDiscoverySnapshot
 } from './native-chat-picker-items'
@@ -66,7 +67,8 @@ export function deriveComposerAutocomplete(
   dismissedTriggerKey: string | null = null,
   sessionSkills?: readonly NativeChatSessionSkill[],
   commandAvailable?: (name: string) => boolean,
-  mentionNameMatches?: (query: string) => boolean
+  mentionNameMatches?: (query: string) => boolean,
+  mcpServers?: readonly NativeChatMcpServerSuggestion[]
 ): ComposerAutocomplete {
   const before = draft.slice(0, caret)
   const leadingMatch = before.match(LEADING_SLASH_TRIGGER)
@@ -80,14 +82,15 @@ export function deriveComposerAutocomplete(
       discovery,
       dismissedTriggerKey,
       sessionSkills,
-      commandAvailable
+      commandAvailable,
+      mcpServers
     )
   }
   // Mid-prompt slash tokens use the command menu without dispatch; dollar tokens open the agent’s skills-only menu.
   const sigilQuery = profile?.skillPrefix === '$' ? matchSkillSigil(before) : null
   const midQuery =
     sigilQuery ??
-    (profile || (sessionSkills?.length ?? 0) > 0
+    (profile || (sessionSkills?.length ?? 0) > 0 || (mcpServers?.length ?? 0) > 0
       ? before.match(MID_PROMPT_SLASH_TRIGGER)?.[1]
       : undefined)
   const midPrefix = sigilQuery !== null ? '$' : '/'
@@ -104,7 +107,8 @@ export function deriveComposerAutocomplete(
           discovery,
           dismissedTriggerKey,
           sessionSkills,
-          commandAvailable
+          commandAvailable,
+          midPrefix === '$' ? undefined : mcpServers
         )
   const mention = matchMentionTrigger(before, mentionNameMatches)
   if (mention) {
@@ -137,7 +141,8 @@ function deriveSlashAutocomplete(
   discovery: NativeChatSkillDiscoverySnapshot,
   dismissedTriggerKey: string | null,
   sessionSkills: readonly NativeChatSessionSkill[] | undefined,
-  commandAvailable?: (name: string) => boolean
+  commandAvailable?: (name: string) => boolean,
+  mcpServers?: readonly NativeChatMcpServerSuggestion[]
 ): ComposerAutocomplete {
   const triggerKey = `${prefix}:${triggerPosition}`
   if (dismissedTriggerKey === triggerKey) {
@@ -145,6 +150,7 @@ function deriveSlashAutocomplete(
   }
   // Native reports establish availability independently of optional disk scanning.
   const skillsEnabled = profile !== null || (sessionSkills?.length ?? 0) > 0
+  const mcpEnabled = prefix === '/' && (mcpServers?.length ?? 0) > 0
   const items = buildNativeChatPickerItems(
     agentCommands,
     nativeChatPickerScannedSkills(profile, discovery.skills),
@@ -153,7 +159,8 @@ function deriveSlashAutocomplete(
     triggerPosition === 0 ? sessionSkills : sessionSkills?.filter((skill) => !skill.mcp),
     undefined,
     prefix,
-    commandAvailable
+    commandAvailable,
+    prefix === '/' ? mcpServers : undefined
   )
   return {
     mode: 'slash',
@@ -161,7 +168,7 @@ function deriveSlashAutocomplete(
     triggerKey,
     prefix,
     dispatchable: prefix === '/' && triggerPosition === 0,
-    grouped: skillsEnabled && prefix === '/',
+    grouped: (skillsEnabled || mcpEnabled) && prefix === '/',
     commandsEnabled: agentCommands.length > 0,
     skillsEnabled,
     items,

@@ -37,6 +37,7 @@ import {
   resolveNativeChatSkillOrigin
 } from './native-chat-picked-skill-origin'
 import { useNativeChatSkills } from './use-native-chat-skills'
+import { useNativeChatMcpPickerServers } from './use-native-chat-mcp-picker-servers'
 import { useNativeChatSendClassification } from './use-native-chat-send-classification'
 import { useNativeChatPreferredSuggestion } from './use-native-chat-preferred-suggestion'
 import { useNativeChatPickerDismissal } from './use-native-chat-picker-dismissal'
@@ -92,7 +93,7 @@ export function useNativeChatPickerState(args: {
 }): NativeChatPickerState {
   const {
     agent,
-    terminalTabId,
+    terminalTabId: tabId,
     launchWorktreeId,
     draftScopeKey,
     draft,
@@ -111,20 +112,21 @@ export function useNativeChatPickerState(args: {
     textareaRef,
     setDraft,
     setCaret,
-    setActiveSuggestion
+    setActiveSuggestion: setActive
   } = args
   const profile = useMemo(() => getNativeChatAgentProfile(agent), [agent])
   const disabledRef = useRef(disabled)
   useLayoutEffect(() => {
     disabledRef.current = disabled
   }, [disabled])
-  const skillPickerTriggered = !disabled && isSkillPickerTriggered(draft.slice(0, caret), profile)
+  const before = draft.slice(0, caret)
   const discovery = useNativeChatSkills(
     agent,
-    terminalTabId,
-    skillPickerTriggered,
+    tabId,
+    !disabled && isSkillPickerTriggered(before, profile),
     launchWorktreeId
   )
+  const mcpServers = useNativeChatMcpPickerServers(agent, tabId, before, disabled, launchWorktreeId)
   const pickerCommands = useMemo(
     () => nativeChatPickerCommands(agent, agentCommands, discovery.skills),
     [agent, agentCommands, discovery.skills]
@@ -156,7 +158,8 @@ export function useNativeChatPickerState(args: {
             dismissed?.context === dismissalContext ? dismissed.triggerKey : null,
             sessionSkills,
             commandAvailable,
-            mentionNameMatches
+            mentionNameMatches,
+            mcpServers
           ),
     [
       caret,
@@ -166,6 +169,7 @@ export function useNativeChatPickerState(args: {
       dismissalContext,
       dismissed,
       draft,
+      mcpServers,
       mentionNameMatches,
       pickerCommands,
       profile,
@@ -180,12 +184,7 @@ export function useNativeChatPickerState(args: {
         : derivedAutocomplete,
     [derivedAutocomplete, skillsChecking]
   )
-  const navigateSuggestion = useNativeChatPreferredSuggestion(
-    autocomplete,
-    draft,
-    caret,
-    setActiveSuggestion
-  )
+  const navigateSuggestion = useNativeChatPreferredSuggestion(autocomplete, draft, caret, setActive)
 
   useEffect(() => {
     if (autocomplete.mode !== 'slash') {
@@ -199,11 +198,10 @@ export function useNativeChatPickerState(args: {
     }
   }, [agent, autocomplete, dismissalContext, onPickerOpened])
 
-  const menuOpen = autocomplete.mode === 'slash'
   useEffect(() => {
-    onPickerDemand?.(menuOpen)
+    onPickerDemand?.(autocomplete.mode === 'slash')
     return () => onPickerDemand?.(false)
-  }, [dismissalContext, menuOpen, onPickerDemand])
+  }, [autocomplete.mode, onPickerDemand])
 
   const onSkillOriginChange = useCallback(
     (origin: string | null) => {
@@ -216,7 +214,7 @@ export function useNativeChatPickerState(args: {
 
   const { completeItem, completeMention } = useNativeChatPickerCompletion({
     agent,
-    terminalTabId,
+    terminalTabId: tabId,
     draft,
     caret,
     autocomplete,
@@ -228,7 +226,7 @@ export function useNativeChatPickerState(args: {
     mentionNameMatches,
     setDraft,
     setCaret,
-    setActiveSuggestion,
+    setActiveSuggestion: setActive,
     clearDismissed
   })
 
@@ -261,7 +259,8 @@ export function useNativeChatPickerState(args: {
         null,
         sessionSkills,
         commandAvailable,
-        mentionNameMatches
+        mentionNameMatches,
+        mcpServers
       )
       if (next.mode === 'none' || next.triggerKey !== dismissed.triggerKey) {
         clearDismissed()
@@ -276,6 +275,7 @@ export function useNativeChatPickerState(args: {
       draft,
       draftScopeKey,
       handleMentionChange,
+      mcpServers,
       mentionNameMatches,
       pickerCommands,
       profile,

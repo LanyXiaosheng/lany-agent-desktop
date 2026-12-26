@@ -59,17 +59,17 @@ export function BrowserNewTabServerRow({
       icon={
         <BrowserFavicon
           faviconUrl={faviconDataUrl}
-          className="size-5"
+          className="size-4 rounded-sm"
           fallbackClassName="text-muted-foreground"
         />
       }
       title={title ?? port.processName ?? address}
-      detail={
-        <>
-          <span className="mr-1.5 inline-block size-1.5 rounded-full bg-status-success align-middle" />
-          <span className="font-mono">{address}</span>
-          {context ? ` · ${context}` : null}
-        </>
+      detail={context ? <span className="text-muted-foreground/75">{context}</span> : undefined}
+      trailing={
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/60 px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground transition-colors duration-150 group-hover/row:bg-background group-hover/row:text-foreground">
+          <span className="inline-block size-1.5 shrink-0 rounded-full bg-status-success" />
+          <span>{address}</span>
+        </span>
       }
       onOpen={() => void open()}
     />
