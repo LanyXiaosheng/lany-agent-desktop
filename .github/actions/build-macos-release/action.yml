@@ -1,0 +1,115 @@
+name: Build macOS Desktop Release
+description: Install dependencies, build electron-vite and mobile-web bundles, package macOS DMG/ZIP for a single arch, and upload release artifacts.
+
+inputs:
+  arch:
+    description: Target macOS architecture (arm64 or x64)
+    required: true
+
+outputs:
+  desktop_version:
+    description: Desktop app version read from package.json
+    value: ${{ steps.pkg-meta.outputs.desktop_version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup pnpm
+      uses: ./.github/actions/setup-pnpm
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version-file: package.json
+        package-manager-cache: false
+
+    - name: Read package versions
+      id: pkg-meta
+      shell: bash
+      run: |
+        node -e "
+          const p = require('./package.json');
+          const d = p.devDependencies || {};
+          console.log('desktop_version=' + p.version);
+          console.log('eb_versions=electron' + d.electron + '-builder' + d['electron-builder']);
+        " >> "$GITHUB_OUTPUT"
+
+    - name: Locate caches
+      id: cache-paths
+      shell: bash
+      run: |
+        echo "pnpm_store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+        echo "LANY_NODE_RUNTIME_CACHE_DIR=$HOME/Library/Caches/lany-node-runtime" >> "$GITHUB_ENV"
+
+    - name: Cache pnpm store (${{ inputs.arch }})
+      uses: actions/cache@v5
+      with:
+        path: ${{ steps.cache-paths.outputs.pnpm_store }}
+        key: desktop-release-pnpm-mac-${{ inputs.arch }}-${{ hashFiles('pnpm-lock.yaml', 'mobile/pnpm-lock.yaml') }}
+        restore-keys: |
+          desktop-release-pnpm-mac-${{ inputs.arch }}-
+
+    - name: Cache pinned Node runtime (${{ inputs.arch }})
+      uses: actions/cache@v5
+      with:
+        path: ~/Library/Caches/lany-node-runtime
+        key: lany-node-runtime-mac-${{ inputs.arch }}-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
+
+    - name: Cache electron-builder downloads (${{ inputs.arch }})
+      uses: actions/cache@v5
+      with:
+        path: |
+          ~/Library/Caches/electron
+          ~/Library/Caches/electron-builder
+        key: electron-builder-mac-${{ inputs.arch }}-${{ steps.pkg-meta.outputs.eb_versions }}
+        restore-keys: |
+          electron-builder-mac-${{ inputs.arch }}-
+
+    - name: Prune stale Electron downloads
+      shell: bash
+      run: if [ -f config/scripts/electron-installation/prune-electron-download-cache.mjs ]; then node config/scripts/electron-installation/prune-electron-download-cache.mjs; fi
+
+    - name: Install dependencies (${{ inputs.arch }})
+      shell: bash
+      env:
+        ARCH: ${{ inputs.arch }}
+      run: pnpm install --frozen-lockfile --cpu=current,"${ARCH}"
+
+    - name: Install mobile dependencies
+      uses: ./.github/actions/install-mobile-dependencies
+
+    # Parallel release build skips redundant full typecheck (already checked locally/CI) and
+    # overlaps electron-vite targets with mobile-web bundling before packaging one macOS arch.
+    - name: Build macOS app (${{ inputs.arch }})
+      shell: bash
+      env:
+        ARCH: ${{ inputs.arch }}
+      run: |
+        set -euo pipefail
+        pnpm run build:release:parallel
+        pnpm run ensure:electron-runtime
+        commit=$(node --input-type=module -e "import { getLocalBuildIdentity } from './config/scripts/desktop-distribution/macos/build-mac-local.mjs'; console.log(getLocalBuildIdentity().commit)")
+        version=$(node --input-type=module -e "import { getLocalBuildIdentity } from './config/scripts/desktop-distribution/macos/build-mac-local.mjs'; console.log(getLocalBuildIdentity().version)")
+        echo "local version: $version (commit $commit)"
+        LANY_BUILD_COMMIT="$commit" LANY_LOCAL_BUILD_VERSION="$version" \
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --"$ARCH" --publish never
+
+    - name: Verify macOS artifacts (${{ inputs.arch }})
+      shell: bash
+      env:
+        ARCH: ${{ inputs.arch }}
+      run: |
+        set -euo pipefail
+        test -s "dist/lany-macos-${ARCH}.dmg" || { echo "::error::Missing dist/lany-macos-${ARCH}.dmg"; exit 1; }
+        ls -lh dist/lany-macos-"${ARCH}".dmg dist/*.zip
+        shasum -a 256 dist/lany-macos-"${ARCH}".dmg dist/*.zip | tee "dist/lany-macos-${ARCH}-sha256.txt"
+
+    - name: Upload macOS artifacts (${{ inputs.arch }})
+      uses: actions/upload-artifact@v7
+      with:
+        name: desktop-release-macos-${{ inputs.arch }}
+        path: |
+          dist/lany-macos-${{ inputs.arch }}.dmg
+          dist/*.zip
+          dist/lany-macos-${{ inputs.arch }}-sha256.txt
+        if-no-files-found: error
