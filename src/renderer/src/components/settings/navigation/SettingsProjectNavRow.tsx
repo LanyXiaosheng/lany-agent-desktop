@@ -9,7 +9,6 @@ import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
-import { RepoForkIndicator } from '../../repo/repo-fork-indicator'
 import { RepoIconGlyph } from '../../repo/repo-icon'
 import { Button } from '../../ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../ui/collapsible'
@@ -147,7 +146,6 @@ export function SettingsProjectNavRow({
             {section.title}
             {suffix ? <span className="text-muted-foreground"> {suffix}</span> : null}
           </span>
-          <RepoForkIndicator upstream={section.upstream} />
           {!expandable &&
           project &&
           parseExecutionHostId(getSettingsCheckoutHostId(project.setups[0]))?.kind === 'ssh' ? (

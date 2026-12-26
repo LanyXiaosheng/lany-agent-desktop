@@ -356,6 +356,7 @@
 :root[data-lany-optics='prism'] .pane-card,
 :root[data-lany-optics='prism'] .native-chat-composer-card {
   position: relative;
+  isolation: isolate;
 }
 
 :root[data-lany-optics='prism'] .native-chat-composer-card {
@@ -437,6 +438,7 @@
   z-index: 1;
 }
 
+/* Why z-index -1 inside isolation:isolate: paints sheen above card background and below every child without creating child stacking contexts that trap browser viewport overlays. */
 :root[data-lany-optics='prism'] .pane-card::after,
 :root[data-lany-optics='prism'] .native-chat-composer-card::after {
   content: '';
@@ -445,14 +447,7 @@
   background: var(--lany-prism-sheen);
   border-radius: inherit;
   pointer-events: none;
-  z-index: 0;
-}
-
-/* Why isolate: the sheen must sit above the surface but below every child (never override .sr-only positioning). */
-:root[data-lany-optics='prism'] .pane-card > :not(.sr-only),
-:root[data-lany-optics='prism'] .native-chat-composer-card > :not(.sr-only) {
-  position: relative;
-  z-index: 1;
+  z-index: -1;
 }
 
 /* ── 5. Pure Canvas Stage (v8 Porcelain Prism: zero muddy horizon haze) ───── */

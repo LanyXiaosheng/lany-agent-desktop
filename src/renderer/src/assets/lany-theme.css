@@ -49,6 +49,11 @@
   --lany-surface-subtle: rgb(15 23 42 / 0.042);
   --lany-cobalt: #2563eb;
   --lany-cobalt-soft: rgb(37 99 235 / 0.1);
+  /* Whisper-quiet split-pane seam matching sidebar hairline; illuminates to cobalt on hover/drag */
+  --split-divider: rgb(15 23 42 / 0.085);
+  --split-divider-hover: var(--lany-cobalt, #2563eb);
+  --split-divider-hover-line-mix: 72%;
+  --split-divider-hover-band-mix: 8%;
 }
 
 /* Dark Mode — Pure Graphite Obsidian (97% neutral + 3% cobalt pinpoint) */
@@ -91,6 +96,10 @@
   --ring: rgb(59 130 246 / 0.45);
   --worktree-sidebar-ring: rgb(59 130 246 / 0.45);
   --ai-action-accent: #f4f4f5;
+  --split-divider: rgb(255 255 255 / 0.085);
+  --split-divider-hover: var(--lany-cobalt, #3b82f6);
+  --split-divider-hover-line-mix: 78%;
+  --split-divider-hover-band-mix: 12%;
 }
 
 /* Accent Preset: Subtle Indigo Star (Only star + focus ring) */
@@ -2519,4 +2528,132 @@
 :root[data-lany-clean-mode='true'] [data-agent-launch-setup] [cmdk-item] {
   border-radius: 7px;
   font-size: 12.5px;
+}
+
+/* ============================================================================
+ * Split-Pane Seam, Chat Scrollbar Calm, Browser Chrome & Emulator Studio Stage
+ * ============================================================================ */
+
+/* Auto-quiet chat scrollbar so split views never show a permanent thick bar beside the divider */
+:root[data-lany-clean-mode='true'] [data-native-chat-scroll].scrollbar-sleek {
+  scrollbar-color: transparent transparent;
+}
+
+:root[data-lany-clean-mode='true'] [data-native-chat-scroll].scrollbar-sleek:hover {
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 24%, transparent) transparent;
+}
+
+:root[data-lany-clean-mode='true'] [data-native-chat-scroll].scrollbar-sleek::-webkit-scrollbar {
+  width: 6px;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-native-chat-scroll].scrollbar-sleek::-webkit-scrollbar-thumb {
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-native-chat-scroll].scrollbar-sleek:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted-foreground) 22%, transparent);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-native-chat-scroll].scrollbar-sleek::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted-foreground) 42%, transparent);
+}
+
+/* Browser toolbar & recessed Safari/Porcelain address pill */
+:root[data-lany-clean-mode='true'] [data-lany-browser-toolbar='true'] {
+  background-color: var(--background);
+  border-bottom-color: var(--sidebar-border);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-browser-toolbar='true']
+  form:not([data-lany-browser-address-bar-overlay='true']) {
+  border-radius: 9px;
+  background-color: rgb(15 23 42 / 0.042);
+  border-color: rgb(15 23 42 / 0.05);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-browser-toolbar='true']
+  form:not([data-lany-browser-address-bar-overlay='true']):hover {
+  background-color: rgb(15 23 42 / 0.058);
+  border-color: rgb(15 23 42 / 0.1);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-lany-browser-toolbar='true']
+  form:not([data-lany-browser-address-bar-overlay='true']):focus-within {
+  background-color: var(--background);
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 48%, transparent);
+  box-shadow: 0 0 0 2.5px var(--lany-cobalt-soft);
+}
+
+.dark[data-lany-clean-mode='true']
+  [data-lany-browser-toolbar='true']
+  form:not([data-lany-browser-address-bar-overlay='true']) {
+  background-color: rgb(255 255 255 / 0.055);
+  border-color: rgb(255 255 255 / 0.06);
+}
+
+.dark[data-lany-clean-mode='true']
+  [data-lany-browser-toolbar='true']
+  form:not([data-lany-browser-address-bar-overlay='true']):hover {
+  background-color: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.11);
+}
+
+.dark[data-lany-clean-mode='true']
+  [data-lany-browser-toolbar='true']
+  form:not([data-lany-browser-address-bar-overlay='true']):focus-within {
+  background-color: var(--background);
+  border-color: color-mix(in srgb, var(--lany-cobalt, var(--ring)) 52%, transparent);
+  box-shadow: 0 0 0 2.5px var(--lany-cobalt-soft);
+}
+
+/* Emulator toolbar & Sequoia Studio Mist stage */
+:root[data-lany-clean-mode='true'] [data-lany-emulator-toolbar='true'] {
+  background-color: var(--background);
+  border-bottom-color: var(--sidebar-border);
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-emulator-stage='true'] {
+  background-color: #f3f5f8;
+  background-image: radial-gradient(
+    ellipse 72% 62% at 50% 48%,
+    rgb(255 255 255 / 0.72) 0%,
+    rgb(243 245 248 / 0) 76%
+  );
+}
+
+.dark[data-lany-clean-mode='true'] [data-lany-emulator-stage='true'] {
+  background-color: #0e1015;
+  background-image: radial-gradient(
+    ellipse 72% 62% at 50% 48%,
+    rgb(148 163 184 / 0.065) 0%,
+    rgb(14 16 21 / 0) 76%
+  );
+}
+
+:root[data-lany-clean-mode='true'] [data-lany-emulator-frame='true'] {
+  box-shadow:
+    0 24px 52px -16px rgb(15 23 42 / 0.24),
+    0 8px 20px -6px rgb(15 23 42 / 0.12),
+    0 0 0 1px rgb(15 23 42 / 0.08);
+}
+
+.dark[data-lany-clean-mode='true'] [data-lany-emulator-frame='true'] {
+  box-shadow:
+    0 28px 64px -14px rgb(0 0 0 / 0.72),
+    0 8px 22px -6px rgb(0 0 0 / 0.45),
+    0 0 0 1px rgb(255 255 255 / 0.12);
 }

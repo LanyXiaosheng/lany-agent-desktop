@@ -31,6 +31,8 @@ type TabGroupHeaderStripProps = {
   worktreeId: string
   isFocused: boolean
   hasSplitGroups: boolean
+  /** Hide duplicate workspace breadcrumb on secondary right-hand split panes. */
+  showWorkspaceBreadcrumb?: boolean
   isTopEdge?: boolean
   isShellTopStrip?: boolean
   /** Overrides the right titlebar reserve for hosts that draw their own window chrome. */
@@ -53,6 +55,7 @@ export function TabGroupHeaderStrip({
   worktreeId,
   isFocused,
   hasSplitGroups,
+  showWorkspaceBreadcrumb = true,
   isTopEdge = true,
   isShellTopStrip = false,
   reservedRightWidth,
@@ -125,10 +128,10 @@ export function TabGroupHeaderStrip({
       {reserveCollapsedSidebarHeaderSpace && !sidebarOpen ? <CollapsedSidebarHeaderSpacer /> : null}
       {leading}
       <div
-        className="flex min-w-0 flex-1 items-stretch overflow-hidden pr-1"
+        className={`flex min-w-0 flex-1 items-stretch overflow-hidden pr-1 ${cleanMode && !showWorkspaceBreadcrumb ? 'pl-2' : ''}`}
         data-terminal-focus-release-surface="true"
       >
-        {cleanMode ? (
+        {cleanMode && showWorkspaceBreadcrumb ? (
           <div
             className="flex min-w-0 max-w-[50%] shrink items-center pl-3 pr-1.5"
             data-lany-strip-breadcrumb=""

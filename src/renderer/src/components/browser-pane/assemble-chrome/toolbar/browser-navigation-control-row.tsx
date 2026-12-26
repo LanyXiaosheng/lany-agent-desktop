@@ -54,7 +54,8 @@ export function BrowserNavigationControlRow({
   return (
     <div
       ref={rowRef}
-      className={`relative z-10 flex shrink-0 items-center gap-1 px-2 py-1 ${STRIP_TINTED_TOOLBAR_CLASS}`}
+      data-lany-browser-toolbar="true"
+      className={`relative z-10 flex h-10 shrink-0 items-center gap-1 px-2.5 ${STRIP_TINTED_TOOLBAR_CLASS}`}
       {...(showTourAnchors ? { 'data-contextual-tour-target': 'browser-toolbar' } : {})}
     >
       {!hideBack ? (

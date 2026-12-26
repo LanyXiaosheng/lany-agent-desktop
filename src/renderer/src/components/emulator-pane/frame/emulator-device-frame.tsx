@@ -333,7 +333,7 @@ export function EmulatorDeviceFrame({
   return (
     <div
       ref={paneRef}
-      className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-muted"
+      className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-transparent"
     >
       <div
         className="relative"

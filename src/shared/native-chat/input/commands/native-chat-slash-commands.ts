@@ -278,6 +278,9 @@ export function classifyNativeChatSend(
   if (pickerSkillOriginToken && firstToken === pickerSkillOriginToken) {
     return 'chat'
   }
+  if (firstToken.startsWith('/mcp:') && firstToken.length > '/mcp:'.length) {
+    return 'chat'
+  }
   if (commands.some((command) => firstToken === `/${command.name}`)) {
     return 'command'
   }

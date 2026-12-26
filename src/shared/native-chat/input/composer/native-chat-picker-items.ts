@@ -11,6 +11,16 @@ import {
 } from './native-chat-picker-skill-selection'
 import { getMatchRank } from './native-chat-picker-match-rank'
 import { toComposedSearchQuery } from '../../../quick-open/quick-open-path-search'
+import {
+  toNativeChatMcpPickerEntries,
+  type NativeChatMcpPickerItem,
+  type NativeChatMcpServerSuggestion
+} from './native-chat-picker-mcp-items'
+
+export {
+  mcpServerPickerSlug,
+  type NativeChatMcpServerSuggestion
+} from './native-chat-picker-mcp-items'
 
 export type NativeChatPickerItem =
   | {
@@ -28,6 +38,7 @@ export type NativeChatPickerItem =
       /** The provider reported this as its built-in command. */
       builtin?: true
     }
+  | NativeChatMcpPickerItem
   | {
       kind: 'skill'
       id: string
@@ -92,7 +103,8 @@ export function buildNativeChatPickerItems(
   limit?: number,
   /** `$` matches skill names only, so a shell word like `$CODEX_HOME` never hits a description. */
   trigger: '/' | '$' = '/',
-  commandAvailable?: (name: string) => boolean
+  commandAvailable?: (name: string) => boolean,
+  mcpServers?: readonly NativeChatMcpServerSuggestion[]
 ): NativeChatPickerItem[] {
   // Only shared sigils collide: /review and $review remain separate.
   const sharedSigil = skillSigil === '/'
@@ -139,6 +151,10 @@ export function buildNativeChatPickerItems(
     })),
     query
   )
+  const mcpItems =
+    trigger === '/' && mcpServers && mcpServers.length > 0
+      ? rankItems(toNativeChatMcpPickerEntries(mcpServers), query, true)
+      : []
   const skillItems = rankItems(
     mergedSkills
       .filter((skill) => !(sharedSigil && commandNames.has(skill.name)))
@@ -149,6 +165,7 @@ export function buildNativeChatPickerItems(
   const skillLimit = limit ?? SKILL_RESULT_LIMIT
   return [
     ...commandItems.slice(0, limit ?? COMMAND_RESULT_LIMIT),
+    ...mcpItems.slice(0, limit ?? COMMAND_RESULT_LIMIT),
     ...(query ? skillItems.slice(0, skillLimit) : limitSkillsAcrossScopes(skillItems, skillLimit))
   ]
 }

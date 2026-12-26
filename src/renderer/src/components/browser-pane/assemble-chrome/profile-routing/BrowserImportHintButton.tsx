@@ -48,10 +48,10 @@ export function BrowserImportHintButton({
 
   return (
     <>
-      <div className="inline-flex items-center gap-1">
+      <div className="inline-flex items-center gap-0.5">
         <Button
           type="button"
-          variant="outline"
+          variant="ghost-muted"
           size="sm"
           data-contextual-tour-target="browser-import-hint"
           onClick={() => setOpen(true)}

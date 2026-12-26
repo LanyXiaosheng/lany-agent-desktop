@@ -103,8 +103,13 @@ export function useNativeChatPickerCompletion(args: {
       const [text, at] = readLiveDraft(textareaRef, draft, caret)
       const result = applyPickerSuggestion(text, at, item)
       const from = result.caret - result.insertedToken.length - 1
-      if (item.kind === 'skill' && textareaRef.current?.insertSkill) {
-        textareaRef.current.insertSkill(from, result.replacedEnd, result.insertedToken, item.path)
+      if ((item.kind === 'skill' || item.kind === 'mcp') && textareaRef.current?.insertSkill) {
+        textareaRef.current.insertSkill(
+          from,
+          result.replacedEnd,
+          result.insertedToken,
+          item.kind === 'skill' ? item.path : undefined
+        )
       }
       commitCompletion({
         textareaRef,
@@ -116,7 +121,8 @@ export function useNativeChatPickerCompletion(args: {
         result
       })
       if (result.insertedToken !== '' && isNativeChatCommandPosition(result.draft, from)) {
-        const nextOrigin = item.kind === 'skill' ? result.insertedToken : null
+        const nextOrigin =
+          item.kind === 'skill' || item.kind === 'mcp' ? result.insertedToken : null
         skillOriginRef.current = nextOrigin
         onSkillOriginChange?.(nextOrigin)
       } else if (
@@ -126,7 +132,10 @@ export function useNativeChatPickerCompletion(args: {
         skillOriginRef.current = null
         onSkillOriginChange?.(null)
       }
-      emitNativeChatPickerItemAccepted({ agent, itemKind: item.kind })
+      emitNativeChatPickerItemAccepted({
+        agent,
+        itemKind: item.kind === 'command' ? 'command' : 'skill'
+      })
     },
     [
       agent,
