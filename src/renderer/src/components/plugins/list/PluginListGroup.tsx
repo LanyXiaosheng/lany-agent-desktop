@@ -95,7 +95,7 @@ export function PluginListGroup({
           className={cn(
             'list-none data-[layout=grid]:grid data-[layout=grid]:grid-cols-1 data-[layout=grid]:gap-4 data-[layout=grid]:@min-[460px]/plugin-catalog:grid-cols-2 data-[layout=grid]:@min-[720px]/plugin-catalog:grid-cols-3 data-[layout=grid]:@min-[1056px]/plugin-catalog:grid-cols-4',
             layout === 'compact' &&
-              'grid grid-cols-1 gap-2 @min-[600px]/plugin-catalog:grid-cols-2 @min-[1400px]/plugin-catalog:grid-cols-3',
+              'grid grid-cols-1 gap-2.5 @min-[860px]/plugin-catalog:grid-cols-2 @min-[1400px]/plugin-catalog:grid-cols-3',
             oneRow && GRID_ONE_ROW,
             layout === 'compact' && compactMobileCap && COMPACT_ONE_COLUMN_CAP[compactMobileCap]
           )}

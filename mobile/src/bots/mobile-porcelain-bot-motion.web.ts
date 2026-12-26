@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native'
-import type { CSSAnimationProperties } from 'react-native-reanimated'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { BotCharacterKind } from './mobile-porcelain-bot-look'
+import type { BotCompanionMotion } from './mobile-porcelain-bot-motion'
 
 export {
   PIXEL_THEMES,
@@ -9,178 +9,206 @@ export {
   type PixelTheme
 } from './mobile-porcelain-bot-look'
 
-// Web-only CSS keyframes matching mobile-porcelain-bot-motion.ts (react-native-web compiles
-// animationKeyframes from StyleSheet.create; web-entry/reanimated-page.mjs omits Reanimated's css helper).
-type Registered = Record<'loop', CSSAnimationProperties>
-function registered(style: object): CSSAnimationProperties {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: RNW-only style keys, absent from React Native's style types; callers share the native file's type and only place these in an Animated.View style array.
-  const sheet = StyleSheet.create({ loop: style } as never) as unknown as Registered
-  return sheet.loop
+// Compositor-thread Web Animations API loops (matching use-working-motion.web.ts).
+// Running directly on HTMLElement guarantees smooth 60/120fps inside Android's mobile-web WebView
+// without depending on Reanimated web CSS wrappers.
+function useElementMotion(
+  active: boolean,
+  keyframes: Keyframe[] | null,
+  duration: number,
+  phaseDelayMs: number,
+  easing: string,
+  origin: string
+): (node: unknown) => void {
+  const [element, setElement] = useState<HTMLElement | null>(null)
+  const ref = useCallback(
+    (node: unknown) => setElement(node instanceof HTMLElement ? node : null),
+    []
+  )
+  useEffect(() => {
+    if (!active || !keyframes || element === null || typeof element.animate !== 'function') {
+      return undefined
+    }
+    element.style.transformOrigin = origin
+    const animation = element.animate(keyframes, {
+      duration,
+      delay: -phaseDelayMs,
+      easing,
+      iterations: Infinity
+    })
+    return () => animation.cancel()
+  }, [active, element, keyframes, duration, phaseDelayMs, easing, origin])
+  return ref
 }
 
-const HOP_LOOP = registered({
-  animationKeyframes: [
-    {
-      '0%': { transform: 'translateY(0px)' },
-      '45%': { transform: 'translateY(0px)' },
-      '50%': { transform: 'translateY(-2px)' },
-      '95%': { transform: 'translateY(-2px)' },
-      '100%': { transform: 'translateY(0px)' }
-    }
-  ],
-  animationDuration: '2200ms',
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'linear'
-})
+const EASE_IN_OUT = 'cubic-bezier(0.42, 0, 0.58, 1)'
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
 
-const GROOVE_LOOP = registered({
-  animationKeyframes: [
-    {
-      '0%': { transform: 'translateY(0px) rotate(0deg)' },
-      '25%': { transform: 'translateY(-1.8px) rotate(-6deg)' },
-      '50%': { transform: 'translateY(0px) rotate(0deg)' },
-      '75%': { transform: 'translateY(-1.8px) rotate(6deg)' },
-      '100%': { transform: 'translateY(0px) rotate(0deg)' }
-    }
-  ],
-  animationDuration: '1900ms',
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)'
-})
+const BLINK_KEYFRAMES: Keyframe[] = [
+  { offset: 0, transform: 'scaleY(1)' },
+  { offset: 0.88, transform: 'scaleY(1)' },
+  { offset: 0.92, transform: 'scaleY(0.12)' },
+  { offset: 0.96, transform: 'scaleY(0.12)' },
+  { offset: 0.99, transform: 'scaleY(1)' },
+  { offset: 1, transform: 'scaleY(1)' }
+]
 
-const EDGE_PEEK_LOOP = registered({
-  animationKeyframes: [
-    {
-      '0%': { transform: 'translateX(0px) rotate(0deg)' },
-      '18%': { transform: 'translateX(0px) rotate(0deg)' },
-      '30%': { transform: 'translateX(-2.5px) rotate(-4deg)' },
-      '46%': { transform: 'translateX(-2.5px) rotate(-4deg)' },
-      '62%': { transform: 'translateX(2.5px) rotate(4deg)' },
-      '78%': { transform: 'translateX(2.5px) rotate(4deg)' },
-      '100%': { transform: 'translateX(0px) rotate(0deg)' }
-    }
-  ],
-  animationDuration: '5200ms',
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)'
-})
+const SPARK_KEYFRAMES: Keyframe[] = [
+  { offset: 0, opacity: 0.76, transform: 'scale(1)' },
+  { offset: 0.5, opacity: 1, transform: 'scale(1.1)' },
+  { offset: 1, opacity: 0.76, transform: 'scale(1)' }
+]
 
-const HEAD_SWAY_LOOP = registered({
-  animationKeyframes: [
-    {
-      '0%': { transform: 'translateY(0px) rotate(0deg)' },
-      '33%': { transform: 'translateY(-1px) rotate(-4.5deg)' },
-      '66%': { transform: 'translateY(-1px) rotate(4.5deg)' },
-      '100%': { transform: 'translateY(0px) rotate(0deg)' }
-    }
-  ],
-  animationDuration: '3600ms',
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)'
-})
-
-const NOD_LOOP = registered({
-  animationKeyframes: [
-    {
-      '0%': { transform: 'translateY(0px)' },
-      '70%': { transform: 'translateY(0px)' },
-      '80%': { transform: 'translateY(1.8px)' },
-      '90%': { transform: 'translateY(-1px)' },
-      '100%': { transform: 'translateY(0px)' }
-    }
-  ],
-  animationDuration: '2800ms',
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)'
-})
-
-const BLINK_LOOP = registered({
-  animationKeyframes: [
-    {
-      '0%': { transform: 'scaleY(1)' },
-      '89%': { transform: 'scaleY(1)' },
-      '92%': { transform: 'scaleY(0.15)' },
-      '96%': { transform: 'scaleY(0.15)' },
-      '99%': { transform: 'scaleY(1)' },
-      '100%': { transform: 'scaleY(1)' }
-    }
-  ],
-  animationDuration: '4400ms',
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'linear'
-})
-
-const NOTE_FLOAT_LOOP = registered({
-  animationKeyframes: [
-    {
-      '0%': { opacity: 0, transform: 'translate(0px, 1.5px)' },
-      '25%': { opacity: 1, transform: 'translate(0.5px, 0px)' },
-      '80%': { opacity: 0.9, transform: 'translate(1.8px, -3px)' },
-      '100%': { opacity: 0, transform: 'translate(2.5px, -4.2px)' }
-    }
-  ],
-  animationDuration: '2200ms',
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)'
-})
-
-const ZZZ_FLOAT_LOOP = registered({
-  animationKeyframes: [
-    {
-      '0%': { opacity: 0, transform: 'translate(0px, 1.5px)' },
-      '25%': { opacity: 1, transform: 'translate(0.5px, 0px)' },
-      '80%': { opacity: 0.9, transform: 'translate(1.8px, -3px)' },
-      '100%': { opacity: 0, transform: 'translate(2.5px, -4.2px)' }
-    }
-  ],
-  animationDuration: '3200ms',
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)'
-})
-
-const SPARK_LOOP = registered({
-  animationKeyframes: [
-    {
-      '0%': { opacity: 0.78, transform: 'scale(1)' },
-      '50%': { opacity: 1, transform: 'scale(1.1)' },
-      '100%': { opacity: 0.78, transform: 'scale(1)' }
-    }
-  ],
-  animationDuration: '2200ms',
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)'
-})
-
-export function bodyMotionForKind(
+function bodyKeyframesFor(
   kind: BotCharacterKind,
-  _phaseDelayMs: number
-): CSSAnimationProperties {
+  unit: number
+): { keyframes: Keyframe[]; duration: number; easing: string } {
   if (kind === 'compass') {
-    return GROOVE_LOOP
+    return {
+      duration: 1800,
+      easing: EASE_IN_OUT,
+      keyframes: [
+        { offset: 0, transform: 'translateY(0px) rotate(0deg)' },
+        { offset: 0.25, transform: `translateY(${-unit}px) rotate(-7deg)` },
+        { offset: 0.5, transform: 'translateY(0px) rotate(0deg)' },
+        { offset: 0.75, transform: `translateY(${-unit}px) rotate(7deg)` },
+        { offset: 1, transform: 'translateY(0px) rotate(0deg)' }
+      ]
+    }
   }
   if (kind === 'pulse') {
-    return EDGE_PEEK_LOOP
+    const dx = Number((unit * 1.4).toFixed(2))
+    return {
+      duration: 4600,
+      easing: EASE_IN_OUT,
+      keyframes: [
+        { offset: 0, transform: 'translateX(0px) rotate(0deg)' },
+        { offset: 0.18, transform: 'translateX(0px) rotate(0deg)' },
+        { offset: 0.3, transform: `translateX(${-dx}px) rotate(-5deg)` },
+        { offset: 0.46, transform: `translateX(${-dx}px) rotate(-5deg)` },
+        { offset: 0.62, transform: `translateX(${dx}px) rotate(5deg)` },
+        { offset: 0.78, transform: `translateX(${dx}px) rotate(5deg)` },
+        { offset: 1, transform: 'translateX(0px) rotate(0deg)' }
+      ]
+    }
   }
   if (kind === 'orbit' || kind === 'prism') {
-    return HEAD_SWAY_LOOP
+    const dy = Number((-unit * 0.65).toFixed(2))
+    return {
+      duration: 3200,
+      easing: EASE_IN_OUT,
+      keyframes: [
+        { offset: 0, transform: 'translateY(0px) rotate(0deg)' },
+        { offset: 0.33, transform: `translateY(${dy}px) rotate(-5.5deg)` },
+        { offset: 0.66, transform: `translateY(${dy}px) rotate(5.5deg)` },
+        { offset: 1, transform: 'translateY(0px) rotate(0deg)' }
+      ]
+    }
   }
   if (kind === 'shield') {
-    return NOD_LOOP
+    const down = Number((unit * 1.1).toFixed(2))
+    const up = Number((-unit * 0.6).toFixed(2))
+    return {
+      duration: 2600,
+      easing: EASE_IN_OUT,
+      keyframes: [
+        { offset: 0, transform: 'translateY(0px)' },
+        { offset: 0.68, transform: 'translateY(0px)' },
+        { offset: 0.8, transform: `translateY(${down}px)` },
+        { offset: 0.9, transform: `translateY(${up}px)` },
+        { offset: 1, transform: 'translateY(0px)' }
+      ]
+    }
   }
-  return HOP_LOOP
+  const hop = Number((-unit * 1.25).toFixed(2))
+  return {
+    duration: 1900,
+    easing: 'linear',
+    keyframes: [
+      { offset: 0, transform: 'translateY(0px)' },
+      { offset: 0.42, transform: 'translateY(0px)' },
+      { offset: 0.5, transform: `translateY(${hop}px)` },
+      { offset: 0.92, transform: `translateY(${hop}px)` },
+      { offset: 1, transform: 'translateY(0px)' }
+    ]
+  }
 }
 
-export function blinkMotion(_phaseDelayMs: number): CSSAnimationProperties {
-  return BLINK_LOOP
-}
-
-export function fxFloatMotion(
+export function useMobileBotCompanionMotion(
   kind: BotCharacterKind,
-  _phaseDelayMs: number
-): CSSAnimationProperties {
-  return kind === 'star' ? ZZZ_FLOAT_LOOP : NOTE_FLOAT_LOOP
-}
+  phaseDelayMs: number,
+  size: number,
+  active: boolean
+): BotCompanionMotion {
+  const unit = Number(Math.max(1.2, Math.min(3.2, size / 12)).toFixed(2))
+  const hasFx = kind === 'compass' || kind === 'star' || kind === 'prism'
+  const hasSpark = kind === 'orbit' || kind === 'layers' || kind === 'shield'
+  const hasBlink = kind !== 'shield'
 
-export function sparkMotion(_phaseDelayMs: number): CSSAnimationProperties {
-  return SPARK_LOOP
+  const bodySpec = useMemo(() => bodyKeyframesFor(kind, unit), [kind, unit])
+  const fxKeyframes = useMemo<Keyframe[] | null>(() => {
+    if (!hasFx) {
+      return null
+    }
+    const dx = Number((unit * 1.5).toFixed(2))
+    const startY = Number((unit * 0.7).toFixed(2))
+    const endY = Number((-unit * 2.2).toFixed(2))
+    return [
+      { offset: 0, opacity: 0, transform: `translate(0px, ${startY}px)` },
+      {
+        offset: 0.22,
+        opacity: 1,
+        transform: `translate(${Number((dx * 0.25).toFixed(2))}px, 0px)`
+      },
+      {
+        offset: 0.8,
+        opacity: 0.9,
+        transform: `translate(${Number((dx * 0.8).toFixed(2))}px, ${Number((endY * 0.8).toFixed(2))}px)`
+      },
+      { offset: 1, opacity: 0, transform: `translate(${dx}px, ${endY}px)` }
+    ]
+  }, [hasFx, unit])
+
+  const bodyRef = useElementMotion(
+    active,
+    bodySpec.keyframes,
+    bodySpec.duration,
+    phaseDelayMs,
+    bodySpec.easing,
+    '50% 75%'
+  )
+  const blinkRef = useElementMotion(
+    active && hasBlink,
+    BLINK_KEYFRAMES,
+    4000,
+    phaseDelayMs,
+    'linear',
+    '50% 50%'
+  )
+  const fxRef = useElementMotion(
+    active && hasFx,
+    fxKeyframes,
+    kind === 'star' ? 3000 : 2100,
+    phaseDelayMs,
+    EASE_OUT,
+    '50% 50%'
+  )
+  const sparkRef = useElementMotion(
+    active && hasSpark,
+    SPARK_KEYFRAMES,
+    2100,
+    phaseDelayMs,
+    EASE_IN_OUT,
+    '50% 50%'
+  )
+
+  return useMemo(
+    () => ({
+      body: { ref: bodyRef, style: undefined },
+      blink: { ref: blinkRef, style: undefined },
+      fx: { ref: fxRef, style: undefined },
+      spark: { ref: sparkRef, style: undefined }
+    }),
+    [bodyRef, blinkRef, fxRef, sparkRef]
+  )
 }

@@ -67,6 +67,15 @@
   --lany-inline-cta-border-hover: rgb(15 23 42 / 0.24);
   --lany-inline-cta-fg: #0f172a;
   --lany-inline-cta-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(15 23 42 / 0.06);
+
+  /* Layer 5: Porcelain Settings Surface System (Sequoia mist canvas × bright paper cards) */
+  --lany-settings-canvas: #f8f9fb;
+  --lany-settings-card-bg: #ffffff;
+  --lany-settings-card-border: rgb(15 23 42 / 0.075);
+  --lany-settings-card-shadow: 0 1px 2px rgb(15 23 42 / 0.03), 0 4px 14px -8px rgb(15 23 42 / 0.05);
+  --lany-settings-divider: rgb(15 23 42 / 0.06);
+  --lany-settings-row-hover: rgb(15 23 42 / 0.032);
+  --lany-settings-icon-well: rgb(15 23 42 / 0.045);
 }
 
 /* Warm Alabaster light pairing */
@@ -78,6 +87,12 @@
   --lany-control-bg: rgb(28 25 23 / 0.03);
   --lany-control-border: rgb(28 25 23 / 0.11);
   --lany-control-border-hover: rgb(28 25 23 / 0.2);
+  --lany-settings-canvas: #f7f6f3;
+  --lany-settings-card-bg: #ffffff;
+  --lany-settings-card-border: rgb(28 25 23 / 0.08);
+  --lany-settings-divider: rgb(28 25 23 / 0.065);
+  --lany-settings-row-hover: rgb(28 25 23 / 0.034);
+  --lany-settings-icon-well: rgb(28 25 23 / 0.048);
 }
 
 /* Obsidian dark pairing */
@@ -103,6 +118,13 @@
   --lany-inline-cta-border-hover: rgb(255 255 255 / 0.22);
   --lany-inline-cta-fg: #f1f5f9;
   --lany-inline-cta-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 1px 2px rgb(0 0 0 / 0.32);
+  --lany-settings-canvas: #0f1218;
+  --lany-settings-card-bg: #161a23;
+  --lany-settings-card-border: rgb(148 163 184 / 0.11);
+  --lany-settings-card-shadow: 0 1px 2px rgb(0 0 0 / 0.28), 0 8px 22px -12px rgb(0 0 0 / 0.5);
+  --lany-settings-divider: rgb(148 163 184 / 0.09);
+  --lany-settings-row-hover: rgb(255 255 255 / 0.038);
+  --lany-settings-icon-well: rgb(255 255 255 / 0.06);
 }
 
 /* Warm Charcoal dark pairing */
@@ -115,6 +137,12 @@
   --lany-control-bg: rgb(244 244 242 / 0.05);
   --lany-control-border: rgb(244 244 242 / 0.14);
   --lany-control-border-hover: rgb(244 244 242 / 0.25);
+  --lany-settings-canvas: #131316;
+  --lany-settings-card-bg: #1a1b1f;
+  --lany-settings-card-border: rgb(244 244 242 / 0.09);
+  --lany-settings-divider: rgb(244 244 242 / 0.075);
+  --lany-settings-row-hover: rgb(255 255 255 / 0.04);
+  --lany-settings-icon-well: rgb(255 255 255 / 0.065);
 }
 
 /* Monochrome preset contrast guard */
@@ -291,6 +319,156 @@
   height: 1px;
   margin: var(--lany-menu-sep-my) var(--lany-menu-sep-inset);
   background-color: var(--lany-menu-sep-color);
+}
+
+/* ── 3b. Porcelain Permission Mode Picker (2-Line Option Rows + Right Check) ── */
+
+:root[data-lany-clean-mode='true']
+  :is(
+    [data-lany-permission-menu='true'],
+    [data-slot='dropdown-menu-content']:has([data-lany-permission-item='true']),
+    [data-slot='dropdown-menu-sub-content']:has([data-lany-permission-item='true'])
+  ) {
+  padding: 6px;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-group']:has([data-lany-permission-item='true']) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true'] {
+  align-items: flex-start;
+  min-height: 0;
+  padding: 7px 32px 7px 8px;
+  border-radius: 9px;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true']
+  [data-slot='dropdown-menu-radio-indicator'] {
+  top: 10px;
+  right: 10px;
+  color: var(--lany-menu-item-icon-active);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true'][data-state='checked'] {
+  background-color: color-mix(in srgb, var(--lany-cobalt, #2563eb) 6%, transparent);
+}
+
+.dark[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true'][data-state='checked'] {
+  background-color: color-mix(in srgb, var(--lany-cobalt, #3b82f6) 11%, transparent);
+}
+
+.light[data-lany-clean-mode='true'][data-lany-preset='mono']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true'][data-state='checked'] {
+  background-color: rgb(15 23 42 / 0.055);
+}
+
+.dark[data-lany-clean-mode='true'][data-lany-preset='mono']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true'][data-state='checked'] {
+  background-color: rgb(255 255 255 / 0.08);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true']:not(
+    [data-tone='warning']
+  ):is(:hover, :focus, [data-highlighted]) {
+  background-color: var(--lany-menu-item-hover);
+}
+
+/* Optical icon well inside permission rows */
+:root[data-lany-clean-mode='true'] [data-lany-permission-icon='true'] {
+  background-color: var(--lany-settings-icon-well, rgb(15 23 42 / 0.045));
+  color: var(--muted-foreground);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+:root[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true']:is(
+    :hover,
+    :focus,
+    [data-highlighted],
+    [data-state='checked']
+  )
+  [data-lany-permission-icon='true']:not([data-tone='warning']) {
+  background-color: color-mix(in srgb, var(--lany-menu-item-icon-active) 12%, transparent);
+  color: var(--lany-menu-item-icon-active);
+}
+
+.light[data-lany-clean-mode='true'][data-lany-preset='mono']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true']:is(
+    :hover,
+    :focus,
+    [data-highlighted],
+    [data-state='checked']
+  )
+  [data-lany-permission-icon='true']:not([data-tone='warning']) {
+  background-color: rgb(15 23 42 / 0.08);
+  color: var(--foreground);
+}
+
+.dark[data-lany-clean-mode='true'][data-lany-preset='mono']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true']:is(
+    :hover,
+    :focus,
+    [data-highlighted],
+    [data-state='checked']
+  )
+  [data-lany-permission-icon='true']:not([data-tone='warning']) {
+  background-color: rgb(255 255 255 / 0.12);
+  color: var(--foreground);
+}
+
+/* Elevated Full-Access row: warm amber optical semantics */
+:root[data-lany-clean-mode='true'] [data-lany-permission-icon='true'][data-tone='warning'] {
+  background-color: rgb(217 119 6 / 0.1);
+  color: var(--status-warning-text);
+}
+
+.dark[data-lany-clean-mode='true'] [data-lany-permission-icon='true'][data-tone='warning'] {
+  background-color: rgb(251 191 36 / 0.14);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true'][data-tone='warning']
+  [data-slot='dropdown-menu-radio-indicator'] {
+  color: var(--status-warning-text);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true'][data-tone='warning'][data-state='checked'] {
+  background-color: rgb(217 119 6 / 0.075);
+}
+
+.dark[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true'][data-tone='warning'][data-state='checked'] {
+  background-color: rgb(251 191 36 / 0.11);
+}
+
+:root[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true'][data-tone='warning']:is(
+    :hover,
+    :focus,
+    [data-highlighted]
+  ) {
+  background-color: rgb(217 119 6 / 0.11);
+}
+
+.dark[data-lany-clean-mode='true']
+  [data-slot='dropdown-menu-radio-item'][data-lany-permission-item='true'][data-tone='warning']:is(
+    :hover,
+    :focus,
+    [data-highlighted]
+  ) {
+  background-color: rgb(251 191 36 / 0.16);
 }
 
 /* ── 4. Unified Modal Dialogs, Command Palette (⌘K), Sheets & Scrim ───────── */

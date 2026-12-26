@@ -88,7 +88,7 @@ export function SettingsSegmentedControl<T extends string | number>({
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
       className={cn(
-        'inline-flex items-center rounded-md border border-border bg-background/50 p-0.5',
+        'inline-flex items-center rounded-[9px] border border-border/55 bg-[var(--lany-surface-subtle,var(--muted))] p-[3px]',
         size === 'icon' && 'gap-0.5',
         equalWidth && 'w-full',
         wrap && 'max-w-full flex-wrap'
@@ -132,17 +132,17 @@ export function SettingsSegmentedControl<T extends string | number>({
               }
             }}
             className={cn(
-              'rounded-sm text-center outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
+              'cursor-pointer rounded-[6.5px] text-center outline-none transition-[background-color,color,box-shadow] duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/50',
               size === 'icon'
                 ? 'grid h-[26px] w-7 place-items-center'
                 : size === 'sm'
-                  ? 'px-2.5 py-0.5 text-xs'
-                  : 'px-3 py-1 text-sm',
+                  ? 'px-2.5 py-0.5 text-[12px]'
+                  : 'px-3 py-1 text-[12.5px]',
               equalWidth && 'min-w-0 flex-1 wrap-anywhere',
               wrap && size !== 'icon' && 'grow [overflow-wrap:anywhere]',
               active && opt.disabled && 'cursor-not-allowed',
               active
-                ? 'bg-accent font-medium text-accent-foreground'
+                ? 'bg-background font-medium text-foreground shadow-[0_1px_2px_rgb(15_23_42/0.06),0_0_0_0.5px_var(--border)] dark:bg-card'
                 : opt.disabled
                   ? 'cursor-not-allowed text-muted-foreground/50'
                   : 'text-muted-foreground hover:text-foreground'

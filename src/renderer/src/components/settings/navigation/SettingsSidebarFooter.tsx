@@ -28,7 +28,7 @@ export function SettingsSidebarFooter({
   const setupActive = activeSectionId === 'setup-guide'
   const version = useAppVersion()
   return (
-    <div className="flex shrink-0 flex-col gap-0.5 border-t border-worktree-sidebar-border px-2 py-2">
+    <div className="flex shrink-0 flex-col gap-0.5 border-t border-worktree-sidebar-border/75 px-2 py-2">
       <button
         type="button"
         aria-current={projectsActive ? 'page' : undefined}
@@ -38,11 +38,11 @@ export function SettingsSidebarFooter({
         onClick={() => onSelect(PROJECT_SETTINGS_SECTION_ID)}
         className={navItemClassName(projectsActive)}
       >
-        <Folders className="size-4 shrink-0" />
+        <Folders className="size-[15px] shrink-0 opacity-75" strokeWidth={1.65} />
         <span className="wrap-anywhere">
           {t('settings.breadcrumb.projectSettings', 'Project Settings')}
         </span>
-        <span className="ml-auto text-xs tabular-nums text-worktree-sidebar-foreground/65">
+        <span className="ml-auto font-mono text-[11px] tabular-nums text-worktree-sidebar-foreground/55">
           {count}
         </span>
       </button>
@@ -62,7 +62,7 @@ export function SettingsSidebarFooter({
           <SetupGuideProgressRing
             done={progress.doneCount}
             total={progress.total}
-            sizeClassName="size-4"
+            sizeClassName="size-[15px]"
             tooltipLabel={t(
               'auto.components.settings.SettingsSidebar.progressComplete',
               '{{value0}}/{{value1}} complete',
@@ -72,12 +72,12 @@ export function SettingsSidebarFooter({
           <span className="min-w-0 flex-1 wrap-anywhere text-[13px] leading-5">
             {t('auto.components.settings.SettingsSidebar.6503182299', 'Onboarding checklist')}
           </span>
-          <span className="text-xs tabular-nums text-worktree-sidebar-foreground/65">
+          <span className="font-mono text-[11px] tabular-nums text-worktree-sidebar-foreground/55">
             {progress.doneCount}/{progress.total}
           </span>
         </button>
       ) : null}
-      <div className="mt-1 flex h-7 items-center justify-between border-t border-worktree-sidebar-border text-[11.5px] text-worktree-sidebar-foreground/60">
+      <div className="mt-1 flex h-7 items-center justify-between border-t border-worktree-sidebar-border/70 px-1 text-[11px] text-worktree-sidebar-foreground/55">
         <span className="truncate font-mono tabular-nums">
           {version ? `Lany Agent ${version}` : 'Lany Agent'}
         </span>

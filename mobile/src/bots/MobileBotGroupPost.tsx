@@ -7,6 +7,7 @@ import { botGroupOwnerMessageBlocks } from '../../../src/shared/bots/bot-group'
 import type { NativeChatMessage } from '../../../src/shared/native-chat/native-chat-types'
 import { stripSentImagePromptMarkers } from '../../../src/shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { MobileNativeChatMessage } from '../session/native-chat/transcript/messages/MobileNativeChatMessage'
+import { MobileNativeChatInBotChatContext } from '../session/native-chat/mobile-native-chat-bot-identity'
 import { MobileNativeChatMessageTime } from '../session/native-chat/transcript/messages/MobileNativeChatMessageTime'
 import { stylesSheet as messageStylesSheet } from '../session/native-chat/transcript/messages/mobile-native-chat-message-styles'
 import { spacing } from '../theme/mobile-theme'
@@ -58,40 +59,42 @@ export function MobileBotGroupPost({
     }
   }, [message])
   return (
-    <View>
-      {message.detached ? null : ownerMessage ? (
-        <View style={styles.owner}>
-          <MobileNativeChatMessage message={ownerMessage} fontScale={fontScale} withoutMeta />
-          {/* A room is read later, so your own posts keep their time, as the bots' turns do. */}
-          <View style={[messageStyles.meta, styles.ownerTime]}>
-            <MobileNativeChatMessageTime timestamp={message.createdAt} fontScale={fontScale} />
+    <MobileNativeChatInBotChatContext.Provider value>
+      <View>
+        {message.detached ? null : ownerMessage ? (
+          <View style={styles.owner}>
+            <MobileNativeChatMessage message={ownerMessage} fontScale={fontScale} withoutMeta />
+            {/* A room is read later, so your own posts keep their time, as the bots' turns do. */}
+            <View style={[messageStyles.meta, styles.ownerTime]}>
+              <MobileNativeChatMessageTime timestamp={message.createdAt} fontScale={fontScale} />
+            </View>
           </View>
-        </View>
-      ) : message.fromItems && message.turns.length === 1 ? null : (
-        <MobileBotGroupPeerRequestLine message={message} fontScale={fontScale} />
-      )}
-      {message.turns.map((turn) => (
-        <MobileBotGroupTurn
-          key={turn.operationId}
-          groupId={message.groupId}
-          threadId={message.threadId}
-          turn={turn}
-          line={message.fromItems && message.turns.length === 1 ? message : undefined}
-          detached={message.detached}
-          client={client}
-          hostKey={hostKey}
-          visible={visible}
-          folderId={botFolderById.get(turn.botId)}
-          session={sessions.get(turn.sessionId)}
-          fontScale={fontScale}
-          onStop={() => onStop(turn.botId)}
-          onReply={() => onReply(turn.botId)}
-        />
-      ))}
-      {message.remoteAsks?.map((ask) => (
-        <MobileBotGroupRemoteAsk key={ask.requestId} ask={ask} fontScale={fontScale} />
-      ))}
-    </View>
+        ) : message.fromItems && message.turns.length === 1 ? null : (
+          <MobileBotGroupPeerRequestLine message={message} fontScale={fontScale} />
+        )}
+        {message.turns.map((turn) => (
+          <MobileBotGroupTurn
+            key={turn.operationId}
+            groupId={message.groupId}
+            threadId={message.threadId}
+            turn={turn}
+            line={message.fromItems && message.turns.length === 1 ? message : undefined}
+            detached={message.detached}
+            client={client}
+            hostKey={hostKey}
+            visible={visible}
+            folderId={botFolderById.get(turn.botId)}
+            session={sessions.get(turn.sessionId)}
+            fontScale={fontScale}
+            onStop={() => onStop(turn.botId)}
+            onReply={() => onReply(turn.botId)}
+          />
+        ))}
+        {message.remoteAsks?.map((ask) => (
+          <MobileBotGroupRemoteAsk key={ask.requestId} ask={ask} fontScale={fontScale} />
+        ))}
+      </View>
+    </MobileNativeChatInBotChatContext.Provider>
   )
 }
 
@@ -100,6 +103,6 @@ const stylesSheet = themedStyleSheet(() => ({
   ownerTime: {
     alignSelf: 'flex-end',
     paddingHorizontal: spacing.lg,
-    marginTop: spacing.md
+    marginTop: spacing.xs
   }
 }))

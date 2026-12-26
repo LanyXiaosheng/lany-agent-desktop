@@ -26,8 +26,8 @@ type NativeChatEffortSliderProps = {
   className?: string
 }
 
-/** Why 22px: the thumb's width; the first and last stops sit under its centre at each end. */
-const THUMB_PX = 22
+/** Why 24px: the thumb slot's width; the first and last stops sit under its centre at each end. */
+const THUMB_PX = 24
 const KEY_STEPS: Readonly<Record<string, number>> = {
   ArrowRight: 1,
   ArrowUp: 1,
@@ -37,9 +37,9 @@ const KEY_STEPS: Readonly<Record<string, number>> = {
   PageDown: -1
 }
 
-// Thumb and fill glide on the compositor, so a busy main thread (a level being applied) cannot stall them.
+// Thumb glides on the compositor, so a busy main thread (a level being applied) cannot stall it.
 const GLIDE =
-  'pointer-events-none absolute inset-y-0 left-0 w-[calc(100%-22px)] transition-transform duration-180 ease-[cubic-bezier(.22,.8,.3,1)] group-data-[dragging]/effort:transition-none motion-reduce:transition-none'
+  'pointer-events-none absolute inset-y-0 left-0 w-[calc(100%-24px)] transition-transform duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[dragging]/effort:transition-none motion-reduce:transition-none'
 
 const along = (fraction: number, inset: number): string =>
   `calc(${inset}px + ${fraction} * (100% - ${THUMB_PX}px))`
@@ -90,6 +90,19 @@ export function NativeChatEffortSlider({
   // Why hide rather than rest at the start: a thumb on the first stop reads as that level chosen.
   const unplaced = !empty && index < 0
   const glide = { transform: `translateX(${f * 100}%)` }
+  const fillClip = {
+    clipPath: `inset(0 calc(${1 - f} * (100% - ${THUMB_PX}px)) 0 0 round 9999px)`
+  }
+  const effortIntensity =
+    off || unplaced || dimmed
+      ? 'off'
+      : f >= 0.72
+        ? 'max'
+        : f >= 0.45
+          ? 'high'
+          : f > 0.12
+            ? 'mid'
+            : 'low'
 
   const commit = (next: number): void => {
     const stop = stops[next]
@@ -120,10 +133,10 @@ export function NativeChatEffortSlider({
         ))}
         <span
           className={cn(
-            'col-start-1 row-start-1 truncate transition-opacity duration-180 ease-out motion-reduce:transition-none',
+            'col-start-1 row-start-1 truncate transition-[color,opacity] duration-180 ease-out motion-reduce:transition-none',
             // Overlaid on the sizers so a longer unknown name truncates instead of moving the track.
             labelSizers.length > 0 && 'absolute inset-0',
-            off ? 'text-muted-foreground' : 'text-foreground',
+            off ? 'text-muted-foreground' : 'lany-starfield-label text-foreground',
             dimmed && !off && 'opacity-50'
           )}
         >
@@ -235,17 +248,25 @@ export function NativeChatEffortSlider({
       >
         <span
           aria-hidden
+          data-effort-level={effortIntensity}
           className={cn(
-            'lany-starfield-track absolute inset-x-0 top-[3px] h-[22px] overflow-hidden rounded-full transition-colors duration-150 ease-out',
+            'lany-starfield-track absolute inset-x-0 top-[2px] h-[24px] overflow-hidden rounded-full transition-[box-shadow,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none',
             // With no thumb to carry the focus ring, the track carries the same one.
             unplaced &&
               !off &&
               'outline-ring/50 outline-offset-1 group-focus-visible/effort:outline-3 group-focus-visible/effort:ring-1 group-focus-visible/effort:ring-primary/65'
           )}
         >
-          <span className={cn(GLIDE, unplaced && 'invisible')} style={glide}>
-            {/* Wraps concentrically around the thumb's pill tip; the track clips its far-left overhang. */}
-            <span className="lany-starfield-fill absolute inset-y-0 right-[calc(100%-22px)] w-[1000%] rounded-full" />
+          <span
+            className={cn(
+              'lany-starfield-fill pointer-events-none absolute inset-0 overflow-hidden rounded-full transition-[clip-path] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[dragging]/effort:transition-none motion-reduce:transition-none',
+              unplaced && 'invisible'
+            )}
+            style={fillClip}
+          >
+            <span className="lany-starfield-stars-a" />
+            <span className="lany-starfield-stars-b" />
+            <span className="lany-starfield-aurora" />
           </span>
         </span>
         {stops.map((stop, stopIndex) => (
@@ -254,7 +275,7 @@ export function NativeChatEffortSlider({
             aria-hidden
             data-effort-stop={stop.value}
             data-on={(!unplaced && fractionOf(stopIndex) <= f + 0.001) || undefined}
-            className="absolute top-[12px] -ml-0.5 size-1 rounded-full bg-foreground/20 transition-colors duration-180 ease-out data-[on]:bg-primary-foreground/80 motion-reduce:transition-none"
+            className="absolute top-[12px] -ml-0.5 size-1 rounded-full bg-foreground/20 transition-colors duration-180 ease-out data-[on]:bg-primary-foreground/75 motion-reduce:transition-none"
             style={{ left: along(fractionOf(stopIndex), THUMB_PX / 2) }}
           />
         ))}
@@ -262,10 +283,9 @@ export function NativeChatEffortSlider({
           <span
             data-effort-thumb=""
             className={cn(
-              'lany-starfield-thumb absolute left-[2px] top-[5px] size-[18px] rounded-full outline-ring/50 outline-offset-1',
-              'transition-[box-shadow,outline-color] duration-180 ease-out motion-reduce:transition-none',
-              !off &&
-                'group-hover/effort:shadow-md group-data-[dragging]/effort:shadow-md group-focus-visible/effort:outline-3'
+              'lany-starfield-thumb absolute left-[2px] top-[4px] size-[20px] rounded-full outline-ring/50 outline-offset-1',
+              'transition-[transform,box-shadow,outline-color] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none',
+              !off && 'group-focus-visible/effort:outline-3'
             )}
           />
         </span>

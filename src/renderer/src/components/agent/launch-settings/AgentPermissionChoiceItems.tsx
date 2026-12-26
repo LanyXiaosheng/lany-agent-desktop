@@ -83,9 +83,11 @@ export function AgentPermissionChoiceItems({
             value="own"
             description={ownDescription(chatOwnSupported, t)}
             disabled={disabled}
+            showInlineDescription
+            leadingIcon={<Terminal className="size-3.5" aria-hidden />}
             onSelect={() => onSelect('own')}
           >
-            <AgentPermissionChoiceName choice="own" ownLabel={ownLabel} />
+            <span>{ownLabel}</span>
           </PermissionChoiceRadioItem>
         </>
       ) : null}

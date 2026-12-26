@@ -1,3 +1,4 @@
+import { BOT_GROUP_BUBBLE_INDENT } from '../session/native-chat/transcript/messages/mobile-native-chat-message-styles'
 import { radii, spacing, typography } from '../theme/mobile-theme'
 import { themedStyleSheet } from '../theme/themed-styles'
 export const groupStylesSheet = themedStyleSheet((colors) => ({
@@ -22,12 +23,16 @@ export const groupStylesSheet = themedStyleSheet((colors) => ({
   },
   suggestion: { paddingTop: spacing.sm },
   notice: { color: colors.textSecondary, fontSize: typography.metaSize, padding: spacing.md },
-  // Chat rows draw no space around themselves, so a turn spaces its line, words and time line.
-  turn: { paddingTop: spacing.lgx, paddingBottom: spacing.md, gap: spacing.sm },
-  // A chat row's time line, its Reply in the copy button's 24pt box.
-  turnMeta: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-  // Under a reply it sits in the row's own bottom padding, right under the words as a chat's does.
-  turnMetaUnderRow: { marginTop: -spacing.sm },
+  // Chat rows draw no space around themselves, so a turn spaces its header, Porcelain bubble and time line.
+  turn: { paddingTop: spacing.md, paddingBottom: spacing.sm, gap: 6 },
+  // A chat row's time line, aligned under the indented group reply bubble with Reply in a 24pt box.
+  turnMeta: {
+    paddingLeft: spacing.lg + BOT_GROUP_BUBBLE_INDENT,
+    paddingRight: spacing.lg,
+    paddingBottom: spacing.xs
+  },
+  // Tucked cleanly right below the Porcelain bubble.
+  turnMetaUnderRow: { marginTop: -2 },
   metaButton: {
     width: 24,
     height: 24,

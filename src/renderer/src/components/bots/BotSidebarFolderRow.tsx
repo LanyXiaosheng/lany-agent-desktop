@@ -63,6 +63,7 @@ export function BotSidebarFolderRow({
   hasWorking: boolean
 }): React.JSX.Element {
   const [renaming, setRenaming] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [draftName, setDraftName] = useState(folder.name)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -149,33 +150,45 @@ export function BotSidebarFolderRow({
             />
           ) : null}
 
-          <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/55 group-hover/bot-folder:hidden">
-            {count}
-          </span>
+          <div className="relative flex size-5 shrink-0 items-center justify-end">
+            <span
+              className={cn(
+                'pointer-events-none text-[11px] tabular-nums text-muted-foreground/55 transition-opacity duration-150 group-hover/bot-folder:opacity-0 group-focus-within/bot-folder:opacity-0',
+                menuOpen && 'opacity-0'
+              )}
+            >
+              {count}
+            </span>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label="分组操作"
-                onClick={(event) => event.stopPropagation()}
-                className="hidden size-5 shrink-0 items-center justify-center rounded-[5px] text-muted-foreground hover:bg-worktree-sidebar-foreground/[0.08] hover:text-foreground group-hover/bot-folder:flex"
-              >
-                <MoreHorizontal className="size-3.5" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="bottom" align="end" className="w-40">
-              <DropdownMenuItem onSelect={startRename}>
-                <Pencil className="size-3.5" />
-                重命名分组
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={() => deleteBotFolder(folder.id)}>
-                <Trash2 className="size-3.5" />
-                解散分组
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="分组操作"
+                  onClick={(event) => event.stopPropagation()}
+                  className={cn(
+                    'absolute inset-0 flex items-center justify-center rounded-[5px] text-muted-foreground transition-opacity duration-150 hover:bg-worktree-sidebar-foreground/[0.08] hover:text-foreground group-hover/bot-folder:pointer-events-auto group-hover/bot-folder:opacity-100 group-focus-within/bot-folder:pointer-events-auto group-focus-within/bot-folder:opacity-100',
+                    menuOpen
+                      ? 'pointer-events-auto bg-worktree-sidebar-foreground/[0.08] text-foreground opacity-100'
+                      : 'pointer-events-none opacity-0'
+                  )}
+                >
+                  <MoreHorizontal className="size-3.5" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="bottom" align="end" className="w-40">
+                <DropdownMenuItem onSelect={startRename}>
+                  <Pencil className="size-3.5" />
+                  重命名分组
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive" onSelect={() => deleteBotFolder(folder.id)}>
+                  <Trash2 className="size-3.5" />
+                  解散分组
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-44">

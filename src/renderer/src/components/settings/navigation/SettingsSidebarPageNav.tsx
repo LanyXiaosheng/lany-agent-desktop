@@ -65,7 +65,10 @@ function SettingsSidebarRowContent({
   const Icon = item.icon
   return (
     <>
-      <Icon className={cn('size-4 shrink-0', !isActive && 'text-worktree-sidebar-foreground/65')} />
+      <Icon
+        className={cn('size-[15px] shrink-0', !isActive && 'text-worktree-sidebar-foreground/65')}
+        strokeWidth={isActive ? 1.9 : 1.65}
+      />
       <span className="min-w-0 wrap-anywhere">{item.title}</span>
       {trailing}
       {isVisibleInstallStatus(item.installStatus) ? (
@@ -118,7 +121,7 @@ export function SettingsSidebarPageGroups({
       {groups.map((group) => (
         <div key={group.id} className="space-y-1">
           {group.title ? (
-            <p className="px-2 pt-1 pb-0.5 text-[11.5px] font-medium text-worktree-sidebar-foreground/60">
+            <p className="px-2 pt-1.5 pb-0.5 text-[11px] font-medium tracking-[0.01em] text-worktree-sidebar-foreground/50">
               {group.title}
             </p>
           ) : null}

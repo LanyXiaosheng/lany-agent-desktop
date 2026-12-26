@@ -75,6 +75,9 @@ export const menuIndicatorItemVariants = cva(
 export const MENU_ITEM_INDICATOR_CLASS =
   'pointer-events-none absolute left-2.5 flex size-3.5 items-center justify-center'
 
+export const MENU_ITEM_INDICATOR_RIGHT_CLASS =
+  'pointer-events-none absolute right-2.5 flex size-4 items-center justify-center'
+
 export const menuSubTriggerVariants = cva([ROW_BASE, 'data-[inset]:pl-8', ROW_ICON], {
   variants: {
     // Density precedes variant so the chip and launch rows' own padding wins the merge.

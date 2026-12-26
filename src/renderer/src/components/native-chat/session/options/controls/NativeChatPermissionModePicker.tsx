@@ -1,15 +1,17 @@
 // @protected-copy scope=file
 // The pill names the policy the agent runs under: a language pack must not reword what it says.
-import { memo } from 'react'
+import { Fragment, memo } from 'react'
 import { ChevronDown, PencilRuler, Settings2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -42,13 +44,14 @@ export function NativeChatPermissionModeName(props: {
   mode: AgentChatPermissionMode
   truncate?: boolean
   label?: string
+  hideIcon?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const Icon = NATIVE_CHAT_PERMISSION_MODE_ICONS[props.mode]
   const label = props.label ?? nativeChatPermissionModeLabel(props.mode, t)
   const body = (
     <>
-      <Icon className="size-3.5 shrink-0" aria-hidden />
+      {props.hideIcon ? null : <Icon className="size-3.5 shrink-0" aria-hidden />}
       {props.truncate ? (
         <span data-composer-label className="truncate">
           {label}
@@ -77,17 +80,26 @@ export function NativeChatPermissionModeItems({
   const t = useTranslate()
   return (
     <>
-      {modes.map((mode) => (
-        <PermissionChoiceRadioItem
-          key={mode}
-          value={mode}
-          description={nativeChatPermissionModeDescription(mode, agent, t)}
-          disabled={disabled}
-          onSelect={() => onSelect(mode)}
-        >
-          <NativeChatPermissionModeName mode={mode} />
-        </PermissionChoiceRadioItem>
-      ))}
+      {modes.map((mode, index) => {
+        const Icon = NATIVE_CHAT_PERMISSION_MODE_ICONS[mode]
+        const isFullAccess = mode === 'full-access'
+        return (
+          <Fragment key={mode}>
+            {isFullAccess && index > 0 ? <DropdownMenuSeparator /> : null}
+            <PermissionChoiceRadioItem
+              value={mode}
+              description={nativeChatPermissionModeDescription(mode, agent, t)}
+              disabled={disabled}
+              tone={isFullAccess ? 'warning' : 'default'}
+              showInlineDescription
+              leadingIcon={<Icon className="size-3.5" aria-hidden />}
+              onSelect={() => onSelect(mode)}
+            >
+              <NativeChatPermissionModeName mode={mode} hideIcon />
+            </PermissionChoiceRadioItem>
+          </Fragment>
+        )
+      })}
     </>
   )
 }
@@ -213,13 +225,16 @@ function NativeChatPermissionModePickerInner({
                       }
                     )
               }
-              className={
+              className={cn(
                 appearance === 'form'
                   ? 'h-8 w-64 max-w-full justify-between'
                   : iconOnly
                     ? 'size-7 pointer-coarse:size-11'
-                    : 'min-w-0 shrink'
-              }
+                    : 'min-w-0 shrink',
+                iconOnly &&
+                  shown === 'full-access' &&
+                  'text-status-warning-text hover:text-status-warning-text'
+              )}
             >
               {iconOnly ? (
                 <TriggerIcon className="size-3.5 shrink-0" aria-hidden />
@@ -252,29 +267,29 @@ function NativeChatPermissionModePickerInner({
       <DropdownMenuContent
         align="start"
         side="top"
+        sideOffset={8}
         collisionPadding={8}
+        data-lany-permission-menu="true"
         className="w-72 max-w-(--radix-dropdown-menu-content-available-width)"
       >
+        <DropdownMenuLabel className="px-2.5 pt-1 pb-1.5 text-2xs font-medium text-muted-foreground">
+          {title}
+        </DropdownMenuLabel>
         <DropdownMenuRadioGroup
           aria-label={title}
           value={current ?? (inherit ? INHERIT_VALUE : undefined)}
         >
           {inherit ? (
-            <DropdownMenuRadioItem
+            <PermissionChoiceRadioItem
               value={INHERIT_VALUE}
+              description={inherit.description}
               disabled={disabled}
+              showInlineDescription
+              leadingIcon={<Settings2 className="size-3.5" aria-hidden />}
               onSelect={inherit.onSelect}
             >
-              <div className="min-w-0 py-0.5">
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <Settings2 className="size-3.5 shrink-0" aria-hidden />
-                  <span>{inherit.label}</span>
-                </span>
-                <div className="text-xs font-normal text-muted-foreground">
-                  {inherit.description}
-                </div>
-              </div>
-            </DropdownMenuRadioItem>
+              <span>{inherit.label}</span>
+            </PermissionChoiceRadioItem>
           ) : null}
           <NativeChatPermissionModeItems
             modes={modes}

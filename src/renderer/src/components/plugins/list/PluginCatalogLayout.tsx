@@ -86,7 +86,10 @@ export function PluginCatalogLayout({
       aria-label={t('auto.components.pluginCatalog.PluginCatalogLayout.title', 'Plugins')}
       className="@container/plugin-list -mt-3 space-y-4"
     >
-      <div ref={trackToolbarHeight} className="sticky top-0 z-20 mb-1 space-y-4 bg-background py-3">
+      <div
+        ref={trackToolbarHeight}
+        className="sticky top-0 z-20 mb-2 space-y-3 bg-[var(--lany-settings-canvas,var(--background))] py-2.5"
+      >
         <div className="flex flex-wrap items-center gap-2">
           <Tabs
             className="max-w-full"
@@ -98,47 +101,51 @@ export function PluginCatalogLayout({
             }}
           >
             <TabsList
-              className="max-w-full flex-wrap group-data-[orientation=horizontal]/tabs:h-auto"
+              className="max-w-full flex-wrap rounded-[9px] border border-border/55 bg-[var(--lany-surface-subtle,var(--muted))] p-[3px] group-data-[orientation=horizontal]/tabs:h-8"
               aria-label={t(
                 'auto.components.pluginCatalog.PluginCatalogLayout.filter',
                 'Plugin filter'
               )}
             >
-              <TabsTrigger value="all" onClick={filter === 'all' ? onAllReselect : undefined}>
+              <TabsTrigger
+                value="all"
+                className="rounded-[6.5px] px-2.5 text-[12.5px]"
+                onClick={filter === 'all' ? onAllReselect : undefined}
+              >
                 {t('auto.components.pluginCatalog.PluginCatalogLayout.all', 'All')}
                 {totalCount !== null ? (
-                  <span className="text-xs font-normal tabular-nums text-muted-foreground @max-[300px]/plugin-list:sr-only">
+                  <span className="font-mono text-[11px] font-normal tabular-nums text-muted-foreground @max-[300px]/plugin-list:sr-only">
                     {uiNumberFormat({}, intlLocale).format(totalCount)}
                   </span>
                 ) : null}
               </TabsTrigger>
-              <TabsTrigger value="installed">
+              <TabsTrigger value="installed" className="rounded-[6.5px] px-2.5 text-[12.5px]">
                 {t('auto.components.pluginCatalog.PluginCatalogLayout.installed', 'Installed')}
-                <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                <span className="font-mono text-[11px] font-normal tabular-nums text-muted-foreground">
                   {installedCount}
                 </span>
               </TabsTrigger>
-              <TabsTrigger value="available">
+              <TabsTrigger value="available" className="rounded-[6.5px] px-2.5 text-[12.5px]">
                 {t(
                   'auto.components.pluginCatalog.PluginCatalogLayout.notInstalled',
                   'Not installed'
                 )}
               </TabsTrigger>
               {updateCount > 0 ? (
-                <TabsTrigger value="updates">
+                <TabsTrigger value="updates" className="rounded-[6.5px] px-2.5 text-[12.5px]">
                   {t('auto.components.pluginCatalog.PluginCatalogLayout.updates', 'Updates')}
-                  <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                  <span className="font-mono text-[11px] font-normal tabular-nums text-muted-foreground">
                     {updateCount}
                   </span>
                 </TabsTrigger>
               ) : null}
             </TabsList>
           </Tabs>
-          <div className="relative min-w-56 grow @max-xl/plugin-list:order-last @max-xl/plugin-list:basis-full">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative min-w-52 grow @max-xl/plugin-list:order-last @max-xl/plugin-list:basis-full">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground/75" />
             <Input
               value={search}
-              className="pl-9"
+              className="h-8 rounded-[8px] border-[var(--lany-control-border,var(--border))] bg-[var(--lany-settings-card-bg,var(--background))] pl-8 text-[12.5px] shadow-none"
               aria-label={t(
                 'auto.components.pluginCatalog.PluginCatalogLayout.searchLabel',
                 'Search plugins'

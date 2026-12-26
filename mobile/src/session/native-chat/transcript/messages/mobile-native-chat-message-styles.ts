@@ -1,6 +1,68 @@
-import { StyleSheet } from 'react-native'
+import { useContext } from 'react'
+import { StyleSheet, type ViewStyle } from 'react-native'
+import * as Chat from '../../../../../../src/shared/native-chat/native-chat-types'
+import {
+  MobileNativeChatBotIdentityContext,
+  useMobileNativeChatBotAnswers
+} from '../../mobile-native-chat-bot-identity'
 import { feedback, radii, spacing, type, typography } from '../../../../theme/mobile-theme'
 import { themedStyleSheet } from '../../../../theme/themed-styles'
+
+export function isRichBotDeliveryBlocks(blocks: readonly Chat.NativeChatBlock[]): boolean {
+  let totalChars = 0
+  let totalLines = 0
+  for (const block of blocks) {
+    if (Chat.isImageRefBlock(block)) {
+      return true
+    }
+    if (Chat.isTextBlock(block)) {
+      const text = block.text
+      totalChars += text.length
+      if (text.includes('```') || /^\s{0,3}(?:#{1,3}\s|\|.+\|)/m.test(text)) {
+        return true
+      }
+      totalLines += text.split('\n').length
+    }
+  }
+  return totalChars > 240 || totalLines >= 6
+}
+
+type BotDialogueStyleSet = {
+  readonly content: ViewStyle
+  readonly userBubble: ViewStyle
+  readonly botUserBubble: ViewStyle
+  readonly botAssistantBubble: ViewStyle
+  readonly botAssistantBubbleGroup: ViewStyle
+  readonly botDeliveryCard: ViewStyle
+}
+
+export function useMobileBotDialogueStyles(
+  styles: BotDialogueStyleSet,
+  message: Pick<Chat.NativeChatMessage, 'role'>,
+  blocks: readonly Chat.NativeChatBlock[],
+  hasAgentFrom: boolean
+) {
+  const isBotDialogue = useMobileNativeChatBotAnswers()
+  const botIdentity = useContext(MobileNativeChatBotIdentityContext)
+  const isUser = message.role === 'user' && !hasAgentFrom
+  const isBotProse =
+    isBotDialogue && message.role === 'assistant' && !hasAgentFrom && blocks.length > 0
+  const isRich = isBotProse && isRichBotDeliveryBlocks(blocks)
+  return {
+    bubbleStyle: [
+      styles.content,
+      isUser && (isBotDialogue ? styles.botUserBubble : styles.userBubble)
+    ],
+    assistantProseStyle: isBotProse
+      ? isRich
+        ? styles.botDeliveryCard
+        : [
+            styles.botAssistantBubble,
+            botIdentity?.showName === true && styles.botAssistantBubbleGroup
+          ]
+      : undefined
+  }
+}
 
 export const TEXT_SIZE = 17
 export const CHAT_PROSE_SCALE = 1.25
@@ -38,6 +100,10 @@ export const noticeLineHit = {
 } as const
 /** Every glyph line's glyph fills this slot on the prose edge, so glyphs and prose share one rail... */
 export const TRANSCRIPT_GLYPH_SLOT = spacing.lg
+/** Bot turn headers show a 24 pt animated mini-bot so pixel eyes and accessories read crisply. */
+export const BOT_TURN_AVATAR_SLOT = 24
+/** Left gutter aligning a group bot's dialogue bubble cleanly underneath its name. */
+export const BOT_GROUP_BUBBLE_INDENT = 32
 /** ...and its words start this far past the edge, so every line shares one text column. */
 export const TRANSCRIPT_TEXT_INDENT = TRANSCRIPT_GLYPH_SLOT + spacing.sm
 /** Every disclosure chevron on a transcript line, after its words. */
@@ -70,6 +136,46 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     borderRadius: radii.surface,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm
+  },
+  // Porcelain Prism Bot Dialogue bubbles (scoped to 1-on-1 Bot chats & Bot groups).
+  botUserBubble: {
+    maxWidth: '84%',
+    backgroundColor: colors.botUserBubbleSurface,
+    borderWidth: 1,
+    borderColor: colors.botUserBubbleBorder,
+    borderRadius: 18,
+    borderBottomRightRadius: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 10
+  },
+  botAssistantBubble: {
+    alignSelf: 'flex-start',
+    maxWidth: '92%',
+    backgroundColor: colors.botAssistantBubbleSurface,
+    borderWidth: 1,
+    borderColor: colors.botAssistantBubbleBorder,
+    borderRadius: 18,
+    borderTopLeftRadius: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10
+  },
+  botAssistantBubbleGroup: {
+    marginLeft: BOT_GROUP_BUBBLE_INDENT,
+    maxWidth: '88%'
+  },
+  botDeliveryCard: {
+    width: '100%',
+    backgroundColor: colors.botDeliveryCardSurface,
+    borderWidth: 1,
+    borderColor: colors.botDeliveryCardBorder,
+    borderRadius: radii.surface,
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1
   },
   hostNotice: {
     color: colors.textMuted
