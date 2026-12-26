@@ -108,24 +108,23 @@ function withFileDestinations(
   slackMentions = false,
   slackPeople: SlackPeople | null = null
 ): CommentMarkdownExtension {
-  const names = mentionNames ?? (slackMentions || slackPeople ? NO_NAMES : null)
-  const mentions = names
-    ? createNativeChatMentionExtension(
-        names,
-        everyone && names.length > 0,
-        slackMentions,
-        slackPeople
-      )
-    : null
+  const names = mentionNames ?? NO_NAMES
+  const mentions = createNativeChatMentionExtension(
+    names,
+    everyone && names.length > 0,
+    slackMentions,
+    slackPeople,
+    true
+  )
   // Mentions draw their spans over a visual's, as the merge below already lets them.
   const items = createNativeChatItemLinkExtension(
-    mentions?.components.span ?? visualExtension?.components.span
+    mentions.components.span ?? visualExtension?.components.span
   )
   return {
     remarkPlugins: [
       ...(visualExtension?.remarkPlugins ?? []),
       remarkNativeChatFileDestinations,
-      ...(mentions?.remarkPlugins ?? []),
+      ...mentions.remarkPlugins,
       ...items.remarkPlugins
     ],
     extraFlowSyntaxMarkers: visualExtension?.remarkPlugins.length
@@ -133,15 +132,15 @@ function withFileDestinations(
       : [],
     sanitizeAttributes: {
       ...visualExtension?.sanitizeAttributes,
-      ...mentions?.sanitizeAttributes,
+      ...mentions.sanitizeAttributes,
       a: [NATIVE_CHAT_PREVIEWED_LINK_PROPERTY],
       span: [
         ...(visualExtension?.sanitizeAttributes.span ?? []),
-        ...(mentions?.sanitizeAttributes.span ?? []),
+        ...(mentions.sanitizeAttributes.span ?? []),
         ...(items.sanitizeAttributes.span ?? [])
       ]
     },
-    components: { ...visualExtension?.components, ...mentions?.components, ...items.components }
+    components: { ...visualExtension?.components, ...mentions.components, ...items.components }
   }
 }
 

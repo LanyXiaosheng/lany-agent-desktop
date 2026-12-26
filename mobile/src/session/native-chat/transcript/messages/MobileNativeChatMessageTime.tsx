@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { Text } from 'react-native'
 import { useMobileMessageTime } from './use-mobile-message-time'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
-import { chatMetaType } from './mobile-native-chat-message-styles'
+import { scaledType } from './mobile-native-chat-message-styles'
 
 /** A message's time as drawn ("2:10 PM", or with its day once it is older) and in full; `dayOnly` drops the clock from older days. */
 export function useMobileNativeChatMessageTimeLabel(
@@ -31,7 +31,7 @@ export const MobileNativeChatMessageTime = memo(function MobileNativeChatMessage
     return null
   }
   return (
-    <Text style={[styles.time, chatMetaType(fontScale)]} accessibilityLabel={time.full}>
+    <Text style={[styles.time, scaledType(12, fontScale, 4)]} accessibilityLabel={time.full}>
       {time.short}
     </Text>
   )
@@ -40,6 +40,7 @@ export const MobileNativeChatMessageTime = memo(function MobileNativeChatMessage
 const stylesSheet = themedStyleSheet((colors) => ({
   time: {
     color: colors.textMuted,
+    opacity: 0.85,
     fontVariant: ['tabular-nums']
   }
 }))

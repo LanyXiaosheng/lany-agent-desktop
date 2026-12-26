@@ -1,7 +1,7 @@
 import { createContext, useContext, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import type { ExtraProps } from 'react-markdown'
 import type { CommentMarkdownExtension } from '@/components/comment-markdown/CommentMarkdown'
-import { botGroupMentionSegments } from '../../../../shared/bots/bot-group-mentions'
+import { splitChatKeywordSegments } from '../../../../shared/native-chat/markdown/chat-keyword-tokens'
 import {
   BOT_CHAT_MENTION_PREFIX,
   botChatIdLabel,
@@ -48,6 +48,7 @@ export const NativeChatMentionEveryoneContext = createContext(true)
 
 // Hast property sanitize must let through to the span renderer.
 const MENTION_PROPERTY = 'dataLanyMention'
+const SLASH_COMMAND_PROPERTY = 'dataLanySlashCommand'
 const BOT_CHAT_PROPERTY = 'dataLanyBotChat'
 const SKIPPED = new Set([
   'code',
@@ -78,9 +79,34 @@ function mentionNode(text: string, chat?: string): MarkdownNode {
   }
 }
 
-function mentionNodes(value: string, names: readonly string[], everyone: boolean): MarkdownNode[] {
-  return botGroupMentionSegments(value, names, everyone).map((segment) =>
-    segment.mention ? mentionNode(segment.text) : { type: 'text', value: segment.text }
+function slashCommandNode(text: string): MarkdownNode {
+  return {
+    type: 'text',
+    value: text,
+    data: {
+      hName: 'span',
+      hProperties: { [SLASH_COMMAND_PROPERTY]: 'true' }
+    }
+  }
+}
+
+function keywordNodes(
+  value: string,
+  names: readonly string[],
+  everyone: boolean,
+  genericKeywords: boolean
+): MarkdownNode[] {
+  return splitChatKeywordSegments(value, {
+    names,
+    everyone,
+    genericMentions: genericKeywords,
+    slashCommands: genericKeywords
+  }).map((segment) =>
+    segment.kind === 'mention'
+      ? mentionNode(segment.value)
+      : segment.kind === 'slashCommand'
+        ? slashCommandNode(segment.value)
+        : { type: 'text', value: segment.value }
   )
 }
 
@@ -116,27 +142,28 @@ function splitMentions(
   names: readonly string[],
   everyone: boolean,
   source: string,
-  slackMentions: boolean
+  slackMentions: boolean,
+  genericKeywords: boolean
 ): void {
   if (SKIPPED.has(node.type) || !node.children) {
     return
   }
   node.children = node.children.flatMap((child) => {
     if (child.type === 'text' && child.value !== undefined && !child.data) {
-      return mentionNodes(child.value, names, everyone)
+      return keywordNodes(child.value, names, everyone, genericKeywords)
     }
     const bot = (slackMentions ? slackMention(child) : null) ?? pickedBot(child, source)
     if (bot) {
       return [bot]
     }
-    splitMentions(child, names, everyone, source, slackMentions)
+    splitMentions(child, names, everyone, source, slackMentions, genericKeywords)
     return [child]
   })
 }
 
 type SpanProps = ComponentPropsWithoutRef<'span'> & ExtraProps
 
-const MENTION_CHIP = 'rounded-sm bg-accent px-0.5 font-medium text-foreground'
+const MENTION_CHIP = 'lany-chat-keyword'
 
 function MentionSpan({
   node: _node,
@@ -146,7 +173,7 @@ function MentionSpan({
   if (chat) {
     return <BotChatMentionChip {...props} chat={chat} />
   }
-  return 'data-lany-mention' in props ? (
+  return 'data-lany-mention' in props || 'data-lany-slash-command' in props ? (
     <span {...props} className={MENTION_CHIP} />
   ) : (
     <span {...props} />
@@ -177,13 +204,13 @@ function BotChatMentionChip({
   )
 }
 
-/** Chips room members' `@Name`s; with `slackMentions`, a Slack message's drawn mentions too; with
- *  `slackPeople`, Slack's mention tokens. */
+/** Chips room members' `@Name`s, standalone `@xxx` / `/xxx` keywords, and Slack mentions. */
 export function createNativeChatMentionExtension(
   names: readonly string[],
   everyone = true,
   slackMentions = false,
-  slackPeople: SlackPeople | null = null
+  slackPeople: SlackPeople | null = null,
+  genericKeywords = true
 ): Pick<CommentMarkdownExtension, 'remarkPlugins' | 'sanitizeAttributes' | 'components'> {
   return {
     remarkPlugins: [
@@ -191,10 +218,10 @@ export function createNativeChatMentionExtension(
         if (slackPeople) {
           showSlackMentionTokens(tree, slackPeople, mentionNode)
         }
-        splitMentions(tree, names, everyone, String(file.value), slackMentions)
+        splitMentions(tree, names, everyone, String(file.value), slackMentions, genericKeywords)
       }
     ],
-    sanitizeAttributes: { span: [MENTION_PROPERTY, BOT_CHAT_PROPERTY] },
+    sanitizeAttributes: { span: [MENTION_PROPERTY, SLASH_COMMAND_PROPERTY, BOT_CHAT_PROPERTY] },
     components: { span: MentionSpan }
   }
 }

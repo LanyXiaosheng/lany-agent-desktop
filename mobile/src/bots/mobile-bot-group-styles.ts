@@ -24,15 +24,15 @@ export const groupStylesSheet = themedStyleSheet((colors) => ({
   suggestion: { paddingTop: spacing.sm },
   notice: { color: colors.textSecondary, fontSize: typography.metaSize, padding: spacing.md },
   // Chat rows draw no space around themselves, so a turn spaces its header, Porcelain bubble and time line.
-  turn: { paddingTop: spacing.md, paddingBottom: spacing.sm, gap: 6 },
+  turn: { paddingTop: 14, paddingBottom: spacing.xs, gap: 4 },
   // A chat row's time line, aligned under the indented group reply bubble with Reply in a 24pt box.
   turnMeta: {
     paddingLeft: spacing.lg + BOT_GROUP_BUBBLE_INDENT,
     paddingRight: spacing.lg,
     paddingBottom: spacing.xs
   },
-  // Tucked cleanly right below the Porcelain bubble.
-  turnMetaUnderRow: { marginTop: -2 },
+  // Tucked cleanly right below the Porcelain bubble or Markdown card.
+  turnMetaUnderRow: { marginTop: 0 },
   metaButton: {
     width: 24,
     height: 24,

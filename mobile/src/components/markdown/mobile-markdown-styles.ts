@@ -29,24 +29,11 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     fontWeight: '600',
     color: colors.textPrimary
   },
-  headingLarge: {
-    fontSize: 16,
-    lineHeight: 23
-  },
-  headingTitle: {
-    fontSize: 18,
-    lineHeight: 25
-  },
-  bold: {
-    fontWeight: '700',
-    color: colors.textPrimary
-  },
-  italic: {
-    fontStyle: 'italic'
-  },
-  strike: {
-    textDecorationLine: 'line-through'
-  },
+  headingLarge: { fontSize: 16, lineHeight: 23 },
+  headingTitle: { fontSize: 18, lineHeight: 25 },
+  bold: { fontWeight: '700', color: colors.textPrimary },
+  italic: { fontStyle: 'italic' },
+  strike: { textDecorationLine: 'line-through' },
   // In the text's own colour, told apart by a muted underline rather than the accent.
   link: {
     textDecorationLine: 'underline',
@@ -67,11 +54,17 @@ export const stylesSheet = themedStyleSheet((colors) => ({
   sub: { fontSize: 10, position: 'relative', top: 3 },
   kbd: { borderWidth: 1, borderColor: colors.borderSubtle },
   ins: { textDecorationLine: 'underline' },
-  // Desktop's mention chip: medium weight on a fill that reads on any surface, the user bubble too.
+  // Mention & slash-command keyword highlights: crisp Porcelain Cobalt with a subtle surface wash.
   mention: {
-    fontWeight: '500',
-    color: colors.textPrimary,
-    backgroundColor: colors.translucentFill,
+    fontWeight: '600',
+    color: colors.mentionText,
+    backgroundColor: colors.mentionSurface,
+    borderRadius: radii.mark
+  },
+  slashCommand: {
+    fontWeight: '600',
+    color: colors.skillToken,
+    backgroundColor: colors.skillTokenSurface,
     borderRadius: radii.mark
   },
   inlineCodeLink: {
@@ -230,12 +223,12 @@ export const stylesSheet = themedStyleSheet((colors) => ({
   listItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: spacing.sm
+    gap: spacing.xsm
   },
   listItemRtl: { flexDirection: 'row-reverse' },
   listMarker: {
-    // A floor, not a width: "10." would wrap inside a fixed 16.
-    minWidth: 16,
+    // A floor, not a width: "10." would wrap inside a fixed 14.
+    minWidth: 14,
     fontSize: 13,
     lineHeight: 21,
     color: colors.textMuted,
@@ -291,6 +284,9 @@ export type MarkdownTone = {
   inlineCode: TextStyle | null
   /** Headings, where they differ from `text`. */
   heading?: TextStyle | null
+  /** Mention & slash-command overrides (e.g. borderless cobalt inside the tinted user bubble). */
+  mention?: TextStyle | null
+  slashCommand?: TextStyle | null
 }
 
 export type MarkdownToneName =
@@ -329,7 +325,12 @@ export const markdownTonesSheet = themedStyles(
       inlineCode: null,
       heading: { color: colors.textPrimary }
     },
-    // Desktop's user bubble only strengthens the text; links and code keep their chat colors.
-    userMessage: { ...DEFAULT_MARKDOWN_TONE, text: { color: colors.chatForegroundStrong } }
+    // Desktop's user bubble strengthens text; keywords keep clean cobalt without nested background clash.
+    userMessage: {
+      ...DEFAULT_MARKDOWN_TONE,
+      text: { color: colors.chatForegroundStrong },
+      mention: { color: colors.mentionText, fontWeight: '600', backgroundColor: 'transparent' },
+      slashCommand: { color: colors.skillToken, fontWeight: '600', backgroundColor: 'transparent' }
+    }
   })
 )

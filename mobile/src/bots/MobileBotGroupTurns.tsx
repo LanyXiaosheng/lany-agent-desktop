@@ -397,7 +397,7 @@ export function MobileBotGroupTurn({
                     onPress={onReply}
                     style={({ pressed }) => [styles.metaButton, pressed && styles.metaPressed]}
                   >
-                    <Reply size={14} color={colors.textMuted} />
+                    <Reply size={13} color={colors.textMuted} />
                   </Pressable>
                 </View>
               ) : null}

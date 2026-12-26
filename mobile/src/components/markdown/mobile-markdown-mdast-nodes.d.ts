@@ -42,10 +42,16 @@ declare module 'mdast' {
     type: 'mention'
   }
   // oxlint-disable-next-line typescript/consistent-type-definitions -- Declaration merging registers the node.
+  interface SlashCommand extends Literal {
+    /** A chat slash command or skill keyword such as `/lany-cli` or `/plan`. */
+    type: 'slashCommand'
+  }
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- Declaration merging registers the node.
   interface PhrasingContentMap {
     inlineMath: InlineMath
     htmlSpan: HtmlSpan
     mention: Mention
+    slashCommand: SlashCommand
   }
   // oxlint-disable-next-line typescript/consistent-type-definitions -- Declaration merging registers the node.
   interface RootContentMap {
@@ -54,6 +60,7 @@ declare module 'mdast' {
     inlineMath: InlineMath
     math: Math
     mention: Mention
+    slashCommand: SlashCommand
   }
   // oxlint-disable-next-line typescript/consistent-type-definitions -- Declaration merging registers the node.
   interface BlockContentMap {
