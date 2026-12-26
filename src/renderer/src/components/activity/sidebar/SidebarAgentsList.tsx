@@ -1,7 +1,13 @@
-import React, { useCallback, useRef } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
-import { SidebarActivityBadge, useSidebarActivitySummary } from './sidebar-activity-badge'
+import {
+  SidebarActivityBadge,
+  SidebarRemindersNavBadge,
+  useSidebarActivitySummary
+} from './sidebar-activity-badge'
+import { SidebarRemindersHeader, type RemindersStatusBucket } from './SidebarRemindersHeader'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 import { activityThreadStatusId } from '@/components/activity/threads/activity-thread-presentation'
 import { agentListStatusNeedsYou } from '../../../../../shared/agent-status/presentation/agent-list-status'
 import { Input } from '@/components/ui/input'
@@ -49,6 +55,7 @@ export default function SidebarAgentsList({
   ...listProps
 }: SidebarAgentsListProps & { visible: boolean }): React.JSX.Element | null {
   useUiLanguageRevision()
+  const { cleanMode } = useLanyPreferences()
   const showChildAgents = useAppStoreKey('agentsShowChildAgents')
   const selectedPaneKey = useAppStore((s) =>
     active && s.activeWorktreeId ? getFocusedAgentPaneKeyForWorktree(s, s.activeWorktreeId) : null
@@ -64,8 +71,11 @@ export default function SidebarAgentsList({
   })
   const { visibleThreads } = threads
 
-  const counts = { attention: 0, working: 0 }
+  const counts = { attention: 0, working: 0, unread: 0 }
   for (const thread of visibleThreads) {
+    if (thread.unread) {
+      counts.unread += 1
+    }
     if (!thread.currentAgentState) {
       continue
     }
@@ -80,7 +90,16 @@ export default function SidebarAgentsList({
   const summary = useSidebarActivitySummary(counts)
   const badge = (
     <>
-      {badgeTarget ? createPortal(<SidebarActivityBadge summary={summary} />, badgeTarget) : null}
+      {badgeTarget
+        ? createPortal(
+            cleanMode ? (
+              <SidebarRemindersNavBadge counts={counts} summary={summary} />
+            ) : (
+              <SidebarActivityBadge summary={summary} />
+            ),
+            badgeTarget
+          )
+        : null}
       {badgeTooltipTarget && summary ? createPortal(summary, badgeTooltipTarget) : null}
     </>
   )
@@ -91,9 +110,22 @@ export default function SidebarAgentsList({
   return (
     <>
       {badge}
-      <SidebarAgentsListBody {...listProps} threads={threads} />
+      <SidebarAgentsListBody {...listProps} threads={threads} cleanMode={cleanMode} />
     </>
   )
+}
+
+function threadStatusBucket(
+  thread: ReturnType<typeof useAgentPaneThreads>['visibleThreads'][number]
+): Exclude<RemindersStatusBucket, 'all'> {
+  const status = activityThreadStatusId(thread)
+  if (agentListStatusNeedsYou(status)) {
+    return 'attention'
+  }
+  if (status === 'working' || status === 'monitoring') {
+    return 'working'
+  }
+  return 'done'
 }
 
 function SidebarAgentsListBody({
@@ -106,23 +138,32 @@ function SidebarAgentsListBody({
   setQuery,
   optionsTarget,
   scrollTopRef,
-  threads
+  threads,
+  cleanMode
 }: Omit<SidebarAgentsListProps, 'active' | 'badgeTarget' | 'badgeTooltipTarget'> & {
   visible: boolean
   threads: ReturnType<typeof useAgentPaneThreads>
+  cleanMode: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const [statusBucket, setStatusBucket] = useState<RemindersStatusBucket>('all')
+  const [cleanSearchOpen, setCleanSearchOpen] = useState(false)
   const compactMode = useAppStoreKey('agentsCompactMode')
   const setCompactMode = appStoreActions.setAgentsCompactMode
-  const showSearch = useAppStoreKey('agentsShowSearch')
-  const setShowSearch = appStoreActions.setAgentsShowSearch
+  const storedShowSearch = useAppStoreKey('agentsShowSearch')
+  const setStoredShowSearch = appStoreActions.setAgentsShowSearch
+  const showSearch = cleanMode ? cleanSearchOpen : storedShowSearch
   const showChildAgents = useAppStoreKey('agentsShowChildAgents')
   const setShowChildAgents = appStoreActions.setAgentsShowChildAgents
   const activityFilterInputRef = useRef<HTMLInputElement | null>(null)
 
   const handleShowSearchChange = useCallback(
     (visible: boolean) => {
-      setShowSearch(visible)
+      if (cleanMode) {
+        setCleanSearchOpen(visible)
+      } else {
+        setStoredShowSearch(visible)
+      }
       if (!visible) {
         setQuery('')
         return
@@ -130,7 +171,7 @@ function SidebarAgentsListBody({
       // Focus after the newly visible input mounts.
       requestAnimationFrame(() => activityFilterInputRef.current?.focus())
     },
-    [setQuery, setShowSearch]
+    [cleanMode, setQuery, setStoredShowSearch]
   )
 
   const {
@@ -181,9 +222,84 @@ function SidebarAgentsListBody({
     ]
   )
 
+  const bucketCounts = useMemo(() => {
+    const next = { all: visibleThreads.length, attention: 0, working: 0, done: 0 }
+    for (const thread of visibleThreads) {
+      next[threadStatusBucket(thread)] += 1
+    }
+    return next
+  }, [visibleThreads])
+
+  const filteredThreadGroups = useMemo(() => {
+    if (!cleanMode || statusBucket === 'all') {
+      return visibleThreadGroups
+    }
+    return visibleThreadGroups
+      .map((group) => ({
+        ...group,
+        threads: group.threads.filter((thread) => threadStatusBucket(thread) === statusBucket)
+      }))
+      .filter((group) => group.threads.length > 0)
+  }, [cleanMode, statusBucket, visibleThreadGroups])
+
+  const filteredThreadCount = useMemo(
+    () =>
+      !cleanMode || statusBucket === 'all'
+        ? visibleThreads.length
+        : filteredThreadGroups.reduce((total, group) => total + group.threads.length, 0),
+    [cleanMode, filteredThreadGroups, statusBucket, visibleThreads.length]
+  )
+
+  const optionsMenuElement = (
+    <ActivityThreadOptionsMenu
+      groupBy={groupBy}
+      onGroupByChange={setGroupBy}
+      compactMode={compactMode}
+      showChildAgents={showChildAgents}
+      hasUnreadThreads={hasUnreadThreads}
+      hasCompletedThreads={hasCompletedThreads}
+      onCompactModeChange={setCompactMode}
+      onShowChildAgentsChange={setShowChildAgents}
+      onMarkAllThreadsRead={markAllThreadsRead}
+      onClearCompleted={handleClearCompleted}
+      showSearch={showSearch}
+      onShowSearchChange={handleShowSearchChange}
+      unreadOnly={readFilter === 'unread'}
+      onUnreadOnlyChange={(unreadOnly) => setReadFilter(unreadOnly ? 'unread' : 'all')}
+    />
+  )
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {showSearch ? (
+    <div
+      data-lany-reminders-pane={cleanMode ? 'true' : undefined}
+      onKeyDown={
+        cleanMode
+          ? (event) => {
+              if (
+                event.key === 'Escape' &&
+                !(event.target instanceof HTMLInputElement) &&
+                !(event.target instanceof HTMLTextAreaElement)
+              ) {
+                appStoreActions.setSidebarBody('workspaces')
+              }
+            }
+          : undefined
+      }
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      {cleanMode ? (
+        <SidebarRemindersHeader
+          counts={bucketCounts}
+          bucket={statusBucket}
+          onBucketChange={setStatusBucket}
+          showSearch={showSearch}
+          onToggleSearch={() => handleShowSearchChange(!showSearch)}
+          query={query}
+          onQueryChange={setQuery}
+          searchInputRef={activityFilterInputRef}
+          optionsMenu={optionsMenuElement}
+        />
+      ) : showSearch ? (
         <div className="shrink-0 border-b border-border px-2 py-1.5">
           <Input
             ref={activityFilterInputRef}
@@ -221,8 +337,8 @@ function SidebarAgentsListBody({
         onMarkAllThreadsRead={markAllThreadsRead}
         hasCompletedThreads={hasCompletedThreads}
         onClearCompleted={handleClearCompleted}
-        visibleThreadGroups={visibleThreadGroups}
-        visibleThreadCount={visibleThreads.length}
+        visibleThreadGroups={filteredThreadGroups}
+        visibleThreadCount={filteredThreadCount}
         selectedPaneKey={effectiveSelectedPaneKey}
         onSelectThread={selectThread}
         onJumpToWorkspace={jumpToWorkspace}
@@ -238,27 +354,7 @@ function SidebarAgentsListBody({
         showInlineActions={false}
         scrollTopRef={scrollTopRef}
       />
-      {optionsTarget
-        ? createPortal(
-            <ActivityThreadOptionsMenu
-              groupBy={groupBy}
-              onGroupByChange={setGroupBy}
-              compactMode={compactMode}
-              showChildAgents={showChildAgents}
-              hasUnreadThreads={hasUnreadThreads}
-              hasCompletedThreads={hasCompletedThreads}
-              onCompactModeChange={setCompactMode}
-              onShowChildAgentsChange={setShowChildAgents}
-              onMarkAllThreadsRead={markAllThreadsRead}
-              onClearCompleted={handleClearCompleted}
-              showSearch={showSearch}
-              onShowSearchChange={handleShowSearchChange}
-              unreadOnly={readFilter === 'unread'}
-              onUnreadOnlyChange={(unreadOnly) => setReadFilter(unreadOnly ? 'unread' : 'all')}
-            />,
-            optionsTarget
-          )
-        : null}
+      {!cleanMode && optionsTarget ? createPortal(optionsMenuElement, optionsTarget) : null}
     </div>
   )
 }
