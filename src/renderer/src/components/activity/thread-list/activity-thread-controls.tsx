@@ -13,6 +13,7 @@ import {
 } from '../threads/activity-thread-presentation'
 import type { ActivityThreadGroup, AgentPaneThread } from '../threads/activity-thread-types'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useLanyPreferences } from '@/lib/lany-preferences'
 
 import './activity-thread-options-menu'
 
@@ -87,6 +88,7 @@ export function ActivityStatusGroupHeader({
   onToggle?: () => void
   className?: string
 }): React.JSX.Element {
+  const { cleanMode } = useLanyPreferences()
   const isInteractive = Boolean(onToggle)
   return (
     <div
@@ -107,6 +109,7 @@ export function ActivityStatusGroupHeader({
       className={cn(
         'group flex h-7 select-none items-center gap-1.5 rounded-md px-1.5 py-1 text-muted-foreground transition-colors',
         isInteractive && 'cursor-pointer hover:bg-accent/60 hover:text-foreground',
+        cleanMode && 'px-2',
         className
       )}
     >
@@ -115,15 +118,28 @@ export function ActivityStatusGroupHeader({
           <AgentStateDot state={group.state} size="sm" />
         </span>
       ) : null}
-      <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-[0.05em] text-foreground/80 transition-colors group-hover:text-foreground">
+      <span
+        className={cn(
+          'min-w-0 flex-1 truncate transition-colors group-hover:text-foreground',
+          cleanMode
+            ? 'text-[11.5px] font-medium text-muted-foreground'
+            : 'text-[11px] font-semibold uppercase tracking-[0.05em] text-foreground/80'
+        )}
+      >
         {group.label}
       </span>
-      <span className="rounded-full border border-border/80 bg-muted/80 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums leading-none text-foreground/80 shadow-xs">
+      <span
+        className={cn(
+          cleanMode
+            ? 'font-mono text-[10.5px] font-medium tabular-nums text-muted-foreground/70'
+            : 'rounded-full border border-border/80 bg-muted/80 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums leading-none text-foreground/80 shadow-xs'
+        )}
+      >
         {group.threads.length}
       </span>
       <ChevronDown
         className={cn(
-          'size-3 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:text-foreground',
+          'size-3 shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover:text-foreground',
           collapsed && '-rotate-90'
         )}
       />

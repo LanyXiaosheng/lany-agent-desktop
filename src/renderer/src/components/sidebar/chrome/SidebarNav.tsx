@@ -31,6 +31,7 @@ import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-c
 import { appStoreActions } from '@/store/actions'
 import { useLanyPreferences } from '@/lib/lany-preferences'
 import { LanySidebarNewTaskButton } from '@/components/lany/LanySidebarNewTaskButton'
+import { LanySidebarRemindersNavButton } from '@/components/lany/LanySidebarRemindersNavButton'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -75,9 +76,11 @@ const LazySidebarTaskNavButton = lazyWithRetry(
 )
 
 const SidebarNav = React.memo(function SidebarNav({
-  projectScoped = false
+  projectScoped = false,
+  remindersBadgeTarget
 }: {
   projectScoped?: boolean
+  remindersBadgeTarget?: React.Ref<HTMLSpanElement>
 }) {
   const t = useTranslate()
   const botsEnabled = useBotsEnabled()
@@ -290,6 +293,9 @@ const SidebarNav = React.memo(function SidebarNav({
               </ContextMenuTrigger>
               <HideSidebarMenu onHide={hideAutomationsButton} />
             </ContextMenu>
+          ) : null}
+          {cleanMode && !appRailVisible ? (
+            <LanySidebarRemindersNavButton badgeTarget={remindersBadgeTarget} />
           ) : null}
           {showAgentDashboardButton ? (
             <React.Suspense fallback={null}>

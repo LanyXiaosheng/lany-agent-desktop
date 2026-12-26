@@ -8151,7 +8151,15 @@
           "fee535205b": "任务",
           "d599269755": "从侧边栏隐藏",
           "artifacts": "产物",
-          "skills": "技能"
+          "skills": "技能",
+          "reminders": "提醒",
+          "remindersBack": "最近会话",
+          "remindersFilterAll": "全部",
+          "remindersFilterAttention": "待处理",
+          "remindersFilterWorking": "进行中",
+          "remindersFilterDone": "已完成",
+          "remindersSearchPlaceholder": "搜索最近会话…",
+          "remindersEmpty": "暂无符合条件的最近会话"
         },
         "SidebarRepositoryFilterSection": {
           "d3a9c4cea1": "清除",

@@ -20,6 +20,8 @@ import { ProjectChip } from '@/components/repo/project-chip'
 import type { ActivityGroupBy } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import type { ActivityThreadClickEvent } from './use-activity-thread-selection'
+import { useLanyPreferences } from '@/lib/lany-preferences'
+import { PorcelainActivityThreadRow } from './PorcelainActivityThreadRow'
 
 function ActivityThreadRowAction({
   label,
@@ -95,6 +97,27 @@ export const ActivityThreadRow = React.memo(function ActivityThreadRow({
 }): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
+  const { cleanMode } = useLanyPreferences()
+  if (cleanMode) {
+    return (
+      <PorcelainActivityThreadRow
+        thread={thread}
+        selected={selected}
+        multiSelected={multiSelected}
+        onSelect={onSelect}
+        onJump={onJump}
+        onMarkRead={onMarkRead}
+        onMarkUnread={onMarkUnread}
+        onClear={onClear}
+        canJump={canJump}
+        compactMode={compactMode}
+        disableMarkUnread={disableMarkUnread}
+        showJumpAction={showJumpAction}
+        previewSuppressed={previewSuppressed}
+        groupBy={groupBy}
+      />
+    )
+  }
   const { taskTitle, statusLine, statusKind, needsAttention, workspaceLabel } =
     activityThreadRowCopy(thread, t)
   const { showProject, showWorkspace } = activityThreadRowIdentity(thread, groupBy)

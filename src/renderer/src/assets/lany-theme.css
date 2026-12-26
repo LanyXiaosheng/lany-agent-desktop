@@ -774,6 +774,23 @@
   );
 }
 
+:root[data-lany-clean-mode='true'] [data-lany-reminders-pane='true'] .scrollbar-sleek {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 6px,
+    #000 calc(100% - 6px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 6px,
+    #000 calc(100% - 6px),
+    transparent 100%
+  );
+}
+
 :root[data-lany-clean-mode='true'] [data-native-chat-scroll] {
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -1171,7 +1188,9 @@
 
 :root[data-lany-clean-mode='true']
   [data-sidebar-content-shell]
-  [data-worktree-card-surface='true']:not([data-lany-bot-row='true']) {
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true']):not(
+    [data-lany-reminder-card='true']
+  ) {
   min-height: 30px;
   height: 30px;
   margin-left: 0 !important;
@@ -1191,16 +1210,22 @@
 
 :root[data-lany-clean-mode='true']
   [data-sidebar-content-shell]
-  [data-worktree-card-surface='true']:not([data-lany-bot-row='true']):hover,
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true']):not(
+    [data-lany-reminder-card='true']
+  ):hover,
 :root[data-lany-clean-mode='true']
   [data-sidebar-content-shell]
-  [data-worktree-card-surface='true'][data-worktree-card-active]:not([data-lany-bot-row='true']) {
+  [data-worktree-card-surface='true'][data-worktree-card-active]:not(
+    [data-lany-bot-row='true']
+  ):not([data-lany-reminder-card='true']) {
   color: var(--foreground);
 }
 
 :root[data-lany-clean-mode='true']
   [data-sidebar-content-shell]
-  [data-worktree-card-surface='true']:not([data-lany-bot-row='true'])
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true']):not(
+    [data-lany-reminder-card='true']
+  )
   [data-worktree-card-meta-row] {
   display: none;
 }
@@ -1208,7 +1233,9 @@
 /* Hide chunky square repo avatar inside flat rows; unified 6px status dot takes its place cleanly */
 :root[data-lany-clean-mode='true']
   [data-sidebar-content-shell]
-  [data-worktree-card-surface='true']:not([data-lany-bot-row='true'])
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true']):not(
+    [data-lany-reminder-card='true']
+  )
   [data-worktree-card-identity-indicator][data-window-marker-avatar] {
   display: none;
 }
@@ -1216,7 +1243,9 @@
 /* Authentic workspace status dots: quiet muted slate at rest, Cobalt glow only on active row */
 :root[data-lany-clean-mode='true']
   [data-sidebar-content-shell]
-  [data-worktree-card-surface='true']:not([data-lany-bot-row='true'])
+  [data-worktree-card-surface='true']:not([data-lany-bot-row='true']):not(
+    [data-lany-reminder-card='true']
+  )
   [data-worktree-card-hover-trigger]
   > div:first-child
   > div:first-child::before {
