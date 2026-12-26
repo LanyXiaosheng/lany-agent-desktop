@@ -186,6 +186,12 @@ function Sidebar({
   }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
 
   useEffect(() => {
+    if (cleanMode && !activityInbox && sidebarBody === 'agents') {
+      appStoreActions.setSidebarBody('workspaces')
+    }
+  }, [activityInbox, cleanMode, sidebarBody])
+
+  useEffect(() => {
     if (!showAgentDashboard && agentDashboardDrawerOpen) {
       setAgentDashboardDrawerOpen(false)
     }
@@ -227,12 +233,8 @@ function Sidebar({
     [containerRef, dropOwnerRef, setScoped, sidebarOpen]
   )
 
-  const cleanRemindersFocused = cleanMode && !activityInbox && sidebarBody === 'agents'
   const botsSection =
-    botsShown &&
-    showBotsBySegment &&
-    !cleanRemindersFocused &&
-    (sidebarOpen || MainSidebarBotsSection.isLoaded()) ? (
+    botsShown && showBotsBySegment && (sidebarOpen || MainSidebarBotsSection.isLoaded()) ? (
       <SidebarBotsSplit
         key="bots"
         projectsCollapsed={projectsCollapsed}
@@ -252,19 +254,17 @@ function Sidebar({
     ) : null
   const projectsSection = showProjectsBySegment ? (
     <React.Fragment key="projects">
-      {cleanRemindersFocused ? null : (
-        <SidebarHeader
-          activityInbox={activityInbox}
-          activityBadgeTarget={cleanMode ? undefined : setAgentBadgeTarget}
-          activityTooltipTarget={setAgentBadgeTooltipTarget}
-          onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
-          activityOptionsTarget={setAgentOptionsTarget}
-          activityCountTarget={setActivityCountTarget}
-          collapsible={botsShown}
-          projectsCollapseTarget={setCollapseTarget}
-          projectScoped={projectScoped}
-        />
-      )}
+      <SidebarHeader
+        activityInbox={activityInbox}
+        activityBadgeTarget={setAgentBadgeTarget}
+        activityTooltipTarget={setAgentBadgeTooltipTarget}
+        onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
+        activityOptionsTarget={setAgentOptionsTarget}
+        activityCountTarget={setActivityCountTarget}
+        collapsible={botsShown}
+        projectsCollapseTarget={setCollapseTarget}
+        projectScoped={projectScoped}
+      />
       {!isPairedWebClientWindow() && (
         <>
           <SeveredTerminalDaemonBanner />
@@ -383,10 +383,7 @@ function Sidebar({
                       {/* The inbox lists only what needs you; workspace search stays with Workspaces. */}
                       {activityInbox && sidebarBody === 'agents' ? null : (
                         <>
-                          <SidebarNav
-                            projectScoped={false}
-                            remindersBadgeTarget={cleanMode ? setAgentBadgeTarget : undefined}
-                          />
+                          <SidebarNav projectScoped={false} />
                           {segmentSwitchActive ? <LanySidebarModeSwitch /> : null}
                         </>
                       )}
