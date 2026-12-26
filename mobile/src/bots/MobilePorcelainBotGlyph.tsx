@@ -1,22 +1,19 @@
-import { StyleSheet, View } from 'react-native'
-import Animated from 'react-native-reanimated'
+import { Animated, StyleSheet, View } from 'react-native'
 import Svg, { G, Rect } from 'react-native-svg'
 import type { BotMascotId } from '../../../src/shared/bot-avatar'
 import { useReduceMotion } from '../platform/accessibility/use-reduced-motion'
 import {
-  blinkMotion,
-  bodyMotionForKind,
-  fxFloatMotion,
   PIXEL_THEMES,
   resolveMobileBotLook,
-  sparkMotion,
+  useMobileBotCompanionMotion,
   type BotCharacterKind,
   type PixelTheme
 } from './mobile-porcelain-bot-motion'
 
 /**
- * 20x20 Living Pixel Companion Suite for React Native (matching desktop PorcelainBotGlyph.tsx 1:1).
- * Animations run natively on the UI thread via Reanimated 4 CSS keyframes and respect Reduce Motion.
+ * 20x20 Living Pixel Companion Suite for React Native & mobile-web (matching desktop PorcelainBotGlyph.tsx 1:1).
+ * Native runs on the UI thread via Animated (useNativeDriver: true); mobile-web runs on the browser compositor
+ * via Web Animations API so bots animate smoothly inside Android's WebView and native screens alike.
  */
 export function MobilePorcelainBotGlyph({
   mascotId,
@@ -31,6 +28,7 @@ export function MobilePorcelainBotGlyph({
 }) {
   const reduceMotion = useReduceMotion()
   const { kind, accent, phaseDelayMs } = resolveMobileBotLook(mascotId, seed, color)
+  const motion = useMobileBotCompanionMotion(kind, phaseDelayMs, size, !reduceMotion)
   const pal = PIXEL_THEMES[kind]
   const hasFloatingFx = kind === 'compass' || kind === 'star' || kind === 'prism'
   const hasSparkLayer = kind === 'orbit' || kind === 'layers' || kind === 'shield'
@@ -51,8 +49,9 @@ export function MobilePorcelainBotGlyph({
       {/* Floating ambient FX (music note / sleepy z / water splash) */}
       {hasFloatingFx ? (
         <Animated.View
+          ref={motion.fx.ref}
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, !reduceMotion && fxFloatMotion(kind, phaseDelayMs)]}
+          style={[StyleSheet.absoluteFill, motion.fx.style]}
         >
           <Svg viewBox="0 0 20 20" width={size} height={size}>
             <AmbientFxLayer kind={kind} accent={accent} pal={pal} />
@@ -62,12 +61,9 @@ export function MobilePorcelainBotGlyph({
 
       {/* Main animated character body */}
       <Animated.View
+        ref={motion.body.ref}
         pointerEvents="none"
-        style={[
-          StyleSheet.absoluteFill,
-          styles.bodyPivot,
-          !reduceMotion && bodyMotionForKind(kind, phaseDelayMs)
-        ]}
+        style={[StyleSheet.absoluteFill, motion.body.style]}
       >
         <Svg viewBox="0 0 20 20" width={size} height={size} style={StyleSheet.absoluteFill}>
           <TopAccessories kind={kind} pal={pal} />
@@ -90,8 +86,9 @@ export function MobilePorcelainBotGlyph({
         {/* Natural blinking pixel eyes (y=9..11 sits dead-center on the 0..20 canvas) */}
         {kind !== 'shield' ? (
           <Animated.View
+            ref={motion.blink.ref}
             pointerEvents="none"
-            style={[StyleSheet.absoluteFill, !reduceMotion && blinkMotion(phaseDelayMs)]}
+            style={[StyleSheet.absoluteFill, motion.blink.style]}
           >
             <Svg viewBox="0 0 20 20" width={size} height={size}>
               <BlinkingEyes kind={kind} />
@@ -102,8 +99,9 @@ export function MobilePorcelainBotGlyph({
         {/* Glowing antenna / twin sprout / reflective sunglasses highlight */}
         {hasSparkLayer ? (
           <Animated.View
+            ref={motion.spark.ref}
             pointerEvents="none"
-            style={[StyleSheet.absoluteFill, !reduceMotion && sparkMotion(phaseDelayMs)]}
+            style={[StyleSheet.absoluteFill, motion.spark.style]}
           >
             <Svg viewBox="0 0 20 20" width={size} height={size}>
               <SparkLayer kind={kind} pal={pal} />
@@ -284,8 +282,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'visible'
-  },
-  bodyPivot: {
-    transformOrigin: '50% 75%'
   }
 })

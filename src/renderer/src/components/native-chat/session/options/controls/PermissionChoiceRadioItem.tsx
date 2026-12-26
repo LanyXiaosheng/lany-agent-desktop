@@ -19,12 +19,18 @@ export function PermissionChoiceRadioItem({
   description,
   disabled,
   onSelect,
+  leadingIcon,
+  tone = 'default',
+  showInlineDescription = false,
   children
 }: {
   value: string
   description: string
   disabled?: boolean
   onSelect: () => void
+  leadingIcon?: React.ReactNode
+  tone?: 'default' | 'warning'
+  showInlineDescription?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   const descriptionId = useId()
@@ -35,6 +41,71 @@ export function PermissionChoiceRadioItem({
   // Why: leaving a row moves menu focus to the menu itself; that blur must not close the
   // tooltip, so the pointer can travel onto it. Radix's hover grace area closes it instead.
   const keepOpenOnBlur = useRef(false)
+
+  const itemBody = (
+    <div
+      className={cn(
+        'flex min-w-0 flex-1 items-start gap-2.5',
+        !showInlineDescription && 'items-center',
+        disabled && 'opacity-40'
+      )}
+    >
+      {leadingIcon ? (
+        <span
+          data-lany-permission-icon="true"
+          data-tone={tone}
+          className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg"
+        >
+          {leadingIcon}
+        </span>
+      ) : null}
+      <div className="min-w-0 flex-1">
+        <div className={cn(showInlineDescription && 'text-xs leading-4 font-medium')}>
+          {children}
+        </div>
+        <div
+          ref={inlineRef}
+          aria-hidden
+          className={cn(
+            showInlineDescription
+              ? 'mt-0.5 text-2xs leading-snug font-normal text-muted-foreground'
+              : 'py-0.5 text-xs font-normal text-muted-foreground',
+            !showInlineDescription && !inline && INLINE_ONLY_WHEN_NEEDED
+          )}
+        >
+          {description}
+        </div>
+        <span id={descriptionId} hidden>
+          {description}
+        </span>
+      </div>
+    </div>
+  )
+
+  if (showInlineDescription) {
+    return (
+      <DropdownMenuRadioItem
+        value={value}
+        indicator="check"
+        indicatorPosition="right"
+        data-lany-permission-item="true"
+        data-tone={tone}
+        // Why not `disabled`: menus keep disabled items focusable so keyboard users can read why.
+        aria-disabled={disabled || undefined}
+        onSelect={(event) => {
+          if (disabled) {
+            event.preventDefault()
+            return
+          }
+          onSelect()
+        }}
+        aria-describedby={descriptionId}
+      >
+        {itemBody}
+      </DropdownMenuRadioItem>
+    )
+  }
+
   return (
     <Tooltip
       disableHoverableContent={false}
@@ -50,6 +121,9 @@ export function PermissionChoiceRadioItem({
       <TooltipTrigger asChild>
         <DropdownMenuRadioItem
           value={value}
+          indicator="check"
+          indicatorPosition="right"
+          data-tone={tone}
           // Why not `disabled`: menus keep disabled items focusable so keyboard users can read why.
           aria-disabled={disabled || undefined}
           onSelect={(event) => {
@@ -81,22 +155,7 @@ export function PermissionChoiceRadioItem({
             }
           }}
         >
-          <div className={cn('min-w-0', disabled && 'opacity-40')}>
-            {children}
-            <div
-              ref={inlineRef}
-              aria-hidden
-              className={cn(
-                'py-0.5 text-xs font-normal text-muted-foreground',
-                !inline && INLINE_ONLY_WHEN_NEEDED
-              )}
-            >
-              {description}
-            </div>
-            <span id={descriptionId} hidden>
-              {description}
-            </span>
-          </div>
+          {itemBody}
         </DropdownMenuRadioItem>
       </TooltipTrigger>
       {inline ? null : (

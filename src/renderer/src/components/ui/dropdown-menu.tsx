@@ -14,6 +14,7 @@ import { MENU_SURFACE_CLASS } from './menu-surface'
 import { SECURITY_SURFACE_CLASS } from './security-surface'
 import {
   MENU_ITEM_INDICATOR_CLASS,
+  MENU_ITEM_INDICATOR_RIGHT_CLASS,
   MENU_LABEL_CLASS,
   MENU_SHORTCUT_CLASS,
   MENU_SUB_TRIGGER_CHEVRON_CLASS,
@@ -58,15 +59,11 @@ function DropdownMenu({
   )
 }
 
-function DropdownMenuPortal({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
+function DropdownMenuPortal(props: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
   return <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
 }
 
-function DropdownMenuTrigger({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+function DropdownMenuTrigger(props: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
@@ -214,22 +211,32 @@ function DropdownMenuRadioItem({
   children,
   density,
   indicator = 'dot',
+  indicatorPosition = 'left',
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
   density?: MenuDensity
   indicator?: 'dot' | 'check'
+  indicatorPosition?: 'left' | 'right'
 }) {
-  const rowDensity = useMenuDensity(density)
+  const right = indicatorPosition === 'right'
   return (
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
-      className={cn(menuIndicatorItemVariants({ density: rowDensity }), className)}
+      data-indicator-position={indicatorPosition}
+      className={cn(
+        menuIndicatorItemVariants({ density: useMenuDensity(density) }),
+        right && 'pr-8 pl-2.5',
+        className
+      )}
       {...props}
     >
-      <span className={MENU_ITEM_INDICATOR_CLASS}>
+      <span
+        data-slot="dropdown-menu-radio-indicator"
+        className={right ? MENU_ITEM_INDICATOR_RIGHT_CLASS : MENU_ITEM_INDICATOR_CLASS}
+      >
         <DropdownMenuPrimitive.ItemIndicator>
           {indicator === 'check' ? (
-            <CheckIcon className="size-3.5" />
+            <CheckIcon className="size-3.5 stroke-[2.2]" />
           ) : (
             <CircleIcon className="size-2 fill-current" />
           )}

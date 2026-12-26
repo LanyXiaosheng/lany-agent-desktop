@@ -51,9 +51,9 @@ export function SettingsSearchField({
   const searchHint = query === '' ? searchCombos[0] : undefined
 
   return (
-    <div className="px-2 pt-2 pb-1">
+    <div className="px-2.5 pt-2 pb-1.5">
       <div className="group/settings-search relative">
-        <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground/75" />
         <Input
           ref={searchInputRef}
           autoFocus={searchAutoFocus}
@@ -61,7 +61,7 @@ export function SettingsSearchField({
           onChange={(event) => onQueryChange(event.target.value)}
           onKeyDown={onKeyDown}
           variant="sidebarSearch"
-          className="h-[30px] rounded-lg border-border bg-background pl-7 text-[12.5px] shadow-none md:text-[12.5px]"
+          className="h-[31px] rounded-[8px] border-transparent bg-worktree-sidebar-foreground/[0.048] pl-8 text-[12.5px] shadow-none transition-colors hover:bg-worktree-sidebar-foreground/[0.065] focus-visible:border-border focus-visible:bg-background md:text-[12.5px]"
           inset="default"
           // Both states reserve the same 36px for the clear button or the shortcut chip.
           adornment="clearButton"
@@ -100,12 +100,15 @@ export function SettingsSearchField({
         ) : searchHint ? (
           <span
             aria-hidden
-            className="pointer-events-none absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center group-focus-within/settings-search:hidden"
+            className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 items-center group-focus-within/settings-search:hidden"
           >
             <ShortcutKeyCombo
               keys={searchHint.keys}
               doubleTap={searchHint.doubleTap}
               size="compact"
+              className="inline-flex items-center rounded bg-worktree-sidebar-foreground/[0.06] px-1.5 py-0.5"
+              keyCapClassName="border-0 bg-transparent p-0 min-w-0 text-[10px] font-mono leading-none text-worktree-sidebar-foreground/55 shadow-none"
+              separatorClassName="hidden"
             />
           </span>
         ) : null}

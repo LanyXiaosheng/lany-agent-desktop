@@ -47,6 +47,13 @@ const darkColors = {
   // Your own message: --chat-user-surface and --chat-user-border over --chat-canvas, text in --chat-foreground-strong.
   chatUserSurface: '#262626',
   chatUserBorder: 'rgba(250, 250, 250, 0.06)',
+  // Porcelain Bot Dialogue bubbles (1-on-1 Bot chats & Bot groups), mirroring desktop lany-theme.css.
+  botUserBubbleSurface: 'rgba(96, 165, 250, 0.18)',
+  botUserBubbleBorder: 'rgba(96, 165, 250, 0.24)',
+  botAssistantBubbleSurface: '#1f2229',
+  botAssistantBubbleBorder: 'rgba(255, 255, 255, 0.08)',
+  botDeliveryCardSurface: '#1a1d24',
+  botDeliveryCardBorder: 'rgba(255, 255, 255, 0.10)',
   chatForegroundStrong: '#e3e3e3',
   // --chat-canvas: the chat's one ground, under its header, tabs, transcript and composer.
   chatCanvas: '#151515',
@@ -161,6 +168,12 @@ const lightColors: MobilePalette = {
   skillTokenSurface: 'rgba(59, 130, 246, 0.12)',
   chatUserSurface: '#f5f5f5',
   chatUserBorder: 'rgba(10, 10, 10, 0.07)',
+  botUserBubbleSurface: 'rgba(37, 99, 235, 0.10)',
+  botUserBubbleBorder: 'rgba(37, 99, 235, 0.16)',
+  botAssistantBubbleSurface: '#f4f6fa',
+  botAssistantBubbleBorder: 'rgba(15, 23, 42, 0.065)',
+  botDeliveryCardSurface: '#ffffff',
+  botDeliveryCardBorder: 'rgba(15, 23, 42, 0.10)',
   chatForegroundStrong: '#1e1e1e',
   chatCanvas: '#ffffff',
   chatPanel: '#fafafa',

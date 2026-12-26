@@ -106,7 +106,7 @@ export function PluginCompactCard({
   return (
     <li
       data-plugin-key={entry.pluginKey}
-      className="group/plugin-card @container/plugin-row relative flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border/60 bg-card px-3 py-2.5 transition-colors hover:border-foreground/20 hover:bg-accent/40 has-[[data-plugin-row-name]:focus-visible]:ring-2 has-[[data-plugin-row-name]:focus-visible]:ring-ring"
+      className="group/plugin-card @container/plugin-row relative flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-2 rounded-[12px] border border-border/60 bg-card px-3.5 py-3 transition-[border-color,background-color,box-shadow] duration-150 hover:border-foreground/20 hover:bg-accent/40 has-[[data-plugin-row-name]:focus-visible]:ring-2 has-[[data-plugin-row-name]:focus-visible]:ring-ring"
       onPointerEnter={onIntent}
       onPointerLeave={onIntentEnd}
     >
@@ -121,7 +121,7 @@ export function PluginCompactCard({
       <CompactThumb entry={entry} palettes={palettes} />
       <div className="flex min-w-0 flex-1 basis-28 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-1.5">
-          <h4 className="min-w-0 truncate text-sm font-medium">
+          <h4 className="min-w-0 truncate text-[13.5px] leading-5 font-medium text-foreground">
             <button
               type="button"
               data-plugin-row-name=""
@@ -151,7 +151,7 @@ export function PluginCompactCard({
         </div>
         <p
           data-tone={notice?.tone}
-          className="truncate text-xs text-muted-foreground data-[tone]:whitespace-normal data-[tone]:wrap-anywhere data-[tone=destructive]:text-destructive data-[tone=warning]:text-status-warning-text"
+          className="truncate text-[12px] leading-[17.5px] text-muted-foreground/85 data-[tone]:whitespace-normal data-[tone]:wrap-anywhere data-[tone=destructive]:text-destructive data-[tone=warning]:text-status-warning-text"
         >
           {notice?.text ?? pluginDisplayText(entry.description ?? '', entry.official, t)}
         </p>

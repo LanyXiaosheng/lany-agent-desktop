@@ -36,7 +36,7 @@ import {
   mobileNativeChatRowIsBarOnly,
   type MobileNativeChatMessageProps
 } from './mobile-native-chat-message-props'
-import { stylesSheet } from './mobile-native-chat-message-styles'
+import { stylesSheet, useMobileBotDialogueStyles } from './mobile-native-chat-message-styles'
 import {
   mobileNativeChatGap,
   mobileNativeChatRowParts
@@ -149,9 +149,13 @@ function MobileNativeChatMessageImpl({
     () => openSheet(pressedMessage.current, 'longPress', rewindable ? { rewindable } : undefined),
     [openSheet, rewindable]
   )
-  // Long-press opens the message's actions everywhere; Select text is one of them.
   const onLongPress = openActions
-  const bubbleStyle = [styles.content, isUser && styles.userBubble]
+  const { bubbleStyle, assistantProseStyle } = useMobileBotDialogueStyles(
+    styles,
+    message,
+    drawnProse,
+    Boolean(agentFrom)
+  )
   const renderVisual = useContext(MobileNativeChatVisualContext) ?? undefined
   const growingBlock =
     message.role === 'assistant' && mayStillGrow && activeTurnIsWorking === true
@@ -290,7 +294,9 @@ function MobileNativeChatMessageImpl({
       <View style={[styles.row, isUser && styles.rowUser]} testID={mobileNativeChatRowId(rowId)}>
         <Marks.MobileNativeChatConnectorMarks message={message} tagged={!agentFrom} end={isUser} />
         <Content onLongPress={onLongPress} style={bubbleStyle}>
-          <View style={parts.lead ? (isUser ? styles.leadUser : styles.lead) : undefined}>
+          <View
+            style={[parts.lead && (isUser ? styles.leadUser : styles.lead), assistantProseStyle]}
+          >
             {agentFrom ? (
               <MobileNativeChatAgentMessageCard
                 message={message}

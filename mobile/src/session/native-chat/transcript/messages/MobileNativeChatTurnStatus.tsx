@@ -23,6 +23,7 @@ import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styl
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useNow } from '../../../../hooks/use-now'
 import {
+  BOT_TURN_AVATAR_SLOT,
   chatMetaType,
   chatRowType,
   scaledTranscriptGlyphSize,
@@ -119,8 +120,8 @@ export function MobileNativeChatTurnStatus({
     ) : null
 
   const identity = bot ? (
-    <View style={styles.identity} accessibilityRole="image" accessibilityLabel={bot.name}>
-      <MobileBotAvatar avatar={bot.avatar} size={TRANSCRIPT_GLYPH_SLOT} />
+    <View style={styles.botIdentity} accessibilityRole="image" accessibilityLabel={bot.name}>
+      <MobileBotAvatar avatar={bot.avatar} size={BOT_TURN_AVATAR_SLOT} />
     </View>
   ) : (
     // A settled turn's clock takes the spinner's slot, so the line keeps the tool rows' glyph and text columns.
@@ -230,6 +231,15 @@ const stylesSheet = themedStyleSheet((colors) => ({
     width: TRANSCRIPT_GLYPH_SLOT,
     alignItems: 'center',
     marginRight: TRANSCRIPT_TEXT_INDENT - TRANSCRIPT_GLYPH_SLOT - spacing.xsm
+  },
+  // Bot turns get a crisp 24 pt animated mini-bot with breathing room for ears and floating FX.
+  botIdentity: {
+    width: BOT_TURN_AVATAR_SLOT,
+    height: BOT_TURN_AVATAR_SLOT,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'visible',
+    marginRight: 2
   },
   pressed: {
     opacity: feedback.pressedOpacity

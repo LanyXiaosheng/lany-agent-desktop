@@ -385,8 +385,8 @@ export function NativeChatSessionOptionRows({
     <div
       ref={frame}
       className={cn(
-        // Why clip with a margin: the effort thumb's focus halo reaches 4px past the row.
-        'h-(--option-rows-height) shrink-0 overflow-clip [overflow-clip-margin:4px] transition-[height] duration-150 ease-out motion-reduce:transition-none',
+        // Why clip with a margin: the effort thumb's focus halo and cosmic track glow reach past the row.
+        'h-(--option-rows-height) shrink-0 overflow-clip [overflow-clip-margin:18px] transition-[height] duration-150 ease-out motion-reduce:transition-none',
         layout === 'settings' && rows.length === 0 && 'hidden'
       )}
     >

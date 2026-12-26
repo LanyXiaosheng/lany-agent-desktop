@@ -64,25 +64,27 @@ export function SettingsHeader({
         aria-label={t('settings.breadcrumb.label', 'Settings breadcrumb')}
         className="flex min-w-0 items-center gap-2"
       >
-        <span
-          className={cn(
-            'flex shrink-0 items-center gap-2',
-            (subPageTitle || groupTitle) && '@max-2xl/header:hidden'
-          )}
-        >
-          {/* A top-level page keeps the crumb as its way back to the overview; its own 18px heading names it. */}
-          {onRoot ? (
-            <BreadcrumbButton onClick={onRoot}>{rootLabel}</BreadcrumbButton>
-          ) : (
-            <span
-              aria-current={showPageCrumb ? undefined : 'page'}
-              className="font-medium text-foreground"
-            >
-              {rootLabel}
-            </span>
-          )}
-          {showPageCrumb ? separator : null}
-        </span>
+        {showPageCrumb ? (
+          <span
+            className={cn(
+              'flex shrink-0 items-center gap-2',
+              (subPageTitle || groupTitle) && '@max-2xl/header:hidden'
+            )}
+          >
+            {/* A top-level page keeps the crumb as its way back to the overview; its own 18px heading names it. */}
+            {onRoot ? (
+              <BreadcrumbButton onClick={onRoot}>{rootLabel}</BreadcrumbButton>
+            ) : (
+              <span
+                aria-current={showPageCrumb ? undefined : 'page'}
+                className="font-medium text-muted-foreground"
+              >
+                {rootLabel}
+              </span>
+            )}
+            {separator}
+          </span>
+        ) : null}
         {groupTitle ? (
           <span
             className={cn(
@@ -115,8 +117,14 @@ export function SettingsHeader({
       <div className="ml-auto flex min-w-0 items-center gap-2">{hostPicker}</div>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="ghost-muted" size="icon-sm" onClick={onClose} aria-label={closeLabel}>
-            <X />
+          <Button
+            variant="ghost-muted"
+            size="icon-sm"
+            className="rounded-[8px]"
+            onClick={onClose}
+            aria-label={closeLabel}
+          >
+            <X className="size-4" />
           </Button>
         </TooltipTrigger>
         <TooltipContent>{closeLabel}</TooltipContent>

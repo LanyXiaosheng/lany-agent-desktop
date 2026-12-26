@@ -200,10 +200,10 @@ export function SettingsSidebar({
   ])
   const navItemClassName = (isActive: boolean): string =>
     cn(
-      'relative flex w-full items-center gap-2.5 min-h-8 rounded-lg px-2 py-1 text-left text-[13px] leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring',
+      'relative flex w-full items-center gap-2.5 min-h-[31px] rounded-[8px] px-2 py-1 text-left text-[13px] leading-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring',
       isActive
-        ? 'bg-worktree-sidebar-accent font-medium text-worktree-sidebar-accent-foreground before:absolute before:inset-y-[7px] before:left-0 before:w-[2.5px] before:rounded-full before:bg-(--lany-accent) before:content-[""]'
-        : 'text-worktree-sidebar-foreground/80 hover:bg-worktree-sidebar-accent/70 hover:text-worktree-sidebar-foreground'
+        ? 'bg-worktree-sidebar-accent font-medium text-worktree-sidebar-accent-foreground'
+        : 'text-worktree-sidebar-foreground/80 hover:bg-worktree-sidebar-foreground/[0.045] hover:text-worktree-sidebar-foreground'
     )
   const pageNav = {
     activeSectionId,
@@ -300,7 +300,7 @@ export function SettingsSidebar({
             <SettingsSidebarPageGroups groups={pageGroups} {...pageNav} />
 
             <div className="space-y-1">
-              <p className="px-2 pt-1 pb-0.5 text-[11.5px] font-medium text-worktree-sidebar-foreground/60">
+              <p className="px-2 pt-1.5 pb-0.5 text-[11px] font-medium tracking-[0.01em] text-worktree-sidebar-foreground/50">
                 {t('auto.components.settings.SettingsSidebar.5c9669ff9c', 'Projects')}
               </p>
 
