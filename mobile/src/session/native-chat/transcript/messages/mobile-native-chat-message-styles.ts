@@ -63,11 +63,11 @@ export function useMobileBotDialogueStyles(
   }
 }
 
-export const TEXT_SIZE = 17
-export const CHAT_PROSE_SCALE = 1.25
+export const TEXT_SIZE = 15.5
+export const CHAT_PROSE_SCALE = 1.18
 
 /** Pinch-zoomed type keeps its leading, so zoomed lines never overlap. */
-export function scaledType(size: number, fontScale: number, leading = 6) {
+export function scaledType(size: number, fontScale: number, leading = 7.5) {
   return { fontSize: size * fontScale, lineHeight: (size + leading) * fontScale }
 }
 export const MONO_SIZE = 13
@@ -128,24 +128,44 @@ export const stylesSheet = themedStyleSheet((colors) => ({
   lead: { gap: spacing.md },
   leadUser: { gap: spacing.sm },
   userBubble: {
-    maxWidth: '88%',
+    maxWidth: '86%',
     backgroundColor: colors.chatUserSurface,
     borderWidth: 1,
     borderColor: colors.chatUserBorder,
-    borderRadius: radii.surface,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#0f172a',
+        shadowOpacity: 0.03,
+        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 1 }
+      },
+      default: {}
+    })
   },
-  // Porcelain Prism Bot Dialogue bubbles (scoped to 1-on-1 Bot chats & Bot groups).
+  // Signature Obsidian Ink & Porcelain Bot Dialogue bubbles (1-on-1 Bot chats & Bot groups).
   botUserBubble: {
     maxWidth: '84%',
     backgroundColor: colors.botUserBubbleSurface,
     borderWidth: 1,
     borderColor: colors.botUserBubbleBorder,
     borderRadius: 18,
-    borderBottomRightRadius: 5,
-    paddingHorizontal: 14,
-    paddingVertical: 9
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#0f172a',
+        shadowOpacity: 0.14,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 3 }
+      },
+      android: {
+        elevation: 2
+      },
+      default: {}
+    })
   },
   botAssistantBubble: {
     alignSelf: 'flex-start',
@@ -153,10 +173,18 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     backgroundColor: colors.botAssistantBubbleSurface,
     borderWidth: 1,
     borderColor: colors.botAssistantBubbleBorder,
-    borderRadius: 16,
-    borderTopLeftRadius: 6,
+    borderRadius: 18,
     paddingHorizontal: 14,
-    paddingVertical: 10
+    paddingVertical: 10,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#0f172a',
+        shadowOpacity: 0.03,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 2 }
+      },
+      default: {}
+    })
   },
   botAssistantBubbleGroup: {
     marginLeft: BOT_GROUP_BUBBLE_INDENT,
@@ -167,15 +195,14 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     backgroundColor: colors.botDeliveryCardSurface,
     borderWidth: 1,
     borderColor: colors.botDeliveryCardBorder,
-    borderRadius: 16,
-    borderTopLeftRadius: 6,
+    borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 12,
     ...Platform.select({
       ios: {
         shadowColor: '#0f172a',
-        shadowOpacity: 0.035,
-        shadowRadius: 8,
+        shadowOpacity: 0.04,
+        shadowRadius: 10,
         shadowOffset: { width: 0, height: 2 }
       },
       default: {}

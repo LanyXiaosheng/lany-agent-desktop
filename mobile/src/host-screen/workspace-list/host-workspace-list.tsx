@@ -292,6 +292,7 @@ export function HostWorkspaceList({
       {hasRows && (
         <SectionList
           ref={activeWorktreeScroll.sectionListRef}
+          showsVerticalScrollIndicator={false}
           ListHeaderComponent={listHeader}
           ListFooterComponent={listState ?? undefined}
           sections={folds.sections}

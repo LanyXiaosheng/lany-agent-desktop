@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { radii, spacing, typography } from '../../../../theme/mobile-theme'
+import { spacing, typography } from '../../../../theme/mobile-theme'
 import {
   TRANSCRIPT_GLYPH_SLOT,
   TRANSCRIPT_TEXT_INDENT
@@ -17,10 +17,18 @@ export const mobileNativeChatNoticeStylesSheet = themedStyleSheet((colors) => ({
   card: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
-    borderRadius: radii.surface,
+    borderRadius: 14,
     backgroundColor: colors.chatPanel,
     padding: spacing.md,
     gap: spacing.sm
+  },
+  errorCard: {
+    borderWidth: 1,
+    borderColor: colors.noticeErrorBorder,
+    borderRadius: 14,
+    backgroundColor: colors.noticeErrorSurface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md
   },
   planTitle: {
     color: colors.textPrimary,
