@@ -144,6 +144,7 @@ function MobileNativeChatRows(props: Props): ReactElement {
           data={rows}
           keyExtractor={rowKeys.keyOf}
           renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
           initialNumToRender={16}
           maxToRenderPerBatch={8}
           windowSize={7}

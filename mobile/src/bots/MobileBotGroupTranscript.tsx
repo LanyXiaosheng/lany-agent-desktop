@@ -135,6 +135,7 @@ export function MobileBotGroupTranscript({
               <ScrollView
                 ref={ref}
                 keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
                 style={styles.grow}
                 contentContainerStyle={styles.transcript}
                 onContentSizeChange={tail.pinToTailAfterContentResize}

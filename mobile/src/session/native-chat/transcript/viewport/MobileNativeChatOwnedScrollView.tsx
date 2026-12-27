@@ -80,7 +80,7 @@ export function MobileNativeChatOwnedScrollView({
     }
   })
   return (
-    <ScrollView {...props} ref={attach}>
+    <ScrollView showsVerticalScrollIndicator={false} {...props} ref={attach}>
       <RootAddress.Provider value={value}>{children}</RootAddress.Provider>
     </ScrollView>
   )

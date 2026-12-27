@@ -1,3 +1,4 @@
+import { Platform } from 'react-native'
 import { feedback, radii, spacing, typography, type MobilePalette } from '../../theme/mobile-theme'
 import { themedStyleSheet } from '../../theme/themed-styles'
 
@@ -72,7 +73,19 @@ export const composerInputStylesSheet = themedStyleSheet((colors) => ({
     borderColor: colors.composerBorder,
     backgroundColor: colors.composerSurface,
     padding: spacing.md,
-    borderRadius: radii.floating
+    borderRadius: radii.floating,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#0f172a',
+        shadowOpacity: 0.055,
+        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 4 }
+      },
+      android: {
+        elevation: 2
+      },
+      default: {}
+    })
   },
   // A one-line composer: the chat's idle pill, its round controls inside at the pill's inset.
   pillBox: {
@@ -84,7 +97,19 @@ export const composerInputStylesSheet = themedStyleSheet((colors) => ({
     padding: COMPOSER_PILL_INSET,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: COMPOSER_PILL_INSET
+    gap: COMPOSER_PILL_INSET,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#0f172a',
+        shadowOpacity: 0.055,
+        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 4 }
+      },
+      android: {
+        elevation: 2
+      },
+      default: {}
+    })
   },
   // The pill's own field draws nothing; its text starts where the chat pill's placeholder does.
   pillField: {

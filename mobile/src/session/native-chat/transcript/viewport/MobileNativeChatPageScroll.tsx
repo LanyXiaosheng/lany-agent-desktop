@@ -18,6 +18,7 @@ export function MobileNativeChatPageScroll({
   return (
     <ScrollView
       ref={ref}
+      showsVerticalScrollIndicator={false}
       {...props}
       style={pageScroll.endAnchored}
       contentContainerStyle={pageScroll.content}
@@ -28,12 +29,13 @@ export function MobileNativeChatPageScroll({
 }
 
 // RN Web passes it through to CSS; ViewStyle doesn't name it.
-type EndAnchored = ViewStyle & { overflowAnchor: 'none' }
+type EndAnchored = ViewStyle & { overflowAnchor: 'none'; scrollbarWidth: 'none' }
 
 const pageScrollSheet = themedStyleSheet((colors) => {
   const endAnchored: EndAnchored = {
     flexDirection: 'column-reverse',
     overflowAnchor: 'none',
+    scrollbarWidth: 'none',
     // Opaque scroller layer: some Android GPUs draw its transparent pixels black during selection (#36553).
     backgroundColor: colors.chatCanvas
   }

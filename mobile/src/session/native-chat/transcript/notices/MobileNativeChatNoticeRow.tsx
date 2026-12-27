@@ -62,6 +62,8 @@ function toneColor(colors: MobilePalette, tone: NativeChatNoticeTone): string {
   return { warning: colors.statusAmber, error: colors.statusRed, notice: colors.textMuted }[tone]
 }
 
+const TONE_ICONS = { warning: AlertTriangle, error: AlertCircle, notice: Info }
+
 // Render system notices separately so they cannot read as the agent’s own prose.
 export function MobileNativeChatNoticeRow({
   blocks,
@@ -384,15 +386,14 @@ export function MobileNativeChatNoticeRow({
       if (!look.tone) {
         return content
       }
-      const Icon = signedIn
-        ? CircleCheck
-        : look.tone === 'warning'
-          ? AlertTriangle
-          : look.tone === 'error'
-            ? AlertCircle
-            : Info
+      const Icon = signedIn ? CircleCheck : TONE_ICONS[look.tone]
+      const rowStyle = muted
+        ? styles.toneCard
+        : look.tone === 'error'
+          ? [styles.errorCard, styles.toneCard]
+          : [styles.card, styles.toneCard, styles.toneFill]
       return (
-        <View style={muted ? styles.toneCard : [styles.card, styles.toneCard, styles.toneFill]}>
+        <View style={rowStyle}>
           <MobileNativeChatToneIcon
             icon={Icon}
             color={toneColor(colors, muted ? 'notice' : look.tone)}
