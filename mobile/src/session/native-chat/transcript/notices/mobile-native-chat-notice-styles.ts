@@ -64,3 +64,16 @@ export const mobileNativeChatNoticeStylesSheet = themedStyleSheet((colors) => ({
     marginTop: spacing.xs
   }
 }))
+
+export function noticeToneCardStyle(
+  styles: ReturnType<typeof mobileNativeChatNoticeStylesSheet.resolve>,
+  tone: 'warning' | 'error' | 'notice',
+  muted: boolean
+) {
+  if (muted) {
+    return styles.toneCard
+  }
+  return tone === 'error'
+    ? [styles.errorCard, styles.toneCard]
+    : [styles.card, styles.toneCard, styles.toneFill]
+}

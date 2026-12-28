@@ -1,0 +1,30 @@
+/* ============================================================================
+ * Lany Agent — Prism Suite Pre-Load Fallback Tokens
+ *
+ * When a Prism Suite theme is active, the genuine Orca Prism Suite v1.7.1 +
+ * Obsidian Prism WebGL2 runtime (`./prism-suite/engine.js` & `orca-prism.css`)
+ * mounts into `html[data-orca-prism="on"]`. This lightweight sheet only keeps
+ * the document surface & text variables synchronized during the first-paint
+ * frame before `orca-prism.css` finishes injecting, and yields completely once
+ * `[data-orca-prism="on"]` or `[data-app-theme]` is active.
+ * ============================================================================ */
+
+.dark[data-lany-prism-suite][data-lany-prism-suite-mode='dark']:not([data-orca-prism='on']):not(
+    [data-app-theme]
+  ),
+.light[data-lany-prism-suite][data-lany-prism-suite-mode='light']:not([data-orca-prism='on']):not(
+    [data-app-theme]
+  ) {
+  --background: var(--op-bg-1);
+  --editor-surface: var(--op-bg-1);
+  --app-canvas: var(--op-bg-1);
+  --shell-frame: var(--op-bg-0);
+  --foreground: var(--op-text);
+  --sidebar: var(--op-bg-0);
+  --worktree-sidebar: var(--op-bg-0);
+  --card: var(--op-panel);
+  --popover: var(--op-popover);
+  --border: var(--op-hairline);
+  --primary: var(--op-accent);
+  --ring: var(--op-accent-glow);
+}

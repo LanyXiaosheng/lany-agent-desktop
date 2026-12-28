@@ -88,12 +88,27 @@
   box-shadow: none;
 }
 
-/* Inside the Obsidian Ink bot dialogue user bubble: luminous ice-sky highlight, zero border box */
-[data-lany-bot-dialogue]
+/* Inside the Obsidian Ink bot dialogue user bubble: luminous ice-sky highlight only on dark bubbles */
+:root:not([data-orca-prism='on'])
+  [data-lany-bot-dialogue]
+  [data-lany-user-bubble='true']
+  :is([data-lany-mention], [data-lany-slash-command], .lany-chat-keyword),
+.dark
+  [data-lany-bot-dialogue]
   [data-lany-user-bubble='true']
   :is([data-lany-mention], [data-lany-slash-command], .lany-chat-keyword) {
   color: #93c5fd;
   background-color: rgb(147 197 253 / 0.15);
+  box-shadow: none;
+}
+
+/* Light Prism user bubbles use light porcelain-tinted surfaces, so keywords keep high-contrast accent ink */
+:root[data-orca-prism='on'][data-ag-cs-theme='light']
+  [data-lany-user-bubble='true']
+  :is([data-lany-mention], [data-lany-slash-command], .lany-chat-keyword) {
+  color: var(--op-accent, var(--lany-cobalt, #1d4ed8));
+  background-color: color-mix(in srgb, var(--op-accent, #2563eb) 13%, transparent);
+  font-weight: 600;
   box-shadow: none;
 }
 

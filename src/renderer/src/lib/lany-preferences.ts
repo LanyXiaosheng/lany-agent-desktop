@@ -1,7 +1,21 @@
 import { useSyncExternalStore } from 'react'
+import type { LanyPrismSurface, LanyThemePreset } from './lany-prism-presets'
+import {
+  applyLanyPrismSuiteToDocument,
+  findLanyPrismSuiteTheme,
+  parseLanyPrismSuiteTheme,
+  resolveLanyPrismSuiteSubtheme,
+  type LanyPrismSuiteThemeId
+} from './lany-prism-suite-themes'
+import { subscribeLanyPrismEffects } from './lany-prism-effects'
+import { syncLanyPrismEngine } from './lany-prism-engine-bridge'
 
-export type LanyThemePreset = 'cobalt' | 'iris' | 'borealis' | 'amber' | 'mono' | 'acid'
-export type LanyPrismSurface = 'minimal' | 'crystal' | 'alabaster' | 'obsidian' | 'charcoal'
+export {
+  LANY_PRISM_ACCENTS,
+  LANY_PRISM_SURFACES,
+  type LanyPrismSurface,
+  type LanyThemePreset
+} from './lany-prism-presets'
 export type LanySidebarSegment = 'all' | 'bots' | 'projects'
 export type LanyBotDensity = 'standard' | 'compact'
 
@@ -14,72 +28,19 @@ export type LanyPreferencesSnapshot = {
   cleanMode: boolean
   /** Obsidian Prism optics: faceted glass, lit rim, horizon glow and focus halo (lany-optics.css). */
   prismOptics: boolean
+  /** Optional Orca Prism Suite smoked-obsidian theme (null keeps the existing base surface). */
+  prismSuiteTheme: LanyPrismSuiteThemeId | null
+  /** Optional subtheme ID for flagship Orca Prism Suite packs. */
+  prismSuiteSubtheme: string | null
 }
-
-export const LANY_PRISM_ACCENTS: readonly {
-  id: Exclude<LanyThemePreset, 'acid'>
-  title: string
-  swatch: string
-}[] = [
-  { id: 'cobalt', title: '钴蓝', swatch: '#2563eb' },
-  { id: 'iris', title: '鸢尾', swatch: '#6366f1' },
-  { id: 'borealis', title: '极光', swatch: '#0ea5e9' },
-  { id: 'amber', title: '琥珀', swatch: '#d97706' },
-  { id: 'mono', title: '单色', swatch: '#3f3f46' }
-]
-
-export const LANY_PRISM_SURFACES: readonly {
-  id: Exclude<LanyPrismSurface, 'minimal'>
-  mode: 'light' | 'dark'
-  title: string
-  subtitle: string
-  sidebarBg: string
-  canvasBg: string
-  glowColor: string
-}[] = [
-  {
-    id: 'crystal',
-    mode: 'light',
-    title: 'Daylight Crystal',
-    subtitle: '日光水晶 · 冷白棱镜',
-    sidebarBg: '#f3f6fb',
-    canvasBg: '#ffffff',
-    glowColor: 'rgba(96, 165, 250, 0.42)'
-  },
-  {
-    id: 'alabaster',
-    mode: 'light',
-    title: 'Warm Alabaster',
-    subtitle: '温润雪花石 · 暖纸面',
-    sidebarBg: '#f4f1ea',
-    canvasBg: '#fcfbf9',
-    glowColor: 'rgba(251, 191, 36, 0.36)'
-  },
-  {
-    id: 'obsidian',
-    mode: 'dark',
-    title: 'Obsidian Dark',
-    subtitle: '熏黑曜石 · 深邃极光',
-    sidebarBg: '#0f131b',
-    canvasBg: '#0b0e14',
-    glowColor: 'rgba(59, 130, 246, 0.48)'
-  },
-  {
-    id: 'charcoal',
-    mode: 'dark',
-    title: 'Warm Charcoal',
-    subtitle: '暖炭石墨 · 护眼低蓝光',
-    sidebarBg: '#161619',
-    canvasBg: '#111113',
-    glowColor: 'rgba(245, 158, 11, 0.34)'
-  }
-]
 
 const THEME_PRESET_KEY = 'lany.ui.themePreset'
 const PRISM_SURFACE_KEY = 'lany.ui.prismSurface'
 const SIDEBAR_SEGMENT_KEY = 'lany.ui.sidebarSegment'
 const BOT_DENSITY_KEY = 'lany.ui.botDensity'
 const PRISM_OPTICS_KEY = 'lany.ui.prismOptics'
+const PRISM_SUITE_THEME_KEY = 'lany.ui.prismSuiteTheme'
+const PRISM_SUITE_SUBTHEME_KEY = 'lany.ui.prismSuiteSubtheme'
 const CLEAN_MODE_MIGRATED_KEY = 'lany.ui.cleanModeMigrated.v1'
 const V6_LAYOUT_MIGRATED_KEY = 'lany.ui.v6LayoutMigrated.v1'
 
@@ -93,10 +54,14 @@ function readStorage(key: string): string | null {
   }
 }
 
-function writeStorage(key: string, value: string): void {
+function writeStorage(key: string, value: string | null): void {
   try {
     if (typeof window !== 'undefined') {
-      window.localStorage.setItem(key, value)
+      if (value === null) {
+        window.localStorage.removeItem(key)
+      } else {
+        window.localStorage.setItem(key, value)
+      }
     }
   } catch {
     // Ignore storage quota or sandbox errors in tests.
@@ -155,7 +120,9 @@ let cachedSnapshot: LanyPreferencesSnapshot = {
   sidebarSegment: parseSidebarSegment(readStorage(SIDEBAR_SEGMENT_KEY)),
   botDensity: parseBotDensity(readStorage(BOT_DENSITY_KEY)),
   cleanMode: true,
-  prismOptics: parsePrismOptics(readStorage(PRISM_OPTICS_KEY))
+  prismOptics: parsePrismOptics(readStorage(PRISM_OPTICS_KEY)),
+  prismSuiteTheme: parseLanyPrismSuiteTheme(readStorage(PRISM_SUITE_THEME_KEY)),
+  prismSuiteSubtheme: readStorage(PRISM_SUITE_SUBTHEME_KEY)
 }
 
 function emitChange(): void {
@@ -175,12 +142,19 @@ export function applyLanyPreferencesToDocument(
   root.dataset.lanyPrismSurface = snapshot.prismSurface
   root.dataset.lanyBotDensity = snapshot.botDensity
   root.dataset.lanyCleanMode = snapshot.cleanMode ? 'true' : 'false'
-  if (snapshot.prismOptics && snapshot.prismSurface !== 'minimal') {
+  const suiteActive = snapshot.prismSuiteTheme !== null
+  if (suiteActive || (snapshot.prismOptics && snapshot.prismSurface !== 'minimal')) {
     root.dataset.lanyOptics = 'prism'
   } else {
     delete root.dataset.lanyOptics
   }
+  applyLanyPrismSuiteToDocument(snapshot.prismSuiteTheme, snapshot.prismSuiteSubtheme)
+  syncLanyPrismEngine(snapshot.prismSuiteTheme, snapshot.prismSuiteSubtheme)
 }
+
+subscribeLanyPrismEffects(() => {
+  syncLanyPrismEngine(cachedSnapshot.prismSuiteTheme, cachedSnapshot.prismSuiteSubtheme)
+})
 
 export function getLanyPreferencesSnapshot(): LanyPreferencesSnapshot {
   return cachedSnapshot
@@ -198,14 +172,64 @@ export function setLanyThemePreset(themePreset: LanyThemePreset): void {
 
 export function setLanyPrismSurface(prismSurface: LanyPrismSurface): void {
   const nextOptics = prismSurface !== 'minimal'
-  if (cachedSnapshot.prismSurface === prismSurface && cachedSnapshot.prismOptics === nextOptics) {
+  if (
+    cachedSnapshot.prismSurface === prismSurface &&
+    cachedSnapshot.prismOptics === nextOptics &&
+    cachedSnapshot.prismSuiteTheme === null
+  ) {
     return
   }
-  cachedSnapshot = { ...cachedSnapshot, prismSurface, prismOptics: nextOptics }
+  cachedSnapshot = {
+    ...cachedSnapshot,
+    prismSurface,
+    prismOptics: nextOptics,
+    prismSuiteTheme: null,
+    prismSuiteSubtheme: null
+  }
   writeStorage(PRISM_SURFACE_KEY, prismSurface)
   writeStorage(PRISM_OPTICS_KEY, nextOptics ? '1' : '0')
+  writeStorage(PRISM_SUITE_THEME_KEY, null)
+  writeStorage(PRISM_SUITE_SUBTHEME_KEY, null)
   applyLanyPreferencesToDocument(cachedSnapshot)
   emitChange()
+}
+
+export function setLanyPrismSuiteTheme(
+  prismSuiteTheme: LanyPrismSuiteThemeId | null,
+  prismSuiteSubtheme?: string | null
+): void {
+  const themeDef = findLanyPrismSuiteTheme(prismSuiteTheme)
+  const resolvedSub = themeDef
+    ? (resolveLanyPrismSuiteSubtheme(themeDef, prismSuiteSubtheme ?? null)?.id ?? null)
+    : null
+  const nextOptics = prismSuiteTheme ? true : cachedSnapshot.prismOptics
+  if (
+    cachedSnapshot.prismSuiteTheme === prismSuiteTheme &&
+    cachedSnapshot.prismSuiteSubtheme === resolvedSub &&
+    cachedSnapshot.prismOptics === nextOptics
+  ) {
+    return
+  }
+  cachedSnapshot = {
+    ...cachedSnapshot,
+    prismSuiteTheme,
+    prismSuiteSubtheme: resolvedSub,
+    prismOptics: nextOptics
+  }
+  writeStorage(PRISM_SUITE_THEME_KEY, prismSuiteTheme)
+  writeStorage(PRISM_SUITE_SUBTHEME_KEY, resolvedSub)
+  if (prismSuiteTheme) {
+    writeStorage(PRISM_OPTICS_KEY, '1')
+  }
+  applyLanyPreferencesToDocument(cachedSnapshot)
+  emitChange()
+}
+
+export function setLanyPrismSuiteSubtheme(subthemeId: string): void {
+  if (!cachedSnapshot.prismSuiteTheme) {
+    return
+  }
+  setLanyPrismSuiteTheme(cachedSnapshot.prismSuiteTheme, subthemeId)
 }
 
 export function setLanySidebarSegment(sidebarSegment: LanySidebarSegment): void {
@@ -236,12 +260,28 @@ export function setLanyPrismOptics(prismOptics: boolean): void {
     prismOptics && cachedSnapshot.prismSurface === 'minimal'
       ? 'crystal'
       : cachedSnapshot.prismSurface
-  if (cachedSnapshot.prismOptics === prismOptics && cachedSnapshot.prismSurface === nextSurface) {
+  const nextSuite = prismOptics ? cachedSnapshot.prismSuiteTheme : null
+  const nextSub = prismOptics ? cachedSnapshot.prismSuiteSubtheme : null
+  if (
+    cachedSnapshot.prismOptics === prismOptics &&
+    cachedSnapshot.prismSurface === nextSurface &&
+    cachedSnapshot.prismSuiteTheme === nextSuite
+  ) {
     return
   }
-  cachedSnapshot = { ...cachedSnapshot, prismOptics, prismSurface: nextSurface }
+  cachedSnapshot = {
+    ...cachedSnapshot,
+    prismOptics,
+    prismSurface: nextSurface,
+    prismSuiteTheme: nextSuite,
+    prismSuiteSubtheme: nextSub
+  }
   writeStorage(PRISM_OPTICS_KEY, prismOptics ? '1' : '0')
   writeStorage(PRISM_SURFACE_KEY, nextSurface)
+  if (!prismOptics) {
+    writeStorage(PRISM_SUITE_THEME_KEY, null)
+    writeStorage(PRISM_SUITE_SUBTHEME_KEY, null)
+  }
   applyLanyPreferencesToDocument(cachedSnapshot)
   emitChange()
 }
