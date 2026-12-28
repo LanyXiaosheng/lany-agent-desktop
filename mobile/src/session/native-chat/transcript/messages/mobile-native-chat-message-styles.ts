@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { Platform, StyleSheet, type ViewStyle } from 'react-native'
+import { StyleSheet, type ViewStyle } from 'react-native'
 import * as Chat from '../../../../../../src/shared/native-chat/native-chat-types'
 import {
   MobileNativeChatBotIdentityContext,
@@ -135,15 +135,10 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#0f172a',
-        shadowOpacity: 0.03,
-        shadowRadius: 6,
-        shadowOffset: { width: 0, height: 1 }
-      },
-      default: {}
-    })
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 1 }
   },
   // Signature Obsidian Ink & Porcelain Bot Dialogue bubbles (1-on-1 Bot chats & Bot groups).
   botUserBubble: {
@@ -154,18 +149,11 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     borderRadius: 18,
     paddingHorizontal: 15,
     paddingVertical: 10,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#0f172a',
-        shadowOpacity: 0.14,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 3 }
-      },
-      android: {
-        elevation: 2
-      },
-      default: {}
-    })
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2
   },
   botAssistantBubble: {
     alignSelf: 'flex-start',
@@ -176,15 +164,10 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#0f172a',
-        shadowOpacity: 0.03,
-        shadowRadius: 8,
-        shadowOffset: { width: 0, height: 2 }
-      },
-      default: {}
-    })
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.03,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 }
   },
   botAssistantBubbleGroup: {
     marginLeft: BOT_GROUP_BUBBLE_INDENT,
@@ -198,15 +181,10 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#0f172a',
-        shadowOpacity: 0.04,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 2 }
-      },
-      default: {}
-    })
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 }
   },
   botDeliveryCardGroup: {
     marginLeft: BOT_GROUP_BUBBLE_INDENT

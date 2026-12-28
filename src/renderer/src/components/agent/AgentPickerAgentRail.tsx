@@ -166,10 +166,10 @@ export function AgentPickerAgentRail({
         {searchRef ? (
           <div
             ref={searchRef}
-            className="shrink-0 [&_[data-cmdk-input-wrapper]]:border-b-0 [&_[data-cmdk-input-wrapper]]:bg-transparent [&_[data-cmdk-input-wrapper]]:px-3"
+            className="shrink-0 border-b border-border/50 [&_[data-cmdk-input-wrapper]]:border-b-0 [&_[data-cmdk-input-wrapper]]:bg-transparent [&_[data-cmdk-input-wrapper]]:px-3"
           />
         ) : null}
-        <div className="shrink-0 border-b border-border px-2.5 pb-2 pt-0.5">
+        <div className="shrink-0 border-b border-border/60 bg-muted/30 px-2.5 py-1.5">
           <AgentPickerAgentList {...rail} variant={variant} />
         </div>
         <div

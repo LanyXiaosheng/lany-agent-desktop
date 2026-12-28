@@ -137,6 +137,85 @@
 | **Windows x64**         | `lany-agent-windows-setup.exe`                               |
 | **Android**             | `lany-agent-android.apk`（直接侧载安装，应用内自动检查更新） |
 
+### macOS 安装说明（v1.0.12）
+
+当前 v1.0.12 的 macOS 构建未经过 Apple 公证，从 GitHub 下载后 Gatekeeper 可能提示「已损坏，无法打开」。按以下步骤操作即可打开：
+
+1. 打开下载好的 `lany-agent-macos-arm64.dmg`，把 `Lany Agent` 拖进「应用程序」。
+2. 打开「终端」，执行：
+
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/Lany Agent.app"
+   ```
+
+3. 再打开「应用程序」里的 Lany Agent，或直接执行：
+
+   ```bash
+   open "/Applications/Lany Agent.app"
+   ```
+
+4. 如果清完隔离属性后仍提示「已损坏」，再补一条本地临时签名：
+
+   ```bash
+   codesign --force --deep --sign - "/Applications/Lany Agent.app"
+   xattr -dr com.apple.quarantine "/Applications/Lany Agent.app"
+   open "/Applications/Lany Agent.app"
+   ```
+
+### 通过 Cloudflare Tunnel 让手机远程连接（可选）
+
+手机默认通过局域网直连桌面端。若想在外网也能连，可以用 Cloudflare Tunnel 把本机运行时的 WebSocket 端口暴露成一个 HTTPS 域名（下面用 `lany.example.com` 占位，换成你自己的域名，不要把真实域名写进仓库）。
+
+**前置条件**：已安装 `cloudflared`、拥有一个托管在 Cloudflare 的域名，并且桌面端是以安装版 `/Applications/Lany Agent.app` 运行（不要用 `pnpm dev`，开发版会固定在另一个端口）。
+
+1. **确认安装版实际监听的端口**。安装版默认用 `6768`；如果该端口已被其他应用占用（例如同时跑着 Orca），Lany 会回退到 `6770` 并持久化：
+
+   ```bash
+   lsof -nP -iTCP -sTCP:LISTEN | grep -i "Lany Agent"
+   cat "$HOME/Library/Application Support/lany/mobile-ws-fallback-port.json" 2>/dev/null
+   ```
+
+2. **创建隧道并绑定域名**（只需一次）：
+
+   ```bash
+   cloudflared tunnel login
+   cloudflared tunnel create lany-agent
+   cloudflared tunnel route dns lany-agent lany.example.com
+   ```
+
+3. **配置隧道入口指向本机端口**。在 Cloudflare Zero Trust 控制台的隧道 Public Hostname 里把 `lany.example.com` 指向 `http://127.0.0.1:<上一步查到的端口>`；如果用本地配置文件，Ingress 同样写：
+
+   ```yaml
+   ingress:
+     - hostname: lany.example.com
+       service: http://127.0.0.1:6770
+     - service: http_status:404
+   ```
+
+4. **让 cloudflared 常驻**（macOS 可用 LaunchAgent，运行 `cloudflared tunnel run --token <token>`；远程管理的隧道以控制台配置为准，本地 `--url` 会被忽略）。
+
+5. **验证公网确实打到安装版**：
+
+   ```bash
+   curl -sS -o /dev/null -w "%{http_code}\n" https://lany.example.com/
+   curl -sS https://lany.example.com/ | shasum
+   curl -sS http://127.0.0.1:<端口>/ | shasum
+   ```
+
+   返回 `200` 且两个哈希一致即正确；若 `502`，说明安装版没在运行或端口不一致。
+
+6. **生成走隧道的配对码**：
+
+   ```bash
+   lany pair --mobile --address https://lany.example.com
+   ```
+
+   终端会打印二维码和 `lany://pair?code=...` 链接，用 Lany Agent Mobile 的「Pair」扫码即可；配对码里的 endpoint 会是 `wss://lany.example.com`，不依赖中继。也可以在桌面端 Settings → Mobile 的「自定义地址」里填入同一个 `https://` 地址，之后在界面里生成的码也会走隧道。
+
+7. **清理与撤销**：配对码等同于密码，扫完删掉二维码图片或临时文件；不再需要某台设备时执行 `lany pair revoke <deviceId>`（`lany pair devices` 查看 ID）。
+
+**注意**：隧道固定指向上面查到的端口，因此安装版需要保持运行；退出安装版后公网地址会返回 `502`。`lany pair --mobile --address` 生成的配对码在重启后失效，重启后重新执行一次即可。
+
 ### 本地源码运行
 
 > 环境要求：Node.js `24+` · `pnpm@12.18.0`

@@ -37,7 +37,10 @@ import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inlin
 import type { MobilePalette } from '../../../../theme/mobile-theme'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useThemedStyles } from '../../../../theme/themed-styles'
-import { mobileNativeChatNoticeStylesSheet } from './mobile-native-chat-notice-styles'
+import {
+  mobileNativeChatNoticeStylesSheet,
+  noticeToneCardStyle
+} from './mobile-native-chat-notice-styles'
 import { MobileNativeChatToneIcon } from './MobileNativeChatToneIcon'
 import { nativeChatNoticeCopy } from './native-chat-notice-copy'
 import { MobileNativeChatHostStatusRow } from './MobileNativeChatHostStatusRow'
@@ -387,13 +390,8 @@ export function MobileNativeChatNoticeRow({
         return content
       }
       const Icon = signedIn ? CircleCheck : TONE_ICONS[look.tone]
-      const rowStyle = muted
-        ? styles.toneCard
-        : look.tone === 'error'
-          ? [styles.errorCard, styles.toneCard]
-          : [styles.card, styles.toneCard, styles.toneFill]
       return (
-        <View style={rowStyle}>
+        <View style={noticeToneCardStyle(styles, look.tone, muted)}>
           <MobileNativeChatToneIcon
             icon={Icon}
             color={toneColor(colors, muted ? 'notice' : look.tone)}

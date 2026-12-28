@@ -1,0 +1,78 @@
+Orca Prism Suite
+Copyright (C) 2026 Orca Prism Suite Contributors
+
+This project is licensed under the GNU General Public License v3.0 (GPL-3.0).
+See LICENSE and vendor/obsidian-prism/LICENSE for full license text.
+
+================================================================================
+Upstream Attribution: RMvdesi/obsidian-prism (GPL-3.0-only)
+================================================================================
+
+The optical, WebGL2 ripple/aurora, 300Hz prism rim, smooth caret, stream
+choreography, spring motion, and dual pixel mascot engines located in
+`vendor/obsidian-prism/` are derived from:
+
+  Obsidian Prism — https://github.com/RMvdesi/obsidian-prism
+  Copyright (C) 2026 RMvdesi
+  License: GNU General Public License v3.0 (GPL-3.0-only)
+
+See `vendor/obsidian-prism/THIRD_PARTY_NOTICES.md` for all upstream MIT
+attributions preserved from Obsidian Prism, including:
+  - 0DNANCY/agy-claude-style (MIT)
+  - wp3171216237/dsh-TUI (MIT)
+  - Nwflower/dsh-claude-style
+
+Modifications made to vendored files in `vendor/obsidian-prism/` (2026-12-08):
+  - `smooth-caret.js`: Added optional `editorSelector` parameter (defaulting to
+    the original selector) so Orca's `.native-chat-composer-card` Lexical /
+    contenteditable editors can be targeted without mutating host DOM testids.
+  - `prism-rim-canvas.js`: Extended the composer rim update check to recognize
+    Orca's `.native-chat-composer-card` class alongside `.surface-composer-card`
+    so mascot rim-light reflections synchronize with Orca's composer border.
+  - `vial-core.js`: Vendored from Obsidian Prism `native-plugin/vial-core.js`
+    and exported `formatTickTokens` on the UMD module object for unit verification.
+  - `effort-visuals.js`: Extracted the pure starfield particle math, color/gradient
+    resolvers, braking motion physics, and Claude pixel-matrix dither renderer
+    from Obsidian Prism `native-plugin/vendor/effort-slider/upstream-client.js`
+    (absorbing `LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider`, MIT) into
+    a zero-side-effect UMD module (`__agEffortVisuals`).
+  - `src/orca-context-vial.js` & `src/orca-prism.css`: Adapted layout and frosted
+    popover/vial styling inspired by Obsidian Prism `native-plugin/pulse-vial-bridge.js`
+    for Orca's native Radix popover and real `window.api.rateLimits` IPC.
+  - `usage-forecast.js`: Ported `quotaForecast`, `quotaGroupKind`, `quotaRemaining`,
+    duration formatting, and multi-provider `pickCriticalWindow` from Obsidian Prism
+    `native-plugin/usage-core.js` into a standalone UMD helper (`__ORCA_PRISM_USAGE_FORECAST__`)
+    supporting Orca's live `window.api.rateLimits.get()` fields.
+  - `src/orca-usage-panel.js` & `src/orca-prism.css`: Adapted quota bar, pace badge,
+    segmented tab, and docked HUD aesthetics inspired by Obsidian Prism `style.css`
+    (`.ag-cs-quota-*`, `.ag-cs-qbar-*`, `.ag-cs-home-tabs`) for Orca's status bar,
+    Usage Roster dropdown, submenus, tooltips, and dialogs without React DOM mutation.
+
+Modifications made to vendored files in `vendor/obsidian-prism/` (2026-12-09):
+  - `dual-mascot-rig.js`: Added instance-scoped `paletteOverrides` and `habitat`
+    (`'auto'` / `'off'` / mode) options and `setState()` support for multi-theme
+    L1 mascot customization without mutating module `PALETTES`; added `options.win`
+    injection, `data-stacked` DOM attribute syncing, horizontal drop-stacking parity
+    (`allowGroundOverlap` wider snap thresholds in `trySnapOntoTower`), window-level
+    capture-phase pointer fallback (`bindWinPtr`/`unbindWinPtr` with `WeakSet`
+    deduplication), and safe `hasPointerCapture`/`releasePointerCapture` guards for
+    universal multi-theme L1 mascot drag-and-stack.
+  - `effort-visuals.js`: Updated `KNOB_RADIUS` (15), `CLAUDE_CELL` (30/6), and
+    per-star `size`/`halo` attributes in `buildStarfield`; added optional `customStops`
+    theme color override parameter to `fillColorFor`, `fillBackgroundFor`, and
+    `valueColorFor` while preserving default behavior.
+  - `prism-rim-canvas.js`: Added optional `getCustomRimStops()` callback and
+    `refreshTheme()` for multi-theme 300Hz rim spectra.
+  - `ripple-core.js`: Added optional `customSpectrum` (4 RGB stops) and
+    `customHorizon` (4 RGB stops) overrides for multi-theme WebGL2 and Canvas 2D
+    rendering while preserving full backward compatibility.
+  - `vial-core.js`: Added optional `crimson` accent tone and `empty` (0% glass-only)
+    state for dual horizontal quota vials; added optional `customStops` (4 RGB/hex
+    stops) via `u_useCustom`/`u_c0..u_c3` uniforms and 2D fallback plus `setState()`
+    while preserving warning states.
+
+Non-Affiliation Notice:
+Orca Prism Suite is an independent open-source project and is not affiliated
+with or endorsed by Stably AI / Orca or Google LLC. It injects styles and
+runtime effects strictly over local CDP without modifying macOS `Orca.app`
+(`/Applications/Orca.app`) or Windows `Orca.exe`.

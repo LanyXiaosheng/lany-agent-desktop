@@ -84,7 +84,7 @@ export function AgentPickerRailTab({
           }}
           className={cn(
             isSwitcher
-              ? 'relative inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[8px] border border-transparent px-2 text-[11.5px] font-medium outline-none transition-[color,background-color,border-color,opacity,filter] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset'
+              ? 'relative inline-flex h-7 shrink-0 items-center justify-center rounded-[7px] border border-transparent text-[11.5px] font-medium outline-none transition-[color,background-color,border-color,opacity,box-shadow] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset'
               : 'relative mx-auto grid size-[30px] shrink-0 place-items-center rounded-[8px] outline-none transition-[color,background-color,opacity] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
             disabledReason
               ? 'cursor-not-allowed text-foreground opacity-40'
@@ -92,10 +92,10 @@ export function AgentPickerRailTab({
                   'cursor-pointer',
                   selected
                     ? isSwitcher
-                      ? 'border-border bg-accent text-foreground'
+                      ? 'gap-1.5 border-border/80 bg-background px-2.5 text-foreground shadow-2xs'
                       : 'bg-foreground/14 text-foreground'
                     : isSwitcher
-                      ? 'text-muted-foreground opacity-65 grayscale-[40%] hover:bg-foreground/4 hover:text-foreground hover:opacity-100 hover:grayscale-0'
+                      ? 'w-7 px-0 text-muted-foreground opacity-65 hover:bg-foreground/[0.06] hover:text-foreground hover:opacity-100'
                       : 'text-muted-foreground hover:bg-foreground/4 hover:text-foreground',
                   !isSwitcher &&
                     missing &&

@@ -9,6 +9,7 @@ import {
 } from './native-chat-message-rail-items'
 import { nativeChatRailItemLabel } from './native-chat-rail-item-label'
 import { NativeChatRailMessagePanel } from './NativeChatRailMessagePanel'
+import { NativeChatRailTimelinePreview } from './NativeChatRailTimelinePreview'
 import type { NativeChatMessageRailState } from './use-native-chat-message-rail'
 import { useNativeChatRailListOpen } from './use-native-chat-rail-list-open'
 import { useNativeChatTranscriptInteractive } from '../../conversation/projection/NativeChatContextClearFade'
@@ -20,9 +21,6 @@ const WHEEL_LINE_PX = 16
 
 /** Where the card sits, and the reply it showed, latched on close for its exit animation. */
 type NativeChatRailPreviewTarget = { id: string; top: number; reply: string }
-
-/** Align the first preview line with its tick: p-4 plus half a text-xs leading-snug line. */
-const PREVIEW_FIRST_LINE_PX = 24
 
 function railKeyStep(key: string, index: number, count: number): number | null {
   if (key === 'ArrowDown') {
@@ -115,7 +113,6 @@ export const NativeChatMessageRail = memo(function NativeChatMessageRail({
   const previewed = target === null ? null : (ticks.find((item) => item.id === target.id) ?? null)
   // Long chats list on hover instead of previewing one message.
   const previewedId = !listMode && rail.previewId !== null && previewed ? previewed.id : null
-  const reply = previewedId === null ? (target?.reply ?? '') : rail.previewReply
   // One tab stop for the whole rail; arrow keys walk it from there.
   const restingTabId =
     [focusId, rail.activeId].find((id) => ticks.some((item) => item.id === id)) ?? ticks[0]?.id
@@ -302,20 +299,20 @@ export const NativeChatMessageRail = memo(function NativeChatMessageRail({
         </HoverCardTrigger>
         <HoverCardContent
           side="left"
-          align="start"
-          alignOffset={(target?.top ?? 0) - PREVIEW_FIRST_LINE_PX}
-          sideOffset={8}
-          className="w-72"
+          align="center"
+          sideOffset={10}
+          className="w-[332px] rounded-xl p-3"
         >
           {previewed ? (
-            <div className="flex flex-col gap-1">
-              <p className="line-clamp-2 text-xs leading-snug text-foreground">
-                {nativeChatRailItemLabel(previewed, t)}
-              </p>
-              {reply.length > 0 ? (
-                <p className="line-clamp-3 text-xs leading-snug text-muted-foreground">{reply}</p>
-              ) : null}
-            </div>
+            <NativeChatRailTimelinePreview
+              items={items}
+              highlightedId={previewed.id}
+              activeId={rail.activeId}
+              onSelect={(item) => {
+                close()
+                onSelect(item)
+              }}
+            />
           ) : null}
         </HoverCardContent>
       </HoverCard>
@@ -324,7 +321,6 @@ export const NativeChatMessageRail = memo(function NativeChatMessageRail({
           panelRef={panelRef}
           panelId={panelId}
           items={items}
-          positions={positions}
           activeId={rail.activeId}
           mode={list.mode}
           focusRequest={list.focusRequest}

@@ -1,4 +1,4 @@
-// The long-chat list beside the rail: inline (no portal, no global Escape) so hover mode never owns focus or keys.
+// The long-chat timeline panel beside the rail: inline (no portal, no global Escape) so hover mode never owns focus or keys.
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
@@ -15,12 +15,17 @@ import {
 import type { NativeChatRailItem } from './native-chat-message-rail-items'
 import { filterNativeChatRailItems, nativeChatRailRowDisplay } from './native-chat-rail-filter'
 import { nativeChatRailItemLabel } from './native-chat-rail-item-label'
+import {
+  formatRailClock,
+  formatRailDateRangeSubtitle,
+  isSameRailCalendarDay
+} from './native-chat-rail-timeline-format'
 import type { NativeChatRailListMode } from './use-native-chat-rail-list-open'
 
 const ROW_PX = 28
-const LIST_PAD_TOP_PX = 8
+const LIST_PAD_TOP_PX = 6
 const LIST_PAD_BOTTOM_PX = 8
-const TIME_CLASS = 'text-xs whitespace-nowrap tabular-nums'
+const TIME_CLASS = 'text-[11.5px] whitespace-nowrap tabular-nums'
 // Bold accent text, not a fill: a translucent fill over the muted row text reads muddy in dark.
 const MARK_CLASS = 'bg-transparent p-0 font-semibold text-theme-accent'
 
@@ -28,7 +33,6 @@ export function NativeChatRailMessagePanel({
   panelRef,
   panelId,
   items,
-  positions,
   activeId,
   mode,
   focusRequest,
@@ -43,8 +47,6 @@ export function NativeChatRailMessagePanel({
   panelId: string
   /** Every prompt, loaded or outline-only, oldest first. */
   items: readonly NativeChatRailItem[]
-  /** Each message's place in the whole conversation, as its tick numbers it. */
-  positions: ReadonlyMap<string, number>
   activeId: string | null
   mode: NativeChatRailListMode
   focusRequest: number
@@ -64,30 +66,45 @@ export function NativeChatRailMessagePanel({
   const filterRef = useRef<HTMLInputElement | null>(null)
   const listRef = useRef<HTMLDivElement | null>(null)
   const sizerRef = useRef<HTMLDivElement | null>(null)
-  const [timeWidth, setTimeWidth] = useState(0)
+  const [timeWidth, setTimeWidth] = useState(34)
   const alignRef = useRef<'center' | 'auto'>('center')
 
   const results = useMemo(() => filterNativeChatRailItems(items, query), [items, query])
+  const turnCountLabel = t('components.native-chat.railTurnCount', '{{count}} turns', {
+    count: items.length
+  })
+  const subtitle = useMemo(
+    () => formatRailDateRangeSubtitle(items, intlLocale, turnCountLabel),
+    [items, intlLocale, turnCountLabel]
+  )
+  const heading = items[0] ? nativeChatRailItemLabel(items[0], t) : ''
+
   const times = useMemo(() => {
     const formatter = getNativeChatMessageTimeFormatter(intlLocale, today)
     const byId = new Map<string, string>()
     for (const item of items) {
       const date = item.timestamp === null ? null : new Date(item.timestamp)
       if (date && !Number.isNaN(date.getTime())) {
-        byId.set(item.id, formatter.formatCompact(date, today.date))
+        byId.set(
+          item.id,
+          isSameRailCalendarDay(date, today.date)
+            ? formatRailClock(date)
+            : formatter.formatCompact(date, today.date)
+        )
       }
     }
     return byId
   }, [intlLocale, items, today])
-  const distinctTimes = useMemo(() => Array.from(new Set(times.values())), [times])
+  const distinctTimes = useMemo(() => Array.from(new Set(['--:--', ...times.values()])), [times])
 
-  // One width for every row's time, measured from the real type, so text columns line up.
+  // One width for every row's leading timestamp column so prompt text aligns vertically.
   useLayoutEffect(() => {
     const sizer = sizerRef.current
     if (!sizer) {
       return
     }
-    const measure = (): void => setTimeWidth(Math.ceil(sizer.getBoundingClientRect().width))
+    const measure = (): void =>
+      setTimeWidth(Math.max(34, Math.ceil(sizer.getBoundingClientRect().width)))
     measure()
     if (typeof ResizeObserver === 'undefined') {
       return
@@ -220,10 +237,20 @@ export function NativeChatRailMessagePanel({
       }}
       className={cn(
         MENU_SURFACE_CLASS,
-        'absolute top-1/2 right-[44px] z-20 flex max-h-[60%] w-[300px] -translate-y-1/2 flex-col rounded-[10px] p-0'
+        'absolute top-1/2 right-[44px] z-20 flex max-h-[64%] w-[332px] -translate-y-1/2 flex-col rounded-xl p-0'
       )}
     >
-      <div className="relative m-2 mb-0 flex shrink-0 items-center gap-2">
+      {heading ? (
+        <div className="shrink-0 space-y-0.5 border-b border-border/60 px-3 pt-3 pb-2">
+          <div className="truncate text-[13.5px] font-semibold tracking-[-0.01em] text-foreground">
+            {heading}
+          </div>
+          <div className="truncate text-[11.5px] text-muted-foreground tabular-nums">
+            {subtitle}
+          </div>
+        </div>
+      ) : null}
+      <div className="relative mx-2.5 mt-2 mb-0.5 flex shrink-0 items-center gap-2">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3 -translate-y-1/2 text-muted-foreground" />
         <Input
           ref={filterRef}
@@ -293,6 +320,7 @@ export function NativeChatRailMessagePanel({
             const current = item.id === activeId
             const display = nativeChatRailRowDisplay(nativeChatRailItemLabel(item, t), result.match)
             const { mark } = display
+            const timeLabel = times.get(item.id) ?? '--:--'
             return (
               <div
                 key={virtualItem.key}
@@ -312,16 +340,18 @@ export function NativeChatRailMessagePanel({
                 }}
                 onClick={() => onPick(item.id)}
                 className={cn(
-                  'jump-palette-item absolute top-0 left-0 flex h-7 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                  // The reader's place: an accent bar and bold title, kept apart from the hover and keyboard fill.
-                  'data-current:text-foreground data-current:before:absolute data-current:before:top-1/2 data-current:before:left-0.5 data-current:before:h-3.5 data-current:before:w-[3px] data-current:before:-translate-y-1/2 data-current:before:rounded-full data-current:before:bg-theme-accent'
+                  'jump-palette-item absolute top-0 left-0 flex h-7 w-full cursor-pointer items-baseline gap-2.5 rounded-md px-2 pt-[5px] text-[12.5px] leading-snug text-foreground/85 transition-colors hover:bg-accent/55 hover:text-foreground',
+                  'data-current:bg-accent/75 data-current:font-medium data-current:text-foreground'
                 )}
                 style={{ transform: `translateY(${virtualItem.start}px)` }}
               >
-                <span className="min-w-6 shrink-0 text-right tabular-nums opacity-70">
-                  {(positions.get(item.id) ?? 0) + 1}
+                <span
+                  className={cn(TIME_CLASS, 'shrink-0 font-normal text-muted-foreground')}
+                  style={{ width: timeWidth }}
+                >
+                  {timeLabel}
                 </span>
-                <span className={cn('min-w-0 flex-1 truncate', current && 'font-semibold')}>
+                <span className="min-w-0 flex-1 truncate">
                   {mark === null ? (
                     display.text
                   ) : (
@@ -331,12 +361,6 @@ export function NativeChatRailMessagePanel({
                       {display.text.slice(mark.end)}
                     </>
                   )}
-                </span>
-                <span
-                  className={cn(TIME_CLASS, 'shrink-0 text-right text-muted-foreground')}
-                  style={timeWidth > 0 ? { width: timeWidth } : undefined}
-                >
-                  {times.get(item.id) ?? ''}
                 </span>
               </div>
             )

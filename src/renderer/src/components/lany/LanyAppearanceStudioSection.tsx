@@ -14,6 +14,15 @@ import {
   setLanyThemePreset,
   useLanyPreferences
 } from '@/lib/lany-preferences'
+import {
+  setLanyPrismAsciiMatrixEnabled,
+  setLanyPrismBackdropEnabled,
+  setLanyPrismClickFxEnabled,
+  setLanyPrismMascotsEnabled,
+  setLanyPrismRimLightEnabled,
+  useLanyPrismEffects
+} from '@/lib/lany-prism-effects'
+import { LanyPrismSuiteSection } from './LanyPrismSuiteSection'
 
 /**
  * Obsidian Prism & Lany Appearance controls embedded at the top of Settings -> Appearance.
@@ -25,8 +34,11 @@ export function LanyAppearanceStudioSection({
   theme: GlobalSettings['theme']
   onThemeChange: (theme: GlobalSettings['theme']) => void
 }): React.JSX.Element {
-  const { themePreset, prismSurface, botDensity, prismOptics } = useLanyPreferences()
-  const isMinimalActive = !prismOptics || prismSurface === 'minimal'
+  const { themePreset, prismSurface, botDensity, prismOptics, prismSuiteTheme } =
+    useLanyPreferences()
+  const effects = useLanyPrismEffects()
+  const isSuiteActive = prismSuiteTheme !== null
+  const isMinimalActive = !isSuiteActive && (!prismOptics || prismSurface === 'minimal')
 
   return (
     <>
@@ -35,6 +47,7 @@ export function LanyAppearanceStudioSection({
           <div className="grid grid-cols-2 gap-3">
             {LANY_PRISM_SURFACES.map((surface) => {
               const active =
+                !isSuiteActive &&
                 !isMinimalActive &&
                 prismSurface === surface.id &&
                 (theme === surface.mode || theme === 'system')
@@ -107,11 +120,13 @@ export function LanyAppearanceStudioSection({
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-muted-foreground">
-              {theme === 'system'
-                ? '跟随系统自动切换对应冷暖 Prism 表面'
-                : isMinimalActive
-                  ? '当前为纯净极简表面（无光学折射层）'
-                  : '选择表面会同步切换深浅色与光学折射层'}
+              {isSuiteActive
+                ? '当前已启用 Orca Prism 主题套件，点击上方卡片可随时切回基础表面'
+                : theme === 'system'
+                  ? '跟随系统自动切换对应冷暖 Prism 表面'
+                  : isMinimalActive
+                    ? '当前为纯净极简表面（无光学折射层）'
+                    : '选择表面会同步切换深浅色与光学折射层'}
             </span>
             <div className="flex items-center gap-1.5">
               <Button
@@ -166,10 +181,42 @@ export function LanyAppearanceStudioSection({
         </div>
       </SettingsGroup>
 
-      <SettingsGroup title="工作台">
+      <LanyPrismSuiteSection onThemeChange={onThemeChange} />
+
+      <SettingsGroup title="工作台与 Prism 动效引擎">
+        <SettingsSwitchRow
+          label="主题交互像素 / 精灵宠物（L1/L2/L3）"
+          description="启用原生 Obsidian Prism 物理像素蟹猫、L2 像素角色与 L3 旗舰动画精灵，支持拖拽、堆叠与点击互动。"
+          checked={effects.mascots}
+          onChange={setLanyPrismMascotsEnabled}
+        />
+        <SettingsSwitchRow
+          label="WebGL2 底部呼吸极光"
+          description="在输入栏下方呈现柔和克制的呼吸地平线极光氛围。"
+          checked={effects.backdrop}
+          onChange={setLanyPrismBackdropEnabled}
+        />
+        <SettingsSwitchRow
+          label="ASCII 跳动字符矩阵背景"
+          description="默认关闭以保持正文纯净；开启后在画布背景显示交互式 ASCII 字符水波纹。"
+          checked={effects.asciiMatrix}
+          onChange={setLanyPrismAsciiMatrixEnabled}
+        />
+        <SettingsSwitchRow
+          label="300Hz 输入栏光谱流光"
+          description="启用原生 300Hz 光谱边框画布与旗舰主题专属输入栏框架。"
+          checked={effects.rimLight}
+          onChange={setLanyPrismRimLightEnabled}
+        />
+        <SettingsSwitchRow
+          label="主题点击特效 & 平滑光标"
+          description="启用主题专属点击波纹/斩击/黑墙故障特效与丝滑过渡输入光标。"
+          checked={effects.clickFx}
+          onChange={setLanyPrismClickFxEnabled}
+        />
         <SettingsSwitchRow
           label="Obsidian Prism 光学层"
-          description="启用磨砂微光面板、受光顶边、地平线折射氛围与推理轨迹竖线。"
+          description="启用基础表面的磨砂微光面板、受光顶边与推理轨迹竖线。"
           checked={prismOptics && prismSurface !== 'minimal'}
           onChange={setLanyPrismOptics}
         />

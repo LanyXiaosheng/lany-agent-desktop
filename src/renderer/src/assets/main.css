@@ -7,6 +7,7 @@
 @import './lany-theme.css';
 @import './lany-optics.css';
 @import './lany-surface-tokens.css';
+@import './lany-prism-suite.css';
 @import '../../../shared/styles/scrollbar-sleek.css';
 
 @font-face {
