@@ -54,6 +54,7 @@ export function MobileHomeActivityTab(props: {
   /** Home is on screen and this tab is showing: only then does the list follow its reads and are
    *  bots' items read. */
   active: boolean
+  hideHeader?: boolean
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -281,21 +282,23 @@ export function MobileHomeActivityTab(props: {
 
   return (
     <>
-      <MobileHomeTabHeader
-        title={t('home.tabs.activity', 'Activity')}
-        tabTitle={tabTitle}
-        computer={hosts.length > 1 ? computer : null}
-        trailing={
-          <NavBarButton
-            ref={moreRef}
-            icon={Ellipsis}
-            accessibilityLabel={t('agents.options.more', 'More')}
-            active={menuOpen}
-            onPress={() => setMenuOpen(true)}
-          />
-        }
-      />
-      <View style={styles.filter}>
+      {props.hideHeader ? null : (
+        <MobileHomeTabHeader
+          title={t('home.tabs.activity', 'Activity')}
+          tabTitle={tabTitle}
+          computer={hosts.length > 1 ? computer : null}
+          trailing={
+            <NavBarButton
+              ref={moreRef}
+              icon={Ellipsis}
+              accessibilityLabel={t('agents.options.more', 'More')}
+              active={menuOpen}
+              onPress={() => setMenuOpen(true)}
+            />
+          }
+        />
+      )}
+      <View style={[styles.filter, props.hideHeader && styles.filterEmbedded]}>
         <MobileSegmentedControl<ActivityFilter>
           segments={[
             { value: 'all', label: t('activity.filter.all', 'All') },
@@ -316,6 +319,7 @@ export function MobileHomeActivityTab(props: {
         <Animated.FlatList<Cell>
           {...tabTitle.scrollProps}
           {...viewability.listProps}
+          showsVerticalScrollIndicator={false}
           data={cells}
           extraData={colorScheme}
           keyExtractor={(cell) => cell.key}
@@ -396,6 +400,7 @@ function ActivityEmpty(props: { title: string; message?: string }) {
 const stylesSheet = themedStyleSheet((colors) => ({
   inset: { paddingHorizontal: spacing.lg },
   filter: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, alignItems: 'flex-start' },
+  filterEmbedded: { paddingTop: spacing.xs },
   count: { color: colors.textSecondary, fontWeight: '500' },
   // Each cell paints its slice of the card; the first and last round its corners.
   cell: { marginHorizontal: spacing.lg, backgroundColor: colors.sheetGroup, overflow: 'hidden' },

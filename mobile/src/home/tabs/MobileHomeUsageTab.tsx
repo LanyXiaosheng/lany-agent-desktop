@@ -68,6 +68,7 @@ export function MobileHomeUsageTab(props: {
   stats: HomeStatsSummary | null
   bottomInset: number
   onOpenAccounts: (hostId: string) => void
+  hideHeader?: boolean
 }) {
   const styles = useThemedStyles(mobileHomeUsageStylesSheet)
   const t = useMobileTranslation()
@@ -125,24 +126,27 @@ export function MobileHomeUsageTab(props: {
 
   return (
     <View style={styles.screen}>
-      <MobileHomeTabHeader
-        title={title}
-        tabTitle={tabTitle}
-        computer={host ? computer : null}
-        trailing={
-          host ? (
-            <NavBarButton
-              icon={showSpinner ? RefreshSpinner : RefreshCw}
-              busy={refreshing}
-              disabled={!connected || !client}
-              accessibilityLabel={t('home.usage.refresh', 'Refresh usage')}
-              onPress={() => void refresh()}
-            />
-          ) : undefined
-        }
-      />
+      {props.hideHeader ? null : (
+        <MobileHomeTabHeader
+          title={title}
+          tabTitle={tabTitle}
+          computer={host ? computer : null}
+          trailing={
+            host ? (
+              <NavBarButton
+                icon={showSpinner ? RefreshSpinner : RefreshCw}
+                busy={refreshing}
+                disabled={!connected || !client}
+                accessibilityLabel={t('home.usage.refresh', 'Refresh usage')}
+                onPress={() => void refresh()}
+              />
+            ) : undefined
+          }
+        />
+      )}
       <ScrollAnimated.ScrollView
         {...tabTitle.scrollProps}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           { paddingBottom: spacing.xl + props.bottomInset },
           isWideLayout && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' }

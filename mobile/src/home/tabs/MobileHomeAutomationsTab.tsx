@@ -51,6 +51,7 @@ export function MobileHomeAutomationsTab(props: {
   onOpenAutomations: (hostId: string) => void
   /** Reports the desktop the tab is showing, so the floating + can create on it. */
   onHostChange: (hostId: string | null) => void
+  hideHeader?: boolean
 }) {
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
@@ -88,7 +89,9 @@ export function MobileHomeAutomationsTab(props: {
   })
   return (
     <>
-      <MobileHomeTabHeader title={title} tabTitle={tabTitle} computer={host ? computer : null} />
+      {props.hideHeader ? null : (
+        <MobileHomeTabHeader title={title} tabTitle={tabTitle} computer={host ? computer : null} />
+      )}
       <ScrollAnimated.ScrollView
         {...tabTitle.scrollProps}
         contentContainerStyle={[
