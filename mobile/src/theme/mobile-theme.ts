@@ -6,25 +6,31 @@ import { codeFontFamily } from './mobile-code-font'
 export type MobileColorScheme = 'light' | 'dark'
 
 const darkColors = {
-  // --background, --sidebar, --secondary, --border
-  bgBase: '#0a0a0a',
-  bgPanel: '#171717',
-  bgRaised: '#262626',
-  borderSubtle: 'rgba(255, 255, 255, 0.07)',
+  // Magpie × Porcelain dark tokens (aligned with Alma Theme.kt & Lany Obsidian Prism)
+  bgBase: '#14161b',
+  bgPanel: '#1c1f26',
+  bgRaised: '#252832',
+  borderSubtle: 'rgba(255, 255, 255, 0.08)',
   // Hairlines between rows; borderSubtle stays for card edges.
   separator: 'rgba(255, 255, 255, 0.07)',
-  editorSurface: '#1e1e1e',
+  editorSurface: '#1c1f26',
   // Sheets sit a step above the screen, their groups a step above the sheet (the desktop's sidebar and secondary).
-  sheetSurface: '#171717',
-  sheetGroup: '#262626',
-  // A page of grouped rows (Settings): the screen's own black in dark.
-  groupedPage: '#0a0a0a',
+  sheetSurface: '#1c1f26',
+  sheetGroup: '#252832',
+  // A page of grouped rows (Settings & Lists): deep obsidian-graphite in dark.
+  groupedPage: '#14161b',
+  // Alma floating translucent chrome surfaces (headers, segmented switcher, composer card).
+  glassSurface: 'rgba(28, 31, 38, 0.94)',
+  glassBorder: 'rgba(255, 255, 255, 0.11)',
+  glassPill: 'rgba(34, 37, 46, 0.92)',
+  glassPillActive: '#323644',
+  unpickedTitle: '#5f5f68',
   // A translucent grey that reads on any surface: off switches, and chips or picked segments on a sheet group.
   translucentFill: 'rgba(120, 120, 128, 0.36)',
   // --chat-composer-surface painted over --chat-canvas, and --chat-composer-border.
-  composerSurface: '#1f1f1f',
-  composerBorder: 'rgba(250, 250, 250, 0.09)',
-  composerControl: '#262626',
+  composerSurface: 'rgba(28, 31, 38, 0.96)',
+  composerBorder: 'rgba(255, 255, 255, 0.12)',
+  composerControl: '#2a2d38',
   // A floating card's hairline edge (the answer card), a step stronger than the composer's.
   floatingCardBorder: 'rgba(250, 250, 250, 0.16)',
   // The approval card: a surface clearly off the chat, an inset for the command, filled answer rows,
@@ -46,26 +52,26 @@ const darkColors = {
   skillTokenSurface: 'rgba(59, 130, 246, 0.2)',
   mentionText: '#8ab4f8',
   mentionSurface: 'rgba(96, 165, 250, 0.16)',
-  // Your own message: --chat-user-surface and --chat-user-border over --chat-canvas, text in --chat-foreground-strong.
-  chatUserSurface: '#212633',
-  chatUserBorder: 'rgba(250, 250, 250, 0.08)',
-  // Porcelain Bot Dialogue bubbles (1-on-1 Bot chats & Bot groups), mirroring desktop lany-theme.css.
-  botUserBubbleSurface: '#242c3d',
-  botUserBubbleBorder: 'rgba(148, 163, 184, 0.20)',
+  // Workspace user bubble: Alma Magpie graphite pill (borderless).
+  chatUserSurface: '#2b2d36',
+  chatUserBorder: 'transparent',
+  // Bot IM Dialogue bubbles: Signature Obsidian Ink (user) vs quiet Magpie mist (bot).
+  botUserBubbleSurface: '#2a3142',
+  botUserBubbleBorder: 'rgba(148, 163, 184, 0.18)',
   botUserBubbleText: '#f8fafc',
   botUserBubbleMention: '#93c5fd',
   botUserBubbleMentionBg: 'rgba(147, 197, 253, 0.16)',
-  botAssistantBubbleSurface: '#171c26',
-  botAssistantBubbleBorder: 'rgba(255, 255, 255, 0.08)',
-  botDeliveryCardSurface: '#171c26',
-  botDeliveryCardBorder: 'rgba(255, 255, 255, 0.09)',
+  botAssistantBubbleSurface: '#1e212b',
+  botAssistantBubbleBorder: 'rgba(255, 255, 255, 0.06)',
+  botDeliveryCardSurface: '#1c1f28',
+  botDeliveryCardBorder: 'rgba(255, 255, 255, 0.08)',
   noticeErrorSurface: 'rgba(239, 68, 68, 0.12)',
   noticeErrorBorder: 'rgba(248, 113, 113, 0.24)',
-  chatForegroundStrong: '#e8edf5',
+  chatForegroundStrong: '#ededf1',
   // --chat-canvas: the chat's one ground, under its header, tabs, transcript and composer.
-  chatCanvas: '#0e1015',
+  chatCanvas: '#14161b',
   // A box inside a chat or rendered Markdown: bgPanel would vanish on chatCanvas, so dark lifts it to bgRaised.
-  chatPanel: '#1a1f29',
+  chatPanel: '#1e212b',
 
   // --foreground, --muted-foreground, --chat-foreground-faint
   textPrimary: '#fafafa',
@@ -145,20 +151,25 @@ export type MobilePalette = { readonly [K in keyof typeof darkColors]: string }
 
 const lightColors: MobilePalette = {
   bgBase: '#ffffff',
-  bgPanel: '#fafafa',
-  bgRaised: '#f5f5f5',
-  borderSubtle: '#e5e5e5',
-  separator: '#d4d4d4',
+  bgPanel: '#f9f9fb',
+  bgRaised: '#f1f1f4',
+  borderSubtle: '#e3e3e8',
+  separator: '#ececf0',
   editorSurface: '#ffffff',
-  // Light inverts it: a grey sheet under white groups, as iOS does.
-  sheetSurface: '#f5f5f5',
+  // Light inverts it: Magpie pale grey under crisp white groups.
+  sheetSurface: '#f4f4f6',
   sheetGroup: '#ffffff',
-  // Grey under white groups, as iOS does; on white the groups vanish.
-  groupedPage: '#f5f5f5',
-  translucentFill: 'rgba(120, 120, 128, 0.16)',
-  composerSurface: '#ffffff',
-  composerBorder: 'rgba(10, 10, 10, 0.11)',
-  composerControl: '#f5f5f5',
+  // Alma Magpie --bg: grouped pages (lists, settings) sit on pale mist so white cells read without heavy borders.
+  groupedPage: '#f4f4f6',
+  glassSurface: 'rgba(255, 255, 255, 0.94)',
+  glassBorder: 'rgba(28, 28, 33, 0.09)',
+  glassPill: 'rgba(241, 241, 244, 0.92)',
+  glassPillActive: '#ffffff',
+  unpickedTitle: '#b4b4bc',
+  translucentFill: 'rgba(120, 120, 128, 0.14)',
+  composerSurface: 'rgba(255, 255, 255, 0.97)',
+  composerBorder: 'rgba(28, 28, 33, 0.10)',
+  composerControl: '#f1f1f4',
   floatingCardBorder: 'rgba(10, 10, 10, 0.14)',
   answerCardSurface: '#ffffff',
   answerCardBorder: 'rgba(10, 10, 10, 0.22)',
@@ -175,26 +186,26 @@ const lightColors: MobilePalette = {
   skillTokenSurface: 'rgba(59, 130, 246, 0.12)',
   mentionText: '#1d4ed8',
   mentionSurface: 'rgba(37, 99, 235, 0.09)',
-  chatUserSurface: '#ffffff',
-  chatUserBorder: 'rgba(15, 23, 42, 0.075)',
-  botUserBubbleSurface: '#181d28',
-  botUserBubbleBorder: 'rgba(15, 23, 42, 0.14)',
+  chatUserSurface: '#f1f1f4',
+  chatUserBorder: 'transparent',
+  botUserBubbleSurface: '#1c1e26',
+  botUserBubbleBorder: 'rgba(15, 23, 42, 0.08)',
   botUserBubbleText: '#f8fafc',
   botUserBubbleMention: '#93c5fd',
   botUserBubbleMentionBg: 'rgba(147, 197, 253, 0.16)',
-  botAssistantBubbleSurface: '#ffffff',
-  botAssistantBubbleBorder: 'rgba(15, 23, 42, 0.065)',
-  botDeliveryCardSurface: '#ffffff',
-  botDeliveryCardBorder: 'rgba(15, 23, 42, 0.075)',
+  botAssistantBubbleSurface: '#f4f4f6',
+  botAssistantBubbleBorder: 'transparent',
+  botDeliveryCardSurface: '#f9f9fb',
+  botDeliveryCardBorder: '#ececf0',
   noticeErrorSurface: 'rgba(239, 68, 68, 0.06)',
   noticeErrorBorder: 'rgba(239, 68, 68, 0.18)',
-  chatForegroundStrong: '#141923',
-  chatCanvas: '#f7f8fa',
-  chatPanel: '#ffffff',
+  chatForegroundStrong: '#1c1c21',
+  chatCanvas: '#ffffff',
+  chatPanel: '#f9f9fb',
 
-  textPrimary: '#0a0a0a',
-  textSecondary: '#525252',
-  textMuted: '#696969',
+  textPrimary: '#1c1c21',
+  textSecondary: '#52525b',
+  textMuted: '#85858d',
 
   surfaceBright: '#171717',
   createActionFill: '#171717',

@@ -29,17 +29,11 @@ import { MobileNativeChatComposerSendSlot } from './delivery/MobileNativeChatCom
 import { useMobileNativeChatComposerSend } from './delivery/use-mobile-native-chat-composer-send'
 import { useMobileNativeChatHiddenCharacters } from './hidden-characters/use-mobile-native-chat-hidden-characters'
 import { MobileNativeChatEditActions } from './field/MobileNativeChatEditActions'
-import {
-  MobileNativeChatContextLimitLine,
-  mobileNativeChatContextNearLimit
-} from './commands/MobileNativeChatContextUsage'
+import { MobileNativeChatContextLimitLine } from './commands/MobileNativeChatContextUsage'
 import { mobileNativeChatComposerModes } from './commands/mobile-native-chat-composer-modes'
 import type { MobileNativeChatSendIntent } from './delivery/mobile-native-chat-send'
 import { MobileNativeChatComposerMic } from './dictation/MobileNativeChatComposerMic'
-import {
-  MobileNativeChatDictationLeading,
-  useMobileNativeChatDictationFailed
-} from './dictation/MobileNativeChatDictationLeading'
+import { MobileNativeChatDictationLeading } from './dictation/MobileNativeChatDictationLeading'
 import { useMobileNativeChatComposerCollapse } from './field/use-mobile-native-chat-composer-collapse'
 import { useMobileNativeChatComposerGoalMode } from './commands/use-mobile-native-chat-composer-goal-mode'
 import { useMobileNativeChatLanyCommands } from './commands/use-mobile-native-chat-lany-commands'
@@ -250,7 +244,6 @@ export function MobileNativeChatComposer({
       filled
     />
   ) : null
-  const dictationFailed = useMobileNativeChatDictationFailed()
   const composerIdle =
     !editSession &&
     value === '' &&
@@ -258,13 +251,9 @@ export function MobileNativeChatComposer({
     !isAttaching &&
     !micLive &&
     menu.rows.length === 0
-  // Idle and empty, the composer is one pill; focus, a draft, an attachment, an open picker or a context warning keeps it whole.
-  const collapsed =
-    composerIdle &&
-    !focused &&
-    !dictationFailed &&
-    pickerState[0] == null &&
-    !mobileNativeChatContextNearLimit(modes.context.usage)
+  // Alma AgentComposerCard style: always keep the full-width field on top and tools underneath
+  // so typing never squeezes between leading + and trailing mic/send controls.
+  const collapsed = false
   const collapse = useMobileNativeChatComposerCollapse(collapsed)
   const fieldPlaceholder =
     goal.placeholder ?? placeholder ?? t('chat.composer.askAnything', 'Ask anything')
