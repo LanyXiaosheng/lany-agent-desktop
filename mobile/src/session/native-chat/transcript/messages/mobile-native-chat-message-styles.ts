@@ -127,64 +127,51 @@ export const stylesSheet = themedStyleSheet((colors) => ({
   // What leads a row: the agent's runs of words sit a paragraph apart, a bubble's images and text closer.
   lead: { gap: spacing.md },
   leadUser: { gap: spacing.sm },
+  // Alma Magpie borderless graphite-mist pill for workspace prompts.
   userBubble: {
     maxWidth: '86%',
     backgroundColor: colors.chatUserSurface,
-    borderWidth: 1,
-    borderColor: colors.chatUserBorder,
-    borderRadius: 16,
+    borderWidth: 0,
+    borderRadius: 18,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 1 }
+    paddingVertical: 10
   },
-  // Signature Obsidian Ink & Porcelain Bot Dialogue bubbles (1-on-1 Bot chats & Bot groups).
+  // Signature Obsidian Ink (user) & Alma Magpie mist (bot) bubbles for 1-on-1 & group Bot IM chats.
   botUserBubble: {
     maxWidth: '84%',
     backgroundColor: colors.botUserBubbleSurface,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.botUserBubbleBorder,
     borderRadius: 18,
     paddingHorizontal: 15,
     paddingVertical: 10,
     shadowColor: '#0f172a',
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1
   },
   botAssistantBubble: {
     alignSelf: 'flex-start',
-    maxWidth: '92%',
+    maxWidth: '90%',
     backgroundColor: colors.botAssistantBubbleSurface,
-    borderWidth: 1,
-    borderColor: colors.botAssistantBubbleBorder,
+    borderWidth: 0,
     borderRadius: 18,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 }
+    paddingVertical: 10
   },
   botAssistantBubbleGroup: {
     marginLeft: BOT_GROUP_BUBBLE_INDENT,
-    maxWidth: '88%'
+    maxWidth: '86%'
   },
   botDeliveryCard: {
     alignSelf: 'stretch',
     backgroundColor: colors.botDeliveryCardSurface,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.botDeliveryCardBorder,
     borderRadius: 18,
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 }
+    paddingVertical: 12
   },
   botDeliveryCardGroup: {
     marginLeft: BOT_GROUP_BUBBLE_INDENT
