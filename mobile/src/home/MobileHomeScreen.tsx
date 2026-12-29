@@ -38,6 +38,7 @@ import { HomeTabPane } from './tabs/MobileHomeTabBar'
 import { AlmaHomeHostModals } from './alma/AlmaHomeHostModals'
 import { AlmaListsHub, type AlmaListsTab } from './alma/AlmaListsHub'
 import { AlmaPersonalHome, type AlmaPersonalMode } from './alma/AlmaPersonalHome'
+import { useAlmaPrimaryBot, type AlmaBotRow } from './alma/use-alma-primary-bot'
 
 type AlmaHomeSurface = 'personal' | 'lists'
 
@@ -102,6 +103,8 @@ export function MobileHomeScreen() {
     data.applyAgentActivity
   )
 
+  const { primaryBot, botRows, selectBot } = useAlmaPrimaryBot(data.bots.rows)
+
   const selectPersonalMode = useCallback((next: AlmaPersonalMode) => {
     setPersonalMode(next)
     setVisitedPersonalModes((visited) =>
@@ -114,10 +117,25 @@ export function MobileHomeScreen() {
     setVisitedListsTabs((visited) => (visited.has(next) ? visited : new Set([...visited, next])))
   }, [])
 
-  const openLists = useCallback(() => {
-    setListsMounted(true)
-    setSurface('lists')
-  }, [])
+  const openLists = useCallback(
+    (initialTab?: AlmaListsTab) => {
+      if (initialTab) {
+        selectListsTab(initialTab)
+      }
+      setListsMounted(true)
+      setSurface('lists')
+    },
+    [selectListsTab]
+  )
+
+  const pickBotForChat = useCallback(
+    (row: AlmaBotRow) => {
+      selectBot(row)
+      selectPersonalMode('chat')
+      setSurface('personal')
+    },
+    [selectBot, selectPersonalMode]
+  )
 
   const backToPersonal = useCallback(() => {
     setSurface('personal')
@@ -291,6 +309,9 @@ export function MobileHomeScreen() {
                 mode={personalMode}
                 onModeChange={selectPersonalMode}
                 visitedModes={visitedPersonalModes}
+                primaryBot={primaryBot}
+                botRows={botRows}
+                onSelectBot={selectBot}
                 agentHandlers={agentActions.handlers}
                 onOpenLists={openLists}
                 onOpenBot={openBot}
@@ -311,6 +332,9 @@ export function MobileHomeScreen() {
                   active={focused && surface === 'lists'}
                   tab={listsTab}
                   visitedTabs={visitedListsTabs}
+                  primaryBot={primaryBot}
+                  botRows={botRows}
+                  onPickBotForChat={pickBotForChat}
                   onSelectTab={selectListsTab}
                   onBack={backToPersonal}
                   agentHandlers={agentActions.handlers}

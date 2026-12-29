@@ -8,6 +8,7 @@ import {
   type BotMemoryUpdatedRow
 } from '../../../../../../src/shared/bots/bot-memory-updated-note'
 import type { Translate } from '../../../../i18n/mobile-i18n'
+import { useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { spacing, typography } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
@@ -37,12 +38,16 @@ export function MobileBotMemoryUpdatedRow({
   /** The transcript row carrying it, so its fold outlives the row. */
   cardId: string
   fontScale: number
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const isAlmaIm = useAlmaPersonalImMode()
   const [open, setOpen] = useMobileNativeChatDisclosure(`bot-memory:${cardId}`, false)
   const panel = useBotPanelOpener(note.botId)
+  if (isAlmaIm) {
+    return null
+  }
   const Chevron = open ? ChevronDown : ChevronRight
   const meta = scaledType(typography.metaSize, fontScale)
   return (

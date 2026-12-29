@@ -80,22 +80,22 @@ export const composerInputStylesSheet = themedStyleSheet((colors) => ({
     shadowOffset: { width: 0, height: 4 },
     elevation: 3
   },
-  // A one-line composer: the chat's idle pill, its round controls inside at the pill's inset.
+  // A one-line composer: Real Alma's sleek 52dp floating white pill bar.
   pillBox: {
     borderWidth: COMPOSER_EDGE,
-    borderColor: colors.composerBorder,
-    backgroundColor: colors.composerSurface,
-    borderRadius: 22,
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.bgBase,
+    borderRadius: 28,
     minHeight: COMPOSER_CONTROL_SIZE + 2 * (COMPOSER_PILL_INSET + COMPOSER_EDGE),
     padding: COMPOSER_PILL_INSET,
     flexDirection: 'row',
     alignItems: 'center',
     gap: COMPOSER_PILL_INSET,
     shadowColor: '#0f172a',
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1
   },
   // The pill's own field draws nothing; its text starts where the chat pill's placeholder does.
   pillField: {

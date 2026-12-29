@@ -1,3 +1,4 @@
+import { isAlmaQuietTurnStatus, useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import { MobileBotAvatar } from '../../../../bots/MobileBotAvatar'
 import { MobileNativeChatBotIdentityContext } from '../../mobile-native-chat-bot-identity'
 import { useContext, useState } from 'react'
@@ -69,13 +70,17 @@ export function MobileNativeChatTurnStatus({
   live?: boolean
   /** What the turn did: a settled turn that succeeded says this, with its time at the row's end. */
   summary?: MobileNativeChatTurnSummary
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
+  const isAlmaIm = useAlmaPersonalImMode()
   const bot = useContext(MobileNativeChatBotIdentityContext)
   const settled = workedSeconds != null || Boolean(pendingLabel)
   const elapsedSeconds = useElapsedSeconds(startedAt, !settled)
+  if (isAlmaQuietTurnStatus(isAlmaIm, live, workedSeconds, verdict, expanded)) {
+    return null
+  }
   // A failed or stopped turn keeps saying so; one that went through says what it did.
   const said =
     summary &&

@@ -1,6 +1,6 @@
-import { ChevronLeft, Plus, Settings } from 'lucide-react-native'
+import { ChevronLeft, Settings } from 'lucide-react-native'
 import { useMemo } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import { AlmaGlassCircleButton } from '../../components/alma/AlmaFloatingChrome'
 import type { HostCatalogEntry } from '../../host-catalog/host-profile'
@@ -8,6 +8,7 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
 import { feedback, radii, spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { HomeBotRow } from '../bots/home-bot-rows'
 import { MobileHomeAgentsTab } from '../tabs/MobileHomeAgentsTab'
 import { MobileHomeBotsTab } from '../tabs/MobileHomeBotsTab'
@@ -15,6 +16,8 @@ import { MobileHomeFeedTab } from '../tabs/MobileHomeFeedTab'
 import { HomeTabPane } from '../tabs/MobileHomeTabBar'
 import { MobileHomeUsageTab } from '../tabs/MobileHomeUsageTab'
 import type { MobileHomeData } from '../use-mobile-home-data'
+import { AlmaListsBotStrip } from './AlmaListsBotStrip'
+import type { AlmaBotRow } from './use-alma-primary-bot'
 
 export type AlmaListsTab = 'feed' | 'agents' | 'bots' | 'usage'
 
@@ -25,6 +28,9 @@ type Props = {
   active: boolean
   tab: AlmaListsTab
   visitedTabs: ReadonlySet<AlmaListsTab>
+  primaryBot: AlmaBotRow | null
+  botRows: readonly AlmaBotRow[]
+  onPickBotForChat: (row: AlmaBotRow) => void
   onSelectTab: (next: AlmaListsTab) => void
   onBack: () => void
   agentHandlers: AgentListRowHandlers
@@ -45,14 +51,20 @@ type Props = {
 }
 
 /**
- * Alma ThreadsView-inspired unified Lists Hub:
- * Large editorial title switcher (总览 | 智能体 | Bots | 用量) with zero bottom tab bar.
+ * Pixel-faithful Alma Threads/Lists Hub:
+ * - Seamless pure canvas with top-left `<` circle + inline paired computer status (`• Mac mini`).
+ * - Horizontal scrollable companion avatar strip (tap any Bot face to jump straight into its 1v1 chat).
+ * - Clean editorial tab strip (总览 | 智能体 | Bots | 用量) with zero bottom 5-tab bar.
+ * - Bottom-left Settings circle & bottom-right New Compose circle at thumb reach.
  */
 export function AlmaListsHub({
   data,
   active,
   tab,
   visitedTabs,
+  primaryBot,
+  botRows,
+  onPickBotForChat,
   onSelectTab,
   onBack,
   agentHandlers,
@@ -72,6 +84,7 @@ export function AlmaListsHub({
   onBotsBarHeightChange
 }: Props) {
   const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
 
   const tabMeta = useMemo(
@@ -88,37 +101,45 @@ export function AlmaListsHub({
     [data.agentsNeedingYou.length, data.bots.needsYou, t]
   )
 
-  const primaryAction =
-    tab === 'bots' && onNewBot
-      ? { label: t('bots.section.newBot', '新建智能体'), onPress: onNewBot }
-      : (tab === 'agents' || tab === 'feed') && onNewWorkspace
-        ? { label: t('home.newWorkspace', '新建工作区'), onPress: onNewWorkspace }
-        : null
+  const leadHost = data.connectedHosts[0] ?? data.sortedHosts[0] ?? null
+  const leadHostConnected = leadHost != null && data.hostStates[leadHost.id] === 'connected'
 
   return (
     <View style={styles.root}>
       <View style={styles.header}>
         <View style={styles.topRow}>
-          <AlmaGlassCircleButton
-            icon={ChevronLeft}
-            accessibilityLabel={t('alma.lists.backToPersonal', '返回个人助手')}
-            onPress={onBack}
-          />
-          <View style={styles.trailingActions}>
-            {primaryAction ? (
-              <AlmaGlassCircleButton
-                icon={Plus}
-                accessibilityLabel={primaryAction.label}
-                onPress={primaryAction.onPress}
-              />
-            ) : null}
+          <View style={styles.topRowLeading}>
             <AlmaGlassCircleButton
-              icon={Settings}
-              accessibilityLabel={t('common.settings', '设置')}
-              onPress={onOpenSettings}
+              icon={ChevronLeft}
+              accessibilityLabel={t('alma.lists.backToPersonal', '返回个人助手')}
+              onPress={onBack}
             />
+            {leadHost ? (
+              <View style={styles.hostInline}>
+                <View
+                  style={[
+                    styles.hostDot,
+                    { backgroundColor: leadHostConnected ? colors.agentDone : colors.textMuted }
+                  ]}
+                />
+                <Text style={styles.hostName} numberOfLines={1}>
+                  {leadHost.name}
+                </Text>
+              </View>
+            ) : null}
           </View>
+          <AlmaGlassCircleButton
+            icon={Settings}
+            accessibilityLabel={t('common.settings', '设置')}
+            onPress={onOpenSettings}
+          />
         </View>
+
+        <AlmaListsBotStrip
+          botRows={botRows}
+          primaryBotKey={primaryBot?.key ?? null}
+          onPickBot={onPickBotForChat}
+        />
 
         <ScrollView
           horizontal
@@ -233,41 +254,58 @@ const stylesSheet = themedStyleSheet((colors) => ({
     backgroundColor: colors.groupedPage
   },
   header: {
-    paddingTop: spacing.xs,
+    paddingTop: 6,
     paddingBottom: spacing.xs,
-    backgroundColor: colors.groupedPage,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.separator
+    backgroundColor: colors.groupedPage
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 12,
     paddingHorizontal: spacing.lg
   },
-  trailingActions: {
+  topRowLeading: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm
+    gap: 12
+  },
+  hostInline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 1
+  },
+  hostDot: {
+    width: 7,
+    height: 7,
+    borderRadius: radii.pill
+  },
+  hostName: {
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '500',
+    color: colors.textSecondary
   },
   editorialBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 20,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    paddingTop: spacing.sm,
     paddingBottom: spacing.xs
   },
   editorialItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6
+    gap: 5
   },
   editorialTitle: {
-    fontSize: 25,
-    lineHeight: 30,
-    fontWeight: '600',
-    letterSpacing: -0.6,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '500',
     color: colors.unpickedTitle
   },
   editorialTitleActive: {
@@ -275,8 +313,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
     color: colors.textPrimary
   },
   editorialBadge: {
-    minWidth: 18,
-    height: 18,
+    minWidth: 17,
+    height: 17,
     paddingHorizontal: 5,
     borderRadius: radii.pill,
     backgroundColor: colors.agentQuestion,

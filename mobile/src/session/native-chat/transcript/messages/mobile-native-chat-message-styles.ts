@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import { StyleSheet, type ViewStyle } from 'react-native'
 import * as Chat from '../../../../../../src/shared/native-chat/native-chat-types'
+import { useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import {
   MobileNativeChatBotIdentityContext,
   useMobileNativeChatBotAnswers
@@ -30,6 +31,8 @@ export function isRichBotDeliveryBlocks(blocks: readonly Chat.NativeChatBlock[])
 type BotDialogueStyleSet = {
   readonly content: ViewStyle
   readonly userBubble: ViewStyle
+  readonly almaImUserBubble: ViewStyle
+  readonly almaImAssistantBubble: ViewStyle
   readonly botUserBubble: ViewStyle
   readonly botAssistantBubble: ViewStyle
   readonly botAssistantBubbleGroup: ViewStyle
@@ -43,6 +46,7 @@ export function useMobileBotDialogueStyles(
   blocks: readonly Chat.NativeChatBlock[],
   hasAgentFrom: boolean
 ) {
+  const isAlmaIm = useAlmaPersonalImMode()
   const isBotDialogue = useMobileNativeChatBotAnswers()
   const botIdentity = useContext(MobileNativeChatBotIdentityContext)
   const isUser = message.role === 'user' && !hasAgentFrom
@@ -50,6 +54,12 @@ export function useMobileBotDialogueStyles(
     isBotDialogue && message.role === 'assistant' && !hasAgentFrom && blocks.length > 0
   const isRich = isBotProse && isRichBotDeliveryBlocks(blocks)
   const isGroupBot = botIdentity?.showName === true
+  if (isAlmaIm) {
+    return {
+      bubbleStyle: [styles.content, isUser && styles.almaImUserBubble],
+      assistantProseStyle: isBotProse ? styles.almaImAssistantBubble : undefined
+    }
+  }
   return {
     bubbleStyle: [
       styles.content,
@@ -136,7 +146,27 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     paddingHorizontal: 14,
     paddingVertical: 10
   },
-  // Signature Obsidian Ink (user) & Alma Magpie mist (bot) bubbles for 1-on-1 & group Bot IM chats.
+  // Real Alma 1v1 IM user bubble: soft porcelain gray borderless pill, crisp dark ink.
+  almaImUserBubble: {
+    maxWidth: '82%',
+    backgroundColor: colors.chatUserSurface,
+    borderWidth: 0,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 10
+  },
+  // Real Alma 1v1 IM assistant bubble: pure crisp white card with 1px hairline border.
+  almaImAssistantBubble: {
+    alignSelf: 'flex-start',
+    maxWidth: '88%',
+    backgroundColor: colors.bgBase,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    paddingVertical: 13
+  },
+  // Signature Obsidian Ink (user) & Alma Magpie mist (bot) bubbles for group Bot IM chats.
   botUserBubble: {
     maxWidth: '84%',
     backgroundColor: colors.botUserBubbleSurface,

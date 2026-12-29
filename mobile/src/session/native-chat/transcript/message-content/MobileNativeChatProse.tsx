@@ -36,6 +36,7 @@ import type { MobileNativeChatVisualRender } from '../../visual/mobile-native-ch
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { nativeChatHostStatusCopy } from '../notices/native-chat-notice-copy'
 import { pressedStyle } from '../../../../theme/mobile-theme'
+import { useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import { useMobileNativeChatBotAnswers } from '../../mobile-native-chat-bot-identity'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
@@ -82,6 +83,7 @@ export function Prose({
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const isAlmaIm = useAlmaPersonalImMode()
   const isBotDialogue = useMobileNativeChatBotAnswers()
   const prose = useNativeChatProseText(fontScale, userMessage === true)
   const renderImage = useCallback(
@@ -138,7 +140,7 @@ export function Prose({
       return text ? (
         <MobileNativeChatMarkdown
           content={text}
-          tone={isBotDialogue ? 'botUserMessage' : 'userMessage'}
+          tone={isBotDialogue && !isAlmaIm ? 'botUserMessage' : 'userMessage'}
           slackMentions={slackMentions}
           // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
           rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}

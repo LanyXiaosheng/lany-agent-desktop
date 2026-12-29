@@ -9,7 +9,7 @@ import { stripSentImagePromptMarkers } from '../../../src/shared/native-chat/tra
 import { MobileNativeChatMessage } from '../session/native-chat/transcript/messages/MobileNativeChatMessage'
 import { MobileNativeChatInBotChatContext } from '../session/native-chat/mobile-native-chat-bot-identity'
 import { MobileNativeChatMessageTime } from '../session/native-chat/transcript/messages/MobileNativeChatMessageTime'
-import { radii, spacing } from '../theme/mobile-theme'
+import { spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { BOT_IM_RUN_GAP, computeBotTurnRunMeta, type BotGroupPostImMeta } from './bot-im-grouping'
@@ -65,12 +65,7 @@ export function MobileBotGroupPost({
       <View>
         {imMeta?.showPauseTime && imMeta.pauseTimestamp ? (
           <View style={styles.pauseDivider}>
-            <View style={styles.pausePill}>
-              <MobileNativeChatMessageTime
-                timestamp={imMeta.pauseTimestamp}
-                fontScale={fontScale}
-              />
-            </View>
+            <MobileNativeChatMessageTime timestamp={imMeta.pauseTimestamp} fontScale={fontScale} />
           </View>
         ) : null}
         {message.detached ? null : ownerMessage ? (
@@ -108,17 +103,11 @@ export function MobileBotGroupPost({
   )
 }
 
-const stylesSheet = themedStyleSheet((colors) => ({
+const stylesSheet = themedStyleSheet(() => ({
   pauseDivider: {
     alignItems: 'center',
-    paddingTop: spacing.md,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.xs
-  },
-  pausePill: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: radii.pill,
-    backgroundColor: colors.bgRaised
   },
   owner: { paddingTop: spacing.md },
   ownerCompact: { paddingTop: BOT_IM_RUN_GAP }

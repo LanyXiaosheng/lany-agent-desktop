@@ -16,6 +16,7 @@ import { structuredAgentSessionHostSupport } from '../../session/native-chat/age
 import { useMobileNativeChatStructuredComposer } from '../../session/native-chat/composer/commands/use-mobile-native-chat-structured-composer'
 import { useMobileNativeChatSendError } from '../../session/native-chat/composer/delivery/use-mobile-native-chat-send-error'
 import { mobileNativeChatScopeKey } from '../../session/native-chat/conversation/mobile-native-chat-scope-key'
+import { AlmaPersonalImModeContext } from '../../session/native-chat/alma-personal-im-context'
 import {
   MobileNativeChatBotIdentityContext,
   MobileNativeChatInBotChatContext,
@@ -299,42 +300,44 @@ function AlmaPersonalBotChatActive({
 
   return (
     <View style={styles.chatCanvas}>
-      <MobileNativeChatInBotChatContext.Provider value={true}>
-        <MobileNativeChatBotIdentityContext.Provider value={botIdentity}>
-          <MobileNativeChatOverlay
-            controller={controller}
-            imageSource={client ? { client, worktreeId } : undefined}
-            hostId={botRow.pairedHostId}
-            executionHost={
-              botRow.executionHost === LOCAL_EXECUTION_HOST_ID ? undefined : botRow.executionHost
-            }
-            worktreePath={null}
-            connState={connState}
-            activeSessionTabId={tabId}
-            onOpenFile={noop}
-            images={images}
-            structuredComposer={structuredComposer}
-            onMicPress={undefined}
-            micActive={false}
-            micStarting={false}
-            micProcessing={false}
-            dictationMode={undefined}
-            onMicPressIn={noop}
-            onMicPressOut={noop}
-            inputLockReason={inputLockReason}
-            sendErrorMessage={sendError.message}
-            onClearSendError={sendError.clear}
-            sendSurfaceId={scopeKey ?? tabId}
-            sessionId={sessionId}
-            getSendCompletionGeneration={getSendCompletionGeneration}
-            keyboardInset={keyboardLift}
-            hostName={botRow.hostLabel || null}
-            linkOpenMode={linkOpenMode}
-            onRunInTerminal={noop}
-            onToast={showToast}
-          />
-        </MobileNativeChatBotIdentityContext.Provider>
-      </MobileNativeChatInBotChatContext.Provider>
+      <AlmaPersonalImModeContext.Provider value={true}>
+        <MobileNativeChatInBotChatContext.Provider value={true}>
+          <MobileNativeChatBotIdentityContext.Provider value={botIdentity}>
+            <MobileNativeChatOverlay
+              controller={controller}
+              imageSource={client ? { client, worktreeId } : undefined}
+              hostId={botRow.pairedHostId}
+              executionHost={
+                botRow.executionHost === LOCAL_EXECUTION_HOST_ID ? undefined : botRow.executionHost
+              }
+              worktreePath={null}
+              connState={connState}
+              activeSessionTabId={tabId}
+              onOpenFile={noop}
+              images={images}
+              structuredComposer={structuredComposer}
+              onMicPress={undefined}
+              micActive={false}
+              micStarting={false}
+              micProcessing={false}
+              dictationMode={undefined}
+              onMicPressIn={noop}
+              onMicPressOut={noop}
+              inputLockReason={inputLockReason}
+              sendErrorMessage={sendError.message}
+              onClearSendError={sendError.clear}
+              sendSurfaceId={scopeKey ?? tabId}
+              sessionId={sessionId}
+              getSendCompletionGeneration={getSendCompletionGeneration}
+              keyboardInset={keyboardLift}
+              hostName={botRow.hostLabel || null}
+              linkOpenMode={linkOpenMode}
+              onRunInTerminal={noop}
+              onToast={showToast}
+            />
+          </MobileNativeChatBotIdentityContext.Provider>
+        </MobileNativeChatInBotChatContext.Provider>
+      </AlmaPersonalImModeContext.Provider>
       <TransientToast message={toast} bottomInset={insets.bottom + 80} />
     </View>
   )

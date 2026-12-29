@@ -27,7 +27,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F5F7FB"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
       "deploymentTarget": "16.4",
@@ -126,7 +126,8 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "backgroundColor": "#F5F7FB"
+          "imageWidth": 144,
+          "backgroundColor": "#FFFFFF"
         }
       ],
       [
