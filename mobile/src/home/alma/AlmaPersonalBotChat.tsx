@@ -8,6 +8,7 @@ import { mobileBotAvatarSource } from '../../bots/host-bot-row-facts'
 import { botHomeWorktreeId, ensureBotHomeChat } from '../../bots/host-bots-read'
 import { botPlaceClient } from '../../bots/use-open-bot-home'
 import { TransientToast, useTransientToast } from '../../components/feedback/TransientToast'
+import { HostProtocolGate } from '../../components/host-connection/HostProtocolGate'
 import { useMobileSessionImageAttachments } from '../../files/attachments/use-mobile-session-image-attachments'
 import { triggerError, triggerSelection } from '../../platform/haptics/haptics'
 import { MobileNativeChatOverlay } from '../../session/native-chat/MobileNativeChatOverlayVisibility'
@@ -144,16 +145,18 @@ export function AlmaPersonalBotChat({
   }
 
   return (
-    <AlmaPersonalBotChatActive
-      key={`${primaryBot.key}:${sessionId}`}
-      botRow={primaryBot}
-      sessionId={sessionId}
-      client={scopedClient}
-      pairedHostClient={pairedClient}
-      connState={connState}
-      capabilities={capabilities}
-      active={active}
-    />
+    <HostProtocolGate hostId={primaryBot.pairedHostId}>
+      <AlmaPersonalBotChatActive
+        key={`${primaryBot.key}:${sessionId}`}
+        botRow={primaryBot}
+        sessionId={sessionId}
+        client={scopedClient}
+        pairedHostClient={pairedClient}
+        connState={connState}
+        capabilities={capabilities}
+        active={active}
+      />
+    </HostProtocolGate>
   )
 }
 

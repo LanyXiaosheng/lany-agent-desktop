@@ -35,6 +35,7 @@ export function AlmaGlassCircleButton({
       accessibilityRole="button"
       accessibilityLabel={badge > 0 ? `${accessibilityLabel}, ${badge}` : accessibilityLabel}
       accessibilityState={{ selected: active }}
+      hitSlop={8}
       onPress={() => {
         triggerSelection()
         onPress()
@@ -48,7 +49,7 @@ export function AlmaGlassCircleButton({
     >
       <Icon size={19} color={colors.textPrimary} strokeWidth={2} />
       {badge > 0 ? (
-        <View style={styles.badge}>
+        <View pointerEvents="none" style={styles.badge}>
           <Text style={styles.badgeText} numberOfLines={1}>
             {badge > 99 ? '99+' : badge}
           </Text>
