@@ -25,6 +25,8 @@ export const groupStylesSheet = themedStyleSheet((colors) => ({
   notice: { color: colors.textSecondary, fontSize: typography.metaSize, padding: spacing.md },
   // Chat rows draw no space around themselves, so a turn spaces its header, Porcelain bubble and time line.
   turn: { paddingTop: 14, paddingBottom: spacing.xs, gap: 4 },
+  // Consecutive messages from the same bot group tightly at 4dp (Alma BotIMChat cadence).
+  turnGrouped: { paddingTop: 4 },
   // A chat row's time line, aligned under the indented group reply bubble with Reply in a 24pt box.
   turnMeta: {
     paddingLeft: spacing.lg + BOT_GROUP_BUBBLE_INDENT,

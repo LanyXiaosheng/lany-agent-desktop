@@ -1,7 +1,7 @@
 import { MobileBotAvatar } from '../../../../bots/MobileBotAvatar'
 import { MobileNativeChatBotIdentityContext } from '../../mobile-native-chat-bot-identity'
 import { useContext, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { ChevronRight, Clock, ListChecks } from 'lucide-react-native'
 import {
   formatNativeChatDuration,
@@ -18,7 +18,7 @@ import {
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { LoadingSpinner } from '../../../../components/feedback/LoadingSpinner'
 import type { AgentTurnOutcome } from '../../../../../../src/shared/agent-status/lifecycle/agent-turn-outcome'
-import { feedback, layout, spacing, type } from '../../../../theme/mobile-theme'
+import { feedback, layout, radii, spacing, type } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useNow } from '../../../../hooks/use-now'
@@ -147,9 +147,15 @@ export function MobileNativeChatTurnStatus({
   )
 
   if (settled && onToggleExpanded) {
+    const isWorkspaceCapsule = !bot
     return (
       <Pressable
-        style={({ pressed }) => [styles.row, styles.hit, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.row,
+          styles.hit,
+          isWorkspaceCapsule && styles.workspaceCapsuleRow,
+          pressed && styles.pressed
+        ]}
         onPress={onToggleExpanded}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
@@ -163,29 +169,51 @@ export function MobileNativeChatTurnStatus({
           .filter(Boolean)
           .join(', ')}
       >
-        {identity}
-        {bot?.showName ? (
-          <Text style={[styles.name, nameScale]} numberOfLines={1}>
-            {bot.name}
-          </Text>
-        ) : null}
-        {words ? (
-          <Text
-            style={[styles.label, bot?.showName && styles.labelBesideName, labelScale]}
-            numberOfLines={1}
-          >
-            {words}
-          </Text>
-        ) : null}
-        {failure}
-        {duration}
-        <View style={[!duration && styles.rowEnd, expanded && styles.caretOpen]}>
-          <ChevronRight
-            size={TRANSCRIPT_CHEVRON_SIZE * fontScale}
-            color={colors.textMuted}
-            strokeWidth={2}
-          />
-        </View>
+        {isWorkspaceCapsule ? (
+          <View style={styles.workspaceCapsule}>
+            {identity}
+            {words ? (
+              <Text style={[styles.label, labelScale]} numberOfLines={1}>
+                {words}
+              </Text>
+            ) : null}
+            {failure}
+            {duration}
+            <View style={[!duration && styles.rowEnd, expanded && styles.caretOpen]}>
+              <ChevronRight
+                size={TRANSCRIPT_CHEVRON_SIZE * fontScale}
+                color={colors.textMuted}
+                strokeWidth={2}
+              />
+            </View>
+          </View>
+        ) : (
+          <>
+            {identity}
+            {bot?.showName ? (
+              <Text style={[styles.name, nameScale]} numberOfLines={1}>
+                {bot.name}
+              </Text>
+            ) : null}
+            {words ? (
+              <Text
+                style={[styles.label, bot?.showName && styles.labelBesideName, labelScale]}
+                numberOfLines={1}
+              >
+                {words}
+              </Text>
+            ) : null}
+            {failure}
+            {duration}
+            <View style={[!duration && styles.rowEnd, expanded && styles.caretOpen]}>
+              <ChevronRight
+                size={TRANSCRIPT_CHEVRON_SIZE * fontScale}
+                color={colors.textMuted}
+                strokeWidth={2}
+              />
+            </View>
+          </>
+        )}
       </Pressable>
     )
   }
@@ -226,6 +254,23 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   // The 32 pt line inside a 44 pt target.
   hit: turnLineHit,
+  workspaceCapsuleRow: {
+    paddingHorizontal: layout.screenInset
+  },
+  // Alma-style subtle step-fold capsule for settled workspace tool turns.
+  workspaceCapsule: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xsm,
+    minHeight: 34,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radii.surface,
+    backgroundColor: colors.bgRaised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
+  },
   // With the row's 6 pt gap, words start on the transcript's text column.
   identity: {
     width: TRANSCRIPT_GLYPH_SLOT,

@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { AlertCircle, ArrowLeftRight } from 'lucide-react-native'
 import { LoadingSpinner } from '../../../components/feedback/LoadingSpinner'
-import { spacing } from '../../../theme/mobile-theme'
+import { radii, spacing } from '../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
@@ -34,19 +34,29 @@ export function MobileNativeChatDivider({
       accessibilityLiveRegion={state === 'running' ? 'polite' : undefined}
     >
       <View style={rule} />
-      {state === 'running' ? <LoadingSpinner size={12} color={colors.textMuted} /> : null}
-      {failed ? <AlertCircle size={12} color={colors.statusRed} strokeWidth={2} /> : null}
-      {Icon && !failed ? <Icon size={12} color={colors.textMuted} strokeWidth={2} /> : null}
-      <Text
+      <View
         style={[
-          mobileNativeChatDividerStyles.dividerLabel,
-          chatRowType(fontScale),
-          failed && { color: colors.statusRed },
-          (failed || Icon) && { flexShrink: 1, textAlign: 'center' }
+          mobileNativeChatDividerStyles.pill,
+          failed && {
+            borderColor: colors.noticeErrorBorder,
+            backgroundColor: colors.noticeErrorSurface
+          }
         ]}
       >
-        {label}
-      </Text>
+        {state === 'running' ? <LoadingSpinner size={12} color={colors.textMuted} /> : null}
+        {failed ? <AlertCircle size={12} color={colors.statusRed} strokeWidth={2} /> : null}
+        {Icon && !failed ? <Icon size={12} color={colors.textMuted} strokeWidth={2} /> : null}
+        <Text
+          style={[
+            mobileNativeChatDividerStyles.dividerLabel,
+            chatRowType(fontScale),
+            failed && { color: colors.statusRed },
+            (failed || Icon) && { flexShrink: 1, textAlign: 'center' }
+          ]}
+        >
+          {label}
+        </Text>
+      </View>
       <View style={rule} />
     </View>
   )
@@ -94,15 +104,30 @@ export const mobileNativeChatDividerStylesSheet = themedStyleSheet((colors) => (
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    minHeight: TURN_LINE_HEIGHT
+    gap: spacing.sm,
+    minHeight: TURN_LINE_HEIGHT,
+    paddingHorizontal: spacing.lg
   },
   rule: {
     flex: 1,
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle
+    backgroundColor: colors.separator
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: radii.pill,
+    backgroundColor: colors.bgRaised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
+    maxWidth: '82%'
   },
   dividerLabel: {
-    color: colors.textMuted
+    color: colors.textMuted,
+    fontSize: 12,
+    lineHeight: 16
   }
 }))

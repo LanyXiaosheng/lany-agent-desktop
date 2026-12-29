@@ -6,7 +6,6 @@ import { MobileMarkdownBotCardContext } from '../../components/markdown/blocks/m
 import type { NativeChatDirectiveBotCard } from '../../../../src/shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import type { MobileNativeChatViewProps } from './mobile-native-chat-view-props'
 import { useMobileNativeChatItemNavigation } from './transcript/viewport/use-mobile-native-chat-item-navigation'
-import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { useCallback, useContext, useMemo } from 'react'
 import { MobileNativeChatBotIdentityContext } from './mobile-native-chat-bot-identity'
 import { nativeChatTaskListPredecessors } from '../../../../src/shared/native-chat/input/task-lists/native-chat-task-list-history'
@@ -23,6 +22,7 @@ import { MobileNativeChatInputLockStatus } from './composer/field/MobileNativeCh
 import { stylesSheet } from './mobile-native-chat-view-styles'
 import { MobileNativeChatComposerMenuHost } from './composer/menus/MobileNativeChatComposerMenuHost'
 import { MobileNativeChatEmptyStateView } from './transcript/viewport/MobileNativeChatEmptyStateView'
+import { MobileNativeChatLoadingSkeleton } from './transcript/viewport/MobileNativeChatLoadingSkeleton'
 import { mobileNativeChatListFooter } from './transcript/viewport/mobile-native-chat-list-footer'
 import { mobileNativeChatListHeader } from './transcript/viewport/mobile-native-chat-list-header'
 import { mobileNativeChatEmptyState } from './transcript/projection/mobile-native-chat-render-data'
@@ -368,10 +368,7 @@ export function MobileNativeChatView({
 
   const body =
     status === 'loading' && messages.length === 0 ? (
-      <MobileStateView
-        loading
-        title={t('session.nativeChatView.loading', 'Loading conversation…')}
-      />
+      <MobileNativeChatLoadingSkeleton />
     ) : firstScreen ? (
       <MobileBotFirstScreen firstScreen={firstScreen} />
     ) : (

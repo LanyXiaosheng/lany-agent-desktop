@@ -9,10 +9,10 @@ import { stripSentImagePromptMarkers } from '../../../src/shared/native-chat/tra
 import { MobileNativeChatMessage } from '../session/native-chat/transcript/messages/MobileNativeChatMessage'
 import { MobileNativeChatInBotChatContext } from '../session/native-chat/mobile-native-chat-bot-identity'
 import { MobileNativeChatMessageTime } from '../session/native-chat/transcript/messages/MobileNativeChatMessageTime'
-import { stylesSheet as messageStylesSheet } from '../session/native-chat/transcript/messages/mobile-native-chat-message-styles'
-import { spacing } from '../theme/mobile-theme'
+import { radii, spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
+import { BOT_IM_RUN_GAP, computeBotTurnRunMeta, type BotGroupPostImMeta } from './bot-im-grouping'
 import { MobileBotGroupPeerRequestLine } from './MobileBotGroupPeerRequestLine'
 import { MobileBotGroupRemoteAsk } from './MobileBotGroupRemoteAsk'
 import { MobileBotGroupTurn, type MobileBotGroupSession } from './MobileBotGroupTurns'
@@ -25,6 +25,7 @@ export function MobileBotGroupPost({
   botFolderById,
   sessions,
   fontScale,
+  imMeta,
   onStop,
   onReply
 }: {
@@ -35,11 +36,12 @@ export function MobileBotGroupPost({
   botFolderById: ReadonlyMap<string, string | undefined>
   sessions: ReadonlyMap<string, MobileBotGroupSession>
   fontScale: number
+  imMeta?: BotGroupPostImMeta
   onStop: (botId: string) => void
   onReply: (botId: string) => void
 }) {
-  const messageStyles = useThemedStyles(messageStylesSheet)
   const styles = useThemedStyles(stylesSheet)
+  const turnRuns = useMemo(() => computeBotTurnRunMeta(message.turns), [message.turns])
   // Memoized on message alone so pinch-zoom fontScale steps never rescan text or rebuild blocks.
   const ownerMessage = useMemo<NativeChatMessage | null>(() => {
     if (message.author.kind !== 'owner') {
@@ -61,18 +63,24 @@ export function MobileBotGroupPost({
   return (
     <MobileNativeChatInBotChatContext.Provider value>
       <View>
-        {message.detached ? null : ownerMessage ? (
-          <View style={styles.owner}>
-            <MobileNativeChatMessage message={ownerMessage} fontScale={fontScale} withoutMeta />
-            {/* A room is read later, so your own posts keep their time, as the bots' turns do. */}
-            <View style={[messageStyles.meta, styles.ownerTime]}>
-              <MobileNativeChatMessageTime timestamp={message.createdAt} fontScale={fontScale} />
+        {imMeta?.showPauseTime && imMeta.pauseTimestamp ? (
+          <View style={styles.pauseDivider}>
+            <View style={styles.pausePill}>
+              <MobileNativeChatMessageTime
+                timestamp={imMeta.pauseTimestamp}
+                fontScale={fontScale}
+              />
             </View>
+          </View>
+        ) : null}
+        {message.detached ? null : ownerMessage ? (
+          <View style={imMeta?.compactOwnerTop ? styles.ownerCompact : styles.owner}>
+            <MobileNativeChatMessage message={ownerMessage} fontScale={fontScale} withoutMeta />
           </View>
         ) : message.fromItems && message.turns.length === 1 ? null : (
           <MobileBotGroupPeerRequestLine message={message} fontScale={fontScale} />
         )}
-        {message.turns.map((turn) => (
+        {message.turns.map((turn, index) => (
           <MobileBotGroupTurn
             key={turn.operationId}
             groupId={message.groupId}
@@ -86,6 +94,8 @@ export function MobileBotGroupPost({
             folderId={botFolderById.get(turn.botId)}
             session={sessions.get(turn.sessionId)}
             fontScale={fontScale}
+            runHead={turnRuns[index]?.runHead ?? true}
+            runTail={turnRuns[index]?.runTail ?? true}
             onStop={() => onStop(turn.botId)}
             onReply={() => onReply(turn.botId)}
           />
@@ -98,11 +108,18 @@ export function MobileBotGroupPost({
   )
 }
 
-const stylesSheet = themedStyleSheet(() => ({
-  owner: { paddingTop: spacing.lg },
-  ownerTime: {
-    alignSelf: 'flex-end',
-    paddingHorizontal: spacing.lg,
-    marginTop: spacing.xs
-  }
+const stylesSheet = themedStyleSheet((colors) => ({
+  pauseDivider: {
+    alignItems: 'center',
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs
+  },
+  pausePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: radii.pill,
+    backgroundColor: colors.bgRaised
+  },
+  owner: { paddingTop: spacing.md },
+  ownerCompact: { paddingTop: BOT_IM_RUN_GAP }
 }))
