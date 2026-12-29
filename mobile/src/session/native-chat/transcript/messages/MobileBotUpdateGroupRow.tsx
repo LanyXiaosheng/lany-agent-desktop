@@ -25,6 +25,7 @@ import {
   nativeChatBotUpdateLine,
   type NativeChatBotUpdateMark
 } from '../../../../../../src/shared/native-chat/transcript/bot-chat/native-chat-bot-update-line'
+import { useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { spacing, pressedStyle } from '../../../../theme/mobile-theme'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
@@ -79,6 +80,10 @@ export function MobileBotUpdateGroupRow({
     true
   )
   const { sender, line, mark } = nativeChatBotUpdateLine(latest, t)
+  const isAlmaIm = useAlmaPersonalImMode()
+  if (isAlmaIm && mark === 'memory') {
+    return null
+  }
   const Icon = icons[mark]
   const preview = (wait ? [waitRowLabel(wait, sayAutomationRunEnglish), sender] : [sender, line])
     .filter(Boolean)

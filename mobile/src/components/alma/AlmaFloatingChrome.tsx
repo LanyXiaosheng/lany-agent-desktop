@@ -8,10 +8,10 @@ import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
 type IconComponent = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>
 
-export const ALMA_GLASS_CIRCLE_SIZE = 40
+export const ALMA_GLASS_CIRCLE_SIZE = 44
 
 /**
- * Alma-style 40pt circular floating frosted chrome control (left Search/Lists, right Memory/Settings).
+ * Real Alma 44dp circular pure-white hairline-bordered floating button (left Chats, right Tasks & More).
  */
 export function AlmaGlassCircleButton({
   icon: Icon,
@@ -47,7 +47,7 @@ export function AlmaGlassCircleButton({
         style
       ]}
     >
-      <Icon size={19} color={colors.textPrimary} strokeWidth={2} />
+      <Icon size={20} color={colors.textPrimary} strokeWidth={1.9} />
       {badge > 0 ? (
         <View pointerEvents="none" style={styles.badge}>
           <Text style={styles.badgeText} numberOfLines={1}>
@@ -66,7 +66,8 @@ export type AlmaSegmentOption<T extends string> = {
 }
 
 /**
- * Alma's floating translucent segmented switcher (e.g. 对话 | 今日 | 自动化).
+ * Real Alma single-layer pure-white floating segmented pill (Chat | Today | Routines).
+ * No heavy nested gray pill: crisp bold ink for selected, quiet slate for unselected.
  */
 export function AlmaSegmentedPill<T extends string>({
   options,
@@ -95,11 +96,7 @@ export function AlmaSegmentedPill<T extends string>({
                 onChange(option.id)
               }
             }}
-            style={({ pressed }) => [
-              styles.pillItem,
-              selected && styles.pillItemActive,
-              pressed && !selected && styles.pressed
-            ]}
+            style={({ pressed }) => [styles.pillItem, pressed && !selected && styles.pressed]}
           >
             <Text style={[styles.pillLabel, selected && styles.pillLabelActive]} numberOfLines={1}>
               {option.label}
@@ -163,25 +160,25 @@ const stylesSheet = themedStyleSheet((colors) => ({
     width: ALMA_GLASS_CIRCLE_SIZE,
     height: ALMA_GLASS_CIRCLE_SIZE,
     borderRadius: radii.pill,
-    backgroundColor: colors.glassSurface,
+    backgroundColor: colors.bgBase,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.glassBorder,
+    borderColor: colors.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#0f172a',
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1
   },
   circleActive: {
-    backgroundColor: colors.glassPillActive,
+    backgroundColor: colors.bgRaised,
     borderColor: colors.borderSubtle
   },
   badge: {
     position: 'absolute',
-    top: -3,
-    right: -3,
+    top: -2,
+    right: -2,
     minWidth: 18,
     height: 18,
     paddingHorizontal: 4,
@@ -202,38 +199,31 @@ const stylesSheet = themedStyleSheet((colors) => ({
   pillTrack: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 3,
+    height: 38,
+    paddingHorizontal: 8,
     borderRadius: radii.pill,
-    backgroundColor: colors.glassPill,
+    backgroundColor: colors.bgBase,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.glassBorder,
+    borderColor: colors.borderSubtle,
     shadowColor: '#0f172a',
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1
   },
   pillItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    height: 30,
-    paddingHorizontal: 13,
+    height: 36,
+    paddingHorizontal: 14,
     borderRadius: radii.pill
   },
-  pillItemActive: {
-    backgroundColor: colors.glassPillActive,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1
-  },
   pillLabel: {
-    fontSize: 13,
-    lineHeight: 17,
-    fontWeight: '500',
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: '400',
     color: colors.textSecondary
   },
   pillLabelActive: {
@@ -253,14 +243,14 @@ const stylesSheet = themedStyleSheet((colors) => ({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: radii.pill,
-    backgroundColor: colors.glassSurface,
+    backgroundColor: colors.bgBase,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.glassBorder,
+    borderColor: colors.borderSubtle,
     shadowColor: '#0f172a',
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2
   },
   queueItem: {
     flexDirection: 'row',

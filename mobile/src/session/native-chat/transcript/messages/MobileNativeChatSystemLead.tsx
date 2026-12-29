@@ -1,4 +1,5 @@
 import * as Chat from '../../../../../../src/shared/native-chat/native-chat-types'
+import { useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import { CODEX_BROWSER_COMPLETION_PRESENTATION } from '../../../../../../src/shared/agent-session/journal/codex-browser-completion'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../src/shared/native-chat/transcript/notices/native-chat-pull-request-event'
 import { MobileNativeChatNoticeRow } from '../notices/MobileNativeChatNoticeRow'
@@ -16,8 +17,12 @@ export function MobileNativeChatSystemLead({
   blocks: Chat.NativeChatBlock[]
   fontScale: number
   onLongPress: (() => void) | undefined
-}): React.JSX.Element {
+}): React.JSX.Element | null {
+  const isAlmaIm = useAlmaPersonalImMode()
   const [first] = blocks
+  if (isAlmaIm && first?.type === 'text' && (first.tidyUp || first.botMemoryUpdated)) {
+    return null
+  }
   // A roster is not tool activity, so it stays out of the settled-tools collapse.
   const pullRequestEvent = blocks.find(
     (block): block is Chat.NativeChatTextBlock =>
