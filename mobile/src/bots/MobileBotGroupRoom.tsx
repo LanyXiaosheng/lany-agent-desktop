@@ -37,6 +37,7 @@ import { useMobileBotGroupTranscript } from './use-mobile-bot-group-transcript'
 import { groupStylesSheet } from './mobile-bot-group-styles'
 import { MobileBotGroupMembers } from './MobileBotGroupMembers'
 import { MobileBotGroupPost } from './MobileBotGroupPost'
+import { computeBotGroupTimelineMeta } from './bot-im-grouping'
 import { ActionSheetModal } from '../components/sheets/ActionSheetModal'
 import { ModelPill } from '../session/native-chat/input/session-options/MobileNativeChatSessionOptionRows'
 import { MobileNativeChatComposer } from '../session/native-chat/composer/MobileNativeChatComposer'
@@ -162,9 +163,20 @@ export function MobileBotGroupRoom({
       setStartingThread(false)
     }
   }
+  const hostKey = hostBotsKey(hostId, executionHost)
+  const timelineMeta = useMemo(
+    () => computeBotGroupTimelineMeta(transcript.timeline),
+    [transcript.timeline]
+  )
   const workingCount =
-    group?.members.filter((member) => sessions.get(member.sessionId)?.isWorking).length ?? 0
+    group?.members.filter((m) => sessions.get(m.sessionId)?.isWorking).length ?? 0
   const repliesLabel = t('bots.groups.repliesValue', 'Replies: {{value0}}', { value0: audience })
+  const roomSubtitle =
+    workingCount > 0
+      ? t('bots.groups.workingCount', '{{count}} working', { count: workingCount })
+      : faces.length > 0
+        ? t('bots.groups.memberCount', '{{count}} bots', { count: faces.length })
+        : undefined
   return (
     <View
       style={[
@@ -175,15 +187,9 @@ export function MobileBotGroupRoom({
       {readers.map((turn) => (
         <MobileBotGroupReader
           key={turn.sessionId}
-          turn={turn}
-          client={client}
-          pairedHostClient={pairedHostClient}
-          sourceIdentity={hostBotsKey(hostId, executionHost)}
-          support={support}
-          report={report}
+          {...{ turn, client, pairedHostClient, support, report, visible, connected }}
+          sourceIdentity={hostKey}
           onError={setError}
-          visible={visible}
-          connected={connected}
         />
       ))}
       <NavBar
@@ -198,13 +204,7 @@ export function MobileBotGroupRoom({
         titleLeading={
           faces.length > 0 ? <MobileBotFaceStack faces={faces} slot={NAV_FACES} /> : undefined
         }
-        subtitle={
-          workingCount > 0
-            ? t('bots.groups.workingCount', '{{count}} working', { count: workingCount })
-            : faces.length > 0
-              ? t('bots.groups.memberCount', '{{count}} bots', { count: faces.length })
-              : undefined
-        }
+        subtitle={roomSubtitle}
         trailing={
           <>
             {itemsOnPhone ? (
@@ -240,14 +240,15 @@ export function MobileBotGroupRoom({
           onLoadEarlier={() => void transcript.loadEarlier()}
         >
           {(fontScale) =>
-            transcript.timeline.map((message) => (
+            transcript.timeline.map((message, index) => (
               <MobileBotGroupPost
                 key={message.id}
                 message={message}
                 client={client}
-                hostKey={hostBotsKey(hostId, executionHost)}
+                hostKey={hostKey}
                 visible={visible && connected}
                 botFolderById={botFolderById}
+                imMeta={timelineMeta[index]}
                 sessions={sessions}
                 fontScale={fontScale}
                 onStop={(botId) => void stop(botId)}

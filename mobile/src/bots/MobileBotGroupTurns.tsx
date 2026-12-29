@@ -160,6 +160,8 @@ export function MobileBotGroupTurn({
   detached,
   session,
   fontScale,
+  runHead = true,
+  runTail = true,
   onStop,
   onReply,
   client,
@@ -181,6 +183,8 @@ export function MobileBotGroupTurn({
     queued: Pick<MobileBotGroupSession['queued'], 'holds'>
   }
   fontScale: number
+  runHead?: boolean
+  runTail?: boolean
   onStop: () => void
   onReply: () => void
 }) {
@@ -283,12 +287,7 @@ export function MobileBotGroupTurn({
       ),
     [messages, fold, undrawn, turn.operationId, turn.answer, turn.reply]
   )
-  const noReplyLabel = deriveMobileBotGroupTurnNoReply({
-    turn,
-    clock,
-    shownCount: shown.length,
-    t
-  })
+  const noReplyLabel = deriveMobileBotGroupTurnNoReply({ turn, clock, shownCount: shown.length, t })
   const canExpand =
     fold.foldableTurnKeys.has(turn.operationId) ||
     ((header.hasSavedStatus || turn.revoked) && Boolean(groupId) && turn.frozenItems === undefined)
@@ -299,8 +298,24 @@ export function MobileBotGroupTurn({
   if (openerKeepsTurn && !working) {
     return line ? <MobileBotGroupPeerRequestLine message={line} fontScale={fontScale} /> : null
   }
+  const stopButton =
+    !settled && !turn.revoked && !turn.error ? (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('bots.groups.stopValue', 'Stop {{value0}}', { value0: turn.botName })}
+        hitSlop={10}
+        onPress={onStop}
+        style={({ pressed }) => [styles.metaButton, pressed && styles.metaPressed]}
+      >
+        <Square
+          size={13}
+          color={colors.textSecondary}
+          fill={colors.textSecondary}
+          strokeWidth={2.4}
+        />
+      </Pressable>
+    ) : undefined
   return (
-    // Group turns keep the action sheet for every link; the phone's link setting isn't read here.
     <MobileNativeChatRowOverlaysHost
       conversation={conversation}
       imageSource={imageSource}
@@ -310,37 +325,19 @@ export function MobileBotGroupTurn({
         <MobileNativeChatItemSourceContext.Provider value={itemSource}>
           <MobileNativeChatBotIdentityContext.Provider value={identity}>
             {line ? <MobileBotGroupPeerRequestLine message={line} fontScale={fontScale} /> : null}
-            <View style={styles.turn}>
-              <MobileNativeChatTurnStatus
-                pendingLabel={header.pendingLabel}
-                startedAt={clock?.startedAt ?? null}
-                workedSeconds={header.workedSeconds}
-                verdict={header.verdict}
-                expanded={expanded}
-                fontScale={fontScale}
-                onToggleExpanded={canExpand ? toggleExpanded : undefined}
-                trailing={
-                  !settled && !turn.revoked && !turn.error ? (
-                    // The chat's Stop glyph, in the time line's 24pt box.
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t('bots.groups.stopValue', 'Stop {{value0}}', {
-                        value0: turn.botName
-                      })}
-                      hitSlop={10}
-                      onPress={onStop}
-                      style={({ pressed }) => [styles.metaButton, pressed && styles.metaPressed]}
-                    >
-                      <Square
-                        size={13}
-                        color={colors.textSecondary}
-                        fill={colors.textSecondary}
-                        strokeWidth={2.4}
-                      />
-                    </Pressable>
-                  ) : undefined
-                }
-              />
+            <View style={[styles.turn, !runHead && styles.turnGrouped]}>
+              {runHead || working || canExpand ? (
+                <MobileNativeChatTurnStatus
+                  pendingLabel={header.pendingLabel}
+                  startedAt={clock?.startedAt ?? null}
+                  workedSeconds={header.workedSeconds}
+                  verdict={header.verdict}
+                  expanded={expanded}
+                  fontScale={fontScale}
+                  onToggleExpanded={canExpand ? toggleExpanded : undefined}
+                  trailing={stopButton}
+                />
+              ) : null}
               {turn.error ? (
                 <Text
                   style={[
@@ -373,7 +370,7 @@ export function MobileBotGroupTurn({
                   withoutMeta
                 />
               ))}
-              {!working && (settled || turn.error || shown.length > 0) ? (
+              {runTail && !working && (settled || turn.error || shown.length > 0) ? (
                 <View
                   style={[
                     messageStyles.meta,
