@@ -44,6 +44,9 @@ export function keepTextFocusThroughTaps(
       keepFocus(event)
     }
   }
+  if (typeof container.addEventListener !== 'function') {
+    return () => {}
+  }
   container.addEventListener('mousedown', keepFocus, true)
   container.addEventListener('pointerdown', onPointerDown, true)
   return () => {
@@ -58,7 +61,11 @@ export function useKeyboardPersistingTaps(mode: KeyboardPersistingTaps) {
     (node: unknown) => {
       releaseRef.current?.()
       releaseRef.current =
-        hasDom() && node instanceof HTMLElement ? keepTextFocusThroughTaps(node, mode) : null
+        hasDom() &&
+        node instanceof HTMLElement &&
+        typeof (node as { addEventListener?: unknown }).addEventListener === 'function'
+          ? keepTextFocusThroughTaps(node, mode)
+          : null
     },
     [mode]
   )
