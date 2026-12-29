@@ -46,6 +46,7 @@ export function MobileHomeBotsTab(props: {
   /** Absent when no connected computer takes a new bot. */
   onNewBot?: () => void
   onOpenBot: (row: HomeBotRow, paneKey?: string) => void
+  hideHeader?: boolean
 }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
@@ -106,7 +107,7 @@ export function MobileHomeBotsTab(props: {
       : [])
   ]
   // Home has no manual order, so Reorder… stays on the computer's page.
-  const header = (
+  const header = props.hideHeader ? null : (
     <MobileHomeTabHeader
       title={title}
       tabTitle={tabTitle}
@@ -194,7 +195,11 @@ export function MobileHomeBotsTab(props: {
           bottomInset={props.bottomInset}
         />
       ) : notice.kind === 'update' ? (
-        <ScrollAnimated.ScrollView {...tabTitle.scrollProps} contentContainerStyle={listStyle}>
+        <ScrollAnimated.ScrollView
+          {...tabTitle.scrollProps}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={listStyle}
+        >
           <View style={styles.content}>
             <HomeBotsUpdateRows entries={notice.entries} />
           </View>
@@ -202,6 +207,7 @@ export function MobileHomeBotsTab(props: {
       ) : (
         <ScrollAnimated.ScrollView
           {...tabTitle.scrollProps}
+          showsVerticalScrollIndicator={false}
           contentContainerStyle={listStyle}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"

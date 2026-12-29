@@ -66,6 +66,7 @@ export function MobileHomeFeedTab(
     onPastePairingCode: (code: string) => void
     onOpenTasks: (hostId: string) => void
     onOpenSettings: () => void
+    hideHeader?: boolean
   }
 ) {
   const colors = useMobileColors()
@@ -77,7 +78,7 @@ export function MobileHomeFeedTab(
   const tabTitle = useMobileHomeTabTitle()
   const title = t('home.tabs.feed', 'Feed')
   // Settings lives here only, so it shows on every Feed state, pairing and loading included.
-  const header = (
+  const header = props.hideHeader ? null : (
     <MobileHomeTabHeader
       title={title}
       tabTitle={tabTitle}
@@ -173,6 +174,7 @@ export function MobileHomeFeedTab(
       <FeedSearch {...props}>
         <ScrollAnimated.ScrollView
           {...tabTitle.scrollProps}
+          showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             { paddingBottom: props.bottomInset + props.barHeight },
             isWideLayout && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' }

@@ -59,6 +59,7 @@ export function MobileHomeAgentsTab(props: {
   onBarHeightChange: (height: number) => void
   /** Absent while no computer is connected to start one on. */
   onNewWorkspace?: () => void
+  hideHeader?: boolean
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -288,20 +289,22 @@ export function MobileHomeAgentsTab(props: {
 
   return (
     <>
-      <MobileHomeTabHeader
-        title={title}
-        tabTitle={tabTitle}
-        computer={shownComputer}
-        trailing={
-          <NavBarButton
-            ref={moreRef}
-            icon={Ellipsis}
-            accessibilityLabel={t('agents.options.more', 'More')}
-            active={menuOpen}
-            onPress={() => setMenuOpen(true)}
-          />
-        }
-      />
+      {props.hideHeader ? null : (
+        <MobileHomeTabHeader
+          title={title}
+          tabTitle={tabTitle}
+          computer={shownComputer}
+          trailing={
+            <NavBarButton
+              ref={moreRef}
+              icon={Ellipsis}
+              accessibilityLabel={t('agents.options.more', 'More')}
+              active={menuOpen}
+              onPress={() => setMenuOpen(true)}
+            />
+          }
+        />
+      )}
       <MobileAgentSectionList
         window={listWindow}
         groupBy={view.groupBy}
