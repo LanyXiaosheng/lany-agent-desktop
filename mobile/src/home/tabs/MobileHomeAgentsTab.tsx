@@ -1,6 +1,6 @@
 import { CheckCheck, Ellipsis, SquareTerminal, Trash2 } from 'lucide-react-native'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
-import { RefreshControl, View, type HostInstance } from 'react-native'
+import { RefreshControl, View, type HostInstance, type SectionList } from 'react-native'
 import {
   agentListRowsIn,
   buildAgentList,
@@ -12,8 +12,12 @@ import {
   buildAgentListWindow,
   settleAgentListPaging,
   toggleAgentListSection,
-  GROUPS_PER_PAGE
+  GROUPS_PER_PAGE,
+  type AgentListWindowItem,
+  type AgentListWindowSection
 } from '../../agents/agent-list-window'
+import { AlmaQueuePill } from '../../components/alma/AlmaFloatingChrome'
+import { shouldShowAlmaQueuePill, useAlmaListHold } from '../alma/use-alma-list-hold'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import {
   MobileAgentSectionList,
@@ -106,9 +110,12 @@ export function MobileHomeAgentsTab(props: {
   // An unpaired computer's filter falls back to every computer.
   const hostFilter = hosts.some((host) => host.id === pickedHost) ? pickedHost : null
   const activeAgentList = useWhileActive(data.agentList, props.active)
+  const listHold = useAlmaListHold(activeAgentList)
+  const listRef = useRef<SectionList<AgentListWindowItem, AgentListWindowSection> | null>(null)
+  const [scrollY, setScrollY] = useState(0)
   const list = useMemo(
-    () => buildAgentList(activeAgentList, { view, hostFilter, query: filterQuery }),
-    [activeAgentList, view, hostFilter, filterQuery]
+    () => buildAgentList(listHold.value, { view, hostFilter, query: filterQuery }),
+    [listHold.value, view, hostFilter, filterQuery]
   )
   const nameDesktops = hosts.length > 1 && hostFilter === null
   // Bulk actions reach every row the list holds, never only the shown slice.
@@ -287,6 +294,20 @@ export function MobileHomeAgentsTab(props: {
   // One computer has nothing to choose between, and its agents need no name.
   const shownComputer = hosts.length > 1 ? computer : null
 
+  const needsYouCount = useMemo(
+    () => agentListRowsIn(list.sections.filter((section) => section.kind === 'needs-you')).length,
+    [list.sections]
+  )
+  const showQueuePill = shouldShowAlmaQueuePill(scrollY, needsYouCount, doneClearable.length)
+  const jumpToQueueTop = useCallback(() => {
+    listRef.current?.scrollToLocation({
+      sectionIndex: 0,
+      itemIndex: 0,
+      viewOffset: 0,
+      animated: true
+    })
+  }, [])
+
   return (
     <>
       {props.hideHeader ? null : (
@@ -305,29 +326,44 @@ export function MobileHomeAgentsTab(props: {
           }
         />
       )}
-      <MobileAgentSectionList
-        window={listWindow}
-        groupBy={view.groupBy}
-        hosts={hosts}
-        nameDesktop={nameDesktops}
-        handlers={props.handlers}
-        actions={sectionActions}
-        onClearDone={clearDone}
-        tabTitle={tabTitle}
-        empty={data.hostCatalogLoaded ? <View style={styles.content}>{emptyState()}</View> : null}
-        contentContainerStyle={[
-          { paddingBottom: barHeight + spacing.sm },
-          isWideLayout && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' }
-        ]}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={pullToRefresh}
-            tintColor={colors.textSecondary}
-            colors={[colors.textSecondary]}
-          />
-        }
-      />
+      <View style={styles.listFrame}>
+        <MobileAgentSectionList
+          listRef={listRef}
+          onScrollOffsetChange={setScrollY}
+          onHoldChange={listHold.setHolding}
+          window={listWindow}
+          groupBy={view.groupBy}
+          hosts={hosts}
+          nameDesktop={nameDesktops}
+          handlers={props.handlers}
+          actions={sectionActions}
+          onClearDone={clearDone}
+          tabTitle={tabTitle}
+          empty={data.hostCatalogLoaded ? <View style={styles.content}>{emptyState()}</View> : null}
+          contentContainerStyle={[
+            { paddingBottom: barHeight + spacing.sm },
+            isWideLayout && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' }
+          ]}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={pullToRefresh}
+              tintColor={colors.textSecondary}
+              colors={[colors.textSecondary]}
+            />
+          }
+        />
+        {showQueuePill ? (
+          <View pointerEvents="box-none" style={styles.queueOverlay}>
+            <AlmaQueuePill
+              blocked={needsYouCount}
+              done={doneClearable.length}
+              accessibilityLabel={t('alma.agents.jumpToQueue', '回到顶部待处理队列')}
+              onPress={jumpToQueueTop}
+            />
+          </View>
+        ) : null}
+      </View>
       {props.active ? (
         <MobileHomeAgentsBottomBar
           query={query}
@@ -358,5 +394,14 @@ function AgentsEmpty(props: { title: string; message?: string }) {
 }
 
 const stylesSheet = themedStyleSheet(() => ({
+  listFrame: { flex: 1 },
+  queueOverlay: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 10
+  },
   content: { paddingHorizontal: spacing.lg }
 }))

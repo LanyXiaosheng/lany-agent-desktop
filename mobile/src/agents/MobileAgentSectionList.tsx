@@ -1,11 +1,14 @@
 import { WifiOff } from 'lucide-react-native'
-import { useCallback, useMemo, type ReactElement } from 'react'
+import { useCallback, useMemo, type ReactElement, type RefObject } from 'react'
 import {
   Animated,
   Platform,
   Pressable,
   Text,
   View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type SectionList,
   type SectionListData,
   type SectionListRenderItemInfo,
   type StyleProp,
@@ -66,6 +69,9 @@ export function MobileAgentSectionList(props: {
   empty: ReactElement | null
   refreshControl: ReactElement
   contentContainerStyle: StyleProp<ViewStyle>
+  listRef?: RefObject<SectionList<AgentListWindowItem, AgentListWindowSection> | null>
+  onScrollOffsetChange?: (y: number) => void
+  onHoldChange?: (held: boolean) => void
 }) {
   const t = useMobileTranslation()
   const colorScheme = useMobileColorScheme()
@@ -175,10 +181,35 @@ export function MobileAgentSectionList(props: {
       </View>
     ) : undefined
 
+  const { listRef, onScrollOffsetChange, onHoldChange } = props
+  const tabRef = props.tabTitle.scrollProps.ref
+  const mergedRef = useCallback(
+    (node: SectionList<AgentListWindowItem, AgentListWindowSection> | null) => {
+      tabRef(node)
+      if (listRef) {
+        listRef.current = node
+      }
+    },
+    [listRef, tabRef]
+  )
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      onScrollOffsetChange?.(event.nativeEvent.contentOffset.y)
+    },
+    [onScrollOffsetChange]
+  )
+
   return (
     <AgentRowVisibilityContext value={viewability.store}>
       <Animated.SectionList<AgentListWindowItem, AgentListWindowSection>
         {...props.tabTitle.scrollProps}
+        ref={mergedRef}
+        onScroll={onScrollOffsetChange ? handleScroll : props.tabTitle.scrollProps.onScroll}
+        onScrollBeginDrag={() => onHoldChange?.(true)}
+        onScrollEndDrag={() => onHoldChange?.(false)}
+        onMomentumScrollBegin={() => onHoldChange?.(true)}
+        onMomentumScrollEnd={() => onHoldChange?.(false)}
+        showsVerticalScrollIndicator={false}
         {...viewability.listProps}
         sections={listWindow.sections}
         extraData={colorScheme}
