@@ -21,6 +21,7 @@ import {
   stylesSheet,
   TRANSCRIPT_CHEVRON_SIZE
 } from '../messages/mobile-native-chat-message-styles'
+import { useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 
 /** A grouped thought keeps its own source recovery when its original transcript row is hidden. */
@@ -60,10 +61,14 @@ export function MobileNativeChatReasoningRow({
   expanded?: boolean
   onToggle?: (key: string) => void
   onLongPress?: () => void
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
+  const isAlmaIm = useAlmaPersonalImMode()
   const [localExpanded, setLocalExpanded] = useState(false)
+  if (isAlmaIm) {
+    return null
+  }
   const expanded = onToggle ? transcriptExpanded : localExpanded
   const toggle = () =>
     onToggle ? onToggle(nativeChatReasoningDisclosureKey(message.id)) : setLocalExpanded(!expanded)

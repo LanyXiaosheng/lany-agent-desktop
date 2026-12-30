@@ -54,6 +54,7 @@ import type {
   MobileNativeChatToolRunAsides,
   MobileNativeChatToolRunProps
 } from './mobile-native-chat-tool-run-props'
+import { useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 
 /** Desktop's 18rem: an opened run lists this much before it scrolls in place. */
@@ -164,10 +165,11 @@ export function ToolRun({
   fontScale = 1,
   viewedImages,
   flat = false
-}: MobileNativeChatToolRunProps): React.JSX.Element {
+}: MobileNativeChatToolRunProps): React.JSX.Element | null {
   const styles = useThemedStyles(toolStylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
+  const isAlmaIm = useAlmaPersonalImMode()
   const locale = intlLocaleFor(useMobileUiLocale())
   const runKey = disclosureId === undefined ? undefined : `run:${disclosureId}`
   const asideCount = asides
@@ -184,17 +186,19 @@ export function ToolRun({
     [activeTurnIsWorking, awaitingAnswer, blocks, trailing]
   )
   const { live, latestCallLabel, iconName: headerIcon } = header
-  // A run with a failure opens, so the failed step and its last output line show without a tap.
-  const [open, setOpen] = useMobileNativeChatDisclosure(runKey, header.failedCallCount > 0)
+  const [open, setOpen] = useMobileNativeChatDisclosure(
+    runKey,
+    !isAlmaIm && header.failedCallCount > 0
+  )
+  if (isAlmaIm && !live) {
+    return viewedImages ? <View style={styles.viewedImages}>{viewedImages}</View> : null
+  }
   const words = nativeChatToolRunWords(t, locale)
   const calls = header.work.filter(isToolCallBlock)
-  // A lone settled call reads as its kind ("Ran 1 command"), not its raw command; its step says what it was for.
   const sentence =
     !live && calls.length === 1
       ? joinNativeChatToolRunClauses(
-          nativeChatToolRunClauses(calls).map(({ category, count }) =>
-            words.clause(category, count, false)
-          ),
+          nativeChatToolRunClauses(calls).map((c) => words.clause(c.category, c.count, false)),
           words
         )
       : nativeChatToolRunSentence(header.work, { live }, words)
@@ -208,9 +212,7 @@ export function ToolRun({
       ? nativeChatToolActivityCopy(t).result
       : nativeChatToolCallCount(t, header.callCount)
   const marks = [
-    header.failedCallCount > 0
-      ? nativeChatToolActivityCopy(t, { value0: header.failedCallCount }).failedCount
-      : null,
+    failed ? nativeChatToolActivityCopy(t, { value0: header.failedCallCount }).failedCount : null,
     header.interruptedCallCount > 0
       ? nativeChatToolActivityCopy(t, { value0: header.interruptedCallCount }).interruptedCount
       : null
@@ -219,12 +221,7 @@ export function ToolRun({
   const iconSize = TOOL_GLYPH_SIZE * fontScale
   const members = (
     <ToolRunMemberList
-      blocks={blocks}
-      previousTodoWrite={previousTodoWrite}
-      previousUpdatePlan={previousUpdatePlan}
-      disclosureId={disclosureId}
-      asides={asides}
-      fontScale={fontScale}
+      {...{ blocks, previousTodoWrite, previousUpdatePlan, disclosureId, asides, fontScale }}
     />
   )
   if (flat) {
