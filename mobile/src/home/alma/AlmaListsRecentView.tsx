@@ -10,7 +10,6 @@ import { feedback, radii, spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { HomeBotRow } from '../bots/home-bot-rows'
-import { FeedSearch } from '../search/FeedSearch'
 import type { MobileHomeData } from '../use-mobile-home-data'
 import {
   buildRecentThreadLists,
@@ -21,48 +20,48 @@ import type { AlmaBotRow } from './use-alma-primary-bot'
 
 type Props = {
   data: MobileHomeData
-  active: boolean
+  query: string
   agentHandlers: AgentListRowHandlers
   onPickBotForChat: (row: AlmaBotRow) => void
   onOpenBot: (row: HomeBotRow, paneKey?: string) => void
   onSeeAllAgents: () => void
   onSeeAllBots: () => void
   onNewWorkspace?: () => void
-  onNewBot?: () => void
-  barHeight: number
-  onBarHeightChange: (height: number) => void
 }
 
 /**
- * Real Alma Image 9 minimalist "最近" list for Lists Hub:
- * - Zero redundant Bots/Computers cards (Bots live in top avatar strip; Computers in top-left switcher).
- * - Unified grouped threads list ("需要处理" + "最近对话") with clean plain-text previews.
+ * Real Alma 00:00 minimalist "最近" list for Lists Hub (no redundant bottom search bar).
  */
 export function AlmaListsRecentView({
   data,
-  active,
+  query,
   agentHandlers,
   onPickBotForChat,
   onOpenBot,
   onSeeAllAgents,
   onSeeAllBots,
-  onNewWorkspace,
-  onNewBot,
-  barHeight,
-  onBarHeightChange
+  onNewWorkspace
 }: Props) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const [refreshing, setRefreshing] = useState(false)
 
-  const { attentionItems, recentItems } = useMemo(
-    () =>
-      buildRecentThreadLists(data, (count) =>
-        t('alma.lists.itemsWaiting', '{{count}} 个事项待处理', { count })
-      ),
-    [data, t]
-  )
+  const { attentionItems, recentItems } = useMemo(() => {
+    const raw = buildRecentThreadLists(data, (count) =>
+      t('alma.lists.itemsWaiting', '{{count}} 个事项待处理', { count })
+    )
+    const needle = query.trim().toLowerCase()
+    if (!needle) {
+      return raw
+    }
+    const matches = (item: RecentThreadItem) =>
+      item.title.toLowerCase().includes(needle) || item.subtitle.toLowerCase().includes(needle)
+    return {
+      attentionItems: raw.attentionItems.filter(matches),
+      recentItems: raw.recentItems.filter(matches)
+    }
+  }, [data, query, t])
 
   const openItem = (item: RecentThreadItem) => {
     triggerSelection()
@@ -135,100 +134,92 @@ export function AlmaListsRecentView({
     )
   }
 
-  const refresh = () => {
-    setRefreshing(true)
-    void data.refreshAgents().finally(() => setRefreshing(false))
-  }
-
   return (
-    <FeedSearch
-      data={data}
-      active={active}
-      onOpenBot={onOpenBot}
-      agentHandlers={agentHandlers}
-      onNewWorkspace={onNewWorkspace}
-      onNewBot={onNewBot}
-      barHeight={barHeight}
-      onBarHeightChange={onBarHeightChange}
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.scroll}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true)
+            void data.refreshAgents().finally(() => setRefreshing(false))
+          }}
+          tintColor={colors.textSecondary}
+          colors={[colors.textSecondary]}
+        />
+      }
     >
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scroll, { paddingBottom: barHeight + 28 }]}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={refresh}
-            tintColor={colors.textSecondary}
-            colors={[colors.textSecondary]}
-          />
-        }
-      >
-        {attentionItems.length > 0 ? (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('alma.lists.needsAttention', '需要处理')}</Text>
-            <View style={styles.card}>{attentionItems.map(renderRow)}</View>
-          </View>
-        ) : null}
-
-        {recentItems.length > 0 ? (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('alma.lists.recentThreads', '最近对话')}</Text>
-            <View style={styles.card}>{recentItems.map(renderRow)}</View>
-          </View>
-        ) : null}
-
-        <View style={styles.footerLinks}>
-          {onNewWorkspace ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                triggerSelection()
-                onNewWorkspace()
-              }}
-              style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
-            >
-              <Plus size={16} color={colors.textSecondary} strokeWidth={2} />
-              <Text style={styles.footerText}>{t('alma.lists.newWorkspace', '新建项目对话…')}</Text>
-            </Pressable>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              triggerSelection()
-              onSeeAllAgents()
-            }}
-            style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
-          >
-            <Text style={styles.footerText}>
-              {t('alma.lists.allAgentsLink', '全部智能体 ({{count}})', {
-                count: data.activeAgents.length
-              })}
-            </Text>
-            <ChevronRight size={15} color={colors.textMuted} strokeWidth={1.8} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              triggerSelection()
-              onSeeAllBots()
-            }}
-            style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
-          >
-            <Text style={styles.footerText}>
-              {t('alma.lists.allBotsLink', '全部 Bots ({{count}})', {
-                count: data.bots.rows.length
-              })}
-            </Text>
-            <ChevronRight size={15} color={colors.textMuted} strokeWidth={1.8} />
-          </Pressable>
+      {attentionItems.length > 0 ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('alma.lists.needsAttention', '需要处理')}</Text>
+          <View style={styles.card}>{attentionItems.map(renderRow)}</View>
         </View>
-      </ScrollView>
-    </FeedSearch>
+      ) : null}
+
+      {recentItems.length > 0 ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('alma.lists.recentThreads', '最近对话')}</Text>
+          <View style={styles.card}>{recentItems.map(renderRow)}</View>
+        </View>
+      ) : null}
+
+      <View style={styles.footerLinks}>
+        {onNewWorkspace ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              triggerSelection()
+              onNewWorkspace()
+            }}
+            style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
+          >
+            <Plus size={16} color={colors.textSecondary} strokeWidth={2} />
+            <Text style={styles.footerText}>{t('alma.lists.newWorkspace', '新建项目对话…')}</Text>
+          </Pressable>
+        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            triggerSelection()
+            onSeeAllAgents()
+          }}
+          style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
+        >
+          <Text style={styles.footerText}>
+            {t('alma.lists.allAgentsLink', '全部智能体 ({{count}})', {
+              count: data.activeAgents.length
+            })}
+          </Text>
+          <ChevronRight size={15} color={colors.textMuted} strokeWidth={1.8} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            triggerSelection()
+            onSeeAllBots()
+          }}
+          style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
+        >
+          <Text style={styles.footerText}>
+            {t('alma.lists.allBotsLink', '全部 Bots ({{count}})', {
+              count: data.bots.rows.length
+            })}
+          </Text>
+          <ChevronRight size={15} color={colors.textMuted} strokeWidth={1.8} />
+        </Pressable>
+      </View>
+    </ScrollView>
   )
 }
 
 const stylesSheet = themedStyleSheet((colors) => ({
-  scroll: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs, gap: spacing.lg },
+  scroll: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: 96,
+    gap: spacing.lg
+  },
   section: { gap: 8 },
   sectionTitle: {
     fontSize: 13,

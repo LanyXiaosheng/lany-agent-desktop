@@ -1,15 +1,13 @@
+import { Ellipsis, MessagesSquare, Timer } from 'lucide-react-native'
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
 import {
-  Bot,
-  Brain,
-  Ellipsis,
-  MessagesSquare,
-  Plus,
-  Settings,
-  Timer,
-  Users
-} from 'lucide-react-native'
-import { useCallback, useMemo, useState } from 'react'
-import { Pressable, View } from 'react-native'
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent
+} from 'react-native'
 import { agentStatusGroup } from '../../agents/agent-list-rows'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import { MobileBotAvatar } from '../../bots/MobileBotAvatar'
@@ -20,22 +18,22 @@ import {
   AlmaSegmentedPill,
   type AlmaSegmentOption
 } from '../../components/alma/AlmaFloatingChrome'
-import { ActionSheetModal, type ActionSheetAction } from '../../components/sheets/ActionSheetModal'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
 import { feedback, spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { HomeBotRow } from '../bots/home-bot-rows'
 import { MobileHomeActivityTab } from '../tabs/MobileHomeActivityTab'
-import { HomeTabPane } from '../tabs/MobileHomeTabBar'
 import type { MobileHomeData } from '../use-mobile-home-data'
 import { filterMobileHomeDataByHost } from './alma-active-host-store'
 import { AlmaPersonalBotChat } from './AlmaPersonalBotChat'
+import { AlmaPersonalMorePopover } from './AlmaPersonalMorePopover'
 import { AlmaRoutinesPane } from './AlmaRoutinesPane'
 import { AlmaRunningTasksSheet } from './AlmaRunningTasksSheet'
 import type { AlmaBotRow } from './use-alma-primary-bot'
 
 export type AlmaPersonalMode = 'chat' | 'today' | 'routines'
+const MODE_ORDER: readonly AlmaPersonalMode[] = ['chat', 'today', 'routines']
 
 type Props = {
   data: MobileHomeData
@@ -57,7 +55,7 @@ type Props = {
   onNewBot?: () => void
 }
 
-/** Pixel-faithful Alma Personal Home: centered 72dp avatar, frosted pill, and Running Tasks sheet. */
+/** Pixel-faithful Alma Personal Home: 72dp avatar, swipeable 3-pane pager, top-right popover. */
 export function AlmaPersonalHome({
   data,
   active,
@@ -79,9 +77,13 @@ export function AlmaPersonalHome({
 }: Props) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const { width } = useWindowDimensions()
+  const pageWidth = Math.max(320, Math.round(width))
+  const pagerRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const [tasksSheetOpen, setTasksSheetOpen] = useState(false)
   const [automationsHostId, setAutomationsHostId] = useState<string | null>(null)
+  const [swipePrimed, setSwipePrimed] = useState(false)
 
   const scopedData = useMemo(
     () => filterMobileHomeDataByHost(data, selectedHostId),
@@ -121,69 +123,43 @@ export function AlmaPersonalHome({
     [data.bots.rows]
   )
 
-  const moreActions = useMemo<ActionSheetAction[]>(() => {
-    const actions: ActionSheetAction[] = botRows.map((row) => ({
-      id: `bot:${row.key}`,
-      label:
-        row.key === primaryBot?.key
-          ? `${row.title}  ·  ${t('alma.personal.current', '当前')}`
-          : row.title,
-      icon: Bot,
-      onPress: () => {
-        onSelectBot(row)
-        onModeChange('chat')
+  useEffect(() => {
+    const idx = MODE_ORDER.indexOf(mode)
+    if (idx !== -1) {
+      pagerRef.current?.scrollTo({ x: idx * pageWidth, animated: true })
+    }
+  }, [mode, pageWidth])
+
+  const handleSegmentSelect = useCallback(
+    (next: AlmaPersonalMode) => {
+      const idx = MODE_ORDER.indexOf(next)
+      if (idx !== -1) {
+        pagerRef.current?.scrollTo({ x: idx * pageWidth, animated: true })
       }
-    }))
-    if (primaryBot) {
-      actions.push({
-        id: 'open-full-bot',
-        label: t('alma.personal.openBotSpace', '打开 {{name}} 记忆与完整空间', {
-          name: primaryBot.title
-        }),
-        icon: Brain,
-        onPress: () => onOpenBot(primaryBot)
-      })
-    }
-    for (const group of groupRows.slice(0, 3)) {
-      actions.push({
-        id: `group:${group.key}`,
-        label: `${t('bots.groups.groupPrefix', '群组')} · ${group.title}`,
-        icon: Users,
-        onPress: () => onOpenBot(group)
-      })
-    }
-    if (onNewBot) {
-      actions.push({
-        id: 'new-bot',
-        label: t('bots.section.newBot', '新建智能体'),
-        icon: Plus,
-        onPress: onNewBot
-      })
-    }
-    actions.push({
-      id: 'settings',
-      label: t('common.settings', '设置'),
-      icon: Settings,
-      onPress: onOpenSettings
-    })
-    return actions
-  }, [
-    botRows,
-    groupRows,
-    onModeChange,
-    onNewBot,
-    onOpenBot,
-    onOpenSettings,
-    onSelectBot,
-    primaryBot,
-    t
-  ])
+      onModeChange(next)
+    },
+    [onModeChange, pageWidth]
+  )
+
+  const handleMomentumEnd = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const idx = Math.round(event.nativeEvent.contentOffset.x / pageWidth)
+      const next = MODE_ORDER[Math.max(0, Math.min(MODE_ORDER.length - 1, idx))]
+      if (next && next !== mode) {
+        triggerSelection()
+        onModeChange(next)
+      }
+    },
+    [mode, onModeChange, pageWidth]
+  )
 
   const effectiveHostId =
     selectedHostId ?? automationsHostId ?? scopedData.connectedHosts[0]?.id ?? null
   const automationsCanCreate =
     effectiveHostId != null && data.hostStates[effectiveHostId] === 'connected'
   const isChatMode = mode === 'chat'
+  const mountToday = visitedModes.has('today') || mode === 'today' || swipePrimed
+  const mountRoutines = visitedModes.has('routines') || mode === 'routines' || swipePrimed
 
   return (
     <View style={[styles.root, isChatMode ? styles.chatBg : styles.groupedBg]}>
@@ -233,12 +209,28 @@ export function AlmaPersonalHome({
         </View>
 
         <View style={styles.segmentRow}>
-          <AlmaSegmentedPill options={segments} value={mode} onChange={onModeChange} />
+          <AlmaSegmentedPill options={segments} value={mode} onChange={handleSegmentSelect} />
         </View>
       </View>
 
-      <View style={styles.body}>
-        <HomeTabPane visible={mode === 'chat'} spinnerActive={active && mode === 'chat'}>
+      <ScrollView
+        ref={pagerRef}
+        horizontal
+        pagingEnabled
+        directionalLockEnabled
+        nestedScrollEnabled
+        bounces={false}
+        showsHorizontalScrollIndicator={false}
+        keyboardDismissMode="on-drag"
+        onScrollBeginDrag={() => {
+          if (!swipePrimed) {
+            setSwipePrimed(true)
+          }
+        }}
+        onMomentumScrollEnd={handleMomentumEnd}
+        style={styles.body}
+      >
+        <View style={[styles.page, { width: pageWidth }]}>
           <AlmaPersonalBotChat
             data={data}
             primaryBot={primaryBot}
@@ -248,21 +240,21 @@ export function AlmaPersonalHome({
             onReconnectHost={onReconnectHost}
             onOpenFullBot={handleOpenFullBot}
           />
-        </HomeTabPane>
+        </View>
 
-        {visitedModes.has('today') ? (
-          <HomeTabPane visible={mode === 'today'} spinnerActive={active && mode === 'today'}>
+        <View style={[styles.page, { width: pageWidth }]}>
+          {mountToday ? (
             <MobileHomeActivityTab
               data={scopedData}
               agentHandlers={agentHandlers}
               active={active && mode === 'today'}
               hideHeader
             />
-          </HomeTabPane>
-        ) : null}
+          ) : null}
+        </View>
 
-        {visitedModes.has('routines') ? (
-          <HomeTabPane visible={mode === 'routines'} spinnerActive={active && mode === 'routines'}>
+        <View style={[styles.page, { width: pageWidth }]}>
+          {mountRoutines ? (
             <AlmaRoutinesPane
               active={active && mode === 'routines'}
               scopedData={scopedData}
@@ -274,9 +266,9 @@ export function AlmaPersonalHome({
               onCreateAutomation={onCreateAutomation}
               onHostChange={setAutomationsHostId}
             />
-          </HomeTabPane>
-        ) : null}
-      </View>
+          ) : null}
+        </View>
+      </ScrollView>
 
       <AlmaRunningTasksSheet
         visible={tasksSheetOpen}
@@ -286,11 +278,18 @@ export function AlmaPersonalHome({
         onClose={() => setTasksSheetOpen(false)}
       />
 
-      <ActionSheetModal
+      <AlmaPersonalMorePopover
         visible={switcherOpen}
-        title={primaryBot?.title ?? t('alma.personal.switchCompanion', '切换个人助手')}
-        message={primaryBot?.hostLabel ? `${primaryBot.hostLabel}` : undefined}
-        actions={moreActions}
+        primaryBot={primaryBot}
+        botRows={botRows}
+        groupRows={groupRows}
+        onSelectBot={(row) => {
+          onSelectBot(row)
+          handleSegmentSelect('chat')
+        }}
+        onOpenBot={onOpenBot}
+        onNewBot={onNewBot}
+        onOpenSettings={onOpenSettings}
         onClose={() => setSwitcherOpen(false)}
       />
     </View>
@@ -326,5 +325,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   segmentRow: { alignItems: 'center', marginTop: -6, zIndex: 2 },
   body: { flex: 1 },
+  page: { flex: 1 },
   pressed: { opacity: feedback.pressedOpacity }
 }))
