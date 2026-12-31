@@ -9,6 +9,7 @@ import { triggerSelection } from '../../../platform/haptics/haptics'
 import { feedback, radii, spacing } from '../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
+import { AlmaChatThreadsSheet } from './AlmaChatThreadsSheet'
 
 type Props = {
   agentWorking?: boolean
@@ -26,21 +27,22 @@ const LIVE_STATES = new Set<WorkerDockEntry['state']>([
 ])
 
 /**
- * Real Alma Image 7 floating frosted status capsules stacked above the blurred composer:
- * 1) Active turn / squad status pill (`⬡ status · activity >`)
- * 2) Parallel workers / threads pill (`••• N 条线程 · summary >`)
+ * Real Alma 00:38 & 01:26 floating frosted status capsules stacked above the composer:
+ * 1) Active turn / squad status pill (`⬡ status · activity`)
+ * 2) Parallel workers / threads pill (`••• N 条线程 · summary >`) opening AlmaChatThreadsSheet
  */
 export function AlmaChatFloatingStatusStrip({ agentWorking, turnIndicator, workerDock }: Props) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
-  const [workersExpanded, setWorkersExpanded] = useState(false)
+  const [threadsSheetOpen, setThreadsSheetOpen] = useState(false)
 
+  const allWorkers = workerDock ?? []
   const liveWorkers = useMemo(
-    () => (workerDock ?? []).filter((entry) => LIVE_STATES.has(entry.state)),
-    [workerDock]
+    () => allWorkers.filter((entry) => LIVE_STATES.has(entry.state)),
+    [allWorkers]
   )
-  const shownWorkers = liveWorkers.length > 0 ? liveWorkers : (workerDock ?? []).slice(0, 4)
+  const shownWorkers = liveWorkers.length > 0 ? liveWorkers : allWorkers.slice(0, 4)
 
   const activityLine = useMemo(() => {
     if (turnIndicator?.stopping) {
@@ -79,10 +81,9 @@ export function AlmaChatFloatingStatusStrip({ agentWorking, turnIndicator, worke
         <AlmaGlassSurface borderRadius={22} intensity={32} style={styles.pillSurface}>
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ expanded: workersExpanded }}
             onPress={() => {
               triggerSelection()
-              setWorkersExpanded((open) => !open)
+              setThreadsSheetOpen(true)
             }}
             style={({ pressed }) => [styles.pillRow, pressed && styles.pressed]}
           >
@@ -107,36 +108,25 @@ export function AlmaChatFloatingStatusStrip({ agentWorking, turnIndicator, worke
               ))}
             </View>
             <Text style={styles.pillPrimary} numberOfLines={1}>
-              {t('alma.chat.threadCount', '{{count}} 条线程', { count: shownWorkers.length })}
+              {t('alma.chat.threadCount', '{{count}} 条线程', { count: allWorkers.length })}
             </Text>
             {shownWorkers[0]?.title ? (
               <Text style={styles.pillSecondary} numberOfLines={1}>
                 {`· ${shownWorkers[0].title}`}
               </Text>
             ) : null}
-            <View style={[styles.chevron, workersExpanded && styles.chevronOpen]}>
+            <View style={styles.chevron}>
               <ChevronRight size={15} color={colors.textMuted} strokeWidth={2} />
             </View>
           </Pressable>
-
-          {workersExpanded ? (
-            <View style={styles.workerList}>
-              {shownWorkers.map((worker) => (
-                <View key={worker.dispatchId} style={styles.workerItem}>
-                  <Text style={styles.workerTitle} numberOfLines={1}>
-                    {worker.title || worker.name}
-                  </Text>
-                  {worker.progressNote ? (
-                    <Text style={styles.workerNote} numberOfLines={1}>
-                      {worker.progressNote}
-                    </Text>
-                  ) : null}
-                </View>
-              ))}
-            </View>
-          ) : null}
         </AlmaGlassSurface>
       ) : null}
+
+      <AlmaChatThreadsSheet
+        visible={threadsSheetOpen}
+        workers={allWorkers}
+        onClose={() => setThreadsSheetOpen(false)}
+      />
     </View>
   )
 }
@@ -184,28 +174,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   chevron: {
     marginLeft: 'auto'
-  },
-  chevronOpen: {
-    transform: [{ rotate: '90deg' }]
-  },
-  workerList: {
-    paddingHorizontal: 14,
-    paddingBottom: 10,
-    gap: 6
-  },
-  workerItem: {
-    gap: 1
-  },
-  workerTitle: {
-    fontSize: 13,
-    lineHeight: 17,
-    fontWeight: '500',
-    color: colors.textPrimary
-  },
-  workerNote: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.textMuted
   },
   pressed: {
     opacity: feedback.pressedOpacity

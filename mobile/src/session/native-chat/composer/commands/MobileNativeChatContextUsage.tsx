@@ -79,7 +79,26 @@ function ContextRing({ filled, tint }: { filled: number; tint: string }): React.
   )
 }
 
-/** A subtle 18pt progress ring beside Send in the floating composer, matching Alma's context dial. */
+function formatAlmaCompactTokens(usedRaw: string | undefined, filled: number): string {
+  if (!usedRaw) {
+    return `${Math.round(filled)}%`
+  }
+  const match = /^([\d.]+)\s*([km])?$/i.exec(usedRaw.trim())
+  if (!match) {
+    return usedRaw.toUpperCase()
+  }
+  const num = Number(match[1])
+  const unit = (match[2] ?? '').toUpperCase()
+  if (!Number.isFinite(num)) {
+    return usedRaw.toUpperCase()
+  }
+  if (unit === 'K' && num >= 10) {
+    return `${Math.round(num)}K`
+  }
+  return `${usedRaw.trim().replace(/[km]$/i, unit)}`
+}
+
+/** Compact context token readout (`25K` / `77K` or `42%`) beside Send, matching Alma 01:10. */
 export function MobileNativeChatCompactContextRing({
   usage
 }: {
@@ -90,16 +109,35 @@ export function MobileNativeChatCompactContextRing({
   if (!usage) {
     return null
   }
-  const { filled } = contextUsageRingReadout(usage)
+  const { filled, tokens } = contextUsageRingReadout(usage)
+  const label = formatAlmaCompactTokens(tokens?.used, filled)
+  const tint = contextTint(usage.percentage, colors)
   return (
     <View
       accessible
       accessibilityLabel={t('chat.contextUsage.used', '{{percent}}% used', {
         percent: String(Math.round(filled))
       })}
-      style={{ width: 22, height: 22, alignItems: 'center', justifyContent: 'center' }}
+      style={{
+        minWidth: 28,
+        height: 22,
+        paddingHorizontal: 3,
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
     >
-      <ContextRing filled={filled} tint={contextTint(usage.percentage, colors)} />
+      <Text
+        numberOfLines={1}
+        style={{
+          fontSize: 12,
+          lineHeight: 16,
+          fontWeight: '600',
+          fontVariant: ['tabular-nums'],
+          color: tint
+        }}
+      >
+        {label}
+      </Text>
     </View>
   )
 }

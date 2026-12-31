@@ -163,7 +163,7 @@ export function MobileSessionHeader({
     />
   )
   const title = (
-    <AlmaGlassSurface borderRadius={999} intensity={28} style={barStyles.titlePill}>
+    <AlmaGlassSurface borderRadius={22} intensity={28} style={barStyles.titlePill}>
       {titleInner}
     </AlmaGlassSurface>
   )
@@ -264,7 +264,9 @@ const barStyles = StyleSheet.create({
   },
   titlePill: {
     paddingHorizontal: 14,
-    paddingVertical: 4,
+    paddingVertical: 3,
+    minHeight: 42,
+    justifyContent: 'center',
     maxWidth: '100%'
   }
 })

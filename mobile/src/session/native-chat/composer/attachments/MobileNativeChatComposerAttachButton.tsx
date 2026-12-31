@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { ActivityIndicator, Keyboard, Pressable } from 'react-native'
+import { ActivityIndicator, Keyboard, Modal, Platform, Pressable, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   AtSign,
   Goal,
@@ -10,20 +11,17 @@ import {
   Plus,
   Terminal
 } from 'lucide-react-native'
-import { spacing } from '../../../../theme/mobile-theme'
+import { feedback, radii, spacing } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
-import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
-import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
-import { LIST_LEADING_INSET, ListGroup, ListRow } from '../../../../components/list/ListGroup'
 import { MobileSwitch } from '../../../../components/controls/MobileSwitch'
 import {
   COMPOSER_CONTROL_HIT_SLOP,
   composerInputStylesSheet as inputStylesSheet
 } from '../../../../components/composer-input/composer-input-styles'
 
-/** Plan mode as the + sheet's switch; absent where the chat has none. */
+/** Plan mode as the + popover's switch; absent where the chat has none. */
 export type MobileNativeChatPlanSwitch = {
   on: boolean
   disabled: boolean
@@ -36,7 +34,7 @@ type AddSheet = {
   skillCount: number
 }
 
-/** The composer's + button: the add-to-message sheet in a structured chat, else the photo library. */
+/** The composer's + button: lightweight floating popover in a structured chat, else photo library. */
 export function MobileNativeChatComposerAttachButton({
   onAttachImage,
   onAttachFiles,
@@ -52,17 +50,14 @@ export function MobileNativeChatComposerAttachButton({
   structured: boolean
   isAttaching: boolean
   disabled: boolean
-  /** A structured chat's add-to-message sheet; without it the button opens the photo library. */
   menu?: AddSheet
   plan?: MobileNativeChatPlanSwitch
-  /** Enters goal mode; absent while it is on or where the chat has none. */
   onGoal?: (() => void) | undefined
 }): React.JSX.Element | null {
   const inputStyles = useThemedStyles(inputStylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const [attachOpen, setAttachOpen] = useState(false)
-  // A terminal-backed chat has only photos to add, so its + opens the library at once.
   const sheet = structured ? menu : undefined
   const open = sheet ? () => setAttachOpen(true) : onAttachImage
   if (!open) {
@@ -92,7 +87,7 @@ export function MobileNativeChatComposerAttachButton({
         )}
       </Pressable>
       {sheet ? (
-        <AddToMessageSheet
+        <AddToMessagePopover
           visible={attachOpen}
           onClose={() => setAttachOpen(false)}
           sheet={sheet}
@@ -106,7 +101,35 @@ export function MobileNativeChatComposerAttachButton({
   )
 }
 
-function AddToMessageSheet({
+function PopoverRow({
+  icon: Icon,
+  label,
+  value,
+  onPress
+}: {
+  icon: typeof Image
+  label: string
+  value?: string
+  onPress: () => void
+}) {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      <Icon size={17} color={colors.textSecondary} strokeWidth={1.8} />
+      <Text style={styles.rowLabel} numberOfLines={1}>
+        {label}
+      </Text>
+      {value ? <Text style={styles.rowValue}>{value}</Text> : null}
+    </Pressable>
+  )
+}
+
+function AddToMessagePopover({
   visible,
   onClose,
   sheet,
@@ -122,18 +145,28 @@ function AddToMessageSheet({
   onFiles: (() => void) | undefined
   plan: MobileNativeChatPlanSwitch | undefined
   onGoal: (() => void) | undefined
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
+  const insets = useSafeAreaInsets()
   const [planPending, setPlanPending] = useState<boolean | null>(null)
-  // Pickers wait for the sheet to go: iOS cannot present them over its Modal.
   const afterCloseRef = useRef<(() => void) | null>(null)
+
+  const flushAfterClose = () => {
+    const run = afterCloseRef.current
+    afterCloseRef.current = null
+    run?.()
+  }
+
   const closeThen = (action: () => void) => () => {
     afterCloseRef.current = action
     onClose()
+    if (Platform.OS !== 'ios') {
+      setTimeout(flushAfterClose, 60)
+    }
   }
-  const icon = (Icon: typeof Image) => <Icon size={16} color={colors.textSecondary} />
+
   const planOn = planPending ?? plan?.on === true
   const setPlan = (on: boolean) => {
     if (!plan || planPending !== null) {
@@ -143,90 +176,158 @@ function AddToMessageSheet({
     void plan.set(on).finally(() => setPlanPending(null))
   }
   const planLabel = t('session.nativeChatAttachActions.plan', 'Plan first')
+
+  if (!visible) {
+    return null
+  }
+
   return (
-    <BottomDrawer
+    <Modal
       visible={visible}
-      onClose={onClose}
-      onAfterClose={() => {
-        const run = afterCloseRef.current
-        afterCloseRef.current = null
-        run?.()
-      }}
-      dragContentToDismiss
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      onRequestClose={onClose}
+      onDismiss={flushAfterClose}
     >
-      <SheetHeader title={t('chat.composer.addToMessage', 'Add to message')} />
-      {onPhotos || onFiles ? (
-        <ListGroup separatorInset={LIST_LEADING_INSET} style={styles.group}>
-          {onPhotos ? (
-            <ListRow
-              key="photos"
-              title={t('session.nativeChatAttachActions.photos', 'Photos')}
-              leading={icon(Image)}
-              onPress={closeThen(onPhotos)}
-            />
-          ) : null}
-          {onFiles ? (
-            <ListRow
-              key="files"
-              title={t('session.nativeChatAttachActions.files', 'Files')}
-              leading={icon(Paperclip)}
-              onPress={closeThen(onFiles)}
-            />
-          ) : null}
-        </ListGroup>
-      ) : null}
-      <ListGroup separatorInset={LIST_LEADING_INSET} style={styles.group}>
-        <ListRow
-          key="workspaceFile"
-          title={t('session.nativeChatAttachActions.workspaceFile', 'Workspace file')}
-          leading={icon(AtSign)}
-          onPress={closeThen(sheet.openFileMenu)}
+      <View style={styles.backdropRoot}>
+        <Pressable
+          style={styles.backdrop}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close', '关闭')}
+          onPress={onClose}
         />
-        <ListRow
-          key="skills"
-          title={t('session.nativeChatAttachActions.skills', 'Skills')}
-          leading={icon(Package)}
-          {...(sheet.skillCount > 0 ? { value: String(sheet.skillCount) } : {})}
-          onPress={closeThen(() => sheet.openSlashMenu('skill'))}
-        />
-        <ListRow
-          key="commands"
-          title={t('session.nativeChatAttachActions.commands', 'Commands')}
-          leading={icon(Terminal)}
-          onPress={closeThen(() => sheet.openSlashMenu('command'))}
-        />
-      </ListGroup>
-      {plan || onGoal ? (
-        <ListGroup separatorInset={LIST_LEADING_INSET} style={styles.group}>
-          {plan ? (
-            <ListRow
-              key="plan"
-              title={planLabel}
-              leading={icon(PencilRuler)}
-              accessory={
-                <MobileSwitch
-                  value={planOn}
-                  disabled={plan.disabled || planPending !== null}
-                  accessibilityLabel={planLabel}
-                  onValueChange={setPlan}
+        <View style={[styles.popover, { bottom: Math.max(insets.bottom, 12) + 116 }]}>
+          {onPhotos || onFiles ? (
+            <View style={styles.section}>
+              {onPhotos ? (
+                <PopoverRow
+                  icon={Image}
+                  label={t('session.nativeChatAttachActions.photos', 'Photos')}
+                  onPress={closeThen(onPhotos)}
                 />
-              }
-            />
+              ) : null}
+              {onFiles ? (
+                <PopoverRow
+                  icon={Paperclip}
+                  label={t('session.nativeChatAttachActions.files', 'Files')}
+                  onPress={closeThen(onFiles)}
+                />
+              ) : null}
+            </View>
           ) : null}
-          {onGoal ? (
-            <ListRow
-              key="goal"
-              title={t('session.nativeChatAttachActions.goal', 'Set a goal')}
-              leading={icon(Goal)}
-              onPress={closeThen(onGoal)}
+
+          <View style={[styles.section, (onPhotos || onFiles) && styles.sectionDivider]}>
+            <PopoverRow
+              icon={AtSign}
+              label={t('session.nativeChatAttachActions.workspaceFile', 'Workspace file')}
+              onPress={closeThen(sheet.openFileMenu)}
             />
+            <PopoverRow
+              icon={Package}
+              label={t('session.nativeChatAttachActions.skills', 'Skills')}
+              value={sheet.skillCount > 0 ? String(sheet.skillCount) : undefined}
+              onPress={closeThen(() => sheet.openSlashMenu('skill'))}
+            />
+            <PopoverRow
+              icon={Terminal}
+              label={t('session.nativeChatAttachActions.commands', 'Commands')}
+              onPress={closeThen(() => sheet.openSlashMenu('command'))}
+            />
+          </View>
+
+          {plan || onGoal ? (
+            <View style={[styles.section, styles.sectionDivider]}>
+              {plan ? (
+                <View style={styles.row}>
+                  <PencilRuler size={17} color={colors.textSecondary} strokeWidth={1.8} />
+                  <Text style={styles.rowLabel} numberOfLines={1}>
+                    {planLabel}
+                  </Text>
+                  <MobileSwitch
+                    value={planOn}
+                    disabled={plan.disabled || planPending !== null}
+                    accessibilityLabel={planLabel}
+                    onValueChange={setPlan}
+                  />
+                </View>
+              ) : null}
+              {onGoal ? (
+                <PopoverRow
+                  icon={Goal}
+                  label={t('session.nativeChatAttachActions.goal', 'Set a goal')}
+                  onPress={closeThen(onGoal)}
+                />
+              ) : null}
+            </View>
           ) : null}
-        </ListGroup>
-      ) : null}
-    </BottomDrawer>
+        </View>
+      </View>
+    </Modal>
   )
 }
 
-const stylesSheet = themedStyleSheet(() => ({
-  group: { marginTop: spacing.lg }
+const stylesSheet = themedStyleSheet((colors) => ({
+  backdropRoot: {
+    flex: 1
+  },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(15, 23, 42, 0.14)'
+  },
+  popover: {
+    position: 'absolute',
+    left: spacing.lg,
+    width: 236,
+    borderRadius: 20,
+    backgroundColor: colors.bgBase,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    paddingVertical: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 10
+  },
+  section: {
+    paddingVertical: 2
+  },
+  sectionDivider: {
+    borderTopWidth: 1,
+    borderTopColor: colors.borderSubtle,
+    marginTop: 4,
+    paddingTop: 6
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+    minHeight: 42,
+    paddingHorizontal: 14
+  },
+  rowLabel: {
+    flex: 1,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '500',
+    color: colors.textPrimary
+  },
+  rowValue: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: colors.textMuted,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: radii.pill,
+    backgroundColor: colors.bgRaised
+  },
+  pressed: {
+    opacity: feedback.pressedOpacity,
+    backgroundColor: colors.bgRaised
+  }
 }))

@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { Pressable } from 'react-native'
+import { Pressable, StyleSheet, Text } from 'react-native'
 import { Ellipsis } from 'lucide-react-native'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import {
@@ -14,7 +14,17 @@ import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { MobileNativeChatRowOverlaysContext } from './mobile-native-chat-row-overlays'
 
-/** Copy, then ⋯ for the rest (time, select, fork), under an agent's reply. */
+function formatTurnClock(epochMs: number | null | undefined): string | null {
+  if (typeof epochMs !== 'number' || !Number.isFinite(epochMs) || epochMs <= 0) {
+    return null
+  }
+  const date = new Date(epochMs)
+  const hh = String(date.getHours()).padStart(2, '0')
+  const mm = String(date.getMinutes()).padStart(2, '0')
+  return `${hh}:${mm}`
+}
+
+/** Quiet Alma-style turn footer: subtle HH:MM timestamp, Copy, and ⋯ under an agent's reply. */
 export function MobileNativeChatResponseActions({
   message,
   copyText
@@ -25,8 +35,14 @@ export function MobileNativeChatResponseActions({
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const { openActions } = useContext(MobileNativeChatRowOverlaysContext)
+  const clock = formatTurnClock(message.completedAt ?? message.timestamp)
   return (
     <>
+      {clock ? (
+        <Text style={[styles.clock, { color: colors.textMuted }]} numberOfLines={1}>
+          {clock}
+        </Text>
+      ) : null}
       {copyText.length > 0 ? (
         <MobileSourceCopyButton
           key={message.id}
@@ -38,7 +54,7 @@ export function MobileNativeChatResponseActions({
       <Pressable
         style={({ pressed }) => [
           chatActionButton,
-          copyText.length === 0 && chatActionStart,
+          copyText.length === 0 && !clock && chatActionStart,
           chatActionEnd,
           pressed && pressedStyle
         ]}
@@ -51,3 +67,12 @@ export function MobileNativeChatResponseActions({
     </>
   )
 }
+
+const styles = StyleSheet.create({
+  clock: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontVariant: ['tabular-nums'],
+    marginRight: 6
+  }
+})
