@@ -13,12 +13,15 @@ type Props = {
 }
 
 /**
- * Frosted translucent glass card/pill powered by native backdrop blur on iOS/Android
- * (dimezisBlurView on Android 12+) with graceful translucent glass fallback on Web/older OS.
+ * High-legibility floating frosted surface:
+ * - iOS: hardware-accelerated UIBlurEffect + milky tint (60fps, zero stutter).
+ * - Web: CSS backdrop-filter blur + milky tint.
+ * - Android: crisp milky frosted porcelain card without dimezisBlurView software re-captures
+ *   (which caused FlatList scroll jank & text bleed on Android), paired with soft canvas edge veils.
  */
 export function AlmaGlassSurface({
   children,
-  intensity = 34,
+  intensity = 42,
   borderRadius = 24,
   strong = false,
   style,
@@ -49,42 +52,76 @@ export function AlmaGlassSurface({
     )
   }
 
+  if (Platform.OS === 'ios') {
+    return (
+      <View
+        pointerEvents={pointerEvents}
+        style={[
+          styles.base,
+          styles.shadow,
+          {
+            borderRadius,
+            borderColor: colors.glassBorder
+          },
+          style
+        ]}
+      >
+        <BlurView
+          pointerEvents="none"
+          intensity={isDark ? intensity + 8 : intensity}
+          tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
+          style={StyleSheet.absoluteFill}
+        />
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: tintColor }]}
+        />
+        {children}
+      </View>
+    )
+  }
+
   return (
     <View
       pointerEvents={pointerEvents}
       style={[
         styles.base,
+        styles.androidCard,
         {
           borderRadius,
+          backgroundColor: tintColor,
           borderColor: colors.glassBorder
         },
         style
       ]}
     >
-      <BlurView
-        pointerEvents="none"
-        intensity={isDark ? intensity + 8 : intensity}
-        tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
-        experimentalBlurMethod="dimezisBlurView"
-        style={StyleSheet.absoluteFill}
-      />
-      <View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { backgroundColor: tintColor }]}
-      />
       {children}
     </View>
   )
 }
 
 const WEB_BLUR_STYLE = {
-  backdropFilter: 'blur(20px) saturate(1.4)',
-  WebkitBackdropFilter: 'blur(20px) saturate(1.4)'
+  backdropFilter: 'blur(24px) saturate(1.5)',
+  WebkitBackdropFilter: 'blur(24px) saturate(1.5)',
+  boxShadow: '0 4px 20px rgba(15, 23, 42, 0.06)'
 } as unknown as ViewStyle
 
 const styles = StyleSheet.create({
   base: {
     overflow: 'hidden',
     borderWidth: 1
+  },
+  shadow: {
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.06,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 3 }
+  },
+  androidCard: {
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2
   }
 })

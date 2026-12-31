@@ -1,5 +1,12 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ComponentProps, type ReactNode } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
+import { MobileNativeChatInputLockStatus } from '../composer/field/MobileNativeChatInputLockStatus'
+import { MobileNativeChatPromptCard } from '../input/prompts/MobileNativeChatPromptCard'
+import { MobileNativeChatPromptStrip } from '../input/prompts/MobileNativeChatPromptStrip'
+import { MobileNativeChatOfflineQueue } from '../input/queued-messages/MobileNativeChatOfflineQueue'
+import { MobileNativeChatSendErrorBanner } from '../status/MobileNativeChatSendErrorBanner'
+import { AlmaChatFloatingStatusStrip } from './AlmaChatFloatingStatusStrip'
+import { MobileNativeChatQueueAbovePromptContext } from './mobile-native-chat-lower-region-context'
 import { MobileNativeChatLowerRegion } from './MobileNativeChatLowerRegion'
 
 export function useAlmaFloatingLowerLayout(
@@ -8,7 +15,7 @@ export function useAlmaFloatingLowerLayout(
   insetsBottom: number
 ) {
   const bottomPad = keyboardInset > 0 ? keyboardInset + insetsBottom : Math.max(insetsBottom, 6)
-  const [lowerHeight, setLowerHeight] = useState(96)
+  const [lowerHeight, setLowerHeight] = useState(118)
   const onLowerLayout = useCallback((height: number) => {
     const rounded = Math.round(height)
     if (rounded > 0) {
@@ -25,7 +32,7 @@ export function useAlmaFloatingLowerLayout(
     rootPaddingBottom: keyboardInset > 0 ? bottomPad : 0,
     listContentStyle,
     floatingBottomOffset: lowerHeight + (keyboardInset > 0 ? 10 : bottomPad + 10),
-    bottomFadeHeight: Math.min(Math.max(lowerHeight + bottomPad + 12, 84), 176),
+    bottomFadeHeight: Math.min(Math.max(lowerHeight + bottomPad + 24, 110), 200),
     onLowerLayout
   }
 }
@@ -36,14 +43,34 @@ export function AlmaFloatingLowerOverlay({
   onLayoutHeight,
   scopeKey,
   composerPresent,
-  children
+  statusStrip,
+  promptStrip,
+  lockStatus,
+  sendError,
+  promptShown,
+  trayContent,
+  offlineQueue,
+  workerApprovalCard,
+  promptCardKey,
+  promptCardProps,
+  composer
 }: {
   style: StyleProp<ViewStyle>
   bottomPad: number
   onLayoutHeight: (height: number) => void
   scopeKey?: string
   composerPresent?: boolean
-  children: ReactNode
+  statusStrip: ComponentProps<typeof AlmaChatFloatingStatusStrip>
+  promptStrip: ComponentProps<typeof MobileNativeChatPromptStrip>['prompt']
+  lockStatus: ComponentProps<typeof MobileNativeChatInputLockStatus>
+  sendError: ComponentProps<typeof MobileNativeChatSendErrorBanner>
+  promptShown: boolean
+  trayContent: ReactNode
+  offlineQueue: ComponentProps<typeof MobileNativeChatOfflineQueue>
+  workerApprovalCard: ReactNode
+  promptCardKey?: string
+  promptCardProps: ComponentProps<typeof MobileNativeChatPromptCard>
+  composer: ReactNode
 }) {
   return (
     <View
@@ -52,7 +79,17 @@ export function AlmaFloatingLowerOverlay({
       onLayout={(event) => onLayoutHeight(event.nativeEvent.layout.height)}
     >
       <MobileNativeChatLowerRegion scopeKey={scopeKey} composerPresent={composerPresent}>
-        {children}
+        <AlmaChatFloatingStatusStrip {...statusStrip} />
+        <MobileNativeChatPromptStrip prompt={promptStrip} />
+        <MobileNativeChatInputLockStatus {...lockStatus} />
+        <MobileNativeChatSendErrorBanner {...sendError} />
+        <MobileNativeChatQueueAbovePromptContext value={promptShown}>
+          {trayContent}
+          <MobileNativeChatOfflineQueue {...offlineQueue} />
+        </MobileNativeChatQueueAbovePromptContext>
+        {workerApprovalCard}
+        <MobileNativeChatPromptCard key={promptCardKey} {...promptCardProps} />
+        {composer}
       </MobileNativeChatLowerRegion>
     </View>
   )

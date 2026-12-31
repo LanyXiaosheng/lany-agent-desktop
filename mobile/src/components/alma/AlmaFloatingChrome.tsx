@@ -102,7 +102,11 @@ export function AlmaSegmentedPill<T extends string>({
                   onChange(option.id)
                 }
               }}
-              style={({ pressed }) => [styles.pillItem, pressed && !selected && styles.pressed]}
+              style={({ pressed }) => [
+                styles.pillItem,
+                selected && styles.pillItemActive,
+                pressed && !selected && styles.pressed
+              ]}
             >
               <Text
                 style={[styles.pillLabel, selected && styles.pillLabelActive]}
@@ -207,27 +211,31 @@ const stylesSheet = themedStyleSheet((colors) => ({
   pillTrack: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 38,
-    paddingHorizontal: 8
+    height: 40,
+    paddingHorizontal: 4,
+    gap: 2
   },
   pillItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    height: 36,
+    height: 32,
     paddingHorizontal: 14,
     borderRadius: radii.pill
+  },
+  pillItemActive: {
+    backgroundColor: colors.glassPillActive
   },
   pillLabel: {
     fontSize: 14,
     lineHeight: 18,
-    fontWeight: '400',
-    color: colors.textSecondary
+    fontWeight: '500',
+    color: colors.textMuted
   },
   pillLabelActive: {
     color: colors.textPrimary,
-    fontWeight: '600'
+    fontWeight: '700'
   },
   pillDot: {
     width: 6,

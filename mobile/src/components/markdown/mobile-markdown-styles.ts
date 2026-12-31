@@ -158,6 +158,21 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     lineHeight: 16,
     color: colors.textPrimary
   },
+  codeFoldBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.borderSubtle
+  },
+  codeFoldText: {
+    fontSize: 12.5,
+    lineHeight: 16,
+    fontWeight: '600',
+    color: colors.textSecondary
+  },
   imageParagraph: {
     gap: spacing.sm
   },

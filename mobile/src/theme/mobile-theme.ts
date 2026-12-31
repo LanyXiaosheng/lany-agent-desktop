@@ -19,17 +19,17 @@ const darkColors = {
   sheetGroup: '#252832',
   // A page of grouped rows (Settings & Lists): deep obsidian-graphite in dark.
   groupedPage: '#14161b',
-  // Alma floating translucent chrome surfaces (headers, segmented switcher, composer card).
-  glassSurface: 'rgba(24, 27, 34, 0.76)',
-  glassSurfaceStrong: 'rgba(24, 27, 34, 0.84)',
-  glassBorder: 'rgba(255, 255, 255, 0.13)',
-  glassPill: 'rgba(30, 33, 42, 0.76)',
+  // Alma floating milky frosted chrome surfaces (silky 60fps on Android, crisp legibility).
+  glassSurface: 'rgba(26, 29, 36, 0.94)',
+  glassSurfaceStrong: 'rgba(28, 31, 39, 0.97)',
+  glassBorder: 'rgba(255, 255, 255, 0.12)',
+  glassPill: 'rgba(30, 33, 42, 0.94)',
   glassPillActive: '#323644',
   unpickedTitle: '#5f5f68',
   // A translucent grey that reads on any surface: off switches, and chips or picked segments on a sheet group.
   translucentFill: 'rgba(120, 120, 128, 0.36)',
   // --chat-composer-surface painted over --chat-canvas, and --chat-composer-border.
-  composerSurface: 'rgba(24, 27, 34, 0.76)',
+  composerSurface: 'rgba(26, 29, 36, 0.96)',
   composerBorder: 'rgba(255, 255, 255, 0.13)',
   composerControl: '#2a2d38',
   // A floating card's hairline edge (the answer card), a step stronger than the composer's.
@@ -162,14 +162,14 @@ const lightColors: MobilePalette = {
   sheetGroup: '#ffffff',
   // Alma Magpie --bg: grouped pages (lists, settings) sit on pale mist so white cells read without heavy borders.
   groupedPage: '#f4f4f6',
-  glassSurface: 'rgba(255, 255, 255, 0.74)',
-  glassSurfaceStrong: 'rgba(255, 255, 255, 0.84)',
+  glassSurface: 'rgba(255, 255, 255, 0.95)',
+  glassSurfaceStrong: 'rgba(255, 255, 255, 0.98)',
   glassBorder: 'rgba(15, 23, 42, 0.08)',
-  glassPill: 'rgba(255, 255, 255, 0.72)',
-  glassPillActive: '#ffffff',
+  glassPill: 'rgba(255, 255, 255, 0.95)',
+  glassPillActive: '#ededf2',
   unpickedTitle: '#b4b4bc',
   translucentFill: 'rgba(120, 120, 128, 0.14)',
-  composerSurface: 'rgba(255, 255, 255, 0.74)',
+  composerSurface: 'rgba(255, 255, 255, 0.96)',
   composerBorder: 'rgba(15, 23, 42, 0.09)',
   composerControl: '#f1f1f4',
   floatingCardBorder: 'rgba(10, 10, 10, 0.14)',

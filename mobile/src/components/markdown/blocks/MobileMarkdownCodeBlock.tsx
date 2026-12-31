@@ -1,4 +1,4 @@
-import { TextWrap } from 'lucide-react-native'
+import { ChevronDown, ChevronUp, TextWrap } from 'lucide-react-native'
 import { memo, useContext, useMemo } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
@@ -18,6 +18,9 @@ import {
 import { scaledMarkdownText, stylesSheet } from '../mobile-markdown-styles'
 import { MarkdownText } from '../mobile-markdown-text'
 import { useThemedStyles } from '../../../theme/themed-styles'
+
+const FOLD_THRESHOLD_LINES = 8
+const FOLD_PREVIEW_LINES = 6
 
 function countCodeLines(code: string): number {
   let count = 1
@@ -48,20 +51,33 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
-  // In chat the transcript keeps the wrap choice, never persisted; elsewhere it is local.
+  // In chat the transcript keeps wrap & fold choices, never persisted; elsewhere local.
   const rowKey = useContext(MobileNativeChatMarkdownRowKeyContext)
   const [wrapped, setWrapped] = useMobileNativeChatDisclosure(
     rowKey && sourceLine !== undefined ? `code-wrap:${rowKey}:${sourceLine}` : undefined,
     false
   )
+  const [expanded, setExpanded] = useMobileNativeChatDisclosure(
+    rowKey && sourceLine !== undefined ? `code-open:${rowKey}:${sourceLine}` : undefined,
+    false
+  )
+  const totalLines = useMemo(() => countCodeLines(code), [code])
+  const foldable = !streaming && totalLines > FOLD_THRESHOLD_LINES
+  const shownCode = useMemo(
+    () => (foldable && !expanded ? code.split('\n').slice(0, FOLD_PREVIEW_LINES).join('\n') : code),
+    [code, expanded, foldable]
+  )
+  const shownLineCount = foldable && !expanded ? FOLD_PREVIEW_LINES : totalLines
   const segments = useMemo(
     () =>
-      !streaming && language ? highlightMobileCode(code, language.toLowerCase()).segments : null,
-    [code, language, streaming]
+      !streaming && language
+        ? highlightMobileCode(shownCode, language.toLowerCase()).segments
+        : null,
+    [shownCode, language, streaming]
   )
   const lineNumbers = useMemo(
-    () => Array.from({ length: countCodeLines(code) }, (_, index) => index + 1).join('\n'),
-    [code]
+    () => Array.from({ length: shownLineCount }, (_, index) => index + 1).join('\n'),
+    [shownLineCount]
   )
   const metrics = [styles.codeText, codeText, scaledMarkdownText(codeText, textScale)]
   const lines = (
@@ -69,7 +85,7 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
       selectable
       style={[metrics, styles.codeLines, wrapped && styles.codeLinesWrapped]}
     >
-      {segments ? <MobileSyntaxSegments segments={segments} /> : code}
+      {segments ? <MobileSyntaxSegments segments={segments} /> : shownCode}
     </MarkdownText>
   )
   const wrapLabel = wrapped
@@ -80,6 +96,7 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
       <View style={styles.codeHeader}>
         <Text numberOfLines={1} style={styles.codeLanguage}>
           {language || t('components.markdownBlocks.codeLabel', 'Code')}
+          {foldable ? ` · ${totalLines} 行` : ''}
         </Text>
         <View style={styles.codeActions}>
           {code ? (
@@ -109,8 +126,6 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
         </View>
       </View>
       <View style={[styles.codeBody, wrapped && styles.codeBodyWrapped]}>
-        {/* A separate column, so selecting or copying the code never picks up line numbers.
-            Wrapped lines would drift from it, so wrapping drops it. */}
         {code && !wrapped ? (
           <Text selectable={false} aria-hidden style={[metrics, styles.codeLineNumbers]}>
             {lineNumbers}
@@ -124,6 +139,24 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
           </ScrollView>
         )}
       </View>
+      {foldable ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setExpanded(!expanded)}
+          style={({ pressed }) => [styles.codeFoldBar, pressed && pressedStyle]}
+        >
+          <Text style={styles.codeFoldText}>
+            {expanded
+              ? t('alma.chat.collapseCode', '收起代码')
+              : t('alma.chat.expandCode', '展开全部 ({{count}} 行)', { count: totalLines })}
+          </Text>
+          {expanded ? (
+            <ChevronUp size={14} color={colors.textSecondary} strokeWidth={2} />
+          ) : (
+            <ChevronDown size={14} color={colors.textSecondary} strokeWidth={2} />
+          )}
+        </Pressable>
+      ) : null}
     </View>
   )
 })

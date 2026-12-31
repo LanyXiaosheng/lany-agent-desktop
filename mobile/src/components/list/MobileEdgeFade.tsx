@@ -39,6 +39,8 @@ export function MobileEdgeFade({
             y2={horizontal ? '0' : '1'}
           >
             <Stop offset="0" stopColor={surface} stopOpacity={start ? 1 : 0} />
+            <Stop offset="0.55" stopColor={surface} stopOpacity={start ? 0.68 : 0.72} />
+            <Stop offset="0.82" stopColor={surface} stopOpacity={start ? 0.2 : 0.96} />
             <Stop offset="1" stopColor={surface} stopOpacity={start ? 0 : 1} />
           </LinearGradient>
         </Defs>

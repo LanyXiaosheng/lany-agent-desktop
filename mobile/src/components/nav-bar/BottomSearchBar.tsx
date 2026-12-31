@@ -299,11 +299,7 @@ function RoundButton({
         button.disabled && styles.disabled
       ]}
     >
-      <Icon
-        size={20}
-        color={emphasis ? colors.onCreateActionFill : colors.textPrimary}
-        strokeWidth={2.2}
-      />
+      <Icon size={20} color={colors.textPrimary} strokeWidth={2} />
       {lit ? (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{badge}</Text>
@@ -341,38 +337,47 @@ const stylesSheet = themedStyleSheet((colors, scheme) => ({
     flex: 1,
     minWidth: 0
   },
-  // The pill wears the round buttons' fill and hairline, so the bar reads as one set.
+  // Unified pure floating frosted glass capsule matching top chrome & floating chat composer.
   field: {
-    minHeight: BUTTON_SIZE,
+    minHeight: 46,
     borderRadius: radii.pill,
-    backgroundColor: colors.bgRaised,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.composerBorder
+    backgroundColor: colors.glassSurfaceStrong,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2
   },
   button: {
-    width: BUTTON_SIZE,
-    height: BUTTON_SIZE,
+    width: 46,
+    height: 46,
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bgRaised,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.composerBorder
+    backgroundColor: colors.glassSurfaceStrong,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    shadowColor: '#0f172a',
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2
   },
-  // A white inner edge lit from above over the menu tier's lift; dark keeps the rim, drops the shadow.
+  // Keep light/dark floating glass rim harmonious without dropping into a dark/flat box.
   prominent:
     scheme === 'dark'
       ? {
-          borderColor: 'rgba(255, 255, 255, 0.16)',
-          boxShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.14)'
+          borderColor: 'rgba(255, 255, 255, 0.14)'
         }
       : {
-          borderColor: 'rgba(0, 0, 0, 0.06)',
-          boxShadow: `inset 0px 1px 0px #ffffff, inset 0px 0px 0px 1px rgba(255, 255, 255, 0.9), ${MENU_SHADOW}`
+          borderColor: 'rgba(15, 23, 42, 0.08)',
+          boxShadow: `inset 0px 1px 0px #ffffff, ${MENU_SHADOW}`
         },
   buttonEmphasis: {
-    backgroundColor: colors.createActionFill,
-    borderColor: 'transparent'
+    backgroundColor: colors.glassSurfaceStrong,
+    borderColor: colors.glassBorder
   },
   buttonLit: {
     borderColor: colors.textSecondary
