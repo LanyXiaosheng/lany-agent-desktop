@@ -45,7 +45,6 @@ import type { MobileNativeChatComposerProps } from './mobile-native-chat-compose
 import { MobileNativeChatMcpTray } from '../mcp/MobileNativeChatMcpTray'
 import { MobileNativeChatEdgeTabs } from './hidden-characters/MobileNativeChatEdgeTabs'
 import { tuiAgentDisplayName } from '../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
-import { useAlmaPersonalImMode } from '../alma-personal-im-context'
 import { useThemedStyles } from '../../../theme/themed-styles'
 
 const NO_FILE_PATHS: string[] = []
@@ -249,7 +248,6 @@ export function MobileNativeChatComposer({
       filled
     />
   ) : null
-  const isAlmaIm = useAlmaPersonalImMode()
   const composerIdle =
     !editSession &&
     value === '' &&
@@ -257,9 +255,9 @@ export function MobileNativeChatComposer({
     !isAttaching &&
     !micLive &&
     menu.rows.length === 0
-  // Real Alma Personal Home uses a sleek single-row floating pill when idle,
-  // expanding smoothly when focused or typing; Workspace chats stay expanded.
-  const collapsed = isAlmaIm && composerIdle && !focused
+  // Always keep the clean 2-row floating rounded composer (Real Alma Images 5-6) so the
+  // full top TextInput is directly tappable & editable on Android Fabric without overlay blocking.
+  const collapsed = false
   const collapse = useMobileNativeChatComposerCollapse(collapsed)
   const fieldPlaceholder =
     goal.placeholder ?? placeholder ?? t('chat.composer.askAnything', 'Ask anything')

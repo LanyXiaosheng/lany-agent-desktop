@@ -12,12 +12,12 @@ import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { HomeBotRow } from '../bots/home-bot-rows'
 import { MobileHomeAgentsTab } from '../tabs/MobileHomeAgentsTab'
 import { MobileHomeBotsTab } from '../tabs/MobileHomeBotsTab'
-import { MobileHomeFeedTab } from '../tabs/MobileHomeFeedTab'
 import { HomeTabPane } from '../tabs/MobileHomeTabBar'
 import { MobileHomeUsageTab } from '../tabs/MobileHomeUsageTab'
 import type { MobileHomeData } from '../use-mobile-home-data'
 import { AlmaComputerSwitcherSheet } from './AlmaComputerSwitcherSheet'
 import { AlmaListsBotStrip } from './AlmaListsBotStrip'
+import { AlmaListsRecentView } from './AlmaListsRecentView'
 import { filterMobileHomeDataByHost } from './alma-active-host-store'
 import type { AlmaBotRow } from './use-alma-primary-bot'
 
@@ -76,11 +76,11 @@ export function AlmaListsHub({
   onBack,
   agentHandlers,
   onOpenBot,
-  onOpenHost,
-  onOpenHostActions,
+  onOpenHost: _onOpenHost,
+  onOpenHostActions: _onOpenHostActions,
   onPairDesktop,
-  onPastePairingCode,
-  onOpenTasks,
+  onPastePairingCode: _onPastePairingCode,
+  onOpenTasks: _onOpenTasks,
   onOpenSettings,
   onOpenAccounts,
   onNewWorkspace,
@@ -106,7 +106,7 @@ export function AlmaListsHub({
 
   const tabMeta = useMemo(
     () => [
-      { id: 'feed' as const, label: t('alma.lists.feed', '总览'), badge: 0 },
+      { id: 'feed' as const, label: t('alma.lists.recent', '最近'), badge: 0 },
       {
         id: 'agents' as const,
         label: t('alma.lists.agents', '智能体'),
@@ -233,25 +233,18 @@ export function AlmaListsHub({
           visitedTabs.has(id) ? (
             <HomeTabPane key={id} visible={id === tab} spinnerActive={active && id === tab}>
               {id === 'feed' ? (
-                <MobileHomeFeedTab
+                <AlmaListsRecentView
                   data={scopedData}
-                  bottomInset={spacing.xl}
+                  active={active && id === tab}
                   agentHandlers={agentHandlers}
-                  onSeeAllAgents={() => onSelectTab('agents')}
+                  onPickBotForChat={onPickBotForChat}
                   onOpenBot={onOpenBot}
+                  onSeeAllAgents={() => onSelectTab('agents')}
                   onSeeAllBots={() => onSelectTab('bots')}
-                  onOpenHost={onOpenHost}
-                  onOpenHostActions={onOpenHostActions}
-                  onPairDesktop={onPairDesktop}
-                  onPastePairingCode={onPastePairingCode}
-                  onOpenTasks={onOpenTasks}
-                  onOpenSettings={onOpenSettings}
                   onNewWorkspace={onNewWorkspace}
                   onNewBot={onNewBot}
                   barHeight={feedBarHeight}
                   onBarHeightChange={onFeedBarHeightChange}
-                  active={active && id === tab}
-                  hideHeader
                 />
               ) : id === 'agents' ? (
                 <MobileHomeAgentsTab

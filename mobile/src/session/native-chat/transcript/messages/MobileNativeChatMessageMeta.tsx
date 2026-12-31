@@ -5,7 +5,6 @@ import { nativeChatMessageCopyText } from '../../../../../../src/shared/native-c
 import { deriveNativeChatRowContent } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-row-content'
 import { MobileNativeChatResponseActions } from '../message-actions/MobileNativeChatResponseActions'
 import { MobileNativeChatRowOverlaysContext } from '../message-actions/mobile-native-chat-row-overlays'
-import { useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { stylesSheet } from './mobile-native-chat-message-styles'
 import { useThemedStyles } from '../../../../theme/themed-styles'
@@ -23,17 +22,13 @@ export function MobileNativeChatMessageMeta({
 }): React.JSX.Element | null {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
-  const isAlmaIm = useAlmaPersonalImMode()
   const { openActions } = useContext(MobileNativeChatRowOverlaysContext)
   const content = deriveNativeChatRowContent(message.blocks)
   if (message.role !== 'user' && !content.hasText && !content.hasImages) {
     // A row of tool work alone says nothing to act on; an image or visual reply still has ⋯.
     return null
   }
-  if (message.role === 'user' || screenReaderOnly || isAlmaIm) {
-    // Nothing shows under your own message; long-press opens its actions sheet. Screen readers get this
-    // invisible "More actions" button after the bubble instead, since grouping the bubble into one element
-    // would hide its own controls (an attached image's button) from them.
+  if (message.role === 'user' || screenReaderOnly) {
     return (
       <Pressable
         accessibilityRole="button"

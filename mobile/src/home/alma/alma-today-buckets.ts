@@ -28,6 +28,47 @@ export function filterActivityByBucket(
   return entries.filter((entry) => almaTodayBucketFor(entry.at, nowMs) === bucket)
 }
 
+export type ActivityCell =
+  | {
+      kind: 'heading'
+      key: string
+      section: 'needs-you' | 'updates'
+      count: number
+      first: boolean
+    }
+  | { kind: 'entry'; key: string; entry: ActivityEntry; first: boolean; last: boolean }
+
+export function buildActivityCells(
+  needsYou: readonly ActivityEntry[],
+  updates: readonly ActivityEntry[]
+): ActivityCell[] {
+  const cells: ActivityCell[] = []
+  const add = (section: 'needs-you' | 'updates', entries: readonly ActivityEntry[]) => {
+    if (entries.length === 0) {
+      return
+    }
+    cells.push({
+      kind: 'heading',
+      key: `heading:${section}`,
+      section,
+      count: entries.length,
+      first: cells.length === 0
+    })
+    entries.forEach((entry, at) =>
+      cells.push({
+        kind: 'entry',
+        key: `${section}:${entry.key}`,
+        entry,
+        first: at === 0,
+        last: at === entries.length - 1
+      })
+    )
+  }
+  add('needs-you', needsYou)
+  add('updates', updates)
+  return cells
+}
+
 export function almaTodayHeadingForBucket(bucket: AlmaTodayBucket, nowMs: number): string {
   const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
   if (bucket === 'today') {

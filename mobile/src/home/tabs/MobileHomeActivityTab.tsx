@@ -1,7 +1,12 @@
 import { Bell, CheckCheck, Ellipsis, Trash2 } from 'lucide-react-native'
 import { useCallback, useMemo, useRef, useState, type ReactElement } from 'react'
 import { Animated, Platform, RefreshControl, Text, View, type HostInstance } from 'react-native'
-import { filterActivityByBucket, type AlmaTodayBucket } from '../alma/alma-today-buckets'
+import {
+  buildActivityCells,
+  filterActivityByBucket,
+  type ActivityCell,
+  type AlmaTodayBucket
+} from '../alma/alma-today-buckets'
 import { AlmaTodayEmptyCard, AlmaTodayHeader } from '../alma/AlmaTodayHeader'
 import { botItemPaneKey } from '../../../../src/shared/bots/bot-notification-pane-keys'
 import { buildActivityList, type ActivityEntry } from '../../activity/activity-entries'
@@ -33,16 +38,6 @@ import { MobileHomeTabEmpty } from './MobileHomeTabEmpty'
 import { useHomeTabComputer } from './MobileHomeTabComputer'
 import { MobileHomeTabHeader, useMobileHomeTabTitle } from './MobileHomeTabHeader'
 import { useWhileActive } from './use-while-active'
-
-type Cell =
-  | {
-      kind: 'heading'
-      key: string
-      section: 'needs-you' | 'updates'
-      count: number
-      first: boolean
-    }
-  | { kind: 'entry'; key: string; entry: ActivityEntry; first: boolean; last: boolean }
 
 type ActivityFilter = 'all' | 'unread'
 
@@ -104,7 +99,7 @@ export function MobileHomeActivityTab(props: {
     ? filterActivityByBucket(list.updates, dayBucket, agentList.now)
     : list.updates
   const cells = useMemo(
-    () => activityCells(visibleNeedsYou, visibleUpdates),
+    () => buildActivityCells(visibleNeedsYou, visibleUpdates),
     [visibleNeedsYou, visibleUpdates]
   )
 
@@ -164,7 +159,7 @@ export function MobileHomeActivityTab(props: {
   const hostById = useMemo(() => new Map(hosts.map((host) => [host.id, host])), [hosts])
   const homeListStyles = useThemedStyles(homeListStylesSheet)
   const renderItem = useCallback(
-    ({ item }: { item: Cell }) => {
+    ({ item }: { item: ActivityCell }) => {
       if (item.kind === 'heading') {
         return (
           <View style={styles.inset}>
@@ -342,7 +337,7 @@ export function MobileHomeActivityTab(props: {
         </View>
       )}
       <AgentRowVisibilityContext value={viewability.store}>
-        <Animated.FlatList<Cell>
+        <Animated.FlatList<ActivityCell>
           {...tabTitle.scrollProps}
           {...viewability.listProps}
           showsVerticalScrollIndicator={false}
@@ -387,37 +382,6 @@ export function MobileHomeActivityTab(props: {
 }
 
 const noop = () => {}
-
-function activityCells(
-  needsYou: readonly ActivityEntry[],
-  updates: readonly ActivityEntry[]
-): Cell[] {
-  const cells: Cell[] = []
-  const add = (section: 'needs-you' | 'updates', entries: readonly ActivityEntry[]) => {
-    if (!entries.length) {
-      return
-    }
-    cells.push({
-      kind: 'heading',
-      key: `heading:${section}`,
-      section,
-      count: entries.length,
-      first: !cells.length
-    })
-    entries.forEach((entry, at) =>
-      cells.push({
-        kind: 'entry',
-        key: `${section}:${entry.key}`,
-        entry,
-        first: at === 0,
-        last: at === entries.length - 1
-      })
-    )
-  }
-  add('needs-you', needsYou)
-  add('updates', updates)
-  return cells
-}
 
 function ActivityEmpty(props: { title: string; message?: string }) {
   return <MobileHomeTabEmpty icon={Bell} {...props} />
