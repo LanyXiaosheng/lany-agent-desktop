@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { ChevronUp } from 'lucide-react-native'
+import { AlmaGlassSurface } from '../../../../components/alma/AlmaGlassSurface'
 import { spacing, typography, pressedStyle } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
@@ -16,7 +17,7 @@ export type MobileNativeChatCollapsedPrompt = {
   stop?: () => Promise<boolean>
 }
 
-/** A collapsed prompt's one line, above the queue; nothing while no prompt is collapsed. */
+/** A collapsed prompt's one line, floating as a frosted glass capsule above the queue. */
 export function MobileNativeChatPromptStrip({
   prompt
 }: {
@@ -32,64 +33,72 @@ export function MobileNativeChatPromptStrip({
   }
   const { stop } = prompt
   return (
-    <View testID="native-chat-prompt-strip" style={styles.strip}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${t('chat.promptStrip.expand', 'Expand')}: ${prompt.title}`}
-        accessibilityState={{ expanded: false, disabled: stopHeld }}
-        aria-expanded={false}
-        hitSlop={8}
-        // A Stop on its way keeps the question folded, so its answers can't race it.
-        disabled={stopHeld}
-        style={({ pressed }) => [styles.expandRow, pressed && pressedStyle]}
-        onPress={() => prompt.expand()}
-      >
-        <Text style={styles.title} numberOfLines={1}>
-          {prompt.title}
-        </Text>
-        <View style={styles.action}>
-          <ChevronUp size={16} color={colors.textMuted} />
+    <View testID="native-chat-prompt-strip" style={styles.stripInset}>
+      <AlmaGlassSurface borderRadius={22} intensity={34} strong style={styles.stripGlass}>
+        <View style={styles.strip}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('chat.promptStrip.expand', 'Expand')}: ${prompt.title}`}
+            accessibilityState={{ expanded: false, disabled: stopHeld }}
+            aria-expanded={false}
+            hitSlop={8}
+            // A Stop on its way keeps the question folded, so its answers can't race it.
+            disabled={stopHeld}
+            style={({ pressed }) => [styles.expandRow, pressed && pressedStyle]}
+            onPress={() => prompt.expand()}
+          >
+            <Text style={styles.title} numberOfLines={1}>
+              {prompt.title}
+            </Text>
+            <View style={styles.action}>
+              <ChevronUp size={16} color={colors.textMuted} />
+            </View>
+          </Pressable>
+          {stop ? (
+            <MobileNativeChatStopButton
+              held={stopHeld}
+              onStop={() => {
+                if (stopInFlightRef.current || stopHeld) {
+                  return
+                }
+                stopInFlightRef.current = true
+                setStopHeld(true)
+                void (async () => {
+                  try {
+                    await stop()
+                  } catch {
+                    // Stop callers surface their own failure notice; guard against unexpected rejections.
+                  } finally {
+                    stopInFlightRef.current = false
+                    setStopHeld(false)
+                  }
+                })()
+              }}
+            />
+          ) : null}
         </View>
-      </Pressable>
-      {stop ? (
-        <MobileNativeChatStopButton
-          held={stopHeld}
-          onStop={() => {
-            if (stopInFlightRef.current || stopHeld) {
-              return
-            }
-            stopInFlightRef.current = true
-            setStopHeld(true)
-            void (async () => {
-              try {
-                await stop()
-              } catch {
-                // Stop callers surface their own failure notice; guard against unexpected rejections.
-              } finally {
-                stopInFlightRef.current = false
-                setStopHeld(false)
-              }
-            })()
-          }}
-        />
-      ) : null}
+      </AlmaGlassSurface>
     </View>
   )
 }
 
 const stylesSheet = themedStyleSheet((colors) => ({
+  stripInset: {
+    paddingHorizontal: spacing.lg,
+    marginBottom: 6
+  },
+  stripGlass: {
+    width: '100%'
+  },
   action: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   expandRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   strip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingLeft: spacing.md,
+    paddingLeft: 14,
     paddingRight: spacing.sm,
-    paddingVertical: spacing.xs,
-    backgroundColor: colors.chatPanel,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderSubtle
+    paddingVertical: 8
   },
   title: { flex: 1, color: colors.textPrimary, fontSize: typography.bodySize, fontWeight: '600' }
 }))

@@ -38,6 +38,7 @@ import { HomeTabPane } from './tabs/MobileHomeTabBar'
 import { AlmaHomeHostModals } from './alma/AlmaHomeHostModals'
 import { AlmaListsHub, type AlmaListsTab } from './alma/AlmaListsHub'
 import { AlmaPersonalHome, type AlmaPersonalMode } from './alma/AlmaPersonalHome'
+import { useAlmaActiveHost } from './alma/alma-active-host-store'
 import { useAlmaPrimaryBot, type AlmaBotRow } from './alma/use-alma-primary-bot'
 
 type AlmaHomeSurface = 'personal' | 'lists'
@@ -103,6 +104,7 @@ export function MobileHomeScreen() {
     data.applyAgentActivity
   )
 
+  const { selectedHostId, setSelectedHostId } = useAlmaActiveHost(data.sortedHosts)
   const { primaryBot, botRows, selectBot } = useAlmaPrimaryBot(data.bots.rows)
 
   const selectPersonalMode = useCallback((next: AlmaPersonalMode) => {
@@ -309,6 +311,7 @@ export function MobileHomeScreen() {
                 mode={personalMode}
                 onModeChange={selectPersonalMode}
                 visitedModes={visitedPersonalModes}
+                selectedHostId={selectedHostId}
                 primaryBot={primaryBot}
                 botRows={botRows}
                 onSelectBot={selectBot}
@@ -332,6 +335,9 @@ export function MobileHomeScreen() {
                   active={focused && surface === 'lists'}
                   tab={listsTab}
                   visitedTabs={visitedListsTabs}
+                  selectedHostId={selectedHostId}
+                  onSelectHostId={setSelectedHostId}
+                  onReconnectHost={reconnectHost}
                   primaryBot={primaryBot}
                   botRows={botRows}
                   onPickBotForChat={pickBotForChat}

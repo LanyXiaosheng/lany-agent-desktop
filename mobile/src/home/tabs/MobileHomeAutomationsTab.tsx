@@ -195,8 +195,24 @@ function HostAutomations(props: {
   const runs = history.runs.slice(0, RECENT_RUN_LIMIT)
   return (
     <Animated.View entering={reducedMotion ? undefined : FadeIn.duration(180)}>
+      {runs.length > 0 ? (
+        <>
+          <MobileHomeSectionHeading
+            title={t('alma.routines.recentRuns', '后台运行')}
+            first={false}
+          />
+          <View style={list.group}>
+            {runs.map((run, index) => (
+              <Fragment key={run.id}>
+                {index > 0 ? <View style={list.separator} /> : null}
+                <MobileHomeAutomationRunRow run={run} now={now} onOpen={props.onOpen} />
+              </Fragment>
+            ))}
+          </View>
+        </>
+      ) : null}
       <MobileHomeSectionHeading
-        title={t('home.automationsTab.scheduled', 'Scheduled')}
+        title={t('alma.routines.scheduled', '例行任务')}
         count={catalog.rows.length}
         first={false}
       />
@@ -215,22 +231,6 @@ function HostAutomations(props: {
           </Fragment>
         ))}
       </View>
-      {runs.length > 0 ? (
-        <>
-          <MobileHomeSectionHeading
-            title={t('automations.mobile.recentRuns', 'Recent runs')}
-            first={false}
-          />
-          <View style={list.group}>
-            {runs.map((run, index) => (
-              <Fragment key={run.id}>
-                {index > 0 ? <View style={list.separator} /> : null}
-                <MobileHomeAutomationRunRow run={run} now={now} onOpen={props.onOpen} />
-              </Fragment>
-            ))}
-          </View>
-        </>
-      ) : null}
     </Animated.View>
   )
 }

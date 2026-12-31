@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { ChevronLeft, MoreHorizontal, PanelLeftOpen } from 'lucide-react-native'
 import { MobileBotAvatar } from '../bots/MobileBotAvatar'
+import { AlmaGlassSurface } from '../components/alma/AlmaGlassSurface'
 import { ItemsIcon, ItemsNeedYouIcon } from '../components/icons/ItemsIcons'
 import { NavBar, NavBarRefreshLine } from '../components/nav-bar/NavBar'
 import { useRefreshHint } from '../query/refresh-hint'
@@ -114,23 +115,27 @@ export function MobileSessionHeader({
   // A bot's place line says how it's doing (Paused, Working…), as its header always has.
   const place = routeBot && botStatus ? `${routeBot.bot.name} · ${botStatus.line}` : workspace
   const leading = (
-    <>
+    <View style={barStyles.glassCluster}>
       {revealSidebar ? (
-        <NavBarButton
-          accessibilityLabel={t('session.header.showSidebar', 'Show sidebar')}
-          icon={PanelLeftOpen}
-          onPress={press(revealSidebar)}
-        />
+        <AlmaGlassSurface borderRadius={21} intensity={28} style={barStyles.glassCircle}>
+          <NavBarButton
+            accessibilityLabel={t('session.header.showSidebar', 'Show sidebar')}
+            icon={PanelLeftOpen}
+            onPress={press(revealSidebar)}
+          />
+        </AlmaGlassSurface>
       ) : null}
-      <NavBarButton
-        accessibilityLabel={t('session.header.backToWorktrees', 'Back to worktrees')}
-        icon={ChevronLeft}
-        onPress={press(requestLeaveSession)}
-      />
-    </>
+      <AlmaGlassSurface borderRadius={21} intensity={28} style={barStyles.glassCircle}>
+        <NavBarButton
+          accessibilityLabel={t('session.header.backToWorktrees', 'Back to worktrees')}
+          icon={ChevronLeft}
+          onPress={press(requestLeaveSession)}
+        />
+      </AlmaGlassSurface>
+    </View>
   )
-  // The tab is the title; with none open, the workspace is.
-  const title = active ? (
+  // The tab is the title inside a frosted floating pill; with none open, the workspace is.
+  const titleInner = active ? (
     <MobileSessionTitleBlock
       ref={titleRef}
       title={active.title}
@@ -157,44 +162,53 @@ export function MobileSessionHeader({
       onRetry={press(retry)}
     />
   )
+  const title = (
+    <AlmaGlassSurface borderRadius={999} intensity={28} style={barStyles.titlePill}>
+      {titleInner}
+    </AlmaGlassSurface>
+  )
   function retry() {
     if (hostId && forceReconnectHost) {
       void forceReconnectHost(hostId)
     }
   }
   const trailing = (
-    <>
-      {botItems ? (
-        <NavBarButton
-          icon={botItems.needsYou > 0 ? ItemsNeedYouIcon : ItemsIcon}
-          active={activePanel === 'items'}
-          accessibilityLabel={
-            botItems.needsYou > 0
-              ? t('session.header.itemsNeedYou', 'Items, {{count}} need you', {
-                  count: botItems.needsYou
-                })
-              : t('session.header.items', 'Items')
-          }
-          // Docked and open, it closes again as the sidebar row does.
-          onPress={press(() =>
-            activePanel === 'items' ? handlePanelTap('items') : openBotPanel({ tab: 'items' })
-          )}
+    <View style={barStyles.glassCluster}>
+      <AlmaGlassSurface borderRadius={21} intensity={28} style={barStyles.glassCircle}>
+        {botItems ? (
+          <NavBarButton
+            icon={botItems.needsYou > 0 ? ItemsNeedYouIcon : ItemsIcon}
+            active={activePanel === 'items'}
+            accessibilityLabel={
+              botItems.needsYou > 0
+                ? t('session.header.itemsNeedYou', 'Items, {{count}} need you', {
+                    count: botItems.needsYou
+                  })
+                : t('session.header.items', 'Items')
+            }
+            // Docked and open, it closes again as the sidebar row does.
+            onPress={press(() =>
+              activePanel === 'items' ? handlePanelTap('items') : openBotPanel({ tab: 'items' })
+            )}
+          />
+        ) : (
+          <NavBarButton
+            ref={moreRef}
+            accessibilityLabel={t('session.header.moreActions', 'More session actions')}
+            icon={MoreHorizontal}
+            onPress={press(openMenu)}
+          />
+        )}
+      </AlmaGlassSurface>
+      <AlmaGlassSurface borderRadius={21} intensity={28} style={barStyles.glassCircle}>
+        <MobileSessionTabsButton
+          tabs={tabs}
+          activeTabId={activeSessionTabId}
+          active={sidebar.docked && sidebar.open}
+          onPress={press(sidebar.toggle)}
         />
-      ) : (
-        <NavBarButton
-          ref={moreRef}
-          accessibilityLabel={t('session.header.moreActions', 'More session actions')}
-          icon={MoreHorizontal}
-          onPress={press(openMenu)}
-        />
-      )}
-      <MobileSessionTabsButton
-        tabs={tabs}
-        activeTabId={activeSessionTabId}
-        active={sidebar.docked && sidebar.open}
-        onPress={press(sidebar.toggle)}
-      />
-    </>
+      </AlmaGlassSurface>
+    </View>
   )
   return (
     <View ref={topChrome.ref} onLayout={topChrome.onLayout}>
@@ -236,5 +250,21 @@ const barStyles = StyleSheet.create({
   inChrome: {
     backgroundColor: 'transparent',
     borderBottomWidth: 0
+  },
+  glassCluster: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6
+  },
+  glassCircle: {
+    width: 42,
+    height: 42,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  titlePill: {
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    maxWidth: '100%'
   }
 })

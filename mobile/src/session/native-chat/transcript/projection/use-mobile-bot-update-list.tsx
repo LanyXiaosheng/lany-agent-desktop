@@ -1,6 +1,7 @@
 import { nativeChatBotChatRowKind } from '../../../../../../src/shared/native-chat/transcript/bot-chat/native-chat-bot-chat-rows'
 import type { MobileSessionItemNavigation } from '../../../mobile-session-item-target'
 import { MobileNativeChatInBotChatContext } from '../../mobile-native-chat-bot-identity'
+import { useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import { useCallback, useMemo, useContext, useLayoutEffect } from 'react'
 import { mobileNativeChatRowId } from '../viewport/mobile-native-chat-reading-place'
 import { useMobileFoldedRequestMail } from '../bot-cards/mobile-bot-request-folded-mail'
@@ -34,6 +35,7 @@ export function useMobileBotUpdateList(
   }
 ) {
   const enabled = useContext(MobileNativeChatInBotChatContext)
+  const isAlmaIm = useAlmaPersonalImMode()
   const styles = useThemedStyles(stylesSheet)
   const foldedMail = useMobileFoldedRequestMail(enabled)
   const groups = useMemo(
@@ -45,10 +47,20 @@ export function useMobileBotUpdateList(
             workerReceipts,
             workerDock,
             foldedMail,
-            disclosures.read
+            disclosures.read,
+            isAlmaIm
           )
         : null,
-    [enabled, listMessages, resolveRow, workerReceipts, workerDock, foldedMail, disclosures]
+    [
+      enabled,
+      isAlmaIm,
+      listMessages,
+      resolveRow,
+      workerReceipts,
+      workerDock,
+      foldedMail,
+      disclosures
+    ]
   )
   const target = itemNavigation?.target.itemId
   const targetGroup = target ? groups?.get(target) : undefined

@@ -9,8 +9,7 @@ import {
   type NativeSyntheticEvent,
   type ScrollViewInstance
 } from 'react-native'
-import { ChevronRight } from 'lucide-react-native'
-import { LoadingSpinner } from '../../../../components/feedback/LoadingSpinner'
+import { ChevronDown } from 'lucide-react-native'
 import {
   nativeChatToolActivityCopy,
   nativeChatToolCallCount
@@ -21,11 +20,7 @@ import { useMobileTranslation, useMobileUiLocale } from '../../../../i18n/use-mo
 import { nativeChatToolLineIdentity } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-line-identity'
 import { pairNativeChatToolResults } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-pairing'
 import { nativeChatToolRunHeader } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-run-header'
-import {
-  joinNativeChatToolRunClauses,
-  nativeChatToolRunClauses,
-  nativeChatToolRunSentence
-} from '../../../../../../src/shared/native-chat/tools/native-chat-tool-run-sentence'
+import { nativeChatToolRunSentence } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-run-sentence'
 import { mobileNativeChatStepDescription } from './mobile-native-chat-step-words'
 import { nativeChatTidyCommand } from '../../../../../../src/shared/native-chat/tools/native-chat-tidy-command'
 import { buildEditCards } from '../../../../../../src/shared/native-chat/tools/native-chat-edit-cards'
@@ -37,7 +32,7 @@ import {
 import { buildNativeChatTaskListRows } from '../../../../../../src/shared/native-chat/input/task-lists/native-chat-task-list-history'
 import { pressedStyle } from '../../../../theme/mobile-theme'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
-import { MobileNativeChatToolGlyph } from './MobileNativeChatToolIcon'
+import { collectToolRunBadgeIcons, MobileNativeChatToolBadges } from './MobileNativeChatToolBadges'
 import { MobileNativeChatToolLine } from './MobileNativeChatToolLine'
 import { MobileNativeChatDiffCard } from './MobileNativeChatDiffCard'
 import { MobileNativeChatTaskList } from '../../input/tasks/MobileNativeChatTaskList'
@@ -190,17 +185,15 @@ export function ToolRun({
     runKey,
     !isAlmaIm && header.failedCallCount > 0
   )
-  if (isAlmaIm && !live) {
-    return viewedImages ? <View style={styles.viewedImages}>{viewedImages}</View> : null
-  }
   const words = nativeChatToolRunWords(t, locale)
   const calls = header.work.filter(isToolCallBlock)
+  const badgeIcons = useMemo(() => collectToolRunBadgeIcons(calls, headerIcon), [calls, headerIcon])
+  if (isAlmaIm && !live && calls.length === 0) {
+    return viewedImages ? <View style={styles.viewedImages}>{viewedImages}</View> : null
+  }
   const sentence =
-    !live && calls.length === 1
-      ? joinNativeChatToolRunClauses(
-          nativeChatToolRunClauses(calls).map((c) => words.clause(c.category, c.count, false)),
-          words
-        )
+    !live && calls.length > 0
+      ? t('alma.chat.usedTools', '使用了 {{count}} 个工具', { count: calls.length })
       : nativeChatToolRunSentence(header.work, { live }, words)
   const latestCall = live ? calls.at(-1) : undefined
   const latestWords =
@@ -257,21 +250,14 @@ export function ToolRun({
         accessibilityState={{ expanded: open }}
         accessibilityLiveRegion="polite"
       >
-        {/* The chat's one spinner sits on the step that's running now. */}
-        {live ? (
-          <View style={styles.glyphSlot}>
-            <LoadingSpinner size={14 * fontScale} color={colors.textMuted} />
-          </View>
-        ) : headerIcon ? (
-          <View style={styles.glyphSlot}>
-            <MobileNativeChatToolGlyph
-              name={failed ? 'alert' : headerIcon}
-              size={iconSize}
-              color={failed ? colors.statusRed : colors.textMuted}
-            />
-          </View>
-        ) : null}
-        {/* While it runs, the run says the step it is on; settled, what it did. */}
+        <MobileNativeChatToolBadges
+          live={live}
+          failed={failed}
+          icons={badgeIcons}
+          fontScale={fontScale}
+          iconSize={iconSize}
+        />
+        {/* While it runs, the run says the step it is on; settled, compact "使用了 N 个工具". */}
         <Text
           style={[
             styles.headerSentence,
@@ -291,8 +277,8 @@ export function ToolRun({
           </Text>
         ) : null}
 
-        <View style={[styles.rowEnd, open && styles.caretOpen]}>
-          <ChevronRight size={14 * fontScale} color={colors.textMuted} strokeWidth={2} />
+        <View style={[styles.inlineChevron, open && styles.chevronOpen]}>
+          <ChevronDown size={15 * fontScale} color={colors.textMuted} strokeWidth={1.9} />
         </View>
       </Pressable>
       {/* A read's result is the image the agent saw, so it shows without opening the run. */}

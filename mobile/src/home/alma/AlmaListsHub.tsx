@@ -1,5 +1,5 @@
-import { ChevronLeft, Settings } from 'lucide-react-native'
-import { useMemo } from 'react'
+import { ChevronDown, ChevronLeft, Globe, Settings, Wifi } from 'lucide-react-native'
+import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import { AlmaGlassCircleButton } from '../../components/alma/AlmaFloatingChrome'
@@ -16,7 +16,9 @@ import { MobileHomeFeedTab } from '../tabs/MobileHomeFeedTab'
 import { HomeTabPane } from '../tabs/MobileHomeTabBar'
 import { MobileHomeUsageTab } from '../tabs/MobileHomeUsageTab'
 import type { MobileHomeData } from '../use-mobile-home-data'
+import { AlmaComputerSwitcherSheet } from './AlmaComputerSwitcherSheet'
 import { AlmaListsBotStrip } from './AlmaListsBotStrip'
+import { filterMobileHomeDataByHost } from './alma-active-host-store'
 import type { AlmaBotRow } from './use-alma-primary-bot'
 
 export type AlmaListsTab = 'feed' | 'agents' | 'bots' | 'usage'
@@ -28,6 +30,9 @@ type Props = {
   active: boolean
   tab: AlmaListsTab
   visitedTabs: ReadonlySet<AlmaListsTab>
+  selectedHostId: string | null
+  onSelectHostId: (hostId: string | null) => void
+  onReconnectHost?: (hostId: string) => void
   primaryBot: AlmaBotRow | null
   botRows: readonly AlmaBotRow[]
   onPickBotForChat: (row: AlmaBotRow) => void
@@ -52,16 +57,18 @@ type Props = {
 
 /**
  * Pixel-faithful Alma Threads/Lists Hub:
- * - Seamless pure canvas with top-left `<` circle + inline paired computer status (`• Mac mini`).
- * - Horizontal scrollable companion avatar strip (tap any Bot face to jump straight into its 1v1 chat).
- * - Clean editorial tab strip (总览 | 智能体 | Bots | 用量) with zero bottom 5-tab bar.
- * - Bottom-left Settings circle & bottom-right New Compose circle at thumb reach.
+ * - Top-left `<` glass circle + interactive paired computer switcher (`● Mac mini ▾ 🌐`).
+ * - Horizontal scrollable companion avatar strip (filtered to the chosen computer).
+ * - Clean editorial tab strip (总览 | 智能体 | Bots | 用量) synced to the chosen computer.
  */
 export function AlmaListsHub({
   data,
   active,
   tab,
   visitedTabs,
+  selectedHostId,
+  onSelectHostId,
+  onReconnectHost,
   primaryBot,
   botRows,
   onPickBotForChat,
@@ -86,6 +93,16 @@ export function AlmaListsHub({
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
+  const [hostSheetOpen, setHostSheetOpen] = useState(false)
+
+  const scopedData = useMemo(
+    () => filterMobileHomeDataByHost(data, selectedHostId),
+    [data, selectedHostId]
+  )
+  const scopedBotRows = useMemo(
+    () => (selectedHostId ? botRows.filter((row) => row.pairedHostId === selectedHostId) : botRows),
+    [botRows, selectedHostId]
+  )
 
   const tabMeta = useMemo(
     () => [
@@ -93,16 +110,32 @@ export function AlmaListsHub({
       {
         id: 'agents' as const,
         label: t('alma.lists.agents', '智能体'),
-        badge: data.agentsNeedingYou.length
+        badge: scopedData.agentsNeedingYou.length
       },
-      { id: 'bots' as const, label: t('alma.lists.bots', 'Bots'), badge: data.bots.needsYou },
+      {
+        id: 'bots' as const,
+        label: t('alma.lists.bots', 'Bots'),
+        badge: scopedData.bots.needsYou
+      },
       { id: 'usage' as const, label: t('alma.lists.usage', '用量'), badge: 0 }
     ],
-    [data.agentsNeedingYou.length, data.bots.needsYou, t]
+    [scopedData.agentsNeedingYou.length, scopedData.bots.needsYou, t]
   )
 
-  const leadHost = data.connectedHosts[0] ?? data.sortedHosts[0] ?? null
-  const leadHostConnected = leadHost != null && data.hostStates[leadHost.id] === 'connected'
+  const selectedHost = selectedHostId
+    ? (data.sortedHosts.find((host) => host.id === selectedHostId) ?? null)
+    : null
+  const displayHost = selectedHost ?? (data.sortedHosts.length === 1 ? data.sortedHosts[0] : null)
+  const hostLabel = displayHost
+    ? displayHost.name
+    : t('alma.hosts.allComputersCount', '全部电脑 ({{count}})', {
+        count: data.sortedHosts.length
+      })
+  const hostConnected = displayHost
+    ? data.hostStates[displayHost.id] === 'connected'
+    : data.connectedHosts.length > 0
+  const hostPath = displayHost ? data.hostConnections[displayHost.id]?.path : undefined
+  const RouteIcon = hostPath === 'lan' ? Wifi : Globe
 
   return (
     <View style={styles.root}>
@@ -114,18 +147,33 @@ export function AlmaListsHub({
               accessibilityLabel={t('alma.lists.backToPersonal', '返回个人助手')}
               onPress={onBack}
             />
-            {leadHost ? (
-              <View style={styles.hostInline}>
+            {data.sortedHosts.length > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('alma.hosts.switchA11y', '切换电脑：{{host}}', {
+                  host: hostLabel
+                })}
+                hitSlop={8}
+                onPress={() => {
+                  triggerSelection()
+                  setHostSheetOpen(true)
+                }}
+                style={({ pressed }) => [styles.hostButton, pressed && styles.pressed]}
+              >
                 <View
                   style={[
                     styles.hostDot,
-                    { backgroundColor: leadHostConnected ? colors.agentDone : colors.textMuted }
+                    { backgroundColor: hostConnected ? colors.agentDone : colors.textMuted }
                   ]}
                 />
                 <Text style={styles.hostName} numberOfLines={1}>
-                  {leadHost.name}
+                  {hostLabel}
                 </Text>
-              </View>
+                <ChevronDown size={15} color={colors.textMuted} strokeWidth={2} />
+                {hostConnected && displayHost ? (
+                  <RouteIcon size={15} color={colors.textMuted} strokeWidth={1.7} />
+                ) : null}
+              </Pressable>
             ) : null}
           </View>
           <AlmaGlassCircleButton
@@ -136,7 +184,7 @@ export function AlmaListsHub({
         </View>
 
         <AlmaListsBotStrip
-          botRows={botRows}
+          botRows={scopedBotRows}
           primaryBotKey={primaryBot?.key ?? null}
           onPickBot={onPickBotForChat}
         />
@@ -186,7 +234,7 @@ export function AlmaListsHub({
             <HomeTabPane key={id} visible={id === tab} spinnerActive={active && id === tab}>
               {id === 'feed' ? (
                 <MobileHomeFeedTab
-                  data={data}
+                  data={scopedData}
                   bottomInset={spacing.xl}
                   agentHandlers={agentHandlers}
                   onSeeAllAgents={() => onSelectTab('agents')}
@@ -207,7 +255,7 @@ export function AlmaListsHub({
                 />
               ) : id === 'agents' ? (
                 <MobileHomeAgentsTab
-                  data={data}
+                  data={scopedData}
                   handlers={agentHandlers}
                   active={active && id === tab}
                   onBarHeightChange={onAgentsBarHeightChange}
@@ -216,7 +264,7 @@ export function AlmaListsHub({
                 />
               ) : id === 'bots' ? (
                 <MobileHomeBotsTab
-                  data={data}
+                  data={scopedData}
                   bottomInset={spacing.xl}
                   active={active && id === tab}
                   onBarHeightChange={onBotsBarHeightChange}
@@ -227,14 +275,14 @@ export function AlmaListsHub({
               ) : (
                 <MobileHomeUsageTab
                   active={active && id === tab}
-                  hosts={data.sortedHosts}
-                  connectedHosts={data.connectedHosts}
-                  hostCatalog={data.hostCatalog}
-                  hostCatalogLoaded={data.hostCatalogLoaded}
-                  hostCatalogAuthoritative={data.hostCatalogAuthoritative}
-                  hostStates={data.hostStates}
-                  accountsByHost={data.accountsByHost}
-                  stats={data.stats}
+                  hosts={scopedData.sortedHosts}
+                  connectedHosts={scopedData.connectedHosts}
+                  hostCatalog={scopedData.sortedHostCatalog}
+                  hostCatalogLoaded={scopedData.hostCatalogLoaded}
+                  hostCatalogAuthoritative={scopedData.hostCatalogAuthoritative}
+                  hostStates={scopedData.hostStates}
+                  accountsByHost={scopedData.accountsByHost}
+                  stats={scopedData.stats}
                   bottomInset={spacing.xl}
                   onOpenAccounts={onOpenAccounts}
                   hideHeader
@@ -244,6 +292,18 @@ export function AlmaListsHub({
           ) : null
         )}
       </View>
+
+      <AlmaComputerSwitcherSheet
+        visible={hostSheetOpen}
+        hosts={data.sortedHosts}
+        hostStates={data.hostStates}
+        hostConnections={data.hostConnections}
+        selectedHostId={selectedHostId}
+        onSelectHost={onSelectHostId}
+        onPairDesktop={onPairDesktop}
+        onReconnectHost={onReconnectHost}
+        onClose={() => setHostSheetOpen(false)}
+      />
     </View>
   )
 }
@@ -270,13 +330,16 @@ const stylesSheet = themedStyleSheet((colors) => ({
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12
+    gap: 10
   },
-  hostInline: {
+  hostButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    flexShrink: 1
+    flexShrink: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: radii.pill
   },
   hostDot: {
     width: 7,
@@ -287,7 +350,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '500',
-    color: colors.textSecondary
+    color: colors.textSecondary,
+    flexShrink: 1
   },
   editorialBar: {
     flexDirection: 'row',

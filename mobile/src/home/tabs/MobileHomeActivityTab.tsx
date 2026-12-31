@@ -1,6 +1,8 @@
 import { Bell, CheckCheck, Ellipsis, Trash2 } from 'lucide-react-native'
 import { useCallback, useMemo, useRef, useState, type ReactElement } from 'react'
 import { Animated, Platform, RefreshControl, Text, View, type HostInstance } from 'react-native'
+import { filterActivityByBucket, type AlmaTodayBucket } from '../alma/alma-today-buckets'
+import { AlmaTodayEmptyCard, AlmaTodayHeader } from '../alma/AlmaTodayHeader'
 import { botItemPaneKey } from '../../../../src/shared/bots/bot-notification-pane-keys'
 import { buildActivityList, type ActivityEntry } from '../../activity/activity-entries'
 import { useActivityBotItems } from '../../activity/use-activity-bot-items'
@@ -21,7 +23,7 @@ import { hostPickerOptions } from '../../host-catalog/selection/use-connected-ho
 import { useHostDisplay } from '../../host-descriptors/use-host-display'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
-import { radii, spacing } from '../../theme/mobile-theme'
+import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors, useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
 import { homeListStylesSheet } from '../home-list-styles'
@@ -67,6 +69,7 @@ export function MobileHomeActivityTab(props: {
   const hosts = data.sortedHosts
   const [pickedHost, setPickedHost] = useState<string | null>(null)
   const [unreadOnly, setUnreadOnly] = useState(false)
+  const [dayBucket, setDayBucket] = useState<AlmaTodayBucket>('today')
   const [menuOpen, setMenuOpen] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const moreRef = useRef<HostInstance>(null)
@@ -96,7 +99,14 @@ export function MobileHomeActivityTab(props: {
       }),
     [agentList, askingBots, itemsByBot, hostFilter, unreadOnly]
   )
-  const cells = useMemo(() => activityCells(list.needsYou, list.updates), [list])
+  const visibleNeedsYou = props.hideHeader && dayBucket !== 'today' ? [] : list.needsYou
+  const visibleUpdates = props.hideHeader
+    ? filterActivityByBucket(list.updates, dayBucket, agentList.now)
+    : list.updates
+  const cells = useMemo(
+    () => activityCells(visibleNeedsYou, visibleUpdates),
+    [visibleNeedsYou, visibleUpdates]
+  )
 
   // Bulk actions reach agent rows only: asks leave when answered, not when read.
   const unreadRows = useMemo(
@@ -161,8 +171,8 @@ export function MobileHomeActivityTab(props: {
             <MobileHomeSectionHeading
               title={
                 item.section === 'needs-you'
-                  ? t('agents.sections.needsYou', 'Needs you')
-                  : t('activity.sections.updates', 'Updates')
+                  ? t('agents.sections.needsYou', '需要你')
+                  : t('alma.today.updates', '动态')
               }
               first={item.first}
               {...(item.section === 'needs-you'
@@ -181,7 +191,7 @@ export function MobileHomeActivityTab(props: {
                   }
                 : clearRead
                   ? {
-                      aside: t('activity.options.clearRead', 'Clear read'),
+                      aside: t('alma.today.clearRead', '清除已读'),
                       onAsidePress: clearRead
                     }
                   : {})}
@@ -248,6 +258,9 @@ export function MobileHomeActivityTab(props: {
         />
       )
     }
+    if (props.hideHeader) {
+      return <AlmaTodayEmptyCard dayBucket={dayBucket} unreadOnly={unreadOnly} />
+    }
     return unreadOnly ? (
       <ActivityEmpty title={t('activity.empty.noUnread', 'No unread activity')} />
     ) : (
@@ -298,23 +311,36 @@ export function MobileHomeActivityTab(props: {
           }
         />
       )}
-      <View style={[styles.filter, props.hideHeader && styles.filterEmbedded]}>
-        <MobileSegmentedControl<ActivityFilter>
-          segments={[
-            { value: 'all', label: t('activity.filter.all', 'All') },
-            {
-              value: 'unread',
-              label: t('activity.filter.unread', 'Unread'),
-              trailing:
-                list.unreadCount > 0 && !unreadOnly ? (
-                  <Text style={styles.count}>{` ${list.unreadCount}`}</Text>
-                ) : undefined
-            }
-          ]}
-          selected={unreadOnly ? 'unread' : 'all'}
-          onSelect={(value) => setUnreadOnly(value === 'unread')}
+      {props.hideHeader ? (
+        <AlmaTodayHeader
+          dayBucket={dayBucket}
+          onSelectBucket={setDayBucket}
+          nowMs={agentList.now}
+          needsYouCount={visibleNeedsYou.length}
+          completedCount={visibleUpdates.length}
+          unreadCount={list.unreadCount}
+          unreadOnly={unreadOnly}
+          onToggleUnread={() => setUnreadOnly((current) => !current)}
         />
-      </View>
+      ) : (
+        <View style={styles.filter}>
+          <MobileSegmentedControl<ActivityFilter>
+            segments={[
+              { value: 'all', label: t('alma.today.all', '全部') },
+              {
+                value: 'unread',
+                label: t('alma.today.unread', '未读'),
+                trailing:
+                  list.unreadCount > 0 && !unreadOnly ? (
+                    <Text style={styles.count}>{` ${list.unreadCount}`}</Text>
+                  ) : undefined
+              }
+            ]}
+            selected={unreadOnly ? 'unread' : 'all'}
+            onSelect={(value) => setUnreadOnly(value === 'unread')}
+          />
+        </View>
+      )}
       <AgentRowVisibilityContext value={viewability.store}>
         <Animated.FlatList<Cell>
           {...tabTitle.scrollProps}
@@ -367,29 +393,29 @@ function activityCells(
   updates: readonly ActivityEntry[]
 ): Cell[] {
   const cells: Cell[] = []
-  const section = (id: 'needs-you' | 'updates', entries: readonly ActivityEntry[]) => {
-    if (entries.length === 0) {
+  const add = (section: 'needs-you' | 'updates', entries: readonly ActivityEntry[]) => {
+    if (!entries.length) {
       return
     }
     cells.push({
       kind: 'heading',
-      key: `heading:${id}`,
-      section: id,
+      key: `heading:${section}`,
+      section,
       count: entries.length,
-      first: cells.length === 0
+      first: !cells.length
     })
     entries.forEach((entry, at) =>
       cells.push({
         kind: 'entry',
-        key: `${id}:${entry.key}`,
+        key: `${section}:${entry.key}`,
         entry,
         first: at === 0,
         last: at === entries.length - 1
       })
     )
   }
-  section('needs-you', needsYou)
-  section('updates', updates)
+  add('needs-you', needsYou)
+  add('updates', updates)
   return cells
 }
 
@@ -400,10 +426,9 @@ function ActivityEmpty(props: { title: string; message?: string }) {
 const stylesSheet = themedStyleSheet((colors) => ({
   inset: { paddingHorizontal: spacing.lg },
   filter: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, alignItems: 'flex-start' },
-  filterEmbedded: { paddingTop: spacing.xs },
   count: { color: colors.textSecondary, fontWeight: '500' },
   // Each cell paints its slice of the card; the first and last round its corners.
   cell: { marginHorizontal: spacing.lg, backgroundColor: colors.sheetGroup, overflow: 'hidden' },
-  cellFirst: { borderTopLeftRadius: radii.surface, borderTopRightRadius: radii.surface },
-  cellLast: { borderBottomLeftRadius: radii.surface, borderBottomRightRadius: radii.surface }
+  cellFirst: { borderTopLeftRadius: 20, borderTopRightRadius: 20 },
+  cellLast: { borderBottomLeftRadius: 20, borderBottomRightRadius: 20 }
 }))

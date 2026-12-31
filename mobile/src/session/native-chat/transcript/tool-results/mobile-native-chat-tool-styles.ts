@@ -44,24 +44,17 @@ export const toolStylesSheet = themedStyleSheet((colors) => ({
     marginTop: spacing.xs,
     marginLeft: TRANSCRIPT_TEXT_INDENT
   },
-  // 32 pt like the reasoning toggle and live line: dense, with the whole width as the target.
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xsm,
-    ...turnLineHit
-  },
-  // With the header's 6 pt gap, words start on the text column.
+  // Alma Image 6-7 compact inline tool badges + "使用了 N 个工具 ∨" row.
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, ...turnLineHit },
+  inlineChevron: { marginLeft: 2 },
+  chevronOpen: { transform: [{ rotate: '180deg' }] },
   glyphSlot: {
     width: TRANSCRIPT_GLYPH_SLOT,
     marginRight: TRANSCRIPT_TEXT_INDENT - TRANSCRIPT_GLYPH_SLOT - spacing.xsm,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  headerSentence: {
-    flexShrink: 1,
-    color: colors.textMuted
-  },
+  headerSentence: { flexShrink: 1, color: colors.textSecondary, fontWeight: '500' },
   // The step running now reads a shade brighter than a settled run's sentence.
   headerSentenceLive: {
     color: colors.textSecondary

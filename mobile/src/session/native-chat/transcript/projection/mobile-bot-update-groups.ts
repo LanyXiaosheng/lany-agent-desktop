@@ -37,7 +37,8 @@ export function mobileBotUpdateGroups(
   receipts: ReadonlyMap<string, unknown> | null,
   workers: readonly WorkerDockEntry[] = [],
   foldedMail: ReadonlySet<string> | undefined,
-  read: (key: string) => boolean | undefined
+  read: (key: string) => boolean | undefined,
+  compactSingle = false
 ) {
   const attention = new Set(
     workers.flatMap((worker) =>
@@ -52,7 +53,7 @@ export function mobileBotUpdateGroups(
   const groups = new Map<string, MobileBotUpdateGroup>()
   let updates: NativeChatMessage[] = []
   function flush() {
-    if (updates.length >= 2) {
+    if (updates.length >= (compactSingle ? 1 : 2)) {
       // A page prepended to an open group may change its first member.
       const keys = updates.map(mobileBotUpdateKey)
       const key = keys[0]!
@@ -89,7 +90,14 @@ export function mobileBotUpdateGroups(
           ids.map((id) => localDispatch.get(id)).find(Boolean)
         return !owner || attention.has(owner)
       })
-    if (receipts?.has(row.id) || (dispatch && attention.has(dispatch)) || needsAttention) {
+    if (
+      !compactSingle &&
+      (receipts?.has(row.id) || (dispatch && attention.has(dispatch)) || needsAttention)
+    ) {
+      flush()
+      return
+    }
+    if (compactSingle && receipts?.has(row.id)) {
       flush()
       return
     }
@@ -122,7 +130,7 @@ export function mobileBotUpdateGroups(
     }
     const turn = resolveRow(index, row)
     if (
-      turn.turnStatus ||
+      (!compactSingle && turn.turnStatus) ||
       turn.turnDiff ||
       turn.hasReceipt ||
       turn.workRun ||
