@@ -25,6 +25,9 @@ export const mobileNativeChatComposerStylesSheet = themedStyleSheet((colors, sch
     paddingTop: COMPOSER_INSET_TOP,
     paddingBottom: spacing.sm
   },
+  barGlass: {
+    width: '100%'
+  },
   // The box draws its look and holds its height; the content inside sets the padding.
   bar: { ...composerInputStylesSheet.resolve(scheme).box, padding: 0, justifyContent: 'flex-end' },
   // The controls sit on the card's 8 pt inset, with the full-width field breathing cleanly above them.

@@ -9,7 +9,8 @@ import {
   Users
 } from 'lucide-react-native'
 import { useCallback, useMemo, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import { agentStatusGroup } from '../../agents/agent-list-rows'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import { MobileBotAvatar } from '../../bots/MobileBotAvatar'
 import { MobilePorcelainBotGlyph } from '../../bots/MobilePorcelainBotGlyph'
@@ -26,10 +27,12 @@ import { feedback, spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { HomeBotRow } from '../bots/home-bot-rows'
 import { MobileHomeActivityTab } from '../tabs/MobileHomeActivityTab'
-import { MobileHomeAutomationsTab } from '../tabs/MobileHomeAutomationsTab'
 import { HomeTabPane } from '../tabs/MobileHomeTabBar'
 import type { MobileHomeData } from '../use-mobile-home-data'
+import { filterMobileHomeDataByHost } from './alma-active-host-store'
 import { AlmaPersonalBotChat } from './AlmaPersonalBotChat'
+import { AlmaRoutinesPane } from './AlmaRoutinesPane'
+import { AlmaRunningTasksSheet } from './AlmaRunningTasksSheet'
 import type { AlmaBotRow } from './use-alma-primary-bot'
 
 export type AlmaPersonalMode = 'chat' | 'today' | 'routines'
@@ -40,6 +43,7 @@ type Props = {
   mode: AlmaPersonalMode
   onModeChange: (next: AlmaPersonalMode) => void
   visitedModes: ReadonlySet<AlmaPersonalMode>
+  selectedHostId: string | null
   primaryBot: AlmaBotRow | null
   botRows: readonly AlmaBotRow[]
   onSelectBot: (row: AlmaBotRow) => void
@@ -53,13 +57,14 @@ type Props = {
   onNewBot?: () => void
 }
 
-/** Pixel-faithful Alma Personal Home: centered 72dp avatar, single-layer pill, and 3-part floating chrome. */
+/** Pixel-faithful Alma Personal Home: centered 72dp avatar, frosted pill, and Running Tasks sheet. */
 export function AlmaPersonalHome({
   data,
   active,
   mode,
   onModeChange,
   visitedModes,
+  selectedHostId,
   primaryBot,
   botRows,
   onSelectBot,
@@ -75,10 +80,23 @@ export function AlmaPersonalHome({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const [switcherOpen, setSwitcherOpen] = useState(false)
+  const [tasksSheetOpen, setTasksSheetOpen] = useState(false)
   const [automationsHostId, setAutomationsHostId] = useState<string | null>(null)
 
+  const scopedData = useMemo(
+    () => filterMobileHomeDataByHost(data, selectedHostId),
+    [data, selectedHostId]
+  )
+
   const totalNeedsYou = data.agentsNeedingYou.length + data.bots.needsYou
-  const runningAgentsCount = data.activeAgents.length
+  const runningAgentsCount = useMemo(
+    () =>
+      data.activeAgents.filter((row) => {
+        const group = agentStatusGroup(row.dotState)
+        return group === 'working' || group === 'needs-you'
+      }).length,
+    [data.activeAgents]
+  )
 
   const segments = useMemo<readonly AlmaSegmentOption<AlmaPersonalMode>[]>(
     () => [
@@ -86,11 +104,11 @@ export function AlmaPersonalHome({
       {
         id: 'today',
         label: t('alma.personal.tabToday', '今日'),
-        badge: data.activityNeedsYou
+        badge: scopedData.activityNeedsYou
       },
-      { id: 'routines', label: t('alma.personal.tabRoutines', '自动化') }
+      { id: 'routines', label: t('alma.personal.tabRoutines', '例行任务') }
     ],
-    [data.activityNeedsYou, t]
+    [scopedData.activityNeedsYou, t]
   )
 
   const handleOpenFullBot = useCallback((row: AlmaBotRow) => onOpenBot(row), [onOpenBot])
@@ -161,14 +179,11 @@ export function AlmaPersonalHome({
     t
   ])
 
+  const effectiveHostId =
+    selectedHostId ?? automationsHostId ?? scopedData.connectedHosts[0]?.id ?? null
   const automationsCanCreate =
-    automationsHostId != null && data.hostStates[automationsHostId] === 'connected'
+    effectiveHostId != null && data.hostStates[effectiveHostId] === 'connected'
   const isChatMode = mode === 'chat'
-  const dateHeading = useMemo(() => {
-    const now = new Date(data.agentList.now)
-    const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-    return `${now.getMonth() + 1}月${now.getDate()}日 · ${days[now.getDay()] ?? ''}`
-  }, [data.agentList.now])
 
   return (
     <View style={[styles.root, isChatMode ? styles.chatBg : styles.groupedBg]}>
@@ -205,9 +220,9 @@ export function AlmaPersonalHome({
           <View style={styles.sideSlotRight}>
             <AlmaGlassCircleButton
               icon={Timer}
-              accessibilityLabel={t('alma.personal.runningTasks', '运行中的智能体')}
+              accessibilityLabel={t('alma.personal.runningTasks', '运行中的任务')}
               badge={runningAgentsCount}
-              onPress={() => onOpenLists('agents')}
+              onPress={() => setTasksSheetOpen(true)}
             />
             <AlmaGlassCircleButton
               icon={Ellipsis}
@@ -237,18 +252,8 @@ export function AlmaPersonalHome({
 
         {visitedModes.has('today') ? (
           <HomeTabPane visible={mode === 'today'} spinnerActive={active && mode === 'today'}>
-            <View style={styles.editorialHero}>
-              <Text style={styles.editorialHeroTitle}>{dateHeading}</Text>
-              <Text style={styles.editorialHeroSub}>
-                {data.activityNeedsYou > 0
-                  ? t('alma.today.summaryPending', '{{count}} 项等待你处理', {
-                      count: data.activityNeedsYou
-                    })
-                  : t('alma.today.summaryCalm', '所有进展已同步，暂无阻塞事项')}
-              </Text>
-            </View>
             <MobileHomeActivityTab
-              data={data}
+              data={scopedData}
               agentHandlers={agentHandlers}
               active={active && mode === 'today'}
               hideHeader
@@ -258,49 +263,28 @@ export function AlmaPersonalHome({
 
         {visitedModes.has('routines') ? (
           <HomeTabPane visible={mode === 'routines'} spinnerActive={active && mode === 'routines'}>
-            <View style={styles.editorialHero}>
-              <Text style={styles.routinesLead}>
-                <Text style={styles.routinesLeadStrong}>
-                  {t('alma.routines.leadStrong', '定时自动化。')}
-                </Text>{' '}
-                {t('alma.routines.leadMuted', '任务完成后会在对话里第一时间告诉你。')}
-              </Text>
-            </View>
-            <View style={styles.body}>
-              <MobileHomeAutomationsTab
-                active={active && mode === 'routines'}
-                hosts={data.sortedHosts}
-                connectedHosts={data.connectedHosts}
-                hostCatalog={data.hostCatalog}
-                hostCatalogLoaded={data.hostCatalogLoaded}
-                hostCatalogAuthoritative={data.hostCatalogAuthoritative}
-                hostStates={data.hostStates}
-                bottomInset={spacing.xxl + 64}
-                onOpenAutomations={onOpenAutomations}
-                onHostChange={setAutomationsHostId}
-                hideHeader
-              />
-            </View>
-            {automationsCanCreate ? (
-              <View style={styles.newRoutineBar}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => {
-                    triggerSelection()
-                    onCreateAutomation(automationsHostId)
-                  }}
-                  style={({ pressed }) => [styles.newRoutineCard, pressed && styles.pressed]}
-                >
-                  <Text style={styles.newRoutineStrong}>{t('common.new', '新建')}</Text>
-                  <Text style={styles.newRoutineHint}>
-                    {t('alma.routines.orSayInChat', '或直接在对话里告诉我定时计划')}
-                  </Text>
-                </Pressable>
-              </View>
-            ) : null}
+            <AlmaRoutinesPane
+              active={active && mode === 'routines'}
+              scopedData={scopedData}
+              runningAgentsCount={runningAgentsCount}
+              automationsCanCreate={automationsCanCreate}
+              effectiveHostId={effectiveHostId}
+              onOpenTasksSheet={() => setTasksSheetOpen(true)}
+              onOpenAutomations={onOpenAutomations}
+              onCreateAutomation={onCreateAutomation}
+              onHostChange={setAutomationsHostId}
+            />
           </HomeTabPane>
         ) : null}
       </View>
+
+      <AlmaRunningTasksSheet
+        visible={tasksSheetOpen}
+        data={scopedData}
+        agentHandlers={agentHandlers}
+        onOpenAllAgents={() => onOpenLists('agents')}
+        onClose={() => setTasksSheetOpen(false)}
+      />
 
       <ActionSheetModal
         visible={switcherOpen}
@@ -342,64 +326,5 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   segmentRow: { alignItems: 'center', marginTop: -6, zIndex: 2 },
   body: { flex: 1 },
-  editorialHero: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs
-  },
-  editorialHeroTitle: {
-    fontSize: 24,
-    lineHeight: 30,
-    fontWeight: '700',
-    letterSpacing: -0.5,
-    color: colors.textPrimary
-  },
-  editorialHeroSub: {
-    marginTop: 2,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textSecondary
-  },
-  routinesLead: {
-    fontSize: 21,
-    lineHeight: 28,
-    fontWeight: '600',
-    letterSpacing: -0.4,
-    color: colors.textSecondary
-  },
-  routinesLeadStrong: {
-    color: colors.textPrimary,
-    fontWeight: '700'
-  },
-  newRoutineBar: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
-    paddingTop: spacing.xs
-  },
-  newRoutineCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 18,
-    paddingVertical: 15,
-    borderRadius: 18,
-    backgroundColor: colors.bgBase,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle
-  },
-  newRoutineStrong: {
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: '600',
-    color: colors.textPrimary
-  },
-  newRoutineHint: {
-    fontSize: 14,
-    lineHeight: 19,
-    color: colors.textSecondary,
-    flexShrink: 1
-  },
-  pressed: {
-    opacity: feedback.pressedOpacity
-  }
+  pressed: { opacity: feedback.pressedOpacity }
 }))

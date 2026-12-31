@@ -67,35 +67,25 @@ const noOwnRing = { outlineWidth: 0 } as const
 
 // The chat composer's look, shared by every text input so they cannot drift apart; plain fields are grouped rows.
 export const composerInputStylesSheet = themedStyleSheet((colors) => ({
-  // Alma-inspired full-width floating glass composer card (field on top, tools below).
+  // Alma-inspired full-width floating frosted glass composer card (field on top, tools below).
   box: {
-    borderWidth: COMPOSER_EDGE,
-    borderColor: colors.composerBorder,
-    backgroundColor: colors.composerSurface,
+    borderWidth: 0,
+    borderColor: 'transparent',
+    backgroundColor: 'transparent',
     padding: spacing.md,
-    borderRadius: 22,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3
+    borderRadius: 26
   },
-  // A one-line composer: Real Alma's sleek 52dp floating white pill bar.
+  // A one-line composer: Real Alma's sleek 52dp floating glass pill bar.
   pillBox: {
-    borderWidth: COMPOSER_EDGE,
-    borderColor: colors.borderSubtle,
-    backgroundColor: colors.bgBase,
+    borderWidth: 0,
+    borderColor: 'transparent',
+    backgroundColor: 'transparent',
     borderRadius: 28,
     minHeight: COMPOSER_CONTROL_SIZE + 2 * (COMPOSER_PILL_INSET + COMPOSER_EDGE),
     padding: COMPOSER_PILL_INSET,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: COMPOSER_PILL_INSET,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1
+    gap: COMPOSER_PILL_INSET
   },
   // The pill's own field draws nothing; its text starts where the chat pill's placeholder does.
   pillField: {

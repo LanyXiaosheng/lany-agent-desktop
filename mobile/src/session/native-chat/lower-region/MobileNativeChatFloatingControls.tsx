@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, Platform, Pressable, View } from 'react-native'
 import { ArrowDown } from 'lucide-react-native'
+import { AlmaGlassSurface } from '../../../components/alma/AlmaGlassSurface'
 import { SHEET_CURVE } from '../../../components/motion/sheet-motion-values'
 import { useReduceMotion } from '../../../platform/accessibility/use-reduced-motion'
 import { feedback } from '../../../theme/mobile-theme'
@@ -12,16 +13,22 @@ import { useThemedStyles } from '../../../theme/themed-styles'
 
 const JUMP_EASING = Easing.bezier(...SHEET_CURVE)
 
-/** What floats over the transcript: its edge fades and the jump to the latest message. */
+/** What floats over the transcript: its edge fades and the frosted jump-to-latest button. */
 export function MobileNativeChatFloatingControls({
   showJumpToTail,
   onJumpToTail,
-  canvasFades = false
+  canvasFades = false,
+  bottomOffset,
+  bottomFadeHeight
 }: {
   showJumpToTail: boolean
   onJumpToTail: () => void
   /** A chat on the chat canvas; bot screens on other grounds draw none. */
   canvasFades?: boolean
+  /** Clears the floating blurred composer and status capsules at the bottom edge. */
+  bottomOffset?: number
+  /** Height of the bottom edge fade sitting behind the floating glass stack. */
+  bottomFadeHeight?: number
 }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
@@ -42,31 +49,41 @@ export function MobileNativeChatFloatingControls({
   const scale = reducedMotion ? 1 : shown.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] })
   return (
     <>
-      {/* Rows fade into the canvas under the tabs and above the composer, not at a hard edge. */}
-      {canvasFades ? <MobileEdgeFade edge="top" color={colors.chatCanvas} /> : null}
-      {canvasFades ? <MobileEdgeFade edge="bottom" color={colors.chatCanvas} /> : null}
-      <View pointerEvents="box-none" style={styles.floatingControls}>
+      {/* Rows fade softly into the canvas under the floating top header and behind the blurred composer. */}
+      {canvasFades ? <MobileEdgeFade edge="top" size={28} color={colors.chatCanvas} /> : null}
+      {canvasFades ? (
+        <MobileEdgeFade edge="bottom" size={bottomFadeHeight ?? 56} color={colors.chatCanvas} />
+      ) : null}
+      <View
+        pointerEvents="box-none"
+        style={[styles.floatingControls, bottomOffset !== undefined && { bottom: bottomOffset }]}
+      >
         <Animated.View
           pointerEvents={showJumpToTail ? 'box-none' : 'none'}
           accessibilityElementsHidden={!showJumpToTail}
           importantForAccessibility={showJumpToTail ? 'auto' : 'no-hide-descendants'}
           style={{ opacity: shown, transform: [{ scale }] }}
         >
-          <Pressable
-            accessibilityLabel={
-              showJumpToTail
-                ? t('session.nativeChatFloatingControls.scrollToLatest', 'Scroll to latest')
-                : undefined
-            }
-            disabled={!showJumpToTail}
-            focusable={showJumpToTail}
-            style={({ pressed }) => [styles.fab, pressed && { opacity: feedback.pressedOpacity }]}
-            // A 44 pt target around the 38 pt button.
-            hitSlop={3}
-            onPress={onJumpToTail}
-          >
-            <ArrowDown size={18} color={colors.textPrimary} strokeWidth={2.2} />
-          </Pressable>
+          <AlmaGlassSurface borderRadius={19} intensity={32} strong style={styles.fabGlass}>
+            <Pressable
+              accessibilityLabel={
+                showJumpToTail
+                  ? t('session.nativeChatFloatingControls.scrollToLatest', 'Scroll to latest')
+                  : undefined
+              }
+              disabled={!showJumpToTail}
+              focusable={showJumpToTail}
+              style={({ pressed }) => [
+                styles.fabPress,
+                pressed && { opacity: feedback.pressedOpacity }
+              ]}
+              // A 44 pt target around the 38 pt button.
+              hitSlop={3}
+              onPress={onJumpToTail}
+            >
+              <ArrowDown size={18} color={colors.textPrimary} strokeWidth={2.2} />
+            </Pressable>
+          </AlmaGlassSurface>
         </Animated.View>
       </View>
     </>

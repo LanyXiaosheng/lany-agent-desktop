@@ -17,4 +17,9 @@ vi.mock('react-native-svg', () => ({
 // The reserved-regions module is iOS-only native code; tests run as a platform without it.
 vi.mock('./modules/lany-reserved-regions/src', () => ({ LanyReservedRegions: null }))
 
+// Native blur view is backed by Android/iOS platform shaders; tests render a plain view stand-in.
+vi.mock('expo-blur', () => ({
+  BlurView: 'BlurView'
+}))
+
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })

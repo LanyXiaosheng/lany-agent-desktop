@@ -1,17 +1,18 @@
 import type { ComponentType } from 'react'
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import { ArrowUp } from 'lucide-react-native'
 import { triggerSelection } from '../../platform/haptics/haptics'
 import { feedback, radii } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { AlmaGlassSurface } from './AlmaGlassSurface'
 
 type IconComponent = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>
 
 export const ALMA_GLASS_CIRCLE_SIZE = 44
 
 /**
- * Real Alma 44dp circular pure-white hairline-bordered floating button (left Chats, right Tasks & More).
+ * Real Alma 44dp circular frosted-glass floating button (left Chats, right Tasks & More).
  */
 export function AlmaGlassCircleButton({
   icon: Icon,
@@ -31,23 +32,27 @@ export function AlmaGlassCircleButton({
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={badge > 0 ? `${accessibilityLabel}, ${badge}` : accessibilityLabel}
-      accessibilityState={{ selected: active }}
-      hitSlop={8}
-      onPress={() => {
-        triggerSelection()
-        onPress()
-      }}
-      style={({ pressed }) => [
-        styles.circle,
-        active && styles.circleActive,
-        pressed && styles.pressed,
-        style
-      ]}
-    >
-      <Icon size={20} color={colors.textPrimary} strokeWidth={1.9} />
+    <View style={[styles.circleWrap, style]}>
+      <AlmaGlassSurface
+        borderRadius={ALMA_GLASS_CIRCLE_SIZE / 2}
+        intensity={30}
+        strong={active}
+        style={styles.circleGlass}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={badge > 0 ? `${accessibilityLabel}, ${badge}` : accessibilityLabel}
+          accessibilityState={{ selected: active }}
+          hitSlop={8}
+          onPress={() => {
+            triggerSelection()
+            onPress()
+          }}
+          style={({ pressed }) => [styles.circlePress, pressed && styles.pressed]}
+        >
+          <Icon size={20} color={colors.textPrimary} strokeWidth={1.9} />
+        </Pressable>
+      </AlmaGlassSurface>
       {badge > 0 ? (
         <View pointerEvents="none" style={styles.badge}>
           <Text style={styles.badgeText} numberOfLines={1}>
@@ -55,7 +60,7 @@ export function AlmaGlassCircleButton({
           </Text>
         </View>
       ) : null}
-    </Pressable>
+    </View>
   )
 }
 
@@ -66,7 +71,7 @@ export type AlmaSegmentOption<T extends string> = {
 }
 
 /**
- * Real Alma single-layer pure-white floating segmented pill (Chat | Today | Routines).
+ * Real Alma single-layer frosted-glass floating segmented pill (Chat | Today | Routines).
  * No heavy nested gray pill: crisp bold ink for selected, quiet slate for unselected.
  */
 export function AlmaSegmentedPill<T extends string>({
@@ -82,30 +87,35 @@ export function AlmaSegmentedPill<T extends string>({
 }) {
   const styles = useThemedStyles(stylesSheet)
   return (
-    <View style={[styles.pillTrack, style]} accessibilityRole="tablist">
-      {options.map((option) => {
-        const selected = option.id === value
-        return (
-          <Pressable
-            key={option.id}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => {
-              if (!selected) {
-                triggerSelection()
-                onChange(option.id)
-              }
-            }}
-            style={({ pressed }) => [styles.pillItem, pressed && !selected && styles.pressed]}
-          >
-            <Text style={[styles.pillLabel, selected && styles.pillLabelActive]} numberOfLines={1}>
-              {option.label}
-            </Text>
-            {option.badge && option.badge > 0 ? <View style={styles.pillDot} /> : null}
-          </Pressable>
-        )
-      })}
-    </View>
+    <AlmaGlassSurface borderRadius={radii.pill} intensity={30} style={style}>
+      <View style={styles.pillTrack} accessibilityRole="tablist">
+        {options.map((option) => {
+          const selected = option.id === value
+          return (
+            <Pressable
+              key={option.id}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+              onPress={() => {
+                if (!selected) {
+                  triggerSelection()
+                  onChange(option.id)
+                }
+              }}
+              style={({ pressed }) => [styles.pillItem, pressed && !selected && styles.pressed]}
+            >
+              <Text
+                style={[styles.pillLabel, selected && styles.pillLabelActive]}
+                numberOfLines={1}
+              >
+                {option.label}
+              </Text>
+              {option.badge && option.badge > 0 ? <View style={styles.pillDot} /> : null}
+            </Pressable>
+          )
+        })}
+      </View>
+    </AlmaGlassSurface>
   )
 }
 
@@ -129,51 +139,49 @@ export function AlmaQueuePill({
     return null
   }
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      onPress={() => {
-        triggerSelection()
-        onPress()
-      }}
-      style={({ pressed }) => [styles.queuePill, pressed && styles.pressed]}
-    >
-      {blocked > 0 ? (
-        <View style={styles.queueItem}>
-          <View style={[styles.queueDot, { backgroundColor: colors.agentQuestion }]} />
-          <Text style={styles.queueCount}>{blocked}</Text>
-        </View>
-      ) : null}
-      {done > 0 ? (
-        <View style={styles.queueItem}>
-          <View style={[styles.queueDot, { backgroundColor: colors.agentDone }]} />
-          <Text style={styles.queueCount}>{done}</Text>
-        </View>
-      ) : null}
-      <ArrowUp size={13} color={colors.textSecondary} strokeWidth={2.3} />
-    </Pressable>
+    <AlmaGlassSurface borderRadius={radii.pill} intensity={34} strong>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        onPress={() => {
+          triggerSelection()
+          onPress()
+        }}
+        style={({ pressed }) => [styles.queuePill, pressed && styles.pressed]}
+      >
+        {blocked > 0 ? (
+          <View style={styles.queueItem}>
+            <View style={[styles.queueDot, { backgroundColor: colors.agentQuestion }]} />
+            <Text style={styles.queueCount}>{blocked}</Text>
+          </View>
+        ) : null}
+        {done > 0 ? (
+          <View style={styles.queueItem}>
+            <View style={[styles.queueDot, { backgroundColor: colors.agentDone }]} />
+            <Text style={styles.queueCount}>{done}</Text>
+          </View>
+        ) : null}
+        <ArrowUp size={13} color={colors.textSecondary} strokeWidth={2.3} />
+      </Pressable>
+    </AlmaGlassSurface>
   )
 }
 
 const stylesSheet = themedStyleSheet((colors) => ({
-  circle: {
+  circleWrap: {
+    position: 'relative',
     width: ALMA_GLASS_CIRCLE_SIZE,
-    height: ALMA_GLASS_CIRCLE_SIZE,
-    borderRadius: radii.pill,
-    backgroundColor: colors.bgBase,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1
+    height: ALMA_GLASS_CIRCLE_SIZE
   },
-  circleActive: {
-    backgroundColor: colors.bgRaised,
-    borderColor: colors.borderSubtle
+  circleGlass: {
+    width: ALMA_GLASS_CIRCLE_SIZE,
+    height: ALMA_GLASS_CIRCLE_SIZE
+  },
+  circlePress: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   badge: {
     position: 'absolute',
@@ -200,16 +208,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     height: 38,
-    paddingHorizontal: 8,
-    borderRadius: radii.pill,
-    backgroundColor: colors.bgBase,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1
+    paddingHorizontal: 8
   },
   pillItem: {
     flexDirection: 'row',
@@ -241,16 +240,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: radii.pill,
-    backgroundColor: colors.bgBase,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2
+    paddingVertical: 8
   },
   queueItem: {
     flexDirection: 'row',

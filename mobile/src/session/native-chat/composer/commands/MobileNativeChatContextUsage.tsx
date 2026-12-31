@@ -79,6 +79,31 @@ function ContextRing({ filled, tint }: { filled: number; tint: string }): React.
   )
 }
 
+/** A subtle 18pt progress ring beside Send in the floating composer, matching Alma's context dial. */
+export function MobileNativeChatCompactContextRing({
+  usage
+}: {
+  usage: NativeChatContextUsageSummary | null
+}): React.JSX.Element | null {
+  const colors = useMobileColors()
+  const t = useMobileTranslation()
+  if (!usage) {
+    return null
+  }
+  const { filled } = contextUsageRingReadout(usage)
+  return (
+    <View
+      accessible
+      accessibilityLabel={t('chat.contextUsage.used', '{{percent}}% used', {
+        percent: String(Math.round(filled))
+      })}
+      style={{ width: 22, height: 22, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <ContextRing filled={filled} tint={contextTint(usage.percentage, colors)} />
+    </View>
+  )
+}
+
 /** The options sheet's header button: the ring, which opens the Context page. */
 export function MobileNativeChatContextRingButton({
   usage,

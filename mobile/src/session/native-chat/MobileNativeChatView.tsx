@@ -49,7 +49,11 @@ import { MobileNativeChatScrollRootsBoundary } from './transcript/viewport/Mobil
 import { MobileNativeChatRowList } from './transcript/MobileNativeChatRowList'
 import { useMobileNativeChatRowRenderer } from './transcript/projection/use-mobile-native-chat-row-renderer'
 import { MobileNativeChatOpenFileContext } from './links/mobile-native-chat-open-file-context'
-import { MobileNativeChatLowerRegion } from './lower-region/MobileNativeChatLowerRegion'
+import {
+  AlmaFloatingLowerOverlay,
+  useAlmaFloatingLowerLayout
+} from './lower-region/AlmaFloatingLowerOverlay'
+import { AlmaChatFloatingStatusStrip } from './lower-region/AlmaChatFloatingStatusStrip'
 import { MobileNativeChatQueueAbovePromptContext } from './lower-region/mobile-native-chat-lower-region-context'
 import { MobileNativeChatPromptStrip } from './input/prompts/MobileNativeChatPromptStrip'
 import { useMobileNativeChatPromptSlot } from './input/prompts/use-mobile-native-chat-prompt-slot'
@@ -153,8 +157,8 @@ export function MobileNativeChatView({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
-  const bottomPad = keyboardInset > 0 ? keyboardInset + insets.bottom : insets.bottom
-  const rootStyle = [styles.root, { paddingBottom: bottomPad }]
+  const lower = useAlmaFloatingLowerLayout(styles.listContent, keyboardInset, insets.bottom)
+  const rootStyle = [styles.root, { paddingBottom: lower.rootPaddingBottom }]
   const { fontScale, pinchGesture } = useMobileNativeChatPinchGesture()
   const { font, lineSpacing } = useNativeChatTextSettings()
 
@@ -308,9 +312,9 @@ export function MobileNativeChatView({
   )
   const emptyStateView = emptyState ? <MobileNativeChatEmptyStateView copy={emptyState} /> : null
 
-  // The queue sits above a shown prompt card in a closed box, rather than tucking into the composer.
   const lowerContent = (
     <>
+      <AlmaChatFloatingStatusStrip {...{ agentWorking, turnIndicator, workerDock }} />
       <MobileNativeChatPromptStrip prompt={collapsed ?? workerApproval.strip} />
       <MobileNativeChatInputLockStatus
         lockReason={offlineQueue.lockReason}
@@ -326,11 +330,28 @@ export function MobileNativeChatView({
       <MobileNativeChatPromptCard
         key={promptKey ?? undefined}
         answering={promptOwnsInput && keyboardInset > 0}
-        {...{ askPending, askSendSource, ask, askKey, onDismissAsk, onAnswerAsk }}
-        {...{ onCancelAsk, onCancelPrompt, onCollapseAsk }}
+        {...{
+          askPending,
+          askSendSource,
+          ask,
+          askKey,
+          onDismissAsk,
+          onAnswerAsk,
+          onCancelAsk,
+          onCancelPrompt,
+          onCollapseAsk
+        }}
         requiresTerminal={askRequiresTerminal}
-        {...{ permission, onRespondPermission, question, onAnswerQuestion, onCollapsePrompt }}
-        {...{ questionAttachTo, onAnswerInTerminal, notice }}
+        {...{
+          permission,
+          onRespondPermission,
+          question,
+          onAnswerQuestion,
+          onCollapsePrompt,
+          questionAttachTo,
+          onAnswerInTerminal,
+          notice
+        }}
         collapsedPrompt={collapsed}
       />
       <View style={promptOwnsInput || offlineQueue.composerHidden ? styles.hidden : undefined}>
@@ -341,12 +362,30 @@ export function MobileNativeChatView({
           onChangeText={onComposerTextChange}
           onSend={handleSend}
           sendSurfaceId={sendSurfaceId}
-          {...{ getSendCompletionGeneration, getComposerEditGeneration, inputRef, sendFollowUp }}
+          {...{
+            getSendCompletionGeneration,
+            getComposerEditGeneration,
+            inputRef,
+            sendFollowUp,
+            agent,
+            sessionOptions,
+            contextUsage
+          }}
           steerHead={tray.steerHead}
-          {...{ agent, sessionOptions, contextUsage }}
-          {...{ onAttachImage, onPasteImages, attachments, onRemoveAttachment }}
-          {...{ isAttaching, onMicPress, micActive, micStarting, micProcessing }}
-          {...{ dictationMode, onMicPressIn, onMicPressOut }}
+          {...{
+            onAttachImage,
+            onPasteImages,
+            attachments,
+            onRemoveAttachment,
+            isAttaching,
+            onMicPress,
+            micActive,
+            micStarting,
+            micProcessing,
+            dictationMode,
+            onMicPressIn,
+            onMicPressOut
+          }}
           {...offlineQueue.composerLock}
           sendDisabled={expandedPromptOwnsSend}
           placeholder={composerPlaceholder}
@@ -385,7 +424,7 @@ export function MobileNativeChatView({
                     {...list}
                     {...{ tail, rowKeys, footer, emptyStateView, onScroll, layoutKey }}
                     {...{ header, hasHeader: hasMore === true, onNearTop: loadEarlierNearTop }}
-                    {...{ roots: disclosures.roots, contentContainerStyle: styles.listContent }}
+                    {...{ roots: disclosures.roots, contentContainerStyle: lower.listContentStyle }}
                     {...{ itemJump, pinchGesture, promptCardState }}
                   />
                 </MobileWorkerApprovalReceiptsContext>
@@ -395,6 +434,8 @@ export function MobileNativeChatView({
         </MobileNativeChatDisclosureContext.Provider>
         <MobileNativeChatFloatingControls
           canvasFades
+          bottomOffset={lower.floatingBottomOffset}
+          bottomFadeHeight={lower.bottomFadeHeight}
           {...{ showJumpToTail: tail.showJumpToTail, onJumpToTail: jumpToTail }}
         />
       </View>
@@ -405,9 +446,15 @@ export function MobileNativeChatView({
       <GestureHandlerRootView style={styles.gestureRoot}>
         <MobileNativeChatComposerMenuHost testID="native-chat-view" style={rootStyle}>
           {body}
-          <MobileNativeChatLowerRegion scopeKey={sendSurfaceId} composerPresent={!promptOwnsInput}>
+          <AlmaFloatingLowerOverlay
+            style={styles.floatingLowerRegion}
+            bottomPad={lower.bottomPad}
+            onLayoutHeight={lower.onLowerLayout}
+            scopeKey={sendSurfaceId}
+            composerPresent={!promptOwnsInput}
+          >
             {lowerContent}
-          </MobileNativeChatLowerRegion>
+          </AlmaFloatingLowerOverlay>
         </MobileNativeChatComposerMenuHost>
       </GestureHandlerRootView>
     </MobileNativeChatOpenFileContext>

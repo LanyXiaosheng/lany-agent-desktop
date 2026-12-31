@@ -19,13 +19,17 @@ export function isRichBotDeliveryBlocks(blocks: readonly Chat.NativeChatBlock[])
     if (Chat.isTextBlock(block)) {
       const text = block.text
       totalChars += text.length
-      if (text.includes('```') || /^\s{0,3}(?:#{1,3}\s|\|.+\|)/m.test(text)) {
+      if (
+        text.includes('```') ||
+        /^\s{0,3}(?:#{1,3}\s|\|.+\||[-*+]\s|\d+\.\s)/m.test(text) ||
+        /`[^`]{18,}`/.test(text)
+      ) {
         return true
       }
       totalLines += text.split('\n').length
     }
   }
-  return totalChars > 240 || totalLines >= 6
+  return totalChars > 140 || totalLines >= 5
 }
 
 type BotDialogueStyleSet = {
@@ -33,6 +37,7 @@ type BotDialogueStyleSet = {
   readonly userBubble: ViewStyle
   readonly almaImUserBubble: ViewStyle
   readonly almaImAssistantBubble: ViewStyle
+  readonly almaImEditorialProse: ViewStyle
   readonly botUserBubble: ViewStyle
   readonly botAssistantBubble: ViewStyle
   readonly botAssistantBubbleGroup: ViewStyle
@@ -57,7 +62,11 @@ export function useMobileBotDialogueStyles(
   if (isAlmaIm) {
     return {
       bubbleStyle: [styles.content, isUser && styles.almaImUserBubble],
-      assistantProseStyle: isBotProse ? styles.almaImAssistantBubble : undefined
+      assistantProseStyle: isBotProse
+        ? isRich
+          ? styles.almaImEditorialProse
+          : styles.almaImAssistantBubble
+        : undefined
     }
   }
   return {
@@ -155,16 +164,21 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     paddingHorizontal: 16,
     paddingVertical: 10
   },
-  // Real Alma 1v1 IM assistant bubble: pure crisp white card with 1px hairline border.
+  // Real Alma 1v1 IM short assistant bubble: pure crisp white pill with 1px hairline border.
   almaImAssistantBubble: {
     alignSelf: 'flex-start',
-    maxWidth: '88%',
+    maxWidth: '86%',
     backgroundColor: colors.bgBase,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
-    borderRadius: 22,
-    paddingHorizontal: 16,
-    paddingVertical: 13
+    borderRadius: 20,
+    paddingHorizontal: 15,
+    paddingVertical: 11
+  },
+  // Real Alma Images 6-7 full-width borderless editorial stream for structured / technical replies.
+  almaImEditorialProse: {
+    alignSelf: 'stretch',
+    paddingVertical: 2
   },
   // Signature Obsidian Ink (user) & Alma Magpie mist (bot) bubbles for group Bot IM chats.
   botUserBubble: {
@@ -196,12 +210,7 @@ export const stylesSheet = themedStyleSheet((colors) => ({
   },
   botDeliveryCard: {
     alignSelf: 'stretch',
-    backgroundColor: colors.botDeliveryCardSurface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.botDeliveryCardBorder,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 12
+    paddingVertical: 2
   },
   botDeliveryCardGroup: {
     marginLeft: BOT_GROUP_BUBBLE_INDENT

@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router'
 import { DefaultAgentViewCard } from './default-agent-view-card'
 import { MobileSettingsSection } from './mobile-settings-menu'
 import { mobileSettingsMenuGroups } from './mobile-settings-menu-items'
+import { SettingsDevicesCard } from './SettingsDevicesCard'
 import { SettingsScreen, SettingsSection } from './settings-screen-frame'
 import { appearanceOptions } from './appearance-settings-screen'
 import { useMobileAppearancePreference } from '../theme/mobile-appearance'
@@ -38,7 +39,10 @@ export default function SettingsMenuScreen({
       title={t('common.settings', 'Settings')}
       onBack={onBack ?? (() => router.back())}
     >
-      <MobileSettingsSection first items={looks} />
+      <SettingsSection first>
+        <SettingsDevicesCard onPairDesktop={() => push('/pair-scan')} />
+      </SettingsSection>
+      <MobileSettingsSection items={looks} />
       <SettingsSection>
         <DefaultAgentViewCard />
       </SettingsSection>

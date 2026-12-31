@@ -11,7 +11,16 @@ export const stylesSheet = themedStyleSheet((colors) => ({
   gestureRoot: { flex: 1 },
   root: {
     flex: 1,
+    position: 'relative',
     backgroundColor: colors.chatCanvas
+  },
+  floatingLowerRegion: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    maxHeight: '65%',
+    zIndex: 10
   },
   inputLockStatusRow: {
     flexDirection: 'row',
@@ -58,15 +67,15 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     paddingVertical: spacing.lg,
     flexGrow: 1
   },
-  fab: {
+  fabGlass: {
     width: 38,
-    height: 38,
-    borderRadius: radii.pill,
+    height: 38
+  },
+  fabPress: {
+    width: '100%',
+    height: '100%',
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.bgRaised,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle
+    justifyContent: 'center'
   },
   loadEarlier: {
     alignItems: 'center',

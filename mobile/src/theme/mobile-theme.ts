@@ -20,16 +20,17 @@ const darkColors = {
   // A page of grouped rows (Settings & Lists): deep obsidian-graphite in dark.
   groupedPage: '#14161b',
   // Alma floating translucent chrome surfaces (headers, segmented switcher, composer card).
-  glassSurface: 'rgba(28, 31, 38, 0.94)',
-  glassBorder: 'rgba(255, 255, 255, 0.11)',
-  glassPill: 'rgba(34, 37, 46, 0.92)',
+  glassSurface: 'rgba(24, 27, 34, 0.76)',
+  glassSurfaceStrong: 'rgba(24, 27, 34, 0.84)',
+  glassBorder: 'rgba(255, 255, 255, 0.13)',
+  glassPill: 'rgba(30, 33, 42, 0.76)',
   glassPillActive: '#323644',
   unpickedTitle: '#5f5f68',
   // A translucent grey that reads on any surface: off switches, and chips or picked segments on a sheet group.
   translucentFill: 'rgba(120, 120, 128, 0.36)',
   // --chat-composer-surface painted over --chat-canvas, and --chat-composer-border.
-  composerSurface: 'rgba(28, 31, 38, 0.96)',
-  composerBorder: 'rgba(255, 255, 255, 0.12)',
+  composerSurface: 'rgba(24, 27, 34, 0.76)',
+  composerBorder: 'rgba(255, 255, 255, 0.13)',
   composerControl: '#2a2d38',
   // A floating card's hairline edge (the answer card), a step stronger than the composer's.
   floatingCardBorder: 'rgba(250, 250, 250, 0.16)',
@@ -161,14 +162,15 @@ const lightColors: MobilePalette = {
   sheetGroup: '#ffffff',
   // Alma Magpie --bg: grouped pages (lists, settings) sit on pale mist so white cells read without heavy borders.
   groupedPage: '#f4f4f6',
-  glassSurface: 'rgba(255, 255, 255, 0.94)',
-  glassBorder: 'rgba(28, 28, 33, 0.09)',
-  glassPill: 'rgba(241, 241, 244, 0.92)',
+  glassSurface: 'rgba(255, 255, 255, 0.74)',
+  glassSurfaceStrong: 'rgba(255, 255, 255, 0.84)',
+  glassBorder: 'rgba(15, 23, 42, 0.08)',
+  glassPill: 'rgba(255, 255, 255, 0.72)',
   glassPillActive: '#ffffff',
   unpickedTitle: '#b4b4bc',
   translucentFill: 'rgba(120, 120, 128, 0.14)',
-  composerSurface: 'rgba(255, 255, 255, 0.97)',
-  composerBorder: 'rgba(28, 28, 33, 0.10)',
+  composerSurface: 'rgba(255, 255, 255, 0.74)',
+  composerBorder: 'rgba(15, 23, 42, 0.09)',
   composerControl: '#f1f1f4',
   floatingCardBorder: 'rgba(10, 10, 10, 0.14)',
   answerCardSurface: '#ffffff',

@@ -11,16 +11,7 @@ import {
   MobileNativeChatBotWaitsContext
 } from '../../mobile-native-chat-bot-identity'
 import { Pressable, Text, View, StyleSheet } from 'react-native'
-import {
-  Bot,
-  Brain,
-  ChevronRight,
-  ListTodo,
-  Notebook,
-  Send,
-  Wrench,
-  Zap
-} from 'lucide-react-native'
+import { Bot, Brain, ChevronDown, ListTodo, Notebook, Send, Wrench, Zap } from 'lucide-react-native'
 import {
   nativeChatBotUpdateLine,
   type NativeChatBotUpdateMark
@@ -89,7 +80,9 @@ export function MobileBotUpdateGroupRow({
     .filter(Boolean)
     .join(' · ')
   const count = group.updates.reduce((n, row) => n + 1 + (row.mergedEvents?.length ?? 0), 0)
-  const label = t('components.native-chat.botFold.count', '{{count}} updates', { count })
+  const label = isAlmaIm
+    ? t('alma.chat.bgUpdates', '完成了 {{count}} 项协作步骤', { count })
+    : t('components.native-chat.botFold.count', '{{count}} updates', { count })
   const words = chatRowType(fontScale)
   return (
     <Pressable
@@ -99,19 +92,26 @@ export function MobileBotUpdateGroupRow({
       onPress={onToggle}
       style={({ pressed }) => [styles.header, pressed && pressedStyle]}
     >
-      <View style={styles.icon}>
-        <Icon size={scaledTranscriptGlyphSize(fontScale)} color={colors.textMuted} />
+      <View style={styles.badgeCircle}>
+        <Icon
+          size={Math.min(13, scaledTranscriptGlyphSize(fontScale) * 0.8)}
+          color={colors.textSecondary}
+        />
       </View>
       <Text numberOfLines={1} style={[styles.title, words]}>
         {label}
       </Text>
       <View style={open ? styles.open : undefined}>
-        <ChevronRight size={TRANSCRIPT_CHEVRON_SIZE * fontScale} color={colors.textMuted} />
+        <ChevronDown size={TRANSCRIPT_CHEVRON_SIZE * fontScale} color={colors.textMuted} />
       </View>
-      <Text numberOfLines={1} style={[styles.preview, words]}>
-        {open || fontScale >= PREVIEW_MAX_SCALE ? null : preview}
-      </Text>
-      {time ? <Text style={[styles.time, chatMetaType(fontScale)]}>{time.short}</Text> : null}
+      {!isAlmaIm ? (
+        <Text numberOfLines={1} style={[styles.preview, words]}>
+          {open || fontScale >= PREVIEW_MAX_SCALE ? null : preview}
+        </Text>
+      ) : null}
+      {!isAlmaIm && time ? (
+        <Text style={[styles.time, chatMetaType(fontScale)]}>{time.short}</Text>
+      ) : null}
     </Pressable>
   )
 }
@@ -122,20 +122,30 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     // A 44 pt target that still lays out on the rows' 32 pt pitch.
     paddingVertical: MOBILE_NATIVE_CHAT_ACTIVITY_ROW_GAP / 2 + spacing.xsm,
     marginVertical: -spacing.xsm,
-    minHeight: 44,
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xsm
+    gap: spacing.sm
+  },
+  badgeCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.bgBase,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   icon: {
     width: TRANSCRIPT_GLYPH_SLOT,
     alignItems: 'center',
     marginRight: TRANSCRIPT_TEXT_INDENT - TRANSCRIPT_GLYPH_SLOT - spacing.xsm
   },
-  title: { flexShrink: 1, color: colors.textPrimary, fontWeight: '500' },
+  title: { flexShrink: 1, color: colors.textSecondary, fontWeight: '500' },
   preview: { flex: 1, minWidth: 0, color: colors.textMuted },
   time: { fontVariant: ['tabular-nums'], color: colors.textMuted },
-  open: { transform: [{ rotate: '90deg' }] },
+  open: { transform: [{ rotate: '180deg' }] },
   rail: {
     position: 'absolute',
     top: 0,
