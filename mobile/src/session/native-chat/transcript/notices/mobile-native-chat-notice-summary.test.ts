@@ -34,6 +34,26 @@ describe('summarizeChatNotice', () => {
       headline: 'API 403 · 秒悟Meoo: 项目不存在或未处于可用状态',
       collapsible: true
     })
+
+    expect(
+      summarizeChatNotice(
+        'API Error: Request rejected (429) · LiveKit: LLM token/min rate limit exceeded, category: MaxConcurrentGatewayLLMTpm',
+        'error'
+      )
+    ).toEqual({
+      headline: 'API 429 · 请求频率超限',
+      collapsible: true
+    })
+
+    expect(
+      summarizeChatNotice(
+        "Codex couldn't finish this response.\nOpen Details for more information.",
+        'error'
+      )
+    ).toEqual({
+      headline: 'Codex 响应中断',
+      collapsible: true
+    })
   })
 
   it('keeps short notices uncollapsed and collapses long multi-line notices', () => {

@@ -49,6 +49,31 @@ export function summarizeChatNotice(
     }
   }
 
+  const rejectedWithCode = trimmed.match(
+    /API Error:\s*Request rejected \((\d{3})\)\s*·?\s*(.+)?/isu
+  )
+  if (rejectedWithCode) {
+    const code = rejectedWithCode[1]
+    const rawBody = firstMeaningfulLine(rejectedWithCode[2] ?? '')
+    const conciseBody = /rate limit|quota/iu.test(rawBody)
+      ? '请求频率超限'
+      : rawBody.replace(/\.$/u, '')
+    return {
+      headline: conciseBody ? `API ${code} · ${conciseBody}` : `API ${code} · 请求被拒绝`,
+      collapsible: true
+    }
+  }
+
+  const couldntFinish = trimmed.match(
+    /^([A-Za-z]+)\s+couldn['’]t finish this response\.?\s*(?:Open Details.*)?$/isu
+  )
+  if (couldntFinish) {
+    return {
+      headline: `${couldntFinish[1]} 响应中断`,
+      collapsible: true
+    }
+  }
+
   const apiWrapped = trimmed.match(
     /(?:couldn['’]t finish this response:\s*)?API Error:\s*(\d{3})?\s*(.+)/isu
   )

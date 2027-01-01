@@ -12,6 +12,18 @@ import { radii, spacing, typography } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { scaledType } from '../messages/mobile-native-chat-message-styles'
 
+export function isAntigravityVerificationNotice(
+  notice: NativeChatTextBlock,
+  tone: NativeChatNoticeTone | null,
+  agentName: string | undefined
+): boolean {
+  return (
+    agentSessionSetupFor(agentName)?.agent === 'antigravity' &&
+    tone === 'error' &&
+    notice.text === ANTIGRAVITY_VERIFICATION_REQUIRED
+  )
+}
+
 export function MobileAntigravityVerificationAction({
   notice,
   tone,
@@ -25,11 +37,7 @@ export function MobileAntigravityVerificationAction({
 }): React.JSX.Element | null {
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
-  if (
-    agentSessionSetupFor(agentName)?.agent !== 'antigravity' ||
-    tone !== 'error' ||
-    notice.text !== ANTIGRAVITY_VERIFICATION_REQUIRED
-  ) {
+  if (!isAntigravityVerificationNotice(notice, tone, agentName)) {
     return null
   }
   const target = antigravityVerificationTarget(notice.providerFrame)

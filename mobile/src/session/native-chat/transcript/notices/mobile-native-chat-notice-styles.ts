@@ -51,9 +51,9 @@ export const mobileNativeChatNoticeStylesSheet = themedStyleSheet((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    minHeight: 36,
+    minHeight: 34,
     paddingHorizontal: 11,
-    paddingVertical: 8
+    paddingVertical: 7
   },
   compactHeaderPressed: {
     opacity: feedback.pressedOpacity

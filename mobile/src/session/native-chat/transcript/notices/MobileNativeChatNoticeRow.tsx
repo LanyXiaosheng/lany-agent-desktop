@@ -51,7 +51,10 @@ import { MONO_SIZE, scaledType } from '../messages/mobile-native-chat-message-st
 import { MobileNativeChatOwnedScrollView } from '../viewport/MobileNativeChatOwnedScrollView'
 import { toolStylesSheet } from '../tool-results/mobile-native-chat-tool-styles'
 import { MobileNativeChatUsageLimitCard } from './MobileNativeChatUsageLimitStatus'
-import { MobileAntigravityVerificationAction } from './MobileAntigravityVerificationAction'
+import {
+  isAntigravityVerificationNotice,
+  MobileAntigravityVerificationAction
+} from './MobileAntigravityVerificationAction'
 import { MobileNativeChatQuietNotice } from './MobileNativeChatQuietNotice'
 import { MobileNativeChatNoticeDisclosure } from './MobileNativeChatNoticeDisclosure'
 import { sheetPrimaryButtonStylesSheet } from '../../../../components/sheets/SheetPrimaryButton'
@@ -340,7 +343,7 @@ export function MobileNativeChatNoticeRow({
         >
           <Text style={sheetPrimaryButtonStyles.label}>{t('chat.notice.signIn', 'Sign in')}</Text>
         </Pressable>
-      ) : !muted ? (
+      ) : !muted && isAntigravityVerificationNotice(notice, look.tone, names.agentName) ? (
         <MobileAntigravityVerificationAction
           notice={notice}
           tone={look.tone}
