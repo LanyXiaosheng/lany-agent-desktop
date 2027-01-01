@@ -20,7 +20,7 @@ import {
 import { Check } from 'lucide-react-native'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { useBackClaim } from '../../navigation/use-back-claim'
-import { radii, spacing, type, typography } from '../../theme/mobile-theme'
+import { spacing, type, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -316,31 +316,34 @@ function PullDownMenuPanel({
 
 const stylesSheet = themedStyleSheet((colors, scheme) => ({
   placed: { position: 'absolute' },
-  // Casts the shadow without overflow: 'hidden', which clips CALayer shadows on iOS.
+  // Casts a gentle ambient shadow without muddy elevation smudge (aligned with Reference Figs 7 & 8).
   menu: {
-    borderRadius: radii.surface,
-    backgroundColor: colors.sheetGroup,
-    shadowColor: '#000',
-    shadowOpacity: scheme === 'dark' ? 0.45 : 0.18,
+    borderRadius: 24,
+    backgroundColor: colors.bgBase,
+    shadowColor: '#0f172a',
+    shadowOpacity: scheme === 'dark' ? 0.36 : 0.09,
     shadowRadius: 24,
     shadowOffset: { width: 0, height: 10 },
-    elevation: 12
+    elevation: 3
   },
-  // Clips pressed-row highlights and scroll content to the continuous rounded border.
+  // Clips pressed-row highlights and scroll content to the continuous hairline rounded border.
   menuClip: {
     flexShrink: 1,
-    borderRadius: radii.surface,
+    borderRadius: 24,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.floatingCardBorder
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassBorder,
+    paddingVertical: 6
   },
   groupGap: {
-    borderTopWidth: spacing.xsm,
-    borderTopColor: colors.sheetSurface
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.separator,
+    marginHorizontal: 16,
+    marginVertical: 4
   },
   footer: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm
+    paddingHorizontal: 18,
+    paddingVertical: 8
   },
   footerDivider: {
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -351,16 +354,15 @@ const stylesSheet = themedStyleSheet((colors, scheme) => ({
     color: colors.textSecondary
   },
   item: {
-    minHeight: 44,
+    minHeight: 46,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg
+    paddingHorizontal: 18
   },
   itemDivider: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.separator
+    borderTopWidth: 0
   },
   itemDisabled: {
     opacity: 0.4

@@ -1,5 +1,14 @@
 import { useRef, useState } from 'react'
-import { ActivityIndicator, Keyboard, Modal, Platform, Pressable, Text, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Keyboard,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   AtSign,
@@ -13,6 +22,7 @@ import {
   Plus,
   Terminal
 } from 'lucide-react-native'
+import { AlmaPopoverSurface } from '../../../../components/alma/AlmaPopoverSurface'
 import { feedback, radii, spacing } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
@@ -36,9 +46,9 @@ type AddSheet = {
 type PopoverKind = 'attach' | 'more' | null
 
 /**
- * Clean borderless composer leading controls matching Prototype Fig 9:
- * - `+` opens the lightweight Attachments popover (Photos / Files / Workspace file)
- * - `···` opens the lightweight Session Actions popover (Skills / Commands / Plan / Goal / Compact)
+ * Refined borderless composer leading controls aligned with Reference Figs 7 & 8:
+ * - `+` opens luminous Attachments popover (zero screen dimming, 24dp hairline card, thin 1.65 icons)
+ * - `···` opens luminous Session Actions popover
  */
 export function MobileNativeChatComposerAttachButton({
   onAttachImage,
@@ -102,7 +112,7 @@ export function MobileNativeChatComposerAttachButton({
         {isAttaching ? (
           <ActivityIndicator size="small" color={colors.textSecondary} />
         ) : (
-          <Plus size={19} color={colors.textPrimary} strokeWidth={2.1} />
+          <Plus size={19} color={colors.textPrimary} strokeWidth={1.75} />
         )}
       </Pressable>
 
@@ -115,7 +125,7 @@ export function MobileNativeChatComposerAttachButton({
           disabled={disabled}
           hitSlop={COMPOSER_CONTROL_HIT_SLOP}
         >
-          <Ellipsis size={18} color={colors.textSecondary} strokeWidth={2.1} />
+          <Ellipsis size={18} color={colors.textSecondary} strokeWidth={1.75} />
         </Pressable>
       ) : null}
 
@@ -154,7 +164,7 @@ function PopoverRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <Icon size={17} color={colors.textSecondary} strokeWidth={1.8} />
+      <Icon size={18} color={colors.textSecondary} strokeWidth={1.65} />
       <Text style={styles.rowLabel} numberOfLines={1}>
         {label}
       </Text>
@@ -211,7 +221,7 @@ function ComposerLeadingPopover({
     setPlanPending(on)
     void plan.set(on).finally(() => setPlanPending(null))
   }
-  const planLabel = t('session.nativeChatAttachActions.plan', 'Plan first')
+  const planLabel = t('session.nativeChatAttachActions.plan', '先做计划')
 
   if (!kind) {
     return null
@@ -221,7 +231,7 @@ function ComposerLeadingPopover({
     <Modal
       visible
       transparent
-      animationType="fade"
+      animationType="none"
       statusBarTranslucent
       onRequestClose={onClose}
       onDismiss={flushAfterClose}
@@ -233,12 +243,13 @@ function ComposerLeadingPopover({
           accessibilityLabel={t('common.close', '关闭')}
           onPress={onClose}
         />
-        <View
+        <AlmaPopoverSurface
+          origin="bottom"
           style={[
             styles.popover,
             {
-              bottom: Math.max(insets.bottom, 12) + 112,
-              left: kind === 'more' ? spacing.lg + 34 : spacing.lg
+              bottom: Math.max(insets.bottom, 12) + 114,
+              left: kind === 'more' ? spacing.lg + 30 : spacing.lg
             }
           ]}
         >
@@ -258,6 +269,7 @@ function ComposerLeadingPopover({
                   onPress={closeThen(onFiles)}
                 />
               ) : null}
+              {onPhotos || onFiles ? <View style={styles.insetDivider} /> : null}
               <PopoverRow
                 icon={AtSign}
                 label={t('session.nativeChatAttachActions.workspaceFile', '引用工作区文件')}
@@ -269,22 +281,37 @@ function ComposerLeadingPopover({
               <View style={styles.section}>
                 <PopoverRow
                   icon={Package}
-                  label={t('session.nativeChatAttachActions.skills', '技能 / Skills')}
+                  label={t('session.nativeChatAttachActions.skills', '技能')}
                   value={sheet.skillCount > 0 ? String(sheet.skillCount) : undefined}
                   onPress={closeThen(() => sheet.openSlashMenu('skill'))}
                 />
                 <PopoverRow
                   icon={Terminal}
-                  label={t('session.nativeChatAttachActions.commands', '斜杠命令')}
+                  label={t('session.nativeChatAttachActions.commands', '命令')}
                   onPress={closeThen(() => sheet.openSlashMenu('command'))}
                 />
+                {onGoal ? (
+                  <PopoverRow
+                    icon={Goal}
+                    label={t('session.nativeChatAttachActions.goal', '目标或循环…')}
+                    onPress={closeThen(onGoal)}
+                  />
+                ) : null}
+                {onCompact ? (
+                  <PopoverRow
+                    icon={Minimize2}
+                    label={t('chat.contextUsage.compact', '压缩上下文')}
+                    onPress={closeThen(onCompact)}
+                  />
+                ) : null}
               </View>
 
-              {plan || onGoal || onCompact ? (
-                <View style={[styles.section, styles.sectionDivider]}>
-                  {plan ? (
+              {plan ? (
+                <>
+                  <View style={styles.insetDivider} />
+                  <View style={styles.section}>
                     <View style={styles.row}>
-                      <PencilRuler size={17} color={colors.textSecondary} strokeWidth={1.8} />
+                      <PencilRuler size={18} color={colors.textSecondary} strokeWidth={1.65} />
                       <Text style={styles.rowLabel} numberOfLines={1}>
                         {planLabel}
                       </Text>
@@ -295,26 +322,12 @@ function ComposerLeadingPopover({
                         onValueChange={setPlan}
                       />
                     </View>
-                  ) : null}
-                  {onGoal ? (
-                    <PopoverRow
-                      icon={Goal}
-                      label={t('session.nativeChatAttachActions.goal', '设定目标')}
-                      onPress={closeThen(onGoal)}
-                    />
-                  ) : null}
-                  {onCompact ? (
-                    <PopoverRow
-                      icon={Minimize2}
-                      label={t('chat.contextUsage.compact', '压缩上下文')}
-                      onPress={closeThen(onCompact)}
-                    />
-                  ) : null}
-                </View>
+                  </View>
+                </>
               ) : null}
             </>
           )}
-        </View>
+        </AlmaPopoverSurface>
       </View>
     </Modal>
   )
@@ -342,56 +355,42 @@ const stylesSheet = themedStyleSheet((colors) => ({
     flex: 1
   },
   backdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.14)'
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'transparent'
   },
   popover: {
     position: 'absolute',
-    width: 224,
-    borderRadius: 20,
-    backgroundColor: colors.bgBase,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    paddingVertical: 6,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8
+    width: 240
   },
   section: {
     paddingVertical: 2
   },
-  sectionDivider: {
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    marginTop: 4,
-    paddingTop: 6
+  insetDivider: {
+    height: StyleSheet.hairlineWidth,
+    marginHorizontal: 16,
+    marginVertical: 6,
+    backgroundColor: colors.separator
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
-    minHeight: 42,
-    paddingHorizontal: 14
+    gap: 13,
+    minHeight: 46,
+    paddingHorizontal: 18
   },
   rowLabel: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 15.5,
     lineHeight: 20,
-    fontWeight: '500',
+    fontWeight: '400',
     color: colors.textPrimary
   },
   rowValue: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '500',
     color: colors.textMuted,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
+    paddingHorizontal: 7,
+    paddingVertical: 1.5,
     borderRadius: radii.pill,
     backgroundColor: colors.bgRaised
   },

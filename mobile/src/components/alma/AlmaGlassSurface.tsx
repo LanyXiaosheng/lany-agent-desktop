@@ -143,7 +143,7 @@ const WEB_BLUR_DARK_STYLE = {
 const styles = StyleSheet.create({
   base: {
     overflow: 'hidden',
-    borderWidth: 1
+    borderWidth: StyleSheet.hairlineWidth
   },
   topHighlight: {
     position: 'absolute',

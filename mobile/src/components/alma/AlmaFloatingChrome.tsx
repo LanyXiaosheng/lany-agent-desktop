@@ -50,7 +50,7 @@ export function AlmaGlassCircleButton({
           }}
           style={({ pressed }) => [styles.circlePress, pressed && styles.pressed]}
         >
-          <Icon size={19} color={colors.textPrimary} strokeWidth={1.9} />
+          <Icon size={19} color={colors.textPrimary} strokeWidth={1.65} />
         </Pressable>
       </AlmaGlassSurface>
       {badge > 0 ? (

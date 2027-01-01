@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AlmaGlassCircleButton } from '../../components/alma/AlmaFloatingChrome'
 import { AlmaGlassSurface } from '../../components/alma/AlmaGlassSurface'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { radii, spacing } from '../../theme/mobile-theme'
+import { triggerSelection } from '../../platform/haptics/haptics'
+import { feedback, radii, spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
@@ -18,9 +19,10 @@ type Props = {
 }
 
 /**
- * Real Alma 00:00 & 00:56 minimal floating corner controls for Lists Hub:
- * bottom-left `⚙` + `Q` glass circles, bottom-right `✎` compose circle,
- * expanding cleanly into an inline frosted search pill when `Q` is tapped.
+ * Reference Fig 1 minimal floating corner dock for Lists Hub:
+ * - Bottom-left: single merged hairline frosted capsule `[ ⚙  Q ]`
+ * - Bottom-right: independent `✎` frosted circle button
+ * - Tapping `Q` expands cleanly into an inline frosted search pill.
  */
 export function AlmaListsFloatingCorners({
   searchOpen,
@@ -40,7 +42,7 @@ export function AlmaListsFloatingCorners({
       {searchOpen ? (
         <AlmaGlassSurface borderRadius={radii.pill} strong style={styles.searchPill}>
           <View style={styles.searchRow}>
-            <Search size={16} color={colors.textMuted} strokeWidth={2} />
+            <Search size={16} color={colors.textMuted} strokeWidth={1.65} />
             <TextInput
               autoFocus
               value={searchQuery}
@@ -58,23 +60,39 @@ export function AlmaListsFloatingCorners({
                 onSearchOpenChange(false)
               }}
             >
-              <X size={17} color={colors.textSecondary} strokeWidth={2} />
+              <X size={17} color={colors.textSecondary} strokeWidth={1.65} />
             </Pressable>
           </View>
         </AlmaGlassSurface>
       ) : (
-        <View style={styles.leftGroup}>
-          <AlmaGlassCircleButton
-            icon={Settings}
-            accessibilityLabel={t('common.settings', '设置')}
-            onPress={onOpenSettings}
-          />
-          <AlmaGlassCircleButton
-            icon={Search}
-            accessibilityLabel={t('common.search', '搜索')}
-            onPress={() => onSearchOpenChange(true)}
-          />
-        </View>
+        <AlmaGlassSurface borderRadius={radii.pill} intensity={30} style={styles.mergedPill}>
+          <View style={styles.mergedRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.settings', '设置')}
+              hitSlop={8}
+              onPress={() => {
+                triggerSelection()
+                onOpenSettings()
+              }}
+              style={({ pressed }) => [styles.mergedIconBtn, pressed && styles.pressed]}
+            >
+              <Settings size={19} color={colors.textPrimary} strokeWidth={1.65} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.search', '搜索')}
+              hitSlop={8}
+              onPress={() => {
+                triggerSelection()
+                onSearchOpenChange(true)
+              }}
+              style={({ pressed }) => [styles.mergedIconBtn, pressed && styles.pressed]}
+            >
+              <Search size={18.5} color={colors.textPrimary} strokeWidth={1.65} />
+            </Pressable>
+          </View>
+        </AlmaGlassSurface>
       )}
       {!searchOpen ? (
         <AlmaGlassCircleButton
@@ -98,10 +116,22 @@ const stylesSheet = themedStyleSheet((colors) => ({
     gap: 10,
     zIndex: 20
   },
-  leftGroup: {
+  mergedPill: {
+    height: 42
+  },
+  mergedRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10
+    height: '100%',
+    paddingHorizontal: 6,
+    gap: 4
+  },
+  mergedIconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   searchPill: {
     flex: 1
@@ -111,12 +141,15 @@ const stylesSheet = themedStyleSheet((colors) => ({
     alignItems: 'center',
     gap: 8,
     paddingHorizontal: 14,
-    height: 44
+    height: 42
   },
   searchInput: {
     flex: 1,
     fontSize: 15,
     color: colors.textPrimary,
     padding: 0
+  },
+  pressed: {
+    opacity: feedback.pressedOpacity
   }
 }))

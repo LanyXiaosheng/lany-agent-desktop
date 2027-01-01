@@ -4,132 +4,133 @@ import { themedStyleSheet } from '../../theme/themed-styles'
 
 export const almaWorkspaceListStylesSheet = themedStyleSheet((colors) => ({
   scroll: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.lg + 2,
     paddingTop: spacing.xs,
-    paddingBottom: 96,
-    gap: spacing.md
+    paddingBottom: 96
   },
-  filterBarRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8
+  bucketDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.separator,
+    marginTop: 10,
+    marginBottom: 4
   },
-  chipScroll: {
-    flex: 1,
-    minWidth: 0
-  },
-  chipStrip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 1
-  },
-  projectChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    maxWidth: 168,
-    height: 30,
-    paddingHorizontal: 11,
-    borderRadius: radii.pill,
-    backgroundColor: colors.sheetGroup,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle
-  },
-  projectChipActive: {
-    backgroundColor: colors.surfaceBright,
-    borderColor: colors.surfaceBright
-  },
-  projectChipAttentionActive: {
-    backgroundColor: colors.accentBlue,
-    borderColor: colors.accentBlue
-  },
-  projectChipFailedActive: {
-    backgroundColor: colors.statusRed,
-    borderColor: colors.statusRed
-  },
-  projectChipText: {
-    fontSize: 12.5,
-    lineHeight: 16,
-    fontWeight: '500',
-    color: colors.textSecondary
-  },
-  projectChipTextActive: {
-    color: colors.bgBase,
-    fontWeight: '600'
-  },
-  projectChipAttentionTextActive: {
-    color: colors.onAccent,
-    fontWeight: '600'
-  },
-  chipDot: {
-    width: 6,
-    height: 6,
-    borderRadius: radii.pill
-  },
-  viewToggleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    height: 30,
-    paddingHorizontal: 10,
-    borderRadius: radii.pill,
-    backgroundColor: colors.bgRaised,
-    flexShrink: 0
-  },
-  viewToggleText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '600',
-    color: colors.textSecondary
-  },
-  bucket: { gap: 6 },
   bucketHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 4,
-    paddingHorizontal: 4
+    paddingTop: 10,
+    paddingBottom: 8
   },
   bucketLabel: {
     fontSize: 13,
     lineHeight: 17,
-    fontWeight: '600',
-    color: colors.textSecondary
+    fontWeight: '500',
+    color: colors.textMuted
   },
-  groupList: { gap: 10 },
-  card: {
-    backgroundColor: colors.sheetGroup,
-    borderRadius: 18,
-    overflow: 'hidden'
+  bucketBody: {
+    gap: 2
   },
-  emptyCard: {
-    paddingVertical: 38,
-    paddingHorizontal: 18,
-    borderRadius: 20,
-    backgroundColor: colors.sheetGroup,
-    alignItems: 'center',
-    gap: 12
+  repoGroup: {
+    marginBottom: 4
   },
-  emptyText: { fontSize: 14, color: colors.textMuted, textAlign: 'center' },
-  emptyAction: {
+  repoHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    gap: 10,
+    paddingVertical: 9
+  },
+  repoTitle: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 15.5,
+    lineHeight: 21,
+    fontWeight: '600',
+    color: colors.textPrimary
+  },
+  railWrap: {
+    marginLeft: 7.5,
+    paddingLeft: 16,
+    borderLeftWidth: 1.5,
+    borderLeftColor: colors.borderSubtle,
+    gap: 2,
+    marginBottom: 6
+  },
+  threadRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 9
+  },
+  threadMain: {
+    flex: 1,
+    minWidth: 0,
+    gap: 3
+  },
+  threadTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7
+  },
+  threadTitle: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 15.5,
+    lineHeight: 21,
+    fontWeight: '500',
+    color: colors.textPrimary
+  },
+  livePill: {
+    paddingHorizontal: 7,
+    paddingVertical: 1.5,
     borderRadius: radii.pill,
     backgroundColor: colors.bgRaised
   },
-  emptyActionText: { fontSize: 13.5, fontWeight: '600', color: colors.accentBlue },
-  footerActions: { gap: 2, paddingTop: 2 },
-  footerLink: {
+  livePillText: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '600'
+  },
+  threadTime: {
+    fontSize: 12.5,
+    lineHeight: 16,
+    color: colors.textMuted,
+    fontVariant: ['tabular-nums']
+  },
+  threadSubRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 9
+    gap: 6,
+    minWidth: 0
   },
-  footerText: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  threadSub: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.textMuted
+  },
+  emptyWrap: {
+    paddingVertical: 64,
+    alignItems: 'center',
+    gap: 14
+  },
+  emptyText: {
+    fontSize: 14.5,
+    color: colors.textMuted
+  },
+  emptyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: radii.pill,
+    backgroundColor: colors.bgRaised
+  },
+  emptyBtnText: {
+    fontSize: 13.5,
+    fontWeight: '500',
+    color: colors.textPrimary
+  },
   pressed: { opacity: feedback.pressedOpacity }
 }))

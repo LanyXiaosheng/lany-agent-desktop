@@ -3,7 +3,9 @@ import { themedStyleSheet } from '../../theme/themed-styles'
 
 export const almaListsHubStylesSheet = themedStyleSheet((colors) => ({
   root: { flex: 1, backgroundColor: colors.groupedPage },
+  rootWhite: { backgroundColor: colors.bgBase },
   header: { paddingTop: 6, paddingBottom: 4, backgroundColor: colors.groupedPage, gap: 10 },
+  headerWhite: { backgroundColor: colors.bgBase },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: spacing.lg },
   hostButton: {
     flexDirection: 'row',

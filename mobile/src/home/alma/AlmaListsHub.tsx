@@ -141,9 +141,12 @@ export function AlmaListsHub({
     onSelectTab(next === 'agents' ? 'feed' : next === 'workspaces' ? 'agents' : 'usage')
   }
 
+  const isWorkspaces = pillar === 'workspaces'
+  const surfaceBg = isWorkspaces ? colors.bgBase : colors.groupedPage
+
   return (
-    <View style={styles.root}>
-      <View style={styles.header}>
+    <View style={[styles.root, isWorkspaces && styles.rootWhite]}>
+      <View style={[styles.header, isWorkspaces && styles.headerWhite]}>
         <View style={styles.topRow}>
           <AlmaGlassCircleButton
             icon={ChevronLeft}
@@ -279,7 +282,7 @@ export function AlmaListsHub({
             hideHeader
           />
         </HomeTabPane>
-        <MobileEdgeFade edge="top" size={14} color={colors.groupedPage} />
+        <MobileEdgeFade edge="top" size={14} color={surfaceBg} />
       </View>
 
       <AlmaListsFloatingCorners

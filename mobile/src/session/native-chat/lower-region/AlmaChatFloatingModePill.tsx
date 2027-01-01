@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { SessionOptionDescriptor } from '../../../../../src/shared/native-chat/input/native-chat-session-options'
 import { AlmaGlassSurface } from '../../../components/alma/AlmaGlassSurface'
+import { AlmaPopoverSurface } from '../../../components/alma/AlmaPopoverSurface'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../../platform/haptics/haptics'
 import { feedback, radii, spacing } from '../../../theme/mobile-theme'
@@ -115,9 +116,9 @@ export function AlmaChatFloatingModePill({
             style={({ pressed }) => [styles.primaryHalf, pressed && styles.pressed]}
           >
             {isPlan ? (
-              <PencilRuler size={13.5} color={colors.accentBlue} strokeWidth={2.1} />
+              <PencilRuler size={13.5} color={colors.accentBlue} strokeWidth={1.8} />
             ) : (
-              <Send size={13} color={colors.textPrimary} strokeWidth={2.1} />
+              <Send size={13} color={colors.textPrimary} strokeWidth={1.8} />
             )}
             <Text style={[styles.label, isPlan && styles.labelPlan]} numberOfLines={1}>
               {shortLabel}
@@ -134,7 +135,7 @@ export function AlmaChatFloatingModePill({
             }}
             style={({ pressed }) => [styles.chevronHalf, pressed && styles.pressed]}
           >
-            <ChevronDown size={13.5} color={colors.textMuted} strokeWidth={2.2} />
+            <ChevronDown size={13.5} color={colors.textMuted} strokeWidth={1.8} />
           </Pressable>
         </View>
       </AlmaGlassSurface>
@@ -143,7 +144,7 @@ export function AlmaChatFloatingModePill({
         <Modal
           visible
           transparent
-          animationType="fade"
+          animationType="none"
           statusBarTranslucent
           onRequestClose={() => setMenuOpen(false)}
         >
@@ -154,8 +155,12 @@ export function AlmaChatFloatingModePill({
               accessibilityLabel={t('common.close', '关闭')}
               onPress={() => setMenuOpen(false)}
             />
-            <View style={[styles.popover, { bottom: Math.max(insets.bottom, 12) + 158 }]}>
-              {choices.map((choice, idx) => {
+            <AlmaPopoverSurface
+              origin="bottom"
+              style={[styles.popover, { bottom: Math.max(insets.bottom, 12) + 158 }]}
+            >
+              <Text style={styles.menuSectionTitle}>{t('alma.chat.modeSection', '交互模式')}</Text>
+              {choices.map((choice) => {
                 const copy = mobileSessionOptionChoiceCopy(descriptor, choice, t)
                 const selected = choice.value === currentValue
                 return (
@@ -164,12 +169,13 @@ export function AlmaChatFloatingModePill({
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
                     onPress={() => applyChoice(choice.value)}
-                    style={({ pressed }) => [
-                      styles.menuRow,
-                      idx > 0 && styles.menuRowDivider,
-                      pressed && styles.menuRowPressed
-                    ]}
+                    style={({ pressed }) => [styles.menuRow, pressed && styles.menuRowPressed]}
                   >
+                    <View style={styles.checkSlot}>
+                      {selected ? (
+                        <Check size={16} color={colors.textPrimary} strokeWidth={1.9} />
+                      ) : null}
+                    </View>
                     <View style={styles.menuCopy}>
                       <Text style={styles.menuTitle} numberOfLines={1}>
                         {copy.label}
@@ -180,13 +186,10 @@ export function AlmaChatFloatingModePill({
                         </Text>
                       ) : null}
                     </View>
-                    {selected ? (
-                      <Check size={16} color={colors.accentBlue} strokeWidth={2.3} />
-                    ) : null}
                   </Pressable>
                 )
               })}
-            </View>
+            </AlmaPopoverSurface>
           </View>
         </Modal>
       ) : null}
@@ -244,33 +247,34 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(15, 23, 42, 0.14)'
+    backgroundColor: 'transparent'
   },
   popover: {
     position: 'absolute',
     left: spacing.lg,
-    width: 248,
-    borderRadius: 18,
-    backgroundColor: colors.bgBase,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    paddingVertical: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8
+    width: 244
+  },
+  menuSectionTitle: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '500',
+    color: colors.textMuted,
+    paddingHorizontal: 18,
+    paddingTop: 4,
+    paddingBottom: 6
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10
+    gap: 12,
+    minHeight: 46,
+    paddingHorizontal: 18,
+    paddingVertical: 8
   },
-  menuRowDivider: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.separator
+  checkSlot: {
+    width: 18,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   menuRowPressed: {
     backgroundColor: colors.bgRaised
@@ -281,13 +285,13 @@ const stylesSheet = themedStyleSheet((colors) => ({
     gap: 2
   },
   menuTitle: {
-    fontSize: 14.5,
-    lineHeight: 19,
-    fontWeight: '600',
+    fontSize: 15.5,
+    lineHeight: 20,
+    fontWeight: '400',
     color: colors.textPrimary
   },
   menuSub: {
-    fontSize: 12,
+    fontSize: 12.5,
     lineHeight: 16,
     color: colors.textMuted
   }
