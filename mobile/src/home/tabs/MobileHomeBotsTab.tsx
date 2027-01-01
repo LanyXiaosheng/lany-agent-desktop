@@ -17,6 +17,8 @@ import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { HomeBotRow, HomeBots, HomeBotsUnavailable } from '../bots/home-bot-rows'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { homeBotRowsByComputer, MobileHomeBotRows, spansComputers } from '../bots/MobileHomeBotRow'
+import { collectHomeBotFolders } from '../alma/alma-bot-folders'
+import { AlmaBotFoldersList } from '../alma/AlmaBotFoldersList'
 import { homeListStylesSheet } from '../home-list-styles'
 import { useHomeNewGroup } from '../bots/use-home-new-group'
 import { MobileHomeSectionHeading } from '../MobileHomeSectionHeading'
@@ -152,6 +154,7 @@ export function MobileHomeBotsTab(props: {
     [listedRows, effectiveQuery, filter]
   )
   const computers = useMemo(() => homeBotRowsByComputer(shown), [shown])
+  const botFolders = useMemo(() => collectHomeBotFolders(data.bots), [data.bots])
   // Grouping follows every listed bot, not the matches, so typing never swaps the rows' wrappers.
   const grouped = useMemo(() => spansComputers(listedRows), [listedRows])
   const searchable = !props.hideBottomBar && props.active && rows.length > 0
@@ -228,6 +231,13 @@ export function MobileHomeBotsTab(props: {
                     ? t('home.bots.clearSearchAndFilters', 'Clear search and filters')
                     : undefined
                 }
+              />
+            ) : shown.length > 0 && props.hideHeader && botFolders.length > 0 ? (
+              <AlmaBotFoldersList
+                rows={shown}
+                folders={botFolders}
+                query={effectiveQuery}
+                onOpenBot={props.onOpenBot}
               />
             ) : grouped ? (
               computers.map((computer, index) => (

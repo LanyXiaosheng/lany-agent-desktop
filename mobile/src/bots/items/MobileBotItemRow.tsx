@@ -104,7 +104,10 @@ export function MobileBotItemRow({
           style={({ pressed }) => [styles.askCardRow, pressed && !disabled && styles.pressed]}
         >
           <View style={styles.askTopRow}>
-            <View style={styles.askDot} />
+            <View style={styles.askStatusPill}>
+              <View style={styles.askDot} />
+              <Text style={styles.askStatusText}>{t('alma.today.badgeNeedsYou', '待处理')}</Text>
+            </View>
             <View style={styles.askNumBadge}>
               <Text style={styles.askNumText}>{formatBotItemNumber(item.number)}</Text>
             </View>
@@ -342,25 +345,40 @@ const stylesSheet = themedStyleSheet((colors) => ({
     backgroundColor: colors.textPrimary
   },
   askCardRow: {
-    paddingHorizontal: 16,
-    paddingTop: 13,
+    paddingHorizontal: 15,
+    paddingTop: 14,
     paddingBottom: 10,
-    gap: 6
+    gap: 7
   },
   askTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6
   },
+  askStatusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(217, 119, 6, 0.10)'
+  },
+  askStatusText: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    fontWeight: '600',
+    color: colors.agentQuestionText
+  },
   askDot: {
-    width: 7,
-    height: 7,
+    width: 6,
+    height: 6,
     borderRadius: radii.pill,
     backgroundColor: colors.agentQuestion
   },
   askNumBadge: {
     paddingHorizontal: 6,
-    paddingVertical: 1.5,
+    paddingVertical: 2,
     borderRadius: 6,
     backgroundColor: colors.bgRaised
   },
@@ -386,6 +404,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     fontSize: 15.5,
     lineHeight: 21,
     fontWeight: '600',
+    letterSpacing: -0.2,
     color: colors.textPrimary
   },
   askQuestion: {
@@ -394,7 +413,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
     color: colors.textSecondary
   },
   askAnswersWrap: {
-    marginLeft: -24,
-    paddingBottom: 6
+    paddingBottom: 8
   }
 }))

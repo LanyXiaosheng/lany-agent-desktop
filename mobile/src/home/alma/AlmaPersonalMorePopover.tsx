@@ -1,6 +1,8 @@
-import { Bot, Brain, Check, Plus, Settings, Users } from 'lucide-react-native'
+import { Bot, Brain, Check, Folder, Plus, Settings, Users } from 'lucide-react-native'
+import { Fragment, useMemo } from 'react'
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import type { BotSidebarFolder } from '../../../../src/shared/bots/bot-sidebar-view'
 import { AlmaPopoverSurface } from '../../components/alma/AlmaPopoverSurface'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
@@ -8,12 +10,16 @@ import { feedback, spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { HomeBotRow } from '../bots/home-bot-rows'
+import { partitionRowsByBotFolders } from './alma-bot-folders'
 import type { AlmaBotRow } from './use-alma-primary-bot'
+
+const EMPTY_FOLDERS: readonly BotSidebarFolder[] = []
 
 type Props = {
   visible: boolean
   primaryBot: AlmaBotRow | null
   botRows: readonly AlmaBotRow[]
+  botFolders?: readonly BotSidebarFolder[]
   groupRows: readonly Extract<HomeBotRow, { kind: 'group' }>[]
   onSelectBot: (row: AlmaBotRow) => void
   onOpenBot: (row: HomeBotRow) => void
@@ -30,6 +36,7 @@ export function AlmaPersonalMorePopover({
   visible,
   primaryBot,
   botRows,
+  botFolders = EMPTY_FOLDERS,
   groupRows,
   onSelectBot,
   onOpenBot,
@@ -41,6 +48,10 @@ export function AlmaPersonalMorePopover({
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
+  const partitionedBots = useMemo(
+    () => partitionRowsByBotFolders(botRows, botFolders),
+    [botRows, botFolders]
+  )
 
   if (!visible) {
     return null
@@ -126,7 +137,7 @@ export function AlmaPersonalMorePopover({
                   <Text style={styles.sectionTitle}>
                     {t('alma.personal.switchCompanion', '切换智能体')}
                   </Text>
-                  {botRows.map((row) => {
+                  {partitionedBots.ungrouped.map((row) => {
                     const isCurrent = row.key === primaryBot?.key
                     return (
                       <Pressable
@@ -152,6 +163,46 @@ export function AlmaPersonalMorePopover({
                       </Pressable>
                     )
                   })}
+                  {partitionedBots.folders.map((bucket) => (
+                    <Fragment key={bucket.folder.id}>
+                      <View style={styles.folderHeading}>
+                        <Folder size={12.5} color={colors.textMuted} strokeWidth={1.65} />
+                        <Text style={styles.folderHeadingText} numberOfLines={1}>
+                          {bucket.folder.name}
+                        </Text>
+                      </View>
+                      {bucket.rows.map((row) => {
+                        const isCurrent = row.key === primaryBot?.key
+                        return (
+                          <Pressable
+                            key={row.key}
+                            accessibilityRole="button"
+                            onPress={run(() => onSelectBot(row))}
+                            style={({ pressed }) => [
+                              styles.row,
+                              styles.rowNested,
+                              pressed && styles.pressed
+                            ]}
+                          >
+                            <Bot
+                              size={16}
+                              color={isCurrent ? colors.textPrimary : colors.textSecondary}
+                              strokeWidth={1.65}
+                            />
+                            <Text
+                              style={[styles.rowLabel, isCurrent && styles.rowLabelActive]}
+                              numberOfLines={1}
+                            >
+                              {row.title}
+                            </Text>
+                            {isCurrent ? (
+                              <Check size={16} color={colors.textPrimary} strokeWidth={1.9} />
+                            ) : null}
+                          </Pressable>
+                        )
+                      })}
+                    </Fragment>
+                  ))}
                 </View>
               </>
             ) : null}
@@ -197,6 +248,24 @@ const stylesSheet = themedStyleSheet((colors) => ({
     gap: 13,
     minHeight: 44,
     paddingHorizontal: 18
+  },
+  rowNested: {
+    paddingLeft: 26
+  },
+  folderHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 2
+  },
+  folderHeadingText: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    fontWeight: '600',
+    color: colors.textMuted,
+    flexShrink: 1
   },
   rowLabel: {
     flex: 1,

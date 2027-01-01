@@ -37,11 +37,11 @@ export function AlmaGlassSurface({
   if (Platform.OS === 'web') {
     const webTint = isDark
       ? strong
-        ? 'rgba(22, 26, 36, 0.66)'
-        : 'rgba(22, 26, 36, 0.54)'
+        ? 'rgba(24, 28, 38, 0.78)'
+        : 'rgba(24, 28, 38, 0.68)'
       : strong
-        ? 'rgba(255, 255, 255, 0.66)'
-        : 'rgba(255, 255, 255, 0.54)'
+        ? 'rgba(255, 255, 255, 0.78)'
+        : 'rgba(255, 255, 255, 0.70)'
     const webGlass = isDark ? WEB_BLUR_DARK_STYLE : WEB_BLUR_LIGHT_STYLE
     return (
       <View
@@ -65,11 +65,11 @@ export function AlmaGlassSurface({
   if (Platform.OS === 'ios') {
     const iosTint = isDark
       ? strong
-        ? 'rgba(22, 26, 36, 0.62)'
-        : 'rgba(22, 26, 36, 0.50)'
+        ? 'rgba(24, 28, 38, 0.68)'
+        : 'rgba(24, 28, 38, 0.58)'
       : strong
-        ? 'rgba(255, 255, 255, 0.62)'
-        : 'rgba(255, 255, 255, 0.50)'
+        ? 'rgba(255, 255, 255, 0.70)'
+        : 'rgba(255, 255, 255, 0.60)'
     return (
       <View
         pointerEvents={pointerEvents}
@@ -102,16 +102,16 @@ export function AlmaGlassSurface({
     )
   }
 
-  const androidBorder = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.09)'
+  const androidBorder = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.095)'
   if (blurTarget) {
     const androidFrostWash = isDark
       ? strong
-        ? 'rgba(20, 24, 34, 0.44)'
-        : 'rgba(20, 24, 34, 0.34)'
+        ? 'rgba(22, 26, 36, 0.64)'
+        : 'rgba(22, 26, 36, 0.54)'
       : strong
-        ? 'rgba(255, 255, 255, 0.42)'
-        : 'rgba(255, 255, 255, 0.30)'
-    const androidIntensity = isDark ? Math.max(intensity + 22, 64) : Math.max(intensity + 24, 68)
+        ? 'rgba(255, 255, 255, 0.64)'
+        : 'rgba(255, 255, 255, 0.54)'
+    const androidIntensity = isDark ? Math.max(intensity + 26, 70) : Math.max(intensity + 28, 72)
     return (
       <View
         pointerEvents={pointerEvents}
@@ -173,15 +173,15 @@ export function AlmaGlassSurface({
 }
 
 const WEB_BLUR_LIGHT_STYLE = {
-  backdropFilter: 'blur(32px) saturate(1.9)',
-  WebkitBackdropFilter: 'blur(32px) saturate(1.9)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 8px 24px rgba(15, 23, 42, 0.06)'
+  backdropFilter: 'blur(16px) saturate(1.85)',
+  WebkitBackdropFilter: 'blur(16px) saturate(1.85)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 20px rgba(15, 23, 42, 0.055)'
 } as unknown as ViewStyle
 
 const WEB_BLUR_DARK_STYLE = {
-  backdropFilter: 'blur(32px) saturate(1.7)',
-  WebkitBackdropFilter: 'blur(32px) saturate(1.7)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.28)'
+  backdropFilter: 'blur(16px) saturate(1.7)',
+  WebkitBackdropFilter: 'blur(16px) saturate(1.7)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 20px rgba(0, 0, 0, 0.28)'
 } as unknown as ViewStyle
 
 const styles = StyleSheet.create({

@@ -1,14 +1,19 @@
-// The item page's header: the item's number as its title until the page's own title scrolls away, then
-// that title; its status under it, and "4 of 6" too while the step row under the box is hidden. Back
-// returns to the list; tapping the title goes back to the top.
+// The item page's header: symmetrical 40dp frosted glass `<` button + centered glass capsule.
+import { ChevronLeft } from 'lucide-react-native'
+import { Pressable, Text, View } from 'react-native'
 import {
   formatBotItemNumber,
   isBotItemLive,
   type BotItem
 } from '../../../../src/shared/bots/bot-items'
 import { botItemStatusName } from '../../../../src/shared/bots/bot-item-status-name'
-import { SheetHeader } from '../../components/nav-bar/SheetHeader'
+import { AlmaGlassSurface } from '../../components/alma/AlmaGlassSurface'
+import { NavBar } from '../../components/nav-bar/NavBar'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { triggerSelection } from '../../platform/haptics/haptics'
+import { feedback } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { MobileBotItemStatusIcon } from './MobileBotItemStatusIcon'
 import type { PhoneBotItemStepper } from './use-phone-bot-item-walk'
 
@@ -27,6 +32,8 @@ export function MobileBotItemPageHeader({
   onBack: () => void
   onTitlePress?: () => void
 }) {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const subtitle = [
     item ? botItemStatusName(item.status, t) : null,
@@ -40,26 +47,116 @@ export function MobileBotItemPageHeader({
     .filter((part) => part !== null)
     .join(' · ')
   const numberTitle = item ? formatBotItemNumber(item.number) : t('bots.items.view.title', 'Item')
+  const titleText = item && titleScrolledAway ? item.title : numberTitle
+  const titleA11y =
+    item && !titleScrolledAway
+      ? t('bots.items.view.numberLabel', 'Item {{number}}', { number: item.number })
+      : titleText
+
+  const leading = (
+    <AlmaGlassSurface borderRadius={20} intensity={28} style={styles.glassCircle}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('bots.panel.backTo', 'Back to {{name}}', {
+          name: t('bots.items.tab', 'Items')
+        })}
+        hitSlop={8}
+        onPress={() => {
+          triggerSelection()
+          onBack()
+        }}
+        style={({ pressed }) => [styles.circlePress, pressed && styles.pressed]}
+      >
+        <ChevronLeft size={19} color={colors.textPrimary} strokeWidth={1.65} />
+      </Pressable>
+    </AlmaGlassSurface>
+  )
+
+  const center = (
+    <AlmaGlassSurface borderRadius={22} intensity={28} style={styles.titlePill}>
+      <Pressable
+        disabled={!onTitlePress}
+        accessibilityRole={onTitlePress ? 'button' : 'header'}
+        accessibilityLabel={titleA11y}
+        onPress={onTitlePress}
+        style={({ pressed }) => [styles.titlePress, pressed && onTitlePress && styles.pressed]}
+      >
+        <Text style={styles.title} numberOfLines={1}>
+          {titleText}
+        </Text>
+        {subtitle ? (
+          <View style={styles.subRow}>
+            {item ? (
+              <MobileBotItemStatusIcon status={item.status} live={isBotItemLive(item)} />
+            ) : null}
+            <Text style={styles.subtitle} numberOfLines={1}>
+              {subtitle}
+            </Text>
+          </View>
+        ) : null}
+      </Pressable>
+    </AlmaGlassSurface>
+  )
+
   return (
-    <SheetHeader
-      title={item && titleScrolledAway ? item.title : numberTitle}
-      // "#528" alone is read as "number 528"; say what it numbers.
-      titleAccessibilityLabel={
-        item && !titleScrolledAway
-          ? t('bots.items.view.numberLabel', 'Item {{number}}', { number: item.number })
-          : undefined
-      }
-      subtitle={subtitle || undefined}
-      subtitleLeading={
-        item ? (
-          <MobileBotItemStatusIcon status={item.status} live={isBotItemLive(item)} />
-        ) : undefined
-      }
-      onTitlePress={onTitlePress}
-      onBack={{
-        label: t('bots.panel.backTo', 'Back to {{name}}', { name: t('bots.items.tab', 'Items') }),
-        onPress: onBack
-      }}
+    <NavBar
+      leading={leading}
+      center={center}
+      trailing={<View style={styles.trailingSpacer} />}
+      grouped
+      style={styles.bar}
     />
   )
 }
+
+const stylesSheet = themedStyleSheet((colors) => ({
+  bar: { backgroundColor: colors.sheetSurface },
+  glassCircle: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  circlePress: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  trailingSpacer: {
+    width: 40,
+    height: 40
+  },
+  titlePill: {
+    minWidth: 120,
+    maxWidth: 224,
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  titlePress: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 1
+  },
+  title: {
+    fontSize: 14.5,
+    lineHeight: 18,
+    fontWeight: '600',
+    color: colors.textPrimary
+  },
+  subRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5
+  },
+  subtitle: {
+    fontSize: 11.5,
+    lineHeight: 14,
+    color: colors.textMuted
+  },
+  pressed: {
+    opacity: feedback.pressedOpacity
+  }
+}))

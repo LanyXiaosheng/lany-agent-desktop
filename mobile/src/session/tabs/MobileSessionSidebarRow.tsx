@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import { Pressable, Text, View, type HostInstance } from 'react-native'
+import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native'
 import { MotionView } from '../../components/motion/css-transition'
 import { ChevronRight, X } from 'lucide-react-native'
 import { pressFeedbackStyle } from '../../components/controls/press-feedback'
@@ -62,12 +62,14 @@ export function SidebarRow({
           style={[
             sidebarRowStyles.row,
             pane && sidebarRowStyles.paneRow,
-            pressFeedbackStyle('row', pressed || current, {
+            current && sidebarRowStyles.rowCurrent,
+            pressFeedbackStyle('row', pressed, {
               fill: colors.translucentFill,
               reduceMotion
             })
           ]}
         >
+          {current ? <View style={sidebarRowStyles.currentBar} /> : null}
           {children}
           {onClose ? (
             <Pressable
@@ -82,11 +84,11 @@ export function SidebarRow({
                 onClose()
               }}
             >
-              <X size={13} color={colors.textMuted} strokeWidth={2.2} />
+              <X size={13.5} color={colors.textMuted} strokeWidth={1.7} />
             </Pressable>
           ) : opensPage ? (
             <View style={sidebarRowStyles.close}>
-              <ChevronRight size={15} color={colors.textMuted} strokeWidth={2.2} />
+              <ChevronRight size={15} color={colors.textMuted} strokeWidth={1.65} />
             </View>
           ) : null}
         </MotionView>
@@ -95,7 +97,7 @@ export function SidebarRow({
   )
 }
 
-/** The tab's mark with its agent's state on the corner, ringed in the sidebar's ground. */
+/** The tab's mark with its live/attention dot only (history done stays quiet). */
 export function SidebarRowMark({
   mark,
   state
@@ -104,7 +106,14 @@ export function SidebarRowMark({
   state: MobileSessionTabRow['dotState']
 }) {
   const sidebarRowStyles = useThemedStyles(sidebarRowStylesSheet)
-  const dot = state && state !== 'idle' ? state : undefined
+  const dot =
+    state &&
+    state !== 'idle' &&
+    state !== 'done' &&
+    state !== 'interrupted' &&
+    state !== 'unverifiable'
+      ? state
+      : undefined
   return (
     <View style={sidebarRowStyles.mark}>
       {mark}
@@ -164,47 +173,80 @@ export function SidebarRowAsk({
   )
 }
 
-/** A section's label: small and semibold so it reads as a divider, not a row; its count lighter beside it. */
-export function SidebarLabel({ title, count }: { title: string; count?: number }) {
+/** A section's label with optional right-aligned quiet action. */
+export function SidebarLabel({
+  title,
+  count,
+  action
+}: {
+  title: string
+  count?: number
+  action?: ReactNode
+}) {
   const sidebarRowStyles = useThemedStyles(sidebarRowStylesSheet)
   return (
-    <View style={sidebarRowStyles.label}>
-      <Text style={sidebarRowStyles.labelText} numberOfLines={1}>
-        {title}
-      </Text>
-      {count ? <Text style={sidebarRowStyles.labelCount}>{count}</Text> : null}
+    <View style={sidebarRowStyles.labelRow}>
+      <View style={sidebarRowStyles.labelLeft}>
+        <Text style={sidebarRowStyles.labelText} numberOfLines={1}>
+          {title}
+        </Text>
+        {count ? <Text style={sidebarRowStyles.labelCount}>{count}</Text> : null}
+      </View>
+      {action}
     </View>
   )
 }
 
-const ROW_RADIUS = radii.control
+const ROW_RADIUS = 12
 export const SIDEBAR_MARK_SIZE = 20
 
 export const sidebarRowStylesSheet = themedStyleSheet((colors, scheme) => {
-  const ground = scheme === 'dark' ? colors.bgPanel : colors.bgRaised
+  const cardBg = scheme === 'dark' ? colors.sheetGroup : colors.bgBase
   return {
+    card: {
+      backgroundColor: cardBg,
+      borderRadius: 16,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.borderSubtle,
+      overflow: 'hidden'
+    },
+    cardSeparator: {
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: colors.separator,
+      marginLeft: spacing.md + SIDEBAR_MARK_SIZE + spacing.md
+    },
     row: {
-      minHeight: 44,
+      position: 'relative',
+      minHeight: 46,
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.md,
       paddingLeft: spacing.md,
-      // 44 pt for one line, 58 with an ask under it, as the mock's rows.
-      paddingVertical: 10,
-      borderRadius: ROW_RADIUS
+      paddingRight: spacing.xs,
+      paddingVertical: 10
     },
-    // Indented under its tab's mark, so the corner arrow points into the split.
+    rowCurrent: {
+      backgroundColor: scheme === 'dark' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.045)'
+    },
+    currentBar: {
+      position: 'absolute',
+      left: 0,
+      top: 10,
+      bottom: 10,
+      width: 2.5,
+      borderTopRightRadius: 2,
+      borderBottomRightRadius: 2,
+      backgroundColor: colors.textPrimary
+    },
     paneRow: {
       minHeight: 40,
       paddingVertical: spacing.xs,
       paddingLeft: spacing.md + SIDEBAR_MARK_SIZE + spacing.md
     },
-    // 44 tall; its glyph sits 22 pt from the panel's edge, as the mock's does.
     close: {
-      width: 44,
-      height: 44,
+      width: 40,
+      height: 40,
       marginVertical: -10,
-      marginRight: -spacing.xs,
       borderRadius: radii.pill,
       alignItems: 'center',
       justifyContent: 'center'
@@ -218,46 +260,51 @@ export const sidebarRowStylesSheet = themedStyleSheet((colors, scheme) => {
     },
     markBadge: {
       position: 'absolute',
-      right: -5,
+      right: -4,
       bottom: -4,
       padding: 2,
       borderRadius: radii.pill,
-      backgroundColor: ground
+      backgroundColor: cardBg
     },
-    // Sidebar type has three steps only: 13 pt semibold labels, rowTitle rows, 13 pt secondary text.
-    // Fixed at 13 so a label always sits clearly under the rows, whatever rowTitle is.
-    label: {
+    labelRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 4,
+      paddingTop: spacing.lg,
+      paddingBottom: 7
+    },
+    labelLeft: {
       flexDirection: 'row',
       alignItems: 'baseline',
-      gap: spacing.xsm,
-      paddingLeft: spacing.md,
-      paddingTop: spacing.lg + spacing.xs,
-      paddingBottom: spacing.xs
+      gap: spacing.xsm
     },
-    labelText: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.textMuted },
-    labelCount: { fontSize: 13, lineHeight: 18, fontWeight: '400', color: colors.textMuted },
+    labelText: { fontSize: 12.5, lineHeight: 17, fontWeight: '600', color: colors.textMuted },
+    labelCount: { fontSize: 12.5, lineHeight: 17, fontWeight: '500', color: colors.textMuted },
     text: { flex: 1, minWidth: 0 },
-    // Every row title, place, tab or workspace, at one regular weight; only unread steps up.
-    title: { ...type.rowTitle, fontWeight: '400', color: colors.textPrimary },
+    title: { ...type.rowTitle, fontSize: 15, fontWeight: '400', color: colors.textPrimary },
     titleUnread: { fontWeight: '600' },
     detail: { fontSize: 13, lineHeight: 18, fontWeight: '400', color: colors.textSecondary },
-    // A secondary action in the list ("Close 2 finished tabs", "3 older"): small text on the title rail.
     quietAction: {
       minHeight: 36,
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.xs,
-      paddingLeft: spacing.md + SIDEBAR_MARK_SIZE + spacing.md,
+      paddingHorizontal: spacing.md,
       borderRadius: ROW_RADIUS
     },
     quietActionText: {
-      fontSize: 13,
-      lineHeight: 18,
+      fontSize: 12.5,
+      lineHeight: 17,
       fontWeight: '500',
       color: colors.textSecondary
     },
-    // Trailing meta such as "2m", on the row's right edge.
-    trailingMeta: { ...type.meta, fontSize: 13, color: colors.textMuted },
+    trailingMeta: {
+      ...type.meta,
+      fontSize: 12.5,
+      color: colors.textMuted,
+      fontVariant: ['tabular-nums']
+    },
     ask: { fontWeight: '600', color: colors.agentQuestionText },
     failed: { fontWeight: '600', color: colors.statusRed }
   }

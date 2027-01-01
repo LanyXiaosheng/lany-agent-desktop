@@ -22,6 +22,7 @@ import { useResponsiveLayout } from '../../layout/responsive-layout'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { AlmaRoutinesEmptyCard } from '../alma/AlmaRoutinesPane'
 import { useHostClient } from '../../transport/connection/host-client-hooks'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import type { HostCatalogEntry, HostProfile } from '../../host-catalog/host-profile'
@@ -49,6 +50,7 @@ export function MobileHomeAutomationsTab(props: {
   hostStates: Record<string, ConnectionState>
   bottomInset: number
   onOpenAutomations: (hostId: string) => void
+  onCreateAutomation?: () => void
   /** Reports the desktop the tab is showing, so the floating + can create on it. */
   onHostChange: (hostId: string | null) => void
   hideHeader?: boolean
@@ -113,6 +115,8 @@ export function MobileHomeAutomationsTab(props: {
               host={host}
               state={props.hostStates[host.id]}
               onOpen={openAutomations}
+              onCreate={props.onCreateAutomation}
+              almaCardEmpty={props.hideHeader === true}
             />
           ) : (
             <AutomationsEmpty
@@ -121,6 +125,7 @@ export function MobileHomeAutomationsTab(props: {
                 'home.automationsTab.pairComputer',
                 'Pair a computer to view and run automations.'
               )}
+              card={props.hideHeader === true}
             />
           )}
         </View>
@@ -135,6 +140,8 @@ function HostAutomations(props: {
   host: HostProfile
   state: ConnectionState | undefined
   onOpen: () => void
+  onCreate?: () => void
+  almaCardEmpty?: boolean
 }) {
   const list = useThemedStyles(homeListStylesSheet)
   const t = useMobileTranslation()
@@ -189,7 +196,16 @@ function HostAutomations(props: {
   }
   if (catalog.rows.length === 0) {
     return (
-      <AutomationsEmpty title={automationsEmptyTitle(t)} message={automationsEmptyMessage(t)} />
+      <AutomationsEmpty
+        title={
+          props.almaCardEmpty
+            ? t('alma.routines.emptyTitle', '还没有例行任务')
+            : automationsEmptyTitle(t)
+        }
+        message={automationsEmptyMessage(t)}
+        card={props.almaCardEmpty}
+        onCreate={props.onCreate}
+      />
     )
   }
   const runs = history.runs.slice(0, RECENT_RUN_LIMIT)
@@ -306,7 +322,21 @@ function useOptimisticEnabled(catalog: AutomationCatalog) {
   }
 }
 
-function AutomationsEmpty(props: { title: string; message: string }) {
+function AutomationsEmpty(props: {
+  title: string
+  message: string
+  card?: boolean
+  onCreate?: () => void
+}) {
+  if (props.card) {
+    return (
+      <AlmaRoutinesEmptyCard
+        title={props.title}
+        message={props.message}
+        onCreate={props.onCreate}
+      />
+    )
+  }
   return <MobileStateView icon={CalendarClock} title={props.title} message={props.message} />
 }
 

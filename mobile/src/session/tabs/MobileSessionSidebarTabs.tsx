@@ -11,7 +11,6 @@ import { CONTENT_RESIZE_MS } from '../../components/motion/sheet-motion-values'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { agentStateLabel } from '../../worktree/agent-lineage/agent-row-display'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
-import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import {
@@ -252,7 +251,13 @@ export const MobileSessionSidebarTabs = memo(function MobileSessionSidebarTabs({
     ]
   }
   const renderEntries = (list: readonly Entry[]) =>
-    list.flatMap((entry) => (entry.kind === 'tab' ? renderTab(entry.tab) : renderSplit(entry)))
+    list.flatMap((entry, idx) => {
+      const rendered = entry.kind === 'tab' ? renderTab(entry.tab) : renderSplit(entry)
+      if (idx === 0 || rendered.length === 0) {
+        return rendered
+      }
+      return [<View key={`sep:${entry.key}`} style={rowStyles.cardSeparator} />, ...rendered]
+    })
 
   // Older tabs fold under the section's last row.
   const olderFold = (older: readonly Entry[]) => (
@@ -277,46 +282,46 @@ export const MobileSessionSidebarTabs = memo(function MobileSessionSidebarTabs({
     </View>
   )
 
+  const clearFinishedAction =
+    finished.length > 1 ? (
+      <Pressable
+        accessibilityRole="button"
+        hitSlop={8}
+        onPress={() =>
+          onStopTabs({ tabs: finished.map((row) => row.tab), title: '', kind: 'finished' })
+        }
+        style={({ pressed }) => pressed && styles.actionPressed}
+      >
+        <Text style={rowStyles.quietActionText}>
+          {t('alma.sidebar.clearFinished', '清理已完成 ({{count}})', { count: finished.length })}
+        </Text>
+      </Pressable>
+    ) : null
+
   return (
     <>
-      {sections.map((section) => (
+      {sections.map((section, sectionIndex) => (
         <Fragment key={section.group}>
-          {/* One group needs no name: its rows sit a section's gap under the places. */}
-          {sections.length > 1 ? (
-            <SidebarLabel
-              title={sectionTitles[section.group]}
-              count={section.entries.length + section.older.length}
-            />
-          ) : (
-            <View style={styles.loneGroup} />
-          )}
-          {renderEntries(section.entries)}
-          {section.older.length > 0 ? olderFold(section.older) : null}
+          <SidebarLabel
+            title={
+              sections.length > 1
+                ? sectionTitles[section.group]
+                : t('alma.sidebar.tabsHeading', '标签页')
+            }
+            count={section.entries.length + section.older.length}
+            action={sectionIndex === 0 ? clearFinishedAction : undefined}
+          />
+          <View style={rowStyles.card}>
+            {renderEntries(section.entries)}
+            {section.older.length > 0 ? (
+              <>
+                {section.entries.length > 0 ? <View style={rowStyles.cardSeparator} /> : null}
+                {olderFold(section.older)}
+              </>
+            ) : null}
+          </View>
         </Fragment>
       ))}
-      {finished.length > 1 ? (
-        // Quiet, not red: one tap closes only done agents already read, and it asks first.
-        <Pressable
-          accessibilityRole="button"
-          onPress={() =>
-            onStopTabs({ tabs: finished.map((row) => row.tab), title: '', kind: 'finished' })
-          }
-        >
-          {({ pressed }) => (
-            <MotionView style={[rowStyles.quietAction, styles.finishedRow, rowPress(pressed)]}>
-              <Text style={rowStyles.quietActionText}>
-                {finished.length === 1
-                  ? t('session.tabsSheet.closeFinished_one', 'Close {{count}} finished tab', {
-                      count: finished.length
-                    })
-                  : t('session.tabsSheet.closeFinished_other', 'Close {{count}} finished tabs', {
-                      count: finished.length
-                    })}
-              </Text>
-            </MotionView>
-          )}
-        </Pressable>
-      ) : null}
     </>
   )
 })
@@ -350,6 +355,5 @@ function FoldOutRow({ children }: { children: ReactNode }) {
 }
 
 const stylesSheet = themedStyleSheet(() => ({
-  loneGroup: { height: spacing.lg },
-  finishedRow: { marginTop: spacing.xs }
+  actionPressed: { opacity: 0.6 }
 }))

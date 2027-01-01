@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { Text } from 'react-native'
+import { Fragment, useMemo } from 'react'
+import { Text, View } from 'react-native'
 import { FolderGit2 } from 'lucide-react-native'
 import { NavBarBadge } from '../../components/nav-bar/NavBarButton'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -67,96 +67,97 @@ export function MobileSessionOtherWorkspaces({
   return (
     <>
       <SidebarLabel title={t('session.sidebar.otherWorkspaces', 'Other workspaces')} />
-      {rows.map((row) => (
-        <SidebarRow
-          key={row.worktreeId}
-          accessibilityLabel={[row.name, row.stateWord, row.ask].filter(Boolean).join(', ')}
-          opensPage
-          onPress={() => {
-            if (holdSessionLeave()) {
-              return
-            }
-            // Its Back claim would otherwise outlive this session going under the pushed one.
-            if (!sidebar.docked) {
-              sidebar.close()
-            }
-            // A workspace already under this one is gone back to, as the shell does, so it is never mounted twice.
-            const host = hostStackOf(navigation)
-            const here = host.stack[host.current]
-            const hostKey = here && stringParams(here).hostId
-            const below =
-              hostKey === undefined
-                ? -1
-                : host.stack.findLastIndex(
-                    (entry, index) =>
-                      index < host.current &&
-                      entry.name === HOST_SESSION_ROUTE &&
-                      showsSession(entry, {
-                        hostId: hostKey,
-                        worktreeId: row.worktreeId,
-                        executionHost: undefined
-                      })
-                  )
-            const entry = host.stack[below]
-            if (entry?.key && here?.key && host.key) {
-              if (row.paneKey) {
-                navigation.dispatch({
-                  type: 'SET_PARAMS',
-                  target: host.key,
-                  source: entry.key,
-                  payload: {
-                    params: {
-                      paneKey: row.paneKey,
-                      botItem: '',
-                      [SESSION_PANE_INTENT_PARAM]: nextPaneIntent()
-                    }
+      <View style={rowStyles.card}>
+        {rows.map((row, idx) => (
+          <Fragment key={row.worktreeId}>
+            {idx > 0 ? <View style={rowStyles.cardSeparator} /> : null}
+            <SidebarRow
+              accessibilityLabel={[row.name, row.stateWord, row.ask].filter(Boolean).join(', ')}
+              opensPage
+              onPress={() => {
+                if (holdSessionLeave()) {
+                  return
+                }
+                if (!sidebar.docked) {
+                  sidebar.close()
+                }
+                const host = hostStackOf(navigation)
+                const here = host.stack[host.current]
+                const hostKey = here && stringParams(here).hostId
+                const below =
+                  hostKey === undefined
+                    ? -1
+                    : host.stack.findLastIndex(
+                        (entry, index) =>
+                          index < host.current &&
+                          entry.name === HOST_SESSION_ROUTE &&
+                          showsSession(entry, {
+                            hostId: hostKey,
+                            worktreeId: row.worktreeId,
+                            executionHost: undefined
+                          })
+                      )
+                const entry = host.stack[below]
+                if (entry?.key && here?.key && host.key) {
+                  if (row.paneKey) {
+                    navigation.dispatch({
+                      type: 'SET_PARAMS',
+                      target: host.key,
+                      source: entry.key,
+                      payload: {
+                        params: {
+                          paneKey: row.paneKey,
+                          botItem: '',
+                          [SESSION_PANE_INTENT_PARAM]: nextPaneIntent()
+                        }
+                      }
+                    })
                   }
-                })
-              }
-              navigation.dispatch({
-                type: 'POP',
-                payload: { count: host.current - below },
-                target: host.key,
-                source: here.key
-              })
-              return
-            }
-            const pane = row.paneKey ? `&paneKey=${encodeURIComponent(row.paneKey)}` : ''
-            // Pushed so Back returns here.
-            router.push(
-              `/h/${encodeURIComponent(hostId)}/session/${encodeURIComponent(row.worktreeId)}?name=${encodeURIComponent(row.name)}${pane}&${BRIDGE_OPEN_INTENT_ROUTE_PARAM}=1`
-            )
-          }}
-        >
-          <SidebarRowMark
-            state={undefined}
-            mark={
-              <FolderGit2
-                size={SIDEBAR_MARK_SIZE - 2}
-                color={colors.textSecondary}
-                strokeWidth={2}
+                  navigation.dispatch({
+                    type: 'POP',
+                    payload: { count: host.current - below },
+                    target: host.key,
+                    source: here.key
+                  })
+                  return
+                }
+                const pane = row.paneKey ? `&paneKey=${encodeURIComponent(row.paneKey)}` : ''
+                router.push(
+                  `/h/${encodeURIComponent(hostId)}/session/${encodeURIComponent(row.worktreeId)}?name=${encodeURIComponent(row.name)}${pane}&${BRIDGE_OPEN_INTENT_ROUTE_PARAM}=1`
+                )
+              }}
+            >
+              <SidebarRowMark
+                state={undefined}
+                mark={
+                  <FolderGit2
+                    size={SIDEBAR_MARK_SIZE - 2}
+                    color={colors.textSecondary}
+                    strokeWidth={1.65}
+                  />
+                }
               />
-            }
-          />
-          <SidebarRowText title={row.name} unread={row.needsYou > 0}>
-            {row.needsYou > 0 ? (
-              <SidebarRowAsk
-                row={{ stateWord: row.stateWord, content: row.ask, dotState: undefined }}
-              />
-            ) : null}
-          </SidebarRowText>
-          {row.needsYou > 0 ? (
-            <NavBarBadge
-              count={row.needsYou}
-              color={colors.agentQuestion}
-              ringColor="transparent"
-              style={styles.badge}
-            />
-          ) : row.activityAt !== null ? (
-            <Text style={rowStyles.trailingMeta}>{formatTimeAgo(row.activityAt, now, t)}</Text>
-          ) : null}
-        </SidebarRow>
-      ))}
+              <SidebarRowText title={row.name} unread={row.needsYou > 0}>
+                {row.needsYou > 0 ? (
+                  <SidebarRowAsk
+                    row={{ stateWord: row.stateWord, content: row.ask, dotState: undefined }}
+                  />
+                ) : null}
+              </SidebarRowText>
+              {row.needsYou > 0 ? (
+                <NavBarBadge
+                  count={row.needsYou}
+                  color={colors.agentQuestion}
+                  ringColor="transparent"
+                  style={styles.badge}
+                />
+              ) : row.activityAt !== null ? (
+                <Text style={rowStyles.trailingMeta}>{formatTimeAgo(row.activityAt, now, t)}</Text>
+              ) : null}
+            </SidebarRow>
+          </Fragment>
+        ))}
+      </View>
     </>
   )
 }

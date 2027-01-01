@@ -7,7 +7,9 @@ import {
   type ReactNode
 } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
+import { MobileEdgeFade } from '../../../components/list/MobileEdgeFade'
 import { spacing } from '../../../theme/mobile-theme'
+import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { AlmaSessionWorkspaceContext } from '../../alma-session-workspace-context'
 import { MobileNativeChatInputLockStatus } from '../composer/field/MobileNativeChatInputLockStatus'
 import { MobileNativeChatPromptCard } from '../input/prompts/MobileNativeChatPromptCard'
@@ -88,25 +90,29 @@ export function AlmaFloatingLowerOverlay({
   promptCardProps: ComponentProps<typeof MobileNativeChatPromptCard>
   composer: ReactNode
 }) {
+  const colors = useMobileColors()
   return (
-    <View
-      pointerEvents="box-none"
-      style={[style, { bottom: bottomPad }]}
-      onLayout={(event) => onLayoutHeight(event.nativeEvent.layout.height)}
-    >
-      <MobileNativeChatLowerRegion scopeKey={scopeKey} composerPresent={composerPresent}>
-        <AlmaChatFloatingStatusStrip {...statusStrip} />
-        <MobileNativeChatPromptStrip prompt={promptStrip} />
-        <MobileNativeChatInputLockStatus {...lockStatus} />
-        <MobileNativeChatSendErrorBanner {...sendError} />
-        <MobileNativeChatQueueAbovePromptContext value={promptShown}>
-          {trayContent}
-          <MobileNativeChatOfflineQueue {...offlineQueue} />
-        </MobileNativeChatQueueAbovePromptContext>
-        {workerApprovalCard}
-        <MobileNativeChatPromptCard key={promptCardKey} {...promptCardProps} />
-        {composer}
-      </MobileNativeChatLowerRegion>
-    </View>
+    <>
+      <MobileEdgeFade edge="bottom" size={Math.max(44, bottomPad + 32)} color={colors.chatCanvas} />
+      <View
+        pointerEvents="box-none"
+        style={[style, { bottom: bottomPad }]}
+        onLayout={(event) => onLayoutHeight(event.nativeEvent.layout.height)}
+      >
+        <MobileNativeChatLowerRegion scopeKey={scopeKey} composerPresent={composerPresent}>
+          <AlmaChatFloatingStatusStrip {...statusStrip} />
+          <MobileNativeChatPromptStrip prompt={promptStrip} />
+          <MobileNativeChatInputLockStatus {...lockStatus} />
+          <MobileNativeChatSendErrorBanner {...sendError} />
+          <MobileNativeChatQueueAbovePromptContext value={promptShown}>
+            {trayContent}
+            <MobileNativeChatOfflineQueue {...offlineQueue} />
+          </MobileNativeChatQueueAbovePromptContext>
+          {workerApprovalCard}
+          <MobileNativeChatPromptCard key={promptCardKey} {...promptCardProps} />
+          {composer}
+        </MobileNativeChatLowerRegion>
+      </View>
+    </>
   )
 }

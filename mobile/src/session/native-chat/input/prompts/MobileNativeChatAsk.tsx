@@ -323,6 +323,8 @@ export function MobileNativeChatAsk({
         ref={scrollRef}
         onLayout={onViewportLayout}
         style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="always"
       >
         <MobileNativeChatPromptCardTitle

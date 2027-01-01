@@ -1,12 +1,8 @@
 import { useSyncExternalStore } from 'react'
+import type { BotSidebarFolder } from '../../../../shared/bots/bot-sidebar-view'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 
-export type BotSidebarFolder = {
-  id: string
-  name: string
-  collapsed: boolean
-  entryIds: string[]
-}
+export type { BotSidebarFolder }
 
 export type BotFolderDialogRequest = {
   /** Optional Bot or Group entry id to place into the newly created folder automatically. */

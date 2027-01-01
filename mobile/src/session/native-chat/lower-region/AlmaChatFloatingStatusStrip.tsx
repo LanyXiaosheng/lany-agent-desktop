@@ -180,8 +180,8 @@ export function AlmaChatFloatingStatusStrip({
 const stylesSheet = themedStyleSheet((colors) => ({
   stack: {
     paddingHorizontal: spacing.lg,
-    gap: 8,
-    marginBottom: 4
+    gap: 6,
+    marginBottom: 2
   },
   pillSurface: {
     width: '100%'
@@ -190,9 +190,9 @@ const stylesSheet = themedStyleSheet((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    minHeight: 40,
+    minHeight: 38,
     paddingHorizontal: 14,
-    paddingVertical: 9
+    paddingVertical: 8
   },
   dots: {
     flexDirection: 'row',

@@ -20,55 +20,62 @@ export const mobileNativeChatAskStylesSheet = themedStyleSheet((colors) => ({
     minHeight: 0,
     marginHorizontal: spacing.lg,
     marginBottom: spacing.xsm,
-    backgroundColor: colors.composerSurface,
-    borderRadius: radii.floating,
+    backgroundColor: colors.bgBase,
+    borderRadius: 22,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.floatingCardBorder,
+    borderColor: colors.borderSubtle,
     overflow: 'hidden'
   },
   tabs: {
     flexGrow: 0,
-    paddingTop: spacing.sm,
+    paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.separator
   },
   tabsContent: {
-    paddingHorizontal: ASK_CARD_PADDING,
-    gap: spacing.xs,
+    paddingHorizontal: 14,
+    gap: 6,
     alignItems: 'center'
   },
   tab: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    minHeight: 36,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent'
+    gap: 5,
+    minHeight: 30,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: radii.pill,
+    backgroundColor: 'transparent'
   },
   tabActive: {
-    borderBottomColor: colors.textPrimary
+    backgroundColor: colors.bgRaised
   },
   tabText: {
-    ...type.buttonCompact,
-    color: colors.textSecondary
+    fontSize: 13,
+    lineHeight: 17,
+    fontWeight: '500',
+    color: colors.textMuted
   },
   tabTextActive: {
+    fontWeight: '600',
     color: colors.textPrimary
   },
   scroll: {
-    paddingHorizontal: ASK_CARD_PADDING,
-    paddingTop: ASK_CARD_PADDING
+    flexShrink: 1
+  },
+  scrollContent: {
+    paddingHorizontal: 14,
+    paddingTop: 14,
+    paddingBottom: 2
   },
   // A glyph and the question, the glyph over the rows' radios and the text on their text edge.
   titleRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: spacing.md,
-    minHeight: 32,
-    paddingHorizontal: LIST_ROW_PADDING,
-    paddingVertical: spacing.xsm
+    gap: 10,
+    minHeight: 28,
+    paddingHorizontal: 2,
+    paddingVertical: 2
   },
   titleRowFlush: {
     minHeight: 24,
@@ -106,19 +113,21 @@ export const mobileNativeChatAskStylesSheet = themedStyleSheet((colors) => ({
     paddingRight: LIST_ROW_PADDING
   },
   group: {
-    marginTop: spacing.sm,
-    borderRadius: radii.surface,
-    // The mock's group colour in both schemes: sheetGroup is white in light, the card's own colour.
+    marginTop: 12,
+    width: '100%',
+    borderRadius: 16,
     backgroundColor: colors.bgRaised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
     overflow: 'hidden'
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: 12,
     minHeight: 48,
-    paddingHorizontal: LIST_ROW_PADDING,
-    paddingVertical: spacing.sm
+    paddingHorizontal: 14,
+    paddingVertical: 11
   },
   rowTwoLine: { minHeight: 60 },
   rowBody: { flex: 1, minWidth: 0, gap: spacing.xxs },
@@ -148,12 +157,10 @@ export const mobileNativeChatAskStylesSheet = themedStyleSheet((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: FOOTER_HEIGHT + ASK_CARD_PADDING,
-    marginTop: spacing.md,
-    // Not now sits on the glyph and radio column.
-    paddingLeft: ASK_CARD_PADDING + LIST_ROW_PADDING,
-    paddingRight: ASK_CARD_PADDING,
-    paddingBottom: ASK_CARD_PADDING,
+    minHeight: FOOTER_HEIGHT + 14,
+    marginTop: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
     gap: spacing.sm
   },
   // 44×44 minimum touch target, centred vertically in the 36 pt bar.

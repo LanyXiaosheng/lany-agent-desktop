@@ -1,4 +1,4 @@
-import { useMemo, type ComponentType } from 'react'
+import { Fragment, useMemo, type ComponentType } from 'react'
 import { Text, View } from 'react-native'
 import { Folder, GitBranch, ListChecks } from 'lucide-react-native'
 import { NavBarBadge } from '../../components/nav-bar/NavBarButton'
@@ -11,7 +11,7 @@ import { prStateColor } from '../../worktree/row-presentation/WorktreeMetaGlyphs
 import { UNCACHED_LINKED_PR_STATE } from '../../../../src/shared/worktree/catalog/runtime-worktree-contracts'
 import type { ActivePanel } from '../session-panel-host'
 import type { MobileSessionController } from '../use-mobile-session-controller'
-import { SIDEBAR_MARK_SIZE, SidebarRow } from './MobileSessionSidebarRow'
+import { SIDEBAR_MARK_SIZE, SidebarRow, sidebarRowStylesSheet } from './MobileSessionSidebarRow'
 import { useCachedHostWorktrees } from './use-cached-host-worktrees'
 import type { MobileSessionSidebar } from './use-mobile-session-sidebar'
 
@@ -38,6 +38,7 @@ export function MobileSessionSidebarPlaces({
 }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
+  const rowStyles = useThemedStyles(sidebarRowStylesSheet)
   const t = useMobileTranslation()
   const {
     hostId,
@@ -113,38 +114,44 @@ export function MobileSessionSidebarPlaces({
   }
   return (
     <View style={styles.places}>
-      {places.map((item) => (
-        <SidebarRow
-          key={item.key}
-          accessibilityLabel={
-            item.badge
-              ? t('session.header.itemsNeedYou', 'Items, {{count}} need you', { count: item.badge })
-              : item.label
-          }
-          current={item.current}
-          opensPage={item.opensPage}
-          onPress={item.onPress}
-        >
-          <View style={styles.icon}>
-            <item.icon
-              size={SIDEBAR_MARK_SIZE}
-              color={item.color ?? colors.textPrimary}
-              strokeWidth={1.75}
-            />
-          </View>
-          <Text style={styles.label} numberOfLines={1}>
-            {item.label}
-          </Text>
-          {item.badge ? (
-            <NavBarBadge
-              count={item.badge}
-              color={colors.agentQuestion}
-              ringColor="transparent"
-              style={styles.badge}
-            />
-          ) : null}
-        </SidebarRow>
-      ))}
+      <View style={rowStyles.card}>
+        {places.map((item, idx) => (
+          <Fragment key={item.key}>
+            {idx > 0 ? <View style={rowStyles.cardSeparator} /> : null}
+            <SidebarRow
+              accessibilityLabel={
+                item.badge
+                  ? t('session.header.itemsNeedYou', 'Items, {{count}} need you', {
+                      count: item.badge
+                    })
+                  : item.label
+              }
+              current={item.current}
+              opensPage={item.opensPage}
+              onPress={item.onPress}
+            >
+              <View style={styles.icon}>
+                <item.icon
+                  size={SIDEBAR_MARK_SIZE - 1}
+                  color={item.color ?? colors.textPrimary}
+                  strokeWidth={1.65}
+                />
+              </View>
+              <Text style={styles.label} numberOfLines={1}>
+                {item.label}
+              </Text>
+              {item.badge ? (
+                <NavBarBadge
+                  count={item.badge}
+                  color={colors.agentQuestion}
+                  ringColor="transparent"
+                  style={styles.badge}
+                />
+              ) : null}
+            </SidebarRow>
+          </Fragment>
+        ))}
+      </View>
     </View>
   )
 }

@@ -8,6 +8,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent
 } from 'react-native'
+import { useSharedValue, withSpring } from 'react-native-reanimated'
 import { agentStatusGroup } from '../../agents/agent-list-rows'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import { MobileBotAvatar } from '../../bots/MobileBotAvatar'
@@ -26,6 +27,7 @@ import type { HomeBotRow } from '../bots/home-bot-rows'
 import { MobileHomeActivityTab } from '../tabs/MobileHomeActivityTab'
 import type { MobileHomeData } from '../use-mobile-home-data'
 import { filterMobileHomeDataByHost } from './alma-active-host-store'
+import { collectHomeBotFolders } from './alma-bot-folders'
 import { AlmaPersonalBotChat } from './AlmaPersonalBotChat'
 import { AlmaPersonalMorePopover } from './AlmaPersonalMorePopover'
 import { AlmaRoutinesPane } from './AlmaRoutinesPane'
@@ -81,6 +83,7 @@ export function AlmaPersonalHome({
   const pageWidth = Math.max(320, Math.round(width))
   const pagerRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const settledIndexRef = useRef(MODE_ORDER.indexOf(mode))
+  const swipeProgress = useSharedValue(Math.max(0, MODE_ORDER.indexOf(mode)))
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const [tasksSheetOpen, setTasksSheetOpen] = useState(false)
   const [automationsHostId, setAutomationsHostId] = useState<string | null>(null)
@@ -116,6 +119,7 @@ export function AlmaPersonalHome({
 
   const handleOpenFullBot = useCallback((row: AlmaBotRow) => onOpenBot(row), [onOpenBot])
 
+  const botFolders = useMemo(() => collectHomeBotFolders(data.bots), [data.bots])
   const groupRows = useMemo(
     () =>
       data.bots.rows.filter(
@@ -128,20 +132,30 @@ export function AlmaPersonalHome({
     const idx = MODE_ORDER.indexOf(mode)
     if (idx !== -1 && idx !== settledIndexRef.current) {
       settledIndexRef.current = idx
+      swipeProgress.value = withSpring(idx, { damping: 18, stiffness: 280, mass: 0.78 })
       pagerRef.current?.scrollTo({ x: idx * pageWidth, animated: true })
     }
-  }, [mode, pageWidth])
+  }, [mode, pageWidth, swipeProgress])
 
   const handleSegmentSelect = useCallback(
     (next: AlmaPersonalMode) => {
       const idx = MODE_ORDER.indexOf(next)
       if (idx !== -1) {
         settledIndexRef.current = idx
+        swipeProgress.value = withSpring(idx, { damping: 18, stiffness: 280, mass: 0.78 })
         pagerRef.current?.scrollTo({ x: idx * pageWidth, animated: true })
       }
       onModeChange(next)
     },
-    [onModeChange, pageWidth]
+    [onModeChange, pageWidth, swipeProgress]
+  )
+
+  const handlePagerScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const next = event.nativeEvent.contentOffset.x / pageWidth
+      swipeProgress.value = Math.max(0, Math.min(MODE_ORDER.length - 1, next))
+    },
+    [pageWidth, swipeProgress]
   )
 
   const handleMomentumEnd = useCallback(
@@ -149,13 +163,14 @@ export function AlmaPersonalHome({
       const idx = Math.round(event.nativeEvent.contentOffset.x / pageWidth)
       const clamped = Math.max(0, Math.min(MODE_ORDER.length - 1, idx))
       settledIndexRef.current = clamped
+      swipeProgress.value = withSpring(clamped, { damping: 20, stiffness: 300, mass: 0.75 })
       const next = MODE_ORDER[clamped]
       if (next && next !== mode) {
         triggerSelection()
         onModeChange(next)
       }
     },
-    [mode, onModeChange, pageWidth]
+    [mode, onModeChange, pageWidth, swipeProgress]
   )
 
   const effectiveHostId =
@@ -217,6 +232,7 @@ export function AlmaPersonalHome({
           <AlmaUnifiedSegmentControl
             options={segments}
             value={mode}
+            scrollProgress={swipeProgress}
             onChange={handleSegmentSelect}
           />
         </View>
@@ -231,6 +247,8 @@ export function AlmaPersonalHome({
         bounces={false}
         showsHorizontalScrollIndicator={false}
         keyboardDismissMode="on-drag"
+        scrollEventThrottle={16}
+        onScroll={handlePagerScroll}
         onScrollBeginDrag={() => {
           if (!swipePrimed) {
             setSwipePrimed(true)
@@ -291,6 +309,7 @@ export function AlmaPersonalHome({
         visible={switcherOpen}
         primaryBot={primaryBot}
         botRows={botRows}
+        botFolders={botFolders}
         groupRows={groupRows}
         onSelectBot={(row) => {
           onSelectBot(row)

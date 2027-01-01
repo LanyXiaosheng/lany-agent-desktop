@@ -18,15 +18,27 @@ import { useKeyboardOcclusion } from '../../platform/keyboard/keyboard-occlusion
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { feedback, radii, spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { useMobileColorScheme, useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { BOTTOM_DRAWER_EASING } from '../bottom-drawer/bottom-drawer-constants'
 import { MobileSearchField } from '../controls/MobileSearchField'
 import { useMobileDictationClearance } from '../../dictation/mobile-dictation-host-context'
 import { MENU_SHADOW } from '../../ui/theme/ui-theme'
 
-const FADE_TOP_HEIGHT = 36
+const FADE_TOP_HEIGHT = 24
 const BUTTON_SIZE = 44
 const LEADING_SLIDE_MS = 220
+
+const WEB_GLASS_LIGHT = {
+  backdropFilter: 'blur(16px) saturate(1.85)',
+  WebkitBackdropFilter: 'blur(16px) saturate(1.85)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 20px rgba(15, 23, 42, 0.055)'
+} as unknown as ViewStyle
+
+const WEB_GLASS_DARK = {
+  backdropFilter: 'blur(16px) saturate(1.7)',
+  WebkitBackdropFilter: 'blur(16px) saturate(1.7)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 20px rgba(0, 0, 0, 0.28)'
+} as unknown as ViewStyle
 
 function transparentColor(color: string): string {
   if (color.startsWith('#')) {
@@ -109,6 +121,7 @@ export function BottomSearchBar({
 }: BottomSearchBarProps) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
+  const isDark = useMobileColorScheme() === 'dark'
   const t = useMobileTranslation()
   const rawKeyboardHeight = useKeyboardOcclusion()
   const keyboardHeight = hidden ? 0 : rawKeyboardHeight
@@ -147,9 +160,9 @@ export function BottomSearchBar({
       style={[
         styles.bar,
         inSheet
-          ? styles.barInSheet
+          ? [styles.barInSheet, { paddingBottom: keyboardUp ? 10 : Math.max(bottomInset, 14) }]
           : keyboardUp
-            ? { bottom: keyboardHeight, paddingBottom: spacing.sm }
+            ? { bottom: keyboardHeight + 8, paddingBottom: spacing.xs }
             : { paddingBottom: Math.max(bottomInset, spacing.lg) }
       ]}
       onLayout={(event) => {
@@ -159,7 +172,7 @@ export function BottomSearchBar({
         }
       }}
     >
-      {/* Solid fill starts at FADE_TOP_HEIGHT; web uses CSS gradient to avoid WebView SVG url(#id) collisions. */}
+      {/* Subtle 24dp bottom feather so scrolled list rows glide smoothly beneath the frosted search pill. */}
       {Platform.OS === 'web' ? (
         <View
           pointerEvents="none"
@@ -212,7 +225,11 @@ export function BottomSearchBar({
             showClear={false}
             editable={editable}
             accessibilityLabel={accessibilityLabel}
-            style={[styles.field, prominent && styles.prominent]}
+            style={[
+              styles.field,
+              Platform.OS === 'web' && (isDark ? WEB_GLASS_DARK : WEB_GLASS_LIGHT),
+              prominent && styles.prominent
+            ]}
           />
         </View>
         {searching ? (
@@ -323,7 +340,7 @@ const stylesSheet = themedStyleSheet((colors, scheme) => ({
     flex: 1,
     marginTop: -1
   },
-  barInSheet: { paddingHorizontal: 0, paddingBottom: 0 },
+  barInSheet: { paddingHorizontal: spacing.xs },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -337,33 +354,23 @@ const stylesSheet = themedStyleSheet((colors, scheme) => ({
     flex: 1,
     minWidth: 0
   },
-  // Unified pure floating frosted glass capsule matching top chrome & floating chat composer.
+  // Unified floating frosted glass capsule with hairline rim (zero Android elevation halo).
   field: {
-    minHeight: 46,
+    minHeight: 44,
     borderRadius: radii.pill,
-    backgroundColor: colors.glassSurfaceStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2
+    backgroundColor: scheme === 'dark' ? 'rgba(24, 28, 38, 0.78)' : 'rgba(255, 255, 255, 0.78)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassBorder
   },
   button: {
-    width: 46,
-    height: 46,
+    width: 44,
+    height: 44,
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.glassSurfaceStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2
+    backgroundColor: scheme === 'dark' ? 'rgba(24, 28, 38, 0.78)' : 'rgba(255, 255, 255, 0.78)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.glassBorder
   },
   // Keep light/dark floating glass rim harmonious without dropping into a dark/flat box.
   prominent:

@@ -3,8 +3,8 @@
 // Closed open; Planned, Snoozed and Stale folded; a group with no rows not shown), five rows then Show N more. Long-press opens a row's actions;
 // Select there starts multi-select, where taps check rows and a floating bar moves them all at once.
 import { useMemo, useState, type ReactNode } from 'react'
-import { Text, View } from 'react-native'
-import { Inbox } from 'lucide-react-native'
+import { Pressable, Text, View } from 'react-native'
+import { ChevronRight, Inbox } from 'lucide-react-native'
 import {
   BOT_ITEM_GROUP_IDS,
   BOT_ITEM_GROUP_ROWS,
@@ -33,8 +33,9 @@ import {
   LIST_LEADING_INSET
 } from '../../components/list/ListGroup'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { feedback, radii, spacing, typography } from '../../theme/mobile-theme'
-import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { mobileBotItemsTabStylesSheet as stylesSheet } from './mobile-bot-items-tab-styles'
 import { MobileBotTextButton } from '../MobileBotTextButton'
 import { MobileBotSettingsOffline } from '../MobileBotSettingsOffline'
 import type { PhoneBot } from '../host-bots-operations'
@@ -328,6 +329,7 @@ export function ItemGroup({
   onCancelAll: (() => void) | null
 }) {
   const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const [folded, setFolded] = useState(BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT.has(id))
   const [shown, setShown] = useState(BOT_ITEM_GROUP_ROWS)
@@ -352,6 +354,32 @@ export function ItemGroup({
     }
     setShown(next.shown)
   }
+  if (folded) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${botItemGroupName(id, t)} ${total}`}
+        accessibilityState={{ expanded: false }}
+        onPress={() => setFolded(false)}
+        style={({ pressed }) => [styles.foldedCard, pressed && styles.dimmed]}
+      >
+        <Text style={styles.foldedTitle}>{botItemGroupName(id, t)}</Text>
+        <View style={styles.foldedCountPill}>
+          <Text style={styles.foldedCountText}>{total}</Text>
+        </View>
+        <View style={styles.foldedSpacer} />
+        {fresh.length > 0 ? (
+          <View style={styles.fresh}>
+            <View style={styles.unseen} />
+            <Text style={styles.freshText}>
+              {t('bots.items.group.new', '{{count}} new', { count: fresh.length })}
+            </Text>
+          </View>
+        ) : null}
+        <ChevronRight size={15} color={colors.textMuted} strokeWidth={1.65} />
+      </Pressable>
+    )
+  }
   return (
     <View>
       <SectionHeader
@@ -369,48 +397,23 @@ export function ItemGroup({
             />
           ) : undefined
         }
-        trailing={
-          fresh.length > 0 && folded ? (
-            <View style={styles.fresh}>
-              <View style={styles.unseen} />
-              <Text style={styles.freshText}>
-                {t('bots.items.group.new', '{{count}} new', { count: fresh.length })}
-              </Text>
-            </View>
-          ) : undefined
-        }
       />
-      {folded ? null : (
-        <ListGroup separatorInset={LIST_LEADING_INSET}>
-          {[
-            ...items.slice(0, listed).map(renderItem),
-            ...(more > 0
-              ? [
-                  <ListRow
-                    key="more"
-                    title={t('bots.items.group.showMore', 'Show {{count}} more', { count: more })}
-                    busy={reading}
-                    leading={<View />}
-                    onPress={() => void showMore()}
-                  />
-                ]
-              : [])
-          ]}
-        </ListGroup>
-      )}
+      <ListGroup separatorInset={LIST_LEADING_INSET} style={styles.groupCard}>
+        {[
+          ...items.slice(0, listed).map(renderItem),
+          ...(more > 0
+            ? [
+                <ListRow
+                  key="more"
+                  title={t('bots.items.group.showMore', 'Show {{count}} more', { count: more })}
+                  busy={reading}
+                  leading={<View />}
+                  onPress={() => void showMore()}
+                />
+              ]
+            : [])
+        ]}
+      </ListGroup>
     </View>
   )
 }
-
-const stylesSheet = themedStyleSheet((colors) => ({
-  unseen: {
-    width: 6,
-    height: 6,
-    borderRadius: radii.pill,
-    backgroundColor: colors.textPrimary
-  },
-  fresh: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  freshText: { fontSize: typography.metaSize, color: colors.textPrimary },
-  dimmed: { opacity: feedback.disabledOpacity },
-  failed: { marginBottom: spacing.sm }
-}))

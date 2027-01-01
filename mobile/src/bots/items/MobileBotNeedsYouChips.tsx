@@ -171,14 +171,13 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   detailsText: { ...type.buttonCompact, color: colors.textSecondary },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
-  // Each pill's 44 pt touch box already spaces it from the row's last line.
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     columnGap: spacing.sm,
-    marginTop: -spacing.sm,
-    paddingLeft: LIST_LEADING_INSET,
-    paddingRight: LIST_ROW_PADDING,
-    paddingBottom: spacing.xs
+    rowGap: 4,
+    marginTop: 0,
+    paddingHorizontal: 15,
+    paddingBottom: 4
   }
 }))
