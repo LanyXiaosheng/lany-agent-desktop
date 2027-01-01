@@ -16,6 +16,7 @@ type Props = {
   runningAgentsCount: number
   automationsCanCreate: boolean
   effectiveHostId: string | null
+  topInset?: number
   onOpenTasksSheet: () => void
   onOpenAutomations: (hostId: string) => void
   onCreateAutomation: (hostId: string) => void
@@ -32,6 +33,7 @@ export function AlmaRoutinesPane({
   runningAgentsCount,
   automationsCanCreate,
   effectiveHostId,
+  topInset = 0,
   onOpenTasksSheet,
   onOpenAutomations,
   onCreateAutomation,
@@ -46,7 +48,7 @@ export function AlmaRoutinesPane({
 
   return (
     <View style={styles.root}>
-      <View style={styles.hero}>
+      <View style={[styles.hero, topInset > 0 && { paddingTop: topInset + spacing.sm }]}>
         <View style={styles.heroTop}>
           <Text style={styles.heroTitle}>{t('alma.routines.title', '例行任务')}</Text>
           <Text style={styles.heroSub}>

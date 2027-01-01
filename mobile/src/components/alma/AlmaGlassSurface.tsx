@@ -14,12 +14,13 @@ type Props = {
 }
 
 /**
- * Floating frosted-glass chrome surface:
- * - Web / mobile-web: CSS `backdrop-filter: blur(32px) saturate(1.9)` over airy translucent glass.
- * - iOS: hardware UIBlurEffect + translucent tint + specular top highlight.
+ * Porcelain Liquid Glass surface — unified L1 (Soft Frost) and L2 (Deep Frost, `strong`) chrome:
+ * - Web / mobile-web: calibrated CSS `backdrop-filter: blur(20–24px) saturate(1.6–1.7)` with neutral
+ *   porcelain tint and top 0.5px specular highlight.
+ * - iOS: hardware UIBlurEffect + calibrated neutral porcelain tint + specular top rim.
  * - Android 12+ (when a sibling `BlurTargetView` is supplied via `AlmaBlurTargetContext`):
- *   genuine hardware RenderEffect Gaussian blur (`dimezisBlurViewSdk31Plus`) + translucent frost
- *   with zero elevation (no gray/diamond RenderNode halo bleed).
+ *   genuine hardware RenderEffect Gaussian blur (`dimezisBlurViewSdk31Plus`) + calibrated wash,
+ *   zero elevation (never leaks diamond/gray RenderNode halos).
  */
 export function AlmaGlassSurface({
   children,
@@ -37,12 +38,18 @@ export function AlmaGlassSurface({
   if (Platform.OS === 'web') {
     const webTint = isDark
       ? strong
-        ? 'rgba(24, 28, 38, 0.78)'
-        : 'rgba(24, 28, 38, 0.68)'
+        ? 'rgba(24, 27, 35, 0.76)'
+        : 'rgba(24, 27, 35, 0.68)'
       : strong
         ? 'rgba(255, 255, 255, 0.78)'
-        : 'rgba(255, 255, 255, 0.70)'
-    const webGlass = isDark ? WEB_BLUR_DARK_STYLE : WEB_BLUR_LIGHT_STYLE
+        : 'rgba(255, 255, 255, 0.72)'
+    const webGlass = isDark
+      ? strong
+        ? WEB_BLUR_DARK_STRONG
+        : WEB_BLUR_DARK_SOFT
+      : strong
+        ? WEB_BLUR_LIGHT_STRONG
+        : WEB_BLUR_LIGHT_SOFT
     return (
       <View
         pointerEvents={pointerEvents}
@@ -65,11 +72,11 @@ export function AlmaGlassSurface({
   if (Platform.OS === 'ios') {
     const iosTint = isDark
       ? strong
-        ? 'rgba(24, 28, 38, 0.68)'
-        : 'rgba(24, 28, 38, 0.58)'
+        ? 'rgba(24, 27, 35, 0.68)'
+        : 'rgba(24, 27, 35, 0.60)'
       : strong
         ? 'rgba(255, 255, 255, 0.70)'
-        : 'rgba(255, 255, 255, 0.60)'
+        : 'rgba(255, 255, 255, 0.62)'
     return (
       <View
         pointerEvents={pointerEvents}
@@ -85,7 +92,7 @@ export function AlmaGlassSurface({
       >
         <BlurView
           pointerEvents="none"
-          intensity={isDark ? intensity + 14 : intensity + 10}
+          intensity={isDark ? intensity + 14 : intensity + 12}
           tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
           style={StyleSheet.absoluteFill}
         />
@@ -102,16 +109,16 @@ export function AlmaGlassSurface({
     )
   }
 
-  const androidBorder = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.095)'
+  const androidBorder = isDark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(28, 28, 33, 0.08)'
   if (blurTarget) {
     const androidFrostWash = isDark
       ? strong
-        ? 'rgba(22, 26, 36, 0.64)'
-        : 'rgba(22, 26, 36, 0.54)'
+        ? 'rgba(20, 22, 27, 0.64)'
+        : 'rgba(20, 22, 27, 0.56)'
       : strong
         ? 'rgba(255, 255, 255, 0.64)'
-        : 'rgba(255, 255, 255, 0.54)'
-    const androidIntensity = isDark ? Math.max(intensity + 26, 70) : Math.max(intensity + 28, 72)
+        : 'rgba(255, 255, 255, 0.58)'
+    const androidIntensity = strong ? Math.max(intensity + 28, 72) : Math.max(intensity + 24, 66)
     return (
       <View
         pointerEvents={pointerEvents}
@@ -148,11 +155,11 @@ export function AlmaGlassSurface({
 
   const androidFill = isDark
     ? strong
-      ? 'rgba(28, 32, 43, 0.90)'
-      : 'rgba(27, 31, 41, 0.92)'
+      ? 'rgba(26, 29, 36, 0.92)'
+      : 'rgba(26, 29, 36, 0.90)'
     : strong
-      ? 'rgba(255, 255, 255, 0.88)'
-      : 'rgba(252, 252, 253, 0.92)'
+      ? 'rgba(255, 255, 255, 0.93)'
+      : 'rgba(255, 255, 255, 0.91)'
 
   return (
     <View
@@ -172,16 +179,28 @@ export function AlmaGlassSurface({
   )
 }
 
-const WEB_BLUR_LIGHT_STYLE = {
-  backdropFilter: 'blur(16px) saturate(1.85)',
-  WebkitBackdropFilter: 'blur(16px) saturate(1.85)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 20px rgba(15, 23, 42, 0.055)'
+const WEB_BLUR_LIGHT_SOFT = {
+  backdropFilter: 'blur(20px) saturate(1.6)',
+  WebkitBackdropFilter: 'blur(20px) saturate(1.6)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 4px 16px rgba(28, 28, 33, 0.045)'
 } as unknown as ViewStyle
 
-const WEB_BLUR_DARK_STYLE = {
-  backdropFilter: 'blur(16px) saturate(1.7)',
-  WebkitBackdropFilter: 'blur(16px) saturate(1.7)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 20px rgba(0, 0, 0, 0.28)'
+const WEB_BLUR_LIGHT_STRONG = {
+  backdropFilter: 'blur(24px) saturate(1.7)',
+  WebkitBackdropFilter: 'blur(24px) saturate(1.7)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 6px 22px rgba(28, 28, 33, 0.055)'
+} as unknown as ViewStyle
+
+const WEB_BLUR_DARK_SOFT = {
+  backdropFilter: 'blur(20px) saturate(1.55)',
+  WebkitBackdropFilter: 'blur(20px) saturate(1.55)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.26)'
+} as unknown as ViewStyle
+
+const WEB_BLUR_DARK_STRONG = {
+  backdropFilter: 'blur(24px) saturate(1.65)',
+  WebkitBackdropFilter: 'blur(24px) saturate(1.65)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 22px rgba(0, 0, 0, 0.32)'
 } as unknown as ViewStyle
 
 const styles = StyleSheet.create({
@@ -197,14 +216,14 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth
   },
   topHighlightLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.85)'
+    backgroundColor: 'rgba(255, 255, 255, 0.88)'
   },
   topHighlightDark: {
     backgroundColor: 'rgba(255, 255, 255, 0.14)'
   },
   shadow: {
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.07,
+    shadowColor: '#1c1c21',
+    shadowOpacity: 0.06,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 4 }
   }

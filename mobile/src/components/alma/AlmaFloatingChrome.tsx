@@ -268,6 +268,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     fontVariant: ['tabular-nums']
   },
   pressed: {
-    opacity: feedback.pressedOpacity
+    opacity: feedback.pressedOpacity,
+    transform: [{ scale: 0.95 }]
   }
 }))

@@ -40,7 +40,7 @@ export function AlmaListsBotStrip({
             style={({ pressed }) => [styles.botChip, pressed && styles.pressed]}
           >
             <View style={[styles.botFaceWrap, isCurrent && styles.botFaceWrapActive]}>
-              <MobileBotAvatar avatar={mobileBotAvatarSource(row.bot, row.computerKey)} size={36} />
+              <MobileBotAvatar avatar={mobileBotAvatarSource(row.bot, row.computerKey)} size={32} />
             </View>
             <Text
               style={[styles.botChipLabel, isCurrent && styles.botChipLabelActive]}
@@ -59,20 +59,20 @@ const stylesSheet = themedStyleSheet((colors) => ({
   botStrip: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 14,
+    gap: 12,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs
+    paddingTop: 6,
+    paddingBottom: 2
   },
   botChip: {
-    width: 58,
+    width: 54,
     alignItems: 'center',
-    gap: 5
+    gap: 4
   },
   botFaceWrap: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.bgBase,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
@@ -94,6 +94,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     fontWeight: '600'
   },
   pressed: {
-    opacity: feedback.pressedOpacity
+    opacity: feedback.pressedOpacity,
+    transform: [{ scale: 0.95 }]
   }
 }))

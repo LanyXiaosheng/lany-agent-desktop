@@ -16,6 +16,7 @@ import { structuredAgentSessionHostSupport } from '../../session/native-chat/age
 import { useMobileNativeChatStructuredComposer } from '../../session/native-chat/composer/commands/use-mobile-native-chat-structured-composer'
 import { useMobileNativeChatSendError } from '../../session/native-chat/composer/delivery/use-mobile-native-chat-send-error'
 import { mobileNativeChatScopeKey } from '../../session/native-chat/conversation/mobile-native-chat-scope-key'
+import { AlmaSessionWorkspaceContext } from '../../session/alma-session-workspace-context'
 import { AlmaPersonalImModeContext } from '../../session/native-chat/alma-personal-im-context'
 import {
   MobileNativeChatBotIdentityContext,
@@ -49,6 +50,7 @@ type Props = {
   data: MobileHomeData
   primaryBot: AlmaBotRow | null
   active: boolean
+  headerInset?: number
   onOpenLists: () => void
   onNewBot?: () => void
   onReconnectHost: (hostId: string) => void
@@ -63,6 +65,7 @@ export function AlmaPersonalBotChat({
   data,
   primaryBot,
   active,
+  headerInset = 0,
   onOpenLists,
   onNewBot,
   onReconnectHost,
@@ -156,6 +159,7 @@ export function AlmaPersonalBotChat({
         connState={connState}
         capabilities={capabilities}
         active={active}
+        headerInset={headerInset}
       />
     </HostProtocolGate>
   )
@@ -168,7 +172,8 @@ function AlmaPersonalBotChatActive({
   pairedHostClient,
   connState,
   capabilities,
-  active
+  active,
+  headerInset
 }: {
   botRow: AlmaBotRow
   sessionId: string
@@ -177,6 +182,7 @@ function AlmaPersonalBotChatActive({
   connState: ConnectionState
   capabilities: readonly string[] | null
   active: boolean
+  headerInset: number
 }) {
   const styles = useThemedStyles(stylesSheet)
   const insets = useSafeAreaInsets()
@@ -298,46 +304,61 @@ function AlmaPersonalBotChatActive({
   const inputLockReason =
     connState === 'connected' ? null : botRow.offline ? 'unreachable' : 'disconnected'
 
+  const workspaceContext = useMemo(
+    () => ({
+      workspaceName: '',
+      tabCount: 0,
+      isBotChat: true,
+      headerInset,
+      onOpenTabs: noop
+    }),
+    [headerInset]
+  )
+
   return (
     <View style={styles.chatCanvas}>
-      <AlmaPersonalImModeContext.Provider value={true}>
-        <MobileNativeChatInBotChatContext.Provider value={true}>
-          <MobileNativeChatBotIdentityContext.Provider value={botIdentity}>
-            <MobileNativeChatOverlay
-              controller={controller}
-              imageSource={client ? { client, worktreeId } : undefined}
-              hostId={botRow.pairedHostId}
-              executionHost={
-                botRow.executionHost === LOCAL_EXECUTION_HOST_ID ? undefined : botRow.executionHost
-              }
-              worktreePath={null}
-              connState={connState}
-              activeSessionTabId={tabId}
-              onOpenFile={noop}
-              images={images}
-              structuredComposer={structuredComposer}
-              onMicPress={undefined}
-              micActive={false}
-              micStarting={false}
-              micProcessing={false}
-              dictationMode={undefined}
-              onMicPressIn={noop}
-              onMicPressOut={noop}
-              inputLockReason={inputLockReason}
-              sendErrorMessage={sendError.message}
-              onClearSendError={sendError.clear}
-              sendSurfaceId={scopeKey ?? tabId}
-              sessionId={sessionId}
-              getSendCompletionGeneration={getSendCompletionGeneration}
-              keyboardInset={keyboardLift}
-              hostName={botRow.hostLabel || null}
-              linkOpenMode={linkOpenMode}
-              onRunInTerminal={noop}
-              onToast={showToast}
-            />
-          </MobileNativeChatBotIdentityContext.Provider>
-        </MobileNativeChatInBotChatContext.Provider>
-      </AlmaPersonalImModeContext.Provider>
+      <AlmaSessionWorkspaceContext.Provider value={workspaceContext}>
+        <AlmaPersonalImModeContext.Provider value={true}>
+          <MobileNativeChatInBotChatContext.Provider value={true}>
+            <MobileNativeChatBotIdentityContext.Provider value={botIdentity}>
+              <MobileNativeChatOverlay
+                controller={controller}
+                imageSource={client ? { client, worktreeId } : undefined}
+                hostId={botRow.pairedHostId}
+                executionHost={
+                  botRow.executionHost === LOCAL_EXECUTION_HOST_ID
+                    ? undefined
+                    : botRow.executionHost
+                }
+                worktreePath={null}
+                connState={connState}
+                activeSessionTabId={tabId}
+                onOpenFile={noop}
+                images={images}
+                structuredComposer={structuredComposer}
+                onMicPress={undefined}
+                micActive={false}
+                micStarting={false}
+                micProcessing={false}
+                dictationMode={undefined}
+                onMicPressIn={noop}
+                onMicPressOut={noop}
+                inputLockReason={inputLockReason}
+                sendErrorMessage={sendError.message}
+                onClearSendError={sendError.clear}
+                sendSurfaceId={scopeKey ?? tabId}
+                sessionId={sessionId}
+                getSendCompletionGeneration={getSendCompletionGeneration}
+                keyboardInset={keyboardLift}
+                hostName={botRow.hostLabel || null}
+                linkOpenMode={linkOpenMode}
+                onRunInTerminal={noop}
+                onToast={showToast}
+              />
+            </MobileNativeChatBotIdentityContext.Provider>
+          </MobileNativeChatInBotChatContext.Provider>
+        </AlmaPersonalImModeContext.Provider>
+      </AlmaSessionWorkspaceContext.Provider>
       <TransientToast message={toast} bottomInset={insets.bottom + 80} />
     </View>
   )

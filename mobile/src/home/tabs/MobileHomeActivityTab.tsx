@@ -53,6 +53,7 @@ export function MobileHomeActivityTab(props: {
    *  bots' items read. */
   active: boolean
   hideHeader?: boolean
+  topInset?: number
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -329,18 +330,7 @@ export function MobileHomeActivityTab(props: {
           }
         />
       )}
-      {props.hideHeader ? (
-        <AlmaTodayHeader
-          dayBucket={dayBucket}
-          onSelectBucket={setDayBucket}
-          nowMs={agentList.now}
-          needsYouCount={visibleNeedsYou.length}
-          completedCount={visibleUpdates.length}
-          unreadCount={list.unreadCount}
-          unreadOnly={unreadOnly}
-          onToggleUnread={() => setUnreadOnly((current) => !current)}
-        />
-      ) : (
+      {props.hideHeader ? null : (
         <View style={styles.filter}>
           <MobileSegmentedControl<ActivityFilter>
             segments={[
@@ -368,6 +358,20 @@ export function MobileHomeActivityTab(props: {
           extraData={colorScheme}
           keyExtractor={(cell) => cell.key}
           renderItem={renderItem}
+          ListHeaderComponent={
+            props.hideHeader ? (
+              <AlmaTodayHeader
+                dayBucket={dayBucket}
+                onSelectBucket={setDayBucket}
+                nowMs={agentList.now}
+                needsYouCount={visibleNeedsYou.length}
+                completedCount={visibleUpdates.length}
+                unreadCount={list.unreadCount}
+                unreadOnly={unreadOnly}
+                onToggleUnread={() => setUnreadOnly((current) => !current)}
+              />
+            ) : undefined
+          }
           ListFooterComponent={itemStatus ?? undefined}
           ListEmptyComponent={
             data.hostCatalogLoaded && !itemStatus ? (
@@ -377,18 +381,21 @@ export function MobileHomeActivityTab(props: {
           initialNumToRender={12}
           maxToRenderPerBatch={10}
           windowSize={5}
-          // Avoid Android blanking clipped subviews inside a display:none tab pane on re-show.
           removeClippedSubviews={false}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
               onRefresh={pullToRefresh}
+              progressViewOffset={props.topInset ?? 0}
               tintColor={colors.textSecondary}
               colors={[colors.textSecondary]}
             />
           }
           contentContainerStyle={[
-            { paddingBottom: props.hideHeader ? spacing.xxl + 24 : spacing.xl },
+            {
+              paddingTop: props.topInset ?? 0,
+              paddingBottom: props.hideHeader ? spacing.xxl + 24 : spacing.xl
+            },
             isWideLayout && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' }
           ]}
         />
@@ -405,7 +412,6 @@ export function MobileHomeActivityTab(props: {
 }
 
 const noop = () => {}
-
 function ActivityEmpty(props: { title: string; message?: string }) {
   return <MobileHomeTabEmpty icon={Bell} {...props} />
 }

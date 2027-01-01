@@ -1,4 +1,4 @@
-import { useRef, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { GestureDetector } from 'react-native-gesture-handler'
@@ -92,6 +92,7 @@ export function MobileSessionHeader({
   const showRefreshLine = useRefreshHint(catchingUp && connState === 'connected')
   const moreRef = useRef<HostInstance>(null)
   const titleRef = useRef<HostInstance>(null)
+  const [measuredHeight, setMeasuredHeight] = useState(92)
   // A bot's home trades ⋯ for its Items; the title still opens the menu, centred under it.
   const botItems = itemsOnPhone && routeBot ? routeBot : null
   const openMenu = () => {
@@ -234,11 +235,17 @@ export function MobileSessionHeader({
       onLayout={(event) => {
         topChrome.onLayout()
         if (floating) {
-          onFloatingHeight?.(event.nativeEvent.layout.height)
+          const next = Math.round(event.nativeEvent.layout.height)
+          if (next > 0) {
+            setMeasuredHeight((cur) => (Math.abs(cur - next) >= 2 ? next : cur))
+          }
+          onFloatingHeight?.(next)
         }
       }}
     >
-      {floating ? <MobileEdgeFade edge="top" size={44} color={colors.chatCanvas} /> : null}
+      {floating ? (
+        <MobileEdgeFade edge="top" size={measuredHeight + 18} color={colors.chatCanvas} />
+      ) : null}
       <GestureDetector gesture={swipe.gesture} touchAction="pan-y">
         <View ref={keepsKeyboard} pointerEvents={floating ? 'box-none' : 'auto'}>
           <SafeAreaView

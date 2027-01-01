@@ -1,5 +1,5 @@
 import { BlurView } from 'expo-blur'
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import {
   Platform,
   Pressable,
@@ -21,6 +21,7 @@ import { triggerSelection } from '../../platform/haptics/haptics'
 import { feedback, radii } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { AlmaBlurTargetContext } from './AlmaBlurTargetContext'
 
 export type AlmaUnifiedSegmentOption<T extends string> = {
   id: T
@@ -29,7 +30,7 @@ export type AlmaUnifiedSegmentOption<T extends string> = {
 }
 
 const TRACK_PADDING = 3
-const TRACK_HEIGHT = 38
+const TRACK_HEIGHT = 36
 // Elastic magnetic-droplet spring: quick launch, gentle overshoot, crisp settle.
 const THUMB_SPRING = { damping: 13.5, stiffness: 250, mass: 0.68 } as const
 const WEB_STRETCH_MS = 135
@@ -56,6 +57,7 @@ export function AlmaUnifiedSegmentControl<T extends string>({
 }) {
   const styles = useThemedStyles(stylesSheet)
   const isDark = useMobileColorScheme() === 'dark'
+  const blurTarget = useContext(AlmaBlurTargetContext)
   const reducedMotion = useReduceMotion()
   const [trackWidth, setTrackWidth] = useState(0)
   const [webStretching, setWebStretching] = useState(false)
@@ -151,14 +153,28 @@ export function AlmaUnifiedSegmentControl<T extends string>({
       <View
         accessibilityRole="tablist"
         onLayout={handleLayout}
-        style={[styles.track, Platform.OS === 'web' && (isDark ? WEB_TRACK_DARK : WEB_TRACK_LIGHT)]}
+        style={[
+          styles.track,
+          blurTarget && Platform.OS === 'android' && styles.trackOverBlur,
+          Platform.OS === 'web' && (isDark ? WEB_TRACK_DARK : WEB_TRACK_LIGHT)
+        ]}
       >
         {Platform.OS === 'ios' ? (
           <BlurView
             pointerEvents="none"
-            intensity={36}
+            intensity={42}
             tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
             style={StyleSheet.absoluteFill}
+          />
+        ) : Platform.OS === 'android' && blurTarget ? (
+          <BlurView
+            pointerEvents="none"
+            blurTarget={blurTarget}
+            blurMethod="dimezisBlurViewSdk31Plus"
+            blurReductionFactor={3}
+            intensity={64}
+            tint={isDark ? 'systemUltraThinMaterialDark' : 'default'}
+            style={[StyleSheet.absoluteFill, { borderRadius: radii.pill }]}
           />
         ) : null}
         {segmentWidth > 0 ? (
@@ -219,13 +235,13 @@ export function AlmaUnifiedSegmentControl<T extends string>({
 }
 
 const WEB_TRACK_LIGHT = {
-  backdropFilter: 'blur(20px) saturate(1.85)',
-  WebkitBackdropFilter: 'blur(20px) saturate(1.85)'
+  backdropFilter: 'blur(20px) saturate(1.6)',
+  WebkitBackdropFilter: 'blur(20px) saturate(1.6)'
 } as unknown as ViewStyle
 
 const WEB_TRACK_DARK = {
-  backdropFilter: 'blur(20px) saturate(1.65)',
-  WebkitBackdropFilter: 'blur(20px) saturate(1.65)'
+  backdropFilter: 'blur(20px) saturate(1.55)',
+  WebkitBackdropFilter: 'blur(20px) saturate(1.55)'
 } as unknown as ViewStyle
 
 const WEB_SLIDE_TRANSITION = {
@@ -241,7 +257,7 @@ const WEB_STRETCH_OUT = {
 } as unknown as ViewStyle
 
 const WEB_THUMB_LIGHT = {
-  boxShadow: '0 2px 8px rgba(15, 23, 42, 0.085)'
+  boxShadow: '0 1px 4px rgba(28, 28, 33, 0.07), 0 4px 12px rgba(28, 28, 33, 0.04)'
 } as unknown as ViewStyle
 
 const WEB_THUMB_DARK = {
@@ -260,14 +276,18 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
       flexDirection: 'row',
       alignItems: 'center',
       width: '100%',
-      maxWidth: 292,
+      maxWidth: 268,
       height: TRACK_HEIGHT,
       padding: TRACK_PADDING,
       borderRadius: radii.pill,
       overflow: 'hidden',
-      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(229, 232, 239, 0.68)',
+      // Neutral Porcelain Mist — eliminates blue-slate cast on pure white & pale stone pages.
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.085)' : 'rgba(28, 28, 33, 0.055)',
       borderWidth: StyleSheet.hairlineWidth,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.075)'
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(28, 28, 33, 0.06)'
+    },
+    trackOverBlur: {
+      backgroundColor: isDark ? 'rgba(24, 27, 35, 0.54)' : 'rgba(242, 242, 245, 0.62)'
     },
     thumbSlot: {
       position: 'absolute',
@@ -279,13 +299,13 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
       width: '100%',
       height: '100%',
       borderRadius: radii.pill,
-      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.17)' : 'rgba(255, 255, 255, 0.96)',
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.97)',
       borderWidth: StyleSheet.hairlineWidth,
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.05)'
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(28, 28, 33, 0.045)'
     },
     thumbIosShadow: {
-      shadowColor: '#0f172a',
-      shadowOpacity: 0.08,
+      shadowColor: '#1c1c21',
+      shadowOpacity: 0.075,
       shadowRadius: 6,
       shadowOffset: { width: 0, height: 1 }
     },
@@ -305,11 +325,11 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
       fontSize: 13.5,
       lineHeight: 18,
       fontWeight: '500',
-      color: colors.textMuted
+      color: isDark ? '#9b9ba4' : '#6e6e76'
     },
     labelActive: {
       color: colors.textPrimary,
-      fontWeight: '700'
+      fontWeight: '600'
     },
     badgeDot: {
       width: 6,

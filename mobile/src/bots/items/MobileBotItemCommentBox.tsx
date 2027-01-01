@@ -36,6 +36,7 @@ import { useMobileNativeChatMentionBots } from '../../session/native-chat/compos
 import { shownDictationPreview } from '../../session/native-chat/composer/menus/mobile-native-chat-bot-mention-display'
 import { useMobileNativeChatWorkspaceCatalog } from '../../session/native-chat/composer/attachments/use-mobile-native-chat-workspace-catalog'
 import { useRouteCapability } from '../../worktree/execution-hosts/use-route-capability'
+import { AlmaGlassSurface } from '../../components/alma/AlmaGlassSurface'
 import { ComposerSendButton } from '../../components/composer-input/ComposerSendButton'
 import { MobileNativeChatComposerAttachButton } from '../../session/native-chat/composer/attachments/MobileNativeChatComposerAttachButton'
 import { MobileNativeChatComposerAttachments } from '../../session/native-chat/composer/attachments/MobileNativeChatComposerAttachments'
@@ -297,118 +298,125 @@ export function MobileBotItemCommentBox({
         onPick={menu.pick}
         onOpenBotChats={menu.openBotChats}
       />
-      <Animated.View style={[chatStyles.bar, collapse.frame]}>
-        <View
-          style={[chatStyles.barContent, collapsed && chatStyles.barContentPill]}
-          onLayout={collapse.onContentLayout}
-        >
-          <MobileNativeChatComposerAttachments
-            images={photos.images}
-            files={NO_FILES}
-            imageSource={imageSource}
-            onRemoveImage={photos.remove}
-            numbered
-          />
-          {quote ? (
-            <View style={styles.quote}>
-              <View style={styles.quoteText}>
-                <MobileBotItemReplyQuote text={quote.line} onShowQuestion={null} />
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('bots.items.comment.hideReplyingTo', 'Hide')}
-                hitSlop={10}
-                onPress={replyMark.hide}
-                style={({ pressed }) => pressed && pressedStyle}
-              >
-                <X size={13} color={colors.textMuted} />
-              </Pressable>
-            </View>
-          ) : null}
-          <Animated.View
-            style={[
-              collapse.field,
-              collapsed && !attachTo && { left: COMPOSER_PILL_GAP },
-              collapse.fade
-            ]}
+      <AlmaGlassSurface
+        borderRadius={collapsed ? 28 : 26}
+        intensity={40}
+        strong
+        style={chatStyles.barGlass}
+      >
+        <Animated.View style={[chatStyles.bar, collapse.frame]}>
+          <View
+            style={[chatStyles.barContent, collapsed && chatStyles.barContentPill]}
+            onLayout={collapse.onContentLayout}
           >
-            <MobileNativeChatComposerField
-              ref={input}
-              value={displayedText}
-              skillToken={menu.skillToken}
-              mentionBots={mentionBots}
-              draftScopeKey={scope}
-              dictationPreview={dictationPreview}
-              onChangeText={menu.onFieldChange}
-              {...fieldFocusProps}
-              // Controlled only transiently right after an autocomplete insert.
-              selection={menu.pendingSelection ?? undefined}
-              onSelectionChange={(event) => {
-                dictation.readSelection(menu.dictationAnchor(event))
-                menu.onSelectionChange(event.nativeEvent.selection)
-              }}
-              onKeyboardSubmit={() => void (menu.submit() || send())}
-              multiline
-              textAlignVertical="top"
-              accessibilityLabel={
-                collapsed ? placeholderText : t('bots.items.comment.label', 'Comment')
-              }
-              placeholder={collapsed ? undefined : placeholderText}
-              placeholderTextColor={colors.textMuted}
-              selectionColor={colors.textPrimary}
+            <MobileNativeChatComposerAttachments
+              images={photos.images}
+              files={NO_FILES}
+              imageSource={imageSource}
+              onRemoveImage={photos.remove}
+              numbered
             />
-            {collapsed && !dictationPreview ? (
-              <MobileNativeChatComposerPillPlaceholder text={placeholderText} />
+            {quote ? (
+              <View style={styles.quote}>
+                <View style={styles.quoteText}>
+                  <MobileBotItemReplyQuote text={quote.line} onShowQuestion={null} />
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('bots.items.comment.hideReplyingTo', 'Hide')}
+                  hitSlop={10}
+                  onPress={replyMark.hide}
+                  style={({ pressed }) => pressed && pressedStyle}
+                >
+                  <X size={13} color={colors.textMuted} />
+                </Pressable>
+              </View>
             ) : null}
-          </Animated.View>
-          <View style={[inputStyles.actionRow, collapsed && chatStyles.pillActionRow]}>
-            <MobileNativeChatDictationLeading
-              micActive={micActive}
-              micStarting={mic?.micStarting}
-              micProcessing={mic?.micProcessing}
-              cancelRef={cancelRef}
+            <Animated.View
+              style={[
+                collapse.field,
+                collapsed && !attachTo && { left: COMPOSER_PILL_GAP },
+                collapse.fade
+              ]}
             >
-              {attachTo ? (
-                <MobileNativeChatComposerAttachButton
-                  onAttachImage={() => void photos.attach()}
-                  onAttachFiles={undefined}
-                  structured={false}
-                  isAttaching={false}
-                  disabled={!online}
-                />
-              ) : null}
-            </MobileNativeChatDictationLeading>
-            <View
-              style={chatStyles.trailingControls}
-              onLayout={(event) => collapse.onSlotWidth(event.nativeEvent.layout.width)}
-            >
-              {mic?.onMicPress ? (
-                <MobileNativeChatComposerMic
-                  {...mic}
-                  targetScope={scope}
-                  cancelRef={cancelRef}
-                  disabled={!online}
-                />
-              ) : null}
-              <ComposerSendButton
-                onPress={send}
-                canSend={canSend}
-                label={t('bots.items.comment.submit', 'Comment')}
+              <MobileNativeChatComposerField
+                ref={input}
+                value={displayedText}
+                skillToken={menu.skillToken}
+                mentionBots={mentionBots}
+                draftScopeKey={scope}
+                dictationPreview={dictationPreview}
+                onChangeText={menu.onFieldChange}
+                {...fieldFocusProps}
+                // Controlled only transiently right after an autocomplete insert.
+                selection={menu.pendingSelection ?? undefined}
+                onSelectionChange={(event) => {
+                  dictation.readSelection(menu.dictationAnchor(event))
+                  menu.onSelectionChange(event.nativeEvent.selection)
+                }}
+                onKeyboardSubmit={() => void (menu.submit() || send())}
+                multiline
+                textAlignVertical="top"
+                accessibilityLabel={
+                  collapsed ? placeholderText : t('bots.items.comment.label', 'Comment')
+                }
+                placeholder={collapsed ? undefined : placeholderText}
+                placeholderTextColor={colors.textMuted}
+                selectionColor={colors.textPrimary}
               />
-            </View>
-          </View>
-          {error || notice ? (
-            <View style={styles.notice}>
-              {notice && !error && !online ? (
-                <WifiOff size={12} color={colors.textSecondary} />
+              {collapsed && !dictationPreview ? (
+                <MobileNativeChatComposerPillPlaceholder text={placeholderText} />
               ) : null}
-              <Text style={[styles.noticeText, error ? styles.errorText : null]}>
-                {error ?? notice}
-              </Text>
+            </Animated.View>
+            <View style={[inputStyles.actionRow, collapsed && chatStyles.pillActionRow]}>
+              <MobileNativeChatDictationLeading
+                micActive={micActive}
+                micStarting={mic?.micStarting}
+                micProcessing={mic?.micProcessing}
+                cancelRef={cancelRef}
+              >
+                {attachTo ? (
+                  <MobileNativeChatComposerAttachButton
+                    onAttachImage={() => void photos.attach()}
+                    onAttachFiles={undefined}
+                    structured={false}
+                    isAttaching={false}
+                    disabled={!online}
+                  />
+                ) : null}
+              </MobileNativeChatDictationLeading>
+              <View
+                style={chatStyles.trailingControls}
+                onLayout={(event) => collapse.onSlotWidth(event.nativeEvent.layout.width)}
+              >
+                {mic?.onMicPress ? (
+                  <MobileNativeChatComposerMic
+                    {...mic}
+                    targetScope={scope}
+                    cancelRef={cancelRef}
+                    disabled={!online}
+                  />
+                ) : null}
+                <ComposerSendButton
+                  onPress={send}
+                  canSend={canSend}
+                  label={t('bots.items.comment.submit', 'Comment')}
+                />
+              </View>
             </View>
-          ) : null}
-        </View>
-      </Animated.View>
+            {error || notice ? (
+              <View style={styles.notice}>
+                {notice && !error && !online ? (
+                  <WifiOff size={12} color={colors.textSecondary} />
+                ) : null}
+                <Text style={[styles.noticeText, error ? styles.errorText : null]}>
+                  {error ?? notice}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        </Animated.View>
+      </AlmaGlassSurface>
     </View>
   )
 }

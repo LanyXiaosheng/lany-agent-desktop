@@ -43,7 +43,7 @@ export function AlmaPopoverSurface({
     }
     const anim = Animated.timing(progress, {
       toValue: 1,
-      duration: 170,
+      duration: 160,
       easing: POP_EASING,
       useNativeDriver: Platform.OS !== 'web'
     })
@@ -68,10 +68,10 @@ export function AlmaPopoverSurface({
         ]
       }
 
-  const borderColor = isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(15, 23, 42, 0.075)'
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(28, 28, 33, 0.075)'
 
   if (Platform.OS === 'web') {
-    const webBg = isDark ? 'rgba(26, 30, 40, 0.90)' : 'rgba(255, 255, 255, 0.91)'
+    const webBg = isDark ? 'rgba(24, 27, 35, 0.90)' : 'rgba(255, 255, 255, 0.92)'
     return (
       <Animated.View
         style={[
@@ -125,17 +125,17 @@ export function AlmaPopoverSurface({
 }
 
 const WEB_POPOVER_LIGHT = {
-  backdropFilter: 'blur(32px) saturate(1.9)',
-  WebkitBackdropFilter: 'blur(32px) saturate(1.9)',
+  backdropFilter: 'blur(28px) saturate(1.7)',
+  WebkitBackdropFilter: 'blur(28px) saturate(1.7)',
   boxShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 38px rgba(15, 23, 42, 0.09), 0 2px 8px rgba(15, 23, 42, 0.04)'
+    'inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 14px 36px rgba(28, 28, 33, 0.085), 0 2px 8px rgba(28, 28, 33, 0.04)'
 } as unknown as ViewStyle
 
 const WEB_POPOVER_DARK = {
-  backdropFilter: 'blur(32px) saturate(1.7)',
-  WebkitBackdropFilter: 'blur(32px) saturate(1.7)',
+  backdropFilter: 'blur(28px) saturate(1.6)',
+  WebkitBackdropFilter: 'blur(28px) saturate(1.6)',
   boxShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 42px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.24)'
+    'inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.24)'
 } as unknown as ViewStyle
 
 const styles = StyleSheet.create({
