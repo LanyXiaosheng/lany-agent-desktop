@@ -341,6 +341,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   center: {
     flexShrink: 1,
+    minWidth: 0,
     maxWidth: '62%',
     alignItems: 'center'
   },

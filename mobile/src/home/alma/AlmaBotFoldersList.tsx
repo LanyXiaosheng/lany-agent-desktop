@@ -107,7 +107,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     overflow: 'hidden'
   },
   folderBlock: {
-    gap: 6
+    gap: 4
   },
   folderHeader: {
     flexDirection: 'row',
@@ -138,9 +138,11 @@ const stylesSheet = themedStyleSheet((colors) => ({
     color: colors.textMuted,
     fontVariant: ['tabular-nums']
   },
+  // Folder icon sits at left 4dp with size 16dp → center is 12dp.
+  // Align 1.5dp rail center to 12dp: 11.25 + 0.75 = 12dp.
   railWrap: {
-    marginLeft: 8,
-    paddingLeft: 12,
+    marginLeft: 11.25,
+    paddingLeft: 14,
     borderLeftWidth: 1.5,
     borderLeftColor: colors.separator
   },

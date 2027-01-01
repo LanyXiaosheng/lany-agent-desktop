@@ -73,13 +73,17 @@ export function MobileBotItemPageHeader({
   )
 
   const center = (
-    <AlmaGlassSurface borderRadius={22} intensity={28} style={styles.titlePill}>
-      <Pressable
-        disabled={!onTitlePress}
-        accessibilityRole={onTitlePress ? 'button' : 'header'}
-        accessibilityLabel={titleA11y}
-        onPress={onTitlePress}
-        style={({ pressed }) => [styles.titlePress, pressed && onTitlePress && styles.pressed]}
+    <Pressable
+      disabled={!onTitlePress}
+      accessibilityRole={onTitlePress ? 'button' : 'header'}
+      accessibilityLabel={titleA11y}
+      onPress={onTitlePress}
+      style={({ pressed }) => [styles.centerPress, pressed && onTitlePress && styles.pressed]}
+    >
+      <AlmaGlassSurface
+        borderRadius={22}
+        intensity={28}
+        style={[styles.titlePill, titleScrolledAway && styles.titlePillExpanded]}
       >
         <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">
           {titleText}
@@ -94,8 +98,8 @@ export function MobileBotItemPageHeader({
             </Text>
           </View>
         ) : null}
-      </Pressable>
-    </AlmaGlassSurface>
+      </AlmaGlassSurface>
+    </Pressable>
   )
 
   return (
@@ -127,24 +131,27 @@ const stylesSheet = themedStyleSheet((colors) => ({
     width: 40,
     height: 40
   },
+  centerPress: {
+    maxWidth: '100%',
+    minWidth: 0,
+    alignItems: 'center'
+  },
   titlePill: {
     minWidth: 112,
-    maxWidth: 236,
-    width: '100%',
+    maxWidth: '100%',
     paddingHorizontal: 14,
     paddingVertical: 4,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  titlePress: {
-    width: '100%',
-    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1
   },
+  titlePillExpanded: {
+    width: 216,
+    maxWidth: '100%'
+  },
   title: {
     width: '100%',
+    maxWidth: '100%',
     textAlign: 'center',
     fontSize: 14.5,
     lineHeight: 18,

@@ -47,8 +47,9 @@ export const almaWorkspaceListStylesSheet = themedStyleSheet((colors) => ({
     fontWeight: '600',
     color: colors.textPrimary
   },
+  // FolderGit2 sits at left 0dp with size 16dp → center is 8dp (7.25 + 0.75 = 8dp).
   railWrap: {
-    marginLeft: 7.5,
+    marginLeft: 7.25,
     paddingLeft: 16,
     borderLeftWidth: 1.5,
     borderLeftColor: colors.borderSubtle,
