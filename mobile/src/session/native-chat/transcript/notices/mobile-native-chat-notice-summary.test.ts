@@ -47,6 +47,16 @@ describe('summarizeChatNotice', () => {
 
     expect(
       summarizeChatNotice(
+        'API Error: Request rejected (429) · WorkBuddy: 额度已用尽，请访问以下链接，购买加量包',
+        'error'
+      )
+    ).toEqual({
+      headline: 'API 429 · 额度已用尽',
+      collapsible: true
+    })
+
+    expect(
+      summarizeChatNotice(
         "Codex couldn't finish this response.\nOpen Details for more information.",
         'error'
       )

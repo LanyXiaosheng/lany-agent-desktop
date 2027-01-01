@@ -55,9 +55,11 @@ export function summarizeChatNotice(
   if (rejectedWithCode) {
     const code = rejectedWithCode[1]
     const rawBody = firstMeaningfulLine(rejectedWithCode[2] ?? '')
-    const conciseBody = /rate limit|quota/iu.test(rawBody)
-      ? '请求频率超限'
-      : rawBody.replace(/\.$/u, '')
+    const conciseBody = /额度已用尽|credit package|insufficient.*quota/iu.test(rawBody)
+      ? '额度已用尽'
+      : /rate limit|quota/iu.test(rawBody)
+        ? '请求频率超限'
+        : rawBody.replace(/\.$/u, '')
     return {
       headline: conciseBody ? `API ${code} · ${conciseBody}` : `API ${code} · 请求被拒绝`,
       collapsible: true

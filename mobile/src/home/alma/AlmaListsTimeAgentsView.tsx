@@ -15,21 +15,25 @@ import { triggerSelection } from '../../platform/haptics/haptics'
 import { useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { MobileHomeData } from '../use-mobile-home-data'
+import { AlmaRepoProjectCard } from './AlmaRepoProjectCard'
 import { almaWorkspaceListStylesSheet } from './alma-workspace-list-styles'
 import {
-  groupAgentRowsByWorkspace,
+  defaultExpandedRepoKeys,
+  groupAgentRowsByRepo,
   isActionableAgentRow,
+  isBotAgentRow,
   startOfTodayMs,
   type TimeBucketId
 } from './alma-workspace-groups'
 import { AlmaWorkspaceThreadRow } from './AlmaWorkspaceThreadRow'
 
-type ListViewMode = 'workspace' | 'time'
+type ListViewMode = 'repo' | 'time'
 
 /**
- * Unified Workspaces & Agent Threads view for Lists Hub:
- * - Default "按工作区" groups threads cleanly under each workspace card with live status badges.
- * - "按时间" groups threads into unified collapsible cards ("今天 / 过去 7 天 / 更早").
+ * Redesigned multi-project Workspaces view (v0.0.85):
+ * - Strictly excludes Bots (`isBotAgentRow`) so "工作区" shows only code/project repositories.
+ * - Single-row horizontal project filter chips + right-side `按项目` / `按时间` toggle.
+ * - Collapsible 1-Repo-1-Card hierarchy with top 2 most active repos expanded by default.
  */
 export function AlmaListsTimeAgentsView({
   data,
@@ -50,20 +54,21 @@ export function AlmaListsTimeAgentsView({
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const [refreshing, setRefreshing] = useState(false)
-  const [viewMode, setViewMode] = useState<ListViewMode>('workspace')
+  const [viewMode, setViewMode] = useState<ListViewMode>('repo')
+  const [selectedRepoKey, setSelectedRepoKey] = useState<string | null>(null)
   const [attentionOnly, setAttentionOnly] = useState(false)
   const [openBuckets, setOpenBuckets] = useState<Record<TimeBucketId, boolean>>({
     today: true,
     week: true,
     earlier: false
   })
-  const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(() => new Set())
+  const [repoToggleOverrides, setRepoToggleOverrides] = useState<Record<string, boolean>>({})
 
   const { allRows, attentionCount } = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    const raw = data.sortedHosts.flatMap((host) =>
-      everyRow(hostAgents(data.agentList, host.id).roots).map(asTopLevel)
-    )
+    const raw = data.sortedHosts
+      .flatMap((host) => everyRow(hostAgents(data.agentList, host.id).roots).map(asTopLevel))
+      .filter((row) => !isBotAgentRow(row))
     const matched = needle
       ? raw.filter(
           (row) =>
@@ -76,12 +81,36 @@ export function AlmaListsTimeAgentsView({
     return { allRows: matched, attentionCount: matched.filter(isActionableAgentRow).length }
   }, [data.agentList, data.sortedHosts, query])
 
-  const visibleRows = useMemo(
-    () => (attentionOnly ? allRows.filter(isActionableAgentRow) : allRows),
-    [allRows, attentionOnly]
+  const allRepoGroups = useMemo(() => groupAgentRowsByRepo(allRows), [allRows])
+
+  const activeRepoKey = useMemo(
+    () =>
+      selectedRepoKey && allRepoGroups.some((repo) => repo.key === selectedRepoKey)
+        ? selectedRepoKey
+        : null,
+    [allRepoGroups, selectedRepoKey]
   )
 
-  const workspaceGroups = useMemo(() => groupAgentRowsByWorkspace(visibleRows), [visibleRows])
+  const visibleRows = useMemo(() => {
+    let rows = attentionOnly ? allRows.filter(isActionableAgentRow) : allRows
+    if (activeRepoKey) {
+      rows = rows.filter((row) => {
+        const key = (
+          row.entry.repo.trim() ||
+          row.entry.workspaceName.trim() ||
+          'Workspace'
+        ).toLowerCase()
+        return key === activeRepoKey
+      })
+    }
+    return rows
+  }, [activeRepoKey, allRows, attentionOnly])
+
+  const visibleRepoGroups = useMemo(() => groupAgentRowsByRepo(visibleRows), [visibleRows])
+  const defaultOpenRepos = useMemo(
+    () => defaultExpandedRepoKeys(visibleRepoGroups, 2),
+    [visibleRepoGroups]
+  )
 
   const timeBuckets = useMemo(() => {
     const todayStart = startOfTodayMs(data.agentList.now)
@@ -110,17 +139,18 @@ export function AlmaListsTimeAgentsView({
     setOpenBuckets((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
-  const toggleGroup = (key: string) => {
+  const isRepoExpanded = (repoKey: string) => {
+    if (query.trim().length > 0 || activeRepoKey !== null) {
+      return true
+    }
+    const override = repoToggleOverrides[repoKey]
+    return override !== undefined ? override : defaultOpenRepos.has(repoKey)
+  }
+
+  const toggleRepo = (repoKey: string) => {
     triggerSelection()
-    setCollapsedGroups((prev) => {
-      const next = new Set(prev)
-      if (next.has(key)) {
-        next.delete(key)
-      } else {
-        next.add(key)
-      }
-      return next
-    })
+    const current = isRepoExpanded(repoKey)
+    setRepoToggleOverrides((prev) => ({ ...prev, [repoKey]: !current }))
   }
 
   return (
@@ -139,66 +169,121 @@ export function AlmaListsTimeAgentsView({
         />
       }
     >
-      <View style={styles.toolbar}>
-        <View style={styles.modeSwitch}>
-          {(
-            [
-              {
-                id: 'workspace' as const,
-                label: t('alma.workspaces.byWorkspace', '按工作区'),
-                icon: FolderGit2
-              },
-              { id: 'time' as const, label: t('alma.workspaces.byTime', '按时间'), icon: Clock }
-            ] as const
-          ).map(({ id, label, icon: Icon }) => {
-            const active = viewMode === id
+      <View style={styles.filterBarRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipStrip}
+          style={styles.chipScroll}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: activeRepoKey === null && !attentionOnly }}
+            onPress={() => {
+              triggerSelection()
+              setSelectedRepoKey(null)
+              setAttentionOnly(false)
+            }}
+            style={[
+              styles.projectChip,
+              activeRepoKey === null && !attentionOnly && styles.projectChipActive
+            ]}
+          >
+            <Text
+              style={[
+                styles.projectChipText,
+                activeRepoKey === null && !attentionOnly && styles.projectChipTextActive
+              ]}
+            >
+              {t('alma.workspaces.allProjects', '全部 ({{count}})', {
+                count: allRepoGroups.length
+              })}
+            </Text>
+          </Pressable>
+
+          {attentionCount > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: attentionOnly }}
+              onPress={() => {
+                triggerSelection()
+                setAttentionOnly((v) => !v)
+              }}
+              style={[styles.projectChip, attentionOnly && styles.projectChipAttentionActive]}
+            >
+              <Text
+                style={[
+                  styles.projectChipText,
+                  attentionOnly && styles.projectChipAttentionTextActive
+                ]}
+              >
+                {t('alma.workspaces.activeOnly', '进行中 {{count}}', { count: attentionCount })}
+              </Text>
+            </Pressable>
+          ) : null}
+
+          {allRepoGroups.map((repo) => {
+            const selected = activeRepoKey === repo.key
             return (
               <Pressable
-                key={id}
+                key={repo.key}
                 accessibilityRole="button"
-                accessibilityState={{ selected: active }}
+                accessibilityState={{ selected }}
                 onPress={() => {
                   triggerSelection()
-                  setViewMode(id)
+                  setSelectedRepoKey((prev) => (prev === repo.key ? null : repo.key))
                 }}
-                style={[styles.modeChip, active && styles.modeChipActive]}
+                style={[styles.projectChip, selected && styles.projectChipActive]}
               >
-                <Icon
-                  size={12.5}
-                  color={active ? colors.textPrimary : colors.textMuted}
-                  strokeWidth={2}
-                />
-                <Text style={[styles.modeChipText, active && styles.modeChipTextActive]}>
-                  {label}
+                {repo.needsYouCount > 0 ? (
+                  <View style={[styles.chipDot, { backgroundColor: colors.agentQuestion }]} />
+                ) : repo.workingCount > 0 ? (
+                  <View style={[styles.chipDot, { backgroundColor: colors.agentDone }]} />
+                ) : null}
+                <Text
+                  numberOfLines={1}
+                  style={[styles.projectChipText, selected && styles.projectChipTextActive]}
+                >
+                  {repo.repoName}
                 </Text>
               </Pressable>
             )
           })}
-        </View>
+        </ScrollView>
 
-        {attentionCount > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: attentionOnly }}
-            onPress={() => {
-              triggerSelection()
-              setAttentionOnly((v) => !v)
-            }}
-            style={[styles.filterChip, attentionOnly && styles.filterChipActive]}
-          >
-            <Text style={[styles.filterChipText, attentionOnly && styles.filterChipTextActive]}>
-              {t('alma.workspaces.activeOnly', '进行中 {{count}}', { count: attentionCount })}
-            </Text>
-          </Pressable>
-        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            viewMode === 'repo'
+              ? t('alma.workspaces.switchToTime', '切换为按时间排序')
+              : t('alma.workspaces.switchToRepo', '切换为按项目分组')
+          }
+          onPress={() => {
+            triggerSelection()
+            setViewMode((prev) => (prev === 'repo' ? 'time' : 'repo'))
+          }}
+          style={({ pressed }) => [styles.viewToggleBtn, pressed && styles.pressed]}
+        >
+          {viewMode === 'repo' ? (
+            <>
+              <Clock size={12.5} color={colors.textSecondary} strokeWidth={2} />
+              <Text style={styles.viewToggleText}>{t('alma.workspaces.byTime', '按时间')}</Text>
+            </>
+          ) : (
+            <>
+              <FolderGit2 size={12.5} color={colors.textSecondary} strokeWidth={2} />
+              <Text style={styles.viewToggleText}>{t('alma.workspaces.byProject', '按项目')}</Text>
+            </>
+          )}
+        </Pressable>
       </View>
 
       {visibleRows.length === 0 ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyText}>
             {attentionOnly
-              ? t('alma.workspaces.emptyActive', '当前没有运行中或待处理的会话')
-              : t('alma.workspaces.empty', '暂无活跃工作区会话')}
+              ? t('alma.workspaces.emptyActive', '当前没有运行中或待处理的项目会话')
+              : t('alma.workspaces.empty', '暂无项目工作区会话')}
           </Text>
           {onNewWorkspace ? (
             <Pressable
@@ -216,63 +301,19 @@ export function AlmaListsTimeAgentsView({
             </Pressable>
           ) : null}
         </View>
-      ) : viewMode === 'workspace' ? (
+      ) : viewMode === 'repo' ? (
         <View style={styles.groupList}>
-          {workspaceGroups.map((grp) => {
-            const collapsed = collapsedGroups.has(`ws:${grp.key}`)
-            const showRepo = grp.repoName && grp.repoName !== grp.workspaceName
-            return (
-              <View key={grp.key} style={styles.card}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: !collapsed }}
-                  onPress={() => toggleGroup(`ws:${grp.key}`)}
-                  style={({ pressed }) => [
-                    styles.wsHeader,
-                    collapsed && styles.wsHeaderCollapsed,
-                    pressed && styles.pressed
-                  ]}
-                >
-                  <View style={styles.wsIconWrap}>
-                    <FolderGit2 size={14} color={colors.textSecondary} strokeWidth={1.9} />
-                  </View>
-                  <View style={styles.wsTitleCol}>
-                    <Text style={styles.wsTitle} numberOfLines={1}>
-                      {grp.workspaceName}
-                    </Text>
-                    {showRepo ? (
-                      <Text style={styles.wsRepo} numberOfLines={1}>
-                        {grp.repoName}
-                      </Text>
-                    ) : null}
-                  </View>
-                  {grp.needsYouCount > 0 ? (
-                    <View style={styles.wsBadge}>
-                      <Text style={styles.wsBadgeText}>{grp.needsYouCount}</Text>
-                    </View>
-                  ) : null}
-                  <Text style={styles.wsCount}>{grp.rows.length}</Text>
-                  {collapsed ? (
-                    <ChevronRight size={14} color={colors.textMuted} strokeWidth={2} />
-                  ) : (
-                    <ChevronDown size={14} color={colors.textMuted} strokeWidth={2} />
-                  )}
-                </Pressable>
-                {!collapsed
-                  ? grp.rows.map((row, idx) => (
-                      <AlmaWorkspaceThreadRow
-                        key={row.key}
-                        row={row}
-                        nowMs={data.agentList.now}
-                        showDivider={idx > 0}
-                        showWorkspaceTag={false}
-                        onOpen={handlers.onOpen}
-                      />
-                    ))
-                  : null}
-              </View>
-            )
-          })}
+          {visibleRepoGroups.map((repo) => (
+            <AlmaRepoProjectCard
+              key={repo.key}
+              repo={repo}
+              nowMs={data.agentList.now}
+              expanded={isRepoExpanded(repo.key)}
+              onToggle={() => toggleRepo(repo.key)}
+              onOpenRow={handlers.onOpen}
+              onNewWorkspace={onNewWorkspace}
+            />
+          ))}
         </View>
       ) : (
         timeBuckets.map((bucket) => {

@@ -5,6 +5,7 @@ import {
   Columns2,
   Copy,
   FileText,
+  Layers,
   Pencil,
   RefreshCw,
   RotateCw,
@@ -40,10 +41,18 @@ type Props = {
   controller: MobileSessionController
   anchorRef: RefObject<HostInstance | null>
   align?: 'end' | 'center'
+  onOpenTabs?: () => void
+  tabCount?: number
 }
 
 /** The header's one menu, from ⋯ or the title: this tab's actions, the workspace's, then Close. */
-export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Props) {
+export function MobileSessionHeaderMoreMenu({
+  controller,
+  anchorRef,
+  align,
+  onOpenTabs,
+  tabCount
+}: Props) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const hostUpdateLine = useHostUpdateToast().message
@@ -112,6 +121,22 @@ export function MobileSessionHeaderMoreMenu({ controller, anchorRef, align }: Pr
       : null
   // Files, Source control and Checks live in the tabs sidebar.
   const workspace: ActionSheetAction[] = [
+    ...(onOpenTabs
+      ? [
+          {
+            id: 'workspaceTabs',
+            label:
+              tabCount && tabCount > 0
+                ? t('session.header.tabsWithCount', '工作区标签与面板 ({{count}})', {
+                    count: tabCount
+                  })
+                : t('session.header.tabs', '工作区标签与面板'),
+            icon: Layers,
+            closeBeforePress: true,
+            onPress: onOpenTabs
+          }
+        ]
+      : []),
     ...(showAgentSessionHistoryAction
       ? [
           {

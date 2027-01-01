@@ -32,7 +32,7 @@ export function useAlmaFloatingLowerLayout(
     rootPaddingBottom: keyboardInset > 0 ? bottomPad : 0,
     listContentStyle,
     floatingBottomOffset: lowerHeight + (keyboardInset > 0 ? 10 : bottomPad + 10),
-    bottomFadeHeight: Math.min(Math.max(lowerHeight + bottomPad + 24, 110), 200),
+    bottomFadeHeight: 0,
     onLowerLayout
   }
 }

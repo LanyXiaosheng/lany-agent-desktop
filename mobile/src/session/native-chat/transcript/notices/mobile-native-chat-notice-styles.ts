@@ -38,9 +38,9 @@ export const mobileNativeChatNoticeStylesSheet = themedStyleSheet((colors) => ({
   },
   compactWarningCapsule: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
+    borderColor: colors.agentQuestionTint,
     borderRadius: 12,
-    backgroundColor: colors.bgRaised,
+    backgroundColor: colors.agentQuestionTint,
     overflow: 'hidden'
   },
   compactMutedCapsule: {
@@ -51,9 +51,9 @@ export const mobileNativeChatNoticeStylesSheet = themedStyleSheet((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    minHeight: 34,
-    paddingHorizontal: 11,
-    paddingVertical: 7
+    minHeight: 36,
+    paddingHorizontal: 12,
+    paddingVertical: 8
   },
   compactHeaderPressed: {
     opacity: feedback.pressedOpacity

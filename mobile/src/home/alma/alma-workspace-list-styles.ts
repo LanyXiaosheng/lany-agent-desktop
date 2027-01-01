@@ -9,45 +9,76 @@ export const almaWorkspaceListStylesSheet = themedStyleSheet((colors) => ({
     paddingBottom: 96,
     gap: spacing.md
   },
-  toolbar: {
+  filterBarRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 8
   },
-  modeSwitch: {
+  chipScroll: {
+    flex: 1,
+    minWidth: 0
+  },
+  chipStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 2,
-    borderRadius: radii.pill,
-    backgroundColor: colors.bgRaised
+    gap: 6,
+    paddingVertical: 1
   },
-  modeChip: {
+  projectChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    maxWidth: 168,
+    height: 30,
+    paddingHorizontal: 11,
+    borderRadius: radii.pill,
+    backgroundColor: colors.sheetGroup,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
+  },
+  projectChipActive: {
+    backgroundColor: colors.surfaceBright,
+    borderColor: colors.surfaceBright
+  },
+  projectChipAttentionActive: {
+    backgroundColor: colors.accentBlue,
+    borderColor: colors.accentBlue
+  },
+  projectChipText: {
+    fontSize: 12.5,
+    lineHeight: 16,
+    fontWeight: '500',
+    color: colors.textSecondary
+  },
+  projectChipTextActive: {
+    color: colors.bgBase,
+    fontWeight: '600'
+  },
+  projectChipAttentionTextActive: {
+    color: colors.onAccent,
+    fontWeight: '600'
+  },
+  chipDot: {
+    width: 6,
+    height: 6,
     borderRadius: radii.pill
   },
-  modeChipActive: { backgroundColor: colors.bgBase },
-  modeChipText: { fontSize: 12.5, lineHeight: 16, fontWeight: '500', color: colors.textMuted },
-  modeChipTextActive: { color: colors.textPrimary, fontWeight: '600' },
-  filterChip: {
+  viewToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    height: 30,
     paddingHorizontal: 10,
-    paddingVertical: 5,
     borderRadius: radii.pill,
-    backgroundColor: colors.bgRaised
+    backgroundColor: colors.bgRaised,
+    flexShrink: 0
   },
-  filterChipActive: { backgroundColor: colors.accentBlue },
-  filterChipText: {
+  viewToggleText: {
     fontSize: 12,
     lineHeight: 16,
     fontWeight: '600',
-    color: colors.textSecondary,
-    fontVariant: ['tabular-nums']
+    color: colors.textSecondary
   },
-  filterChipTextActive: { color: colors.onAccent },
   bucket: { gap: 6 },
   bucketHeader: {
     flexDirection: 'row',
@@ -67,49 +98,6 @@ export const almaWorkspaceListStylesSheet = themedStyleSheet((colors) => ({
     backgroundColor: colors.sheetGroup,
     borderRadius: 18,
     overflow: 'hidden'
-  },
-  wsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.separator
-  },
-  wsHeaderCollapsed: { borderBottomWidth: 0 },
-  wsIconWrap: {
-    width: 24,
-    height: 24,
-    borderRadius: 8,
-    backgroundColor: colors.bgRaised,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  wsTitleCol: { flex: 1, minWidth: 0, gap: 1 },
-  wsTitle: { fontSize: 14, lineHeight: 18, fontWeight: '600', color: colors.textPrimary },
-  wsRepo: { fontSize: 11.5, lineHeight: 14, color: colors.textMuted },
-  wsBadge: {
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 5,
-    borderRadius: radii.pill,
-    backgroundColor: colors.agentQuestion,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  wsBadgeText: {
-    fontSize: 11,
-    lineHeight: 13,
-    fontWeight: '700',
-    color: colors.onAgentQuestion,
-    fontVariant: ['tabular-nums']
-  },
-  wsCount: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.textMuted,
-    fontVariant: ['tabular-nums']
   },
   emptyCard: {
     paddingVertical: 38,

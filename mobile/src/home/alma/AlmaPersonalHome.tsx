@@ -13,11 +13,11 @@ import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import { MobileBotAvatar } from '../../bots/MobileBotAvatar'
 import { MobilePorcelainBotGlyph } from '../../bots/MobilePorcelainBotGlyph'
 import { mobileBotAvatarSource } from '../../bots/host-bot-row-facts'
+import { AlmaGlassCircleButton } from '../../components/alma/AlmaFloatingChrome'
 import {
-  AlmaGlassCircleButton,
-  AlmaSegmentedPill,
-  type AlmaSegmentOption
-} from '../../components/alma/AlmaFloatingChrome'
+  AlmaUnifiedSegmentControl,
+  type AlmaUnifiedSegmentOption
+} from '../../components/alma/AlmaUnifiedSegmentControl'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
 import { feedback, spacing } from '../../theme/mobile-theme'
@@ -101,7 +101,7 @@ export function AlmaPersonalHome({
     [data.activeAgents]
   )
 
-  const segments = useMemo<readonly AlmaSegmentOption<AlmaPersonalMode>[]>(
+  const segments = useMemo<readonly AlmaUnifiedSegmentOption<AlmaPersonalMode>[]>(
     () => [
       { id: 'chat', label: t('alma.personal.tabChat', '对话') },
       {
@@ -214,7 +214,11 @@ export function AlmaPersonalHome({
         </View>
 
         <View style={styles.segmentRow}>
-          <AlmaSegmentedPill options={segments} value={mode} onChange={handleSegmentSelect} />
+          <AlmaUnifiedSegmentControl
+            options={segments}
+            value={mode}
+            onChange={handleSegmentSelect}
+          />
         </View>
       </View>
 
@@ -305,7 +309,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   root: { flex: 1 },
   chatBg: { backgroundColor: colors.chatCanvas },
   groupedBg: { backgroundColor: colors.groupedPage },
-  header: { paddingTop: 6, paddingHorizontal: spacing.lg, paddingBottom: 6 },
+  header: { paddingTop: 6, paddingHorizontal: spacing.lg, paddingBottom: 8 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sideSlotLeft: {
     width: 96,

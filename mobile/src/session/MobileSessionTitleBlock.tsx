@@ -1,13 +1,15 @@
 import type { ReactNode, Ref } from 'react'
 import { Pressable, Text, View, type HostInstance } from 'react-native'
+import { ChevronDown } from 'lucide-react-native'
 import Animated from 'react-native-reanimated'
 import { TailClippedText } from '../components/list/TailClippedText'
 import { StatusDot } from '../components/feedback/StatusDot'
 import type { ConnectionState } from '../transport/connection/connection-state'
 import type { ConnectionVerdict } from '../transport/connection/connection-health'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { pressedStyle, type } from '../theme/mobile-theme'
+import { pressedStyle } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { MobileForkMarkedName } from './fork/MobileForkMarkedName'
 import { MobileSessionTabMark } from './tabs/MobileSessionTabMark'
 import {
@@ -24,6 +26,8 @@ export function MobileSessionTitleBlock({
   forked = false,
   leading,
   subtitle,
+  subtitleLeading,
+  subtitleTrailing,
   status,
   accessibilityLabel,
   onPress,
@@ -38,6 +42,8 @@ export function MobileSessionTitleBlock({
   /** Before the title: the tab's mark, or a bot's avatar. */
   leading?: ReactNode
   subtitle: string
+  subtitleLeading?: ReactNode
+  subtitleTrailing?: ReactNode
   /** The connection's dot, shown only while something is wrong with it. */
   status: { state: ConnectionState; verdict?: ConnectionVerdict } | null
   accessibilityLabel: string
@@ -48,13 +54,16 @@ export function MobileSessionTitleBlock({
   swipe?: MobileSessionTabSwipe
 }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const subtitleRow = (
     <>
       {status ? <StatusDot state={status.state} verdict={status.verdict} /> : null}
+      {!status && subtitleLeading ? <View style={styles.leading}>{subtitleLeading}</View> : null}
       <Text style={styles.subtitle} numberOfLines={1}>
         {subtitle}
       </Text>
+      {!status && subtitleTrailing ? <View style={styles.leading}>{subtitleTrailing}</View> : null}
     </>
   )
   const side = (row: MobileSessionTabSummary | undefined) =>
@@ -104,6 +113,9 @@ export function MobileSessionTitleBlock({
                     {layer.title}
                   </Text>
                 )}
+                {slot === 1 && onPress ? (
+                  <ChevronDown size={13} color={colors.textMuted} strokeWidth={2.2} />
+                ) : null}
               </Animated.View>
             ) : null
           )}
@@ -124,14 +136,18 @@ export function MobileSessionTitleBlock({
   )
 }
 
-// NavBar's title and subtitle, so the session bar reads like every other screen's.
+// Crisp 2-line centered title inside the symmetrical floating glass pill (v0.0.85).
 const stylesSheet = themedStyleSheet((colors) => ({
-  block: { maxWidth: '100%', minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  titleAction: { maxWidth: '100%', alignItems: 'center' },
-  // Without a reconnect row the title action keeps the whole 44 pt bar.
-  titleActionFull: { minHeight: 44, justifyContent: 'center' },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
-  // Asks for all the room NavBar's centre allows, as a long title does, so a neighbour's title has it too.
+  block: { width: '100%', minHeight: 40, alignItems: 'center', justifyContent: 'center' },
+  titleAction: { width: '100%', alignItems: 'center' },
+  titleActionFull: { minHeight: 40, justifyContent: 'center', gap: 1 },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    maxWidth: '100%'
+  },
   track: { width: 9999, maxWidth: '100%', alignItems: 'center', overflow: 'hidden' },
   fit: { maxWidth: '100%' },
   sideLayer: {
@@ -142,10 +158,12 @@ const stylesSheet = themedStyleSheet((colors) => ({
     left: 0,
     justifyContent: 'center'
   },
-  // Keeps web SVGs from shrinking before the title ellipsizes.
   leading: { flexShrink: 0 },
   title: {
-    ...type.navTitle,
+    fontSize: 15,
+    lineHeight: 19,
+    fontWeight: '600',
+    letterSpacing: -0.15,
     flexShrink: 1,
     minWidth: 0,
     color: colors.textPrimary
@@ -154,9 +172,16 @@ const stylesSheet = themedStyleSheet((colors) => ({
   subtitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    justifyContent: 'center',
+    gap: 4,
     minWidth: 0,
     maxWidth: '100%'
   },
-  subtitle: { ...type.navSubtitle, flexShrink: 1, color: colors.textSecondary }
+  subtitle: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    fontWeight: '400',
+    flexShrink: 1,
+    color: colors.textSecondary
+  }
 }))

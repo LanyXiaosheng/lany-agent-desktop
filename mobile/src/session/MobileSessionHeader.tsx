@@ -1,19 +1,19 @@
 import { useRef, useSyncExternalStore } from 'react'
-import { StyleSheet, View, type HostInstance } from 'react-native'
+import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { GestureDetector } from 'react-native-gesture-handler'
-import { ChevronLeft, MoreHorizontal, PanelLeftOpen } from 'lucide-react-native'
+import { ChevronLeft, Folder, MoreHorizontal, PanelLeftOpen } from 'lucide-react-native'
 import { MobileBotAvatar } from '../bots/MobileBotAvatar'
 import { AlmaGlassSurface } from '../components/alma/AlmaGlassSurface'
+import { StatusDot } from '../components/feedback/StatusDot'
 import { ItemsIcon, ItemsNeedYouIcon } from '../components/icons/ItemsIcons'
-import { NavBar, NavBarRefreshLine } from '../components/nav-bar/NavBar'
+import { NavBarRefreshLine } from '../components/nav-bar/NavBar'
 import { useRefreshHint } from '../query/refresh-hint'
 import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { MobileSessionHeaderMoreMenu } from './MobileSessionHeaderMoreMenu'
 import { mobileSessionHeaderMenuScopeKey } from './mobile-header-menu-target'
 import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
 import { MobileSessionTabMark } from './tabs/MobileSessionTabMark'
-import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
 import { useMobileSessionTabSwipe } from './tabs/use-mobile-session-tab-swipe'
 import {
@@ -25,14 +25,16 @@ import { useNow } from '../hooks/use-now'
 import type { MobileSessionSidebar } from './tabs/use-mobile-session-sidebar'
 import { mobileForkAccessibleName } from './fork/mobile-fork-marked-name'
 import { stylesSheet } from './mobile-session-styles'
+import { pressedStyle, radii, spacing } from '../theme/mobile-theme'
 import { useThemedStyles } from '../theme/themed-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useHostSidebarReveal } from '../layout/host-sidebar-reveal'
 import type { MobileSessionController } from './use-mobile-session-controller'
 import { useTopChromeSpace } from '../layout/use-top-chrome-space'
 import { useKeyboardPersistingTaps } from '../platform/keyboard/keyboard-persisting-taps'
 
-/** One 52 pt bar: back, the open tab (the workspace under it), ⋯ (a bot's Items), and the tab count that opens the sidebar. */
+/** Symmetrical 3-slot frosted floating bar (v0.0.85): `<` | centered 2-line glass pill | `···` (+ dynamic sub-pill). */
 export function MobileSessionHeader({
   controller,
   summaries,
@@ -42,10 +44,11 @@ export function MobileSessionHeader({
   controller: MobileSessionController
   summaries: MobileSessionTabSummaryChannel
   sidebar: MobileSessionSidebar
-  /** Something is wrong with the connection, so the subtitle says what instead of the workspace. */
+  /** Something is wrong with the connection, so a floating sub-pill shows the status/retry below the bar. */
   connectionIssue: boolean
 }) {
   const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const {
     hostId,
@@ -134,14 +137,20 @@ export function MobileSessionHeader({
       </AlmaGlassSurface>
     </View>
   )
-  // The tab is the title inside a frosted floating pill; with none open, the workspace is.
   const titleInner = active ? (
     <MobileSessionTitleBlock
       ref={titleRef}
       title={active.title}
       forked={isForkedChatTab(active.tab)}
-      leading={<MobileSessionTabMark row={active} size={16} />}
       subtitle={connectionIssue ? terminalSummary : place}
+      subtitleLeading={
+        routeBot ? (
+          <MobileBotAvatar avatar={routeBot.avatar} size={13} />
+        ) : (
+          <Folder size={11.5} color={colors.textMuted} strokeWidth={2} />
+        )
+      }
+      subtitleTrailing={<MobileSessionTabMark row={active} size={12.5} />}
       status={connectionIssue ? statusDot : null}
       accessibilityLabel={
         isForkedChatTab(active.tab) ? mobileForkAccessibleName(active.title, t) : active.title
@@ -186,7 +195,6 @@ export function MobileSessionHeader({
                   })
                 : t('session.header.items', 'Items')
             }
-            // Docked and open, it closes again as the sidebar row does.
             onPress={press(() =>
               activePanel === 'items' ? handlePanelTap('items') : openBotPanel({ tab: 'items' })
             )}
@@ -200,14 +208,6 @@ export function MobileSessionHeader({
           />
         )}
       </AlmaGlassSurface>
-      <AlmaGlassSurface borderRadius={21} intensity={28} style={barStyles.glassCircle}>
-        <MobileSessionTabsButton
-          tabs={tabs}
-          activeTabId={activeSessionTabId}
-          active={sidebar.docked && sidebar.open}
-          onPress={press(sidebar.toggle)}
-        />
-      </AlmaGlassSurface>
     </View>
   )
   return (
@@ -216,7 +216,6 @@ export function MobileSessionHeader({
         <View ref={keepsKeyboard}>
           <SafeAreaView
             style={[
-              // Every tab is one ground from the top: the header sits on the canvas, with no line under it.
               styles.sessionChrome,
               topChrome.space && {
                 paddingLeft: topChrome.space.left,
@@ -226,12 +225,37 @@ export function MobileSessionHeader({
             ]}
             edges={topChrome.space ? [] : ['top']}
           >
-            <NavBar
-              leading={leading}
-              center={title}
-              trailing={trailing}
-              style={barStyles.inChrome}
-            />
+            <View style={barStyles.row}>
+              <View style={barStyles.sideLeft}>{leading}</View>
+              <View style={barStyles.centerSlot}>{title}</View>
+              <View style={barStyles.sideRight}>{trailing}</View>
+            </View>
+            {connectionIssue && terminalSummary ? (
+              <View style={barStyles.subPillRow}>
+                <AlmaGlassSurface borderRadius={radii.pill} intensity={28}>
+                  <Pressable
+                    disabled={!showConnectionRetry}
+                    onPress={showConnectionRetry ? press(retry) : undefined}
+                    accessibilityRole={showConnectionRetry ? 'button' : 'text'}
+                    accessibilityLabel={terminalSummary}
+                    style={({ pressed }) => [
+                      barStyles.subPillPress,
+                      showConnectionRetry && pressed && pressedStyle
+                    ]}
+                  >
+                    {statusDot ? (
+                      <StatusDot state={statusDot.state} verdict={statusDot.verdict} />
+                    ) : null}
+                    <Text
+                      style={[barStyles.subPillText, { color: colors.textSecondary }]}
+                      numberOfLines={1}
+                    >
+                      {terminalSummary}
+                    </Text>
+                  </Pressable>
+                </AlmaGlassSurface>
+              </View>
+            ) : null}
             {showRefreshLine ? <NavBarRefreshLine /> : null}
           </SafeAreaView>
         </View>
@@ -240,16 +264,39 @@ export function MobileSessionHeader({
         controller={controller}
         anchorRef={botItems ? titleRef : moreRef}
         align={botItems ? 'center' : 'end'}
+        onOpenTabs={press(sidebar.toggle)}
+        tabCount={tabs.length}
       />
     </View>
   )
 }
 
 const barStyles = StyleSheet.create({
-  // The session chrome already draws the background.
-  inChrome: {
-    backgroundColor: 'transparent',
-    borderBottomWidth: 0
+  row: {
+    minHeight: 54,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 4
+  },
+  sideLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    flexShrink: 0
+  },
+  centerSlot: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  sideRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    flexShrink: 0
   },
   glassCluster: {
     flexDirection: 'row',
@@ -263,10 +310,29 @@ const barStyles = StyleSheet.create({
     justifyContent: 'center'
   },
   titlePill: {
+    width: '100%',
     paddingHorizontal: 14,
-    paddingVertical: 3,
-    minHeight: 42,
-    justifyContent: 'center',
-    maxWidth: '100%'
+    paddingVertical: 4,
+    minHeight: 44,
+    justifyContent: 'center'
+  },
+  subPillRow: {
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingBottom: 6
+  },
+  subPillPress: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    maxWidth: '90%'
+  },
+  subPillText: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '500',
+    flexShrink: 1
   }
 })

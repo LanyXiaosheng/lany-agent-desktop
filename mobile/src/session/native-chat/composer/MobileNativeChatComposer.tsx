@@ -281,7 +281,12 @@ export function MobileNativeChatComposer({
         {lany.usageSheet}
         {goal.strip}
         <MobileNativeChatEdgeTabs {...{ value, onChangeText, fieldRef, hidden, editSession }} />
-        <AlmaGlassSurface borderRadius={collapsed ? 28 : 26} intensity={38} style={styles.barGlass}>
+        <AlmaGlassSurface
+          borderRadius={collapsed ? 28 : 26}
+          intensity={40}
+          strong
+          style={styles.barGlass}
+        >
           <Animated.View style={[styles.bar, collapse.frame]} testID="native-chat-composer">
             <View
               style={[styles.barContent, collapsed && styles.barContentPill]}

@@ -1,16 +1,12 @@
-import {
-  Bot,
-  ChevronDown,
-  ChevronLeft,
-  FolderGit2,
-  Globe,
-  Monitor,
-  Wifi
-} from 'lucide-react-native'
+import { ChevronDown, ChevronLeft, Globe, Wifi } from 'lucide-react-native'
 import { useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import { AlmaGlassCircleButton } from '../../components/alma/AlmaFloatingChrome'
+import {
+  AlmaUnifiedSegmentControl,
+  type AlmaUnifiedSegmentOption
+} from '../../components/alma/AlmaUnifiedSegmentControl'
 import type { HostCatalogEntry } from '../../host-catalog/host-profile'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
@@ -31,7 +27,6 @@ import { AlmaListsBotStrip } from './AlmaListsBotStrip'
 import { AlmaListsFloatingCorners } from './AlmaListsFloatingCorners'
 import { AlmaListsRecentView } from './AlmaListsRecentView'
 import { AlmaListsTimeAgentsView } from './AlmaListsTimeAgentsView'
-import { AlmaListsWorkspacesView } from './AlmaListsWorkspacesView'
 import { filterMobileHomeDataByHost } from './alma-active-host-store'
 import type { AlmaBotRow } from './use-alma-primary-bot'
 
@@ -106,9 +101,16 @@ export function AlmaListsHub({
   const [startSheetOpen, setStartSheetOpen] = useState(false)
   const [fullAgentsMode, setFullAgentsMode] = useState(false)
   const [agentsSubView, setAgentsSubView] = useState<'recent' | 'all'>('recent')
-  const [workspaceSubView, setWorkspaceSubView] = useState<'sessions' | 'projects'>('sessions')
 
   const pillar: HubPillar = tab === 'agents' ? 'workspaces' : tab === 'usage' ? 'desktop' : 'agents'
+  const pillarOptions = useMemo<readonly AlmaUnifiedSegmentOption<HubPillar>[]>(
+    () => [
+      { id: 'agents', label: t('alma.lists.pillarAgents', '智能体') },
+      { id: 'workspaces', label: t('alma.lists.pillarWorkspaces', '工作区') },
+      { id: 'desktop', label: t('alma.lists.pillarDesktop', '桌面') }
+    ],
+    [t]
+  )
 
   const scopedData = useMemo(
     () => filterMobileHomeDataByHost(data, selectedHostId),
@@ -190,42 +192,12 @@ export function AlmaListsHub({
           ) : null}
         </View>
 
-        <View style={styles.pillarTrack} accessibilityRole="tablist">
-          {(
-            [
-              { id: 'agents' as const, label: t('alma.lists.pillarAgents', '智能体'), icon: Bot },
-              {
-                id: 'workspaces' as const,
-                label: t('alma.lists.pillarWorkspaces', '工作区'),
-                icon: FolderGit2
-              },
-              {
-                id: 'desktop' as const,
-                label: t('alma.lists.pillarDesktop', '桌面'),
-                icon: Monitor
-              }
-            ] as const
-          ).map(({ id, label, icon: Icon }) => {
-            const selected = pillar === id
-            return (
-              <Pressable
-                key={id}
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                onPress={() => selectPillar(id)}
-                style={[styles.pillarItem, selected && styles.pillarItemActive]}
-              >
-                <Icon
-                  size={15}
-                  color={selected ? colors.textPrimary : colors.textMuted}
-                  strokeWidth={2}
-                />
-                <Text style={[styles.pillarLabel, selected && styles.pillarLabelActive]}>
-                  {label}
-                </Text>
-              </Pressable>
-            )
-          })}
+        <View style={styles.segmentRow}>
+          <AlmaUnifiedSegmentControl
+            options={pillarOptions}
+            value={pillar}
+            onChange={selectPillar}
+          />
         </View>
 
         {pillar === 'agents' ? (
@@ -260,31 +232,6 @@ export function AlmaListsHub({
               })}
             </View>
           </>
-        ) : pillar === 'workspaces' && !fullAgentsMode ? (
-          <View style={styles.subTabs}>
-            {(
-              [
-                { id: 'sessions' as const, label: t('alma.workspaces.tabSessions', '会话') },
-                { id: 'projects' as const, label: t('alma.workspaces.tabProjects', '项目工作区') }
-              ] as const
-            ).map((item) => {
-              const selected = workspaceSubView === item.id
-              return (
-                <Pressable
-                  key={item.id}
-                  onPress={() => {
-                    triggerSelection()
-                    setWorkspaceSubView(item.id)
-                  }}
-                  style={({ pressed }) => [pressed && styles.pressed]}
-                >
-                  <Text style={[styles.subTabText, selected && styles.subTabTextActive]}>
-                    {item.label}
-                  </Text>
-                </Pressable>
-              )
-            })}
-          </View>
         ) : null}
       </View>
 
@@ -328,15 +275,6 @@ export function AlmaListsHub({
               onBarHeightChange={onAgentsBarHeightChange}
               onNewWorkspace={onNewWorkspace}
               hideHeader
-            />
-          ) : workspaceSubView === 'projects' ? (
-            <AlmaListsWorkspacesView
-              data={scopedData}
-              query={searchQuery}
-              handlers={agentHandlers}
-              onOpenHost={onOpenHost}
-              onPairDesktop={onPairDesktop}
-              onNewWorkspace={onNewWorkspace}
             />
           ) : (
             <AlmaListsTimeAgentsView

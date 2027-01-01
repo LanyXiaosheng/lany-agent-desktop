@@ -18,8 +18,7 @@ export function MobileNativeChatFloatingControls({
   showJumpToTail,
   onJumpToTail,
   canvasFades = false,
-  bottomOffset,
-  bottomFadeHeight
+  bottomOffset
 }: {
   showJumpToTail: boolean
   onJumpToTail: () => void
@@ -49,11 +48,8 @@ export function MobileNativeChatFloatingControls({
   const scale = reducedMotion ? 1 : shown.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] })
   return (
     <>
-      {/* Rows fade softly into the canvas under the floating top header and behind the blurred composer. */}
-      {canvasFades ? <MobileEdgeFade edge="top" size={28} color={colors.chatCanvas} /> : null}
-      {canvasFades ? (
-        <MobileEdgeFade edge="bottom" size={bottomFadeHeight ?? 56} color={colors.chatCanvas} />
-      ) : null}
+      {/* Subtle top feather under the floating header; zero bottom white slab so text scrolls cleanly behind the frosted composer. */}
+      {canvasFades ? <MobileEdgeFade edge="top" size={20} color={colors.chatCanvas} /> : null}
       <View
         pointerEvents="box-none"
         style={[styles.floatingControls, bottomOffset !== undefined && { bottom: bottomOffset }]}
@@ -64,7 +60,7 @@ export function MobileNativeChatFloatingControls({
           importantForAccessibility={showJumpToTail ? 'auto' : 'no-hide-descendants'}
           style={{ opacity: shown, transform: [{ scale }] }}
         >
-          <AlmaGlassSurface borderRadius={19} intensity={32} strong style={styles.fabGlass}>
+          <AlmaGlassSurface borderRadius={19} intensity={30} style={styles.fabGlass}>
             <Pressable
               accessibilityLabel={
                 showJumpToTail

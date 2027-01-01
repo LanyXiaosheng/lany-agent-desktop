@@ -22,26 +22,10 @@ export const almaListsHubStylesSheet = themedStyleSheet((colors) => ({
     color: colors.textSecondary,
     flexShrink: 1
   },
-  pillarTrack: {
-    marginHorizontal: spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 3,
-    borderRadius: radii.pill,
-    backgroundColor: colors.bgRaised
+  segmentRow: {
+    paddingHorizontal: spacing.lg,
+    alignItems: 'center'
   },
-  pillarItem: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    height: 36,
-    borderRadius: radii.pill
-  },
-  pillarItemActive: { backgroundColor: colors.bgBase },
-  pillarLabel: { fontSize: 14, lineHeight: 18, fontWeight: '500', color: colors.textMuted },
-  pillarLabelActive: { color: colors.textPrimary, fontWeight: '700' },
   subTabs: {
     flexDirection: 'row',
     alignItems: 'center',
