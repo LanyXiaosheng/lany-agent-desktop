@@ -81,7 +81,7 @@ export function MobileBotItemPageHeader({
         onPress={onTitlePress}
         style={({ pressed }) => [styles.titlePress, pressed && onTitlePress && styles.pressed]}
       >
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">
           {titleText}
         </Text>
         {subtitle ? (
@@ -89,7 +89,7 @@ export function MobileBotItemPageHeader({
             {item ? (
               <MobileBotItemStatusIcon status={item.status} live={isBotItemLive(item)} />
             ) : null}
-            <Text style={styles.subtitle} numberOfLines={1}>
+            <Text style={styles.subtitle} numberOfLines={1} ellipsizeMode="tail">
               {subtitle}
             </Text>
           </View>
@@ -128,19 +128,24 @@ const stylesSheet = themedStyleSheet((colors) => ({
     height: 40
   },
   titlePill: {
-    minWidth: 120,
-    maxWidth: 224,
+    minWidth: 112,
+    maxWidth: 236,
+    width: '100%',
     paddingHorizontal: 14,
     paddingVertical: 4,
     alignItems: 'center',
     justifyContent: 'center'
   },
   titlePress: {
+    width: '100%',
+    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1
   },
   title: {
+    width: '100%',
+    textAlign: 'center',
     fontSize: 14.5,
     lineHeight: 18,
     fontWeight: '600',
@@ -149,9 +154,12 @@ const stylesSheet = themedStyleSheet((colors) => ({
   subRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    maxWidth: '100%',
     gap: 5
   },
   subtitle: {
+    flexShrink: 1,
     fontSize: 11.5,
     lineHeight: 14,
     color: colors.textMuted

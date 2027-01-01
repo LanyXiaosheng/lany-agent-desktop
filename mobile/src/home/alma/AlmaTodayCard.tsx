@@ -301,6 +301,7 @@ function AlmaTodayAgentCard({
               delayLongPress={400}
               style={({ pressed }) => [
                 styles.card,
+                styles.cardInSwipe,
                 row.stale && styles.cardStale,
                 pressed && styles.cardPressed
               ]}

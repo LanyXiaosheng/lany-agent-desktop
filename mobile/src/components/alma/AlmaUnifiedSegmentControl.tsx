@@ -1,5 +1,5 @@
 import { BlurView } from 'expo-blur'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Platform,
   Pressable,
@@ -30,13 +30,15 @@ export type AlmaUnifiedSegmentOption<T extends string> = {
 
 const TRACK_PADDING = 3
 const TRACK_HEIGHT = 38
-const THUMB_HEIGHT = TRACK_HEIGHT - TRACK_PADDING * 2
-const THUMB_SPRING = { damping: 18, stiffness: 280, mass: 0.78 } as const
+// Elastic magnetic-droplet spring: quick launch, gentle overshoot, crisp settle.
+const THUMB_SPRING = { damping: 13.5, stiffness: 250, mass: 0.68 } as const
+const WEB_STRETCH_MS = 135
 
 /**
- * Fluid liquid-glass segmented control shared across Personal Home, Lists Hub, and Bot Panel.
- * - Web / mobile-web: GPU CSS spring transition (works reliably without Reanimated worklets).
- * - Native Android/iOS: Reanimated spring physics + subtle stretch + optional continuous swipe sync.
+ * Fluid liquid-droplet segmented control shared across Personal Home, Lists Hub, and Bot Panel.
+ * - Native Android/iOS: UI-thread Reanimated spring + volume-conserving water-drop stretch mid-flight
+ *   and gentle glass-wall squish on arrival, plus optional real-time finger-follow via `scrollProgress`.
+ * - Web / mobile-web: decoupled 2-layer GPU CSS transition (overshoot glide + water-drop stretch/plump).
  */
 export function AlmaUnifiedSegmentControl<T extends string>({
   options,
@@ -56,19 +58,30 @@ export function AlmaUnifiedSegmentControl<T extends string>({
   const isDark = useMobileColorScheme() === 'dark'
   const reducedMotion = useReduceMotion()
   const [trackWidth, setTrackWidth] = useState(0)
+  const [webStretching, setWebStretching] = useState(false)
   const count = Math.max(1, options.length)
   const activeIndex = Math.max(
     0,
     options.findIndex((option) => option.id === value)
   )
+  const prevIndexRef = useRef(activeIndex)
   const innerWidth = Math.max(0, trackWidth - TRACK_PADDING * 2)
   const segmentWidth = innerWidth / count
   const indexProgress = useSharedValue(activeIndex)
 
   useEffect(() => {
     if (Platform.OS === 'web') {
+      if (prevIndexRef.current !== activeIndex) {
+        prevIndexRef.current = activeIndex
+        if (!reducedMotion) {
+          setWebStretching(true)
+          const timer = setTimeout(() => setWebStretching(false), WEB_STRETCH_MS)
+          return () => clearTimeout(timer)
+        }
+      }
       return
     }
+    prevIndexRef.current = activeIndex
     if (reducedMotion) {
       indexProgress.value = activeIndex
       return
@@ -85,21 +98,51 @@ export function AlmaUnifiedSegmentControl<T extends string>({
   }
 
   const nativeThumbStyle = useAnimatedStyle(() => {
-    const progress = scrollProgress ? scrollProgress.value : indexProgress.value
-    const clamped = Math.max(0, Math.min(count - 1, progress))
-    const travel = Math.abs(clamped - Math.round(clamped))
-    const scaleX = reducedMotion ? 1 : 1 + Math.min(travel, 0.5) * 0.14
+    const raw = scrollProgress ? scrollProgress.value : indexProgress.value
+    const maxIndex = count - 1
+    // Allow subtle magnetic overshoot within the track bounds before clamping.
+    const clamped = Math.max(-0.08, Math.min(maxIndex + 0.08, raw))
+    if (reducedMotion) {
+      const safe = Math.max(0, Math.min(maxIndex, raw))
+      return { transform: [{ translateX: safe * segmentWidth }] }
+    }
+    const over = raw < 0 ? -raw : raw > maxIndex ? raw - maxIndex : 0
+    let scaleX = 1
+    let scaleY = 1
+    if (over > 0) {
+      // Soft water-drop squish when kissing the outer glass wall of the capsule.
+      const squish = Math.min(over, 0.12) * 0.52
+      scaleX = 1 - squish
+      scaleY = 1 + squish * 0.6
+    } else {
+      // Volume-conserving horizontal stretch as the droplet bridges two tabs.
+      const travel = Math.abs(clamped - Math.round(clamped))
+      const stretch = Math.sin(Math.min(travel, 0.5) * Math.PI)
+      scaleX = 1 + stretch * 0.18
+      scaleY = 1 - stretch * 0.12
+    }
     return {
-      transform: [{ translateX: clamped * segmentWidth }, { scaleX }]
+      transform: [{ translateX: clamped * segmentWidth }, { scaleX }, { scaleY }]
     }
   }, [count, indexProgress, reducedMotion, scrollProgress, segmentWidth])
 
-  const webThumbStyle: ViewStyle | undefined =
+  const webThumbSlideStyle: ViewStyle | undefined =
     Platform.OS === 'web'
       ? ({
           width: segmentWidth,
           transform: [{ translateX: activeIndex * segmentWidth }],
-          ...(reducedMotion ? {} : WEB_THUMB_TRANSITION)
+          ...(reducedMotion ? {} : WEB_SLIDE_TRANSITION)
+        } as unknown as ViewStyle)
+      : undefined
+
+  const webThumbDropletStyle: ViewStyle | undefined =
+    Platform.OS === 'web'
+      ? ({
+          transform:
+            webStretching && !reducedMotion
+              ? [{ scaleX: 1.18 }, { scaleY: 0.87 }]
+              : [{ scaleX: 1 }, { scaleY: 1 }],
+          ...(reducedMotion ? {} : webStretching ? WEB_STRETCH_IN : WEB_STRETCH_OUT)
         } as unknown as ViewStyle)
       : undefined
 
@@ -120,15 +163,21 @@ export function AlmaUnifiedSegmentControl<T extends string>({
         ) : null}
         {segmentWidth > 0 ? (
           Platform.OS === 'web' ? (
-            <View
-              pointerEvents="none"
-              style={[styles.thumb, isDark ? WEB_THUMB_DARK : WEB_THUMB_LIGHT, webThumbStyle]}
-            />
+            <View pointerEvents="none" style={[styles.thumbSlot, webThumbSlideStyle]}>
+              <View
+                style={[
+                  styles.thumbBody,
+                  isDark ? WEB_THUMB_DARK : WEB_THUMB_LIGHT,
+                  webThumbDropletStyle
+                ]}
+              />
+            </View>
           ) : (
             <Animated.View
               pointerEvents="none"
               style={[
-                styles.thumb,
+                styles.thumbSlot,
+                styles.thumbBody,
                 Platform.OS === 'ios' && styles.thumbIosShadow,
                 { width: segmentWidth },
                 nativeThumbStyle
@@ -171,26 +220,32 @@ export function AlmaUnifiedSegmentControl<T extends string>({
 
 const WEB_TRACK_LIGHT = {
   backdropFilter: 'blur(20px) saturate(1.85)',
-  WebkitBackdropFilter: 'blur(20px) saturate(1.85)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.72)'
+  WebkitBackdropFilter: 'blur(20px) saturate(1.85)'
 } as unknown as ViewStyle
 
 const WEB_TRACK_DARK = {
   backdropFilter: 'blur(20px) saturate(1.65)',
-  WebkitBackdropFilter: 'blur(20px) saturate(1.65)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)'
+  WebkitBackdropFilter: 'blur(20px) saturate(1.65)'
 } as unknown as ViewStyle
 
-const WEB_THUMB_TRANSITION = {
-  transition: 'transform 280ms cubic-bezier(0.34, 1.32, 0.64, 1), width 180ms ease'
+const WEB_SLIDE_TRANSITION = {
+  transition: 'transform 340ms cubic-bezier(0.26, 1.38, 0.52, 1), width 180ms ease'
+} as unknown as ViewStyle
+
+const WEB_STRETCH_IN = {
+  transition: 'transform 130ms cubic-bezier(0.22, 1, 0.36, 1)'
+} as unknown as ViewStyle
+
+const WEB_STRETCH_OUT = {
+  transition: 'transform 280ms cubic-bezier(0.34, 1.62, 0.54, 1)'
 } as unknown as ViewStyle
 
 const WEB_THUMB_LIGHT = {
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2px 8px rgba(15, 23, 42, 0.085)'
+  boxShadow: '0 2px 8px rgba(15, 23, 42, 0.085)'
 } as unknown as ViewStyle
 
 const WEB_THUMB_DARK = {
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.32)'
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.32)'
 } as unknown as ViewStyle
 
 const stylesSheet = themedStyleSheet((colors, scheme) => {
@@ -214,11 +269,15 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.075)'
     },
-    thumb: {
+    thumbSlot: {
       position: 'absolute',
       top: TRACK_PADDING,
-      left: TRACK_PADDING,
-      height: THUMB_HEIGHT,
+      bottom: TRACK_PADDING,
+      left: TRACK_PADDING
+    },
+    thumbBody: {
+      width: '100%',
+      height: '100%',
       borderRadius: radii.pill,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.17)' : 'rgba(255, 255, 255, 0.96)',
       borderWidth: StyleSheet.hairlineWidth,
@@ -232,7 +291,7 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
     },
     item: {
       flex: 1,
-      height: THUMB_HEIGHT,
+      height: '100%',
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -240,7 +299,7 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
       zIndex: 1
     },
     itemPressedScale: {
-      transform: [{ scale: 0.97 }]
+      transform: [{ scale: 0.96 }]
     },
     label: {
       fontSize: 13.5,

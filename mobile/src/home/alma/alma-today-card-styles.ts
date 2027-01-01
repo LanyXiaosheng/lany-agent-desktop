@@ -9,7 +9,10 @@ export const almaTodayCardStylesSheet = themedStyleSheet((colors) => ({
   },
   swipeClip: {
     borderRadius: 18,
-    overflow: 'hidden'
+    overflow: 'hidden',
+    backgroundColor: colors.bgBase,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   card: {
     backgroundColor: colors.bgBase,
@@ -19,6 +22,10 @@ export const almaTodayCardStylesSheet = themedStyleSheet((colors) => ({
     paddingHorizontal: 15,
     paddingVertical: 13,
     gap: 7
+  },
+  cardInSwipe: {
+    borderRadius: 0,
+    borderWidth: 0
   },
   cardStale: {
     opacity: 0.55

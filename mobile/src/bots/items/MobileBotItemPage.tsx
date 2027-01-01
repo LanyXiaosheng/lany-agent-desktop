@@ -393,8 +393,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
   hidden: { display: 'none' },
   // As chat caps its card: the activity stays in view and a tall card scrolls inside.
   askDock: { flexShrink: 1, minHeight: 0, maxHeight: '60%' },
-  // The card's own inset is the chat's screen edge; here the page already has one, so its edge meets the groups'.
-  askSlot: { flexShrink: 1, minHeight: 0, marginHorizontal: -spacing.sm },
+  // Flush card aligns edge-to-edge with the page's grouped cards above it.
+  askSlot: { flexShrink: 1, minHeight: 0 },
   scroll: { flex: 1 },
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
   // Two edges: the groups' at the page inset, every text line at the rows' text. 16 below the header and,

@@ -202,8 +202,7 @@ export function AlmaRunningTasksSheet({
 
 const stylesSheet = themedStyleSheet((colors) => ({
   sheet: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xl,
+    paddingBottom: spacing.md,
     gap: spacing.lg
   },
   emptyHero: {
@@ -235,8 +234,10 @@ const stylesSheet = themedStyleSheet((colors) => ({
     paddingHorizontal: 4
   },
   card: {
-    backgroundColor: colors.sheetGroup,
+    backgroundColor: colors.bgBase,
     borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
     overflow: 'hidden'
   },
   taskRow: {

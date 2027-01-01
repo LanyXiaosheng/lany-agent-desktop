@@ -69,11 +69,11 @@ export function MobileBotPanelHeader(props: {
 
   const center = (
     <AlmaGlassSurface borderRadius={22} intensity={28} style={styles.titlePill}>
-      <Text style={styles.title} numberOfLines={1}>
+      <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">
         {props.name}
       </Text>
       {props.sub ? (
-        <Text style={styles.subtitle} numberOfLines={1}>
+        <Text style={styles.subtitle} numberOfLines={1} ellipsizeMode="tail">
           {props.sub}
         </Text>
       ) : null}
@@ -166,22 +166,26 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   titlePill: {
     minHeight: 42,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingVertical: 4,
     alignItems: 'center',
     justifyContent: 'center',
     maxWidth: '100%'
   },
   title: {
+    maxWidth: '100%',
     fontSize: 15,
     lineHeight: 19,
     fontWeight: '600',
-    color: colors.textPrimary
+    color: colors.textPrimary,
+    textAlign: 'center'
   },
   subtitle: {
+    maxWidth: '100%',
     fontSize: 11.5,
     lineHeight: 15,
-    color: colors.textMuted
+    color: colors.textMuted,
+    textAlign: 'center'
   },
   mergedPill: {
     height: 40
@@ -206,7 +210,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   segmentWrap: {
     paddingHorizontal: spacing.lg,
-    paddingTop: 6
+    paddingTop: 3
   },
   pressed: {
     opacity: feedback.pressedOpacity

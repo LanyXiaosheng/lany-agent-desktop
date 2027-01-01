@@ -163,7 +163,7 @@ export function AlmaPersonalHome({
       const idx = Math.round(event.nativeEvent.contentOffset.x / pageWidth)
       const clamped = Math.max(0, Math.min(MODE_ORDER.length - 1, idx))
       settledIndexRef.current = clamped
-      swipeProgress.value = withSpring(clamped, { damping: 20, stiffness: 300, mass: 0.75 })
+      swipeProgress.value = withSpring(clamped, { damping: 13.5, stiffness: 250, mass: 0.68 })
       const next = MODE_ORDER[clamped]
       if (next && next !== mode) {
         triggerSelection()
