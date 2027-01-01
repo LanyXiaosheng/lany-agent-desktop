@@ -3,7 +3,7 @@
 // floating bar while rows are checked.
 import { useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import { Pressable, Text, View, type HostInstance } from 'react-native'
-import { Circle, CircleCheck, CircleHelp, X } from 'lucide-react-native'
+import { Circle, CircleCheck, X } from 'lucide-react-native'
 import {
   botItemActivityAt,
   formatBotItemNumber,
@@ -85,6 +85,61 @@ export function MobileBotItemRow({
       : undefined
   const subtitleLines = answers ? 3 : asking ? 2 : 1
   const Check = checked ? CircleCheck : Circle
+  const ageLabel =
+    snoozed && item.snoozedUntil !== null
+      ? t('bots.items.snooze.rowUntil', 'until {{when}}', {
+          when: formatPhoneSnoozeTime(item.snoozedUntil, now, intlLocale)
+        })
+      : formatTimeAgo(botItemActivityAt(item, now), now, t)
+
+  if (asking && checked === null) {
+    return (
+      <View ref={anchor} collapsable={false}>
+        <Pressable
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={`${formatBotItemNumber(item.number)} ${item.title}, ${botItemStatusName(item.status, t)}${owner?.source ? `, ${owner.source}` : ''}`}
+          onPress={onPress}
+          onLongPress={() => onLongPress(anchor)}
+          style={({ pressed }) => [styles.askCardRow, pressed && !disabled && styles.pressed]}
+        >
+          <View style={styles.askTopRow}>
+            <View style={styles.askDot} />
+            <View style={styles.askNumBadge}>
+              <Text style={styles.askNumText}>{formatBotItemNumber(item.number)}</Text>
+            </View>
+            <View style={styles.askSpacer} />
+            {unseen ? <View style={styles.unseen} /> : null}
+            <Text style={styles.age}>{ageLabel}</Text>
+          </View>
+          <View style={styles.askBodyRow}>
+            <View style={styles.askBodyCol}>
+              <Text style={styles.askTitle} numberOfLines={2}>
+                {item.title}
+              </Text>
+              {owner ? (
+                <MobileBotItemOwnerLine owner={owner} line={question} lines={subtitleLines} />
+              ) : question ? (
+                <Text style={styles.askQuestion} numberOfLines={subtitleLines}>
+                  {question}
+                </Text>
+              ) : null}
+            </View>
+            {askImages ? (
+              <MobileBotItemImageThumb
+                images={askImages}
+                source={imageSource}
+                size={44}
+                visible={listVisible && !disabled}
+              />
+            ) : null}
+          </View>
+        </Pressable>
+        {answers ? <View style={styles.askAnswersWrap}>{answers(onPress)}</View> : null}
+      </View>
+    )
+  }
+
   return (
     <View ref={anchor} collapsable={false}>
       <ListRow
@@ -101,21 +156,16 @@ export function MobileBotItemRow({
         }
         leading={
           checked === null ? (
-            asking ? (
-              // Needs you's own glyph, as its other asks draw theirs.
-              <CircleHelp size={17} strokeWidth={2.1} color={colors.agentQuestion} />
-            ) : (
-              <MobileBotItemStatusIcon
-                status={item.status}
-                live={isBotItemLive(item)}
-                stale={stale || snoozed}
-              />
-            )
+            <MobileBotItemStatusIcon
+              status={item.status}
+              live={isBotItemLive(item)}
+              stale={stale || snoozed}
+            />
           ) : (
             <Check
               size={18}
               color={checked ? colors.textPrimary : colors.textMuted}
-              strokeWidth={2}
+              strokeWidth={1.8}
             />
           )
         }
@@ -123,13 +173,7 @@ export function MobileBotItemRow({
           <View style={askImages ? styles.trailingWithThumb : styles.trailing}>
             <View style={styles.trailing}>
               {unseen ? <View style={styles.unseen} /> : null}
-              <Text style={styles.age}>
-                {snoozed && item.snoozedUntil !== null
-                  ? t('bots.items.snooze.rowUntil', 'until {{when}}', {
-                      when: formatPhoneSnoozeTime(item.snoozedUntil, now, intlLocale)
-                    })
-                  : formatTimeAgo(botItemActivityAt(item, now), now, t)}
-              </Text>
+              <Text style={styles.age}>{ageLabel}</Text>
             </View>
             {askImages ? (
               <MobileBotItemImageThumb
@@ -296,5 +340,61 @@ const stylesSheet = themedStyleSheet((colors) => ({
     height: 6,
     borderRadius: radii.pill,
     backgroundColor: colors.textPrimary
+  },
+  askCardRow: {
+    paddingHorizontal: 16,
+    paddingTop: 13,
+    paddingBottom: 10,
+    gap: 6
+  },
+  askTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6
+  },
+  askDot: {
+    width: 7,
+    height: 7,
+    borderRadius: radii.pill,
+    backgroundColor: colors.agentQuestion
+  },
+  askNumBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 6,
+    backgroundColor: colors.bgRaised
+  },
+  askNumText: {
+    fontSize: 11.5,
+    lineHeight: 14,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    fontVariant: ['tabular-nums']
+  },
+  askSpacer: { flex: 1 },
+  askBodyRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10
+  },
+  askBodyCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4
+  },
+  askTitle: {
+    fontSize: 15.5,
+    lineHeight: 21,
+    fontWeight: '600',
+    color: colors.textPrimary
+  },
+  askQuestion: {
+    fontSize: 13.5,
+    lineHeight: 19,
+    color: colors.textSecondary
+  },
+  askAnswersWrap: {
+    marginLeft: -24,
+    paddingBottom: 6
   }
 }))

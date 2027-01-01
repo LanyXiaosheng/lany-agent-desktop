@@ -6,13 +6,13 @@ import {
   type BotUpNext,
   type Suggestion
 } from '../../../src/shared/bots/bot-look-around'
-import { LIST_LEADING_INSET, ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
+import { ListGroup, SectionHeader } from '../components/list/ListGroup'
 import { SwipeRowActions } from '../components/list/SwipeRowActions'
 import { intlLocaleFor } from '../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import { openExternalLink } from '../platform/external-links/external-link'
 import { SettingsNote } from '../settings/settings-screen-frame'
-import { pressedStyle, spacing, type } from '../theme/mobile-theme'
+import { pressedStyle, radii, spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { lookedText } from './bot-up-next-copy'
@@ -30,8 +30,10 @@ export type UpNextActions = {
   dismissed?: readonly string[]
 }
 
-function ignorePress(): void {}
-
+/**
+ * Full-width editorial flow row for Bot Suggestions (eliminates empty 36dp left indents
+ * and right-column link truncation so Chinese titles and rationales read cleanly).
+ */
 function UpNextRow({ item, actions }: { item: Suggestion; actions: UpNextActions }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -43,6 +45,8 @@ function UpNextRow({ item, actions }: { item: Suggestion; actions: UpNextActions
   const openLabel = linkLabel
     ? t('bots.upNext.openSource', 'Open {{source}}', { source: linkLabel })
     : null
+  const hasSourcePill = Boolean(source || (link && linkLabel))
+
   return (
     <SwipeRowActions
       enabled={!actions.busy}
@@ -56,44 +60,12 @@ function UpNextRow({ item, actions }: { item: Suggestion; actions: UpNextActions
       }}
     >
       {(guardPress, guardDragRelease) => (
-        <ListRow
-          title={item.title}
-          emphasis="content"
-          subtitle={item.why}
-          leading={source ? <MobileConnectorSourceIcon source={source} /> : <View />}
-          leadingAlign="firstLine"
-          accessory={
-            actions.starting === item.id ? (
-              <ActivityIndicator size="small" color={colors.textMuted} />
-            ) : link && linkLabel ? (
-              // On the title's line, so a row stays title + two lines. The guard, a press that does
-              // nothing, takes a near miss around the link's 44 pt target: nested presses stop at the
-              // innermost on native and the page, so it neither opens the link nor starts the row.
-              <Pressable
-                style={styles.linkGuard}
-                onPress={ignorePress}
-                accessible={false}
-                importantForAccessibility="no"
-              >
-                <Pressable
-                  style={({ pressed }) => [styles.link, pressed && pressedStyle]}
-                  onPress={guardDragRelease(() => openExternalLink(link))}
-                  accessibilityRole="link"
-                  accessibilityLabel={openLabel ?? undefined}
-                >
-                  <Text style={styles.linkText} numberOfLines={1}>
-                    {linkLabel}
-                  </Text>
-                  <ArrowUpRight size={12} color={colors.textMuted} />
-                </Pressable>
-              </Pressable>
-            ) : undefined
-          }
-          busy={actions.busy}
+        <Pressable
+          disabled={actions.busy || !start}
           onPress={start ? guardPress(() => start(item.id)) : undefined}
           accessible
+          accessibilityRole="button"
           accessibilityLabel={`${item.title}, ${item.why}${linkLabel ? `, ${linkLabel}` : ''}`}
-          // A screen reader can't swipe, and the row's press hides the link inside it.
           accessibilityActions={[
             { name: 'dismiss', label: dismissLabel },
             ...(openLabel ? [{ name: 'openSource', label: openLabel }] : [])
@@ -105,7 +77,51 @@ function UpNextRow({ item, actions }: { item: Suggestion; actions: UpNextActions
               openExternalLink(link)
             }
           }}
-        />
+          style={({ pressed }) => [
+            styles.row,
+            actions.busy && styles.rowBusy,
+            pressed && start && !actions.busy && pressedStyle
+          ]}
+        >
+          <View style={styles.titleRow}>
+            <Text style={styles.title} numberOfLines={2}>
+              {item.title}
+            </Text>
+            {actions.starting === item.id ? (
+              <ActivityIndicator size="small" color={colors.textMuted} />
+            ) : null}
+          </View>
+
+          {item.why ? (
+            <Text style={styles.why} numberOfLines={2}>
+              {item.why}
+            </Text>
+          ) : null}
+
+          {hasSourcePill ? (
+            <View style={styles.metaRow}>
+              {link && linkLabel ? (
+                <Pressable
+                  hitSlop={6}
+                  onPress={guardDragRelease(() => openExternalLink(link))}
+                  accessibilityRole="link"
+                  accessibilityLabel={openLabel ?? undefined}
+                  style={({ pressed }) => [styles.sourcePill, pressed && pressedStyle]}
+                >
+                  {source ? <MobileConnectorSourceIcon source={source} /> : null}
+                  <Text style={styles.sourceText} numberOfLines={1}>
+                    {linkLabel}
+                  </Text>
+                  <ArrowUpRight size={12} color={colors.textMuted} strokeWidth={1.7} />
+                </Pressable>
+              ) : source ? (
+                <View style={styles.sourcePill}>
+                  <MobileConnectorSourceIcon source={source} />
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+        </Pressable>
       )}
     </SwipeRowActions>
   )
@@ -139,7 +155,7 @@ export function MobileBotUpNext({
         }
       />
       {items.length > 0 ? (
-        <ListGroup separatorInset={LIST_LEADING_INSET}>
+        <ListGroup separatorInset={spacing.lg}>
           {items.map((item) => (
             <UpNextRow key={item.id} item={item} actions={actions} />
           ))}
@@ -162,37 +178,53 @@ export function MobileBotUpNext({
   )
 }
 
-// The link's 44 pt target: from the row's top edge to 16 below its line, 12 into the title and out
-// to the row's right edge. Its laid-out box stays the 20 pt line; the padding only widens the target.
-const LINK_LINE = type.rowTitle.lineHeight
-const LINK_TOP = spacing.sm
-const LINK_BOTTOM = 44 - LINK_LINE - LINK_TOP
-const LINK_LEFT = spacing.md
-const LINK_RIGHT = spacing.lg
-// Dead space under and before the target, so a near miss starts nothing.
-const LINK_GAP = spacing.xsm
-
 const upNextStylesSheet = themedStyleSheet((colors) => ({
-  linkGuard: {
-    alignSelf: 'flex-start',
-    paddingLeft: LINK_GAP,
-    paddingBottom: LINK_GAP,
-    marginTop: -LINK_TOP,
-    marginRight: -LINK_RIGHT,
-    marginBottom: -(LINK_BOTTOM + LINK_GAP),
-    marginLeft: -(LINK_LEFT + LINK_GAP)
+  row: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 13,
+    gap: 5
   },
-  // Top-aligned on the title's line; the row centres everything else.
-  link: {
-    height: LINK_TOP + LINK_LINE + LINK_BOTTOM,
-    maxWidth: 140 + LINK_LEFT + LINK_RIGHT,
-    paddingTop: LINK_TOP,
-    paddingBottom: LINK_BOTTOM,
-    paddingLeft: LINK_LEFT,
-    paddingRight: LINK_RIGHT,
+  rowBusy: {
+    opacity: 0.6
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8
+  },
+  title: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '600',
+    color: colors.textPrimary
+  },
+  why: {
+    fontSize: 13.5,
+    lineHeight: 19,
+    color: colors.textSecondary
+  },
+  metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2
+    marginTop: 3
   },
-  linkText: { ...type.meta, color: colors.textMuted, flexShrink: 1 }
+  sourcePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    maxWidth: '100%',
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: radii.pill,
+    backgroundColor: colors.bgRaised
+  },
+  sourceText: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '500',
+    color: colors.textSecondary,
+    flexShrink: 1
+  }
 }))

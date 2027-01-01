@@ -123,9 +123,9 @@ export function NeedsYouChips({
   }))
   const all = [...tagged.filter((c) => !c.quiet), ...tagged.filter((c) => c.quiet)]
   if (onOpen) {
-    const label =
-      choices.length > 0 ? t('chat.ask.other', 'Other…') : t('bots.needs.answer', 'Answer…')
-    all.push({ chipKey: 'open', label, quiet: true, onPress: onOpen })
+    const hasChoices = choices.length > 0
+    const label = hasChoices ? t('chat.ask.other', 'Other…') : t('bots.needs.answer', '回复此问题')
+    all.push({ chipKey: 'open', label, quiet: hasChoices, onPress: onOpen })
   }
   return (
     <View style={styles.chips}>

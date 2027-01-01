@@ -74,8 +74,11 @@ vi.mock('../platform/accessibility/use-reduced-motion', () => ({
 vi.mock('../platform/haptics/haptics', () => ({
   triggerSelection: () => {}
 }))
-vi.mock('../components/controls/MobileSegmentedControl', () => ({
-  MobileSegmentedControl: (props: Record<string, unknown>) =>
+vi.mock('../components/alma/AlmaGlassSurface', () => ({
+  AlmaGlassSurface: (props: Record<string, unknown>) => createElement('GlassSurface', props)
+}))
+vi.mock('../components/alma/AlmaUnifiedSegmentControl', () => ({
+  AlmaUnifiedSegmentControl: (props: Record<string, unknown>) =>
     createElement('SegmentedControl', props)
 }))
 
