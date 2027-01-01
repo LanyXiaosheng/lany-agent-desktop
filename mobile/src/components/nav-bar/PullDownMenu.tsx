@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -175,16 +176,10 @@ export function PullDownMenu({
           <View style={styles.menuClip}>
             <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
               {shown.map((group, groupIndex) => (
-                <View
-                  key={groupIndex}
-                  style={
-                    groupIndex > 0 &&
-                    // Two single items read as one list: a hairline, not the band.
-                    (group.length === 1 && shown[groupIndex - 1].length === 1
-                      ? styles.itemDivider
-                      : styles.groupGap)
-                  }
-                >
+                <Fragment key={groupIndex}>
+                  {groupIndex > 0 && !(group.length === 1 && shown[groupIndex - 1].length === 1) ? (
+                    <View style={styles.groupDivider} />
+                  ) : null}
                   {group.map((action, index) => {
                     const Icon = action.icon
                     const tint = action.destructive ? colors.statusRed : colors.textPrimary
@@ -231,20 +226,20 @@ export function PullDownMenu({
                               </Text>
                             ) : null}
                             {action.checked ? (
-                              <Check size={17} color={tint} strokeWidth={2.2} />
+                              <Check size={17} color={tint} strokeWidth={1.9} />
                             ) : 'renderedIcon' in action ? (
                               action.renderedIcon
                             ) : 'renderIcon' in action && action.renderIcon ? (
                               action.renderIcon()
                             ) : (
-                              Icon && <Icon size={17} color={tint} strokeWidth={2} />
+                              Icon && <Icon size={17} color={tint} strokeWidth={1.65} />
                             )}
                           </MotionView>
                         )}
                       </Pressable>
                     )
                   })}
-                </View>
+                </Fragment>
               ))}
               {shownFooter ? (
                 <View style={[styles.footer, shown.length > 0 && styles.footerDivider]}>
@@ -335,10 +330,10 @@ const stylesSheet = themedStyleSheet((colors, scheme) => ({
     borderColor: colors.glassBorder,
     paddingVertical: 6
   },
-  groupGap: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.separator,
-    marginHorizontal: 16,
+  groupDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.separator,
+    marginHorizontal: 18,
     marginVertical: 4
   },
   footer: {

@@ -30,21 +30,11 @@ export default function MobileOnboardingScreen() {
   const rawSteps = firstParam(params.steps)
 
   return (
-    <MobileOnboardingFlow
-      key={`${hostId ?? 'home'}:${rawSteps ?? 'all'}`}
-      hostId={hostId}
-      rawSteps={rawSteps}
-    />
+    <MobileOnboardingFlow key={`${hostId ?? 'home'}:${rawSteps ?? 'all'}`} rawSteps={rawSteps} />
   )
 }
 
-function MobileOnboardingFlow({
-  hostId,
-  rawSteps
-}: {
-  hostId: string | undefined
-  rawSteps: string | undefined
-}) {
+function MobileOnboardingFlow({ rawSteps }: { rawSteps: string | undefined }) {
   const styles = useThemedStyles(mobileOnboardingStylesSheet)
   const t = useMobileTranslation()
   const router = useRouter()
@@ -67,8 +57,8 @@ function MobileOnboardingFlow({
   )
 
   const continueToApp = useCallback(() => {
-    router.replace(hostId ? `/h/${hostId}` : '/')
-  }, [hostId, router])
+    router.replace('/')
+  }, [router])
 
   const advanceOrContinue = useCallback(() => {
     const nextIndex = activeIndex + 1

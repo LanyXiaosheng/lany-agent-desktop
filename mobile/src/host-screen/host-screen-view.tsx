@@ -1,6 +1,8 @@
-import { memo, useEffect, useState, type ComponentProps } from 'react'
+import { BlurTargetView } from 'expo-blur'
+import { memo, useEffect, useRef, useState, type ComponentProps, type ComponentRef } from 'react'
 import { AccessibilityInfo, View } from 'react-native'
 import { CircleAlert } from 'lucide-react-native'
+import { AlmaBlurTargetContext } from '../components/alma/AlmaBlurTargetContext'
 import { MobileStateView } from '../components/feedback/MobileStateView'
 import { TransientToast } from '../components/feedback/TransientToast'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -73,6 +75,7 @@ export function HostScreenView({ controller }: { controller: HostScreenControlle
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const [bottomBarHeight, setBottomBarHeight] = useState(0)
+  const listBlurTargetRef = useRef<ComponentRef<typeof View>>(null)
   const botGroupEditor = useMobileBotGroupEditor(controller)
   if (controller.state.error) {
     return (
@@ -91,14 +94,18 @@ export function HostScreenView({ controller }: { controller: HostScreenControlle
       <SafeAreaView style={styles.topChromeSafeArea} edges={['top']}>
         <HostScreenHeader controller={controller} />
       </SafeAreaView>
-      <HostWorkspaceListWhenVisible
-        hidden={controller.hidden}
-        controller={controller}
-        botGroupEditor={botGroupEditor}
-        bottomBarHeight={bottomBarHeight}
-      />
+      <BlurTargetView ref={listBlurTargetRef} style={styles.container}>
+        <HostWorkspaceListWhenVisible
+          hidden={controller.hidden}
+          controller={controller}
+          botGroupEditor={botGroupEditor}
+          bottomBarHeight={bottomBarHeight}
+        />
+      </BlurTargetView>
       <HostNoticeToast controller={controller} bottomBarHeight={bottomBarHeight} />
-      <HostBottomBar controller={controller} onCoveredHeightChange={setBottomBarHeight} />
+      <AlmaBlurTargetContext.Provider value={listBlurTargetRef}>
+        <HostBottomBar controller={controller} onCoveredHeightChange={setBottomBarHeight} />
+      </AlmaBlurTargetContext.Provider>
       <HostScreenOverlays controller={controller} />
       {botGroupEditor.sheets}
     </View>

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Pressable, Text, type HostInstance } from 'react-native'
+import { Pressable, Text, View, type HostInstance } from 'react-native'
 import {
   CalendarClock,
   ChevronLeft,
@@ -11,17 +11,18 @@ import {
   SquareTerminal,
   UserCircle
 } from 'lucide-react-native'
+import { AlmaGlassSurface } from '../components/alma/AlmaGlassSurface'
 import type { ActionSheetAction } from '../components/sheets/ActionSheetModal'
 import { hostDiagnosticsAction, hostEditAction } from '../host-list-action-sheet-actions'
 import { NavBar, NavBarSubtitleText } from '../components/nav-bar/NavBar'
-import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { PullDownMenu } from '../components/nav-bar/PullDownMenu'
 import { StatusDot } from '../components/feedback/StatusDot'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import { useRefreshHint } from '../query/refresh-hint'
-import { pressedStyle, spacing, type } from '../theme/mobile-theme'
+import { feedback, pressedStyle, spacing, type } from '../theme/mobile-theme'
 import { triggerSelection } from '../platform/haptics/haptics'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useCalmConnectionState } from '../transport/connection/calm-connection-state'
 import {
   isConnectionOutage,
@@ -126,6 +127,8 @@ const RECONNECT_TARGET = 44
 const RECONNECT_OVERHANG = -(RECONNECT_TARGET - type.navSubtitle.lineHeight) / 2
 
 export function HostScreenHeader({ controller }: { controller: HostScreenController }) {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const {
     actions,
@@ -226,32 +229,66 @@ export function HostScreenHeader({ controller }: { controller: HostScreenControl
     <>
       <NavBar
         leading={
-          <>
-            <NavBarButton
-              icon={ChevronLeft}
-              accessibilityLabel={t('common.back', 'Back')}
-              onPress={actions.leaveHost}
-            />
+          <View style={styles.cluster}>
+            <AlmaGlassSurface borderRadius={20} intensity={28} style={styles.glassCircle}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('common.back', 'Back')}
+                hitSlop={8}
+                onPress={() => {
+                  triggerSelection()
+                  actions.leaveHost()
+                }}
+                style={({ pressed }) => [styles.circlePress, pressed && styles.pressed]}
+              >
+                <ChevronLeft size={19} color={colors.textPrimary} strokeWidth={1.65} />
+              </Pressable>
+            </AlmaGlassSurface>
             {embedded && onHideSidebar ? (
-              <NavBarButton
-                icon={PanelLeftClose}
-                accessibilityLabel={t('hostScreen.hostScreenHeader.hideSidebar', 'Hide sidebar')}
-                onPress={onHideSidebar}
-              />
+              <AlmaGlassSurface borderRadius={20} intensity={28} style={styles.glassCircle}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('hostScreen.hostScreenHeader.hideSidebar', 'Hide sidebar')}
+                  hitSlop={8}
+                  onPress={() => {
+                    triggerSelection()
+                    onHideSidebar()
+                  }}
+                  style={({ pressed }) => [styles.circlePress, pressed && styles.pressed]}
+                >
+                  <PanelLeftClose size={18} color={colors.textPrimary} strokeWidth={1.65} />
+                </Pressable>
+              </AlmaGlassSurface>
             ) : null}
-          </>
+          </View>
         }
-        title={hostDisplay.title}
-        subtitle={<HostConnectionStatus controller={controller} withReconnect />}
+        center={
+          <AlmaGlassSurface borderRadius={22} intensity={28} style={styles.titlePill}>
+            <Text style={styles.titleText} numberOfLines={1}>
+              {hostDisplay.title}
+            </Text>
+            <View style={styles.subRow}>
+              <HostConnectionStatus controller={controller} withReconnect />
+            </View>
+          </AlmaGlassSurface>
+        }
         refreshing={showRefreshLine}
         trailing={
-          <NavBarButton
-            ref={moreRef}
-            icon={MoreHorizontal}
-            accessibilityLabel={t('hostScreen.hostScreenHeader.moreActions', 'More actions')}
-            onPress={() => setMenuOpen(true)}
-            active={menuOpen}
-          />
+          <AlmaGlassSurface borderRadius={20} intensity={28} style={styles.glassCircle}>
+            <Pressable
+              ref={moreRef}
+              accessibilityRole="button"
+              accessibilityLabel={t('hostScreen.hostScreenHeader.moreActions', 'More actions')}
+              hitSlop={8}
+              onPress={() => {
+                triggerSelection()
+                setMenuOpen(true)
+              }}
+              style={({ pressed }) => [styles.circlePress, pressed && styles.pressed]}
+            >
+              <MoreHorizontal size={19} color={colors.textPrimary} strokeWidth={1.65} />
+            </Pressable>
+          </AlmaGlassSurface>
         }
       />
       {!hidden ? (
@@ -286,5 +323,47 @@ const stylesSheet = themedStyleSheet((colors) => ({
   reconnectText: {
     ...type.buttonCompact,
     color: colors.accentBlue
+  },
+  cluster: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6
+  },
+  glassCircle: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  circlePress: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  titlePill: {
+    minWidth: 148,
+    maxWidth: 230,
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 1
+  },
+  titleText: {
+    fontSize: 15,
+    lineHeight: 19,
+    fontWeight: '600',
+    letterSpacing: -0.15,
+    color: colors.textPrimary
+  },
+  subRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    maxWidth: '100%'
+  },
+  pressed: {
+    opacity: feedback.pressedOpacity
   }
 }))

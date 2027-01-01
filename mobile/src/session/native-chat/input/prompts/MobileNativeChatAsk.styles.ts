@@ -26,6 +26,9 @@ export const mobileNativeChatAskStylesSheet = themedStyleSheet((colors) => ({
     borderColor: colors.borderSubtle,
     overflow: 'hidden'
   },
+  cardFlush: {
+    marginHorizontal: 0
+  },
   tabs: {
     flexGrow: 0,
     paddingVertical: 10,

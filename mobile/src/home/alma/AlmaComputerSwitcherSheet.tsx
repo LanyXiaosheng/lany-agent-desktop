@@ -179,13 +179,14 @@ export function AlmaComputerSwitcherSheet({
 
 const stylesSheet = themedStyleSheet((colors) => ({
   sheet: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.md
+    paddingBottom: spacing.md,
+    gap: spacing.sm
   },
   card: {
-    backgroundColor: colors.sheetGroup,
-    borderRadius: 20,
+    backgroundColor: colors.bgBase,
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
     overflow: 'hidden'
   },
   row: {

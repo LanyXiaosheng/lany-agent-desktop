@@ -29,7 +29,7 @@ export function mobileOnboardingDestination(
   hostId?: string
 ): MobileOnboardingDestination {
   if (steps.length === 0) {
-    return hostId ? `/h/${hostId}` : '/'
+    return '/'
   }
   return {
     pathname: '/mobile-onboarding',

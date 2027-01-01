@@ -255,6 +255,7 @@ export function useMobileBotItemAskSlot({
     card: (
       <MobileNativeChatAsk
         key={ask.askId}
+        flush
         prompt={askPrompt(ask)}
         questionKeys={ask.open.map(String)}
         drafts={{

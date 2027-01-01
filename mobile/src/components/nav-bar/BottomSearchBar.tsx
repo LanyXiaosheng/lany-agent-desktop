@@ -387,7 +387,7 @@ const stylesSheet = themedStyleSheet((colors, scheme) => ({
     borderColor: colors.glassBorder
   },
   buttonLit: {
-    borderColor: colors.textSecondary
+    borderColor: colors.glassBorder
   },
   pressed: {
     opacity: feedback.pressedOpacity

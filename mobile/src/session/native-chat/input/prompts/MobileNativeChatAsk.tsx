@@ -75,6 +75,8 @@ type Props = {
   files?: MobileNativeChatAskFiles | null
   /** Optional voice dictation for the free-text / "Other…" input. */
   dictation?: AskDictation | null
+  /** True when the enclosing container already provides horizontal inset (e.g. Bot Item page). */
+  flush?: boolean
   onStepChange?: (index: number) => void
 }
 
@@ -97,6 +99,7 @@ export function MobileNativeChatAsk({
   autoFocus = true,
   files: askFiles = null,
   dictation: askDictation = null,
+  flush = false,
   onStepChange
 }: Props): React.JSX.Element | null {
   const styles = useThemedStyles(stylesSheet)
@@ -285,7 +288,7 @@ export function MobileNativeChatAsk({
   }
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, flush && styles.cardFlush]}>
       {total > 1 ? (
         <ScrollView
           horizontal
@@ -304,9 +307,7 @@ export function MobileNativeChatAsk({
                 pressed && pressedStyle
               ]}
               disabled={submitting || micLive}
-              onPress={() => {
-                showStep(() => i)
-              }}
+              onPress={() => showStep(() => i)}
             >
               <Text style={[styles.tabText, i === index && styles.tabTextActive]} numberOfLines={1}>
                 {qq.header || t('chat.ask.step', 'Step {{step}}', { step: i + 1 })}
