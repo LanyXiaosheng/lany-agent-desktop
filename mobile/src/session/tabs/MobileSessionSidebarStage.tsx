@@ -126,7 +126,11 @@ export function MobileSessionSidebarStage({
         style={[styles.card, shown && moves && styles.cardAside, cardStyle]}
       >
         {/* Live but out of reach while aside: no focus, no screen reader, no touches. */}
-        <View ref={inertRef} style={styles.cardContent} aria-hidden={aside || undefined}>
+        <View
+          ref={inertRef}
+          style={[styles.cardContent, shown && moves && styles.cardContentAside]}
+          aria-hidden={aside || undefined}
+        >
           {children}
         </View>
         {shown && moves ? (
@@ -169,10 +173,22 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
     stageDocked: { flexDirection: 'row-reverse' },
     card: { flex: 1, backgroundColor: colors.bgBase },
     cardContent: { flex: 1 },
+    cardContentAside: {
+      borderRadius: CARD_RADIUS,
+      overflow: 'hidden'
+    },
     cover: { position: 'absolute', top: 0, bottom: 0, left: 0, width: SIDEBAR_PEEK },
     cardAside: {
       overflow: 'hidden',
       borderRadius: CARD_RADIUS,
+      backgroundColor: 'transparent',
+      ...(Platform.OS === 'web'
+        ? ({
+            clipPath: `inset(0 round ${CARD_RADIUS}px)`,
+            WebkitClipPath: `inset(0 round ${CARD_RADIUS}px)`,
+            isolation: 'isolate'
+          } as unknown as ViewStyle)
+        : {}),
       ...webLayer('transform')
     },
     panel: {
@@ -191,6 +207,7 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
       borderLeftColor: colors.borderSubtle
     },
     // A shadow drawn once and faded with the card, never animated itself.
+    // Keep fill transparent off iOS so WebView/Android never expose unclipped white corner triangles.
     shadow: {
       position: 'absolute',
       top: 0,
@@ -198,7 +215,7 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
       bottom: 0,
       left: 0,
       borderRadius: CARD_RADIUS,
-      backgroundColor: colors.bgBase,
+      backgroundColor: Platform.OS === 'ios' ? colors.bgBase : 'transparent',
       shadowColor: '#000000',
       shadowOpacity: dark ? 0.55 : 0.14,
       shadowRadius: dark ? 48 : 40,
@@ -214,6 +231,7 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
       right: 0,
       bottom: 0,
       left: 0,
+      borderRadius: CARD_RADIUS,
       backgroundColor: '#000000',
       ...webLayer('opacity')
     },

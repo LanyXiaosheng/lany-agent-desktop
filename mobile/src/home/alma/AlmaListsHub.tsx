@@ -285,7 +285,7 @@ export function AlmaListsHub({
             hideHeader
           />
         </HomeTabPane>
-        <MobileEdgeFade edge="top" size={14} color={surfaceBg} />
+        <MobileEdgeFade edge="top" size={10} color={surfaceBg} />
       </BlurTargetView>
 
       <AlmaBlurTargetContext.Provider value={listsBlurTargetRef}>
