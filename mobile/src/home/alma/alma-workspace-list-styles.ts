@@ -44,6 +44,10 @@ export const almaWorkspaceListStylesSheet = themedStyleSheet((colors) => ({
     backgroundColor: colors.accentBlue,
     borderColor: colors.accentBlue
   },
+  projectChipFailedActive: {
+    backgroundColor: colors.statusRed,
+    borderColor: colors.statusRed
+  },
   projectChipText: {
     fontSize: 12.5,
     lineHeight: 16,

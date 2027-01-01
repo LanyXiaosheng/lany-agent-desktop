@@ -1,14 +1,13 @@
-import {
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  FolderGit2,
-  Plus,
-  SlidersHorizontal
-} from 'lucide-react-native'
+import { ChevronDown, ChevronRight, Clock, FolderGit2, Plus } from 'lucide-react-native'
 import { useMemo, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
-import { asTopLevel, everyRow, hostAgents, type AgentListRow } from '../../agents/agent-list-rows'
+import {
+  agentStatusGroup,
+  asTopLevel,
+  everyRow,
+  hostAgents,
+  type AgentListRow
+} from '../../agents/agent-list-rows'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
@@ -28,27 +27,24 @@ import {
 import { AlmaWorkspaceThreadRow } from './AlmaWorkspaceThreadRow'
 
 type ListViewMode = 'repo' | 'time'
+type StatusFilter = 'all' | 'active' | 'failed'
 
 /**
- * Redesigned multi-project Workspaces view (v0.0.85):
+ * Unified multi-project Workspaces view (v0.0.89):
  * - Strictly excludes Bots (`isBotAgentRow`) so "工作区" shows only code/project repositories.
- * - Single-row horizontal project filter chips + right-side `按项目` / `按时间` toggle.
- * - Collapsible 1-Repo-1-Card hierarchy with top 2 most active repos expanded by default.
+ * - Single-row horizontal filter strip (All / Active / Failed / Repo chips) + `按项目 / 按时间` toggle.
+ * - Zero detours to unstyled legacy host/agent screens; supports inline expand/collapse all repos.
  */
 export function AlmaListsTimeAgentsView({
   data,
   handlers,
   query,
-  onOpenFullList,
-  onNewWorkspace,
-  onOpenHostWorkspaces
+  onNewWorkspace
 }: {
   data: MobileHomeData
   handlers: AgentListRowHandlers
   query: string
-  onOpenFullList: () => void
   onNewWorkspace?: () => void
-  onOpenHostWorkspaces?: () => void
 }) {
   const styles = useThemedStyles(almaWorkspaceListStylesSheet)
   const colors = useMobileColors()
@@ -56,7 +52,7 @@ export function AlmaListsTimeAgentsView({
   const [refreshing, setRefreshing] = useState(false)
   const [viewMode, setViewMode] = useState<ListViewMode>('repo')
   const [selectedRepoKey, setSelectedRepoKey] = useState<string | null>(null)
-  const [attentionOnly, setAttentionOnly] = useState(false)
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [openBuckets, setOpenBuckets] = useState<Record<TimeBucketId, boolean>>({
     today: true,
     week: true,
@@ -64,7 +60,7 @@ export function AlmaListsTimeAgentsView({
   })
   const [repoToggleOverrides, setRepoToggleOverrides] = useState<Record<string, boolean>>({})
 
-  const { allRows, attentionCount } = useMemo(() => {
+  const { allRows, activeCount, failedCount } = useMemo(() => {
     const needle = query.trim().toLowerCase()
     const raw = data.sortedHosts
       .flatMap((host) => everyRow(hostAgents(data.agentList, host.id).roots).map(asTopLevel))
@@ -78,7 +74,11 @@ export function AlmaListsTimeAgentsView({
         )
       : raw
     matched.sort((a, b) => b.timeAt - a.timeAt)
-    return { allRows: matched, attentionCount: matched.filter(isActionableAgentRow).length }
+    return {
+      allRows: matched,
+      activeCount: matched.filter(isActionableAgentRow).length,
+      failedCount: matched.filter((row) => agentStatusGroup(row.dotState) === 'failed').length
+    }
   }, [data.agentList, data.sortedHosts, query])
 
   const allRepoGroups = useMemo(() => groupAgentRowsByRepo(allRows), [allRows])
@@ -92,7 +92,12 @@ export function AlmaListsTimeAgentsView({
   )
 
   const visibleRows = useMemo(() => {
-    let rows = attentionOnly ? allRows.filter(isActionableAgentRow) : allRows
+    let rows =
+      statusFilter === 'active'
+        ? allRows.filter(isActionableAgentRow)
+        : statusFilter === 'failed'
+          ? allRows.filter((row) => agentStatusGroup(row.dotState) === 'failed')
+          : allRows
     if (activeRepoKey) {
       rows = rows.filter((row) => {
         const key = (
@@ -104,7 +109,7 @@ export function AlmaListsTimeAgentsView({
       })
     }
     return rows
-  }, [activeRepoKey, allRows, attentionOnly])
+  }, [activeRepoKey, allRows, statusFilter])
 
   const visibleRepoGroups = useMemo(() => groupAgentRowsByRepo(visibleRows), [visibleRows])
   const defaultOpenRepos = useMemo(
@@ -140,7 +145,7 @@ export function AlmaListsTimeAgentsView({
   }
 
   const isRepoExpanded = (repoKey: string) => {
-    if (query.trim().length > 0 || activeRepoKey !== null) {
+    if (query.trim().length > 0 || activeRepoKey !== null || statusFilter !== 'all') {
       return true
     }
     const override = repoToggleOverrides[repoKey]
@@ -151,6 +156,19 @@ export function AlmaListsTimeAgentsView({
     triggerSelection()
     const current = isRepoExpanded(repoKey)
     setRepoToggleOverrides((prev) => ({ ...prev, [repoKey]: !current }))
+  }
+
+  const allReposExpanded =
+    visibleRepoGroups.length > 0 && visibleRepoGroups.every((repo) => isRepoExpanded(repo.key))
+
+  const toggleExpandAllRepos = () => {
+    triggerSelection()
+    const nextState = !allReposExpanded
+    const next: Record<string, boolean> = {}
+    for (const repo of visibleRepoGroups) {
+      next[repo.key] = nextState
+    }
+    setRepoToggleOverrides(next)
   }
 
   return (
@@ -178,21 +196,21 @@ export function AlmaListsTimeAgentsView({
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ selected: activeRepoKey === null && !attentionOnly }}
+            accessibilityState={{ selected: activeRepoKey === null && statusFilter === 'all' }}
             onPress={() => {
               triggerSelection()
               setSelectedRepoKey(null)
-              setAttentionOnly(false)
+              setStatusFilter('all')
             }}
             style={[
               styles.projectChip,
-              activeRepoKey === null && !attentionOnly && styles.projectChipActive
+              activeRepoKey === null && statusFilter === 'all' && styles.projectChipActive
             ]}
           >
             <Text
               style={[
                 styles.projectChipText,
-                activeRepoKey === null && !attentionOnly && styles.projectChipTextActive
+                activeRepoKey === null && statusFilter === 'all' && styles.projectChipTextActive
               ]}
             >
               {t('alma.workspaces.allProjects', '全部 ({{count}})', {
@@ -201,23 +219,50 @@ export function AlmaListsTimeAgentsView({
             </Text>
           </Pressable>
 
-          {attentionCount > 0 ? (
+          {activeCount > 0 ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ selected: attentionOnly }}
+              accessibilityState={{ selected: statusFilter === 'active' }}
               onPress={() => {
                 triggerSelection()
-                setAttentionOnly((v) => !v)
+                setStatusFilter((prev) => (prev === 'active' ? 'all' : 'active'))
               }}
-              style={[styles.projectChip, attentionOnly && styles.projectChipAttentionActive]}
+              style={[
+                styles.projectChip,
+                statusFilter === 'active' && styles.projectChipAttentionActive
+              ]}
             >
               <Text
                 style={[
                   styles.projectChipText,
-                  attentionOnly && styles.projectChipAttentionTextActive
+                  statusFilter === 'active' && styles.projectChipAttentionTextActive
                 ]}
               >
-                {t('alma.workspaces.activeOnly', '进行中 {{count}}', { count: attentionCount })}
+                {t('alma.workspaces.activeOnly', '进行中 {{count}}', { count: activeCount })}
+              </Text>
+            </Pressable>
+          ) : null}
+
+          {failedCount > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: statusFilter === 'failed' }}
+              onPress={() => {
+                triggerSelection()
+                setStatusFilter((prev) => (prev === 'failed' ? 'all' : 'failed'))
+              }}
+              style={[
+                styles.projectChip,
+                statusFilter === 'failed' && styles.projectChipFailedActive
+              ]}
+            >
+              <Text
+                style={[
+                  styles.projectChipText,
+                  statusFilter === 'failed' && styles.projectChipAttentionTextActive
+                ]}
+              >
+                {t('alma.workspaces.failedOnly', '异常 {{count}}', { count: failedCount })}
               </Text>
             </Pressable>
           ) : null}
@@ -281,9 +326,11 @@ export function AlmaListsTimeAgentsView({
       {visibleRows.length === 0 ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyText}>
-            {attentionOnly
+            {statusFilter === 'active'
               ? t('alma.workspaces.emptyActive', '当前没有运行中或待处理的项目会话')
-              : t('alma.workspaces.empty', '暂无项目工作区会话')}
+              : statusFilter === 'failed'
+                ? t('alma.workspaces.emptyFailed', '当前没有异常的项目会话')
+                : t('alma.workspaces.empty', '暂无项目工作区会话')}
           </Text>
           {onNewWorkspace ? (
             <Pressable
@@ -353,36 +400,23 @@ export function AlmaListsTimeAgentsView({
         })
       )}
 
-      <View style={styles.footerActions}>
-        {onOpenHostWorkspaces ? (
+      {viewMode === 'repo' && visibleRepoGroups.length > 2 && activeRepoKey === null ? (
+        <View style={styles.footerActions}>
           <Pressable
             accessibilityRole="button"
-            onPress={() => {
-              triggerSelection()
-              onOpenHostWorkspaces()
-            }}
+            onPress={toggleExpandAllRepos}
             style={({ pressed }) => [styles.footerLink, pressed && styles.pressed]}
           >
-            <FolderGit2 size={14} color={colors.textMuted} strokeWidth={1.9} />
             <Text style={styles.footerText}>
-              {t('alma.workspaces.browseAll', '浏览电脑全部工作区')}
+              {allReposExpanded
+                ? t('alma.workspaces.collapseAll', '收起全部项目')
+                : t('alma.workspaces.expandAll', '展开全部 {{count}} 个项目', {
+                    count: visibleRepoGroups.length
+                  })}
             </Text>
-            <ChevronRight size={14} color={colors.textMuted} strokeWidth={2} />
           </Pressable>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            triggerSelection()
-            onOpenFullList()
-          }}
-          style={({ pressed }) => [styles.footerLink, pressed && styles.pressed]}
-        >
-          <SlidersHorizontal size={13.5} color={colors.textMuted} strokeWidth={1.9} />
-          <Text style={styles.footerText}>{t('alma.agents.manageAll', '筛选与批量管理')}</Text>
-          <ChevronRight size={14} color={colors.textMuted} strokeWidth={2} />
-        </Pressable>
-      </View>
+        </View>
+      ) : null}
     </ScrollView>
   )
 }

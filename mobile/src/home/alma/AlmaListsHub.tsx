@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import { AlmaGlassCircleButton } from '../../components/alma/AlmaFloatingChrome'
+import { MobileEdgeFade } from '../../components/list/MobileEdgeFade'
 import {
   AlmaUnifiedSegmentControl,
   type AlmaUnifiedSegmentOption
@@ -17,7 +18,6 @@ import { almaListsHubStylesSheet } from './alma-lists-hub-styles'
 import type { HomeBotRow } from '../bots/home-bot-rows'
 import { homeSideChatBots, useStartHomeBotSideChat } from '../bots/use-start-home-bot-side-chat'
 import { HomeFeedStartSheet } from '../search/HomeFeedStartSheet'
-import { MobileHomeAgentsTab } from '../tabs/MobileHomeAgentsTab'
 import { MobileHomeBotsTab } from '../tabs/MobileHomeBotsTab'
 import { HomeTabPane } from '../tabs/MobileHomeTabBar'
 import { MobileHomeUsageTab } from '../tabs/MobileHomeUsageTab'
@@ -83,13 +83,11 @@ export function AlmaListsHub({
   onBack,
   agentHandlers,
   onOpenBot,
-  onOpenHost,
   onPairDesktop,
   onOpenSettings,
   onOpenAccounts,
   onNewWorkspace,
   onNewBot,
-  onAgentsBarHeightChange,
   onBotsBarHeightChange
 }: Props) {
   const styles = useThemedStyles(almaListsHubStylesSheet)
@@ -99,7 +97,6 @@ export function AlmaListsHub({
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [startSheetOpen, setStartSheetOpen] = useState(false)
-  const [fullAgentsMode, setFullAgentsMode] = useState(false)
   const [agentsSubView, setAgentsSubView] = useState<'recent' | 'all'>('recent')
 
   const pillar: HubPillar = tab === 'agents' ? 'workspaces' : tab === 'usage' ? 'desktop' : 'agents'
@@ -141,17 +138,8 @@ export function AlmaListsHub({
 
   const selectPillar = (next: HubPillar) => {
     triggerSelection()
-    setFullAgentsMode(false)
     onSelectTab(next === 'agents' ? 'feed' : next === 'workspaces' ? 'agents' : 'usage')
   }
-
-  const activeHostEntry = useMemo(() => {
-    const targetId = displayHost?.id ?? data.sortedHosts[0]?.id ?? null
-    if (!targetId) {
-      return null
-    }
-    return data.sortedHostCatalog.find((entry) => entry.id === targetId) ?? null
-  }, [data.sortedHostCatalog, data.sortedHosts, displayHost])
 
   return (
     <View style={styles.root}>
@@ -267,25 +255,12 @@ export function AlmaListsHub({
           visible={pillar === 'workspaces'}
           spinnerActive={active && pillar === 'workspaces'}
         >
-          {fullAgentsMode ? (
-            <MobileHomeAgentsTab
-              data={scopedData}
-              handlers={agentHandlers}
-              active={active && pillar === 'workspaces' && fullAgentsMode}
-              onBarHeightChange={onAgentsBarHeightChange}
-              onNewWorkspace={onNewWorkspace}
-              hideHeader
-            />
-          ) : (
-            <AlmaListsTimeAgentsView
-              data={scopedData}
-              handlers={agentHandlers}
-              query={searchQuery}
-              onOpenFullList={() => setFullAgentsMode(true)}
-              onNewWorkspace={onNewWorkspace}
-              onOpenHostWorkspaces={activeHostEntry ? () => onOpenHost(activeHostEntry) : undefined}
-            />
-          )}
+          <AlmaListsTimeAgentsView
+            data={scopedData}
+            handlers={agentHandlers}
+            query={searchQuery}
+            onNewWorkspace={onNewWorkspace}
+          />
         </HomeTabPane>
 
         <HomeTabPane visible={pillar === 'desktop'} spinnerActive={active && pillar === 'desktop'}>
@@ -304,24 +279,23 @@ export function AlmaListsHub({
             hideHeader
           />
         </HomeTabPane>
+        <MobileEdgeFade edge="top" size={14} color={colors.groupedPage} />
       </View>
 
-      {!(pillar === 'workspaces' && fullAgentsMode) ? (
-        <AlmaListsFloatingCorners
-          searchOpen={searchOpen}
-          searchQuery={searchQuery}
-          onSearchOpenChange={setSearchOpen}
-          onSearchQueryChange={setSearchQuery}
-          onOpenSettings={onOpenSettings}
-          onPressCompose={() => {
-            if (sideChatBots.length > 0 || onNewBot) {
-              setStartSheetOpen(true)
-            } else {
-              onNewWorkspace?.()
-            }
-          }}
-        />
-      ) : null}
+      <AlmaListsFloatingCorners
+        searchOpen={searchOpen}
+        searchQuery={searchQuery}
+        onSearchOpenChange={setSearchOpen}
+        onSearchQueryChange={setSearchQuery}
+        onOpenSettings={onOpenSettings}
+        onPressCompose={() => {
+          if (sideChatBots.length > 0 || onNewBot) {
+            setStartSheetOpen(true)
+          } else {
+            onNewWorkspace?.()
+          }
+        }}
+      />
 
       <HomeFeedStartSheet
         visible={startSheetOpen}

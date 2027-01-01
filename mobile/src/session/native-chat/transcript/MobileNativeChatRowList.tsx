@@ -161,7 +161,11 @@ function MobileNativeChatRows(props: Props): ReactElement {
           scrollEventThrottle={32}
           onContentSizeChange={tail.pinToTailAfterContentResize}
           onLayout={tail.pinToTail}
-          maintainVisibleContentPosition={mobileNativeChatRowAnchor(props.hasHeader)}
+          maintainVisibleContentPosition={
+            Platform.OS === 'android' && !props.hasHeader
+              ? undefined
+              : mobileNativeChatRowAnchor(props.hasHeader)
+          }
           viewabilityConfig={VIEWABILITY_CONFIG}
           onViewableItemsChanged={onViewableItemsChanged}
           ListHeaderComponent={header ?? undefined}

@@ -296,6 +296,9 @@ export function buildMobileWorkspacePlan(
       const eff = query ? EMPTY_COLLAPSED_GROUPS : collapsed
       return occurrencePlan.sections.flatMap(({ items: _i, placement: _p, ...section }) => {
         const data = getMobileOccurrenceRows(occurrencePlan, section.key, eff, hostContextOf)
+        if (data.length === 0 && section.title.trim().toLowerCase() === 'bots') {
+          return []
+        }
         const listed = placeInProjectGroupTree(
           { ...section, data },
           groupTreePlacements.get(section.key),

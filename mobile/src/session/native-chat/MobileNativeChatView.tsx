@@ -256,7 +256,7 @@ export function MobileNativeChatView(props: Props): React.JSX.Element {
   const header = mobileNativeChatListHeader(hasMore, olderPages, loadEarlier, styles, t)
   // Changing text size, face or spacing relays out every row, so preserve the page’s reading anchor.
   const layoutKey = `${fontScale}:${font}:${lineSpacing}`
-  const footer = mobileNativeChatListFooter({
+  const footerInner = mobileNativeChatListFooter({
     awaitingInput,
     liveLine: turns.liveLine,
     gapAbove: turns.footerGap,
@@ -266,6 +266,14 @@ export function MobileNativeChatView(props: Props): React.JSX.Element {
     waitingRows: turns.waitingRows,
     renderRow: renderItem
   })
+  // Real footer spacer (instead of contentContainerStyle.paddingBottom) so Android FlatList
+  // scrollToEnd() and web end-anchored scrolling reliably lift the last message above the composer.
+  const footer = (
+    <>
+      {footerInner}
+      <View pointerEvents="none" style={{ height: lower.listBottomClearance }} />
+    </>
+  )
   const emptyAgent = pickedTargetSelection?.agent ?? agent
   const emptyState = mobileNativeChatEmptyState(status, emptyAgent, t, error, sessionLive, clearing)
 

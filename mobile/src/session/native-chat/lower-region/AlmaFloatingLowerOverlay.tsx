@@ -24,28 +24,29 @@ export function useAlmaFloatingLowerLayout(
   insetsBottom: number
 ) {
   const bottomPad = keyboardInset > 0 ? keyboardInset + insetsBottom : Math.max(insetsBottom, 6)
-  const [lowerHeight, setLowerHeight] = useState(118)
+  const [lowerHeight, setLowerHeight] = useState(132)
   const onLowerLayout = useCallback((height: number) => {
     const rounded = Math.round(height)
     if (rounded > 0) {
-      setLowerHeight((current) => (Math.abs(current - rounded) >= 2 ? rounded : current))
+      setLowerHeight((current) => (Math.abs(current - rounded) >= 4 ? rounded : current))
     }
   }, [])
   const workspaceInfo = useContext(AlmaSessionWorkspaceContext)
   const headerInset = workspaceInfo?.headerInset ?? 0
-  const listBottomClearance = lowerHeight + (keyboardInset > 0 ? 16 : bottomPad + 16)
+  const listBottomClearance = lowerHeight + (keyboardInset > 0 ? 24 : bottomPad + 28)
   const listContentStyle = useMemo(
     () => [
       baseListContent,
-      { paddingBottom: listBottomClearance },
+      { paddingBottom: 0 },
       headerInset > 0 && { paddingTop: spacing.lg + headerInset }
     ],
-    [baseListContent, headerInset, listBottomClearance]
+    [baseListContent, headerInset]
   )
   return {
     bottomPad,
     rootPaddingBottom: keyboardInset > 0 ? bottomPad : 0,
     listContentStyle,
+    listBottomClearance,
     floatingBottomOffset: lowerHeight + (keyboardInset > 0 ? 10 : bottomPad + 10),
     bottomFadeHeight: 0,
     onLowerLayout

@@ -84,6 +84,7 @@ export function useMobileNativeChatTailFollow(args: {
   const atTailRef = useRef(true)
   const userScrollActiveRef = useRef(false)
   const userScrollSettleFrameRef = useRef<number | null>(null)
+  const lastContentHeightRef = useRef(0)
   const scopeKeyRef = useRef(scopeKey)
   const restoredScopeRef = useRef<string | null>(null)
 
@@ -124,8 +125,12 @@ export function useMobileNativeChatTailFollow(args: {
   const pinToTailAfterContentResize = useCallback(
     (_width: number, height: number) => {
       viewport.contentResized(height)
-      if (followingRef.current && hasItems) {
-        listRef.current?.scrollToOffset({ animated: false, offset: height })
+      const grew = height > lastContentHeightRef.current + 2
+      lastContentHeightRef.current = height
+      // Only re-pin when content actually grew and the user isn't actively dragging; use scrollToEnd
+      // rather than overshooting scrollToOffset(height) which caused Android FlatList bounce loops.
+      if (followingRef.current && hasItems && grew && !userScrollActiveRef.current) {
+        listRef.current?.scrollToEnd({ animated: false })
       }
     },
     [hasItems, viewport]
@@ -195,11 +200,8 @@ export function useMobileNativeChatTailFollow(args: {
       userScrollActiveRef.current = false
       setAtTail(finishedAtTail)
       setFollowing(finishedAtTail)
-      if (finishedAtTail) {
-        pinToTail()
-      }
     },
-    [clearUserScrollSettle, pinToTail, setAtTail, setFollowing]
+    [clearUserScrollSettle, setAtTail, setFollowing]
   )
 
   const endUserDrag = useCallback(
@@ -252,6 +254,7 @@ export function useMobileNativeChatTailFollow(args: {
       return
     }
     scopeKeyRef.current = scopeKey
+    lastContentHeightRef.current = 0
     viewport.reset()
     const restored = restoredScopeRef.current === scopeKey
     restoredScopeRef.current = null
