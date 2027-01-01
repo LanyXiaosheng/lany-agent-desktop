@@ -10,7 +10,6 @@ import {
 import { MobileNativeChatPermissionNextMessageRow } from './MobileNativeChatPermissionNextMessageRow'
 import { useContext, useId, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { AlertCircle, AlertTriangle, CircleCheck, Info } from 'lucide-react-native'
 import { MobileNativeChatInterruptedContinueButton } from './MobileNativeChatInterruptedContinueButton'
 import {
   nativeChatNoticeBlock,
@@ -37,11 +36,8 @@ import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inlin
 import type { MobilePalette } from '../../../../theme/mobile-theme'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useThemedStyles } from '../../../../theme/themed-styles'
-import {
-  mobileNativeChatNoticeStylesSheet,
-  noticeToneCardStyle
-} from './mobile-native-chat-notice-styles'
-import { MobileNativeChatToneIcon } from './MobileNativeChatToneIcon'
+import { mobileNativeChatNoticeStylesSheet } from './mobile-native-chat-notice-styles'
+import { MobileNativeChatCompactNotice } from './MobileNativeChatCompactNotice'
 import { nativeChatNoticeCopy } from './native-chat-notice-copy'
 import { MobileNativeChatHostStatusRow } from './MobileNativeChatHostStatusRow'
 import { noticeLineText, quietNoticeText } from './native-chat-notice-line-text'
@@ -51,7 +47,7 @@ import { nativeChatReviewNoticeSummary } from './native-chat-review-notice-copy'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { mobileNativeChatBotCard } from '../bot-cards/mobile-native-chat-bot-cards'
 import { NATIVE_CHAT_STOPPED_BEFORE_START_PRESENTATION } from '../../../../../../src/shared/native-chat/transcript/pending-sends/native-chat-stopped-before-start'
-import { MONO_SIZE, TEXT_SIZE, scaledType } from '../messages/mobile-native-chat-message-styles'
+import { MONO_SIZE, scaledType } from '../messages/mobile-native-chat-message-styles'
 import { MobileNativeChatOwnedScrollView } from '../viewport/MobileNativeChatOwnedScrollView'
 import { toolStylesSheet } from '../tool-results/mobile-native-chat-tool-styles'
 import { MobileNativeChatUsageLimitCard } from './MobileNativeChatUsageLimitStatus'
@@ -64,8 +60,6 @@ import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../src/shared/nat
 function toneColor(colors: MobilePalette, tone: NativeChatNoticeTone): string {
   return { warning: colors.statusAmber, error: colors.statusRed, notice: colors.textMuted }[tone]
 }
-
-const TONE_ICONS = { warning: AlertTriangle, error: AlertCircle, notice: Info }
 
 // Render system notices separately so they cannot read as the agent’s own prose.
 export function MobileNativeChatNoticeRow({
@@ -326,79 +320,72 @@ export function MobileNativeChatNoticeRow({
           />
         )
       }
-      const textStyle = [
-        styles.line,
-        scaledType(TEXT_SIZE, fontScale),
-        look.tone && { color: toneColor(colors, muted ? 'notice' : look.tone) }
-      ]
       const continuation = names.continuation
       const continueOffered =
         continuation !== undefined &&
         notice.lanyStop?.turnItemId !== undefined &&
         notice.lanyStop.turnItemId === continuation.offeredTurnItemId
-      const content = (
-        <View style={look.tone ? styles.toneText : styles.onTextColumn}>
-          {look.tone ? (
-            <Text selectable={INLINE_TEXT_SELECTION} style={textStyle}>
-              {shownText}
-            </Text>
-          ) : (
+      const recoveryAction = continueOffered ? (
+        <MobileNativeChatInterruptedContinueButton onPress={continuation.continueNow} />
+      ) : signIn ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={signIn.hint}
+          onPress={signIn.onPress}
+          style={({ pressed }) => [
+            sheetPrimaryButtonStyles.button,
+            styles.action,
+            pressed && sheetPrimaryButtonStyles.pressed
+          ]}
+        >
+          <Text style={sheetPrimaryButtonStyles.label}>{t('chat.notice.signIn', 'Sign in')}</Text>
+        </Pressable>
+      ) : !muted ? (
+        <MobileAntigravityVerificationAction
+          notice={notice}
+          tone={look.tone}
+          agentName={names.agentName}
+          fontScale={fontScale}
+        />
+      ) : null
+
+      if (!look.tone) {
+        return (
+          <View style={styles.onTextColumn}>
             <MobileNativeChatQuietNotice {...quiet} indented={false}>
               {shownText}
             </MobileNativeChatQuietNotice>
-          )}
-          {continueOffered ? (
-            <MobileNativeChatInterruptedContinueButton onPress={continuation.continueNow} />
-          ) : signIn ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityHint={signIn.hint}
-              onPress={signIn.onPress}
-              style={({ pressed }) => [
-                sheetPrimaryButtonStyles.button,
-                styles.action,
-                pressed && sheetPrimaryButtonStyles.pressed
-              ]}
-            >
-              <Text style={sheetPrimaryButtonStyles.label}>
-                {t('chat.notice.signIn', 'Sign in')}
-              </Text>
-            </Pressable>
-          ) : !muted ? (
-            <MobileAntigravityVerificationAction
-              notice={notice}
-              tone={look.tone}
-              agentName={names.agentName}
-              fontScale={fontScale}
-            />
-          ) : null}
-          {detail || payload ? (
-            <View>
-              <MobileNativeChatNoticeDisclosure
-                summary={t('pullRequest.markdownBlocks.details', 'Details')}
-                expanded={expanded}
-                fontScale={fontScale}
-                onPress={() => setExpanded((open) => !open)}
-                onLongPress={onLongPress}
-              />
-              {expanded ? diagnosticBody : null}
-            </View>
-          ) : null}
-        </View>
-      )
-      if (!look.tone) {
-        return content
+            {recoveryAction}
+            {detail || payload ? (
+              <View>
+                <MobileNativeChatNoticeDisclosure
+                  summary={t('pullRequest.markdownBlocks.details', 'Details')}
+                  expanded={expanded}
+                  fontScale={fontScale}
+                  onPress={() => setExpanded((open) => !open)}
+                  onLongPress={onLongPress}
+                />
+                {expanded ? diagnosticBody : null}
+              </View>
+            ) : null}
+          </View>
+        )
       }
-      const Icon = signedIn ? CircleCheck : TONE_ICONS[look.tone]
+
       return (
-        <View style={noticeToneCardStyle(styles, look.tone, muted)}>
-          <MobileNativeChatToneIcon
-            icon={Icon}
-            color={toneColor(colors, muted ? 'notice' : look.tone)}
-            fontScale={fontScale}
-          />
-          {content}
-        </View>
+        <MobileNativeChatCompactNotice
+          tone={look.tone}
+          muted={muted}
+          signedIn={signedIn}
+          shownText={shownText}
+          expanded={expanded}
+          fontScale={fontScale}
+          hasExtraDetails={Boolean(detail || payload)}
+          diagnosticBody={diagnosticBody}
+          recoveryAction={recoveryAction}
+          onToggle={() => setExpanded((open) => !open)}
+          onLongPress={onLongPress}
+        />
       )
     }
   }

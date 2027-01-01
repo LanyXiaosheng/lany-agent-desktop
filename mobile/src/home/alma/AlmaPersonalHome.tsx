@@ -80,6 +80,7 @@ export function AlmaPersonalHome({
   const { width } = useWindowDimensions()
   const pageWidth = Math.max(320, Math.round(width))
   const pagerRef = useRef<ComponentRef<typeof ScrollView>>(null)
+  const settledIndexRef = useRef(MODE_ORDER.indexOf(mode))
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const [tasksSheetOpen, setTasksSheetOpen] = useState(false)
   const [automationsHostId, setAutomationsHostId] = useState<string | null>(null)
@@ -125,7 +126,8 @@ export function AlmaPersonalHome({
 
   useEffect(() => {
     const idx = MODE_ORDER.indexOf(mode)
-    if (idx !== -1) {
+    if (idx !== -1 && idx !== settledIndexRef.current) {
+      settledIndexRef.current = idx
       pagerRef.current?.scrollTo({ x: idx * pageWidth, animated: true })
     }
   }, [mode, pageWidth])
@@ -134,6 +136,7 @@ export function AlmaPersonalHome({
     (next: AlmaPersonalMode) => {
       const idx = MODE_ORDER.indexOf(next)
       if (idx !== -1) {
+        settledIndexRef.current = idx
         pagerRef.current?.scrollTo({ x: idx * pageWidth, animated: true })
       }
       onModeChange(next)
@@ -144,7 +147,9 @@ export function AlmaPersonalHome({
   const handleMomentumEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const idx = Math.round(event.nativeEvent.contentOffset.x / pageWidth)
-      const next = MODE_ORDER[Math.max(0, Math.min(MODE_ORDER.length - 1, idx))]
+      const clamped = Math.max(0, Math.min(MODE_ORDER.length - 1, idx))
+      settledIndexRef.current = clamped
+      const next = MODE_ORDER[clamped]
       if (next && next !== mode) {
         triggerSelection()
         onModeChange(next)
@@ -186,10 +191,10 @@ export function AlmaPersonalHome({
             {primaryBot ? (
               <MobileBotAvatar
                 avatar={mobileBotAvatarSource(primaryBot.bot, primaryBot.computerKey)}
-                size={52}
+                size={46}
               />
             ) : (
-              <MobilePorcelainBotGlyph size={50} />
+              <MobilePorcelainBotGlyph size={44} />
             )}
           </Pressable>
 
@@ -316,14 +321,14 @@ const stylesSheet = themedStyleSheet((colors) => ({
     gap: 8
   },
   heroAvatarCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     backgroundColor: colors.bgRaised,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  segmentRow: { alignItems: 'center', marginTop: -6, zIndex: 2 },
+  segmentRow: { alignItems: 'center', marginTop: 8, zIndex: 2 },
   body: { flex: 1 },
   page: { flex: 1 },
   pressed: { opacity: feedback.pressedOpacity }

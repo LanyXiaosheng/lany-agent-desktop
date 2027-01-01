@@ -1,4 +1,12 @@
-import { Bot, ChevronDown, ChevronLeft, Globe, Monitor, Sparkles, Wifi } from 'lucide-react-native'
+import {
+  Bot,
+  ChevronDown,
+  ChevronLeft,
+  FolderGit2,
+  Globe,
+  Monitor,
+  Wifi
+} from 'lucide-react-native'
 import { useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
@@ -6,9 +14,10 @@ import { AlmaGlassCircleButton } from '../../components/alma/AlmaFloatingChrome'
 import type { HostCatalogEntry } from '../../host-catalog/host-profile'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
-import { feedback, radii, spacing } from '../../theme/mobile-theme'
-import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { spacing } from '../../theme/mobile-theme'
+import { useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { almaListsHubStylesSheet } from './alma-lists-hub-styles'
 import type { HomeBotRow } from '../bots/home-bot-rows'
 import { homeSideChatBots, useStartHomeBotSideChat } from '../bots/use-start-home-bot-side-chat'
 import { HomeFeedStartSheet } from '../search/HomeFeedStartSheet'
@@ -22,11 +31,12 @@ import { AlmaListsBotStrip } from './AlmaListsBotStrip'
 import { AlmaListsFloatingCorners } from './AlmaListsFloatingCorners'
 import { AlmaListsRecentView } from './AlmaListsRecentView'
 import { AlmaListsTimeAgentsView } from './AlmaListsTimeAgentsView'
+import { AlmaListsWorkspacesView } from './AlmaListsWorkspacesView'
 import { filterMobileHomeDataByHost } from './alma-active-host-store'
 import type { AlmaBotRow } from './use-alma-primary-bot'
 
 export type AlmaListsTab = 'feed' | 'agents' | 'bots' | 'usage'
-type HubPillar = 'bots' | 'agents' | 'desktop'
+type HubPillar = 'agents' | 'workspaces' | 'desktop'
 
 type Props = {
   data: MobileHomeData
@@ -78,6 +88,7 @@ export function AlmaListsHub({
   onBack,
   agentHandlers,
   onOpenBot,
+  onOpenHost,
   onPairDesktop,
   onOpenSettings,
   onOpenAccounts,
@@ -86,7 +97,7 @@ export function AlmaListsHub({
   onAgentsBarHeightChange,
   onBotsBarHeightChange
 }: Props) {
-  const styles = useThemedStyles(stylesSheet)
+  const styles = useThemedStyles(almaListsHubStylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const [hostSheetOpen, setHostSheetOpen] = useState(false)
@@ -94,9 +105,10 @@ export function AlmaListsHub({
   const [searchQuery, setSearchQuery] = useState('')
   const [startSheetOpen, setStartSheetOpen] = useState(false)
   const [fullAgentsMode, setFullAgentsMode] = useState(false)
-  const [botsSubView, setBotsSubView] = useState<'recent' | 'all'>('recent')
+  const [agentsSubView, setAgentsSubView] = useState<'recent' | 'all'>('recent')
+  const [workspaceSubView, setWorkspaceSubView] = useState<'sessions' | 'projects'>('sessions')
 
-  const pillar: HubPillar = tab === 'agents' ? 'agents' : tab === 'usage' ? 'desktop' : 'bots'
+  const pillar: HubPillar = tab === 'agents' ? 'workspaces' : tab === 'usage' ? 'desktop' : 'agents'
 
   const scopedData = useMemo(
     () => filterMobileHomeDataByHost(data, selectedHostId),
@@ -128,8 +140,16 @@ export function AlmaListsHub({
   const selectPillar = (next: HubPillar) => {
     triggerSelection()
     setFullAgentsMode(false)
-    onSelectTab(next === 'bots' ? 'feed' : next === 'agents' ? 'agents' : 'usage')
+    onSelectTab(next === 'agents' ? 'feed' : next === 'workspaces' ? 'agents' : 'usage')
   }
+
+  const activeHostEntry = useMemo(() => {
+    const targetId = displayHost?.id ?? data.sortedHosts[0]?.id ?? null
+    if (!targetId) {
+      return null
+    }
+    return data.sortedHostCatalog.find((entry) => entry.id === targetId) ?? null
+  }, [data.sortedHostCatalog, data.sortedHosts, displayHost])
 
   return (
     <View style={styles.root}>
@@ -137,7 +157,7 @@ export function AlmaListsHub({
         <View style={styles.topRow}>
           <AlmaGlassCircleButton
             icon={ChevronLeft}
-            accessibilityLabel={t('alma.lists.backToPersonal', '返回个人助手')}
+            accessibilityLabel={t('alma.lists.backToPersonal', '返回智能体')}
             onPress={onBack}
           />
           {data.sortedHosts.length > 0 ? (
@@ -173,11 +193,11 @@ export function AlmaListsHub({
         <View style={styles.pillarTrack} accessibilityRole="tablist">
           {(
             [
-              { id: 'bots' as const, label: t('alma.lists.pillarBots', '助手'), icon: Bot },
+              { id: 'agents' as const, label: t('alma.lists.pillarAgents', '智能体'), icon: Bot },
               {
-                id: 'agents' as const,
-                label: t('alma.lists.pillarAgents', '智能体'),
-                icon: Sparkles
+                id: 'workspaces' as const,
+                label: t('alma.lists.pillarWorkspaces', '工作区'),
+                icon: FolderGit2
               },
               {
                 id: 'desktop' as const,
@@ -208,7 +228,7 @@ export function AlmaListsHub({
           })}
         </View>
 
-        {pillar === 'bots' ? (
+        {pillar === 'agents' ? (
           <>
             <AlmaListsBotStrip
               botRows={scopedBotRows}
@@ -219,16 +239,16 @@ export function AlmaListsHub({
               {(
                 [
                   { id: 'recent' as const, label: t('alma.lists.recent', '最近') },
-                  { id: 'all' as const, label: t('alma.lists.allBots', '全部 Bots') }
+                  { id: 'all' as const, label: t('alma.lists.allAgents', '全部智能体') }
                 ] as const
               ).map((item) => {
-                const selected = botsSubView === item.id
+                const selected = agentsSubView === item.id
                 return (
                   <Pressable
                     key={item.id}
                     onPress={() => {
                       triggerSelection()
-                      setBotsSubView(item.id)
+                      setAgentsSubView(item.id)
                     }}
                     style={({ pressed }) => [pressed && styles.pressed]}
                   >
@@ -240,44 +260,83 @@ export function AlmaListsHub({
               })}
             </View>
           </>
+        ) : pillar === 'workspaces' && !fullAgentsMode ? (
+          <View style={styles.subTabs}>
+            {(
+              [
+                { id: 'sessions' as const, label: t('alma.workspaces.tabSessions', '会话') },
+                { id: 'projects' as const, label: t('alma.workspaces.tabProjects', '项目工作区') }
+              ] as const
+            ).map((item) => {
+              const selected = workspaceSubView === item.id
+              return (
+                <Pressable
+                  key={item.id}
+                  onPress={() => {
+                    triggerSelection()
+                    setWorkspaceSubView(item.id)
+                  }}
+                  style={({ pressed }) => [pressed && styles.pressed]}
+                >
+                  <Text style={[styles.subTabText, selected && styles.subTabTextActive]}>
+                    {item.label}
+                  </Text>
+                </Pressable>
+              )
+            })}
+          </View>
         ) : null}
       </View>
 
       <View style={styles.body}>
-        <HomeTabPane visible={pillar === 'bots'} spinnerActive={active && pillar === 'bots'}>
-          {botsSubView === 'recent' ? (
+        <HomeTabPane visible={pillar === 'agents'} spinnerActive={active && pillar === 'agents'}>
+          {agentsSubView === 'recent' ? (
             <AlmaListsRecentView
               data={scopedData}
               query={searchQuery}
               agentHandlers={agentHandlers}
               onPickBotForChat={onPickBotForChat}
               onOpenBot={onOpenBot}
-              onSeeAllAgents={() => selectPillar('agents')}
-              onSeeAllBots={() => setBotsSubView('all')}
+              onSeeAllAgents={() => selectPillar('workspaces')}
+              onSeeAllBots={() => setAgentsSubView('all')}
               onNewWorkspace={onNewWorkspace}
             />
           ) : (
             <MobileHomeBotsTab
               data={scopedData}
               bottomInset={spacing.xl + 72}
-              active={active && pillar === 'bots' && botsSubView === 'all'}
+              active={active && pillar === 'agents' && agentsSubView === 'all'}
               onBarHeightChange={onBotsBarHeightChange}
               onNewBot={onNewBot}
               onOpenBot={onOpenBot}
               hideHeader
+              hideBottomBar
+              externalQuery={searchQuery}
             />
           )}
         </HomeTabPane>
 
-        <HomeTabPane visible={pillar === 'agents'} spinnerActive={active && pillar === 'agents'}>
+        <HomeTabPane
+          visible={pillar === 'workspaces'}
+          spinnerActive={active && pillar === 'workspaces'}
+        >
           {fullAgentsMode ? (
             <MobileHomeAgentsTab
               data={scopedData}
               handlers={agentHandlers}
-              active={active && pillar === 'agents' && fullAgentsMode}
+              active={active && pillar === 'workspaces' && fullAgentsMode}
               onBarHeightChange={onAgentsBarHeightChange}
               onNewWorkspace={onNewWorkspace}
               hideHeader
+            />
+          ) : workspaceSubView === 'projects' ? (
+            <AlmaListsWorkspacesView
+              data={scopedData}
+              query={searchQuery}
+              handlers={agentHandlers}
+              onOpenHost={onOpenHost}
+              onPairDesktop={onPairDesktop}
+              onNewWorkspace={onNewWorkspace}
             />
           ) : (
             <AlmaListsTimeAgentsView
@@ -285,6 +344,8 @@ export function AlmaListsHub({
               handlers={agentHandlers}
               query={searchQuery}
               onOpenFullList={() => setFullAgentsMode(true)}
+              onNewWorkspace={onNewWorkspace}
+              onOpenHostWorkspaces={activeHostEntry ? () => onOpenHost(activeHostEntry) : undefined}
             />
           )}
         </HomeTabPane>
@@ -307,7 +368,7 @@ export function AlmaListsHub({
         </HomeTabPane>
       </View>
 
-      {!(pillar === 'agents' && fullAgentsMode) ? (
+      {!(pillar === 'workspaces' && fullAgentsMode) ? (
         <AlmaListsFloatingCorners
           searchOpen={searchOpen}
           searchQuery={searchQuery}
@@ -347,57 +408,3 @@ export function AlmaListsHub({
     </View>
   )
 }
-
-const stylesSheet = themedStyleSheet((colors) => ({
-  root: { flex: 1, backgroundColor: colors.groupedPage },
-  header: { paddingTop: 6, paddingBottom: 4, backgroundColor: colors.groupedPage, gap: 10 },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: spacing.lg },
-  hostButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    flexShrink: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: radii.pill
-  },
-  hostDot: { width: 7, height: 7, borderRadius: radii.pill },
-  hostName: {
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: '500',
-    color: colors.textSecondary,
-    flexShrink: 1
-  },
-  pillarTrack: {
-    marginHorizontal: spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 3,
-    borderRadius: radii.pill,
-    backgroundColor: colors.bgRaised
-  },
-  pillarItem: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    height: 36,
-    borderRadius: radii.pill
-  },
-  pillarItemActive: { backgroundColor: colors.bgBase },
-  pillarLabel: { fontSize: 14, lineHeight: 18, fontWeight: '500', color: colors.textMuted },
-  pillarLabelActive: { color: colors.textPrimary, fontWeight: '700' },
-  subTabs: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 20,
-    paddingHorizontal: spacing.lg,
-    paddingTop: 2
-  },
-  subTabText: { fontSize: 15, lineHeight: 20, fontWeight: '500', color: colors.unpickedTitle },
-  subTabTextActive: { color: colors.textPrimary, fontWeight: '700' },
-  body: { flex: 1 },
-  pressed: { opacity: feedback.pressedOpacity }
-}))

@@ -47,6 +47,8 @@ export function MobileHomeBotsTab(props: {
   onNewBot?: () => void
   onOpenBot: (row: HomeBotRow, paneKey?: string) => void
   hideHeader?: boolean
+  hideBottomBar?: boolean
+  externalQuery?: string
 }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
@@ -144,14 +146,15 @@ export function MobileHomeBotsTab(props: {
   const notice = useMemo(() => homeBotsNotice(data.bots, t, listed), [data.bots, t, listed])
   const { rows } = data.bots
   const listedRows = useWhileActive(rows, props.active)
+  const effectiveQuery = props.externalQuery !== undefined ? props.externalQuery : query
   const shown = useMemo(
-    () => filterHomeBotRows(listedRows, query, filter),
-    [listedRows, query, filter]
+    () => filterHomeBotRows(listedRows, effectiveQuery, filter),
+    [listedRows, effectiveQuery, filter]
   )
   const computers = useMemo(() => homeBotRowsByComputer(shown), [shown])
   // Grouping follows every listed bot, not the matches, so typing never swaps the rows' wrappers.
   const grouped = useMemo(() => spansComputers(listedRows), [listedRows])
-  const searchable = props.active && rows.length > 0
+  const searchable = !props.hideBottomBar && props.active && rows.length > 0
   // Without its bar (no bots, or another tab), the tab covers nothing above the tab bar.
   useEffect(() => {
     if (!searchable) {
@@ -173,7 +176,7 @@ export function MobileHomeBotsTab(props: {
       </>
     )
   }
-  const narrowed = query.trim() !== '' || homeBotsFilterCount(filter) > 0
+  const narrowed = effectiveQuery.trim() !== '' || homeBotsFilterCount(filter) > 0
   const listStyle = [
     { paddingBottom: searchable ? barHeight + spacing.sm : props.bottomInset },
     isWideLayout && {

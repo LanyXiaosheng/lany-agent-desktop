@@ -1,79 +1,57 @@
-import { ChevronDown, ChevronRight, Layers } from 'lucide-react-native'
-import { Fragment, useMemo, useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import {
-  agentStatusGroup,
-  asTopLevel,
-  everyRow,
-  hostAgents,
-  type AgentListRow
-} from '../../agents/agent-list-rows'
-import { agentListPreview } from '../../agents/agent-list-row-text'
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  FolderGit2,
+  Plus,
+  SlidersHorizontal
+} from 'lucide-react-native'
+import { useMemo, useState } from 'react'
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { asTopLevel, everyRow, hostAgents, type AgentListRow } from '../../agents/agent-list-rows'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
-import { feedback, radii, spacing } from '../../theme/mobile-theme'
-import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { MobileHomeData } from '../use-mobile-home-data'
-import { cleanPreviewText, formatRelativeTimeZh } from './alma-lists-recent-model'
+import { almaWorkspaceListStylesSheet } from './alma-workspace-list-styles'
+import {
+  groupAgentRowsByWorkspace,
+  isActionableAgentRow,
+  startOfTodayMs,
+  type TimeBucketId
+} from './alma-workspace-groups'
+import { AlmaWorkspaceThreadRow } from './AlmaWorkspaceThreadRow'
 
-type TimeBucketId = 'today' | 'week' | 'earlier'
-
-type WorkspaceGroup = {
-  key: string
-  workspaceName: string
-  rows: AgentListRow[]
-  latestAt: number
-}
-
-function startOfTodayMs(nowMs: number): number {
-  const d = new Date(nowMs)
-  d.setHours(0, 0, 0, 0)
-  return d.getTime()
-}
-
-function groupByWorkspace(rows: readonly AgentListRow[]): WorkspaceGroup[] {
-  const map = new Map<string, WorkspaceGroup>()
-  for (const row of rows) {
-    const key = `${row.hostId}:${row.entry.worktreeId}`
-    const existing = map.get(key)
-    if (existing) {
-      existing.rows.push(row)
-      if (row.timeAt > existing.latestAt) {
-        existing.latestAt = row.timeAt
-      }
-    } else {
-      map.set(key, {
-        key,
-        workspaceName: row.entry.workspaceName || row.entry.repo,
-        rows: [row],
-        latestAt: row.timeAt
-      })
-    }
-  }
-  return [...map.values()].sort((a, b) => b.latestAt - a.latestAt)
-}
+type ListViewMode = 'workspace' | 'time'
 
 /**
- * Real Alma 00:56-01:04 time-collapsible Agents view ("今天 ∨" / "过去 7 天 ∨" / "更早 N >")
- * with sibling threads nested cleanly under their workspace group.
+ * Unified Workspaces & Agent Threads view for Lists Hub:
+ * - Default "按工作区" groups threads cleanly under each workspace card with live status badges.
+ * - "按时间" groups threads into unified collapsible cards ("今天 / 过去 7 天 / 更早").
  */
 export function AlmaListsTimeAgentsView({
   data,
   handlers,
   query,
-  onOpenFullList
+  onOpenFullList,
+  onNewWorkspace,
+  onOpenHostWorkspaces
 }: {
   data: MobileHomeData
   handlers: AgentListRowHandlers
   query: string
   onOpenFullList: () => void
+  onNewWorkspace?: () => void
+  onOpenHostWorkspaces?: () => void
 }) {
-  const styles = useThemedStyles(stylesSheet)
+  const styles = useThemedStyles(almaWorkspaceListStylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const [refreshing, setRefreshing] = useState(false)
+  const [viewMode, setViewMode] = useState<ListViewMode>('workspace')
+  const [attentionOnly, setAttentionOnly] = useState(false)
   const [openBuckets, setOpenBuckets] = useState<Record<TimeBucketId, boolean>>({
     today: true,
     week: true,
@@ -81,27 +59,37 @@ export function AlmaListsTimeAgentsView({
   })
   const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(() => new Set())
 
-  const buckets = useMemo(() => {
-    const now = data.agentList.now
-    const todayStart = startOfTodayMs(now)
-    const weekStart = todayStart - 7 * 24 * 60 * 60_000
+  const { allRows, attentionCount } = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    const allRows = data.sortedHosts.flatMap((host) =>
+    const raw = data.sortedHosts.flatMap((host) =>
       everyRow(hostAgents(data.agentList, host.id).roots).map(asTopLevel)
     )
-    const filtered = needle
-      ? allRows.filter(
+    const matched = needle
+      ? raw.filter(
           (row) =>
             row.title.toLowerCase().includes(needle) ||
             row.entry.workspaceName.toLowerCase().includes(needle) ||
             row.entry.repo.toLowerCase().includes(needle)
         )
-      : allRows
-    filtered.sort((a, b) => b.timeAt - a.timeAt)
+      : raw
+    matched.sort((a, b) => b.timeAt - a.timeAt)
+    return { allRows: matched, attentionCount: matched.filter(isActionableAgentRow).length }
+  }, [data.agentList, data.sortedHosts, query])
+
+  const visibleRows = useMemo(
+    () => (attentionOnly ? allRows.filter(isActionableAgentRow) : allRows),
+    [allRows, attentionOnly]
+  )
+
+  const workspaceGroups = useMemo(() => groupAgentRowsByWorkspace(visibleRows), [visibleRows])
+
+  const timeBuckets = useMemo(() => {
+    const todayStart = startOfTodayMs(data.agentList.now)
+    const weekStart = todayStart - 7 * 24 * 60 * 60_000
     const today: AgentListRow[] = []
     const week: AgentListRow[] = []
     const earlier: AgentListRow[] = []
-    for (const row of filtered) {
+    for (const row of visibleRows) {
       if (row.timeAt >= todayStart) {
         today.push(row)
       } else if (row.timeAt >= weekStart) {
@@ -115,7 +103,7 @@ export function AlmaListsTimeAgentsView({
       { id: 'week' as const, label: t('alma.agents.pastWeek', '过去 7 天'), rows: week },
       { id: 'earlier' as const, label: t('alma.agents.earlier', '更早'), rows: earlier }
     ].filter((bucket) => bucket.rows.length > 0)
-  }, [data.agentList, data.sortedHosts, query, t])
+  }, [data.agentList.now, t, visibleRows])
 
   const toggleBucket = (id: TimeBucketId) => {
     triggerSelection()
@@ -135,51 +123,6 @@ export function AlmaListsTimeAgentsView({
     })
   }
 
-  const renderAgentRow = (row: AgentListRow, index: number) => {
-    const group = agentStatusGroup(row.dotState)
-    const dotColor =
-      group === 'needs-you'
-        ? colors.agentQuestion
-        : group === 'failed'
-          ? colors.statusRed
-          : group === 'working'
-            ? colors.agentWorking
-            : colors.agentDone
-    const preview = cleanPreviewText(agentListPreview(row.entry.agent, group, row.title))
-    const rel = formatRelativeTimeZh(row.timeAt, data.agentList.now)
-    return (
-      <Fragment key={row.key}>
-        {index > 0 ? <View style={styles.separator} /> : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            triggerSelection()
-            handlers.onOpen(row)
-          }}
-          style={({ pressed }) => [styles.agentRow, pressed && styles.pressed]}
-        >
-          <View style={[styles.dot, { backgroundColor: dotColor }]} />
-          <View style={styles.agentBody}>
-            <View style={styles.agentTop}>
-              <Text style={styles.agentTitle} numberOfLines={1}>
-                {row.title}
-              </Text>
-              {rel ? <Text style={styles.agentTime}>{rel}</Text> : null}
-            </View>
-            {preview ? (
-              <Text style={styles.agentSub} numberOfLines={1}>
-                {preview}
-              </Text>
-            ) : null}
-            <Text style={styles.agentPath} numberOfLines={1}>
-              {row.entry.workspaceName || row.entry.repo}
-            </Text>
-          </View>
-        </Pressable>
-      </Fragment>
-    )
-  }
-
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
@@ -196,14 +139,144 @@ export function AlmaListsTimeAgentsView({
         />
       }
     >
-      {buckets.length === 0 ? (
+      <View style={styles.toolbar}>
+        <View style={styles.modeSwitch}>
+          {(
+            [
+              {
+                id: 'workspace' as const,
+                label: t('alma.workspaces.byWorkspace', '按工作区'),
+                icon: FolderGit2
+              },
+              { id: 'time' as const, label: t('alma.workspaces.byTime', '按时间'), icon: Clock }
+            ] as const
+          ).map(({ id, label, icon: Icon }) => {
+            const active = viewMode === id
+            return (
+              <Pressable
+                key={id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                onPress={() => {
+                  triggerSelection()
+                  setViewMode(id)
+                }}
+                style={[styles.modeChip, active && styles.modeChipActive]}
+              >
+                <Icon
+                  size={12.5}
+                  color={active ? colors.textPrimary : colors.textMuted}
+                  strokeWidth={2}
+                />
+                <Text style={[styles.modeChipText, active && styles.modeChipTextActive]}>
+                  {label}
+                </Text>
+              </Pressable>
+            )
+          })}
+        </View>
+
+        {attentionCount > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: attentionOnly }}
+            onPress={() => {
+              triggerSelection()
+              setAttentionOnly((v) => !v)
+            }}
+            style={[styles.filterChip, attentionOnly && styles.filterChipActive]}
+          >
+            <Text style={[styles.filterChipText, attentionOnly && styles.filterChipTextActive]}>
+              {t('alma.workspaces.activeOnly', '进行中 {{count}}', { count: attentionCount })}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {visibleRows.length === 0 ? (
         <View style={styles.emptyCard}>
-          <Text style={styles.emptyText}>{t('alma.agents.empty', '暂无智能体对话')}</Text>
+          <Text style={styles.emptyText}>
+            {attentionOnly
+              ? t('alma.workspaces.emptyActive', '当前没有运行中或待处理的会话')
+              : t('alma.workspaces.empty', '暂无活跃工作区会话')}
+          </Text>
+          {onNewWorkspace ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                triggerSelection()
+                onNewWorkspace()
+              }}
+              style={({ pressed }) => [styles.emptyAction, pressed && styles.pressed]}
+            >
+              <Plus size={14} color={colors.accentBlue} strokeWidth={2.2} />
+              <Text style={styles.emptyActionText}>
+                {t('alma.lists.newWorkspace', '新建工作区对话')}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : viewMode === 'workspace' ? (
+        <View style={styles.groupList}>
+          {workspaceGroups.map((grp) => {
+            const collapsed = collapsedGroups.has(`ws:${grp.key}`)
+            const showRepo = grp.repoName && grp.repoName !== grp.workspaceName
+            return (
+              <View key={grp.key} style={styles.card}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: !collapsed }}
+                  onPress={() => toggleGroup(`ws:${grp.key}`)}
+                  style={({ pressed }) => [
+                    styles.wsHeader,
+                    collapsed && styles.wsHeaderCollapsed,
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <View style={styles.wsIconWrap}>
+                    <FolderGit2 size={14} color={colors.textSecondary} strokeWidth={1.9} />
+                  </View>
+                  <View style={styles.wsTitleCol}>
+                    <Text style={styles.wsTitle} numberOfLines={1}>
+                      {grp.workspaceName}
+                    </Text>
+                    {showRepo ? (
+                      <Text style={styles.wsRepo} numberOfLines={1}>
+                        {grp.repoName}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {grp.needsYouCount > 0 ? (
+                    <View style={styles.wsBadge}>
+                      <Text style={styles.wsBadgeText}>{grp.needsYouCount}</Text>
+                    </View>
+                  ) : null}
+                  <Text style={styles.wsCount}>{grp.rows.length}</Text>
+                  {collapsed ? (
+                    <ChevronRight size={14} color={colors.textMuted} strokeWidth={2} />
+                  ) : (
+                    <ChevronDown size={14} color={colors.textMuted} strokeWidth={2} />
+                  )}
+                </Pressable>
+                {!collapsed
+                  ? grp.rows.map((row, idx) => (
+                      <AlmaWorkspaceThreadRow
+                        key={row.key}
+                        row={row}
+                        nowMs={data.agentList.now}
+                        showDivider={idx > 0}
+                        showWorkspaceTag={false}
+                        onOpen={handlers.onOpen}
+                      />
+                    ))
+                  : null}
+              </View>
+            )
+          })}
         </View>
       ) : (
-        buckets.map((bucket) => {
+        timeBuckets.map((bucket) => {
           const isOpen = query.trim().length > 0 || openBuckets[bucket.id]
-          const groups = groupByWorkspace(bucket.rows)
           return (
             <View key={bucket.id} style={styles.bucket}>
               <Pressable
@@ -221,34 +294,17 @@ export function AlmaListsTimeAgentsView({
               </Pressable>
 
               {isOpen ? (
-                <View style={styles.groupList}>
-                  {groups.map((grp) => {
-                    const multi = grp.rows.length > 1
-                    const grpCollapsed = multi && collapsedGroups.has(`${bucket.id}:${grp.key}`)
-                    return (
-                      <View key={grp.key} style={styles.card}>
-                        {multi ? (
-                          <Pressable
-                            accessibilityRole="button"
-                            onPress={() => toggleGroup(`${bucket.id}:${grp.key}`)}
-                            style={({ pressed }) => [styles.wsHeader, pressed && styles.pressed]}
-                          >
-                            <Layers size={14} color={colors.textSecondary} strokeWidth={1.9} />
-                            <Text style={styles.wsTitle} numberOfLines={1}>
-                              {grp.workspaceName}
-                            </Text>
-                            <Text style={styles.wsCount}>{grp.rows.length}</Text>
-                            {grpCollapsed ? (
-                              <ChevronRight size={14} color={colors.textMuted} strokeWidth={2} />
-                            ) : (
-                              <ChevronDown size={14} color={colors.textMuted} strokeWidth={2} />
-                            )}
-                          </Pressable>
-                        ) : null}
-                        {!grpCollapsed ? grp.rows.map(renderAgentRow) : null}
-                      </View>
-                    )
-                  })}
+                <View style={styles.card}>
+                  {bucket.rows.map((row, idx) => (
+                    <AlmaWorkspaceThreadRow
+                      key={row.key}
+                      row={row}
+                      nowMs={data.agentList.now}
+                      showDivider={idx > 0}
+                      showWorkspaceTag
+                      onOpen={handlers.onOpen}
+                    />
+                  ))}
                 </View>
               ) : null}
             </View>
@@ -256,150 +312,36 @@ export function AlmaListsTimeAgentsView({
         })
       )}
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => {
-          triggerSelection()
-          onOpenFullList()
-        }}
-        style={({ pressed }) => [styles.footerLink, pressed && styles.pressed]}
-      >
-        <Text style={styles.footerText}>{t('alma.agents.manageAll', '筛选与批量管理')}</Text>
-        <ChevronRight size={14} color={colors.textMuted} strokeWidth={2} />
-      </Pressable>
+      <View style={styles.footerActions}>
+        {onOpenHostWorkspaces ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              triggerSelection()
+              onOpenHostWorkspaces()
+            }}
+            style={({ pressed }) => [styles.footerLink, pressed && styles.pressed]}
+          >
+            <FolderGit2 size={14} color={colors.textMuted} strokeWidth={1.9} />
+            <Text style={styles.footerText}>
+              {t('alma.workspaces.browseAll', '浏览电脑全部工作区')}
+            </Text>
+            <ChevronRight size={14} color={colors.textMuted} strokeWidth={2} />
+          </Pressable>
+        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            triggerSelection()
+            onOpenFullList()
+          }}
+          style={({ pressed }) => [styles.footerLink, pressed && styles.pressed]}
+        >
+          <SlidersHorizontal size={13.5} color={colors.textMuted} strokeWidth={1.9} />
+          <Text style={styles.footerText}>{t('alma.agents.manageAll', '筛选与批量管理')}</Text>
+          <ChevronRight size={14} color={colors.textMuted} strokeWidth={2} />
+        </Pressable>
+      </View>
     </ScrollView>
   )
 }
-
-const stylesSheet = themedStyleSheet((colors) => ({
-  scroll: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
-    paddingBottom: 96,
-    gap: spacing.md
-  },
-  bucket: {
-    gap: 8
-  },
-  bucketHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 6,
-    paddingHorizontal: 4
-  },
-  bucketLabel: {
-    fontSize: 13.5,
-    lineHeight: 18,
-    fontWeight: '600',
-    color: colors.textSecondary
-  },
-  groupList: {
-    gap: 10
-  },
-  card: {
-    backgroundColor: colors.sheetGroup,
-    borderRadius: 18,
-    overflow: 'hidden'
-  },
-  wsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.separator
-  },
-  wsTitle: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 13.5,
-    lineHeight: 18,
-    fontWeight: '600',
-    color: colors.textPrimary
-  },
-  wsCount: {
-    fontSize: 12.5,
-    lineHeight: 16,
-    color: colors.textMuted,
-    fontVariant: ['tabular-nums']
-  },
-  agentRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 11,
-    paddingHorizontal: 14,
-    paddingVertical: 12
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: radii.pill,
-    marginTop: 7
-  },
-  agentBody: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2
-  },
-  agentTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8
-  },
-  agentTitle: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: '600',
-    color: colors.textPrimary
-  },
-  agentTime: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.textMuted,
-    fontVariant: ['tabular-nums']
-  },
-  agentSub: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textSecondary
-  },
-  agentPath: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.textMuted
-  },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    marginLeft: 33,
-    backgroundColor: colors.separator
-  },
-  emptyCard: {
-    paddingVertical: 44,
-    borderRadius: 20,
-    backgroundColor: colors.sheetGroup,
-    alignItems: 'center'
-  },
-  emptyText: {
-    fontSize: 14.5,
-    color: colors.textMuted
-  },
-  footerLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 10
-  },
-  footerText: {
-    fontSize: 13.5,
-    lineHeight: 18,
-    color: colors.textMuted
-  },
-  pressed: {
-    opacity: feedback.pressedOpacity
-  }
-}))

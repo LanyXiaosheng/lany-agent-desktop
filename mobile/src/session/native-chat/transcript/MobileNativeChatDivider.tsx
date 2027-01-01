@@ -6,7 +6,7 @@ import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { nativeChatCompactionLabel } from './notices/native-chat-notice-copy'
-import { chatRowType, TURN_LINE_HEIGHT } from './messages/mobile-native-chat-message-styles'
+import { TURN_LINE_HEIGHT } from './messages/mobile-native-chat-message-styles'
 import type { NativeChatNoticeLook } from '../../../../../src/shared/native-chat/transcript/notices/native-chat-notice'
 
 /** A quiet line across the transcript with a label in the middle; a compaction's runs or fails. */
@@ -47,11 +47,16 @@ export function MobileNativeChatDivider({
         {failed ? <AlertCircle size={12} color={colors.statusRed} strokeWidth={2} /> : null}
         {Icon && !failed ? <Icon size={12} color={colors.textMuted} strokeWidth={2} /> : null}
         <Text
+          numberOfLines={failed ? 3 : 1}
+          ellipsizeMode="tail"
           style={[
             mobileNativeChatDividerStyles.dividerLabel,
-            chatRowType(fontScale),
+            {
+              fontSize: Math.round(11.5 * fontScale),
+              lineHeight: Math.round(15 * fontScale)
+            },
             failed && { color: colors.statusRed },
-            (failed || Icon) && { flexShrink: 1, textAlign: 'center' }
+            { flexShrink: 1, textAlign: 'center' }
           ]}
         >
           {label}
@@ -117,17 +122,18 @@ export const mobileNativeChatDividerStylesSheet = themedStyleSheet((colors) => (
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+    paddingHorizontal: 11,
+    paddingVertical: 3.5,
     borderRadius: radii.pill,
     backgroundColor: colors.bgRaised,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
-    maxWidth: '82%'
+    maxWidth: '90%'
   },
   dividerLabel: {
     color: colors.textMuted,
-    fontSize: 12,
-    lineHeight: 16
+    fontSize: 11.5,
+    lineHeight: 15,
+    fontVariant: ['tabular-nums']
   }
 }))

@@ -27,10 +27,10 @@ export function nativeChatCompactionLabel(
   const { values } = sizes
   const text =
     sizes.copy === 'tokens'
-      ? t('chat.notice.compactionTokens', '{{before}} → {{after}} tokens', values)
+      ? `${values.before} → ${values.after}`
       : sizes.copy === 'tokensBefore'
-        ? t('chat.notice.compactionTokensBefore', 'from {{before}} tokens', values)
-        : t('chat.notice.compactionTokensAfter', 'now {{after}} tokens', values)
+        ? t('chat.notice.compactionTokensBefore', 'from {{before}}', values)
+        : t('chat.notice.compactionTokensAfter', 'now {{after}}', values)
   return `${label} · ${text}`
 }
 

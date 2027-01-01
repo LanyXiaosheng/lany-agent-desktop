@@ -16,6 +16,7 @@ import {
 import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { cleanPreviewText } from '../alma/alma-lists-recent-model'
 import type { HomeBotRow } from './home-bot-rows'
 
 const keepNow = (now: number): number => now
@@ -56,6 +57,11 @@ export const MobileHomeBotRow = memo(function MobileHomeBotRow(props: {
           { asking: row.asking }
         )
       : { limitText: null, previewPaneKey: undefined }
+  const rawPreview = limitText ?? row.preview
+  const cleanedPreview =
+    rawPreview?.trim().toLowerCase() === 'failed'
+      ? t('agents.sections.failed', '执行失败')
+      : cleanPreviewText(rawPreview)
   return (
     <MobileBotRowView
       avatar={
@@ -80,8 +86,8 @@ export const MobileHomeBotRow = memo(function MobileHomeBotRow(props: {
       preview={
         // A shared agent's row names no computer: it runs on its owner's.
         props.nameComputer && row.kind !== 'shared'
-          ? [row.hostLabel, limitText ?? row.preview].filter(Boolean).join(' · ')
-          : (limitText ?? row.preview)
+          ? [row.hostLabel, cleanedPreview].filter(Boolean).join(' · ')
+          : cleanedPreview
       }
       asking={limitText === null && row.kind === 'bot' && row.asking}
       age={row.age}

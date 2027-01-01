@@ -1,7 +1,8 @@
-import { ChevronRight, Plus } from 'lucide-react-native'
+import { ChevronRight, FolderGit2, Plus } from 'lucide-react-native'
 import { Fragment, useMemo, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
+import { MobileAgentIcon } from '../../components/icons/MobileAgentIcon'
 import { MobileBotAvatar } from '../../bots/MobileBotAvatar'
 import { mobileBotAvatarSource } from '../../bots/host-bot-row-facts'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -121,12 +122,25 @@ export function AlmaListsRecentView({
               ) : null}
             </View>
             {item.subtitle ? (
-              <Text
-                style={[styles.rowSub, item.needsYou && styles.rowSubAttention]}
-                numberOfLines={1}
-              >
-                {item.subtitle}
-              </Text>
+              <View style={styles.rowSubLine}>
+                {item.kind === 'agent' && item.row.entry.agent.agentType ? (
+                  <MobileAgentIcon agentId={item.row.entry.agent.agentType} size={12} />
+                ) : null}
+                {item.kind === 'agent' && item.row.entry.workspaceName ? (
+                  <View style={styles.wsTag}>
+                    <FolderGit2 size={10} color={colors.textMuted} strokeWidth={2} />
+                    <Text style={styles.wsTagText} numberOfLines={1}>
+                      {item.row.entry.workspaceName}
+                    </Text>
+                  </View>
+                ) : null}
+                <Text
+                  style={[styles.rowSub, item.needsYou && styles.rowSubAttention]}
+                  numberOfLines={1}
+                >
+                  {item.subtitle}
+                </Text>
+              </View>
             ) : null}
           </View>
         </Pressable>
@@ -175,7 +189,7 @@ export function AlmaListsRecentView({
             style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
           >
             <Plus size={16} color={colors.textSecondary} strokeWidth={2} />
-            <Text style={styles.footerText}>{t('alma.lists.newWorkspace', '新建项目对话…')}</Text>
+            <Text style={styles.footerText}>{t('alma.lists.newWorkspace', '新建工作区对话…')}</Text>
           </Pressable>
         ) : null}
         <Pressable
@@ -187,7 +201,7 @@ export function AlmaListsRecentView({
           style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
         >
           <Text style={styles.footerText}>
-            {t('alma.lists.allAgentsLink', '全部智能体 ({{count}})', {
+            {t('alma.lists.allWorkspacesLink', '全部工作区会话 ({{count}})', {
               count: data.activeAgents.length
             })}
           </Text>
@@ -202,7 +216,7 @@ export function AlmaListsRecentView({
           style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
         >
           <Text style={styles.footerText}>
-            {t('alma.lists.allBotsLink', '全部 Bots ({{count}})', {
+            {t('alma.lists.allAgentsLinkUnified', '全部智能体 ({{count}})', {
               count: data.bots.rows.length
             })}
           </Text>
@@ -254,7 +268,19 @@ const stylesSheet = themedStyleSheet((colors) => ({
     color: colors.textMuted,
     fontVariant: ['tabular-nums']
   },
-  rowSub: { fontSize: 13.5, lineHeight: 18, color: colors.textSecondary },
+  rowSubLine: { flexDirection: 'row', alignItems: 'center', gap: 5, minWidth: 0 },
+  wsTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    maxWidth: 112,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: 6,
+    backgroundColor: colors.bgRaised
+  },
+  wsTagText: { fontSize: 11, lineHeight: 14, color: colors.textMuted, flexShrink: 1 },
+  rowSub: { flex: 1, minWidth: 0, fontSize: 13.5, lineHeight: 18, color: colors.textSecondary },
   rowSubAttention: { color: colors.agentQuestionText, fontWeight: '500' },
   badge: {
     minWidth: 19,

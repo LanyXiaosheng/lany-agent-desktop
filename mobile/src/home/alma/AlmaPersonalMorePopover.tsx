@@ -121,7 +121,7 @@ export function AlmaPersonalMorePopover({
             {botRows.length > 0 ? (
               <View style={[styles.section, styles.sectionDivider]}>
                 <Text style={styles.sectionTitle}>
-                  {t('alma.personal.switchCompanion', '切换个人助手')}
+                  {t('alma.personal.switchCompanion', '切换智能体')}
                 </Text>
                 {botRows.map((row) => {
                   const isCurrent = row.key === primaryBot?.key

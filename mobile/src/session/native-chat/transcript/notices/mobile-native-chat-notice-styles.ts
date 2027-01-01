@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { spacing, typography } from '../../../../theme/mobile-theme'
+import { feedback, radii, spacing, typography } from '../../../../theme/mobile-theme'
 import {
   TRANSCRIPT_GLYPH_SLOT,
   TRANSCRIPT_TEXT_INDENT
@@ -22,13 +22,76 @@ export const mobileNativeChatNoticeStylesSheet = themedStyleSheet((colors) => ({
     padding: spacing.md,
     gap: spacing.sm
   },
-  errorCard: {
-    borderWidth: 1,
+  compactCapsule: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
+    borderRadius: 12,
+    backgroundColor: colors.chatPanel,
+    overflow: 'hidden'
+  },
+  compactErrorCapsule: {
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.noticeErrorBorder,
-    borderRadius: 14,
+    borderRadius: 12,
     backgroundColor: colors.noticeErrorSurface,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md
+    overflow: 'hidden'
+  },
+  compactWarningCapsule: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
+    borderRadius: 12,
+    backgroundColor: colors.bgRaised,
+    overflow: 'hidden'
+  },
+  compactMutedCapsule: {
+    borderRadius: 12,
+    overflow: 'hidden'
+  },
+  compactHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 36,
+    paddingHorizontal: 11,
+    paddingVertical: 8
+  },
+  compactHeaderPressed: {
+    opacity: feedback.pressedOpacity
+  },
+  compactHeadline: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '500',
+    color: colors.textPrimary
+  },
+  compactChevronWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    flexShrink: 0
+  },
+  compactToggleLabel: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    color: colors.textMuted
+  },
+  compactDetailBody: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.borderSubtle,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    gap: 6
+  },
+  compactFullText: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: colors.textSecondary
+  },
+  compactActions: {
+    paddingHorizontal: 11,
+    paddingBottom: 9
   },
   planTitle: {
     color: colors.textPrimary,
@@ -40,7 +103,6 @@ export const mobileNativeChatNoticeStylesSheet = themedStyleSheet((colors) => ({
     alignItems: 'flex-start',
     gap: TRANSCRIPT_TEXT_INDENT - TRANSCRIPT_GLYPH_SLOT
   },
-  // 4 + the 20 pt icon slot + 6 keeps the fill on the page margin and its words on the text column.
   toneFill: {
     paddingLeft: spacing.xs - StyleSheet.hairlineWidth,
     gap: spacing.xsm
@@ -58,10 +120,13 @@ export const mobileNativeChatNoticeStylesSheet = themedStyleSheet((colors) => ({
   },
   action: {
     alignSelf: 'flex-start',
-    marginTop: spacing.sm
+    marginTop: spacing.xs
   },
   statusLine: {
     marginTop: spacing.xs
+  },
+  pillRadius: {
+    borderRadius: radii.pill
   }
 }))
 
@@ -71,9 +136,13 @@ export function noticeToneCardStyle(
   muted: boolean
 ) {
   if (muted) {
-    return styles.toneCard
+    return styles.compactMutedCapsule
   }
-  return tone === 'error'
-    ? [styles.errorCard, styles.toneCard]
-    : [styles.card, styles.toneCard, styles.toneFill]
+  if (tone === 'error') {
+    return styles.compactErrorCapsule
+  }
+  if (tone === 'warning') {
+    return styles.compactWarningCapsule
+  }
+  return styles.compactCapsule
 }
