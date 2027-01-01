@@ -68,8 +68,8 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     flexGrow: 1
   },
   fabGlass: {
-    width: 38,
-    height: 38
+    width: 36,
+    height: 36
   },
   fabPress: {
     width: '100%',

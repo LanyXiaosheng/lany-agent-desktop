@@ -1,5 +1,14 @@
-import { useCallback, useMemo, useState, type ComponentProps, type ReactNode } from 'react'
+import {
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ComponentProps,
+  type ReactNode
+} from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
+import { spacing } from '../../../theme/mobile-theme'
+import { AlmaSessionWorkspaceContext } from '../../alma-session-workspace-context'
 import { MobileNativeChatInputLockStatus } from '../composer/field/MobileNativeChatInputLockStatus'
 import { MobileNativeChatPromptCard } from '../input/prompts/MobileNativeChatPromptCard'
 import { MobileNativeChatPromptStrip } from '../input/prompts/MobileNativeChatPromptStrip'
@@ -22,10 +31,16 @@ export function useAlmaFloatingLowerLayout(
       setLowerHeight((current) => (Math.abs(current - rounded) >= 2 ? rounded : current))
     }
   }, [])
+  const workspaceInfo = useContext(AlmaSessionWorkspaceContext)
+  const headerInset = workspaceInfo?.headerInset ?? 0
   const listBottomClearance = lowerHeight + (keyboardInset > 0 ? 16 : bottomPad + 16)
   const listContentStyle = useMemo(
-    () => [baseListContent, { paddingBottom: listBottomClearance }],
-    [baseListContent, listBottomClearance]
+    () => [
+      baseListContent,
+      { paddingBottom: listBottomClearance },
+      headerInset > 0 && { paddingTop: spacing.lg + headerInset }
+    ],
+    [baseListContent, headerInset, listBottomClearance]
   )
   return {
     bottomPad,

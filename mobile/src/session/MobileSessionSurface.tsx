@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { stylesSheet } from './mobile-session-styles'
 import { useThemedStyles } from '../theme/themed-styles'
@@ -84,14 +84,30 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
       ),
     [homeChatId, sessionTabs, activeSessionTabId, switchSessionTab, openNativeSession, worktreeId]
   )
+  const floatingHeader = controller.showNativeChat
+  const [floatingHeaderHeight, setFloatingHeaderHeight] = useState(64)
+  const onFloatingHeaderHeight = useCallback((height: number) => {
+    const rounded = Math.round(height)
+    if (rounded > 0) {
+      setFloatingHeaderHeight((current) => (Math.abs(current - rounded) >= 2 ? rounded : current))
+    }
+  }, [])
   const workspaceInfo = useMemo(
     () => ({
       workspaceName: routeBot ? routeBot.bot.name : controller.worktreeName || '',
       tabCount: controller.visibleTabs.length,
       isBotChat: Boolean(routeBot),
+      headerInset: floatingHeader ? floatingHeaderHeight : 0,
       onOpenTabs: sidebar.toggle
     }),
-    [controller.visibleTabs.length, controller.worktreeName, routeBot, sidebar.toggle]
+    [
+      controller.visibleTabs.length,
+      controller.worktreeName,
+      floatingHeader,
+      floatingHeaderHeight,
+      routeBot,
+      sidebar.toggle
+    ]
   )
   return (
     <View ref={setMobileSessionRootRef} style={styles.container}>
@@ -109,12 +125,14 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
         }
       >
         <View style={styles.kavInner}>
-          <MobileSessionHeader
-            controller={controller}
-            summaries={summaries}
-            sidebar={sidebar}
-            connectionIssue={connectionIssue}
-          />
+          {!floatingHeader ? (
+            <MobileSessionHeader
+              controller={controller}
+              summaries={summaries}
+              sidebar={sidebar}
+              connectionIssue={connectionIssue}
+            />
+          ) : null}
           <MobileWorkerAutoCloseStrip controller={controller} />
           {/* A chat's item chips and `item:<n>` links open the item's page in the bot panel. */}
           <BotItemOpenContext.Provider value={openItem}>
@@ -136,6 +154,16 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
               </BotChatOpenContext.Provider>
             </BotItemNumberOpenContext.Provider>
           </BotItemOpenContext.Provider>
+          {floatingHeader ? (
+            <MobileSessionHeader
+              controller={controller}
+              summaries={summaries}
+              sidebar={sidebar}
+              connectionIssue={connectionIssue}
+              floating
+              onFloatingHeight={onFloatingHeaderHeight}
+            />
+          ) : null}
         </View>
       </MobileSessionSidebarStage>
       <MobileSessionSheets controller={controller} />

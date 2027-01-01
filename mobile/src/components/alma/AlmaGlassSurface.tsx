@@ -101,8 +101,14 @@ export function AlmaGlassSurface({
     )
   }
 
-  const androidFill = isDark ? (strong ? '#1f232e' : '#1b1f29') : strong ? '#ffffff' : '#fcfcfd'
-  const androidBorder = isDark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(15, 23, 42, 0.09)'
+  const androidFill = isDark
+    ? strong
+      ? 'rgba(28, 32, 43, 0.94)'
+      : 'rgba(27, 31, 41, 0.96)'
+    : strong
+      ? 'rgba(255, 255, 255, 0.94)'
+      : 'rgba(252, 252, 253, 0.97)'
+  const androidBorder = isDark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(15, 23, 42, 0.085)'
 
   return (
     <View

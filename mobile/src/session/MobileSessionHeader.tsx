@@ -12,6 +12,7 @@ import {
 } from 'lucide-react-native'
 import { MobileBotAvatar } from '../bots/MobileBotAvatar'
 import { AlmaGlassSurface } from '../components/alma/AlmaGlassSurface'
+import { MobileEdgeFade } from '../components/list/MobileEdgeFade'
 import { StatusDot } from '../components/feedback/StatusDot'
 import { ItemsIcon, ItemsNeedYouIcon } from '../components/icons/ItemsIcons'
 import { NavBarRefreshLine } from '../components/nav-bar/NavBar'
@@ -46,13 +47,18 @@ export function MobileSessionHeader({
   controller,
   summaries,
   sidebar,
-  connectionIssue
+  connectionIssue,
+  floating = false,
+  onFloatingHeight
 }: {
   controller: MobileSessionController
   summaries: MobileSessionTabSummaryChannel
   sidebar: MobileSessionSidebar
   /** Something is wrong with the connection, so a floating sub-pill shows the status/retry below the bar. */
   connectionIssue: boolean
+  /** Floats transparently over Native Chat so transcript rows glide behind the frosted chrome. */
+  floating?: boolean
+  onFloatingHeight?: (height: number) => void
 }) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
@@ -130,7 +136,7 @@ export function MobileSessionHeader({
   const leading = (
     <View style={barStyles.glassCluster}>
       {revealSidebar ? (
-        <AlmaGlassSurface borderRadius={21} intensity={28} style={barStyles.glassCircle}>
+        <AlmaGlassSurface borderRadius={20} intensity={28} style={barStyles.glassCircle}>
           <NavBarButton
             accessibilityLabel={t('session.header.showSidebar', 'Show sidebar')}
             icon={PanelLeftOpen}
@@ -138,7 +144,7 @@ export function MobileSessionHeader({
           />
         </AlmaGlassSurface>
       ) : null}
-      <AlmaGlassSurface borderRadius={21} intensity={28} style={barStyles.glassCircle}>
+      <AlmaGlassSurface borderRadius={20} intensity={28} style={barStyles.glassCircle}>
         <NavBarButton
           accessibilityLabel={t('session.header.backToWorktrees', 'Back to worktrees')}
           icon={ChevronLeft}
@@ -193,7 +199,7 @@ export function MobileSessionHeader({
   }
   const trailing = (
     <View style={barStyles.glassCluster}>
-      <AlmaGlassSurface borderRadius={21} intensity={28} style={barStyles.glassCircle}>
+      <AlmaGlassSurface borderRadius={20} intensity={28} style={barStyles.glassCircle}>
         {botItems ? (
           <NavBarButton
             icon={botItems.needsYou > 0 ? ItemsNeedYouIcon : ItemsIcon}
@@ -221,12 +227,24 @@ export function MobileSessionHeader({
     </View>
   )
   return (
-    <View ref={topChrome.ref} onLayout={topChrome.onLayout}>
+    <View
+      ref={topChrome.ref}
+      pointerEvents={floating ? 'box-none' : 'auto'}
+      style={floating ? barStyles.floatingHost : undefined}
+      onLayout={(event) => {
+        topChrome.onLayout()
+        if (floating) {
+          onFloatingHeight?.(event.nativeEvent.layout.height)
+        }
+      }}
+    >
+      {floating ? <MobileEdgeFade edge="top" size={44} color={colors.chatCanvas} /> : null}
       <GestureDetector gesture={swipe.gesture} touchAction="pan-y">
-        <View ref={keepsKeyboard}>
+        <View ref={keepsKeyboard} pointerEvents={floating ? 'box-none' : 'auto'}>
           <SafeAreaView
+            pointerEvents={floating ? 'box-none' : 'auto'}
             style={[
-              styles.sessionChrome,
+              floating ? barStyles.floatingChrome : styles.sessionChrome,
               topChrome.space && {
                 paddingLeft: topChrome.space.left,
                 paddingRight: topChrome.space.right,
@@ -318,8 +336,18 @@ export function MobileSessionHeader({
 }
 
 const barStyles = StyleSheet.create({
+  floatingHost: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20
+  },
+  floatingChrome: {
+    backgroundColor: 'transparent'
+  },
   row: {
-    minHeight: 54,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -350,16 +378,16 @@ const barStyles = StyleSheet.create({
     gap: 6
   },
   glassCircle: {
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center'
   },
   titlePill: {
     width: '100%',
     paddingHorizontal: 14,
-    paddingVertical: 4,
-    minHeight: 44,
+    paddingVertical: 3,
+    minHeight: 42,
     justifyContent: 'center'
   },
   subPillRow: {

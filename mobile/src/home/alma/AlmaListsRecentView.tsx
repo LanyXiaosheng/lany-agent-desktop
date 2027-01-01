@@ -1,4 +1,4 @@
-import { ChevronRight, FolderGit2, Plus } from 'lucide-react-native'
+import { ChevronRight, FolderGit2 } from 'lucide-react-native'
 import { Fragment, useMemo, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
@@ -39,9 +39,7 @@ export function AlmaListsRecentView({
   agentHandlers,
   onPickBotForChat,
   onOpenBot,
-  onSeeAllAgents,
-  onSeeAllBots,
-  onNewWorkspace
+  onSeeAllBots
 }: Props) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
@@ -178,51 +176,25 @@ export function AlmaListsRecentView({
         </View>
       ) : null}
 
-      <View style={styles.footerLinks}>
-        {onNewWorkspace ? (
+      {data.bots.rows.length > 0 ? (
+        <View style={styles.footerLinks}>
           <Pressable
             accessibilityRole="button"
             onPress={() => {
               triggerSelection()
-              onNewWorkspace()
+              onSeeAllBots()
             }}
             style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
           >
-            <Plus size={16} color={colors.textSecondary} strokeWidth={2} />
-            <Text style={styles.footerText}>{t('alma.lists.newWorkspace', '新建工作区对话…')}</Text>
+            <Text style={styles.footerText}>
+              {t('alma.lists.allAgentsLinkUnified', '查看全部智能体 ({{count}})', {
+                count: data.bots.rows.length
+              })}
+            </Text>
+            <ChevronRight size={14} color={colors.textMuted} strokeWidth={1.9} />
           </Pressable>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            triggerSelection()
-            onSeeAllAgents()
-          }}
-          style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
-        >
-          <Text style={styles.footerText}>
-            {t('alma.lists.allWorkspacesLink', '全部工作区会话 ({{count}})', {
-              count: data.activeAgents.length
-            })}
-          </Text>
-          <ChevronRight size={15} color={colors.textMuted} strokeWidth={1.8} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            triggerSelection()
-            onSeeAllBots()
-          }}
-          style={({ pressed }) => [styles.footerRow, pressed && styles.pressed]}
-        >
-          <Text style={styles.footerText}>
-            {t('alma.lists.allAgentsLinkUnified', '全部智能体 ({{count}})', {
-              count: data.bots.rows.length
-            })}
-          </Text>
-          <ChevronRight size={15} color={colors.textMuted} strokeWidth={1.8} />
-        </Pressable>
-      </View>
+        </View>
+      ) : null}
     </ScrollView>
   )
 }
@@ -303,8 +275,15 @@ const stylesSheet = themedStyleSheet((colors) => ({
     marginLeft: 58,
     backgroundColor: colors.separator
   },
-  footerLinks: { paddingHorizontal: 6, gap: 4 },
-  footerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10 },
-  footerText: { fontSize: 14.5, lineHeight: 19, color: colors.textSecondary },
+  footerLinks: { alignItems: 'center', paddingTop: 2 },
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 8
+  },
+  footerText: { fontSize: 13.5, lineHeight: 18, fontWeight: '500', color: colors.textMuted },
   pressed: { opacity: feedback.pressedOpacity }
 }))

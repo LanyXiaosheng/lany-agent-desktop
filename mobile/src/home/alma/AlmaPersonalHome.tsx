@@ -191,10 +191,10 @@ export function AlmaPersonalHome({
             {primaryBot ? (
               <MobileBotAvatar
                 avatar={mobileBotAvatarSource(primaryBot.bot, primaryBot.computerKey)}
-                size={46}
+                size={40}
               />
             ) : (
-              <MobilePorcelainBotGlyph size={44} />
+              <MobilePorcelainBotGlyph size={38} />
             )}
           </Pressable>
 
@@ -312,23 +312,25 @@ const stylesSheet = themedStyleSheet((colors) => ({
   header: { paddingTop: 6, paddingHorizontal: spacing.lg, paddingBottom: 8 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sideSlotLeft: {
-    width: 96,
+    width: 88,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start'
   },
   sideSlotRight: {
-    width: 96,
+    width: 88,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
     gap: 8
   },
   heroAvatarCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.bgRaised,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.bgBase,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
     alignItems: 'center',
     justifyContent: 'center'
   },

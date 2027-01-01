@@ -4,6 +4,8 @@ export type AlmaSessionWorkspaceInfo = {
   workspaceName: string
   tabCount: number
   isBotChat: boolean
+  /** Height of the floating session header when overlaid over Native Chat, else 0. */
+  headerInset: number
   onOpenTabs: () => void
 }
 

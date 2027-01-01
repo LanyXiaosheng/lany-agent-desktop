@@ -9,10 +9,10 @@ import { AlmaGlassSurface } from './AlmaGlassSurface'
 
 type IconComponent = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>
 
-export const ALMA_GLASS_CIRCLE_SIZE = 44
+export const ALMA_GLASS_CIRCLE_SIZE = 40
 
 /**
- * Real Alma 44dp circular frosted-glass floating button (left Chats, right Tasks & More).
+ * Unified 40dp circular floating button (Personal Home, Lists Hub, and bottom corners).
  */
 export function AlmaGlassCircleButton({
   icon: Icon,
@@ -50,7 +50,7 @@ export function AlmaGlassCircleButton({
           }}
           style={({ pressed }) => [styles.circlePress, pressed && styles.pressed]}
         >
-          <Icon size={20} color={colors.textPrimary} strokeWidth={1.9} />
+          <Icon size={19} color={colors.textPrimary} strokeWidth={1.9} />
         </Pressable>
       </AlmaGlassSurface>
       {badge > 0 ? (

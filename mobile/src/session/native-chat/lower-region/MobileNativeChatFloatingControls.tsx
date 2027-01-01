@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import { Animated, Easing, Platform, Pressable, View } from 'react-native'
 import { ArrowDown } from 'lucide-react-native'
 import { AlmaGlassSurface } from '../../../components/alma/AlmaGlassSurface'
+import { AlmaSessionWorkspaceContext } from '../../alma-session-workspace-context'
 import { SHEET_CURVE } from '../../../components/motion/sheet-motion-values'
 import { useReduceMotion } from '../../../platform/accessibility/use-reduced-motion'
 import { feedback } from '../../../theme/mobile-theme'
@@ -33,6 +34,7 @@ export function MobileNativeChatFloatingControls({
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const reducedMotion = useReduceMotion()
+  const hasFloatingHeader = (useContext(AlmaSessionWorkspaceContext)?.headerInset ?? 0) > 0
   const shown = useRef(new Animated.Value(showJumpToTail ? 1 : 0)).current
   // Stays mounted so a scroll that flips it mid-fade turns the fade around instead of popping.
   useEffect(() => {
@@ -48,8 +50,10 @@ export function MobileNativeChatFloatingControls({
   const scale = reducedMotion ? 1 : shown.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] })
   return (
     <>
-      {/* Subtle top feather under the floating header; zero bottom white slab so text scrolls cleanly behind the frosted composer. */}
-      {canvasFades ? <MobileEdgeFade edge="top" size={20} color={colors.chatCanvas} /> : null}
+      {/* Subtle top feather when no floating session header owns the top edge; zero bottom white slab. */}
+      {canvasFades && !hasFloatingHeader ? (
+        <MobileEdgeFade edge="top" size={20} color={colors.chatCanvas} />
+      ) : null}
       <View
         pointerEvents="box-none"
         style={[styles.floatingControls, bottomOffset !== undefined && { bottom: bottomOffset }]}
@@ -60,7 +64,7 @@ export function MobileNativeChatFloatingControls({
           importantForAccessibility={showJumpToTail ? 'auto' : 'no-hide-descendants'}
           style={{ opacity: shown, transform: [{ scale }] }}
         >
-          <AlmaGlassSurface borderRadius={19} intensity={30} style={styles.fabGlass}>
+          <AlmaGlassSurface borderRadius={18} intensity={30} style={styles.fabGlass}>
             <Pressable
               accessibilityLabel={
                 showJumpToTail
@@ -73,11 +77,10 @@ export function MobileNativeChatFloatingControls({
                 styles.fabPress,
                 pressed && { opacity: feedback.pressedOpacity }
               ]}
-              // A 44 pt target around the 38 pt button.
-              hitSlop={3}
+              hitSlop={4}
               onPress={onJumpToTail}
             >
-              <ArrowDown size={18} color={colors.textPrimary} strokeWidth={2.2} />
+              <ArrowDown size={17} color={colors.textPrimary} strokeWidth={2.2} />
             </Pressable>
           </AlmaGlassSurface>
         </Animated.View>

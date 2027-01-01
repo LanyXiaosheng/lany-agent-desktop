@@ -157,11 +157,11 @@ export const stylesSheet = themedStyleSheet((colors) => ({
   },
   // Real Alma 1v1 IM user bubble: soft porcelain gray borderless pill, crisp dark ink.
   almaImUserBubble: {
-    maxWidth: '82%',
+    maxWidth: '84%',
     backgroundColor: colors.chatUserSurface,
     borderWidth: 0,
-    borderRadius: 20,
-    paddingHorizontal: 16,
+    borderRadius: 18,
+    paddingHorizontal: 14,
     paddingVertical: 10
   },
   // Real Alma 1v1 IM short assistant bubble: pure crisp white pill with 1px hairline border.
@@ -180,20 +180,14 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     alignSelf: 'stretch',
     paddingVertical: 2
   },
-  // Signature Obsidian Ink (user) & Alma Magpie mist (bot) bubbles for group Bot IM chats.
+  // Unified soft-mist borderless pill for Bot IM user bubbles (matches workspace & personal home).
   botUserBubble: {
     maxWidth: '84%',
     backgroundColor: colors.botUserBubbleSurface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.botUserBubbleBorder,
+    borderWidth: 0,
     borderRadius: 18,
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1
+    paddingHorizontal: 14,
+    paddingVertical: 10
   },
   botAssistantBubble: {
     alignSelf: 'flex-start',
