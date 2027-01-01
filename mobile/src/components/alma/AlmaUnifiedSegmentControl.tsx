@@ -13,9 +13,7 @@ import {
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSequence,
   withSpring,
-  withTiming,
   type SharedValue
 } from 'react-native-reanimated'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
@@ -66,7 +64,6 @@ export function AlmaUnifiedSegmentControl<T extends string>({
   const innerWidth = Math.max(0, trackWidth - TRACK_PADDING * 2)
   const segmentWidth = innerWidth / count
   const indexProgress = useSharedValue(activeIndex)
-  const stretchX = useSharedValue(1)
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -74,15 +71,10 @@ export function AlmaUnifiedSegmentControl<T extends string>({
     }
     if (reducedMotion) {
       indexProgress.value = activeIndex
-      stretchX.value = 1
       return
     }
     indexProgress.value = withSpring(activeIndex, THUMB_SPRING)
-    stretchX.value = withSequence(
-      withTiming(1.055, { duration: 110 }),
-      withSpring(1, { damping: 16, stiffness: 320, mass: 0.7 })
-    )
-  }, [activeIndex, indexProgress, reducedMotion, stretchX])
+  }, [activeIndex, indexProgress, reducedMotion])
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const nextWidth = Math.round(event.nativeEvent.layout.width)
@@ -95,10 +87,12 @@ export function AlmaUnifiedSegmentControl<T extends string>({
   const nativeThumbStyle = useAnimatedStyle(() => {
     const progress = scrollProgress ? scrollProgress.value : indexProgress.value
     const clamped = Math.max(0, Math.min(count - 1, progress))
+    const travel = Math.abs(clamped - Math.round(clamped))
+    const scaleX = reducedMotion ? 1 : 1 + Math.min(travel, 0.5) * 0.14
     return {
-      transform: [{ translateX: clamped * segmentWidth }, { scaleX: stretchX.value }]
+      transform: [{ translateX: clamped * segmentWidth }, { scaleX }]
     }
-  }, [count, indexProgress, scrollProgress, segmentWidth, stretchX])
+  }, [count, indexProgress, reducedMotion, scrollProgress, segmentWidth])
 
   const webThumbStyle: ViewStyle | undefined =
     Platform.OS === 'web'
