@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { BlurTargetView } from 'expo-blur'
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
 import { View } from 'react-native'
+import { AlmaBlurTargetContext } from '../components/alma/AlmaBlurTargetContext'
 import { stylesSheet } from './mobile-session-styles'
 import { useThemedStyles } from '../theme/themed-styles'
 import type { MobileSessionController } from './use-mobile-session-controller'
@@ -85,6 +87,7 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
     [homeChatId, sessionTabs, activeSessionTabId, switchSessionTab, openNativeSession, worktreeId]
   )
   const floatingHeader = controller.showNativeChat
+  const headerBlurTargetRef = useRef<ComponentRef<typeof View>>(null)
   const [floatingHeaderHeight, setFloatingHeaderHeight] = useState(64)
   const onFloatingHeaderHeight = useCallback((height: number) => {
     const rounded = Math.round(height)
@@ -134,35 +137,39 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
             />
           ) : null}
           <MobileWorkerAutoCloseStrip controller={controller} />
-          {/* A chat's item chips and `item:<n>` links open the item's page in the bot panel. */}
-          <BotItemOpenContext.Provider value={openItem}>
-            <BotItemNumberOpenContext.Provider value={openItemNumber}>
-              <BotChatOpenContext.Provider value={openChat}>
-                <BotPanelOpenContext.Provider value={panelOpener}>
-                  <SidebarPageDragContext.Provider value={sidebar.pageDrag}>
-                    {/* Split pane headings read their agent marks from the bar's summaries. */}
-                    <MobileSessionTabSummariesContext.Provider value={summaries}>
-                      <AlmaSessionWorkspaceContext.Provider value={workspaceInfo}>
-                        <MobileSessionContentRow
-                          controller={controller}
-                          connectionIssue={connectionIssue}
-                        />
-                      </AlmaSessionWorkspaceContext.Provider>
-                    </MobileSessionTabSummariesContext.Provider>
-                  </SidebarPageDragContext.Provider>
-                </BotPanelOpenContext.Provider>
-              </BotChatOpenContext.Provider>
-            </BotItemNumberOpenContext.Provider>
-          </BotItemOpenContext.Provider>
+          <BlurTargetView ref={headerBlurTargetRef} style={styles.container}>
+            {/* A chat's item chips and `item:<n>` links open the item's page in the bot panel. */}
+            <BotItemOpenContext.Provider value={openItem}>
+              <BotItemNumberOpenContext.Provider value={openItemNumber}>
+                <BotChatOpenContext.Provider value={openChat}>
+                  <BotPanelOpenContext.Provider value={panelOpener}>
+                    <SidebarPageDragContext.Provider value={sidebar.pageDrag}>
+                      {/* Split pane headings read their agent marks from the bar's summaries. */}
+                      <MobileSessionTabSummariesContext.Provider value={summaries}>
+                        <AlmaSessionWorkspaceContext.Provider value={workspaceInfo}>
+                          <MobileSessionContentRow
+                            controller={controller}
+                            connectionIssue={connectionIssue}
+                          />
+                        </AlmaSessionWorkspaceContext.Provider>
+                      </MobileSessionTabSummariesContext.Provider>
+                    </SidebarPageDragContext.Provider>
+                  </BotPanelOpenContext.Provider>
+                </BotChatOpenContext.Provider>
+              </BotItemNumberOpenContext.Provider>
+            </BotItemOpenContext.Provider>
+          </BlurTargetView>
           {floatingHeader ? (
-            <MobileSessionHeader
-              controller={controller}
-              summaries={summaries}
-              sidebar={sidebar}
-              connectionIssue={connectionIssue}
-              floating
-              onFloatingHeight={onFloatingHeaderHeight}
-            />
+            <AlmaBlurTargetContext.Provider value={headerBlurTargetRef}>
+              <MobileSessionHeader
+                controller={controller}
+                summaries={summaries}
+                sidebar={sidebar}
+                connectionIssue={connectionIssue}
+                floating
+                onFloatingHeight={onFloatingHeaderHeight}
+              />
+            </AlmaBlurTargetContext.Provider>
           ) : null}
         </View>
       </MobileSessionSidebarStage>

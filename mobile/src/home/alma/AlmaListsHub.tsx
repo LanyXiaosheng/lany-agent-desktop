@@ -1,7 +1,9 @@
+import { BlurTargetView } from 'expo-blur'
 import { ChevronDown, ChevronLeft, Globe, Wifi } from 'lucide-react-native'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, type ComponentRef } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
+import { AlmaBlurTargetContext } from '../../components/alma/AlmaBlurTargetContext'
 import { AlmaGlassCircleButton } from '../../components/alma/AlmaFloatingChrome'
 import { MobileEdgeFade } from '../../components/list/MobileEdgeFade'
 import {
@@ -98,6 +100,7 @@ export function AlmaListsHub({
   const [searchQuery, setSearchQuery] = useState('')
   const [startSheetOpen, setStartSheetOpen] = useState(false)
   const [agentsSubView, setAgentsSubView] = useState<'recent' | 'all'>('recent')
+  const listsBlurTargetRef = useRef<ComponentRef<typeof View>>(null)
 
   const pillar: HubPillar = tab === 'agents' ? 'workspaces' : tab === 'usage' ? 'desktop' : 'agents'
   const pillarOptions = useMemo<readonly AlmaUnifiedSegmentOption<HubPillar>[]>(
@@ -226,7 +229,7 @@ export function AlmaListsHub({
         ) : null}
       </View>
 
-      <View style={styles.body}>
+      <BlurTargetView ref={listsBlurTargetRef} style={styles.body}>
         <HomeTabPane visible={pillar === 'agents'} spinnerActive={active && pillar === 'agents'}>
           {agentsSubView === 'recent' ? (
             <AlmaListsRecentView
@@ -283,22 +286,24 @@ export function AlmaListsHub({
           />
         </HomeTabPane>
         <MobileEdgeFade edge="top" size={14} color={surfaceBg} />
-      </View>
+      </BlurTargetView>
 
-      <AlmaListsFloatingCorners
-        searchOpen={searchOpen}
-        searchQuery={searchQuery}
-        onSearchOpenChange={setSearchOpen}
-        onSearchQueryChange={setSearchQuery}
-        onOpenSettings={onOpenSettings}
-        onPressCompose={() => {
-          if (sideChatBots.length > 0 || onNewBot) {
-            setStartSheetOpen(true)
-          } else {
-            onNewWorkspace?.()
-          }
-        }}
-      />
+      <AlmaBlurTargetContext.Provider value={listsBlurTargetRef}>
+        <AlmaListsFloatingCorners
+          searchOpen={searchOpen}
+          searchQuery={searchQuery}
+          onSearchOpenChange={setSearchOpen}
+          onSearchQueryChange={setSearchQuery}
+          onOpenSettings={onOpenSettings}
+          onPressCompose={() => {
+            if (sideChatBots.length > 0 || onNewBot) {
+              setStartSheetOpen(true)
+            } else {
+              onNewWorkspace?.()
+            }
+          }}
+        />
+      </AlmaBlurTargetContext.Provider>
 
       <HomeFeedStartSheet
         visible={startSheetOpen}

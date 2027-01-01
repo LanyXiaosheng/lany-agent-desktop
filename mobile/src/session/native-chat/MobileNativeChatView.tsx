@@ -6,7 +6,9 @@ import { MobileMarkdownBotCardContext } from '../../components/markdown/blocks/m
 import type { NativeChatDirectiveBotCard } from '../../../../src/shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import type { MobileNativeChatViewProps } from './mobile-native-chat-view-props'
 import { useMobileNativeChatItemNavigation } from './transcript/viewport/use-mobile-native-chat-item-navigation'
-import { useCallback, useContext, useMemo } from 'react'
+import { BlurTargetView } from 'expo-blur'
+import { useCallback, useContext, useMemo, useRef, type ComponentRef } from 'react'
+import { AlmaBlurTargetContext } from '../../components/alma/AlmaBlurTargetContext'
 import { MobileNativeChatBotIdentityContext } from './mobile-native-chat-bot-identity'
 import { nativeChatTaskListPredecessors } from '../../../../src/shared/native-chat/input/task-lists/native-chat-task-list-history'
 import {
@@ -121,6 +123,7 @@ export function MobileNativeChatView(props: Props): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
+  const chatBlurTargetRef = useRef<ComponentRef<typeof View>>(null)
   const lower = useAlmaFloatingLowerLayout(styles.listContent, keyboardInset, insets.bottom)
   const rootStyle = [styles.root, { paddingBottom: lower.rootPaddingBottom }]
   const { fontScale, pinchGesture } = useMobileNativeChatPinchGesture()
@@ -335,14 +338,9 @@ export function MobileNativeChatView(props: Props): React.JSX.Element {
           </MobileMarkdownBotCardContext.Provider>
         </MobileBotCardSendContext.Provider>
       </MobileNativeChatDisclosureContext.Provider>
-      <MobileNativeChatFloatingControls
-        canvasFades
-        bottomOffset={lower.floatingBottomOffset}
-        bottomFadeHeight={lower.bottomFadeHeight}
-        {...{ showJumpToTail: tail.showJumpToTail, onJumpToTail: jumpToTail }}
-      />
     </View>
   )
+  const showFloatingControls = !(status === 'loading' && messages.length === 0) && !firstScreen
   const body =
     status === 'loading' && messages.length === 0 ? (
       <MobileNativeChatLoadingSkeleton />
@@ -356,40 +354,52 @@ export function MobileNativeChatView(props: Props): React.JSX.Element {
     <MobileNativeChatOpenFileContext value={onOpenFile}>
       <GestureHandlerRootView style={styles.gestureRoot}>
         <MobileNativeChatComposerMenuHost testID="native-chat-view" style={rootStyle}>
-          {body}
-          <AlmaFloatingLowerOverlay
-            style={styles.floatingLowerRegion}
-            bottomPad={lower.bottomPad}
-            onLayoutHeight={lower.onLowerLayout}
-            scopeKey={sendSurfaceId}
-            composerPresent={!promptOwnsInput}
-            statusStrip={{
-              agentWorking,
-              turnIndicator,
-              workerDock,
-              sessionOptions: props.sessionOptions
-            }}
-            promptStrip={collapsed ?? workerApproval.strip}
-            lockStatus={{
-              lockReason: offlineQueue.lockReason,
-              waitingText: composerPlaceholder,
-              hostOutage
-            }}
-            sendError={{ message: banner, onDismiss: onDismissSendError }}
-            promptShown={promptShown}
-            trayContent={trayContent}
-            offlineQueue={{ queue: offlineQueue, agent, sessionId }}
-            workerApprovalCard={workerApproval.card}
-            promptCardKey={promptKey ?? undefined}
-            promptCardProps={{
-              ...props,
-              answering: promptOwnsInput && keyboardInset > 0,
-              requiresTerminal: askRequiresTerminal,
-              notice,
-              collapsedPrompt: collapsed
-            }}
-            composer={composerNode}
-          />
+          <BlurTargetView ref={chatBlurTargetRef} style={styles.listWrap}>
+            {body}
+          </BlurTargetView>
+          <AlmaBlurTargetContext.Provider value={chatBlurTargetRef}>
+            {showFloatingControls ? (
+              <MobileNativeChatFloatingControls
+                canvasFades
+                bottomOffset={lower.floatingBottomOffset}
+                bottomFadeHeight={lower.bottomFadeHeight}
+                {...{ showJumpToTail: tail.showJumpToTail, onJumpToTail: jumpToTail }}
+              />
+            ) : null}
+            <AlmaFloatingLowerOverlay
+              style={styles.floatingLowerRegion}
+              bottomPad={lower.bottomPad}
+              onLayoutHeight={lower.onLowerLayout}
+              scopeKey={sendSurfaceId}
+              composerPresent={!promptOwnsInput}
+              statusStrip={{
+                agentWorking,
+                turnIndicator,
+                workerDock,
+                sessionOptions: props.sessionOptions
+              }}
+              promptStrip={collapsed ?? workerApproval.strip}
+              lockStatus={{
+                lockReason: offlineQueue.lockReason,
+                waitingText: composerPlaceholder,
+                hostOutage
+              }}
+              sendError={{ message: banner, onDismiss: onDismissSendError }}
+              promptShown={promptShown}
+              trayContent={trayContent}
+              offlineQueue={{ queue: offlineQueue, agent, sessionId }}
+              workerApprovalCard={workerApproval.card}
+              promptCardKey={promptKey ?? undefined}
+              promptCardProps={{
+                ...props,
+                answering: promptOwnsInput && keyboardInset > 0,
+                requiresTerminal: askRequiresTerminal,
+                notice,
+                collapsedPrompt: collapsed
+              }}
+              composer={composerNode}
+            />
+          </AlmaBlurTargetContext.Provider>
         </MobileNativeChatComposerMenuHost>
       </GestureHandlerRootView>
     </MobileNativeChatOpenFileContext>

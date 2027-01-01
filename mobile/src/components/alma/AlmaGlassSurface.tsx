@@ -1,7 +1,8 @@
 import { BlurView } from 'expo-blur'
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useMobileColorScheme, useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { AlmaBlurTargetContext } from './AlmaBlurTargetContext'
 
 type Props = {
   children?: ReactNode
@@ -13,13 +14,12 @@ type Props = {
 }
 
 /**
- * Floating chrome surface (v0.0.87):
- * - Web / mobile-web: true CSS backdrop-filter blur(28px) saturate(1.85) with 66%/76% liquid glass
- *   and specular top highlight so scrolled text diffuses smoothly underneath.
- * - iOS: hardware-accelerated UIBlurEffect + airy translucent tint.
- * - Android: crisp opaque porcelain surface with ZERO elevation (preventing Android's native
- *   elevation shadow from bleeding as a gray/diamond halo inside translucent circles, and preventing
- *   sharp unblurred text from colliding with composer text).
+ * Floating frosted-glass chrome surface:
+ * - Web / mobile-web: CSS `backdrop-filter: blur(32px) saturate(1.9)` over airy translucent glass.
+ * - iOS: hardware UIBlurEffect + translucent tint + specular top highlight.
+ * - Android 12+ (when a sibling `BlurTargetView` is supplied via `AlmaBlurTargetContext`):
+ *   genuine hardware RenderEffect Gaussian blur (`dimezisBlurViewSdk31Plus`) + translucent frost
+ *   with zero elevation (no gray/diamond RenderNode halo bleed).
  */
 export function AlmaGlassSurface({
   children,
@@ -31,16 +31,17 @@ export function AlmaGlassSurface({
 }: Props) {
   const colors = useMobileColors()
   const scheme = useMobileColorScheme()
+  const blurTarget = useContext(AlmaBlurTargetContext)
   const isDark = scheme === 'dark'
 
   if (Platform.OS === 'web') {
     const webTint = isDark
       ? strong
-        ? 'rgba(22, 26, 36, 0.76)'
-        : 'rgba(22, 26, 36, 0.64)'
+        ? 'rgba(22, 26, 36, 0.66)'
+        : 'rgba(22, 26, 36, 0.54)'
       : strong
-        ? 'rgba(255, 255, 255, 0.76)'
-        : 'rgba(255, 255, 255, 0.66)'
+        ? 'rgba(255, 255, 255, 0.66)'
+        : 'rgba(255, 255, 255, 0.54)'
     const webGlass = isDark ? WEB_BLUR_DARK_STYLE : WEB_BLUR_LIGHT_STYLE
     return (
       <View
@@ -64,11 +65,11 @@ export function AlmaGlassSurface({
   if (Platform.OS === 'ios') {
     const iosTint = isDark
       ? strong
-        ? 'rgba(22, 26, 36, 0.68)'
-        : 'rgba(22, 26, 36, 0.56)'
+        ? 'rgba(22, 26, 36, 0.62)'
+        : 'rgba(22, 26, 36, 0.50)'
       : strong
-        ? 'rgba(255, 255, 255, 0.70)'
-        : 'rgba(255, 255, 255, 0.58)'
+        ? 'rgba(255, 255, 255, 0.62)'
+        : 'rgba(255, 255, 255, 0.50)'
     return (
       <View
         pointerEvents={pointerEvents}
@@ -84,7 +85,7 @@ export function AlmaGlassSurface({
       >
         <BlurView
           pointerEvents="none"
-          intensity={isDark ? intensity + 12 : intensity + 6}
+          intensity={isDark ? intensity + 14 : intensity + 10}
           tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
           style={StyleSheet.absoluteFill}
         />
@@ -101,14 +102,57 @@ export function AlmaGlassSurface({
     )
   }
 
+  const androidBorder = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.09)'
+  if (blurTarget) {
+    const androidFrostWash = isDark
+      ? strong
+        ? 'rgba(20, 24, 34, 0.44)'
+        : 'rgba(20, 24, 34, 0.34)'
+      : strong
+        ? 'rgba(255, 255, 255, 0.42)'
+        : 'rgba(255, 255, 255, 0.30)'
+    const androidIntensity = isDark ? Math.max(intensity + 22, 64) : Math.max(intensity + 24, 68)
+    return (
+      <View
+        pointerEvents={pointerEvents}
+        style={[
+          styles.base,
+          {
+            borderRadius,
+            borderColor: androidBorder
+          },
+          style
+        ]}
+      >
+        <BlurView
+          pointerEvents="none"
+          blurTarget={blurTarget}
+          blurMethod="dimezisBlurViewSdk31Plus"
+          blurReductionFactor={3}
+          intensity={androidIntensity}
+          tint={isDark ? 'systemUltraThinMaterialDark' : 'default'}
+          style={[StyleSheet.absoluteFill, { borderRadius }]}
+        />
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: androidFrostWash }]}
+        />
+        <View
+          pointerEvents="none"
+          style={[styles.topHighlight, isDark ? styles.topHighlightDark : styles.topHighlightLight]}
+        />
+        {children}
+      </View>
+    )
+  }
+
   const androidFill = isDark
     ? strong
-      ? 'rgba(28, 32, 43, 0.94)'
-      : 'rgba(27, 31, 41, 0.96)'
+      ? 'rgba(28, 32, 43, 0.90)'
+      : 'rgba(27, 31, 41, 0.92)'
     : strong
-      ? 'rgba(255, 255, 255, 0.94)'
-      : 'rgba(252, 252, 253, 0.97)'
-  const androidBorder = isDark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(15, 23, 42, 0.085)'
+      ? 'rgba(255, 255, 255, 0.88)'
+      : 'rgba(252, 252, 253, 0.92)'
 
   return (
     <View
@@ -129,15 +173,15 @@ export function AlmaGlassSurface({
 }
 
 const WEB_BLUR_LIGHT_STYLE = {
-  backdropFilter: 'blur(28px) saturate(1.85)',
-  WebkitBackdropFilter: 'blur(28px) saturate(1.85)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 24px rgba(15, 23, 42, 0.065)'
+  backdropFilter: 'blur(32px) saturate(1.9)',
+  WebkitBackdropFilter: 'blur(32px) saturate(1.9)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 8px 24px rgba(15, 23, 42, 0.06)'
 } as unknown as ViewStyle
 
 const WEB_BLUR_DARK_STYLE = {
-  backdropFilter: 'blur(28px) saturate(1.65)',
-  WebkitBackdropFilter: 'blur(28px) saturate(1.65)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.28)'
+  backdropFilter: 'blur(32px) saturate(1.7)',
+  WebkitBackdropFilter: 'blur(32px) saturate(1.7)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.28)'
 } as unknown as ViewStyle
 
 const styles = StyleSheet.create({

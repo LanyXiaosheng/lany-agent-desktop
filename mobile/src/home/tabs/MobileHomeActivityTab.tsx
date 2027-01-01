@@ -7,6 +7,7 @@ import {
   type ActivityCell,
   type AlmaTodayBucket
 } from '../alma/alma-today-buckets'
+import { AlmaTodayCell } from '../alma/AlmaTodayCard'
 import { AlmaTodayEmptyCard, AlmaTodayHeader } from '../alma/AlmaTodayHeader'
 import { botItemPaneKey } from '../../../../src/shared/bots/bot-notification-pane-keys'
 import { buildActivityList, type ActivityEntry } from '../../activity/activity-entries'
@@ -160,6 +161,18 @@ export function MobileHomeActivityTab(props: {
   const homeListStyles = useThemedStyles(homeListStylesSheet)
   const renderItem = useCallback(
     ({ item }: { item: ActivityCell }) => {
+      if (props.hideHeader) {
+        return (
+          <AlmaTodayCell
+            cell={item}
+            hostById={hostById}
+            nameDesktop={nameDesktop}
+            handlers={agentHandlers}
+            onOpenBotEntry={openBotEntry}
+            onClearRead={clearRead}
+          />
+        )
+      }
       if (item.kind === 'heading') {
         return (
           <View style={styles.inset}>
@@ -214,7 +227,17 @@ export function MobileHomeActivityTab(props: {
         </View>
       )
     },
-    [agentHandlers, clearRead, homeListStyles, hostById, nameDesktop, openBotEntry, styles, t]
+    [
+      agentHandlers,
+      clearRead,
+      homeListStyles,
+      hostById,
+      nameDesktop,
+      openBotEntry,
+      props.hideHeader,
+      styles,
+      t
+    ]
   )
 
   const filteredHosts = hosts.filter((host) => hostFilter === null || host.id === hostFilter)
@@ -365,7 +388,7 @@ export function MobileHomeActivityTab(props: {
             />
           }
           contentContainerStyle={[
-            { paddingBottom: spacing.xl },
+            { paddingBottom: props.hideHeader ? spacing.xxl + 24 : spacing.xl },
             isWideLayout && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' }
           ]}
         />

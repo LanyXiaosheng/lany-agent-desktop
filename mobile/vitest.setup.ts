@@ -19,7 +19,8 @@ vi.mock('./modules/lany-reserved-regions/src', () => ({ LanyReservedRegions: nul
 
 // Native blur view is backed by Android/iOS platform shaders; tests render a plain view stand-in.
 vi.mock('expo-blur', () => ({
-  BlurView: 'BlurView'
+  BlurView: 'BlurView',
+  BlurTargetView: 'BlurTargetView'
 }))
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })

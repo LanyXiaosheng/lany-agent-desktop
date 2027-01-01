@@ -1,10 +1,11 @@
 import { Search, Settings, SquarePen, X } from 'lucide-react-native'
-import { Pressable, TextInput, View } from 'react-native'
+import { Keyboard, Pressable, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AlmaGlassCircleButton } from '../../components/alma/AlmaFloatingChrome'
 import { AlmaGlassSurface } from '../../components/alma/AlmaGlassSurface'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
+import { useMobileSessionKeyboardLift } from '../../terminal/session/input-controls/use-mobile-session-keyboard-lift'
 import { feedback, radii, spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
@@ -36,9 +37,12 @@ export function AlmaListsFloatingCorners({
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
+  const keyboardLift = useMobileSessionKeyboardLift(insets.bottom)
+  const bottomOffset =
+    searchOpen && keyboardLift > 0 ? keyboardLift + insets.bottom + 10 : Math.max(insets.bottom, 12)
 
   return (
-    <View pointerEvents="box-none" style={[styles.bar, { bottom: Math.max(insets.bottom, 12) }]}>
+    <View pointerEvents="box-none" style={[styles.bar, { bottom: bottomOffset }]}>
       {searchOpen ? (
         <AlmaGlassSurface borderRadius={radii.pill} strong style={styles.searchPill}>
           <View style={styles.searchRow}>
@@ -49,6 +53,8 @@ export function AlmaListsFloatingCorners({
               onChangeText={onSearchQueryChange}
               placeholder={t('alma.lists.searchPlaceholder', '搜索对话或工作区…')}
               placeholderTextColor={colors.textMuted}
+              returnKeyType="search"
+              onSubmitEditing={() => Keyboard.dismiss()}
               style={styles.searchInput}
             />
             <Pressable
@@ -56,6 +62,7 @@ export function AlmaListsFloatingCorners({
               accessibilityLabel={t('common.close', '关闭')}
               hitSlop={8}
               onPress={() => {
+                Keyboard.dismiss()
                 onSearchQueryChange('')
                 onSearchOpenChange(false)
               }}

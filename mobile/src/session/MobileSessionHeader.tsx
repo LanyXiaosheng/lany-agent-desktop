@@ -336,22 +336,14 @@ export function MobileSessionHeader({
 }
 
 const barStyles = StyleSheet.create({
-  floatingHost: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 20
-  },
-  floatingChrome: {
-    backgroundColor: 'transparent'
-  },
+  floatingHost: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20 },
+  floatingChrome: { backgroundColor: 'transparent' },
   row: {
     minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.lg,
     paddingVertical: 4
   },
   sideLeft: {
@@ -360,41 +352,24 @@ const barStyles = StyleSheet.create({
     justifyContent: 'flex-start',
     flexShrink: 0
   },
-  centerSlot: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
+  centerSlot: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
   sideRight: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
     flexShrink: 0
   },
-  glassCluster: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6
-  },
-  glassCircle: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
+  glassCluster: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  glassCircle: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   titlePill: {
-    width: '100%',
-    paddingHorizontal: 14,
+    width: '86%',
+    maxWidth: 230,
+    paddingHorizontal: 13,
     paddingVertical: 3,
     minHeight: 42,
     justifyContent: 'center'
   },
-  subPillRow: {
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingBottom: 6
-  },
+  subPillRow: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingBottom: 6 },
   subPillPress: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -403,10 +378,5 @@ const barStyles = StyleSheet.create({
     paddingVertical: 5,
     maxWidth: '90%'
   },
-  subPillText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '500',
-    flexShrink: 1
-  }
+  subPillText: { fontSize: 12, lineHeight: 16, fontWeight: '500', flexShrink: 1 }
 })

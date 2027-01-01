@@ -114,7 +114,7 @@ export function MobileSessionTitleBlock({
                   </Text>
                 )}
                 {slot === 1 && onPress ? (
-                  <ChevronDown size={13} color={colors.textMuted} strokeWidth={2.2} />
+                  <ChevronDown size={13} color={colors.textMuted} strokeWidth={1.8} />
                 ) : null}
               </Animated.View>
             ) : null

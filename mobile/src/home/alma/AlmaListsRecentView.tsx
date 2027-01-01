@@ -149,6 +149,8 @@ export function AlmaListsRecentView({
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       contentContainerStyle={styles.scroll}
       refreshControl={
         <RefreshControl
