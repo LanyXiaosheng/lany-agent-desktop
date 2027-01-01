@@ -355,7 +355,12 @@ export function MobileNativeChatView(props: Props): React.JSX.Element {
             onLayoutHeight={lower.onLowerLayout}
             scopeKey={sendSurfaceId}
             composerPresent={!promptOwnsInput}
-            statusStrip={{ agentWorking, turnIndicator, workerDock }}
+            statusStrip={{
+              agentWorking,
+              turnIndicator,
+              workerDock,
+              sessionOptions: props.sessionOptions
+            }}
             promptStrip={collapsed ?? workerApproval.strip}
             lockStatus={{
               lockReason: offlineQueue.lockReason,

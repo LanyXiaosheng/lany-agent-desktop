@@ -339,33 +339,29 @@ export function MobileNativeChatComposer({
                   {...{ micActive, micStarting, micProcessing, cancelRef }}
                 >
                   <MobileNativeChatComposerAttachButton
-                    onAttachImage={onAttachImage}
+                    {...{ onAttachImage, isAttaching, menu }}
                     onAttachFiles={structured?.onAttachFiles}
                     structured={structured !== null}
-                    isAttaching={isAttaching}
                     disabled={disabled || offline}
-                    menu={menu}
                     plan={modes.plan}
                     onGoal={modes.onGoal}
+                    onCompact={modes.context.onCompact}
                   />
                   {collapsed ? null : (
                     <MobileNativeChatComposerModeRow
+                      {...{ roomReplies, sessionOptions, focused, fieldRef }}
                       fade={collapse.fade}
-                      roomReplies={roomReplies}
-                      sessionOptions={sessionOptions}
                       title={tuiAgentDisplayName(agent ?? '') ?? undefined}
                       context={modes.context}
                       sendInFlight={sending || isAttaching}
                       picker={pickerState}
-                      focused={focused}
-                      fieldRef={fieldRef}
                       goalChip={goal.chip}
                     />
                   )}
                 </MobileNativeChatDictationLeading>
-                {!collapsed && !editSession ? (
+                {!collapsed && !editSession && (
                   <MobileNativeChatCompactContextRing usage={contextUsage} />
-                ) : null}
+                )}
                 {editSession ? mic : null}
                 {editSession ? (
                   <MobileNativeChatEditActions

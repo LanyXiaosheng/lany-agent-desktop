@@ -3,8 +3,10 @@ import { ActivityIndicator, Keyboard, Modal, Platform, Pressable, Text, View } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   AtSign,
+  Ellipsis,
   Goal,
   Image,
+  Minimize2,
   Package,
   Paperclip,
   PencilRuler,
@@ -16,12 +18,9 @@ import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styl
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { MobileSwitch } from '../../../../components/controls/MobileSwitch'
-import {
-  COMPOSER_CONTROL_HIT_SLOP,
-  composerInputStylesSheet as inputStylesSheet
-} from '../../../../components/composer-input/composer-input-styles'
+import { COMPOSER_CONTROL_HIT_SLOP } from '../../../../components/composer-input/composer-input-styles'
 
-/** Plan mode as the + popover's switch; absent where the chat has none. */
+/** Plan mode as the quick-actions popover's switch; absent where the chat has none. */
 export type MobileNativeChatPlanSwitch = {
   on: boolean
   disabled: boolean
@@ -34,7 +33,13 @@ type AddSheet = {
   skillCount: number
 }
 
-/** The composer's + button: lightweight floating popover in a structured chat, else photo library. */
+type PopoverKind = 'attach' | 'more' | null
+
+/**
+ * Clean borderless composer leading controls matching Prototype Fig 9:
+ * - `+` opens the lightweight Attachments popover (Photos / Files / Workspace file)
+ * - `···` opens the lightweight Session Actions popover (Skills / Commands / Plan / Goal / Compact)
+ */
 export function MobileNativeChatComposerAttachButton({
   onAttachImage,
   onAttachFiles,
@@ -43,7 +48,8 @@ export function MobileNativeChatComposerAttachButton({
   disabled,
   menu,
   plan,
-  onGoal
+  onGoal,
+  onCompact
 }: {
   onAttachImage: (() => void) | undefined
   onAttachFiles: (() => void) | undefined
@@ -53,51 +59,79 @@ export function MobileNativeChatComposerAttachButton({
   menu?: AddSheet
   plan?: MobileNativeChatPlanSwitch
   onGoal?: (() => void) | undefined
+  onCompact?: (() => void) | undefined
 }): React.JSX.Element | null {
-  const inputStyles = useThemedStyles(inputStylesSheet)
+  const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
-  const [attachOpen, setAttachOpen] = useState(false)
+  const [openPopover, setOpenPopover] = useState<PopoverKind>(null)
   const sheet = structured ? menu : undefined
-  const open = sheet ? () => setAttachOpen(true) : onAttachImage
-  if (!open) {
+  const canAttach = Boolean(sheet || onAttachImage)
+  if (!canAttach) {
     return null
   }
-  const attachPress = () => {
+
+  const pressAttach = () => {
     Keyboard.dismiss()
-    open()
+    if (sheet) {
+      setOpenPopover('attach')
+    } else {
+      onAttachImage?.()
+    }
   }
+
+  const pressMore = () => {
+    Keyboard.dismiss()
+    setOpenPopover('more')
+  }
+
   return (
-    <>
+    <View style={styles.triggerRow}>
       <Pressable
+        accessibilityRole="button"
         accessibilityLabel={
           sheet
             ? t('chat.composer.addToMessage', 'Add to message')
             : t('chat.composer.attachImage', 'Attach image')
         }
-        style={({ pressed }) => [inputStyles.controlButton, pressed && inputStyles.pressed]}
-        onPress={attachPress}
+        style={({ pressed }) => [styles.ghostBtn, pressed && styles.triggerPressed]}
+        onPress={pressAttach}
         disabled={isAttaching || disabled}
         hitSlop={COMPOSER_CONTROL_HIT_SLOP}
       >
         {isAttaching ? (
           <ActivityIndicator size="small" color={colors.textSecondary} />
         ) : (
-          <Plus size={19} color={colors.textPrimary} strokeWidth={2} />
+          <Plus size={19} color={colors.textPrimary} strokeWidth={2.1} />
         )}
       </Pressable>
+
       {sheet ? (
-        <AddToMessagePopover
-          visible={attachOpen}
-          onClose={() => setAttachOpen(false)}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('chat.composer.moreActions', 'More chat actions')}
+          style={({ pressed }) => [styles.ghostBtn, pressed && styles.triggerPressed]}
+          onPress={pressMore}
+          disabled={disabled}
+          hitSlop={COMPOSER_CONTROL_HIT_SLOP}
+        >
+          <Ellipsis size={18} color={colors.textSecondary} strokeWidth={2.1} />
+        </Pressable>
+      ) : null}
+
+      {sheet ? (
+        <ComposerLeadingPopover
+          kind={openPopover}
+          onClose={() => setOpenPopover(null)}
           sheet={sheet}
           onPhotos={onAttachImage}
           onFiles={onAttachFiles}
           plan={plan}
           onGoal={onGoal}
+          onCompact={onCompact}
         />
       ) : null}
-    </>
+    </View>
   )
 }
 
@@ -129,22 +163,24 @@ function PopoverRow({
   )
 }
 
-function AddToMessagePopover({
-  visible,
+function ComposerLeadingPopover({
+  kind,
   onClose,
   sheet,
   onPhotos,
   onFiles,
   plan,
-  onGoal
+  onGoal,
+  onCompact
 }: {
-  visible: boolean
+  kind: PopoverKind
   onClose: () => void
   sheet: AddSheet
   onPhotos: (() => void) | undefined
   onFiles: (() => void) | undefined
   plan: MobileNativeChatPlanSwitch | undefined
   onGoal: (() => void) | undefined
+  onCompact: (() => void) | undefined
 }): React.JSX.Element | null {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
@@ -177,13 +213,13 @@ function AddToMessagePopover({
   }
   const planLabel = t('session.nativeChatAttachActions.plan', 'Plan first')
 
-  if (!visible) {
+  if (!kind) {
     return null
   }
 
   return (
     <Modal
-      visible={visible}
+      visible
       transparent
       animationType="fade"
       statusBarTranslucent
@@ -197,70 +233,87 @@ function AddToMessagePopover({
           accessibilityLabel={t('common.close', '关闭')}
           onPress={onClose}
         />
-        <View style={[styles.popover, { bottom: Math.max(insets.bottom, 12) + 116 }]}>
-          {onPhotos || onFiles ? (
+        <View
+          style={[
+            styles.popover,
+            {
+              bottom: Math.max(insets.bottom, 12) + 112,
+              left: kind === 'more' ? spacing.lg + 34 : spacing.lg
+            }
+          ]}
+        >
+          {kind === 'attach' ? (
             <View style={styles.section}>
               {onPhotos ? (
                 <PopoverRow
                   icon={Image}
-                  label={t('session.nativeChatAttachActions.photos', 'Photos')}
+                  label={t('session.nativeChatAttachActions.photos', '照片和视频')}
                   onPress={closeThen(onPhotos)}
                 />
               ) : null}
               {onFiles ? (
                 <PopoverRow
                   icon={Paperclip}
-                  label={t('session.nativeChatAttachActions.files', 'Files')}
+                  label={t('session.nativeChatAttachActions.files', '选择文件')}
                   onPress={closeThen(onFiles)}
                 />
               ) : null}
+              <PopoverRow
+                icon={AtSign}
+                label={t('session.nativeChatAttachActions.workspaceFile', '引用工作区文件')}
+                onPress={closeThen(sheet.openFileMenu)}
+              />
             </View>
-          ) : null}
+          ) : (
+            <>
+              <View style={styles.section}>
+                <PopoverRow
+                  icon={Package}
+                  label={t('session.nativeChatAttachActions.skills', '技能 / Skills')}
+                  value={sheet.skillCount > 0 ? String(sheet.skillCount) : undefined}
+                  onPress={closeThen(() => sheet.openSlashMenu('skill'))}
+                />
+                <PopoverRow
+                  icon={Terminal}
+                  label={t('session.nativeChatAttachActions.commands', '斜杠命令')}
+                  onPress={closeThen(() => sheet.openSlashMenu('command'))}
+                />
+              </View>
 
-          <View style={[styles.section, (onPhotos || onFiles) && styles.sectionDivider]}>
-            <PopoverRow
-              icon={AtSign}
-              label={t('session.nativeChatAttachActions.workspaceFile', 'Workspace file')}
-              onPress={closeThen(sheet.openFileMenu)}
-            />
-            <PopoverRow
-              icon={Package}
-              label={t('session.nativeChatAttachActions.skills', 'Skills')}
-              value={sheet.skillCount > 0 ? String(sheet.skillCount) : undefined}
-              onPress={closeThen(() => sheet.openSlashMenu('skill'))}
-            />
-            <PopoverRow
-              icon={Terminal}
-              label={t('session.nativeChatAttachActions.commands', 'Commands')}
-              onPress={closeThen(() => sheet.openSlashMenu('command'))}
-            />
-          </View>
-
-          {plan || onGoal ? (
-            <View style={[styles.section, styles.sectionDivider]}>
-              {plan ? (
-                <View style={styles.row}>
-                  <PencilRuler size={17} color={colors.textSecondary} strokeWidth={1.8} />
-                  <Text style={styles.rowLabel} numberOfLines={1}>
-                    {planLabel}
-                  </Text>
-                  <MobileSwitch
-                    value={planOn}
-                    disabled={plan.disabled || planPending !== null}
-                    accessibilityLabel={planLabel}
-                    onValueChange={setPlan}
-                  />
+              {plan || onGoal || onCompact ? (
+                <View style={[styles.section, styles.sectionDivider]}>
+                  {plan ? (
+                    <View style={styles.row}>
+                      <PencilRuler size={17} color={colors.textSecondary} strokeWidth={1.8} />
+                      <Text style={styles.rowLabel} numberOfLines={1}>
+                        {planLabel}
+                      </Text>
+                      <MobileSwitch
+                        value={planOn}
+                        disabled={plan.disabled || planPending !== null}
+                        accessibilityLabel={planLabel}
+                        onValueChange={setPlan}
+                      />
+                    </View>
+                  ) : null}
+                  {onGoal ? (
+                    <PopoverRow
+                      icon={Goal}
+                      label={t('session.nativeChatAttachActions.goal', '设定目标')}
+                      onPress={closeThen(onGoal)}
+                    />
+                  ) : null}
+                  {onCompact ? (
+                    <PopoverRow
+                      icon={Minimize2}
+                      label={t('chat.contextUsage.compact', '压缩上下文')}
+                      onPress={closeThen(onCompact)}
+                    />
+                  ) : null}
                 </View>
               ) : null}
-              {onGoal ? (
-                <PopoverRow
-                  icon={Goal}
-                  label={t('session.nativeChatAttachActions.goal', 'Set a goal')}
-                  onPress={closeThen(onGoal)}
-                />
-              ) : null}
-            </View>
-          ) : null}
+            </>
+          )}
         </View>
       </View>
     </Modal>
@@ -268,6 +321,23 @@ function AddToMessagePopover({
 }
 
 const stylesSheet = themedStyleSheet((colors) => ({
+  triggerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2
+  },
+  ghostBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'transparent'
+  },
+  triggerPressed: {
+    opacity: feedback.pressedOpacity,
+    backgroundColor: colors.translucentFill
+  },
   backdropRoot: {
     flex: 1
   },
@@ -281,8 +351,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   popover: {
     position: 'absolute',
-    left: spacing.lg,
-    width: 236,
+    width: 224,
     borderRadius: 20,
     backgroundColor: colors.bgBase,
     borderWidth: 1,
@@ -292,7 +361,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     shadowOpacity: 0.12,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 8 },
-    elevation: 10
+    elevation: 8
   },
   section: {
     paddingVertical: 2

@@ -2,7 +2,14 @@ import { useRef, useSyncExternalStore } from 'react'
 import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { GestureDetector } from 'react-native-gesture-handler'
-import { ChevronLeft, Folder, MoreHorizontal, PanelLeftOpen } from 'lucide-react-native'
+import {
+  ChevronLeft,
+  ChevronRight,
+  CornerDownRight,
+  Folder,
+  MoreHorizontal,
+  PanelLeftOpen
+} from 'lucide-react-native'
 import { MobileBotAvatar } from '../bots/MobileBotAvatar'
 import { AlmaGlassSurface } from '../components/alma/AlmaGlassSurface'
 import { StatusDot } from '../components/feedback/StatusDot'
@@ -105,6 +112,9 @@ export function MobileSessionHeader({
   )
   usePublishTabSummaries(summaries, tabs)
   const active = tabs.find((row) => row.tab.id === activeSessionTabId)
+  const parentTabId = active?.tab.type === 'terminal' ? active.tab.parentTabId : undefined
+  const parentTab = parentTabId ? (tabs.find((row) => row.tab.id === parentTabId) ?? null) : null
+  const isForkedActive = active ? isForkedChatTab(active.tab) : false
   const swipe = useMobileSessionTabSwipe(tabs, activeSessionTabId, controller.switchSessionTab)
   // On the web a drag's release also clicks the bar control it ended over; that click is the drag's.
   const press = (action: () => void) => () => {
@@ -252,6 +262,42 @@ export function MobileSessionHeader({
                     >
                       {terminalSummary}
                     </Text>
+                  </Pressable>
+                </AlmaGlassSurface>
+              </View>
+            ) : parentTab || isForkedActive ? (
+              <View style={barStyles.subPillRow}>
+                <AlmaGlassSurface borderRadius={radii.pill} intensity={28}>
+                  <Pressable
+                    onPress={press(() =>
+                      parentTab ? controller.switchSessionTab(parentTab.tab) : sidebar.toggle()
+                    )}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      parentTab
+                        ? t('alma.session.dispatchedFrom', '由「{{title}}」派发', {
+                            title: parentTab.title
+                          })
+                        : t('alma.session.forkedFromWorkspace', '分叉自「{{place}}」会话', {
+                            place
+                          })
+                    }
+                    style={({ pressed }) => [barStyles.subPillPress, pressed && pressedStyle]}
+                  >
+                    <CornerDownRight size={12.5} color={colors.textMuted} strokeWidth={2} />
+                    <Text
+                      style={[barStyles.subPillText, { color: colors.textSecondary }]}
+                      numberOfLines={1}
+                    >
+                      {parentTab
+                        ? t('alma.session.dispatchedFrom', '由「{{title}}」派发', {
+                            title: parentTab.title
+                          })
+                        : t('alma.session.forkedFromWorkspace', '分叉自「{{place}}」会话', {
+                            place
+                          })}
+                    </Text>
+                    <ChevronRight size={12.5} color={colors.textMuted} strokeWidth={2} />
                   </Pressable>
                 </AlmaGlassSurface>
               </View>

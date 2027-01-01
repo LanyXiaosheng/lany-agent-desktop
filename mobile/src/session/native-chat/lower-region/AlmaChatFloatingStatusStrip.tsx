@@ -1,5 +1,5 @@
 import { ChevronRight, Hexagon } from 'lucide-react-native'
-import { useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import type { WorkerDockEntry } from '../../../../../src/shared/orchestration/dock/worker-dock'
 import type { NativeChatLiveTurnIndicator } from '../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-status'
@@ -9,12 +9,16 @@ import { triggerSelection } from '../../../platform/haptics/haptics'
 import { feedback, radii, spacing } from '../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
+import { AlmaSessionWorkspaceContext } from '../../alma-session-workspace-context'
+import type { MobileNativeChatSessionOptionPickersProps } from '../input/session-options/MobileNativeChatSessionOptionPickers'
+import { AlmaChatFloatingModePill, hasFloatingModeOption } from './AlmaChatFloatingModePill'
 import { AlmaChatThreadsSheet } from './AlmaChatThreadsSheet'
 
 type Props = {
   agentWorking?: boolean
   turnIndicator?: NativeChatLiveTurnIndicator | null
   workerDock?: readonly WorkerDockEntry[]
+  sessionOptions?: MobileNativeChatSessionOptionPickersProps | null
 }
 
 const LIVE_STATES = new Set<WorkerDockEntry['state']>([
@@ -27,14 +31,21 @@ const LIVE_STATES = new Set<WorkerDockEntry['state']>([
 ])
 
 /**
- * Real Alma 00:38 & 01:26 floating frosted status capsules stacked above the composer:
- * 1) Active turn / squad status pill (`⬡ status · activity`)
- * 2) Parallel workers / threads pill (`••• N 条线程 · summary >`) opening AlmaChatThreadsSheet
+ * Floating frosted capsules stacked above the composer (Prototype Fig 9):
+ * 1) Active turn activity pill (`⬡ status · activity`) when running
+ * 2) Parallel workers OR workspace threads pill (`⬡ workspace · N 条线程 ›`)
+ * 3) Floating split mode pill (`✈ Ship | ∨` / `✈ Plan | ∨`) opposite the `↓` FAB
  */
-export function AlmaChatFloatingStatusStrip({ agentWorking, turnIndicator, workerDock }: Props) {
+export function AlmaChatFloatingStatusStrip({
+  agentWorking,
+  turnIndicator,
+  workerDock,
+  sessionOptions
+}: Props) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
+  const workspaceInfo = useContext(AlmaSessionWorkspaceContext)
   const [threadsSheetOpen, setThreadsSheetOpen] = useState(false)
 
   const allWorkers = workerDock ?? []
@@ -60,7 +71,15 @@ export function AlmaChatFloatingStatusStrip({ agentWorking, turnIndicator, worke
     return null
   }, [agentWorking, t, turnIndicator])
 
-  if (!activityLine && shownWorkers.length === 0) {
+  const showWorkspaceStrip =
+    shownWorkers.length === 0 &&
+    workspaceInfo !== null &&
+    !workspaceInfo.isBotChat &&
+    workspaceInfo.workspaceName.length > 0
+
+  const showModePill = hasFloatingModeOption(sessionOptions)
+
+  if (!activityLine && shownWorkers.length === 0 && !showWorkspaceStrip && !showModePill) {
     return null
   }
 
@@ -120,7 +139,34 @@ export function AlmaChatFloatingStatusStrip({ agentWorking, turnIndicator, worke
             </View>
           </Pressable>
         </AlmaGlassSurface>
+      ) : showWorkspaceStrip ? (
+        <AlmaGlassSurface borderRadius={22} intensity={32} style={styles.pillSurface}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('alma.chat.openWorkspaceTabs', '打开工作区线程与面板')}
+            onPress={() => {
+              triggerSelection()
+              workspaceInfo.onOpenTabs()
+            }}
+            style={({ pressed }) => [styles.pillRow, pressed && styles.pressed]}
+          >
+            <Hexagon size={14.5} color={colors.textSecondary} strokeWidth={1.9} />
+            <Text style={styles.pillPrimary} numberOfLines={1}>
+              {workspaceInfo.workspaceName}
+            </Text>
+            {workspaceInfo.tabCount > 0 ? (
+              <Text style={styles.pillSecondary} numberOfLines={1}>
+                {`· ${t('alma.chat.threadCount', '{{count}} 条线程', { count: workspaceInfo.tabCount })}`}
+              </Text>
+            ) : null}
+            <View style={styles.chevron}>
+              <ChevronRight size={15} color={colors.textMuted} strokeWidth={2} />
+            </View>
+          </Pressable>
+        </AlmaGlassSurface>
       ) : null}
+
+      <AlmaChatFloatingModePill sessionOptions={sessionOptions} />
 
       <AlmaChatThreadsSheet
         visible={threadsSheetOpen}
@@ -144,9 +190,9 @@ const stylesSheet = themedStyleSheet((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    minHeight: 42,
+    minHeight: 40,
     paddingHorizontal: 14,
-    paddingVertical: 10
+    paddingVertical: 9
   },
   dots: {
     flexDirection: 'row',
@@ -163,7 +209,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     lineHeight: 18,
     fontWeight: '600',
     color: colors.textPrimary,
-    flexShrink: 0
+    flexShrink: 1
   },
   pillSecondary: {
     flex: 1,

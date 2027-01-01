@@ -38,7 +38,7 @@ function makeRow(overrides: {
         title: `Thread ${overrides.key}`,
         status: 'done',
         lastActivityAt: overrides.timeAt ?? 1000
-      } as AgentListRow['entry']['agent'],
+      } as unknown as AgentListRow['entry']['agent'],
       ...(overrides.bot ? { bot: overrides.bot } : {})
     }
   }

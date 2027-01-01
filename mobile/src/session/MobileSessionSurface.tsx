@@ -3,6 +3,7 @@ import { View } from 'react-native'
 import { stylesSheet } from './mobile-session-styles'
 import { useThemedStyles } from '../theme/themed-styles'
 import type { MobileSessionController } from './use-mobile-session-controller'
+import { AlmaSessionWorkspaceContext } from './alma-session-workspace-context'
 import { MobileSessionContentRow } from './MobileSessionContentRow'
 import { MobileSessionHeader } from './MobileSessionHeader'
 import { MobileSessionSheets } from './MobileSessionSheets'
@@ -83,6 +84,15 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
       ),
     [homeChatId, sessionTabs, activeSessionTabId, switchSessionTab, openNativeSession, worktreeId]
   )
+  const workspaceInfo = useMemo(
+    () => ({
+      workspaceName: routeBot ? routeBot.bot.name : controller.worktreeName || '',
+      tabCount: controller.visibleTabs.length,
+      isBotChat: Boolean(routeBot),
+      onOpenTabs: sidebar.toggle
+    }),
+    [controller.visibleTabs.length, controller.worktreeName, routeBot, sidebar.toggle]
+  )
   return (
     <View ref={setMobileSessionRootRef} style={styles.container}>
       <MobileSessionSidebarStage
@@ -114,10 +124,12 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
                   <SidebarPageDragContext.Provider value={sidebar.pageDrag}>
                     {/* Split pane headings read their agent marks from the bar's summaries. */}
                     <MobileSessionTabSummariesContext.Provider value={summaries}>
-                      <MobileSessionContentRow
-                        controller={controller}
-                        connectionIssue={connectionIssue}
-                      />
+                      <AlmaSessionWorkspaceContext.Provider value={workspaceInfo}>
+                        <MobileSessionContentRow
+                          controller={controller}
+                          connectionIssue={connectionIssue}
+                        />
+                      </AlmaSessionWorkspaceContext.Provider>
                     </MobileSessionTabSummariesContext.Provider>
                   </SidebarPageDragContext.Provider>
                 </BotPanelOpenContext.Provider>

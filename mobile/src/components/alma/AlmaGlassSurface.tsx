@@ -13,12 +13,13 @@ type Props = {
 }
 
 /**
- * Airy liquid-glass floating chrome surface (v0.0.85):
- * - Web / mobile-web: true CSS backdrop-filter blur(28px) saturate(1.85) with 66%/76% glass tint
- *   and subtle specular top highlight so scrolled transcript content diffuses cleanly underneath.
+ * Floating chrome surface (v0.0.87):
+ * - Web / mobile-web: true CSS backdrop-filter blur(28px) saturate(1.85) with 66%/76% liquid glass
+ *   and specular top highlight so scrolled text diffuses smoothly underneath.
  * - iOS: hardware-accelerated UIBlurEffect + airy translucent tint.
- * - Android: 60fps hardware-friendly translucent porcelain glass (80%/88%) + top specular edge,
- *   avoiding dimezisBlurView software re-capture jank during FlatList scrolling.
+ * - Android: crisp opaque porcelain surface with ZERO elevation (preventing Android's native
+ *   elevation shadow from bleeding as a gray/diamond halo inside translucent circles, and preventing
+ *   sharp unblurred text from colliding with composer text).
  */
 export function AlmaGlassSurface({
   children,
@@ -100,32 +101,22 @@ export function AlmaGlassSurface({
     )
   }
 
-  const androidTint = isDark
-    ? strong
-      ? 'rgba(24, 28, 38, 0.88)'
-      : 'rgba(24, 28, 38, 0.80)'
-    : strong
-      ? 'rgba(255, 255, 255, 0.88)'
-      : 'rgba(255, 255, 255, 0.80)'
+  const androidFill = isDark ? (strong ? '#1f232e' : '#1b1f29') : strong ? '#ffffff' : '#fcfcfd'
+  const androidBorder = isDark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(15, 23, 42, 0.09)'
 
   return (
     <View
       pointerEvents={pointerEvents}
       style={[
         styles.base,
-        styles.androidCard,
         {
           borderRadius,
-          backgroundColor: androidTint,
-          borderColor: colors.glassBorder
+          backgroundColor: androidFill,
+          borderColor: androidBorder
         },
         style
       ]}
     >
-      <View
-        pointerEvents="none"
-        style={[styles.topHighlight, isDark ? styles.topHighlightDark : styles.topHighlightLight]}
-      />
       {children}
     </View>
   )
@@ -166,12 +157,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.07,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 4 }
-  },
-  androidCard: {
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2
   }
 })
