@@ -1,15 +1,19 @@
-import { Check, ChevronDown, PencilRuler, Send } from 'lucide-react-native'
+import { Check, ChevronDown, PencilRuler, Zap } from 'lucide-react-native'
 import { useState } from 'react'
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import type { SessionOptionDescriptor } from '../../../../../src/shared/native-chat/input/native-chat-session-options'
+import type {
+  SessionOptionDescriptor,
+  SessionOptionSelectChoice
+} from '../../../../../src/shared/native-chat/input/native-chat-session-options'
 import { AlmaGlassSurface } from '../../../components/alma/AlmaGlassSurface'
 import { AlmaPopoverSurface } from '../../../components/alma/AlmaPopoverSurface'
+import type { Translate } from '../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../../platform/haptics/haptics'
 import { feedback, radii, spacing } from '../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
-import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
+import { useMobileColorScheme, useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import type { MobileNativeChatSessionOptionPickersProps } from '../input/session-options/MobileNativeChatSessionOptionPickers'
 import { mobileSessionOptionChoiceCopy } from '../input/session-options/mobile-native-chat-session-option-labels'
 
@@ -42,9 +46,31 @@ export function hasFloatingModeOption(
   )
 }
 
+function localizedModeCopy(
+  descriptor: SessionOptionDescriptor,
+  choice: SessionOptionSelectChoice,
+  t: Translate
+): { label: string; description?: string } {
+  if (descriptor.id === 'interactionMode') {
+    if (choice.value === 'default') {
+      return {
+        label: t('alma.chat.modeBuild', '执行'),
+        description: t('alma.chat.modeBuildDesc', '直接修改代码并运行命令')
+      }
+    }
+    if (choice.value === 'plan') {
+      return {
+        label: t('alma.chat.modePlan', '规划'),
+        description: t('alma.chat.modePlanDesc', '只分析并输出方案，不改动文件')
+      }
+    }
+  }
+  return mobileSessionOptionChoiceCopy(descriptor, choice, t)
+}
+
 /**
- * Floating split mode pill (`✈ Ship | ∨` / `✈ Plan | ∨`) sitting directly above the composer
- * aligned opposite the `↓` jump-to-tail button, matching Prototype Fig 9.
+ * Floating localized interaction-mode pill (`⚡ 执行 ∨` / `📐 规划 ∨`) sitting above the composer.
+ * Tapping opens a frosted popover with plain-language explanations for each mode.
  */
 export function AlmaChatFloatingModePill({
   sessionOptions
@@ -53,6 +79,7 @@ export function AlmaChatFloatingModePill({
 }) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
+  const isDark = useMobileColorScheme() === 'dark'
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -71,12 +98,7 @@ export function AlmaChatFloatingModePill({
 
   const activeChoice = choices.find((c) => c.value === currentValue) ?? choices[0]!
   const isPlan = activeChoice.value === 'plan'
-  const isDefault = activeChoice.value === 'default'
-  const shortLabel = isPlan
-    ? t('alma.chat.modePlan', 'Plan')
-    : isDefault
-      ? t('alma.chat.modeShip', 'Ship')
-      : mobileSessionOptionChoiceCopy(descriptor, activeChoice, t).label
+  const activeCopy = localizedModeCopy(descriptor, activeChoice, t)
   const disabled = !descriptor.settable || pending || controller.pendingId !== null
 
   const applyChoice = (value: string) => {
@@ -90,54 +112,51 @@ export function AlmaChatFloatingModePill({
     void controller.setOption(descriptor.id, value).finally(() => setPending(false))
   }
 
-  const toggleQuick = () => {
-    if (disabled) {
-      return
-    }
-    const hasPlan = choices.some((c) => c.value === 'plan')
-    const hasDefault = choices.some((c) => c.value === 'default')
-    if (hasPlan && hasDefault) {
-      applyChoice(isPlan ? 'default' : 'plan')
-    } else {
-      triggerSelection()
-      setMenuOpen(true)
-    }
-  }
+  const planPillTint = isPlan
+    ? {
+        borderColor: isDark ? 'rgba(96, 165, 250, 0.34)' : 'rgba(37, 99, 235, 0.24)'
+      }
+    : undefined
 
   return (
     <View style={styles.row} pointerEvents="box-none">
-      <AlmaGlassSurface borderRadius={radii.pill} intensity={30} style={styles.pillGlass}>
-        <View style={styles.splitRow}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={shortLabel}
-            disabled={disabled}
-            onPress={toggleQuick}
-            style={({ pressed }) => [styles.primaryHalf, pressed && styles.pressed]}
-          >
+      <AlmaGlassSurface
+        borderRadius={radii.pill}
+        intensity={30}
+        style={[styles.pillGlass, planPillTint]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('alma.chat.switchMode', '切换交互模式')}：${activeCopy.label}`}
+          disabled={disabled}
+          onPress={() => {
+            triggerSelection()
+            setMenuOpen(true)
+          }}
+          style={({ pressed }) => [
+            styles.pillButton,
+            isPlan && styles.pillButtonPlan,
+            pressed && styles.pressed
+          ]}
+        >
+          <View style={styles.pillIconSlot}>
             {isPlan ? (
-              <PencilRuler size={13.5} color={colors.accentBlue} strokeWidth={1.8} />
+              <PencilRuler size={13.5} color={colors.accentBlue} strokeWidth={1.9} />
             ) : (
-              <Send size={13} color={colors.textPrimary} strokeWidth={1.8} />
+              <Zap size={13.5} color={colors.textPrimary} strokeWidth={1.9} />
             )}
-            <Text style={[styles.label, isPlan && styles.labelPlan]} numberOfLines={1}>
-              {shortLabel}
-            </Text>
-          </Pressable>
-          <View style={styles.divider} />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('alma.chat.switchMode', '切换交互模式')}
-            disabled={disabled}
-            onPress={() => {
-              triggerSelection()
-              setMenuOpen(true)
-            }}
-            style={({ pressed }) => [styles.chevronHalf, pressed && styles.pressed]}
-          >
-            <ChevronDown size={13.5} color={colors.textMuted} strokeWidth={1.8} />
-          </Pressable>
-        </View>
+          </View>
+          <Text style={[styles.label, isPlan && styles.labelPlan]} numberOfLines={1}>
+            {activeCopy.label}
+          </Text>
+          <View style={styles.pillChevronSlot}>
+            <ChevronDown
+              size={13}
+              color={isPlan ? colors.accentBlue : colors.textMuted}
+              strokeWidth={2}
+            />
+          </View>
+        </Pressable>
       </AlmaGlassSurface>
 
       {menuOpen ? (
@@ -157,12 +176,18 @@ export function AlmaChatFloatingModePill({
             />
             <AlmaPopoverSurface
               origin="bottom"
-              style={[styles.popover, { bottom: Math.max(insets.bottom, 12) + 158 }]}
+              style={[styles.popover, { bottom: Math.max(insets.bottom, 12) + 154 }]}
             >
               <Text style={styles.menuSectionTitle}>{t('alma.chat.modeSection', '交互模式')}</Text>
               {choices.map((choice) => {
-                const copy = mobileSessionOptionChoiceCopy(descriptor, choice, t)
+                const copy = localizedModeCopy(descriptor, choice, t)
                 const selected = choice.value === currentValue
+                const choiceIsPlan = choice.value === 'plan'
+                const iconColor = choiceIsPlan
+                  ? colors.accentBlue
+                  : selected
+                    ? colors.textPrimary
+                    : colors.textSecondary
                 return (
                   <Pressable
                     key={choice.value}
@@ -171,19 +196,33 @@ export function AlmaChatFloatingModePill({
                     onPress={() => applyChoice(choice.value)}
                     style={({ pressed }) => [styles.menuRow, pressed && styles.menuRowPressed]}
                   >
-                    <View style={styles.checkSlot}>
-                      {selected ? (
-                        <Check size={16} color={colors.textPrimary} strokeWidth={1.9} />
-                      ) : null}
+                    <View style={[styles.menuIconBadge, choiceIsPlan && styles.menuIconBadgePlan]}>
+                      {choiceIsPlan ? (
+                        <PencilRuler size={14.5} color={iconColor} strokeWidth={1.9} />
+                      ) : (
+                        <Zap size={14.5} color={iconColor} strokeWidth={1.9} />
+                      )}
                     </View>
                     <View style={styles.menuCopy}>
-                      <Text style={styles.menuTitle} numberOfLines={1}>
+                      <Text
+                        style={[styles.menuTitle, selected && styles.menuTitleSelected]}
+                        numberOfLines={1}
+                      >
                         {copy.label}
                       </Text>
                       {copy.description ? (
                         <Text style={styles.menuSub} numberOfLines={2}>
                           {copy.description}
                         </Text>
+                      ) : null}
+                    </View>
+                    <View style={styles.checkSlot}>
+                      {selected ? (
+                        <Check
+                          size={16}
+                          color={choiceIsPlan ? colors.accentBlue : colors.textPrimary}
+                          strokeWidth={2.1}
+                        />
                       ) : null}
                     </View>
                   </Pressable>
@@ -197,102 +236,122 @@ export function AlmaChatFloatingModePill({
   )
 }
 
-const stylesSheet = themedStyleSheet((colors) => ({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start'
-  },
-  pillGlass: {
-    alignSelf: 'flex-start'
-  },
-  splitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 36
-  },
-  primaryHalf: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: '100%',
-    paddingLeft: 13,
-    paddingRight: 10
-  },
-  label: {
-    fontSize: 13.5,
-    lineHeight: 18,
-    fontWeight: '600',
-    color: colors.textPrimary
-  },
-  labelPlan: {
-    color: colors.accentBlue
-  },
-  divider: {
-    width: StyleSheet.hairlineWidth,
-    height: 16,
-    backgroundColor: colors.separator
-  },
-  chevronHalf: {
-    width: 32,
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  pressed: {
-    opacity: feedback.pressedOpacity
-  },
-  backdropRoot: {
-    flex: 1
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'transparent'
-  },
-  popover: {
-    position: 'absolute',
-    left: spacing.lg,
-    width: 244
-  },
-  menuSectionTitle: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '500',
-    color: colors.textMuted,
-    paddingHorizontal: 18,
-    paddingTop: 4,
-    paddingBottom: 6
-  },
-  menuRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 46,
-    paddingHorizontal: 18,
-    paddingVertical: 8
-  },
-  checkSlot: {
-    width: 18,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  menuRowPressed: {
-    backgroundColor: colors.bgRaised
-  },
-  menuCopy: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2
-  },
-  menuTitle: {
-    fontSize: 15.5,
-    lineHeight: 20,
-    fontWeight: '400',
-    color: colors.textPrimary
-  },
-  menuSub: {
-    fontSize: 12.5,
-    lineHeight: 16,
-    color: colors.textMuted
+const stylesSheet = themedStyleSheet((colors, scheme) => {
+  const isDark = scheme === 'dark'
+  return {
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      alignSelf: 'flex-start'
+    },
+    pillGlass: {
+      alignSelf: 'flex-start'
+    },
+    pillButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      height: 34,
+      paddingLeft: 12,
+      paddingRight: 10
+    },
+    pillButtonPlan: {
+      backgroundColor: isDark ? 'rgba(59, 130, 246, 0.14)' : 'rgba(37, 99, 235, 0.07)'
+    },
+    pillIconSlot: {
+      width: 15,
+      height: 15,
+      flexShrink: 0,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    pillChevronSlot: {
+      width: 14,
+      height: 14,
+      flexShrink: 0,
+      alignItems: 'center',
+      justifyContent: 'center'
+    },
+    label: {
+      fontSize: 13.5,
+      lineHeight: 18,
+      fontWeight: '600',
+      color: colors.textPrimary
+    },
+    labelPlan: {
+      color: colors.accentBlue
+    },
+    pressed: {
+      opacity: feedback.pressedOpacity
+    },
+    backdropRoot: {
+      flex: 1
+    },
+    backdrop: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: 'transparent'
+    },
+    popover: {
+      position: 'absolute',
+      left: spacing.lg,
+      width: 268
+    },
+    menuSectionTitle: {
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: '500',
+      color: colors.textMuted,
+      paddingHorizontal: 16,
+      paddingTop: 4,
+      paddingBottom: 6
+    },
+    menuRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 11,
+      minHeight: 54,
+      paddingHorizontal: 14,
+      paddingVertical: 9
+    },
+    menuRowPressed: {
+      backgroundColor: colors.bgRaised
+    },
+    menuIconBadge: {
+      width: 30,
+      height: 30,
+      borderRadius: 10,
+      backgroundColor: colors.bgRaised,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0
+    },
+    menuIconBadgePlan: {
+      backgroundColor: isDark ? 'rgba(59, 130, 246, 0.16)' : 'rgba(37, 99, 235, 0.09)'
+    },
+    menuCopy: {
+      flex: 1,
+      minWidth: 0,
+      gap: 2
+    },
+    menuTitle: {
+      fontSize: 15,
+      lineHeight: 20,
+      fontWeight: '500',
+      color: colors.textPrimary
+    },
+    menuTitleSelected: {
+      fontWeight: '600'
+    },
+    menuSub: {
+      fontSize: 12.5,
+      lineHeight: 16,
+      color: colors.textMuted
+    },
+    checkSlot: {
+      width: 18,
+      flexShrink: 0,
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
   }
-}))
+})

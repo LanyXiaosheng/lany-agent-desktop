@@ -58,7 +58,7 @@ export const mobileNativeChatComposerStylesSheet = themedStyleSheet((colors, sch
   leadingExtras: { flex: 1, minWidth: 0 },
   leadingExtrasRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexWrap: 'nowrap',
     alignItems: 'center',
     gap: spacing.sm
   },

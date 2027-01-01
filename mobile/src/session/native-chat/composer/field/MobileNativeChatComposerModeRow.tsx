@@ -7,6 +7,7 @@ import {
   type MobileNativeChatSessionOptionPickersProps
 } from '../../input/session-options/MobileNativeChatSessionOptionPickers'
 import type { useMobileNativeChatPickerPresentation } from '../../input/session-options/use-mobile-native-chat-picker-presentation'
+import { hasFloatingModeOption } from '../../lower-region/AlmaChatFloatingModePill'
 import { MobileNativeChatComposerPlanChip } from '../commands/MobileNativeChatComposerPlanChip'
 import type { MobileNativeChatContext } from '../commands/MobileNativeChatContextUsage'
 import { mobileNativeChatComposerStylesSheet as stylesSheet } from './mobile-native-chat-composer-styles'
@@ -44,6 +45,7 @@ export function MobileNativeChatComposerModeRow({
     sessionOptions?.controller.snapshot.some(
       (entry) => entry.id !== 'interactionMode' && entry.settable
     ) === true || Boolean(sessionOptions?.harnessSwitch?.activeAgent)
+  const hasFloatingMode = hasFloatingModeOption(sessionOptions)
   return (
     <Animated.View style={[styles.leadingExtras, fade]}>
       <View ref={keepsFocus} style={styles.leadingExtrasRow}>
@@ -74,7 +76,9 @@ export function MobileNativeChatComposerModeRow({
             }}
           />
         ) : null}
-        <MobileNativeChatComposerPlanChip options={sessionOptions} inputRef={fieldRef} />
+        {hasFloatingMode ? null : (
+          <MobileNativeChatComposerPlanChip options={sessionOptions} inputRef={fieldRef} />
+        )}
         {goalChip}
       </View>
     </Animated.View>

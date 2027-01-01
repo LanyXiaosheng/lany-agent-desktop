@@ -83,15 +83,17 @@ export function ModelPill({
       disabled={disabled}
       hitSlop={6}
     >
-      {leadingElement ? (
-        leadingElement
-      ) : (
-        <PillIcon
-          size={13.5}
-          color={disabled ? colors.textMuted : colors.textSecondary}
-          strokeWidth={2}
-        />
-      )}
+      <View style={styles.pillIconSlot}>
+        {leadingElement ? (
+          leadingElement
+        ) : (
+          <PillIcon
+            size={13.5}
+            color={disabled ? colors.textMuted : colors.textSecondary}
+            strokeWidth={2}
+          />
+        )}
+      </View>
       {!Icon ? (
         <Text
           style={[styles.pillText, disabled && styles.pillTextDisabled]}
@@ -101,7 +103,9 @@ export function ModelPill({
           {primary}
         </Text>
       ) : null}
-      <ChevronDown size={13} color={colors.textMuted} strokeWidth={2.2} />
+      <View style={styles.pillChevronSlot}>
+        <ChevronDown size={13} color={colors.textMuted} strokeWidth={2.2} />
+      </View>
     </Pressable>
   )
 }
@@ -362,6 +366,20 @@ const stylesSheet = themedStyleSheet((colors) => ({
     paddingHorizontal: 4,
     borderRadius: radii.pill,
     backgroundColor: 'transparent'
+  },
+  pillIconSlot: {
+    width: 15,
+    height: 15,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  pillChevronSlot: {
+    width: 14,
+    height: 14,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   pillText: {
     flexShrink: 1,
