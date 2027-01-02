@@ -1735,6 +1735,37 @@
   color: var(--foreground);
 }
 
+/* Prism's bundled card rules also target the tool summary, which is a timeline control. */
+html[data-orca-prism='on']
+  [data-native-chat-root]
+  [data-lany-tool-run='true']
+  > button[data-native-chat-tool-run-state] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-orca-prism='on']
+  [data-native-chat-root]
+  [data-lany-tool-run='true']
+  > button[data-native-chat-tool-run-state]:hover {
+  background-color: color-mix(in srgb, var(--accent) 20%, transparent) !important;
+}
+
+html[data-orca-prism='on']
+  [data-native-chat-root]
+  [data-lany-tool-run='true']
+  > button[data-native-chat-tool-run-state]::before {
+  content: none;
+}
+
+html[data-orca-prism='on']
+  [data-lany-tool-run='true']
+  > button[data-native-chat-tool-run-state]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
 /* Framed Porcelain Prism Diff Card */
 :root[data-lany-clean-mode='true'] [data-lany-diff-card='true'] {
   border-radius: 11px;
@@ -1777,8 +1808,21 @@
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.03);
 }
 
-:root[data-lany-clean-mode='true'] [data-lany-notice-card='true'] svg {
-  color: var(--lany-warn, #d97706);
+:root[data-lany-clean-mode='true']
+  [data-lany-notice-card='true'][data-lany-notice-tone='warning']
+  > div:first-child
+  > svg {
+  color: var(--chat-warning);
+}
+
+:root [data-lany-notice-card='true'][data-lany-notice-tone='error'] {
+  border-color: color-mix(in srgb, var(--destructive) 22%, var(--border));
+  background-color: color-mix(in srgb, var(--destructive) 5%, var(--background));
+  color: var(--foreground);
+}
+
+[data-lany-notice-card='true'][data-lany-notice-tone='error'] > div:first-child > svg {
+  color: var(--destructive);
 }
 
 /* Above-Composer Antigravity External Context Pills (Mac mini / workspace / branch) */

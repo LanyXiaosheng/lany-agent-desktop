@@ -2,7 +2,8 @@ import { useContext, useMemo } from 'react'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
-import { Check } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
+import { NativeChatToolRunWindowContext } from './native-chat-tool-run-window-context'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
@@ -94,6 +95,8 @@ export function NativeChatToolRun({
       : `run:${disclosureId}:${expandSignal}:${revealedDiff?.requestId ?? '-'}`
   const { open, setOpen } = useNativeChatDisclosure(runKey, revealedDiff ? true : expandSignal)
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
+  const { findActive } = useContext(NativeChatToolRunWindowContext)
+  const filter = useNativeChatDisclosure(runKey && `failed:${runKey}`, false)
 
   // Share the renderability predicate with slot selection so childless groups cannot create empty margin wrappers.
   const subagentRows = subagentGroups
@@ -128,6 +131,14 @@ export function NativeChatToolRun({
     [activeTurnIsWorking, blocks, trailing]
   )
   const viewedImages = useMemo(() => nativeChatToolRunViewedImages(headerBlocks), [headerBlocks])
+  const failuresOnly = open && filter.open && failedCallCount > 0 && !findActive
+  const toggle = (failures: boolean) => {
+    if (!open && !live) {
+      transcriptScroll?.readerLeavesEnd()
+    }
+    filter.setOpen(failures)
+    setOpen(!open || failures !== failuresOnly)
+  }
   const hasAskCall = asks.length > 0
   const askSubject = hasAskCall ? nativeChatAskRunSubject(asks) : null
   const showsHeader = !hasAskCall || callCount > 0
@@ -163,18 +174,13 @@ export function NativeChatToolRun({
         />
       ) : null}
       {!showsHeader ? null : (
-        <div data-lany-tool-run="true" className="flex items-start gap-1">
+        <div data-lany-tool-run="true" className="flex w-fit max-w-full items-start gap-1">
           {/* Keep one header across live/settled states; summary line-height aligns marks and wrapped text. */}
           <button
             type="button"
-            onClick={() => {
-              if (!open && !live) {
-                transcriptScroll?.readerLeavesEnd()
-              }
-              setOpen(!open)
-            }}
-            className="group/tool-run flex min-h-6 min-w-0 flex-1 items-baseline gap-1.5 rounded-md py-0.5 text-left text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-            aria-expanded={open}
+            onClick={() => toggle(false)}
+            className="group/tool-run flex min-h-6 min-w-0 flex-1 items-baseline gap-1.5 rounded-md border-none bg-transparent py-0.5 text-left text-sm leading-relaxed shadow-none hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            aria-expanded={open && !failuresOnly}
             aria-live="polite"
             data-native-chat-tool-run-state={live ? 'live' : 'settled'}
           >
@@ -191,23 +197,16 @@ export function NativeChatToolRun({
               className={cn(
                 'min-w-0 line-clamp-2 whitespace-normal break-words text-sm leading-relaxed transition-colors',
                 live
-                  ? 'max-w-[72%] shrink-0 animate-pulse text-chat-foreground motion-reduce:animate-none'
+                  ? 'max-w-[72%] text-theme-accent'
                   : 'min-w-0 text-chat-foreground-faint group-hover/tool-run:text-chat-foreground'
               )}
             >
               {runSentence ?? fallbackLabel}
             </span>
-            <NativeChatToolRunCallCounts
-              failed={failedCallCount}
-              interrupted={interruptedCallCount}
-            />
             {/* Mark only stated success after settlement; idle gaps between live calls are not completion. */}
             {!live && runSucceeded ? (
               <span className="flex h-[1lh] shrink-0 items-center self-start">
-                <Check
-                  aria-hidden
-                  className="size-3 shrink-0 text-emerald-600 dark:text-emerald-400"
-                />
+                <Check aria-hidden className="size-3.5 shrink-0 text-status-success" />
               </span>
             ) : null}
             {latestCallLabel ? (
@@ -215,7 +214,19 @@ export function NativeChatToolRun({
                 {latestCallLabel}
               </span>
             ) : null}
+            <span className="flex h-[1lh] shrink-0 items-center self-start text-chat-foreground-faint">
+              <ChevronRight
+                aria-hidden
+                className={cn('size-3.5', open && !failuresOnly && 'rotate-90')}
+              />
+            </span>
           </button>
+          <NativeChatToolRunCallCounts
+            failed={failedCallCount}
+            interrupted={interruptedCallCount}
+            failuresOnly={failuresOnly}
+            onToggleFailures={findActive ? undefined : () => toggle(true)}
+          />
           <NativeChatBrowserRunPageButton calls={headerBlocks.filter(isToolCallBlock)} />
         </div>
       )}
@@ -230,6 +241,7 @@ export function NativeChatToolRun({
         <NativeChatToolRunMemberList
           blocks={blocks}
           headerBlocks={headerBlocks}
+          failuresOnly={failuresOnly}
           asides={asides}
           previousTodoWrite={previousTodoWrite}
           previousUpdatePlan={previousUpdatePlan}

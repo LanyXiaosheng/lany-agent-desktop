@@ -37,18 +37,22 @@
   --mp-qr-large-size: 184px;
   --mp-pairing-qr-image-size: 164px;
   --mp-pairing-qr-frame-size: calc(var(--mp-pairing-qr-image-size) + 20px);
-  --m-bg-base: #111111;
-  --m-bg-panel: #1a1a1a;
-  --m-bg-raised: #242424;
-  --m-border: #2a2a2a;
-  --m-text-primary: #e0e0e0;
-  --m-text-secondary: #888888;
-  --m-text-muted: #555555;
-  --m-accent-blue: #3b82f6;
-  --m-status-green: #22c55e;
+  --m-bg-base: #f5f6fa;
+  --m-bg-panel: #ffffff;
+  --m-bg-raised: #ebeef5;
+  --m-bg-glass: rgb(255 255 255 / 0.88);
+  --m-border: rgb(15 23 42 / 0.08);
+  --m-text-primary: #0f172a;
+  --m-text-secondary: #475569;
+  --m-text-muted: #94a3b8;
+  --m-accent-blue: #2563eb;
+  --m-status-green: #10b981;
   --m-status-amber: #f59e0b;
   --m-status-red: #ef4444;
   --m-agent-done: #10b981;
+  --m-notice-warn-bg: rgb(245 158 11 / 0.1);
+  --m-notice-err-bg: rgb(239 68 68 / 0.08);
+  --m-notice-err-border: rgb(239 68 68 / 0.24);
   --m-mono: 'Menlo', 'SF Mono', monospace;
 
   position: relative;
@@ -59,6 +63,21 @@
   overflow-x: hidden;
   overflow-y: auto;
   color: var(--foreground);
+}
+
+.dark .mobile-page-root {
+  --m-bg-base: #0b0d12;
+  --m-bg-panel: #141821;
+  --m-bg-raised: #1e2433;
+  --m-bg-glass: rgb(22 27 38 / 0.88);
+  --m-border: rgb(255 255 255 / 0.09);
+  --m-text-primary: #f1f5f9;
+  --m-text-secondary: #94a3b8;
+  --m-text-muted: #64748b;
+  --m-accent-blue: #3b82f6;
+  --m-notice-warn-bg: rgb(245 158 11 / 0.14);
+  --m-notice-err-bg: rgb(239 68 68 / 0.14);
+  --m-notice-err-border: rgb(239 68 68 / 0.3);
 }
 
 .mobile-page-root .mp-hero {
@@ -1068,11 +1087,13 @@
   width: min(100%, 420px, calc((100vh - 112px) * 9 / 19.5));
   aspect-ratio: 9 / 19.5;
   border-radius: 48px;
-  background: #0a0a0a;
-  padding: 7px;
+  background: linear-gradient(145deg, #272b36 0%, #111318 45%, #1d212b 100%);
+  padding: 8px;
   box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
     0 0 0 1px color-mix(in srgb, var(--foreground) 14%, transparent),
-    0 50px 100px -30px rgba(0, 0, 0, 0.7);
+    0 36px 80px -24px rgb(15 23 42 / 0.42),
+    0 12px 28px -10px rgb(15 23 42 / 0.2);
 }
 
 .mobile-page-root .mp-phone-screen {

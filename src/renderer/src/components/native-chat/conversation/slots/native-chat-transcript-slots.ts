@@ -31,6 +31,7 @@ import {
 } from '../../../../../../shared/native-chat/transcript/folding/native-chat-trailing-run'
 import { nativeChatTranscriptWorkRuns } from '../../tools/runs/native-chat-transcript-work-runs'
 import { nativeChatGroupedSlots, type BotChatSlotFields } from './native-chat-bot-chat-folds'
+import { createMessageSlotAppender } from './native-chat-startup-warning-slots'
 import {
   markNativeChatActivityJoins,
   markNativeChatTurnContinuations
@@ -88,6 +89,7 @@ export type NativeChatMessageSlot = {
   folded: boolean
   /** False when only turn chrome draws: empty/folded rows or reasoning owned by the live line. */
   drawsMessage: boolean
+  warningOccurrences?: number
   /** Whether this row's turn hides anything, so its status row offers a caret. */
   turnFolds: boolean
   /** The agent's next row in the same turn follows directly, so the two sit close. */
@@ -201,6 +203,7 @@ export function buildNativeChatTranscript(
     }
   })
   const slots: NativeChatTranscriptSlot[] = []
+  const pushMessage = createMessageSlotAppender(input, slots)
   let nextHead = 0
   /** Heads whose first row comes before `message`; undefined flushes the rest. */
   const pushHeadsBefore = (message: NativeChatMessage | undefined): void => {
@@ -247,7 +250,7 @@ export function buildNativeChatTranscript(
         drawsNonSuppressedUsageLimitRow(message, usageLimitNoticeDraws) &&
         message.id !== liveReasoningId)
     if (drawsRow || status || turnDiff || openedPullRequests) {
-      slots.push({
+      pushMessage({
         kind: 'message',
         message,
         turnKey,

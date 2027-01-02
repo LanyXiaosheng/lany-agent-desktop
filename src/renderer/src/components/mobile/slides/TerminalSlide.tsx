@@ -1,264 +1,140 @@
-import { useTranslate } from '@/i18n/use-translate'
-
-// Mock terminal session: the phone shows what the desktop sends as-is, so names, terminal output
-// and key caps stay in English on purpose. Do not translate them or route them through t().
-const WORKTREE = 'feat/mobile-page'
-const TABS = { agent: 'claude', shell: 'shell', plan: 'PLAN.md' }
-const TRANSCRIPT = {
-  user: 'dev@mac',
-  cwd: 'lany/feat-mobile-page',
-  command: 'claude',
-  readTool: 'Read',
-  editTool: 'Edit',
-  bashTool: 'Bash',
-  editedFile: 'mobile/lany-mobile-sidebar-mock-v3.html',
-  readOutput: '⎿ Read 2103 lines',
-  editOutput: '⎿ Replaced pair-scan slide with terminal session',
-  testCommand: 'pnpm test --filter mobile',
-  pass: 'PASS',
-  hostStoreTest: 'src/transport/host-store.test.ts',
-  worktreeCacheTest: 'src/cache/worktree-cache.test.ts',
-  testSummary: '14 passed, 1 skipped (1.8s)',
-  // One paragraph so it wraps at the frame width, like the agent's own output does.
-  reply:
-    "I've replaced the pair-scan slide with a high-fidelity terminal screen. Tokyonight palette, Menlo, real claude tool-call formatting. Want me to add the diff next?"
-}
-const ACCESSORY_KEYS = ['Esc', 'Tab', '⌫', '↑', '↓', '←', '→', 'Ctrl+C']
+import {
+  AlertCircle,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Ellipsis,
+  GitBranch,
+  Maximize2,
+  Mic,
+  Plus,
+  Sparkles
+} from 'lucide-react'
 
 export function TerminalSlide(): React.JSX.Element {
-  const t = useTranslate()
   return (
-    <div className="mp-device-screen">
-      <div className="mp-session-chrome">
-        <div className="mp-session-topbar">
-          <button
-            type="button"
-            className="mp-session-back"
-            aria-label={t('auto.components.mobile.slides.TerminalSlide.8fd998acd3', 'Back')}
-          >
-            <ChevronLeftIcon />
-          </button>
-          <div className="mp-session-title-block">
-            <div className="mp-session-title">{WORKTREE}</div>
-            <div className="mp-session-meta-row">
-              <span className="mp-status-dot is-green" />
-              <span>
-                {t(
-                  'auto.components.mobile.slides.TerminalSlide.8d6516312d',
-                  '2 terminals · claude active'
-                )}
-              </span>
+    <div className="mp-device-screen mp-alma-screen">
+      {/* Floating Double-Line Workspace Header */}
+      <div className="mp-session-float-top">
+        <div className="mp-glass-circle is-sm">
+          <ChevronLeft className="mp-ico-14" />
+        </div>
+
+        <div className="mp-session-title-pill">
+          <div className="mp-session-pill-row1">
+            <span>mobile-ui</span>
+            <ChevronDown className="mp-ico-10 mp-muted" />
+          </div>
+          <div className="mp-session-pill-row2">
+            <span className="mp-status-dot is-green" />
+            <span>运行中 · lany-mobile</span>
+          </div>
+        </div>
+
+        <div className="mp-glass-circle is-sm">
+          <Ellipsis className="mp-ico-14" />
+        </div>
+      </div>
+
+      {/* Parent Thread Source Pill */}
+      <div className="mp-source-pill-wrap">
+        <div className="mp-source-pill">
+          <span>↳ 由「产品」派发</span>
+          <ChevronRight className="mp-ico-10" />
+        </div>
+      </div>
+
+      {/* Workspace Transcript: Collapsed Trace + Expandable Table Card + Compact Error */}
+      <div className="mp-alma-chat-body is-compact">
+        <div className="mp-chat-trace-row">
+          <Sparkles className="mp-ico-11" />
+          <span>已思考 · 使用了 4 个工具 5s</span>
+          <ChevronRight className="mp-ico-11" />
+        </div>
+
+        {/* Expandable Porcelain Table Card (v0.0.82) */}
+        <div className="mp-table-card">
+          <div className="mp-table-card-head">
+            <span>表格</span>
+            <Maximize2 className="mp-ico-10 mp-muted" />
+          </div>
+          <div className="mp-table-grid">
+            <div className="mp-table-row is-head">
+              <span>模块</span>
+              <span>状态</span>
+              <span>耗时</span>
+            </div>
+            <div className="mp-table-row">
+              <span>工作区列表</span>
+              <span className="mp-ok-text">已同步</span>
+              <span className="mp-muted">0.4s</span>
+            </div>
+            <div className="mp-table-row">
+              <span>报错胶囊</span>
+              <span className="mp-ok-text">已收敛</span>
+              <span className="mp-muted">0.2s</span>
+            </div>
+            <div className="mp-table-row">
+              <span>语音镜像</span>
+              <span className="mp-ok-text">35× 提速</span>
+              <span className="mp-muted">1.1s</span>
             </div>
           </div>
-          <button
-            type="button"
-            className="mp-session-iconbtn"
-            aria-label={t(
-              'auto.components.mobile.slides.TerminalSlide.94febb0976',
-              'Source control'
-            )}
-          >
-            <BranchIcon />
-          </button>
-          <button
-            type="button"
-            className="mp-session-iconbtn"
-            aria-label={t('auto.components.mobile.slides.TerminalSlide.606aa93192', 'Files')}
-          >
-            <FolderIcon />
-          </button>
         </div>
 
-        <div className="mp-session-tabbar">
-          <div className="mp-session-tab is-active">{TABS.agent}</div>
-          <div className="mp-session-tab">
-            <span>{TABS.shell}</span>
-          </div>
-          <div className="mp-session-tab">
-            <FileIcon />
-            <span>{TABS.plan}</span>
-          </div>
-          <div className="mp-session-tab-add">
-            <PlusIcon />
-          </div>
+        {/* Compact Error Capsule Example */}
+        <div className="mp-compact-notice is-err">
+          <AlertCircle className="mp-ico-12 mp-tone-err" />
+          <span className="mp-compact-notice-text">API 403 · 网关限流已自动重试</span>
+          <span className="mp-compact-notice-more">
+            详情
+            <ChevronRight className="mp-ico-10" />
+          </span>
+        </div>
+
+        <div className="mp-chat-meta-row">
+          <span>用时 18s · 09:21</span>
+          <Copy className="mp-ico-10" />
+          <Ellipsis className="mp-ico-10" />
         </div>
       </div>
 
-      <div className="mp-terminal">
-        <span className="mp-term-line">
-          <span className="mp-term-prompt">{TRANSCRIPT.user}</span>{' '}
-          <span className="mp-term-dim">{TRANSCRIPT.cwd}</span>{' '}
-          <span className="mp-term-prompt">$</span>{' '}
-          <span className="mp-term-cmd">{TRANSCRIPT.command}</span>
-        </span>
-        <span className="mp-term-line" />
-        <span className="mp-term-line">
-          <span className="mp-term-tool">●</span>{' '}
-          <span className="mp-term-mid">{TRANSCRIPT.readTool}</span>{' '}
-          <span className="mp-term-dim">{TRANSCRIPT.editedFile}</span>
-        </span>
-        <span className="mp-term-line">
-          {'  '}
-          <span className="mp-term-comment">{TRANSCRIPT.readOutput}</span>
-        </span>
-        <span className="mp-term-line" />
-        <span className="mp-term-line">
-          <span className="mp-term-tool">●</span>{' '}
-          <span className="mp-term-mid">{TRANSCRIPT.editTool}</span>{' '}
-          <span className="mp-term-dim">{TRANSCRIPT.editedFile}</span>
-        </span>
-        <span className="mp-term-line">
-          {'  '}
-          <span className="mp-term-comment">{TRANSCRIPT.editOutput}</span>
-        </span>
-        <span className="mp-term-line" />
-        <span className="mp-term-line">
-          <span className="mp-term-tool">●</span>{' '}
-          <span className="mp-term-mid">{TRANSCRIPT.bashTool}</span>{' '}
-          <span className="mp-term-dim">{TRANSCRIPT.testCommand}</span>
-        </span>
-        <span className="mp-term-line">
-          {'  '}
-          <span className="mp-term-comment">⎿ </span>
-          <span className="mp-term-ok">{TRANSCRIPT.pass}</span>
-          <span className="mp-term-comment"> {TRANSCRIPT.hostStoreTest}</span>
-        </span>
-        <span className="mp-term-line">
-          {'     '}
-          <span className="mp-term-ok">{TRANSCRIPT.pass}</span>
-          <span className="mp-term-comment"> {TRANSCRIPT.worktreeCacheTest}</span>
-        </span>
-        <span className="mp-term-line">
-          {'     '}
-          <span className="mp-term-warn">●</span>
-          <span className="mp-term-comment"> {TRANSCRIPT.testSummary}</span>
-        </span>
-        <span className="mp-term-line" />
-        <span className="mp-term-line">
-          <span className="mp-term-mid">{TRANSCRIPT.reply}</span>
-        </span>
-        <span className="mp-term-line" />
-        <span className="mp-term-line">
-          <span className="mp-term-prompt">›</span> <span className="mp-term-cursor" />
-        </span>
-      </div>
-
-      <div className="mp-accessory-bar">
-        <div className="mp-accessory-content">
-          <div
-            className="mp-accessory-key is-icon"
-            aria-label={t(
-              'auto.components.mobile.slides.TerminalSlide.985373052e',
-              'Switch to phone mode'
-            )}
-          >
-            <PhoneIcon />
+      {/* Bottom Floating Workspace Status Strip + Composer */}
+      <div className="mp-alma-composer-wrap">
+        <div className="mp-status-strip">
+          <div className="mp-status-capsule">
+            <GitBranch className="mp-ico-10" />
+            <span>mobile-ui · 运行中</span>
+            <ChevronRight className="mp-ico-10 mp-muted" />
           </div>
-          <div className="mp-accessory-key">
-            {t('auto.components.mobile.slides.TerminalSlide.fa22927f13', 'Paste')}
+          <div className="mp-status-capsule">
+            <span>3 条线程</span>
+            <ChevronRight className="mp-ico-10 mp-muted" />
           </div>
-          {ACCESSORY_KEYS.map((key) => (
-            <div key={key} className="mp-accessory-key">
-              {key}
-            </div>
-          ))}
         </div>
-      </div>
 
-      <div className="mp-input-bar">
-        <div className="mp-text-input">
-          {t('auto.components.mobile.slides.TerminalSlide.29f2d13839', 'Type a command…')}
-        </div>
-        <div
-          className="mp-round-button"
-          aria-label={t(
-            'auto.components.mobile.slides.TerminalSlide.69334b4b10',
-            'Voice dictation'
-          )}
-        >
-          <MicIcon />
-        </div>
-        <div
-          className="mp-round-button"
-          aria-label={t('auto.components.mobile.slides.TerminalSlide.0bb39f8fe6', 'Send')}
-        >
-          <ArrowUpIcon />
+        <div className="mp-alma-composer">
+          <div className="mp-composer-placeholder">继续在工作区对话…</div>
+          <div className="mp-composer-bar">
+            <span className="mp-composer-icon">
+              <Plus className="mp-ico-13" />
+            </span>
+            <span className="mp-composer-icon">
+              <Ellipsis className="mp-ico-13" />
+            </span>
+            <span className="mp-composer-model">
+              Claude 4.5
+              <ChevronDown className="mp-ico-10" />
+            </span>
+            <span className="mp-composer-spacer" />
+            <span className="mp-composer-tokens">42K</span>
+            <span className="mp-composer-send">
+              <Mic className="mp-ico-12" />
+            </span>
+          </div>
         </div>
       </div>
     </div>
-  )
-}
-
-function ChevronLeftIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="m15 18-6-6 6-6" />
-    </svg>
-  )
-}
-
-function BranchIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <circle cx="6" cy="3" r="2.5" />
-      <circle cx="6" cy="21" r="2.5" />
-      <circle cx="18" cy="12" r="2.5" />
-      <path d="M6 5.5v13" />
-      <path d="M18 9.5a6 6 0 0 0-6-6" />
-    </svg>
-  )
-}
-
-function FolderIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M4 4h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
-    </svg>
-  )
-}
-
-function FileIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-      <path d="M14 2v6h6" />
-    </svg>
-  )
-}
-
-function PlusIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M5 12h14" />
-      <path d="M12 5v14" />
-    </svg>
-  )
-}
-
-function PhoneIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-      <path d="M12 18h.01" />
-    </svg>
-  )
-}
-
-function MicIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <rect x="9" y="2" width="6" height="12" rx="3" />
-      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-      <line x1="12" y1="19" x2="12" y2="22" />
-    </svg>
-  )
-}
-
-function ArrowUpIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M12 19V5" />
-      <path d="m5 12 7-7 7 7" />
-    </svg>
   )
 }

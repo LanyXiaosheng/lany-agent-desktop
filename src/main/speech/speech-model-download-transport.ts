@@ -10,6 +10,7 @@ import {
 } from './speech-model-download-response'
 import { isRetryableDownloadError, type HttpStatusError } from '../network/transient-download-error'
 import { SpeechModelHttpDownload } from './speech-model-http-download'
+import { tryAcceleratedHfMirrorDownload } from './speech-model-mirror'
 import { delayUnlessAborted } from '../../shared/concurrency/abort-aware-delay'
 
 export abstract class SpeechModelDownloadTransport extends SpeechModelHttpDownload {
@@ -34,6 +35,25 @@ export abstract class SpeechModelDownloadTransport extends SpeechModelHttpDownlo
     let requestCount = 0
     let noProgressStreak = 0
     const totals: DownloadTotals = { totalBytes: expectedSize, completedBytes, modelTotalBytes }
+    const initialOffset = this.getPartialDownloadBytes(filePath)
+    if (initialOffset === 0 && expectedSize >= 512_000) {
+      const accelerated = await tryAcceleratedHfMirrorDownload({
+        url,
+        dest: filePath,
+        expectedSize,
+        signal,
+        onProgress: (downloadedBytes) => {
+          const progress = Math.min(
+            0.9,
+            (completedBytes + downloadedBytes) / Math.max(1, modelTotalBytes)
+          )
+          this.reportDownloadProgress(modelId, progress)
+        }
+      })
+      if (accelerated && this.getPartialDownloadBytes(filePath) === expectedSize) {
+        return
+      }
+    }
     for (;;) {
       requestCount += 1
       const offset = this.getPartialDownloadBytes(filePath)

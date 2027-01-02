@@ -22,11 +22,7 @@ import {
 } from '../../../../../../shared/agent-session/view/messages/agent-message-presentation'
 import { agentMessageTranscriptText } from '../../../../../../shared/agent-session/view/messages/agent-message-display-text'
 import { agentMessageSessionWorker } from '../../../../../../shared/agent-session/view/messages/agent-message-dispatch'
-import {
-  senderActivityBadge,
-  sessionWorkerActivityBadge,
-  type WorkerActivityBadge
-} from '../../../../../../shared/orchestration/workers/worker-activity-badge'
+import { senderActivityBadge } from '../../../../../../shared/orchestration/workers/worker-activity-badge'
 import { useAgentMessageSenderName } from '../agent-senders/native-chat-agent-message-sender-label'
 import { useBotItemOwnerName } from '@/lib/bot-item-owner-name'
 import {
@@ -38,6 +34,8 @@ import { NativeChatToolRunWindowContext } from '../../tools/runs/native-chat-too
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { NativeChatWaitingAgentMailActions } from '../../queue/NativeChatWaitingAgentMailActions'
+import type { NativeChatEventBadge } from '../events/NativeChatEventRow'
+import { foldedWorkerPreview, workerMailBadge, workerMailPreview } from './worker-mail-preview'
 import { NativeChatAgentMessageRow } from './NativeChatAgentMessageRow'
 import { FoldedMailIconStack, FoldedMailSenderGlyph } from './NativeChatFoldedMailIcons'
 import { agentMessageRowFallback, agentMessageRowLead } from './agent-message-row-lead'
@@ -74,7 +72,7 @@ function FoldedWorkerMailCard(props: FoldedMailCardProps) {
     props.target
   )
   const badge = worker
-    ? sessionWorkerActivityBadge(worker)
+    ? workerMailBadge(worker)
     : sender?.relation === 'worker' || sender?.party.address.startsWith('dispatch:')
       ? senderActivityBadge(view.dot)
       : null
@@ -89,7 +87,7 @@ const FoldedMailCardContent = memo(function FoldedMailCardContent({
   target,
   onRefolded,
   badge
-}: FoldedMailCardProps & { badge: WorkerActivityBadge | null }): React.JSX.Element {
+}: FoldedMailCardProps & { badge: NativeChatEventBadge | null }): React.JSX.Element {
   const t = useTranslate()
   const heading = agentMessageHeading(from, message)
   const lead = agentMessageRowLead(heading, t)
@@ -103,17 +101,7 @@ const FoldedMailCardContent = memo(function FoldedMailCardContent({
   const countLabel = t('components.native-chat.agentMessage.foldedCount', '{{count}} messages', {
     count: folded.messageCount
   })
-  const singleSenderPreview =
-    folded.singleSender && folded.firstSubject
-      ? t(
-          'components.native-chat.agentMessage.foldedSinglePreview',
-          '{{subject}}, and {{more}} more',
-          {
-            subject: folded.firstSubject,
-            more: folded.moreMessageCount
-          }
-        )
-      : ''
+  const preview = foldedWorkerPreview(folded, !waiting && !isItemMail, t)
   const spokenNames = folded.shownSenders
     .map((sender) => foldedMailSenderLabel(sender, sender.name, fallback))
     .join(', ')
@@ -123,7 +111,7 @@ const FoldedMailCardContent = memo(function FoldedMailCardContent({
     <NativeChatAgentMessageRow
       className={waiting ? 'w-full opacity-70' : 'w-full'}
       iconStack={!badge && !isItemMail}
-      badge={isItemMail ? null : badge}
+      badge={isItemMail || preview.tone ? null : badge}
       icon={
         isItemMail ? (
           <ListTodo className="size-3.5 text-chat-foreground-faint" aria-hidden />
@@ -202,7 +190,8 @@ const FoldedMailCardContent = memo(function FoldedMailCardContent({
           </span>
         )
       }
-      preview={singleSenderPreview}
+      preview={preview.text}
+      previewTone={preview.tone}
       countLabel={countLabel}
       more
       timestamp={waiting ? null : message.timestamp}
@@ -292,6 +281,8 @@ function FoldedMailMessageRow({
   const label = isItemMail ? itemLabel : foldedMailSenderLabel(item.sender, resolvedName, fallback)
   const senderOpens = useAgentMessageSenderOpens(item.sender, worktreeId, target)
   const opens = !isItemMail && senderOpens
+  const status = !isItemMail && !findActive ? workerMailPreview(item.subject, t) : null
+  const subject = status?.text ?? item.subject
   const hasBody = item.body.length > 0
   const bodyShown = hasBody && (open || findActive)
   return (
@@ -310,7 +301,7 @@ function FoldedMailMessageRow({
             onClick={() => setOpen((current) => !current)}
           >
             <span className="sr-only">
-              {[label, item.typeLabel, item.subject].filter(Boolean).join(', ')}
+              {[label, item.typeLabel, subject].filter(Boolean).join(', ')}
             </span>
           </button>
         ) : null}
@@ -339,7 +330,7 @@ function FoldedMailMessageRow({
               name: label
             })}
             title={label}
-            className="relative shrink-0 rounded-sm font-medium whitespace-nowrap text-chat-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative min-w-0 max-w-[40%] truncate rounded-sm font-medium text-chat-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() =>
               void openAgentMessageSender(
                 from,
@@ -356,7 +347,7 @@ function FoldedMailMessageRow({
         ) : (
           <span
             className={cn(
-              'relative shrink-0 font-medium whitespace-nowrap text-chat-foreground',
+              'relative min-w-0 max-w-[40%] truncate font-medium text-chat-foreground',
               hasBody && 'pointer-events-none'
             )}
           >
@@ -378,10 +369,12 @@ function FoldedMailMessageRow({
             title={item.subject}
             className={cn(
               'relative min-w-0 flex-1 truncate text-chat-foreground-faint',
+              status?.tone === 'error' && 'text-destructive',
+              status?.tone === 'warning' && 'text-chat-warning',
               hasBody && 'pointer-events-none'
             )}
           >
-            {item.subject}
+            {subject}
           </span>
         ) : null}
         {hasBody ? (

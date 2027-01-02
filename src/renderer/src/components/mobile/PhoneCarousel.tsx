@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/class-names'
+import '@/assets/mobile-phone-preview.css'
 import { HomeSlide } from './slides/HomeSlide'
 import { WorktreeListSlide } from './slides/WorktreeListSlide'
 import { TerminalSlide } from './slides/TerminalSlide'
@@ -108,32 +109,52 @@ export function PhoneCarousel(): React.JSX.Element {
     )
 
   return (
-    <div className="mp-phone-frame">
-      <div className="mp-phone-screen" ref={containerRef}>
-        <div
-          className={slideClass(0)}
-          role="img"
-          aria-label={t(
-            'auto.components.mobile.PhoneCarousel.89c7713645',
-            'Lany Agent Mobile home screen'
-          )}
-        >
-          <HomeSlide tapping={tappingSlide === 0} />
+    <div className="mp-phone-stack">
+      <div className="mp-phone-frame">
+        <div className="mp-phone-notch" aria-hidden />
+        <div className="mp-phone-screen" ref={containerRef}>
+          <div
+            className={slideClass(0)}
+            role="img"
+            aria-label={t(
+              'auto.components.mobile.PhoneCarousel.89c7713645',
+              'Lany Agent Mobile home screen'
+            )}
+          >
+            <HomeSlide tapping={tappingSlide === 0} />
+          </div>
+          <div
+            className={slideClass(1)}
+            role="img"
+            aria-label={t('auto.components.mobile.PhoneCarousel.93217b41c1', 'Worktree list')}
+          >
+            <WorktreeListSlide tapping={tappingSlide === 1} />
+          </div>
+          <div
+            className={slideClass(2)}
+            role="img"
+            aria-label={t('auto.components.mobile.PhoneCarousel.96d651cb87', 'Terminal session')}
+          >
+            <TerminalSlide />
+          </div>
         </div>
-        <div
-          className={slideClass(1)}
-          role="img"
-          aria-label={t('auto.components.mobile.PhoneCarousel.93217b41c1', 'Worktree list')}
-        >
-          <WorktreeListSlide tapping={tappingSlide === 1} />
-        </div>
-        <div
-          className={slideClass(2)}
-          role="img"
-          aria-label={t('auto.components.mobile.PhoneCarousel.96d651cb87', 'Terminal session')}
-        >
-          <TerminalSlide />
-        </div>
+        <div className="mp-phone-home-bar" aria-hidden />
+      </div>
+      <div className="mp-carousel-dots" role="tablist" aria-label="手机预览页面">
+        {[0, 1, 2].map((idx) => (
+          <button
+            key={idx}
+            type="button"
+            role="tab"
+            aria-selected={activeIdx === idx}
+            aria-label={`预览 ${idx + 1}`}
+            className={cn('mp-carousel-dot', activeIdx === idx && 'is-active')}
+            onClick={() => {
+              setPhase('normal')
+              setActiveIdx(idx)
+            }}
+          />
+        ))}
       </div>
     </div>
   )

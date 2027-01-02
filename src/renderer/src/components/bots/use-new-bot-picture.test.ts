@@ -49,15 +49,12 @@ describe('unsaved-picture tracking', () => {
     expect(result.current.dirty).toBe(true)
   })
 
-  it('defaults to the vendor agent icon until the owner picks a sigil or image', () => {
+  it('defaults directly to a pickable bot mascot avatar and keeps one after reset', () => {
     const { result } = renderHook(() => useNewBotPicture({ colors: true, outfits: true }))
-    expect(result.current.usingDefaultAgentIcon).toBe(true)
-    expect(result.current.avatar).toBeNull()
+    expect(result.current.avatar).toMatch(/^mascot:/)
     act(() => result.current.onChange({ kind: 'mascot', index: 0 }))
-    expect(result.current.usingDefaultAgentIcon).toBe(false)
     expect(result.current.avatar).toMatch(/^mascot:/)
     act(() => result.current.reset())
-    expect(result.current.usingDefaultAgentIcon).toBe(true)
-    expect(result.current.avatar).toBeNull()
+    expect(result.current.avatar).toMatch(/^mascot:/)
   })
 })

@@ -1,5 +1,6 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import '@/assets/mobile-page.css'
+import '@/assets/mobile-phone-preview.css'
 import { HomeSlide } from './HomeSlide'
 
 function PhoneFrame({ width }: { width: number }): React.JSX.Element {

@@ -33,6 +33,8 @@ export const ComputerObserveTargetBase = lazyZodSchema(() =>
     screenshotScale: z.number().positive().finite().optional(),
     screenshotMaxEdge: OptionalPositiveInt,
     restoreWindow: OptionalBoolean,
+    // Optional: include window-local [x, y, width, height] boxes for interactive highlight & SoM grounding.
+    includeElementFrames: OptionalBoolean,
     // Older runtimes strip this and return the full tree, so callers need no capability check.
     treeDiff: OptionalBoolean,
     windowId: OptionalNonNegativeInt,

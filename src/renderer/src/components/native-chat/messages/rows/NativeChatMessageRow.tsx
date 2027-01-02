@@ -83,6 +83,7 @@ export type NativeChatDeliveryNotice =
 
 export type MessageRowProps = {
   message: NativeChatMessage
+  warningOccurrences?: number
   agentName?: string
   hostAgentName?: string
   previousTodoWrite?: NativeChatToolCallBlock
@@ -357,6 +358,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
         ) : (
           <NativeChatNoticeRow
             block={notice}
+            warningOccurrences={props.warningOccurrences}
             messageId={message.id}
             timestamp={message.timestamp}
             agentName={agentName}

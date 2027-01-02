@@ -15,6 +15,7 @@ import { NativeChatToolRunMembers } from './NativeChatToolRunMembers'
 export function NativeChatToolRunMemberList({
   blocks,
   headerBlocks,
+  failuresOnly = false,
   previousTodoWrite,
   previousUpdatePlan,
   revealedDiff,
@@ -24,6 +25,7 @@ export function NativeChatToolRunMemberList({
 }: {
   /** Every tool block of the run; `headerBlocks` is those minus its asks. */
   blocks: NativeChatBlock[]
+  failuresOnly?: boolean
   headerBlocks: NativeChatBlock[]
   /** Rows the transcript draws among the calls, such as the thoughts between them. */
   asides?: NativeChatToolRunAsides
@@ -39,13 +41,15 @@ export function NativeChatToolRunMemberList({
       buildNativeChatToolRunRows({
         blocks,
         headerBlocks,
+        failuresOnly,
         asides,
         previousTodoWrite,
         previousUpdatePlan
       }),
-    [asides, blocks, headerBlocks, previousTodoWrite, previousUpdatePlan]
+    [asides, blocks, headerBlocks, failuresOnly, previousTodoWrite, previousUpdatePlan]
   )
 
+  const listKey = failuresOnly && disclosureId ? `failures:${disclosureId}` : disclosureId
   const renderRow = useCallback(
     (row: NativeChatToolRunRow): React.ReactNode => {
       switch (row.kind) {
@@ -83,21 +87,23 @@ export function NativeChatToolRunMemberList({
             <NativeChatToolLine
               block={row.block}
               result={row.result}
+              initiallyExpanded={failuresOnly}
               disclosureKey={
-                disclosureId === undefined ? undefined : `line:${disclosureId}:${row.lineIdentity}`
+                listKey === undefined ? undefined : `line:${listKey}:${row.lineIdentity}`
               }
             />
           )
       }
     },
-    [disclosureId, onRevealDiff, revealedDiff]
+    [disclosureId, listKey, failuresOnly, onRevealDiff, revealedDiff]
   )
 
   return (
     <NativeChatToolRunMembers
+      key={failuresOnly ? 'failed' : 'all'}
       rows={rows}
       renderRow={renderRow}
-      measurementKey={disclosureId}
+      measurementKey={listKey}
       revealRowKey={revealedDiff ? `edit:${revealedDiff.editKey}` : undefined}
     />
   )

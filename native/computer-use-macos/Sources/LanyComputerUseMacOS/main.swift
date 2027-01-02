@@ -315,7 +315,10 @@ final class Provider {
             return try listWindows(params: params)
         case "getAppState":
             let params = isForegroundRequest(params) ? try recoverRequestedWindow(params: params) : params
-            return try renderSnapshot(observe(params: params))
+            return try renderSnapshot(
+                observe(params: params),
+                includeElementFrames: params["includeElementFrames"]?.bool == true
+            )
         case "click":
             return try actionResult(params: params) { try click(params: $0) }
         case "performSecondaryAction":
@@ -405,7 +408,11 @@ final class Provider {
             restoreRequested: isForegroundRequest(params)
         )
         action["delivery"] = tookForeground ? "foreground" : "background"
-        return renderActionResult(action: action, snapshot: snapshot)
+        return renderActionResult(
+            action: action,
+            snapshot: snapshot,
+            includeElementFrames: params["includeElementFrames"]?.bool == true
+        )
     }
 
     /// Re-reads the target for about a second, since apps often apply an action on a later run-loop turn.
@@ -1177,7 +1184,7 @@ final class Provider {
         return granted
     }
 
-    private func renderSnapshot(_ snapshot: Snapshot) -> [String: Any] {
+    private func renderSnapshot(_ snapshot: Snapshot, includeElementFrames: Bool = false) -> [String: Any] {
         var screenshot: Any = NSNull()
         if let payload = snapshot.screenshot {
             screenshot = [
@@ -1227,6 +1234,25 @@ final class Provider {
         if let scope = snapshot.scope {
             snapshotPayload["rootElementIndex"] = scope.rootIndex
         }
+        if includeElementFrames {
+            var elementFrames: [String: [Int]] = [:]
+            let allowed = snapshot.scope?.walkedIndexes
+            for (index, record) in snapshot.elements {
+                if let allowed, !allowed.contains(index) {
+                    continue
+                }
+                guard let frame = record.localFrame, frame.width > 0, frame.height > 0 else {
+                    continue
+                }
+                elementFrames[String(index)] = [
+                    Int(frame.origin.x.rounded()),
+                    Int(frame.origin.y.rounded()),
+                    Int(frame.size.width.rounded()),
+                    Int(frame.size.height.rounded()),
+                ]
+            }
+            snapshotPayload["elementFrames"] = elementFrames
+        }
         return [
             "snapshot": snapshotPayload,
             "screenshot": screenshot,
@@ -1234,8 +1260,12 @@ final class Provider {
         ]
     }
 
-    private func renderActionResult(action: [String: Any], snapshot: Snapshot) -> [String: Any] {
-        var result = renderSnapshot(snapshot)
+    private func renderActionResult(
+        action: [String: Any],
+        snapshot: Snapshot,
+        includeElementFrames: Bool = false
+    ) -> [String: Any] {
+        var result = renderSnapshot(snapshot, includeElementFrames: includeElementFrames)
         var metadata = action
         metadata["targetWindowId"] = Int(snapshot.windowId)
         result["action"] = metadata

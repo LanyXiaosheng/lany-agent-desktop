@@ -31,6 +31,7 @@ import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-c
 import { appStoreActions } from '@/store/actions'
 import { useLanyPreferences } from '@/lib/lany-preferences'
 import { LanySidebarNewTaskButton } from '@/components/lany/LanySidebarNewTaskButton'
+import { LanyDiveSidebarEntry } from '@/components/skydive/LanyDiveSidebarEntry'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -296,6 +297,7 @@ const SidebarNav = React.memo(function SidebarNav({
               <AgentDashboardSidebarEntry />
             </React.Suspense>
           ) : null}
+          {!appRailVisible ? <LanyDiveSidebarEntry cleanMode={cleanMode} /> : null}
           {showMobileButton && !appRailVisible ? (
             <ContextMenu>
               <ContextMenuTrigger asChild>

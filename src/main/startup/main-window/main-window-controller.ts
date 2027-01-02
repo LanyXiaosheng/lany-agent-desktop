@@ -203,6 +203,11 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
   window.once('ready-to-show', () => {
     logStartupMilestone('ready-to-show')
     setImmediate(createTray)
+    setImmediate(() => {
+      void import('../../skydive/skydive-ipc').then(({ registerSkydiveGlobalShortcut }) => {
+        registerSkydiveGlobalShortcut()
+      })
+    })
   })
   window.once('show', () => {
     logStartupMilestone('window-shown')

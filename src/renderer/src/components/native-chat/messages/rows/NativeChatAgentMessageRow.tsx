@@ -1,4 +1,6 @@
 import { useContext, useId, useLayoutEffect, useRef, useState } from 'react'
+import { AlertTriangle, Check, CircleX } from 'lucide-react'
+import type { WorkerMailTone } from './worker-mail-preview'
 import { useTranslate } from '@/i18n/use-translate'
 import { workerActivityBadgeLabel } from '../../../../../../shared/orchestration/workers/worker-activity-badge'
 import { cn } from '@/lib/class-names'
@@ -94,6 +96,7 @@ export function NativeChatAgentMessageRow({
   spokenNames,
   wideNames = false,
   preview,
+  previewTone,
   countLabel,
   more,
   timestamp,
@@ -121,6 +124,7 @@ export function NativeChatAgentMessageRow({
   wideNames?: boolean
   /** The message's first line as plain text; empty draws the name and chevron alone. */
   preview: string
+  previewTone?: WorkerMailTone
   /** Muted count shown beside the trailing controls (e.g. "3 messages"). */
   countLabel?: string
   /** Whether the details hold more than `preview` shows. */
@@ -191,7 +195,9 @@ export function NativeChatAgentMessageRow({
   const state = [badgeState, spokenState].filter(Boolean).join(', ') || null
   const head = [lead, spokenNames].filter(Boolean).join(' ')
   const spokenHead = `${head}${state ? `, ${state}` : ''}`
-  const previewShown = preview !== '' && !shown
+  const previewShown = preview !== '' && (!shown || !!previewTone)
+  const OutcomeIcon =
+    previewTone === 'error' ? CircleX : previewTone === 'warning' ? AlertTriangle : Check
   // Over the row button, drawn words let clicks through to it; only links and sender buttons take them.
   const content = cn(
     'relative',
@@ -206,6 +212,7 @@ export function NativeChatAgentMessageRow({
           'group/agent-row',
           toggles && NATIVE_CHAT_TIMELINE_ROW_INTERACTIVE_CLASS,
           '@max-[400px]/agent-row:has-[[data-agent-start-items]]:items-start',
+          previewShown && previewTone && 'flex-wrap gap-y-0 py-1',
           previewShown &&
             '@max-[400px]/agent-row:flex-wrap @max-[400px]/agent-row:gap-y-0 @max-[400px]/agent-row:pb-1'
         )}
@@ -256,7 +263,7 @@ export function NativeChatAgentMessageRow({
               // cap the name, then its items, cut short; past their floors the end clips sideways only,
               // keeping focus rings whole.
               'flex min-w-0 shrink items-center overflow-x-clip gap-1 font-medium text-chat-sender',
-              wideNames ? 'max-w-full' : 'max-w-[max(100cqw-13rem,14rem)]',
+              wideNames || previewTone ? 'max-w-full' : 'max-w-[max(100cqw-13rem,14rem)]',
               '@max-[400px]/agent-row:contents'
             )}
           >
@@ -272,11 +279,28 @@ export function NativeChatAgentMessageRow({
             aria-hidden={toggles || undefined}
             className={cn(
               content,
-              'min-w-0 grow basis-0 truncate',
+              previewTone
+                ? 'order-last flex min-w-0 basis-full items-center gap-1.5 ps-6 text-xs'
+                : 'min-w-0 grow basis-0 truncate',
+              previewTone === 'warning' && 'text-chat-warning',
+              previewTone === 'error' && 'text-destructive',
               '@max-[400px]/agent-row:order-last @max-[400px]/agent-row:max-w-none @max-[400px]/agent-row:basis-full @max-[400px]/agent-row:ps-6'
             )}
           >
-            {preview}
+            {previewTone ? (
+              <>
+                <OutcomeIcon
+                  aria-hidden
+                  className={cn(
+                    'size-3.5 shrink-0',
+                    previewTone === 'success' && 'text-status-success'
+                  )}
+                />
+                <span className="min-w-0 truncate">{preview}</span>
+              </>
+            ) : (
+              preview
+            )}
           </span>
         ) : null}
         {!toggles && time ? <span className="sr-only">{`, ${time}`}</span> : null}
@@ -306,7 +330,7 @@ export function NativeChatAgentMessageRow({
             <NativeChatTimelineRightSlot
               kind="chevron"
               open={shown}
-              revealOnHover
+              revealOnHover={!previewTone}
               className={cn('ms-0', !toggles && 'invisible')}
             />
           ) : null}

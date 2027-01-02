@@ -275,6 +275,11 @@ export function getSystemTrayOptions(): SystemTrayOptions | null {
     devInstanceLabel: state.devInstanceIdentity?.devLabel ?? null,
     installId: store.getSettings().telemetry?.installId ?? null,
     onOpen: showMainWindowFromTray,
+    onToggleDive: () => {
+      void import('../../skydive/skydive-ipc').then(({ toggleLanyDiveFromHost }) => {
+        toggleLanyDiveFromHost()
+      })
+    },
     onOpenSettings: openSettingsFromSystemMenu,
     onCheckForUpdates: () => {
       if (isWindowRevealBlocked()) {

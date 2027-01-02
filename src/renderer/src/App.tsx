@@ -61,6 +61,7 @@ import { SpaceWindowStatePublisher } from './components/workspace-space/SpaceWin
 import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSshTerminalPanels'
 import { PluginShotReplayMount } from './components/plugins/view/PluginShotReplayMount'
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
+import { SkydiveHandoffHost } from './components/skydive/SkydiveHandoffHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
 import { isManagedAuthBlocked } from '../../shared/lany-profiles/lany-managed-auth-gate'
 import { ManagedSignInGateHost } from './components/lany-profiles/ManagedSignInGateHost'
@@ -229,6 +230,7 @@ function App(): React.JSX.Element {
             <ConfirmationDialogProvider>
               {desktop && <BrowserPagePrompts />}
               <AddToChatPointMenuHost />
+              {desktop && <SkydiveHandoffHost />}
               <LinkRoutingPreferenceDialogProvider>
                 <AppBackgroundServices />
                 {showsDockBadge && (

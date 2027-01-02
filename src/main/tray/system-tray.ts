@@ -30,6 +30,8 @@ export type SystemTrayOptions = {
   devInstanceLabel: string | null
   /** Restore + show + focus the main window (recreating it if needed). */
   onOpen: () => void
+  /** Toggle the floating Lany Dive voice & screen agent island. */
+  onToggleDive?: () => void
   /** Restore the main window and open its Settings surface. */
   onOpenSettings: () => void
   /** Run the existing user-initiated update check. */
