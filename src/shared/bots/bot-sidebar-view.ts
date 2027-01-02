@@ -15,6 +15,14 @@ export const BOT_SIDEBAR_SORT_CHOICES = [
 
 export type BotSidebarSortBy = (typeof BOT_SIDEBAR_SORT_CHOICES)[number]['id']
 
+/** A user-created collapsible folder under the Bots section (synced from desktop to paired phones). */
+export type BotSidebarFolder = {
+  id: string
+  name: string
+  collapsed: boolean
+  entryIds: string[]
+}
+
 /** The Bots section's "Bot options": how this computer's bots list, on desktop and on a paired phone. */
 export type BotSidebarView = {
   sortBy: BotSidebarSortBy
@@ -27,6 +35,8 @@ export type BotSidebarView = {
   hidePoppedOutBots: boolean
   /** A bot's worker lines with nothing running drop off, as the projects' Hide sleeping. */
   hideSleepingWorkers: boolean
+  /** Optional user-defined bot folders (e.g. "产品开发组"), omitted when empty for backwards compatibility. */
+  folders?: BotSidebarFolder[]
 }
 
 export const DEFAULT_BOT_SIDEBAR_VIEW: BotSidebarView = {
@@ -38,18 +48,53 @@ export const DEFAULT_BOT_SIDEBAR_VIEW: BotSidebarView = {
   hideSleepingWorkers: false
 }
 
+function normalizeBotSidebarFolders(value: unknown): BotSidebarFolder[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+  const seen = new Set<string>()
+  const result: BotSidebarFolder[] = []
+  for (const item of value) {
+    if (typeof item !== 'object' || item === null) {
+      continue
+    }
+    const raw = item as { id?: unknown; name?: unknown; collapsed?: unknown; entryIds?: unknown }
+    if (typeof raw.id !== 'string' || !raw.id || seen.has(raw.id) || typeof raw.name !== 'string') {
+      continue
+    }
+    const name = raw.name.trim()
+    if (!name) {
+      continue
+    }
+    seen.add(raw.id)
+    const entryIds = Array.isArray(raw.entryIds)
+      ? [
+          ...new Set(
+            raw.entryIds.filter(
+              (entry): entry is string => typeof entry === 'string' && entry.length > 0
+            )
+          )
+        ]
+      : []
+    result.push({ id: raw.id, name, collapsed: raw.collapsed === true, entryIds })
+  }
+  return result
+}
+
 /** Saved or relayed options, any missing or unknown field at its default. */
 export function normalizeBotSidebarView(value: unknown): BotSidebarView {
   const saved: Partial<Record<keyof BotSidebarView, unknown>> =
     typeof value === 'object' && value !== null ? value : {}
   const sortBy = BOT_SIDEBAR_SORT_CHOICES.find((choice) => choice.id === saved.sortBy)?.id
+  const folders = normalizeBotSidebarFolders(saved.folders)
   return {
     sortBy: sortBy ?? DEFAULT_BOT_SIDEBAR_VIEW.sortBy,
     hidePausedBots: saved.hidePausedBots === true,
     hideSleepingBots: saved.hideSleepingBots === true,
     hideSharedBots: saved.hideSharedBots === true,
     hidePoppedOutBots: saved.hidePoppedOutBots === true,
-    hideSleepingWorkers: saved.hideSleepingWorkers === true
+    hideSleepingWorkers: saved.hideSleepingWorkers === true,
+    ...(folders.length > 0 ? { folders } : {})
   }
 }
 

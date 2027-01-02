@@ -29,6 +29,15 @@ export function buildTrayMenu(opts: SystemTrayOptions, devLabel: string | null):
       label: translateMain('tray.openLany', 'Open Lany Agent'),
       click: safeMenuAction(() => opts.onOpen())
     },
+    ...(opts.onToggleDive
+      ? ([
+          {
+            id: 'lany-dive',
+            label: translateMain('tray.lanyDive', 'Lany Dive Island'),
+            click: safeMenuAction(() => opts.onToggleDive?.())
+          }
+        ] satisfies TrayMenuItem[])
+      : []),
     { type: 'separator' },
     // Share app-menu translation keys so tray labels cannot drift.
     ...(process.platform === 'darwin'

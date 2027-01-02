@@ -1,8 +1,4 @@
-// Back-to-back background updates in a bot's chat as one row: a stack of up to 3 distinct kind
-// icons (most recent on top), "N updates", the newest line and a chevron. Clicking opens the
-// updates in place on a rail, where they stay until clicked again. The row is one line whatever
-// arrives, and changes calmly: at most once every 1.5s, latest wins, its number fading up and its
-// line crossfading, with no movement.
+// Keep the latest distinct update kinds visible while the preview changes.
 import { memo, useCallback, useContext, useId, useLayoutEffect, useMemo, useState } from 'react'
 import { Brain, ListTodo, Notebook, Send, Wrench, Zap } from 'lucide-react'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -15,9 +11,10 @@ import {
   nativeChatBotFoldKey,
   botUpdateMemberIds
 } from '../../conversation/slots/native-chat-bot-chat-folds'
+import { workerMailPreview } from './worker-mail-preview'
 import { NativeChatAgentMessageMark } from './NativeChatAgentMessageCard'
-import { FoldedIconStack } from './NativeChatFoldedMailIcons'
 import {
+  NATIVE_CHAT_TIMELINE_ICON_SLOT_CLASS,
   NATIVE_CHAT_TIMELINE_ROW_CLASS,
   NATIVE_CHAT_TIMELINE_ROW_INTERACTIVE_CLASS,
   NativeChatTimelineRightSlot
@@ -43,9 +40,17 @@ function memberOf(message: NativeChatMessage): FoldMember {
   return member
 }
 
+function updatePreview(message: NativeChatMessage, t: Translate): string {
+  const { sender, line } = nativeChatBotUpdateLine(message, t)
+  const status =
+    message.from?.orchestration?.message === 'mail-notice' ? workerMailPreview(line, t) : null
+  const text = status?.text ?? line
+  return sender ? `${sender}: ${text}` : text
+}
+
 const MAX_FOLD_MARKS = 3
 
-/** Up to 3 most recent distinct update kinds, ordered oldest-to-newest so the newest sits on top. */
+/** Show the most recent distinct update kinds in chronological order. */
 function foldMarks(updates: readonly NativeChatMessage[], t: Translate): NativeChatBotFoldMark[] {
   const seen = new Set<NativeChatBotUpdateMark>()
   const picked: NativeChatBotFoldMark[] = []
@@ -140,22 +145,11 @@ export const NativeChatBotUpdateFold = memo(function NativeChatBotUpdateFold({
     ),
     [renderUpdate]
   )
-  const { sender, line } = nativeChatBotUpdateLine(head.newest, t)
   const countText = t('components.native-chat.botFold.count', '{{count}} updates', {
     count: head.count
   })
-  const lineText = sender ? `${sender}: ${line}` : line
-  const previous = head.previous && nativeChatBotUpdateLine(head.previous, t)
-  const previousLine =
-    previous && (previous.sender ? `${previous.sender}: ${previous.line}` : previous.line)
-  const stackItems = useMemo(
-    () =>
-      head.marks.map((entry) => ({
-        key: entry.kind,
-        icon: <UpdateMark message={entry.message} kind={entry.kind} />
-      })),
-    [head.marks]
-  )
+  const lineText = updatePreview(head.newest, t)
+  const previousLine = head.previous && updatePreview(head.previous, t)
   return (
     <div data-native-chat-bot-fold="" className="@container/agent-row w-full">
       <div
@@ -184,7 +178,13 @@ export const NativeChatBotUpdateFold = memo(function NativeChatBotUpdateFold({
           aria-hidden
           className="pointer-events-none relative flex min-h-lh shrink-0 items-center"
         >
-          <FoldedIconStack items={stackItems} unit="var(--spacing)" />
+          <span className="flex items-center gap-1.5">
+            {head.marks.map(({ message, kind }) => (
+              <span key={kind} className={NATIVE_CHAT_TIMELINE_ICON_SLOT_CLASS}>
+                <UpdateMark message={message} kind={kind} />
+              </span>
+            ))}
+          </span>
         </span>
         <span
           key={`count:${head.count}`}

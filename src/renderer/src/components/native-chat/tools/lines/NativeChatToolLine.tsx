@@ -76,16 +76,21 @@ function ToolLineDetail({
 export function NativeChatToolLine({
   block,
   result,
-  disclosureKey
+  disclosureKey,
+  initiallyExpanded = false
 }: {
   block: NativeChatBlock
+  initiallyExpanded?: boolean
   /** Pair output with its call instead of adding a separate Result row. */
   result?: NativeChatToolResultBlock
   /** Identity this line's open state is remembered under while it is unmounted. */
   disclosureKey?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(disclosureKey, false)
+  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(
+    disclosureKey,
+    initiallyExpanded
+  )
 
   const view = useMemo(
     () =>

@@ -2,6 +2,7 @@ import { ipcMain } from 'electron'
 import type { CodexAccountService } from '../../codex-accounts/service'
 import type { KeybindingService } from '../../keybindings/keybinding-service'
 import type { Store } from '../../persistence/loading-store/store'
+import { SKYDIVE_IPC_CHANNELS } from '../../../shared/skydive/skydive-types'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import { abortWhenRendererGone } from '../renderer-requests/renderer-lifetime-abort'
 
@@ -123,5 +124,9 @@ export function registerLazySetupIpcHandlers(
   registerLazyIpcHandleGroup(DASHBOARD_POPOUT_IPC_CHANNELS, async (ipc) => {
     const { registerDashboardPopoutHandlers } = await import('../dashboard/dashboard-popout')
     registerDashboardPopoutHandlers(store, keybindings, ipc)
+  })
+  registerLazyIpcHandleGroup(SKYDIVE_IPC_CHANNELS, async (ipc) => {
+    const { registerSkydiveHandlers } = await import('../../skydive/skydive-ipc')
+    registerSkydiveHandlers(ipc)
   })
 }

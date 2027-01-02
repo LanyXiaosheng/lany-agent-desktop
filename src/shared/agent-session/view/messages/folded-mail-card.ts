@@ -110,7 +110,7 @@ function sliceRange(
   return text.slice(start, Math.min(end, limit))
 }
 
-function extractMessageType(text: string, subjectStart: number): string | null {
+export function orchestrationMailType(text: string, subjectStart: number): string | null {
   const prefixStart = subjectStart - SUBJECT_PREFIX.length
   if (prefixStart < 1 || !text.startsWith(SUBJECT_PREFIX, prefixStart)) {
     return null
@@ -143,7 +143,7 @@ function extractMailItemFields(
   const limit = shortened && text.endsWith('…') ? text.length - 1 : text.length
   const rawSubject = sliceRange(text, member.content.subject, limit, shortened)
   const subject = rawSubject ? collapseRepeatedReplyPrefixes(rawSubject).trim() : ''
-  const type = rawSubject !== null ? extractMessageType(text, member.content.subject[0]) : null
+  const type = rawSubject !== null ? orchestrationMailType(text, member.content.subject[0]) : null
   const bodyParts: string[] = []
   const rawBody = sliceRange(text, member.content.body, limit, shortened)
   if (rawBody?.trim()) {

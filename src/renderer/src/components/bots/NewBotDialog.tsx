@@ -300,11 +300,7 @@ export function NewBotDialogBody({
             <BotImportNudge open={open} onImport={() => leaveDialog(onImport)} />
           ) : null}
           <div className="space-y-3 pt-1">
-            <NewBotPictureButton
-              {...pictureButton}
-              agent={agentSetup.setup.agent}
-              onLeaveForSettings={leaveDialog}
-            >
+            <NewBotPictureButton {...pictureButton} onLeaveForSettings={leaveDialog}>
               <ImeInput
                 ref={nameRef}
                 data-bot-dialog-name=""

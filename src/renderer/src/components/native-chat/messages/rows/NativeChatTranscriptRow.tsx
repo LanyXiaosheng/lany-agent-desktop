@@ -224,6 +224,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       ) : (
         <MessageRow
           message={message}
+          warningOccurrences={slot.warningOccurrences}
           agentName={context.agentName}
           hostAgentName={context.hostAgentName}
           previousTodoWrite={predecessors?.todowrite}

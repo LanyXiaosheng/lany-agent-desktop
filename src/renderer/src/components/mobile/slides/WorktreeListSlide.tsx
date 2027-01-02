@@ -1,320 +1,149 @@
 import { cn } from '../../../lib/class-names'
-import { useTranslate } from '@/i18n/use-translate'
-
-type Indicator = 'spinner' | 'green' | 'muted' | 'red'
-
-type WorktreeRowProps = {
-  indicator: Indicator
-  name: string
-  pr?: string
-  repoColor: string
-  repo: string
-  branch: string
-  preview?: string
-  tcount?: number
-  tapping?: boolean
-}
+import {
+  Bot,
+  ChevronDown,
+  ChevronLeft,
+  Clock,
+  FolderGit2,
+  Monitor,
+  Pencil,
+  Search,
+  Settings,
+  Wifi
+} from 'lucide-react'
 
 export function WorktreeListSlide({ tapping }: { tapping: boolean }): React.JSX.Element {
-  const t = useTranslate()
   return (
-    <div className="mp-device-screen">
-      <div className="mp-wl-chrome">
-        <div className="mp-wl-statusrow">
-          <button
-            type="button"
-            className="mp-wl-back"
-            aria-label={t('auto.components.mobile.slides.WorktreeListSlide.cefd048225', 'Back')}
-          >
-            <ChevronLeftIcon />
-          </button>
-          <div className="mp-wl-host">
+    <div className="mp-device-screen mp-alma-screen">
+      {/* Lists Hub Header */}
+      <div className="mp-hub-header">
+        <div className="mp-hub-top-row">
+          <div className="mp-glass-circle is-sm">
+            <ChevronLeft className="mp-ico-14" />
+          </div>
+          <div className="mp-hub-host-pill">
             <span className="mp-status-dot is-green" />
-            <span className="mp-wl-host-name">
-              {t('auto.components.mobile.slides.WorktreeListSlide.b4271864bd', 'MacBook Pro')}
-            </span>
+            <span className="mp-hub-host-name">MacBook Pro</span>
+            <ChevronDown className="mp-ico-11 mp-muted" />
+            <Wifi className="mp-ico-11 mp-muted" />
           </div>
         </div>
-        <div className="mp-wl-toolbar">
-          <button type="button" className="mp-wl-chip">
-            <FilterIcon />
-            {t('auto.components.mobile.slides.WorktreeListSlide.0e3e809a4b', 'Filter')}
-          </button>
-          <button type="button" className="mp-wl-button">
-            <SortIcon />
-            {t('auto.components.mobile.slides.WorktreeListSlide.17f9e0d226', 'Recent')}
-          </button>
-          <button type="button" className="mp-wl-button">
-            <GroupIcon />
-            {t('auto.components.mobile.slides.WorktreeListSlide.22971156df', 'Repo')}
-          </button>
-          <span className="mp-wl-spacer" />
-          <span className="mp-wl-icon">
-            <UserCircleIcon />
-          </span>
-          <span className="mp-wl-icon">
-            <PlusIcon />
-          </span>
-          <span className="mp-wl-icon">
-            <SearchIcon />
-          </span>
+
+        {/* Unified 3-Pillar Capsule: 智能体 | 工作区 | 桌面 */}
+        <div className="mp-pillar-track">
+          <div className="mp-pillar-item">
+            <Bot className="mp-ico-12" />
+            <span>智能体</span>
+          </div>
+          <div className="mp-pillar-item is-active">
+            <FolderGit2 className="mp-ico-12" />
+            <span>工作区</span>
+          </div>
+          <div className="mp-pillar-item">
+            <Monitor className="mp-ico-12" />
+            <span>桌面</span>
+          </div>
+        </div>
+
+        {/* Compact Mode Toolbar */}
+        <div className="mp-hub-toolbar">
+          <div className="mp-mini-switch">
+            <span className="mp-mini-chip is-active">
+              <FolderGit2 className="mp-ico-10" />
+              按工作区
+            </span>
+            <span className="mp-mini-chip">
+              <Clock className="mp-ico-10" />
+              按时间
+            </span>
+          </div>
+          <span className="mp-active-filter">进行中 3</span>
         </div>
       </div>
 
-      <div className="mp-wl-section">
-        <CaretIcon />
-        <PinIcon />
-        <span style={{ marginLeft: 4 }}>
-          {t('auto.components.mobile.slides.WorktreeListSlide.79a24ff530', 'Pinned')}
-        </span>
-        <span style={{ marginLeft: 4, color: 'var(--m-text-muted)' }}>3</span>
-      </div>
-
-      <div className="mp-wl-list">
-        <WorktreeRow
-          indicator="spinner"
-          name="feat/mobile-page"
-          pr="#2491"
-          repoColor="#3b82f6"
-          repo="lany"
-          branch="feat/mobile-page"
-          preview={t(
-            'auto.components.mobile.slides.WorktreeListSlide.previewRefactorMock',
-            'claude · refactoring v3 mock to use real screens…'
-          )}
-          tcount={2}
-          tapping={tapping}
-        />
-        <div className="mp-wl-sep" />
-        <WorktreeRow
-          indicator="green"
-          name="runtime/web-pairing"
-          pr="#2487"
-          repoColor="#22c55e"
-          repo="lany"
-          branch="feat/web-pairing"
-          preview="$ pnpm test --filter web-runtime"
-          tcount={1}
-        />
-        <div className="mp-wl-sep" />
-        <WorktreeRow
-          indicator="red"
-          name="infra/notifier"
-          repoColor="#f97316"
-          repo="lany"
-          branch="main"
-          preview={t(
-            'auto.components.mobile.slides.WorktreeListSlide.previewAwaitingPermission',
-            'awaiting permission · sudo apt install'
-          )}
-          tcount={1}
-        />
-      </div>
-
-      <div className="mp-wl-section">
-        <CaretIcon />
-        <span>{t('auto.components.mobile.slides.WorktreeListSlide.357a519567', 'Active')}</span>
-        <span style={{ marginLeft: 4, color: 'var(--m-text-muted)' }}>37</span>
-      </div>
-      <div className="mp-wl-list">
-        <WorktreeRow
-          indicator="green"
-          name="docs/styleguide-update"
-          repoColor="#8b5cf6"
-          repo="lany"
-          branch="feat/styleguide"
-          preview="$ pnpm lint"
-          tcount={1}
-        />
-        <div className="mp-wl-sep" />
-        <WorktreeRow
-          indicator="muted"
-          name="feat/runtime-perf"
-          repoColor="#3b82f6"
-          repo="lany"
-          branch="feat/runtime-perf"
-        />
-        <div className="mp-wl-sep" />
-        <WorktreeRow
-          indicator="spinner"
-          name="fix/notifier-cooldown"
-          pr="#2483"
-          repoColor="#f97316"
-          repo="lany"
-          branch="feat/notifier-cooldown"
-          preview={t(
-            'auto.components.mobile.slides.WorktreeListSlide.previewInvestigatingQueue',
-            'claude · investigating macOS notification queue…'
-          )}
-          tcount={1}
-        />
-        <div className="mp-wl-sep" />
-        <WorktreeRow
-          indicator="muted"
-          name="chore/deps-bump"
-          repoColor="#22c55e"
-          repo="lany"
-          branch="feat/deps-bump"
-        />
-        <div className="mp-wl-sep" />
-        <WorktreeRow
-          indicator="green"
-          name="experiment/ssh-multiplex"
-          repoColor="#3b82f6"
-          repo="lany"
-          branch="feat/ssh-mux"
-          preview="$ ssh -O check lany-relay"
-          tcount={2}
-        />
-        <div className="mp-wl-sep" />
-        <WorktreeRow
-          indicator="muted"
-          name="refactor/host-store"
-          repoColor="#8b5cf6"
-          repo="lany"
-          branch="feat/host-store"
-        />
-      </div>
-    </div>
-  )
-}
-
-function WorktreeRow({
-  indicator,
-  name,
-  pr,
-  repoColor,
-  repo,
-  branch,
-  preview,
-  tcount,
-  tapping
-}: WorktreeRowProps): React.JSX.Element {
-  return (
-    <div className={cn('mp-wl-row', tapping && 'is-tapping')}>
-      <div className="mp-wl-indicator">
-        {indicator === 'spinner' ? (
-          <div className="mp-wl-spinner" />
-        ) : (
-          <div className={cn('mp-wl-dot', `is-${indicator}`)} />
-        )}
-      </div>
-      <div className="mp-wl-main">
-        <div className="mp-wl-name-row">
-          <div className="mp-wl-name">{name}</div>
-          {pr ? (
-            <div className="mp-wl-pr">
-              <PrIcon />
-              {pr}
+      {/* Grouped Porcelain Workspace Cards */}
+      <div className="mp-hub-scroll">
+        <div className="mp-ws-card">
+          <div className="mp-ws-card-head">
+            <span className="mp-ws-icon-box">
+              <FolderGit2 className="mp-ico-11" />
+            </span>
+            <div className="mp-ws-head-text">
+              <div className="mp-ws-head-title">lany-agent-desktop</div>
+              <div className="mp-ws-head-sub">feature-theme</div>
             </div>
-          ) : null}
+            <span className="mp-amber-badge is-inline">1</span>
+            <span className="mp-ws-count">2</span>
+            <ChevronDown className="mp-ico-11 mp-muted" />
+          </div>
+
+          <div className={cn('mp-thread-row', tapping && 'is-tapping')}>
+            <span className="mp-thread-spinner" />
+            <div className="mp-thread-body">
+              <div className="mp-thread-top">
+                <span className="mp-thread-title">同步 PC 端最新手机预览</span>
+                <span className="mp-chip-tag is-working">运行中</span>
+                <span className="mp-thread-time">刚刚</span>
+              </div>
+              <div className="mp-thread-sub">Claude · 正在更新三屏高保真预览…</div>
+            </div>
+          </div>
+
+          <div className="mp-thread-sep" />
+
+          <div className="mp-thread-row">
+            <span className="mp-thread-dot is-amber" />
+            <div className="mp-thread-body">
+              <div className="mp-thread-top">
+                <span className="mp-thread-title">Lany Dive 灵动岛弹簧动画</span>
+                <span className="mp-chip-tag is-needs">待处理</span>
+                <span className="mp-thread-time">5分钟</span>
+              </div>
+              <div className="mp-thread-sub">Codex · Magpie 与 Ollama 联调完成</div>
+            </div>
+          </div>
         </div>
-        <div className="mp-wl-meta-row">
-          <span className="mp-repo-dot" style={{ background: repoColor }} />
-          <span>{repo}</span>
-          <span className="mp-wl-branch">{branch}</span>
+
+        <div className="mp-ws-card is-tall-only">
+          <div className="mp-ws-card-head">
+            <span className="mp-ws-icon-box">
+              <FolderGit2 className="mp-ico-11" />
+            </span>
+            <div className="mp-ws-head-text">
+              <div className="mp-ws-head-title">lany-mobile</div>
+              <div className="mp-ws-head-sub">mobile-ui</div>
+            </div>
+            <span className="mp-ws-count">2</span>
+            <ChevronDown className="mp-ico-11 mp-muted" />
+          </div>
+
+          <div className="mp-thread-row">
+            <span className="mp-thread-dot is-green" />
+            <div className="mp-thread-body">
+              <div className="mp-thread-top">
+                <span className="mp-thread-title">智能体与工作区统一重构</span>
+                <span className="mp-thread-time">12分钟</span>
+              </div>
+              <div className="mp-thread-sub">单行报错胶囊 · 14/14 单测通过</div>
+            </div>
+          </div>
         </div>
-        {preview ? <div className="mp-wl-preview">{preview}</div> : null}
       </div>
-      {tcount !== undefined ? <div className="mp-wl-tcount">{tcount}</div> : null}
+
+      {/* Minimal Floating Corner Buttons */}
+      <div className="mp-hub-corners">
+        <div className="mp-hub-corner-left">
+          <div className="mp-glass-circle is-sm">
+            <Settings className="mp-ico-13" />
+          </div>
+          <div className="mp-glass-circle is-sm">
+            <Search className="mp-ico-13" />
+          </div>
+        </div>
+        <div className="mp-compose-fab">
+          <Pencil className="mp-ico-13" />
+        </div>
+      </div>
     </div>
-  )
-}
-
-function ChevronLeftIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="m15 18-6-6 6-6" />
-    </svg>
-  )
-}
-
-function FilterIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-    </svg>
-  )
-}
-
-function SortIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <line x1="21" y1="4" x2="14" y2="4" />
-      <line x1="10" y1="4" x2="3" y2="4" />
-      <line x1="21" y1="12" x2="12" y2="12" />
-      <line x1="8" y1="12" x2="3" y2="12" />
-      <line x1="21" y1="20" x2="16" y2="20" />
-      <line x1="12" y1="20" x2="3" y2="20" />
-      <line x1="14" y1="2" x2="14" y2="6" />
-      <line x1="8" y1="10" x2="8" y2="14" />
-      <line x1="16" y1="18" x2="16" y2="22" />
-    </svg>
-  )
-}
-
-function GroupIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.91a1 1 0 0 0 0-1.83Z" />
-      <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
-      <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
-    </svg>
-  )
-}
-
-function UserCircleIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <circle cx="12" cy="12" r="10" />
-      <path d="M18 20a6 6 0 0 0-12 0" />
-      <circle cx="12" cy="10" r="4" />
-    </svg>
-  )
-}
-
-function PlusIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M5 12h14" />
-      <path d="M12 5v14" />
-    </svg>
-  )
-}
-
-function SearchIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.3-4.3" />
-    </svg>
-  )
-}
-
-function CaretIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  )
-}
-
-function PinIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ marginLeft: 2 }}>
-      <path d="M12 17v5" />
-      <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z" />
-    </svg>
-  )
-}
-
-function PrIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <circle cx="6" cy="6" r="3" />
-      <path d="M6 9v12" />
-      <circle cx="18" cy="18" r="3" />
-      <path d="M13 6h3a2 2 0 0 1 2 2v7" />
-    </svg>
   )
 }

@@ -272,7 +272,6 @@ export function ImportBotDialog({
       </DialogHeader>
       <NewBotPictureButton
         picture={picture}
-        agent={agentSetup.setup.agent}
         intake={intake}
         submitted
         generate={face}

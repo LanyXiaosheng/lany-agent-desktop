@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- Why: clean-mode search suppression lives inside the existing bots section header composition; extracting it would split one props chain. */
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { WorktreeSidebarDropIndicator } from '@/components/sidebar/worktree-list/drag/WorktreeSidebarDropIndicator'
 import { selectActiveBotGroupRoomId } from '@/lib/bot-group-catalog'
 import { useTranslate } from '@/i18n/use-translate'
@@ -202,6 +202,21 @@ export function SidebarBotsSectionContent({
   const factById = new Map(savedFacts.map((fact) => [botSidebarEntryKey(fact.bot), fact]))
   const facts = entries.flatMap((entry) => factById.get(entry.id) ?? [])
   const customFolders = useBotFolders()
+  const syncedFolders = useAppStoreKey('botSidebarView', (s) => s.folders)
+  useEffect(() => {
+    if (windowScoped || tabScoped) {
+      return
+    }
+    const existing = syncedFolders ?? []
+    if (JSON.stringify(existing) !== JSON.stringify(customFolders)) {
+      useAppStore.getState().setBotSidebarView({
+        folders: customFolders.map((folder) => ({
+          ...folder,
+          entryIds: [...folder.entryIds]
+        }))
+      })
+    }
+  }, [customFolders, syncedFolders, tabScoped, windowScoped])
   const activeFolders = windowScoped || tabScoped ? EMPTY_FOLDERS : customFolders
   const displayItems = buildBotFolderDisplayItems(entries, activeFolders, (entry) => {
     const fact = entry.kind === 'bot' ? factById.get(entry.id) : undefined

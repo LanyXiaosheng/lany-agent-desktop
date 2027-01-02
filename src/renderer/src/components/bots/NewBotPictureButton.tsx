@@ -10,8 +10,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { BotAvatarTile } from './BotAvatar'
 import { LanySigilAvatar } from './LanySigilAvatar'
-import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import type { BotAgent } from '../../../../shared/bot-types'
 import { BotPictureVeil, useIntakeErrorMessage } from './BotPictureIntakeLine'
 import { BOT_PICTURE_DROP_OUTLINE, BotPicturePicker } from './BotPicturePicker'
 import { useBotAvatarIntakeHost, type BotAvatarIntake } from './use-bot-avatar-intake'
@@ -23,7 +21,6 @@ const DIALOG_PADDING_PX = 20
 
 export function NewBotPictureButton({
   picture,
-  agent,
   intake,
   submitted,
   generate,
@@ -34,8 +31,6 @@ export function NewBotPictureButton({
   children
 }: {
   picture: NewBotPicture
-  /** Selected engine agent, shown as the default icon before the owner picks a sigil or image. */
-  agent?: BotAgent | null
   /** The dialog's intake, which places a picture with `picture.placeUpload`. */
   intake: BotAvatarIntake
   submitted: boolean
@@ -107,12 +102,6 @@ export function NewBotPictureButton({
                   outfit={null}
                   fallback=""
                   className="size-16 rounded-[inherit] shadow-[0_0_0_3px_var(--dialog-surface)] transition-[filter] group-hover/picture:brightness-95"
-                />
-              ) : picture.usingDefaultAgentIcon && agent ? (
-                <BotAvatarTile
-                  src={null}
-                  fallback={<AgentIcon agent={agent} size={30} />}
-                  className="size-16 rounded-[inherit] border border-border/80 bg-background shadow-[0_0_0_3px_var(--dialog-surface)] transition-[filter] group-hover/picture:brightness-95"
                 />
               ) : (
                 <LanySigilAvatar

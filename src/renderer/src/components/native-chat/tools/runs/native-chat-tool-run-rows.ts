@@ -3,6 +3,7 @@ import type {
   NativeChatToolCallBlock,
   NativeChatToolResultBlock
 } from '../../../../../../shared/native-chat/native-chat-types'
+import { agentJournalToolCallLifecycle } from '../../../../../../shared/agent-session/journal/agent-journal-tool-call-lifecycle'
 import { pairNativeChatToolResults } from '../../../../../../shared/native-chat/tools/native-chat-tool-pairing'
 import { nativeChatToolLineIdentity } from '../../../../../../shared/native-chat/tools/native-chat-tool-line-identity'
 import { buildEditCards } from '../../../../../../shared/native-chat/tools/native-chat-edit-cards'
@@ -49,21 +50,25 @@ function asideDrawsControl(element: React.JSX.Element): boolean {
 export function buildNativeChatToolRunRows({
   blocks,
   headerBlocks,
+  failuresOnly = false,
   asides,
   previousTodoWrite,
   previousUpdatePlan
 }: {
   blocks: NativeChatBlock[]
   headerBlocks: NativeChatBlock[]
+  failuresOnly?: boolean
   asides?: NativeChatToolRunAsides
   previousTodoWrite?: NativeChatToolCallBlock
   previousUpdatePlan?: NativeChatToolCallBlock
 }): NativeChatToolRunRow[] {
-  const taskLists = buildNativeChatTaskListRows(blocks, {
-    todowrite: previousTodoWrite,
-    update_plan: previousUpdatePlan
-  })
-  const { editCards, consumedResults } = buildEditCards(blocks)
+  const taskLists = failuresOnly
+    ? null
+    : buildNativeChatTaskListRows(blocks, {
+        todowrite: previousTodoWrite,
+        update_plan: previousUpdatePlan
+      })
+  const edits = failuresOnly ? null : buildEditCards(blocks)
   const { resultByCall, pairedResults } = pairNativeChatToolResults(headerBlocks)
   const seen = new Map<string, number>()
   const rows: NativeChatToolRunRow[] = []
@@ -78,8 +83,18 @@ export function buildNativeChatToolRunRows({
     }
   }
   for (const [blockIndex, block] of headerBlocks.entries()) {
-    pushAsides(asides?.before.get(block))
-    const taskList = taskLists.rows.get(block)
+    if (failuresOnly) {
+      const failed =
+        block.type === 'tool-call'
+          ? agentJournalToolCallLifecycle(block) === 'failed' || resultByCall.get(block)?.isError
+          : block.type === 'tool-result' && block.isError
+      if (!failed) {
+        continue
+      }
+    } else {
+      pushAsides(asides?.before.get(block))
+    }
+    const taskList = taskLists?.rows.get(block)
     if (taskList) {
       // Only an update shows its "Full task list" trigger; a first list has no control.
       rows.push({
@@ -90,10 +105,10 @@ export function buildNativeChatToolRunRows({
       })
       continue
     }
-    if (taskLists.consumedResults.has(block)) {
+    if (taskLists?.consumedResults.has(block)) {
       continue
     }
-    const edit = editCards.get(block)
+    const edit = edits?.editCards.get(block)
     if (edit) {
       rows.push({
         kind: 'edit',
@@ -105,7 +120,7 @@ export function buildNativeChatToolRunRows({
       continue
     }
     // A result its call now owns is drawn by that call's line, not as a row of its own.
-    if (consumedResults.has(block) || pairedResults.has(block)) {
+    if (edits?.consumedResults.has(block) || pairedResults.has(block)) {
       continue
     }
     const lineIdentity = nativeChatToolLineIdentity(block, seen)
@@ -118,6 +133,8 @@ export function buildNativeChatToolRunRows({
       lineIdentity
     })
   }
-  pushAsides(asides?.after)
+  if (!failuresOnly) {
+    pushAsides(asides?.after)
+  }
   return rows
 }

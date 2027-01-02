@@ -1,6 +1,8 @@
 import { useContext } from 'react'
 import { hostCopyStatusRowText } from '@/lib/host-copy/host-copy-text'
 import { NativeChatGoalCheckNotice } from './NativeChatGoalCheckNotice'
+import { codexStartupWarning } from './codex-startup-warning'
+import { NativeChatCodexWarning } from './NativeChatCodexWarning'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { BotTidyUpLine } from '@/components/bots/BotTidyUpLine'
 import { BotTurnedOffLine } from '@/components/bots/BotTurnedOffLine'
@@ -72,6 +74,7 @@ function toneClass(tone: NativeChatNoticeTone): string {
 
 export function NativeChatNoticeRow({
   block,
+  warningOccurrences,
   messageId,
   timestamp = null,
   agentName,
@@ -79,6 +82,7 @@ export function NativeChatNoticeRow({
   suppressUsageLimitRow = true
 }: {
   block: NativeChatTextBlock
+  warningOccurrences?: number
   /** The transcript row's message, so a plan's code blocks keep their wrap past the row's mount. */
   messageId?: string
   timestamp?: number | null
@@ -245,6 +249,12 @@ export function NativeChatNoticeRow({
       </Details.NativeChatDetailsDisclosure>
     )
   }
+  const warning = codexStartupWarning(block)
+  if (warning) {
+    return (
+      <NativeChatCodexWarning block={block} warning={warning} occurrences={warningOccurrences} />
+    )
+  }
   // Name Lany Agent and its host as the stop cause; without host context, preserve the original words.
   const { lanyStop } = block
   const { hostLabel, remoteHost, continueAvailable, wslDistro } = lanyStopView
@@ -312,6 +322,7 @@ export function NativeChatNoticeRow({
         failure?.kind === 'usageLimitReached' && lanyStop === undefined ? messageId : undefined
       }
       data-lany-notice-card={Icon && !resolved ? 'true' : undefined}
+      data-lany-notice-tone={resolved ? undefined : (tone ?? undefined)}
       className={cn(
         'space-y-2 text-sm text-chat-foreground',
         Icon && !resolved && 'rounded-md border border-border bg-muted/20 p-3',
@@ -320,7 +331,7 @@ export function NativeChatNoticeRow({
     >
       <div className="flex items-start gap-2">
         {Icon ? <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : null}
-        <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{text}</p>
+        <p className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>
         {continueOffered ? (
           <NativeChatInterruptedContinueButton onContinue={lanyStopView.continueNow} />
         ) : null}

@@ -61,6 +61,8 @@ export type ComputerSnapshotData = {
   focusedElementId: number | null
   // Elements rendered with the `(disabled)` trait; a label can hold the same text. Absent from older hosts.
   disabledElementIndexes?: number[]
+  // Window-local [x, y, width, height] frames keyed by element index when requested via includeElementFrames.
+  elementFrames?: Record<string, [number, number, number, number]>
   // Present only when treeText is the subtree of this element, read with rootElementIndex.
   rootElementIndex?: number
   // Present only when treeText is a diff against the previous snapshot of the same window.

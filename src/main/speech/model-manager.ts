@@ -261,10 +261,10 @@ export class ModelManager extends SpeechModelDownloadTransport {
     error?: string
   ): void {
     const previous = this.modelStates.get(modelId)
-    // Whole-percent state matches the UI and prevents chunk-level IPC/poll churn.
+    // 0.2%-granularity progress prevents large models from looking frozen at 0% on slow links.
     const reportedProgress =
       status === 'downloading' && progress !== undefined
-        ? Math.round(progress * 100) / 100
+        ? Math.round(progress * 500) / 500
         : progress
     if (
       status === 'downloading' &&

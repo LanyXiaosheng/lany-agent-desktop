@@ -28,10 +28,7 @@ import {
 import { agentMessageTranscriptText } from '../../../../../../shared/agent-session/view/messages/agent-message-display-text'
 import { agentMessagePreviewLine } from '../../../../../../shared/agent-session/view/messages/agent-message-preview-line'
 import { agentMessageSessionWorker } from '../../../../../../shared/agent-session/view/messages/agent-message-dispatch'
-import {
-  senderActivityBadge,
-  sessionWorkerActivityBadge
-} from '../../../../../../shared/orchestration/workers/worker-activity-badge'
+import { senderActivityBadge } from '../../../../../../shared/orchestration/workers/worker-activity-badge'
 import { NativeChatAgentMessageSenderNames } from '../agent-senders/NativeChatAgentMessageSenders'
 import { useAgentMessageSenderView } from '../agent-senders/native-chat-agent-message-sender-view'
 import {
@@ -51,6 +48,7 @@ import {
   NATIVE_CHAT_READABLE_SHARE
 } from '../events/native-chat-inline-chip'
 import { NativeChatAgentMessageRow } from './NativeChatAgentMessageRow'
+import { singleWorkerPreview, workerMailBadge } from './worker-mail-preview'
 import { NativeChatFoldedMailCard } from './NativeChatFoldedMailCard'
 import { ItemChip } from '../../bot-items/NativeChatBotItemNoteRow'
 import {
@@ -163,10 +161,12 @@ function SingleAgentMessageCard({
   // Not taken by the agent yet: dimmed, with no time, until its delivered row replaces it in place.
   const waiting = message.queued === true
   const waitingId = agentMessageWaitingQueuedId(message)
+  const status =
+    waiting || isItemMail
+      ? null
+      : singleWorkerPreview(message, preview.line, worker?.state === 'completed', t)
   const badge = worker
-    ? worker.state === 'failed'
-      ? 'failed'
-      : sessionWorkerActivityBadge(worker)
+    ? workerMailBadge(worker)
     : sender?.party.address.startsWith('dispatch:')
       ? senderActivityBadge(view.dot)
       : sender?.relation !== 'worker' && view.dot === 'working'
@@ -188,7 +188,7 @@ function SingleAgentMessageCard({
           />
         )
       }
-      badge={isItemMail || (waiting && badge !== 'failed') ? null : badge}
+      badge={isItemMail || status || (waiting && badge !== 'failed') ? null : badge}
       kind={isItemMail ? null : kindWord(heading, t)}
       lead={
         isItemMail
@@ -259,8 +259,10 @@ function SingleAgentMessageCard({
           </>
         )
       }
-      preview={preview.line}
+      preview={status?.text ?? preview.line}
+      previewTone={status?.tone}
       more={
+        status !== null ||
         (unfoldedForFind && canCopy) ||
         preview.more ||
         merged.length > 0 ||

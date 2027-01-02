@@ -4,14 +4,26 @@ import type { Bot } from '../../../../shared/bot-types'
 import { useBotAvatarLook } from './bot-avatar-image'
 import type { BotOnHost } from '@/lib/bot-hosts'
 import { botFallback } from '../../../../shared/bots/bot-avatar-fallback'
-import type { BotMascotId } from '../../../../shared/bot-avatar'
-import { parseBotAvatar } from '../../../../shared/bot-avatar'
+import {
+  PICKABLE_BOT_MASCOT_IDS,
+  parseBotAvatar,
+  type BotMascotId
+} from '../../../../shared/bot-avatar'
 import type { WorktreeStatus } from '../../../../shared/worktree/row-display/worktree-status-rollup'
 import type { BotOutfitArt, BotPictureSize } from './bot-mascot-look'
 import { BotPictureGeneratingVeil, OutfitArt } from './BotMascotBitmapTile'
 import { useBotPictureGenerating } from './avatar-generation-requests'
 import { LanySigilAvatar } from './LanySigilAvatar'
-import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+
+function defaultBotMascotId(seed: string): BotMascotId {
+  let hash = 0
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0
+  }
+  return (
+    PICKABLE_BOT_MASCOT_IDS[hash % PICKABLE_BOT_MASCOT_IDS.length] ?? PICKABLE_BOT_MASCOT_IDS[0]
+  )
+}
 
 type BotAvatarBot = Pick<Bot, 'id' | 'name' | 'avatar' | 'avatarColor' | 'avatarOutfit'> &
   Partial<Pick<Bot, 'agent'>> &
@@ -45,39 +57,6 @@ function BotMascotAvatar({
       className={cn('size-6 rounded-md', className)}
       style={style}
     />
-  )
-}
-
-function BotVendorAvatar({
-  bot,
-  agent,
-  size,
-  status,
-  className,
-  style
-}: {
-  bot: BotAvatarBot
-  agent: NonNullable<BotAvatarBot['agent']>
-  size?: BotPictureSize
-  status?: WorktreeStatus | null
-  className?: string
-  style?: React.CSSProperties
-}): React.JSX.Element {
-  const iconSize = size === 'large' ? 36 : 16
-  return (
-    <span
-      aria-hidden
-      data-lany-vendor-avatar={agent}
-      data-lany-bot-working={status === 'working' ? 'true' : undefined}
-      style={style}
-      className={cn(
-        'relative inline-flex size-6 shrink-0 items-center justify-center bg-transparent select-none',
-        className
-      )}
-    >
-      <AgentIcon agent={agent} size={iconSize} />
-      {useBotPictureGenerating(bot) ? <BotPictureGeneratingVeil /> : null}
-    </span>
   )
 }
 
@@ -137,13 +116,14 @@ export function BotAvatar({
       />
     )
   }
-  if (!parsed && bot.agent) {
+  if (!parsed) {
     return (
-      <BotVendorAvatar
+      <BotMascotAvatar
         bot={bot}
-        agent={bot.agent}
+        id={defaultBotMascotId(bot.id || bot.name)}
         size={size}
         status={status}
+        showEngineBadge={showEngineBadge}
         className={className}
         style={style}
       />
