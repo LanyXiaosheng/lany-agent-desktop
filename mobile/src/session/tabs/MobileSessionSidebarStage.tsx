@@ -90,13 +90,27 @@ export function MobileSessionSidebarStage({
   )
 
   const aside = open && !docked
+  const clipped = shown && moves
   const inertRef = useRef<HostInstance>(null)
   useEffect(() => {
     const node: unknown = inertRef.current
     if (typeof HTMLElement !== 'undefined' && node instanceof HTMLElement) {
       node.inert = aside
+      // Apply clip-path directly on the real DOM nodes (bypasses RNW StyleSheet allowlist)
+      // so Chromium WebView masks promoted scroll & backdrop-filter layers to the 44px radius.
+      const clip = clipped ? `inset(0px round ${CARD_RADIUS}px)` : ''
+      const applyClip = (el: HTMLElement | null) => {
+        if (!el) {
+          return
+        }
+        el.style.clipPath = clip
+        el.style.setProperty('-webkit-clip-path', clip)
+        el.style.isolation = clipped ? 'isolate' : ''
+      }
+      applyClip(node)
+      applyClip(node.parentElement)
     }
-  }, [aside])
+  }, [aside, clipped])
   // Keyed, so Reduce Motion lifting the panel over the card moves it without remounting the session.
   const panelLayer = shown ? (
     <Animated.View
@@ -182,13 +196,6 @@ const stylesSheet = themedStyleSheet((colors, scheme) => {
       overflow: 'hidden',
       borderRadius: CARD_RADIUS,
       backgroundColor: 'transparent',
-      ...(Platform.OS === 'web'
-        ? ({
-            clipPath: `inset(0 round ${CARD_RADIUS}px)`,
-            WebkitClipPath: `inset(0 round ${CARD_RADIUS}px)`,
-            isolation: 'isolate'
-          } as unknown as ViewStyle)
-        : {}),
       ...webLayer('transform')
     },
     panel: {

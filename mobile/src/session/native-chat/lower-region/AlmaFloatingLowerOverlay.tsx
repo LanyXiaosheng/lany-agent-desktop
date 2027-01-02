@@ -93,7 +93,12 @@ export function AlmaFloatingLowerOverlay({
   const colors = useMobileColors()
   return (
     <>
-      <MobileEdgeFade edge="bottom" size={Math.max(44, bottomPad + 32)} color={colors.chatCanvas} />
+      <MobileEdgeFade
+        edge="bottom"
+        size={Math.max(28, bottomPad + 16)}
+        color={colors.chatCanvas}
+        soft
+      />
       <View
         pointerEvents="box-none"
         style={[style, { bottom: bottomPad }]}

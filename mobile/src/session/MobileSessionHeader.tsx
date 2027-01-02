@@ -244,7 +244,12 @@ export function MobileSessionHeader({
       }}
     >
       {floating ? (
-        <MobileEdgeFade edge="top" size={measuredHeight + 18} color={colors.chatCanvas} />
+        <MobileEdgeFade
+          edge="top"
+          size={Math.max(48, Math.round(measuredHeight * 0.78))}
+          color={colors.chatCanvas}
+          soft
+        />
       ) : null}
       <GestureDetector gesture={swipe.gesture} touchAction="pan-y">
         <View ref={keepsKeyboard} pointerEvents={floating ? 'box-none' : 'auto'}>

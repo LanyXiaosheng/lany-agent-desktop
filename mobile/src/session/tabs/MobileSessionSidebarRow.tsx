@@ -69,8 +69,8 @@ export function SidebarRow({
             })
           ]}
         >
-          {current ? <View style={sidebarRowStyles.currentBar} /> : null}
           {children}
+          {current ? <View style={sidebarRowStyles.currentDot} /> : null}
           {onClose ? (
             <Pressable
               accessibilityRole="button"
@@ -226,17 +226,18 @@ export const sidebarRowStylesSheet = themedStyleSheet((colors, scheme) => {
       paddingVertical: 10
     },
     rowCurrent: {
-      backgroundColor: scheme === 'dark' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.045)'
+      marginHorizontal: 5,
+      marginVertical: 3,
+      paddingLeft: spacing.md - 5,
+      borderRadius: ROW_RADIUS,
+      backgroundColor: scheme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(28, 28, 33, 0.055)'
     },
-    currentBar: {
-      position: 'absolute',
-      left: 0,
-      top: 10,
-      bottom: 10,
-      width: 2.5,
-      borderTopRightRadius: 2,
-      borderBottomRightRadius: 2,
-      backgroundColor: colors.textPrimary
+    currentDot: {
+      width: 6,
+      height: 6,
+      borderRadius: radii.pill,
+      backgroundColor: colors.accentBlue,
+      flexShrink: 0
     },
     paneRow: {
       minHeight: 40,

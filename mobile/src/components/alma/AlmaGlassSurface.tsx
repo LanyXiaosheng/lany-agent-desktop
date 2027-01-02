@@ -36,13 +36,15 @@ export function AlmaGlassSurface({
   const isDark = scheme === 'dark'
 
   if (Platform.OS === 'web') {
+    // Optically matched to Android RenderEffect (intensity 66–72, wash 0.56–0.62) so scrolled text
+    // refracts visibly as soft frosted silhouettes instead of washing out to flat opaque white.
     const webTint = isDark
       ? strong
-        ? 'rgba(24, 27, 35, 0.76)'
-        : 'rgba(24, 27, 35, 0.68)'
+        ? 'rgba(22, 25, 33, 0.64)'
+        : 'rgba(22, 25, 33, 0.56)'
       : strong
-        ? 'rgba(255, 255, 255, 0.78)'
-        : 'rgba(255, 255, 255, 0.72)'
+        ? 'rgba(255, 255, 255, 0.62)'
+        : 'rgba(255, 255, 255, 0.56)'
     const webGlass = isDark
       ? strong
         ? WEB_BLUR_DARK_STRONG
@@ -180,27 +182,27 @@ export function AlmaGlassSurface({
 }
 
 const WEB_BLUR_LIGHT_SOFT = {
-  backdropFilter: 'blur(20px) saturate(1.6)',
-  WebkitBackdropFilter: 'blur(20px) saturate(1.6)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 4px 16px rgba(28, 28, 33, 0.045)'
+  backdropFilter: 'blur(10px) saturate(1.45)',
+  WebkitBackdropFilter: 'blur(10px) saturate(1.45)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 4px 14px rgba(28, 28, 33, 0.045)'
 } as unknown as ViewStyle
 
 const WEB_BLUR_LIGHT_STRONG = {
-  backdropFilter: 'blur(24px) saturate(1.7)',
-  WebkitBackdropFilter: 'blur(24px) saturate(1.7)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 6px 22px rgba(28, 28, 33, 0.055)'
+  backdropFilter: 'blur(12px) saturate(1.55)',
+  WebkitBackdropFilter: 'blur(12px) saturate(1.55)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 20px rgba(28, 28, 33, 0.055)'
 } as unknown as ViewStyle
 
 const WEB_BLUR_DARK_SOFT = {
-  backdropFilter: 'blur(20px) saturate(1.55)',
-  WebkitBackdropFilter: 'blur(20px) saturate(1.55)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.26)'
+  backdropFilter: 'blur(12px) saturate(1.5)',
+  WebkitBackdropFilter: 'blur(12px) saturate(1.5)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.26)'
 } as unknown as ViewStyle
 
 const WEB_BLUR_DARK_STRONG = {
-  backdropFilter: 'blur(24px) saturate(1.65)',
-  WebkitBackdropFilter: 'blur(24px) saturate(1.65)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 22px rgba(0, 0, 0, 0.32)'
+  backdropFilter: 'blur(14px) saturate(1.6)',
+  WebkitBackdropFilter: 'blur(14px) saturate(1.6)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 20px rgba(0, 0, 0, 0.32)'
 } as unknown as ViewStyle
 
 const styles = StyleSheet.create({
