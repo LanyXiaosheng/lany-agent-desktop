@@ -22,9 +22,9 @@ import { homeSideChatBots, useStartHomeBotSideChat } from '../bots/use-start-hom
 import { HomeFeedStartSheet } from '../search/HomeFeedStartSheet'
 import { MobileHomeBotsTab } from '../tabs/MobileHomeBotsTab'
 import { HomeTabPane } from '../tabs/MobileHomeTabBar'
-import { MobileHomeUsageTab } from '../tabs/MobileHomeUsageTab'
 import type { MobileHomeData } from '../use-mobile-home-data'
 import { AlmaComputerSwitcherSheet } from './AlmaComputerSwitcherSheet'
+import { AlmaDesktopHubView } from './AlmaDesktopHubView'
 import { AlmaListsBotStrip } from './AlmaListsBotStrip'
 import { AlmaListsFloatingCorners } from './AlmaListsFloatingCorners'
 import { AlmaListsRecentView } from './AlmaListsRecentView'
@@ -85,6 +85,7 @@ export function AlmaListsHub({
   onBack,
   agentHandlers,
   onOpenBot,
+  onOpenHost,
   onPairDesktop,
   onOpenSettings,
   onOpenAccounts,
@@ -200,6 +201,7 @@ export function AlmaListsHub({
               botRows={scopedBotRows}
               primaryBotKey={primaryBot?.key ?? null}
               onPickBot={onPickBotForChat}
+              onNewBot={onNewBot}
             />
             <View style={styles.subTabs}>
               {(
@@ -240,6 +242,8 @@ export function AlmaListsHub({
               onOpenBot={onOpenBot}
               onSeeAllAgents={() => selectPillar('workspaces')}
               onSeeAllBots={() => setAgentsSubView('all')}
+              onNewBot={onNewBot}
+              onReconnectHost={onReconnectHost}
               onNewWorkspace={onNewWorkspace}
             />
           ) : (
@@ -249,6 +253,7 @@ export function AlmaListsHub({
               active={active && pillar === 'agents' && agentsSubView === 'all'}
               onBarHeightChange={onBotsBarHeightChange}
               onNewBot={onNewBot}
+              onReconnectHost={onReconnectHost}
               onOpenBot={onOpenBot}
               hideHeader
               hideBottomBar
@@ -270,19 +275,21 @@ export function AlmaListsHub({
         </HomeTabPane>
 
         <HomeTabPane visible={pillar === 'desktop'} spinnerActive={active && pillar === 'desktop'}>
-          <MobileHomeUsageTab
+          <AlmaDesktopHubView
             active={active && pillar === 'desktop'}
-            hosts={scopedData.sortedHosts}
-            connectedHosts={scopedData.connectedHosts}
-            hostCatalog={scopedData.sortedHostCatalog}
-            hostCatalogLoaded={scopedData.hostCatalogLoaded}
-            hostCatalogAuthoritative={scopedData.hostCatalogAuthoritative}
-            hostStates={scopedData.hostStates}
-            accountsByHost={scopedData.accountsByHost}
-            stats={scopedData.stats}
+            data={scopedData}
+            allHosts={data.sortedHosts}
+            allHostCatalog={data.sortedHostCatalog}
+            selectedHostId={selectedHostId}
             bottomInset={spacing.xl + 72}
+            onSelectHostWorkspaces={(hostId) => {
+              onSelectHostId(hostId)
+              selectPillar('workspaces')
+            }}
+            onOpenHost={onOpenHost}
             onOpenAccounts={onOpenAccounts}
-            hideHeader
+            onPairDesktop={onPairDesktop}
+            onReconnectHost={onReconnectHost}
           />
         </HomeTabPane>
         <MobileEdgeFade edge="top" size={10} color={surfaceBg} />

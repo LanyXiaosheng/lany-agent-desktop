@@ -1,5 +1,5 @@
 import { Gauge, RefreshCw } from 'lucide-react-native'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Animated as ScrollAnimated, Pressable, Text, View } from 'react-native'
 import Animated, { FadeIn } from 'react-native-reanimated'
 import { ProviderBalanceRows } from '../../accounts/usage/ProviderBalanceRows'
@@ -69,6 +69,7 @@ export function MobileHomeUsageTab(props: {
   bottomInset: number
   onOpenAccounts: (hostId: string) => void
   hideHeader?: boolean
+  header?: ReactNode
 }) {
   const styles = useThemedStyles(mobileHomeUsageStylesSheet)
   const t = useMobileTranslation()
@@ -153,7 +154,8 @@ export function MobileHomeUsageTab(props: {
         ]}
       >
         <View style={styles.content}>
-          {props.stats ? <MobileHomeStats stats={props.stats} first /> : null}
+          {props.header}
+          {props.stats ? <MobileHomeStats stats={props.stats} first={!props.header} /> : null}
           {loading ? (
             <MobileStateView
               loading

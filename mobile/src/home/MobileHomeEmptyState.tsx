@@ -1,6 +1,7 @@
-import { Clipboard, Laptop, ScanQrCode } from 'lucide-react-native'
+import { Clipboard, ScanQrCode } from 'lucide-react-native'
 import { useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
+import { MobileEmptyIllustration } from '../components/feedback/MobileEmptyIllustration'
 import { SheetPrimaryButton } from '../components/sheets/SheetPrimaryButton'
 import { SheetSecondaryButton } from '../components/sheets/SheetSecondaryButton'
 import { TextInputModal } from '../components/sheets/TextInputModal'
@@ -8,7 +9,6 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { MobileHomeAppMoveBanner } from './MobileHomeAppMoveBanner'
-import { MobileHomeTabEmpty } from './tabs/MobileHomeTabEmpty'
 
 /** Feed with nothing paired: what to open on the computer, then Scan code or Paste code above the tabs. */
 export function MobileHomeEmptyState(props: {
@@ -30,15 +30,18 @@ export function MobileHomeEmptyState(props: {
       {/* Scrolls because a phone in landscape is shorter than the message and the buttons together. */}
       <ScrollView contentContainerStyle={[styles.content, wide]}>
         <MobileHomeAppMoveBanner />
-        <MobileHomeTabEmpty
-          centred
-          icon={Laptop}
-          title={t('home.emptyState.connectComputer', 'Connect your computer')}
-          message={t(
-            'home.emptyState.openSettingsMobile',
-            'Open Lany Agent on your computer, then Settings → Mobile.'
-          )}
-        />
+        <View style={styles.hero}>
+          <MobileEmptyIllustration kind="pair" size={132} />
+          <Text style={styles.title}>
+            {t('home.emptyState.connectComputer', 'Connect your computer')}
+          </Text>
+          <Text style={styles.message}>
+            {t(
+              'home.emptyState.openSettingsMobile',
+              'Open Lany Agent on your computer, then Settings → Mobile.'
+            )}
+          </Text>
+        </View>
       </ScrollView>
       <View style={[styles.foot, wide]}>
         <SheetPrimaryButton
@@ -73,7 +76,30 @@ export function MobileHomeEmptyState(props: {
   )
 }
 
-const stylesSheet = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   content: { flexGrow: 1, paddingHorizontal: spacing.lg },
+  hero: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.xl,
+    gap: 12
+  },
+  title: {
+    marginTop: 6,
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: '700',
+    letterSpacing: -0.35,
+    color: colors.textPrimary,
+    textAlign: 'center'
+  },
+  message: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    maxWidth: 280
+  },
   foot: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg }
 }))

@@ -135,7 +135,15 @@ export function AlmaPersonalBotChat({
     return <AlmaPersonalWakingState />
   }
   if (!primaryBot) {
-    return <AlmaPersonalNoBotsState onNewBot={onNewBot} onOpenLists={onOpenLists} />
+    const offlineHost = data.sortedHosts.find((host) => data.hostStates[host.id] !== 'connected')
+    return (
+      <AlmaPersonalNoBotsState
+        offlineHostName={offlineHost?.name ?? null}
+        onNewBot={onNewBot}
+        onReconnectHost={offlineHost ? () => onReconnectHost(offlineHost.id) : undefined}
+        onOpenLists={onOpenLists}
+      />
+    )
   }
   if (!sessionId) {
     return (

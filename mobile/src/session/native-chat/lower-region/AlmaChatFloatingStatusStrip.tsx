@@ -1,9 +1,10 @@
-import { ChevronRight, Hexagon } from 'lucide-react-native'
+import { ChevronRight } from 'lucide-react-native'
 import { useContext, useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import type { WorkerDockEntry } from '../../../../../src/shared/orchestration/dock/worker-dock'
 import type { NativeChatLiveTurnIndicator } from '../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-status'
 import { AlmaGlassSurface } from '../../../components/alma/AlmaGlassSurface'
+import { AlmaWorkspaceNodeIcon } from '../../../components/icons/MobileAlmaIcons'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../../platform/haptics/haptics'
 import { feedback, radii, spacing } from '../../../theme/mobile-theme'
@@ -88,7 +89,11 @@ export function AlmaChatFloatingStatusStrip({
       {activityLine ? (
         <AlmaGlassSurface borderRadius={22} intensity={32} style={styles.pillSurface}>
           <View style={styles.pillRow}>
-            <Hexagon size={15} color={colors.textSecondary} strokeWidth={1.9} />
+            <AlmaWorkspaceNodeIcon
+              size={16}
+              color={colors.textSecondary}
+              accent={colors.accentBlue}
+            />
             <Text style={styles.pillPrimary} numberOfLines={1}>
               {activityLine}
             </Text>
@@ -150,7 +155,11 @@ export function AlmaChatFloatingStatusStrip({
             }}
             style={({ pressed }) => [styles.pillRow, pressed && styles.pressed]}
           >
-            <Hexagon size={14.5} color={colors.textSecondary} strokeWidth={1.9} />
+            <AlmaWorkspaceNodeIcon
+              size={16}
+              color={colors.textSecondary}
+              accent={colors.accentBlue}
+            />
             <Text style={styles.pillPrimary} numberOfLines={1}>
               {workspaceInfo.workspaceName}
             </Text>

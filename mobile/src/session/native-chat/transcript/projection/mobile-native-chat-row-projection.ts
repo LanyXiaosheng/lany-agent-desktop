@@ -4,6 +4,7 @@ import type {
   NativeChatMessage
 } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { sameMobileNativeChatTurnSummary } from '../turn-state/mobile-native-chat-turn-summary'
+import { getFoldedNoticeRepeatCount } from '../notices/mobile-native-chat-notice-fold'
 import type { MobileNativeChatRowContentProps } from './MobileNativeChatRowItemSource'
 
 type Fields = Readonly<Record<string, unknown>>
@@ -36,6 +37,9 @@ function sameBlock(a: NativeChatBlock, b: NativeChatBlock): boolean {
   )
 }
 function sameMessage(a: NativeChatMessage, b: NativeChatMessage): boolean {
+  if (getFoldedNoticeRepeatCount(a) !== getFoldedNoticeRepeatCount(b)) {
+    return false
+  }
   return (
     a === b ||
     sameFields(a, b, (key, x, y) =>

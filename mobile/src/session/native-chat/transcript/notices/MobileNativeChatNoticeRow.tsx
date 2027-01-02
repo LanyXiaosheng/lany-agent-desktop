@@ -70,7 +70,8 @@ export function MobileNativeChatNoticeRow({
   fontScale,
   onLongPress,
   cardId,
-  timestamp
+  timestamp,
+  repeatCount = 1
 }: {
   blocks: readonly NativeChatBlock[]
   fontScale: number
@@ -78,6 +79,7 @@ export function MobileNativeChatNoticeRow({
   /** The row's message id, for a bot card's fold and answer. */
   cardId?: string
   timestamp?: number | null
+  repeatCount?: number
 }): React.JSX.Element | null {
   const colors = useMobileColors()
   const styles = useThemedStyles(mobileNativeChatNoticeStylesSheet)
@@ -381,6 +383,7 @@ export function MobileNativeChatNoticeRow({
           muted={muted}
           signedIn={signedIn}
           shownText={shownText}
+          repeatCount={repeatCount}
           expanded={expanded}
           fontScale={fontScale}
           hasExtraDetails={Boolean(detail || payload)}

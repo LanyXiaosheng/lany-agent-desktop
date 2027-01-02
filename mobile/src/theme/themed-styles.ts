@@ -1,24 +1,34 @@
 import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native'
-import { paletteForScheme, radii, type MobileColorScheme, type MobilePalette } from './mobile-theme'
-import { useMobileColorScheme } from './use-mobile-color-scheme'
+import {
+  getMobileThemeStyle,
+  paletteForScheme,
+  radii,
+  type MobileColorScheme,
+  type MobilePalette,
+  type MobileThemeStyle
+} from './mobile-theme'
+import { useMobileColorScheme, useMobileThemeStyleValue } from './use-mobile-color-scheme'
 
 // RN 0.88's generated types dropped StyleSheet.NamedStyles; this mapped constraint keeps literal inference.
 type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle }
 
 // A per-scheme style factory. Render code resolves it with useThemedStyles() so React Compiler
 // tracks the scheme; anything holding a scheme already can call resolve().
-export type ThemedStyles<T> = { readonly resolve: (scheme: MobileColorScheme) => T }
+export type ThemedStyles<T> = {
+  readonly resolve: (scheme: MobileColorScheme, style?: MobileThemeStyle) => T
+}
 
 export function themedStyles<T>(
   create: (colors: MobilePalette, scheme: MobileColorScheme) => T
 ): ThemedStyles<T> {
-  const built = new Map<MobileColorScheme, T>()
+  const built = new Map<string, T>()
   return {
-    resolve: (scheme) => {
-      let styles = built.get(scheme)
+    resolve: (scheme, style = getMobileThemeStyle()) => {
+      const key = `${scheme}:${style}`
+      let styles = built.get(key)
       if (styles === undefined) {
-        styles = create(paletteForScheme(scheme), scheme)
-        built.set(scheme, styles)
+        styles = create(paletteForScheme(scheme, style), scheme)
+        built.set(key, styles)
       }
       return styles
     }
@@ -26,7 +36,9 @@ export function themedStyles<T>(
 }
 
 export function useThemedStyles<T>(sheet: ThemedStyles<T>): T {
-  return sheet.resolve(useMobileColorScheme())
+  const scheme = useMobileColorScheme()
+  const style = useMobileThemeStyleValue()
+  return sheet.resolve(scheme, style)
 }
 
 const CORNER_RADIUS_KEYS = [

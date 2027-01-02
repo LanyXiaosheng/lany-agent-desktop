@@ -1,7 +1,8 @@
-import { Activity, CalendarClock, ChevronRight, Plus } from 'lucide-react-native'
+import { Activity, ChevronRight, Plus } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AlmaGlassSurface } from '../../components/alma/AlmaGlassSurface'
+import { MobileEmptyIllustration } from '../../components/feedback/MobileEmptyIllustration'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
 import { feedback, radii, spacing } from '../../theme/mobile-theme'
@@ -159,9 +160,7 @@ export function AlmaRoutinesEmptyCard({
   const t = useMobileTranslation()
   return (
     <View style={styles.emptyCard}>
-      <View style={styles.emptyIconTile}>
-        <CalendarClock size={22} color={colors.textMuted} strokeWidth={1.55} />
-      </View>
+      <MobileEmptyIllustration kind="routines" size={104} />
       <Text style={styles.emptyTitle} numberOfLines={1}>
         {title}
       </Text>

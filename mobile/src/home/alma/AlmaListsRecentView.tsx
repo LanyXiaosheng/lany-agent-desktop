@@ -17,6 +17,7 @@ import {
   formatRelativeTimeZh,
   type RecentThreadItem
 } from './alma-lists-recent-model'
+import { AlmaBotsEmptyCard } from './AlmaBotsEmptyCard'
 import type { AlmaBotRow } from './use-alma-primary-bot'
 
 type Props = {
@@ -27,6 +28,8 @@ type Props = {
   onOpenBot: (row: HomeBotRow, paneKey?: string) => void
   onSeeAllAgents: () => void
   onSeeAllBots: () => void
+  onNewBot?: () => void
+  onReconnectHost?: (hostId: string) => void
   onNewWorkspace?: () => void
 }
 
@@ -39,7 +42,10 @@ export function AlmaListsRecentView({
   agentHandlers,
   onPickBotForChat,
   onOpenBot,
-  onSeeAllBots
+  onSeeAllAgents,
+  onSeeAllBots,
+  onNewBot,
+  onReconnectHost
 }: Props) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
@@ -164,6 +170,24 @@ export function AlmaListsRecentView({
         />
       }
     >
+      {attentionItems.length === 0 && recentItems.length === 0 && query.trim().length === 0
+        ? (() => {
+            const offlineHost = data.sortedHosts.find(
+              (host) => data.hostStates[host.id] !== 'connected'
+            )
+            return (
+              <AlmaBotsEmptyCard
+                offlineHostName={offlineHost?.name ?? null}
+                onNewBot={onNewBot}
+                onReconnectHost={
+                  offlineHost && onReconnectHost ? () => onReconnectHost(offlineHost.id) : undefined
+                }
+                onBrowseWorkspaces={onSeeAllAgents}
+              />
+            )
+          })()
+        : null}
+
       {attentionItems.length > 0 ? (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('alma.lists.needsAttention', '需要处理')}</Text>

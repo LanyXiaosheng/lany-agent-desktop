@@ -66,6 +66,21 @@ export const mobileNativeChatNoticeStylesSheet = themedStyleSheet((colors) => ({
     fontWeight: '500',
     color: colors.textPrimary
   },
+  compactCountBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: radii.pill,
+    backgroundColor: colors.bgBase,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
+    flexShrink: 0
+  },
+  compactCountText: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums']
+  },
   compactChevronWrap: {
     flexDirection: 'row',
     alignItems: 'center',

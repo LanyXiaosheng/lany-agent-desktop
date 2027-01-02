@@ -30,6 +30,7 @@ export function MobileNativeChatCompactNotice({
   muted,
   signedIn,
   shownText,
+  repeatCount = 1,
   expanded,
   fontScale,
   hasExtraDetails,
@@ -42,6 +43,7 @@ export function MobileNativeChatCompactNotice({
   muted: boolean
   signedIn: boolean
   shownText: string
+  repeatCount?: number
   expanded: boolean
   fontScale: number
   hasExtraDetails: boolean
@@ -87,6 +89,13 @@ export function MobileNativeChatCompactNotice({
         >
           {summary.headline}
         </Text>
+        {repeatCount > 1 ? (
+          <View style={styles.compactCountBadge}>
+            <Text style={[styles.compactCountText, { color: muted ? colors.textMuted : accent }]}>
+              {`×${repeatCount}`}
+            </Text>
+          </View>
+        ) : null}
         {canExpand ? (
           <View style={styles.compactChevronWrap}>
             <Text style={styles.compactToggleLabel}>{toggleLabel}</Text>

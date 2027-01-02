@@ -203,21 +203,20 @@ export function SidebarBotsSectionContent({
   const facts = entries.flatMap((entry) => factById.get(entry.id) ?? [])
   const customFolders = useBotFolders()
   const syncedFolders = useAppStoreKey('botSidebarView', (s) => s.folders)
-  const setBotSidebarView = useAppStore((s) => s.setBotSidebarView)
   useEffect(() => {
     if (windowScoped || tabScoped) {
       return
     }
     const existing = syncedFolders ?? []
     if (JSON.stringify(existing) !== JSON.stringify(customFolders)) {
-      setBotSidebarView({
+      useAppStore.getState().setBotSidebarView({
         folders: customFolders.map((folder) => ({
           ...folder,
           entryIds: [...folder.entryIds]
         }))
       })
     }
-  }, [customFolders, setBotSidebarView, syncedFolders, tabScoped, windowScoped])
+  }, [customFolders, syncedFolders, tabScoped, windowScoped])
   const activeFolders = windowScoped || tabScoped ? EMPTY_FOLDERS : customFolders
   const displayItems = buildBotFolderDisplayItems(entries, activeFolders, (entry) => {
     const fact = entry.kind === 'bot' ? factById.get(entry.id) : undefined

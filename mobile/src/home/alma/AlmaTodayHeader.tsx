@@ -1,10 +1,9 @@
-import { Inbox } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { MobileEmptyIllustration } from '../../components/feedback/MobileEmptyIllustration'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../platform/haptics/haptics'
 import { feedback, radii, spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { almaTodayHeadingForBucket, type AlmaTodayBucket } from './alma-today-buckets'
 
 const BUCKETS: readonly { id: AlmaTodayBucket; key: string; fallback: string }[] = [
@@ -153,13 +152,10 @@ export function AlmaTodayEmptyCard({
   unreadOnly: boolean
 }) {
   const styles = useThemedStyles(stylesSheet)
-  const colors = useMobileColors()
   const t = useMobileTranslation()
   return (
     <View style={styles.emptyCard}>
-      <View style={styles.emptyIconTile}>
-        <Inbox size={22} color={colors.textMuted} strokeWidth={1.55} />
-      </View>
+      <MobileEmptyIllustration kind="today" size={104} />
       <Text style={styles.emptyTitle}>
         {unreadOnly
           ? t('alma.today.noUnread', '暂无未读动态')

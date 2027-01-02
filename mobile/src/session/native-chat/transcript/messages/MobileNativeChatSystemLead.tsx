@@ -3,6 +3,7 @@ import { useAlmaPersonalImMode } from '../../alma-personal-im-context'
 import { CODEX_BROWSER_COMPLETION_PRESENTATION } from '../../../../../../src/shared/agent-session/journal/codex-browser-completion'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../src/shared/native-chat/transcript/notices/native-chat-pull-request-event'
 import { MobileNativeChatNoticeRow } from '../notices/MobileNativeChatNoticeRow'
+import { getFoldedNoticeRepeatCount } from '../notices/mobile-native-chat-notice-fold'
 import { MobileNativeChatPullRequestEventLine } from './MobileNativeChatPullRequestEventLine'
 import { MobileNativeChatBrowserCompletionRow } from './MobileNativeChatBrowserCompletionRow'
 
@@ -55,6 +56,7 @@ export function MobileNativeChatSystemLead({
       onLongPress={onLongPress}
       cardId={message.id}
       timestamp={message.timestamp}
+      repeatCount={getFoldedNoticeRepeatCount(message)}
     />
   )
 }

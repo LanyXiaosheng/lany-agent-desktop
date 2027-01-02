@@ -2,7 +2,7 @@
   "expo": {
     "name": "Lany Agent",
     "slug": "lany-mobile",
-    "version": "0.0.99",
+    "version": "0.0.100",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -92,7 +92,7 @@
         "android.permission.USE_FINGERPRINT"
       ],
       "package": "com.lany.mobile",
-      "versionCode": 63,
+      "versionCode": 64,
       "googleServicesFile": "./google-services.json"
     },
     "plugins": [

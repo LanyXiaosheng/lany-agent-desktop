@@ -4,6 +4,7 @@ import type { NativeChatMessage } from '../../../../../../src/shared/native-chat
 import { withoutPullRequestEventMessages } from '../../../../../../src/shared/native-chat/transcript/notices/native-chat-pull-request-event'
 import { projectMobileNativeChatMessages } from './mobile-native-chat-projection'
 import { foldAutomationRunCards } from '../../../../../../src/shared/native-chat/transcript/native-chat-transcript-projection'
+import { foldConsecutiveChatNotices } from '../notices/mobile-native-chat-notice-fold'
 
 /** The rows the chat draws. CI result lines leave after projection, so a setting flip rebuilds nothing. */
 export function useMobileNativeChatProjection(
@@ -14,7 +15,10 @@ export function useMobileNativeChatProjection(
 ): NativeChatMessage[] {
   const projected = useProjectedRows(messages, agent, scope)
   // Across the whole chat: a wait's rows and a run's twin card sit in different fold units.
-  const rows = useMemo(() => foldAutomationRunCards(projected), [projected])
+  const rows = useMemo(
+    () => foldConsecutiveChatNotices(foldAutomationRunCards(projected)),
+    [projected]
+  )
   return useMemo(
     () => (showsCiResultLines ? rows : withoutPullRequestEventMessages(rows)),
     [rows, showsCiResultLines]

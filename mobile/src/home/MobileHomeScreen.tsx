@@ -259,8 +259,10 @@ export function MobileHomeScreen() {
 
   const { bots, allClients } = data
   const canCreateBot = useMemo(
-    () => homeNewBotComputers(bots, t).some((computer) => computer.refusal === undefined),
-    [bots, t]
+    () =>
+      homeNewBotComputers(bots, t).some((computer) => computer.refusal === undefined) ||
+      data.sortedHosts.length > 0,
+    [bots, data.sortedHosts.length, t]
   )
   const openNewBot = useCallback(() => setNewBotOpen(true), [])
   const clientOf = useCallback(

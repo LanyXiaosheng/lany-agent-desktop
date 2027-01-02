@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useSyncExternalStore } from 'react'
 import { AppState, Appearance } from 'react-native'
 import { applyMobileColorScheme } from './mobile-theme'
+import { startMobileThemeStyle } from './mobile-theme-style'
 
 // Same choices as desktop's theme setting; System follows the phone.
 export type MobileAppearancePreference = 'system' | 'light' | 'dark'
@@ -42,6 +43,7 @@ export function startMobileAppearance(prefetchedStored?: Promise<string | null>)
     return started
   }
   applyAppearance()
+  void startMobileThemeStyle()
   Appearance.addChangeListener(applyAppearance)
   AppState.addEventListener('change', (state) => {
     if (state === 'active') {

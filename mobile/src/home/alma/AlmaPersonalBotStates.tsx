@@ -27,10 +27,14 @@ export function AlmaPersonalWakingState() {
 }
 
 export function AlmaPersonalNoBotsState({
+  offlineHostName,
   onNewBot,
+  onReconnectHost,
   onOpenLists
 }: {
+  offlineHostName?: string | null
   onNewBot?: () => void
+  onReconnectHost?: () => void
   onOpenLists: () => void
 }) {
   const styles = useThemedStyles(stylesSheet)
@@ -43,10 +47,16 @@ export function AlmaPersonalNoBotsState({
       </View>
       <Text style={styles.stateTitle}>{t('alma.personal.emptyTitle', '开启你的个人智能助手')}</Text>
       <Text style={styles.stateSubtitle}>
-        {t(
-          'alma.personal.emptySubtitle',
-          '创建一个专属 Bot，随时在这里对话、委派任务和查看今日进展。'
-        )}
+        {offlineHostName
+          ? t(
+              'alma.personal.emptyOfflineSubtitle',
+              '{{host}} 当前未连接。重连后可同步已有智能体，或创建一个专属智能体开始对话。',
+              { host: offlineHostName }
+            )
+          : t(
+              'alma.personal.emptySubtitle',
+              '创建一个专属 Bot，随时在这里对话、委派任务和查看今日进展。'
+            )}
       </Text>
       <View style={styles.actionRow}>
         {onNewBot ? (
@@ -60,6 +70,28 @@ export function AlmaPersonalNoBotsState({
           >
             <Plus size={16} color={colors.onAccent} strokeWidth={2.2} />
             <Text style={styles.primaryBtnText}>{t('bots.section.newBot', '新建智能体')}</Text>
+          </Pressable>
+        ) : null}
+        {offlineHostName && onReconnectHost ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              triggerSelection()
+              onReconnectHost()
+            }}
+            style={({ pressed }) => [
+              onNewBot ? styles.secondaryBtn : styles.primaryBtn,
+              pressed && styles.pressed
+            ]}
+          >
+            <RefreshCw
+              size={15}
+              color={onNewBot ? colors.textPrimary : colors.onAccent}
+              strokeWidth={2}
+            />
+            <Text style={onNewBot ? styles.secondaryBtnText : styles.primaryBtnText}>
+              {t('common.reconnect', '重新连接')}
+            </Text>
           </Pressable>
         ) : null}
         <Pressable
