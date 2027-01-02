@@ -1,4 +1,4 @@
-import { type ClipboardImageDimensions } from '../../../../src/shared/clipboard/clipboard-image'
+import type { ClipboardImageDimensions } from '../../../../src/shared/clipboard/clipboard-image'
 import type { LongImageTile } from '../../../../src/shared/clipboard/long-image-tiles'
 import type {
   PickedMobileFile,
