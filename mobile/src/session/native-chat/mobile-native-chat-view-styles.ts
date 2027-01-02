@@ -29,6 +29,11 @@ export const stylesSheet = themedStyleSheet((colors) => ({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xs
   },
+  inputLockStatusHidden: {
+    height: 0,
+    opacity: 0,
+    overflow: 'hidden'
+  },
   inputLockStatus: {
     flexShrink: 1,
     color: colors.textSecondary,

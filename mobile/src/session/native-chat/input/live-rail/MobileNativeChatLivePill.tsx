@@ -59,7 +59,7 @@ export function MobileNativeChatLivePill({
       style={[styles.pill, pill.lone ? styles.lone : styles.capped, toneStyle]}
       testID={`live-pill-${pill.kind}`}
     >
-      <ArrivalFade animate={animate}>
+      <ArrivalFade animate={animate} style={pill.lone ? styles.fadeFill : undefined}>
         <View style={styles.inner}>
           <Pressable
             accessibilityRole="button"
@@ -75,17 +75,23 @@ export function MobileNativeChatLivePill({
               <Text
                 style={[
                   styles.words,
+                  !detail && styles.wordsShrink,
                   chatRowType(fontScale),
                   pill.kind === 'needs-you' && styles.amberWords,
                   pill.kind === 'failed' && styles.redWords
                 ]}
                 numberOfLines={1}
+                ellipsizeMode="tail"
               >
                 {words}
               </Text>
             ) : null}
             {detail ? (
-              <Text style={[styles.detail, chatMetaType(fontScale)]} numberOfLines={1}>
+              <Text
+                style={[styles.detail, chatMetaType(fontScale)]}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
                 {detail}
               </Text>
             ) : null}
@@ -150,7 +156,7 @@ function Glyph({ pill, color }: { pill: LiveRailPill; color: string }): ReactNod
   )
 }
 
-const PILL_HEIGHT = 40
+const PILL_HEIGHT = 38
 const CAPPED_WIDTH = 240
 const FACE = 22
 
@@ -167,8 +173,9 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   // In a row that scrolls, a long name cuts off inside its pill instead of widening it.
   capped: { maxWidth: CAPPED_WIDTH },
-  // Alone, it takes the row's width, whatever its words: a zero basis keeps them from widening the row.
-  lone: { flexGrow: 1, flexBasis: 0 },
+  // Alone, it fills the bounded row width and clips long text cleanly with an ellipsis.
+  lone: { flex: 1, width: '100%', maxWidth: '100%', flexShrink: 1 },
+  fadeFill: { width: '100%' },
   amber: {
     backgroundColor: `${colors.statusAmber}22`,
     borderColor: `${colors.statusAmber}66`
@@ -177,7 +184,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     backgroundColor: `${colors.statusRed}1f`,
     borderColor: `${colors.statusRed}66`
   },
-  inner: { flexDirection: 'row', alignItems: 'stretch', minHeight: PILL_HEIGHT },
+  inner: { flexDirection: 'row', alignItems: 'stretch', minHeight: PILL_HEIGHT, width: '100%' },
   body: {
     flex: 1,
     minWidth: 0,
@@ -188,7 +195,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
     paddingRight: 14
   },
   pressed: { opacity: feedback.pressedOpacity },
-  words: { flexShrink: 1, minWidth: 0, color: colors.textPrimary, fontWeight: '500' },
+  words: { flexShrink: 0, color: colors.textPrimary, fontWeight: '500' },
+  wordsShrink: { flexShrink: 1, minWidth: 0 },
   amberWords: { color: colors.statusAmberText },
   redWords: { color: colors.statusRed },
   detail: { flex: 1, minWidth: 0, color: colors.textMuted },

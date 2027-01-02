@@ -25,9 +25,13 @@ export function MobileNativeChatInputLockStatus({
       ? hostOutage
       : null
   const text = lockReason === 'waiting' ? waitingText : (outage?.text ?? null)
-  // Why always mounted: the polite live region must exist before its text changes.
+  // Why always mounted: the polite live region must exist before its text changes,
+  // while collapsing to 0dp when empty so Android does not reserve a ghost text line gap.
   return (
-    <View style={text ? styles.inputLockStatusRow : undefined}>
+    <View
+      pointerEvents={text ? 'auto' : 'none'}
+      style={text ? styles.inputLockStatusRow : styles.inputLockStatusHidden}
+    >
       {text && outage?.holdsSends ? <CloudOff size={15} color={colors.textMuted} /> : null}
       <Text style={text ? styles.inputLockStatus : undefined} accessibilityLiveRegion="polite">
         {text}

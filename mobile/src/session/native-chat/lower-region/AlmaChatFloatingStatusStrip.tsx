@@ -190,7 +190,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   stack: {
     paddingHorizontal: spacing.lg,
     gap: 6,
-    marginBottom: 2
+    marginBottom: 0
   },
   pillSurface: {
     width: '100%'

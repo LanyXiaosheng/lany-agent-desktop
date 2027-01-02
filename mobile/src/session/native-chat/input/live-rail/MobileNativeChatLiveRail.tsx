@@ -1,5 +1,5 @@
 import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { ScrollView, StyleSheet } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import type { AgentChildRowModel } from '../../../../../../src/shared/agent-status/presentation/agent-child-row-model'
 import {
   backgroundTaskRowStopId,
@@ -154,37 +154,45 @@ function Rail({
     }
   }, [open, empty, setOpen])
   const planStep = taskList ? currentStep(taskList) : null
-  const rail = pills.length ? (
-    // Scrolls sideways when the pills outgrow the row; a page's tab swipe yields to a row that scrolls.
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.rail}
-      contentContainerStyle={styles.railContent}
-      testID="live-rail"
-    >
-      {pills.map((pill) => {
-        const words = liveRailPillWords(t, pill, { planStep, tasks })
-        const time = pillTime(pill, now, hostNow, taskList)
-        return (
-          <MobileNativeChatLivePill
-            key={pill.kind}
-            pill={pill}
-            words={words}
-            detail={pill.lone ? loneDetail(t, pill, hostNow) : null}
-            time={time}
-            stop={loneStop(t, pill, stops)}
-            accessibilityLabel={[liveRailPillLabel(t, pill, { planStep, tasks }), time]
-              .filter(Boolean)
-              .join(', ')}
-            fontScale={fontScale}
-            animate={animate}
-            onOpen={() => setOpen(true)}
-          />
-        )
-      })}
-    </ScrollView>
-  ) : null
+  const renderPill = (pill: LiveRailPill) => {
+    const words = liveRailPillWords(t, pill, { planStep, tasks })
+    const time = pillTime(pill, now, hostNow, taskList)
+    return (
+      <MobileNativeChatLivePill
+        key={pill.kind}
+        pill={pill}
+        words={words}
+        detail={pill.lone ? loneDetail(t, pill, hostNow) : null}
+        time={time}
+        stop={loneStop(t, pill, stops)}
+        accessibilityLabel={[liveRailPillLabel(t, pill, { planStep, tasks }), time]
+          .filter(Boolean)
+          .join(', ')}
+        fontScale={fontScale}
+        animate={animate}
+        onOpen={() => setOpen(true)}
+      />
+    )
+  }
+  const rail =
+    pills.length === 1 ? (
+      // A lone pill stays inside a bounded View (never an unbounded horizontal ScrollView) so long
+      // error/worker text truncates with an ellipsis instead of bleeding past the screen's right edge.
+      <View style={styles.loneRail} testID="live-rail">
+        {renderPill(pills[0]!)}
+      </View>
+    ) : pills.length > 1 ? (
+      // Scrolls sideways when multiple pills outgrow the row; a page's tab swipe yields to a row that scrolls.
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.rail}
+        contentContainerStyle={styles.railContent}
+        testID="live-rail"
+      >
+        {pills.map(renderPill)}
+      </ScrollView>
+    ) : null
   return (
     <>
       <Presence>{rail}</Presence>
@@ -294,13 +302,21 @@ function loneStop(t: Translate, pill: LiveRailPill, stops: TaskStops | null): Li
 }
 
 const styles = StyleSheet.create({
-  // Edge to edge, so pills scroll out under the screen's edge; with the composer's 6 pt inset, 8 pt above it.
+  // Uniform 6 pt gap matching AlmaChatFloatingStatusStrip and COMPOSER_INSET_TOP.
+  loneRail: {
+    width: '100%',
+    flexDirection: 'row',
+    paddingHorizontal: spacing.lg,
+    marginTop: 6,
+    marginBottom: 0
+  },
+  // Edge to edge when scrolling multiple pills.
   rail: {
     flexGrow: 0,
-    marginTop: spacing.xs,
-    marginBottom: 2
+    marginTop: 6,
+    marginBottom: 0
   },
-  // Starts and ends on the composer's 16 pt edges; a lone pill grows to fill the row.
+  // Starts and ends on the composer's 16 pt edges.
   railContent: {
     flexGrow: 1,
     flexDirection: 'row',
