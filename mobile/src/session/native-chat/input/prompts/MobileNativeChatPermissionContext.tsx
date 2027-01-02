@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { AlertTriangle } from 'lucide-react-native'
 import { approvalDetailPreview } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-detail-preview'
 import { readShellApprovalDetail } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-shell-detail'
@@ -8,7 +8,7 @@ import {
   isUrlApprovalSubject
 } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
-import { pressedStyle, radii, spacing, type } from '../../../../theme/mobile-theme'
+import { pressedStyle, spacing, type } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useLargeSystemText } from '../../../../theme/use-large-system-text'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
@@ -58,7 +58,7 @@ export function MobileNativeChatPermissionContext({
         <Text style={styles.description}>{permission.description}</Text>
       ) : null}
       {isPlanApprovalSubject(permission.subject) ? (
-        <View>
+        <View style={styles.planBox}>
           <MobileNativeChatMarkdown content={permission.subject.text} />
           {permission.subject.filePath ? (
             <Text style={styles.planFile}>
@@ -220,11 +220,21 @@ const stylesSheet = themedStyleSheet((colors) => ({
   content: { gap: spacing.sm },
   description: { ...type.rowSubtitle, color: colors.answerCardTextSecondary },
   lineLabel: { color: colors.textPrimary, fontWeight: '600' },
+  planBox: {
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    borderRadius: 16,
+    backgroundColor: colors.bgRaised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
+  },
   codeBox: {
     paddingVertical: 10,
     paddingHorizontal: spacing.md,
-    borderRadius: radii.control,
-    backgroundColor: colors.answerCardInset
+    borderRadius: 14,
+    backgroundColor: colors.bgRaised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
   },
   codeBoxWithDisclosure: { paddingBottom: 0 },
   code: { ...type.codeDense, color: colors.textPrimary },

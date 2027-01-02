@@ -266,7 +266,7 @@ export function AlmaPersonalHome({
           style={styles.floatingHeader}
           onLayout={(event) => onHeaderLayout(event.nativeEvent.layout.height)}
         >
-          <MobileEdgeFade edge="top" size={headerHeight + 14} color={headerFeatherColor} />
+          <MobileEdgeFade edge="top" size={headerHeight + 28} color={headerFeatherColor} />
           <View style={styles.topRow} pointerEvents="box-none">
             <View style={styles.sideSlotLeft} pointerEvents="box-none">
               <AlmaGlassCircleButton

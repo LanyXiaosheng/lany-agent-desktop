@@ -1,14 +1,11 @@
 import { useRef, useState } from 'react'
-import { Text, TextInput, View, type TextInputInstance } from 'react-native'
+import { StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native'
 import { ComposerSendButton } from '../../../../components/composer-input/ComposerSendButton'
-import {
-  COMPOSER_LINE_HEIGHT,
-  COMPOSER_TEXT_SIZE
-} from '../../../../components/composer-input/composer-input-styles'
+import { COMPOSER_LINE_HEIGHT } from '../../../../components/composer-input/composer-input-styles'
 import { useTextInputContentHeight } from '../../../../platform/text-input/text-input-content-height'
 import { fitTextInputHeight } from '../../../../platform/text-input/text-input-fit-height'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
-import { radii, spacing, type } from '../../../../theme/mobile-theme'
+import { spacing, type } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { APPROVAL_DECLINE_WORDS_MAX_LENGTH } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-decline'
@@ -17,7 +14,7 @@ import type { MobileChatPermission } from './mobile-native-chat-permission'
 import { structuredApprovalOptionId } from './mobile-structured-agent-prompts'
 
 const LINE_MAX_LINES = 4
-const FIELD_MIN_HEIGHT = 46
+const FIELD_MIN_HEIGHT = 40
 
 /** The approval card's reply line: with words typed, the choices give way to a note that they go
  *  with the decline, and the line's Send declines with them. */
@@ -133,16 +130,18 @@ const stylesSheet = themedStyleSheet((colors) => ({
     alignItems: 'flex-end',
     gap: spacing.sm,
     marginHorizontal: spacing.lg,
-    marginTop: spacing.sm,
-    marginBottom: spacing.lg
+    marginTop: 10,
+    marginBottom: 14
   },
   inputBox: {
     flex: 1,
     minWidth: 0,
     minHeight: FIELD_MIN_HEIGHT,
-    borderRadius: radii.control,
-    backgroundColor: colors.answerCardInset,
-    paddingHorizontal: spacing.md,
+    borderRadius: 20,
+    backgroundColor: colors.bgRaised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle,
+    paddingHorizontal: 14,
     justifyContent: 'center'
   },
   input: {
@@ -150,7 +149,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     minHeight: COMPOSER_LINE_HEIGHT,
     paddingVertical: (FIELD_MIN_HEIGHT - COMPOSER_LINE_HEIGHT) / 2,
     paddingHorizontal: 0,
-    fontSize: COMPOSER_TEXT_SIZE,
+    fontSize: 14.5,
     lineHeight: COMPOSER_LINE_HEIGHT,
     color: colors.textPrimary,
     // Solid at zero width: the browser's `auto` focus ring ignores the width.
